@@ -1,0 +1,201 @@
+"""Repositório SQLite para notas fiscais, itens, cache de IA e analytics."""
+
+import re
+from typing import Any
+
+from modules.storage.database import get_connection
+
+
+def normalizar_descricao(descricao: str) -> str:
+    """Normaliza a descrição do cupom para chave de cache consistente."""
+    texto = " ".join(descricao.upper().split())
+    return re.sub(r"[^A-Z0-9 ]", "", texto).strip()
+
+
+def nota_existe(chave_acesso: str, db_path: str | None = None) -> bool:
+    """Verifica se uma NFC-e já foi importada pela chave de 44 dígitos."""
+    with get_connection(db_path) as conn:
+        row = conn.execute(
+            "SELECT 1 FROM notas_fiscais WHERE chave_acesso = ? LIMIT 1",
+            (chave_acesso,),
+        ).fetchone()
+        return row is not None
+
+
+def buscar_nota_por_chave(chave_acesso: str, db_path: str | None = None) -> dict[str, Any] | None:
+    """Retorna os dados da nota e seus itens caso já exista no banco."""
+    with get_connection(db_path) as conn:
+        nota = conn.execute(
+            "SELECT * FROM notas_fiscais WHERE chave_acesso = ?",
+            (chave_acesso,),
+        ).fetchone()
+        if not nota:
+            return None
+
+        itens = conn.execute(
+            "SELECT * FROM itens_nota WHERE nota_id = ? ORDER BY id",
+            (nota["id"],),
+        ).fetchall()
+
+        resultado = dict(nota)
+        resultado["itens"] = [dict(item) for item in itens]
+        return resultado
+
+
+def salvar_nota_completa(
+    nota_data: dict[str, Any],
+    itens: list[dict[str, Any]],
+    diagnostico_ia: str,
+    db_path: str | None = None,
+) -> int:
+    """Persiste uma nota fiscal e seus itens categorizados em transação única."""
+    with get_connection(db_path) as conn:
+        cursor = conn.execute(
+            """
+            INSERT INTO notas_fiscais (
+                chave_acesso, url_origem, estabelecimento, cnpj,
+                data_emissao, valor_total, diagnostico_ia
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                nota_data["chave_acesso"],
+                nota_data["url_origem"],
+                nota_data["estabelecimento"],
+                nota_data.get("cnpj"),
+                nota_data["data_emissao"],
+                nota_data["valor_total"],
+                diagnostico_ia,
+            ),
+        )
+        nota_id = int(cursor.lastrowid)
+
+        for item in itens:
+            conn.execute(
+                """
+                INSERT INTO itens_nota (
+                    nota_id, descricao_original, nome_padronizado,
+                    quantidade, unidade, valor_unitario, valor_total,
+                    eh_alimento, categoria_financeira, classificacao_nutricional
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    nota_id,
+                    item["descricao_original"],
+                    item["nome_padronizado"],
+                    item["quantidade"],
+                    item["unidade"],
+                    item["valor_unitario"],
+                    item["valor_total"],
+                    1 if item["eh_alimento"] else 0,
+                    item["categoria_financeira"],
+                    item["classificacao_nutricional"],
+                ),
+            )
+        return nota_id
+
+
+def buscar_cache_item(descricao_original: str, db_path: str | None = None) -> dict[str, Any] | None:
+    """Consulta o cache local para evitar chamadas repetidas à IA."""
+    chave = normalizar_descricao(descricao_original)
+    if not chave:
+        return None
+    with get_connection(db_path) as conn:
+        row = conn.execute(
+            "SELECT * FROM cache_classificacao WHERE descricao_normalizada = ?",
+            (chave,),
+        ).fetchone()
+        if not row:
+            return None
+        data = dict(row)
+        data["eh_alimento"] = bool(data["eh_alimento"])
+        return data
+
+
+def salvar_cache_item(
+    descricao_original: str,
+    classificacao: dict[str, Any],
+    db_path: str | None = None,
+) -> None:
+    """Armazena ou atualiza a classificação de um item no cache local."""
+    chave = normalizar_descricao(descricao_original)
+    if not chave:
+        return
+    with get_connection(db_path) as conn:
+        conn.execute(
+            """
+            INSERT INTO cache_classificacao (
+                descricao_normalizada, nome_padronizado, eh_alimento,
+                categoria_financeira, classificacao_nutricional
+            ) VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(descricao_normalizada) DO UPDATE SET
+                nome_padronizado = excluded.nome_padronizado,
+                eh_alimento = excluded.eh_alimento,
+                categoria_financeira = excluded.categoria_financeira,
+                classificacao_nutricional = excluded.classificacao_nutricional,
+                atualizado_em = CURRENT_TIMESTAMP
+            """,
+            (
+                chave,
+                classificacao["nome_padronizado"],
+                1 if classificacao["eh_alimento"] else 0,
+                classificacao["categoria_financeira"],
+                classificacao["classificacao_nutricional"],
+            ),
+        )
+
+
+def obter_analytics(db_path: str | None = None) -> dict[str, Any]:
+    """Calcula métricas financeiras, série temporal e perfil nutricional NOVA."""
+    with get_connection(db_path) as conn:
+        totais = conn.execute(
+            """
+            SELECT COUNT(*) AS total_notas, COALESCE(SUM(valor_total), 0.0) AS gasto_total
+            FROM notas_fiscais
+            """
+        ).fetchone()
+
+        por_categoria = conn.execute(
+            """
+            SELECT categoria_financeira AS label, ROUND(SUM(valor_total), 2) AS total
+            FROM itens_nota
+            GROUP BY categoria_financeira
+            ORDER BY total DESC
+            """
+        ).fetchall()
+
+        por_nova = conn.execute(
+            """
+            SELECT classificacao_nutricional AS label, ROUND(SUM(valor_total), 2) AS total
+            FROM itens_nota
+            WHERE eh_alimento = 1
+            GROUP BY classificacao_nutricional
+            ORDER BY total DESC
+            """
+        ).fetchall()
+
+        serie_temporal = conn.execute(
+            """
+            SELECT substr(data_emissao, 1, 10) AS data, ROUND(SUM(valor_total), 2) AS total
+            FROM notas_fiscais
+            GROUP BY substr(data_emissao, 1, 10)
+            ORDER BY data ASC
+            """
+        ).fetchall()
+
+        notas_recentes = conn.execute(
+            """
+            SELECT id, chave_acesso, estabelecimento, data_emissao, valor_total, diagnostico_ia
+            FROM notas_fiscais
+            ORDER BY data_emissao DESC, id DESC
+            LIMIT 20
+            """
+        ).fetchall()
+
+    return {
+        "total_notas": totais["total_notas"],
+        "gasto_total": round(float(totais["gasto_total"]), 2),
+        "por_categoria_financeira": [dict(r) for r in por_categoria],
+        "por_classificacao_nova": [dict(r) for r in por_nova],
+        "serie_temporal": [dict(r) for r in serie_temporal],
+        "notas_recentes": [dict(r) for r in notas_recentes],
+    }

@@ -1,0 +1,20 @@
+# Ambientes virtuais e caches Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Variáveis de ambiente e banco de dados local
+.env
+data/
+*.db
+*.sqlite3
+
+# Arquivos temporários de sistema e IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

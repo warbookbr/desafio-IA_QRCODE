@@ -1,0 +1,162 @@
+"""Extrator e parser resiliente de HTML de NFC-e da SEFAZ."""
+
+import re
+from datetime import datetime
+from typing import Optional
+
+import httpx
+from bs4 import BeautifulSoup
+
+from modules.qr_sefaz.decoder import extrair_chave_acesso, validar_url_sefaz
+from modules.qr_sefaz.schemas import ItemNota, NotaFiscalExtraida
+
+BROWSER_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+    ),
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
+}
+
+DATE_REGEX = re.compile(r"(\d{2}/\d{2}/\d{4}(?:\s+\d{2}:\d{2}:\d{2})?)")
+CNPJ_REGEX = re.compile(r"(\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2})")
+FLOAT_REGEX = re.compile(r"[\d.]+,\d+|\d+(?:\.\d+)?")
+
+
+def _parse_br_float(texto: str, default: float = 0.0) -> float:
+    """Converte número em formato brasileiro (ex.: '1.234,56') para float."""
+    if not texto:
+        return default
+    match = FLOAT_REGEX.search(texto.replace("\xa0", " "))
+    if not match:
+        return default
+    num_str = match.group(0)
+    if "," in num_str:
+        num_str = num_str.replace(".", "").replace(",", ".")
+    try:
+        return float(num_str)
+    except ValueError:
+        return default
+
+
+def _parse_data_emissao(texto_pagina: str) -> datetime:
+    """Extrai a data de emissão do texto da NFC-e com fallback para data atual."""
+    match = DATE_REGEX.search(texto_pagina)
+    if match:
+        raw = match.group(1)
+        for fmt in ("%d/%m/%Y %H:%M:%S", "%d/%m/%Y"):
+            try:
+                return datetime.strptime(raw, fmt)
+            except ValueError:
+                continue
+    return datetime.now()
+
+
+def _extrair_itens_tabela(soup: BeautifulSoup) -> list[ItemNota]:
+    """Extrai os itens da tabela padrão 'tabResult' utilizada pelas SEFAZs."""
+    itens: list[ItemNota] = []
+    rows = soup.select("table#tabResult tr, table.table tr")
+    for row in rows:
+        nome_el = row.select_one("span.txtTit, span.txtTit2")
+        if not nome_el:
+            continue
+        descricao = " ".join(nome_el.get_text(strip=True).split())
+        if not descricao:
+            continue
+
+        cod_el = row.select_one("span.RCod")
+        codigo = None
+        if cod_el:
+            cod_match = re.search(r"(\d+)", cod_el.get_text())
+            if cod_match:
+                codigo = cod_match.group(1)
+
+        qtd_el = row.select_one("span.Rqtd")
+        un_el = row.select_one("span.RUN")
+        vunit_el = row.select_one("span.RvlUnit")
+        vtot_el = row.select_one("span.valor")
+
+        quantidade = _parse_br_float(qtd_el.get_text() if qtd_el else "", default=1.0)
+        if quantidade <= 0:
+            quantidade = 1.0
+
+        unidade = "UN"
+        if un_el:
+            un_txt = un_el.get_text(strip=True).replace("UN:", "").strip()
+            if un_txt:
+                unidade = un_txt[:10]
+
+        valor_total = _parse_br_float(vtot_el.get_text() if vtot_el else "", default=0.0)
+        valor_unitario = _parse_br_float(
+            vunit_el.get_text() if vunit_el else "",
+            default=round(valor_total / quantidade, 2) if quantidade else 0.0,
+        )
+
+        itens.append(
+            ItemNota(
+                descricao_original=descricao,
+                codigo_produto=codigo,
+                quantidade=quantidade,
+                unidade=unidade,
+                valor_unitario=valor_unitario,
+                valor_total=valor_total,
+            )
+        )
+    return itens
+
+
+def parse_nfce_html(html: str, url_origem: str, chave_hint: Optional[str] = None) -> NotaFiscalExtraida:
+    """Faz o parsing de um HTML de NFC-e da SEFAZ para NotaFiscalExtraida."""
+    if not html or not html.strip():
+        raise ValueError("Conteúdo HTML da NFC-e está vazio.")
+
+    soup = BeautifulSoup(html, "html.parser")
+    texto_completo = soup.get_text(" ", strip=True)
+
+    chave = chave_hint
+    if not chave:
+        chave_el = soup.select_one("span.chave")
+        fonte_chave = chave_el.get_text(" ", strip=True).replace(" ", "") if chave_el else texto_completo.replace(" ", "")
+        try:
+            chave = extrair_chave_acesso(fonte_chave)
+        except ValueError:
+            chave = extrair_chave_acesso(url_origem)
+
+    estab_el = soup.select_one("div.txtTopo, #u20, .txtCenter .txtTopo")
+    estabelecimento = (
+        " ".join(estab_el.get_text(strip=True).split())
+        if estab_el
+        else "Estabelecimento não identificado"
+    )
+
+    cnpj_match = CNPJ_REGEX.search(texto_completo)
+    cnpj = cnpj_match.group(1) if cnpj_match else None
+
+    itens = _extrair_itens_tabela(soup)
+    total_el = soup.select_one("span.totalNumb.txtMax, #totalNota span.totalNumb")
+    valor_total = _parse_br_float(total_el.get_text() if total_el else "", default=0.0)
+    if valor_total == 0.0 and itens:
+        valor_total = round(sum(item.valor_total for item in itens), 2)
+
+    return NotaFiscalExtraida(
+        chave_acesso=chave,
+        url_origem=url_origem,
+        estabelecimento=estabelecimento,
+        cnpj=cnpj,
+        data_emissao=_parse_data_emissao(texto_completo),
+        valor_total=valor_total,
+        itens=itens,
+    )
+
+
+async def buscar_e_extrair_nfce(url: str, timeout: float = 15.0) -> NotaFiscalExtraida:
+    """Consulta a URL da SEFAZ e retorna os dados estruturados da NFC-e."""
+    url_valida = validar_url_sefaz(url)
+    chave = extrair_chave_acesso(url_valida)
+
+    async with httpx.AsyncClient(headers=BROWSER_HEADERS, follow_redirects=True, timeout=timeout) as client:
+        response = await client.get(url_valida)
+        response.raise_for_status()
+
+    return parse_nfce_html(response.text, url_origem=url_valida, chave_hint=chave)

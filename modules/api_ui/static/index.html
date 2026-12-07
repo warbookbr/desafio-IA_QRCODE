@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor NFC-e SEFAZ + IA</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Monitor Inteligente de NFC-e (SEFAZ)</h1>
+      <p>Análise Financeira e Nutricional (Escala NOVA)</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi-card">
+        <span>Total Gasto</span>
+        <strong id="kpi-total">R$ 0,00</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Notas Lidas</span>
+        <strong id="kpi-notas">0</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card scan-panel">
+      <h2>Importar Cupom Fiscal</h2>
+      <div class="scan-grid">
+        <form id="scan-form">
+          <label for="url-input">URL do QR Code da SEFAZ</label>
+          <input id="url-input" type="url" placeholder="https://www.sefaz.rs.gov.br/NFCE/..." />
+
+          <label for="file-input">Ou enviar foto/imagem do QR Code</label>
+          <input id="file-input" type="file" accept="image/*" />
+
+          <div class="actions">
+            <button type="submit" id="btn-submit">Analisar Nota</button>
+            <button type="button" id="btn-camera" class="secondary">Ler pela Câmera</button>
+          </div>
+        </form>
+        <div id="camera-box" class="camera-box hidden">
+          <div id="qr-reader"></div>
+          <button type="button" id="btn-stop-camera" class="secondary">Fechar Câmera</button>
+        </div>
+      </div>
+      <p id="status-msg" class="status"></p>
+    </section>
+
+    <section id="diagnostico-card" class="card hidden">
+      <h2>Diagnóstico da Última Compra</h2>
+      <p id="diagnostico-texto"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Produto Padronizado</th>
+              <th>Qtd</th>
+              <th>Total</th>
+              <th>Categoria Financeira</th>
+              <th>Escala NOVA</th>
+            </tr>
+          </thead>
+          <tbody id="itens-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <article class="card">
+        <h3>Gastos por Categoria Financeira</h3>
+        <canvas id="chart-financeiro"></canvas>
+      </article>
+      <article class="card">
+        <h3>Perfil Nutricional (Escala NOVA)</h3>
+        <canvas id="chart-nova"></canvas>
+      </article>
+      <article class="card wide">
+        <h3>Evolução dos Gastos ao Longo do Tempo</h3>
+        <canvas id="chart-temporal"></canvas>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Histórico de Notas Fiscais</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Estabelecimento</th>
+              <th>Valor Total</th>
+              <th>Resumo IA</th>
+            </tr>
+          </thead>
+          <tbody id="historico-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+"""Ponto de entrada principal da aplicação NFC-e SEFAZ + IA."""
+
+import os
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from dotenv import load_dotenv
+from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+import uvicorn
+
+from modules.api_ui import router as api_router
+from modules.storage import init_db
+
+load_dotenv()
+
+STATIC_DIR = Path(__file__).resolve().parent / "modules" / "api_ui" / "static"
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Inicializa o banco SQLite automaticamente na subida da aplicação."""
+    init_db()
+    yield
+
+
+app = FastAPI(
+    title="Monitor NFC-e SEFAZ + IA",
+    description="Leitura de QR Code da SEFAZ, categorização financeira e escala NOVA.",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+app.include_router(api_router)
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def serve_dashboard() -> FileResponse:
+    """Serve a interface web principal do dashboard."""
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+if __name__ == "__main__":
+    port = int(os.getenv("APP_PORT", "8000"))
+    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=False)
