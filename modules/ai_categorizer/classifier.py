@@ -1,4 +1,4 @@
-"""Classificador de itens via Gemini (Structured Outputs), cache SQLite e fallback."""
+"""Orquestra a classificação dos itens (cache, Gemini, plano B por regras) e o diagnóstico."""
 
 import os
 from typing import Any
@@ -11,48 +11,18 @@ from modules.ai_categorizer.prompts import (
     montar_prompt_diagnostico,
     montar_prompt_lote,
 )
+from modules.ai_categorizer.regras import VERSAO_REGRAS, classificar_por_regras
 from modules.ai_categorizer.schemas import (
-    CategoriaFinanceira,
+    PRIORIDADE_ORIGEM,
+    ClassificacaoEmCache,
     ClassificacaoNOVA,
     ItemCategorizadoIA,
     LoteCategorizadoIA,
+    OrigemClassificacao,
 )
 from modules.storage.repository import buscar_cache_item, salvar_cache_item
 
 DEFAULT_MODEL = "gemini-2.5-flash"
-
-REGRAS_NAO_ALIMENTO = (
-    "DETERG",
-    "SABAO",
-    "SABONETE",
-    "SHAMPOO",
-    "PAPEL HIG",
-    "DESINFET",
-    "AGUA SANIT",
-    "ESPONJA",
-    "CREME DENTAL",
-    "SACOLA",
-    "PILHA",
-    "LAMPADA",
-)
-REGRAS_ULTRAPROCESSADO = (
-    "REFRIG",
-    "COCA",
-    "GUARANA",
-    "SALGADINHO",
-    "BISCOITO RECH",
-    "SALSICHA",
-    "MORTADELA",
-    "LINGUICA",
-    "NUGGET",
-    "MIOJO",
-    "INSTANTANEO",
-    "ACHOCOLAT",
-)
-REGRAS_PROCESSADO = ("QUEIJO", "PRESUNTO", "PAO FRANCES", "EXTRATO", "CONSERVA", "SARDINHA")
-REGRAS_INGREDIENTE = ("OLEO", "AZEITE", "MANTEIGA", "ACUCAR", "SAL REFINADO")
-REGRAS_PROTEINA = ("CARNE", "FRANGO", "PATINHO", "ALCATRA", "PEIXE", "OVO")
-REGRAS_HORTIFRUTI = ("BANANA", "MACA", "TOMATE", "CEBOLA", "ALFACE", "BATATA")
 
 
 def _api_key_disponivel() -> str | None:
@@ -62,76 +32,14 @@ def _api_key_disponivel() -> str | None:
     return chave
 
 
-def _classificar_por_regras(descricao: str) -> ItemCategorizadoIA:
-    """Fallback determinístico quando a API Gemini não está configurada ou falha."""
-    upper = descricao.upper()
-    nome = " ".join(descricao.title().split())
-
-    if any(k in upper for k in REGRAS_NAO_ALIMENTO):
-        return ItemCategorizadoIA(
-            descricao_original=descricao,
-            nome_padronizado=nome,
-            eh_alimento=False,
-            categoria_financeira=CategoriaFinanceira.LIMPEZA_HIGIENE,
-            classificacao_nutricional=ClassificacaoNOVA.NAO_APLICAVEL,
-        )
-    if any(k in upper for k in REGRAS_ULTRAPROCESSADO):
-        cat = (
-            CategoriaFinanceira.BEBIDAS
-            if any(b in upper for b in ("REFRIG", "COCA", "GUARANA"))
-            else CategoriaFinanceira.LANCHES_DOCES
-        )
-        return ItemCategorizadoIA(
-            descricao_original=descricao,
-            nome_padronizado=nome,
-            eh_alimento=True,
-            categoria_financeira=cat,
-            classificacao_nutricional=ClassificacaoNOVA.ULTRAPROCESSADO,
-        )
-    if any(k in upper for k in REGRAS_PROCESSADO):
-        return ItemCategorizadoIA(
-            descricao_original=descricao,
-            nome_padronizado=nome,
-            eh_alimento=True,
-            categoria_financeira=CategoriaFinanceira.LATICINIOS_PADARIA,
-            classificacao_nutricional=ClassificacaoNOVA.PROCESSADO,
-        )
-    if any(k in upper for k in REGRAS_INGREDIENTE):
-        return ItemCategorizadoIA(
-            descricao_original=descricao,
-            nome_padronizado=nome,
-            eh_alimento=True,
-            categoria_financeira=CategoriaFinanceira.ALIMENTACAO_BASICA,
-            classificacao_nutricional=ClassificacaoNOVA.INGREDIENTE_CULINARIO,
-        )
-    if any(k in upper for k in REGRAS_PROTEINA):
-        cat = CategoriaFinanceira.CARNES_PROTEINAS
-    elif any(k in upper for k in REGRAS_HORTIFRUTI):
-        cat = CategoriaFinanceira.HORTIFRUTI
-    else:
-        # Sem regra que reconheça o item: melhor admitir do que adivinhar "in natura".
-        # Conta como alimento para aparecer, separado, no gráfico da escala NOVA.
-        return ItemCategorizadoIA(
-            descricao_original=descricao,
-            nome_padronizado=nome,
-            eh_alimento=True,
-            categoria_financeira=CategoriaFinanceira.NAO_IDENTIFICADO,
-            classificacao_nutricional=ClassificacaoNOVA.NAO_IDENTIFICADO,
-        )
-
-    return ItemCategorizadoIA(
-        descricao_original=descricao,
-        nome_padronizado=nome,
-        eh_alimento=True,
-        categoria_financeira=cat,
-        classificacao_nutricional=ClassificacaoNOVA.IN_NATURA_MINIMO,
-    )
+def _modelo_gemini() -> str:
+    return os.getenv("GEMINI_MODEL", DEFAULT_MODEL)
 
 
 def _chamar_gemini_lote(descricoes: list[str], api_key: str) -> dict[str, ItemCategorizadoIA]:
     """Chama o Gemini com Structured Outputs para classificar um lote de itens."""
     client = genai.Client(api_key=api_key)
-    modelo = os.getenv("GEMINI_MODEL", DEFAULT_MODEL)
+    modelo = _modelo_gemini()
     response = client.models.generate_content(
         model=modelo,
         contents=montar_prompt_lote(descricoes),
@@ -146,24 +54,57 @@ def _chamar_gemini_lote(descricoes: list[str], api_key: str) -> dict[str, ItemCa
     return {item.descricao_original: item for item in lote.itens}
 
 
+def cache_serve(
+    cache: ClassificacaoEmCache, origem_atual: OrigemClassificacao, versao_atual: str | None
+) -> bool:
+    """Diz se uma entrada do cache pode ser reaproveitada pelo classificador atual.
+
+    Serve se veio de uma origem de prioridade maior, ou da mesma origem e da mesma
+    versão. Entradas de versão desconhecida (bancos antigos) nunca servem para a
+    mesma origem, e assim são refeitas.
+    """
+    if PRIORIDADE_ORIGEM[cache.origem] > PRIORIDADE_ORIGEM[origem_atual]:
+        return True
+    return (
+        cache.origem == origem_atual and cache.versao is not None and (cache.versao == versao_atual)
+    )
+
+
+def _ler_cache(desc: str, db_path: str | None) -> ClassificacaoEmCache | None:
+    bruto = buscar_cache_item(desc, db_path=db_path)
+    if not bruto:
+        return None
+    try:
+        return ClassificacaoEmCache.model_validate(bruto)
+    except ValueError:
+        # Entrada com valor fora dos enums atuais: trata como ausente e refaz.
+        return None
+
+
 def categorizar_itens(
     itens: list[dict[str, Any]],
     db_path: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Enriquece os itens da NFC-e usando cache local + Gemini (ou fallback)."""
+    """Enriquece os itens da NFC-e usando o cache local + Gemini (ou plano B por regras)."""
+    api_key = _api_key_disponivel()
+    if api_key:
+        origem_atual, versao_atual = OrigemClassificacao.IA_EXTERNA, _modelo_gemini()
+    else:
+        origem_atual, versao_atual = OrigemClassificacao.REGRAS, VERSAO_REGRAS
+
     resultados: dict[int, dict[str, Any]] = {}
     pendentes: list[tuple[int, str]] = []
 
     for idx, item in enumerate(itens):
         desc = item["descricao_original"]
-        cached = buscar_cache_item(desc, db_path=db_path)
-        if cached:
+        cache = _ler_cache(desc, db_path)
+        if cache and cache_serve(cache, origem_atual, versao_atual):
             resultados[idx] = {
                 **item,
-                "nome_padronizado": cached["nome_padronizado"],
-                "eh_alimento": cached["eh_alimento"],
-                "categoria_financeira": cached["categoria_financeira"],
-                "classificacao_nutricional": cached["classificacao_nutricional"],
+                "nome_padronizado": cache.nome_padronizado,
+                "eh_alimento": cache.eh_alimento,
+                "categoria_financeira": cache.categoria_financeira.value,
+                "classificacao_nutricional": cache.classificacao_nutricional.value,
             }
         else:
             pendentes.append((idx, desc))
@@ -171,7 +112,6 @@ def categorizar_itens(
     if pendentes:
         descricoes_unicas = list(dict.fromkeys(desc for _, desc in pendentes))
         mapa_ia: dict[str, ItemCategorizadoIA] = {}
-        api_key = _api_key_disponivel()
         if api_key:
             try:
                 mapa_ia = _chamar_gemini_lote(descricoes_unicas, api_key)
@@ -179,7 +119,12 @@ def categorizar_itens(
                 mapa_ia = {}
 
         for idx, desc in pendentes:
-            classif = mapa_ia.get(desc) or _classificar_por_regras(desc)
+            if desc in mapa_ia:
+                classif = mapa_ia[desc]
+                origem, versao = OrigemClassificacao.IA_EXTERNA, _modelo_gemini()
+            else:
+                classif = classificar_por_regras(desc)
+                origem, versao = OrigemClassificacao.REGRAS, VERSAO_REGRAS
             payload = {
                 "nome_padronizado": classif.nome_padronizado,
                 "eh_alimento": classif.eh_alimento,
@@ -189,7 +134,9 @@ def categorizar_itens(
             # "Não identificado" não vai para o cache: o item volta a ser
             # classificado quando houver uma IA disponível.
             if classif.classificacao_nutricional != ClassificacaoNOVA.NAO_IDENTIFICADO:
-                salvar_cache_item(desc, payload, db_path=db_path)
+                salvar_cache_item(
+                    desc, {**payload, "origem": origem.value, "versao": versao}, db_path=db_path
+                )
             resultados[idx] = {**itens[idx], **payload}
 
     return [resultados[i] for i in range(len(itens))]

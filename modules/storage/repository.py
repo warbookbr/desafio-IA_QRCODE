@@ -95,7 +95,11 @@ def salvar_nota_completa(
 
 
 def buscar_cache_item(descricao_original: str, db_path: str | None = None) -> dict[str, Any] | None:
-    """Consulta o cache local para evitar chamadas repetidas à IA."""
+    """Consulta o cache local para evitar classificar de novo o mesmo item.
+
+    Devolve também `origem` (quem classificou) e `versao` (do modelo ou das regras;
+    None quando desconhecida). Quem decide se a entrada serve é o classificador.
+    """
     chave = normalizar_descricao(descricao_original)
     if not chave:
         return None
@@ -116,7 +120,10 @@ def salvar_cache_item(
     classificacao: dict[str, Any],
     db_path: str | None = None,
 ) -> None:
-    """Armazena ou atualiza a classificação de um item no cache local."""
+    """Armazena ou atualiza a classificação de um item no cache local.
+
+    `classificacao` precisa trazer `origem` e `versao`, além dos campos do item.
+    """
     chave = normalizar_descricao(descricao_original)
     if not chave:
         return
@@ -125,13 +132,15 @@ def salvar_cache_item(
             """
             INSERT INTO cache_classificacao (
                 descricao_normalizada, nome_padronizado, eh_alimento,
-                categoria_financeira, classificacao_nutricional
-            ) VALUES (?, ?, ?, ?, ?)
+                categoria_financeira, classificacao_nutricional, origem, versao
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(descricao_normalizada) DO UPDATE SET
                 nome_padronizado = excluded.nome_padronizado,
                 eh_alimento = excluded.eh_alimento,
                 categoria_financeira = excluded.categoria_financeira,
                 classificacao_nutricional = excluded.classificacao_nutricional,
+                origem = excluded.origem,
+                versao = excluded.versao,
                 atualizado_em = CURRENT_TIMESTAMP
             """,
             (
@@ -140,6 +149,8 @@ def salvar_cache_item(
                 1 if classificacao["eh_alimento"] else 0,
                 classificacao["categoria_financeira"],
                 classificacao["classificacao_nutricional"],
+                classificacao["origem"],
+                classificacao.get("versao"),
             ),
         )
 

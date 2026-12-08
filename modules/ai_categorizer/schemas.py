@@ -40,3 +40,31 @@ class LoteCategorizadoIA(BaseModel):
     """Lote de itens classificados em uma única chamada ao LLM."""
 
     itens: list[ItemCategorizadoIA]
+
+
+class OrigemClassificacao(str, Enum):
+    """Quem classificou o item. Define a prioridade no cache (maior vence)."""
+
+    REGRAS = "regras"
+    MODELO_PROPRIO = "modelo_proprio"
+    IA_EXTERNA = "ia_externa"
+    AGENTE = "agente"
+
+
+PRIORIDADE_ORIGEM: dict[OrigemClassificacao, int] = {
+    OrigemClassificacao.REGRAS: 0,
+    OrigemClassificacao.MODELO_PROPRIO: 1,
+    OrigemClassificacao.IA_EXTERNA: 2,
+    OrigemClassificacao.AGENTE: 3,
+}
+
+
+class ClassificacaoEmCache(BaseModel):
+    """Entrada do cache de classificações, com a origem e a versão de quem classificou."""
+
+    nome_padronizado: str
+    eh_alimento: bool
+    categoria_financeira: CategoriaFinanceira
+    classificacao_nutricional: ClassificacaoNOVA
+    origem: OrigemClassificacao
+    versao: str | None = None

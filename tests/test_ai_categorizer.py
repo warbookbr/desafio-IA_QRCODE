@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from modules.ai_categorizer import categorizar_itens, gerar_diagnostico_nota
-from modules.storage import buscar_cache_item, init_db
+from modules.storage import buscar_cache_item, init_db, salvar_cache_item
 
 
 @pytest.fixture
@@ -134,3 +134,48 @@ def test_diagnostico_informa_valor_sem_classificacao(temp_db: Path):
     # O percentual de ultraprocessados ignora o que não foi identificado: 10 de 20.
     assert "50.0% do valor foi destinado a ultraprocessados" in texto
     assert "60.0% do valor ficou sem classificação" in texto
+
+
+def _item(descricao: str) -> dict:
+    return {
+        "descricao_original": descricao,
+        "quantidade": 1.0,
+        "unidade": "UN",
+        "valor_unitario": 10.0,
+        "valor_total": 10.0,
+    }
+
+
+def _gravar_cache(descricao: str, categoria: str, nova: str, origem: str, versao) -> None:
+    salvar_cache_item(
+        descricao,
+        {
+            "nome_padronizado": "Gravado No Cache",
+            "eh_alimento": True,
+            "categoria_financeira": categoria,
+            "classificacao_nutricional": nova,
+            "origem": origem,
+            "versao": versao,
+        },
+    )
+
+
+def test_cache_de_versao_desconhecida_e_refeito(temp_db: Path):
+    # Entrada de banco antigo (origem regras, sem versão) com classificação errada.
+    _gravar_cache("BANANA PRATA KG", "Bebidas", "Alimento ultraprocessado", "regras", None)
+
+    resultado = categorizar_itens([_item("BANANA PRATA KG")])
+
+    assert resultado[0]["categoria_financeira"] == "Hortifruti"
+    cached = buscar_cache_item("BANANA PRATA KG")
+    assert cached["categoria_financeira"] == "Hortifruti"
+    assert cached["versao"] is not None
+
+
+def test_cache_de_origem_mais_forte_e_reaproveitado(temp_db: Path):
+    _gravar_cache("ITEM QUALQUER 1L", "Bebidas", "Alimento processado", "agente", "manual")
+
+    resultado = categorizar_itens([_item("ITEM QUALQUER 1L")])
+
+    assert resultado[0]["categoria_financeira"] == "Bebidas"
+    assert resultado[0]["nome_padronizado"] == "Gravado No Cache"
