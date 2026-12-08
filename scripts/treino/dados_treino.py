@@ -37,6 +37,9 @@ PASTA_LISTAS = Path(__file__).resolve().parent
 ARQUIVO_GRANEL = PASTA_LISTAS / "itens_granel.csv"
 ARQUIVO_NAO_ALIMENTOS = PASTA_LISTAS / "nao_alimentos.csv"
 
+# Quantos complementos (estado, embalagem, marca) cada nome da lista a granel recebe.
+COMPLEMENTOS_POR_NOME = 3
+
 C = CategoriaFinanceira
 NOVA_POR_GRUPO = {
     "1": ClassificacaoNOVA.IN_NATURA_MINIMO,
@@ -53,6 +56,11 @@ MAPA_CATEGORIAS: list[tuple[str, CategoriaFinanceira | None]] = [
     ("en:bodybuilding-supplements", None),
     ("en:Suplementos", None),
     ("en:pet-food", None),
+    ("en:Suplementos alimenticios", None),
+    ("en:suplementos-alimenticios", None),
+    ("en:suplementos", None),
+    ("en:proteinas", None),
+    ("en:Proteínas en polvo", None),
     # Laticínios antes de bebidas e sobremesas (iogurte também é "sobremesa láctea").
     ("en:dulce-de-leche", C.LANCHES_DOCES),
     ("en:yogurts", C.LATICINIOS_PADARIA),
@@ -107,6 +115,14 @@ MAPA_CATEGORIAS: list[tuple[str, CategoriaFinanceira | None]] = [
     ("en:canned-plant-based-foods", C.ALIMENTACAO_BASICA),
     ("en:canned-vegetables", C.ALIMENTACAO_BASICA),
     ("en:fruit-and-vegetable-preserves", C.ALIMENTACAO_BASICA),
+    # Tapioca, amidos, granola e coco ralado aparecem como "vegetais" ou "frutas" no
+    # Open Food Facts, mas no mercado ficam na mercearia, não no hortifruti.
+    ("en:tapioca", C.ALIMENTACAO_BASICA),
+    ("en:starches", C.ALIMENTACAO_BASICA),
+    ("en:breakfast-cereals", C.ALIMENTACAO_BASICA),
+    ("en:mueslis", C.ALIMENTACAO_BASICA),
+    ("en:coconuts", C.ALIMENTACAO_BASICA),
+    ("en:dried-fruits", C.LANCHES_DOCES),
     ("en:fresh-fruits", C.HORTIFRUTI),
     ("en:fresh-vegetables", C.HORTIFRUTI),
     ("en:fruits", C.HORTIFRUTI),
@@ -132,6 +148,28 @@ MAPA_CATEGORIAS: list[tuple[str, CategoriaFinanceira | None]] = [
     ("en:dairies", C.LATICINIOS_PADARIA),
     ("en:Lácteos", C.LATICINIOS_PADARIA),
     ("en:lacteos", C.LATICINIOS_PADARIA),
+    # Categorias em espanhol (parte do recorte "Brasil" vem de países vizinhos) e as que
+    # sobravam sem categoria de gasto.
+    ("en:Postres", C.LANCHES_DOCES),
+    ("en:postres", C.LANCHES_DOCES),
+    ("en:Postres congelados", C.LANCHES_DOCES),
+    ("en:Helados", C.LANCHES_DOCES),
+    ("en:helados", C.LANCHES_DOCES),
+    ("en:Dulces untables", C.LANCHES_DOCES),
+    ("en:Mermeladas", C.LANCHES_DOCES),
+    ("en:Comidas preparadas", C.LANCHES_DOCES),
+    ("en:dessert-mixes", C.LANCHES_DOCES),
+    ("en:nuts-and-their-products", C.LANCHES_DOCES),
+    ("en:nuts", C.LANCHES_DOCES),
+    ("en:peanuts", C.LANCHES_DOCES),
+    ("en:Cereales", C.ALIMENTACAO_BASICA),
+    ("en:cereales", C.ALIMENTACAO_BASICA),
+    ("en:Salsas", C.ALIMENTACAO_BASICA),
+    ("en:Mayonesas", C.ALIMENTACAO_BASICA),
+    ("en:Panes", C.LATICINIOS_PADARIA),
+    ("en:Panadería", C.LATICINIOS_PADARIA),
+    ("en:bebidas-alcoholicas", C.BEBIDAS),
+    ("en:carnes", C.CARNES_PROTEINAS),
 ]
 
 # Abreviações comuns nas NFC-e. A palavra pode virar qualquer uma das formas.
@@ -340,33 +378,58 @@ def exemplos_open_food_facts(
                 yield Exemplo(texto, categoria, nova, grupo, "open_food_facts")
 
 
+def _opcoes(campo: str | None) -> list[str]:
+    """Opções de uma coluna separada por "|". Um trecho vazio ("A|B|") vale "sem nada"."""
+    partes = [p.strip() for p in (campo or "").split("|")]
+    opcoes = [p for p in partes if p]
+    if not opcoes or len(opcoes) < len(partes):
+        opcoes.append("")
+    return opcoes
+
+
 def exemplos_granel(
-    rng: random.Random, arquivo: Path = ARQUIVO_GRANEL, variacoes: int = 4
+    rng: random.Random,
+    arquivo: Path = ARQUIVO_GRANEL,
+    variacoes: int = 4,
+    complementos_por_nome: int = COMPLEMENTOS_POR_NOME,
 ) -> Iterator[Exemplo]:
-    """Itens de balcão: cada linha tem nomes alternativos separados por "|"."""
+    """Itens de balcão: cada linha tem nomes alternativos separados por "|".
+
+    A coluna opcional `complementos` traz palavras que a nota costuma juntar ao nome
+    (estado, embalagem, marca). Cada nome entra sozinho e com alguns complementos
+    sorteados; todas as variações de um nome ficam no mesmo grupo.
+    """
+    sufixos = ["KG", "KG", "", "", "BDJ", "UN", "GRANEL", "KG GRANEL", "PCT", "RESF", "CONG"]
     for linha in _linhas_csv(arquivo):
         categoria = CategoriaFinanceira(linha["categoria"])
         nova = NOVA_POR_GRUPO[linha["nova"]]
+        complementos = [c for c in _opcoes(linha.get("complementos")) if c]
         for nome in linha["nomes"].split("|"):
             grupo = f"granel:{nome}"
-            sufixos = ["KG", "KG", "", "BDJ", "UN"]
             for texto in gerar_variacoes(nome, "", rng, variacoes):
                 completo = f"{texto} {rng.choice(sufixos)}".strip()
                 yield Exemplo(completo, categoria, nova, grupo, "granel")
+            sorteados = rng.sample(complementos, min(complementos_por_nome, len(complementos)))
+            for complemento in sorteados:
+                for texto in gerar_variacoes(f"{nome} {complemento}", "", rng, 2):
+                    yield Exemplo(texto, categoria, nova, grupo, "granel")
 
 
 def exemplos_nao_alimentos(
     rng: random.Random, arquivo: Path = ARQUIVO_NAO_ALIMENTOS, variacoes: int = 2
 ) -> Iterator[Exemplo]:
-    """Não alimentos: cada tipo é combinado com marcas e tamanhos da própria linha."""
+    """Não alimentos: cada tipo é combinado com marcas e tamanhos da própria linha.
+
+    Nas utilidades, a coluna `marcas` também guarda material ou modelo ("Inox", "Vidro").
+    """
     for linha in _linhas_csv(arquivo):
         categoria = CategoriaFinanceira(linha["categoria"])
-        marcas = [m for m in linha["marcas"].split("|") if m] or [""]
-        tamanhos = [t for t in linha["tamanhos"].split("|") if t] or [""]
+        marcas = _opcoes(linha["marcas"])
+        tamanhos = _opcoes(linha["tamanhos"])
         for tipo in linha["tipos"].split("|"):
             for marca in marcas:
                 nome = " ".join(p for p in (tipo, marca, rng.choice(tamanhos)) if p)
-                grupo = f"nao_alimento:{tipo}:{marca}"
+                grupo = f"nao_alimento:{tipo}"
                 for texto in gerar_variacoes(nome, "", rng, variacoes):
                     yield Exemplo(texto, categoria, None, grupo, "nao_alimentos")
 

@@ -92,3 +92,52 @@ def test_listas_proprias_sao_validas():
         CategoriaFinanceira.UTILIDADES_OUTROS,
     }
     assert all(e.nova is None for e in nao_alimentos)
+
+
+def test_mapa_tira_tapioca_e_granola_do_hortifruti():
+    tapioca = "en:vegetables,en:tapioca,en:cereals-and-potatoes"
+    assert dados_treino.mapear_categoria(tapioca)[1] == CategoriaFinanceira.ALIMENTACAO_BASICA
+    granola = "en:fruits-based-foods,en:mueslis,en:vegetables"
+    assert dados_treino.mapear_categoria(granola)[1] == CategoriaFinanceira.ALIMENTACAO_BASICA
+    assert (
+        dados_treino.mapear_categoria("en:fruits,en:bananas")[1] == CategoriaFinanceira.HORTIFRUTI
+    )
+    assert dados_treino.mapear_categoria("en:Helados")[1] == CategoriaFinanceira.LANCHES_DOCES
+    assert dados_treino.mapear_categoria("en:Proteínas en polvo") == (True, None)
+
+
+def test_granel_combina_o_nome_com_complementos(tmp_path):
+    arquivo = tmp_path / "granel.csv"
+    arquivo.write_text(
+        "# comentário\n"
+        "nomes;categoria;nova;complementos\n"
+        "Costela Bovina|Chuleta;Carnes e Proteínas;1;Resfriado|Congelado\n"
+        "Laranja Pera;Hortifruti;1;\n",
+        encoding="utf-8",
+    )
+
+    exemplos = list(dados_treino.exemplos_granel(random.Random(3), arquivo))
+
+    costela = [e for e in exemplos if e.grupo == "granel:Costela Bovina"]
+    assert any(e.texto.startswith("COSTELA BOVINA RESFRIADO") for e in costela)
+    assert any(e.texto.startswith("COSTELA BOVINA CONGELADO") for e in costela)
+    assert all(e.categoria == CategoriaFinanceira.CARNES_PROTEINAS for e in costela)
+    assert all(e.nova == ClassificacaoNOVA.IN_NATURA_MINIMO for e in costela)
+    laranja = [e for e in exemplos if e.grupo == "granel:Laranja Pera"]
+    assert laranja and all("RESFRIADO" not in e.texto for e in laranja)
+
+
+def test_nao_alimentos_aceitam_item_sem_marca(tmp_path):
+    arquivo = tmp_path / "nao_alimentos.csv"
+    arquivo.write_text(
+        "tipos;categoria;marcas;tamanhos\nFrigideira|Panela;Utilidades e Outros;Inox|;24cm\n",
+        encoding="utf-8",
+    )
+
+    exemplos = list(dados_treino.exemplos_nao_alimentos(random.Random(0), arquivo))
+
+    textos = {e.texto for e in exemplos}
+    assert "FRIGIDEIRA INOX 24CM" in textos
+    assert "FRIGIDEIRA 24CM" in textos  # o trecho vazio depois de "|" vale "sem marca"
+    # Marcas diferentes do mesmo tipo ficam juntas na divisão entre treino e validação.
+    assert {e.grupo for e in exemplos} == {"nao_alimento:Frigideira", "nao_alimento:Panela"}

@@ -63,6 +63,9 @@ ATRIBUTOS = [
     {"analyzer": "word", "ngram_range": [1, 1], "n_features": 2**12},
 ]
 C_REGULARIZACAO = 4.0
+# Peso de cada exemplo no ajuste, por fonte. As listas próprias descrevem o que mais
+# aparece nas notas (granel, açougue, utilidades) e são pequenas perto do Open Food Facts.
+PESO_POR_FONTE: dict[str, float] = {"open_food_facts": 1.0, "granel": 1.0, "nao_alimentos": 1.0}
 
 
 def remover_itens_de_avaliacao(
@@ -83,12 +86,14 @@ def dividir_por_grupo(
     return [e for e in exemplos if e.grupo not in teste], [e for e in exemplos if e.grupo in teste]
 
 
-def _ajustar(textos: list[str], rotulos: list[str], vetorizadores) -> LogisticRegression:
-    matriz = vetorizar(vetorizadores, [normalizar_texto_item(t) for t in textos])
+def _ajustar(exemplos: list[Exemplo], rotulos: list[str], vetorizadores) -> LogisticRegression:
+    """Ajusta uma regressão: classes equilibradas e peso de cada exemplo pela fonte."""
+    matriz = vetorizar(vetorizadores, [normalizar_texto_item(e.texto) for e in exemplos])
+    pesos = np.array([PESO_POR_FONTE.get(e.fonte, 1.0) for e in exemplos])
     modelo = LogisticRegression(C=C_REGULARIZACAO, max_iter=2000, class_weight="balanced")
     # Uma thread só: com matrizes esparsas, várias threads deixam o ajuste mais lento.
     with threadpool_limits(limits=1):
-        modelo.fit(matriz, rotulos)
+        modelo.fit(matriz, rotulos, sample_weight=pesos)
     return modelo
 
 
@@ -103,13 +108,9 @@ def treinar(exemplos: list[Exemplo], atributos: list[dict] | None = None) -> tup
     alimentos_com_nova = [
         e for e in exemplos if e.nova is not None and e.nova != ClassificacaoNOVA.NAO_APLICAVEL
     ]
-    reg_cat = _ajustar(
-        [e.texto for e in com_categoria], [e.categoria.value for e in com_categoria], vetorizadores
-    )
+    reg_cat = _ajustar(com_categoria, [e.categoria.value for e in com_categoria], vetorizadores)
     reg_nova = _ajustar(
-        [e.texto for e in alimentos_com_nova],
-        [e.nova.value for e in alimentos_com_nova],
-        vetorizadores,
+        alimentos_com_nova, [e.nova.value for e in alimentos_com_nova], vetorizadores
     )
     pesos = {
         "coef_categoria": reg_cat.coef_.astype(np.float16),
