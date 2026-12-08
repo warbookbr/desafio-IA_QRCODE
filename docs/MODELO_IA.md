@@ -27,7 +27,7 @@ O modelo aprende com exemplos de nomes de produtos já rotulados. Eles vêm de t
 
 O Open Food Facts é uma base aberta mantida por voluntários, sob a licença ODbL 1.0. O modelo e os exemplos gerados a partir dela seguem a mesma licença, e a fonte precisa ser citada.
 
-Uma quarta fonte foi testada e **não entrou**: a [DESCMERC](https://github.com/vinidiol/descmerc), com 1,1 milhão de descrições reais de notas fiscais (domínio público). Ela diminuiu os erros de categoria, mas o ganho de acertos ficou abaixo do mínimo combinado e o grupo NOVA piorou um pouco. Os números estão em "[Experimento com a DESCMERC](#experimento-com-a-descmerc)".
+Uma quarta fonte foi testada e **não entrou**: a [DESCMERC](https://github.com/vinidiol/descmerc), com 1,1 milhão de descrições reais de notas fiscais (domínio público). Ela diminuiu os erros de categoria, mas o ganho de acertos ficou abaixo do mínimo combinado e o grupo NOVA piorou um pouco. Os números estão em "[Experimento com a DESCMERC](#experimento-com-a-descmerc)". Também não entrou a ampliação da lista a granel com cortes frescos de marcas que vendem ultraprocessados, testada para corrigir o viés de marca no grupo NOVA: ver "[Experimento do viés de marca no grupo NOVA](#experimento-do-viés-de-marca-no-grupo-nova)".
 
 A nota fiscal não escreve "Refrigerante Coca-Cola 2 litros", e sim "REFRI COCA COLA 2L 7894900". Por isso o treino transforma cada nome em várias versões no estilo da NFC-e: maiúsculas, sem acento, palavras abreviadas ou cortadas, peso, "KG" e código do produto no fim.
 
@@ -235,6 +235,52 @@ O que o experimento mostra, para a próxima rodada:
 - A DESCMERC **diminui os erros** de categoria (de 20 para 13), principalmente em Utilidades e Outros (de 7 para 2) e Limpeza e Higiene (de 2 para 0). Com ela o modelo erra menos e deixa mais itens sem resposta.
 - Sem limite de certeza o ganho seria de 6 itens (1,4 ponto) sem piorar a NOVA. Escolher o limite que mais favorece a DESCMERC seria ajustar o modelo ao conjunto de avaliação, e por isso não foi feito.
 - As diferenças são de poucos itens. Com mais notas reais no conjunto de avaliação o experimento pode dar outro resultado; ele se repete com dois comandos (ver "Retreinar e medir"). Para a DESCMERC entrar, o `treinar_modelo.py` precisa passar a somar a amostra (`amostrar_por_categoria` em `scripts/treino/dados_descmerc.py`) aos exemplos atuais.
+
+### Experimento do viés de marca no grupo NOVA
+
+Feito em 2026-12-08 (plano 009). Problema: cortes frescos saem como ultraprocessados quando a descrição traz uma marca que também vende ultraprocessados ("Frango Sadia Supreme" saía ultraprocessado com 95% de certeza). No Open Food Facts, quase todos os produtos dessas marcas são empanados, salsichas e presuntos, e o modelo aprendeu a marca em vez do produto. **Resultado: não entrou no modelo.** O modelo versionado continua o `2026-12-08-69ed9bef`, e `scripts/treino/itens_granel.csv` ficou como estava.
+
+**O que foi testado:** cinco linhas novas no fim de `itens_granel.csv` (no fim desta seção), todas com NOVA 1 e categoria Carnes e Proteínas, escritas pelo agente sem consultar o conjunto de avaliação: 12 nomes de peito e filé de frango, 18 de coxa, asa, frango inteiro e miúdos, 24 cortes bovinos, 17 cortes suínos e 4 de peru e pato. Os `complementos` trazem as marcas (Sadia, Seara, Perdigão, Aurora, Copacol, Pif Paf, Frimesa, Languiru, Lar, C Vale, Korin, Friboi, Swift, Maturatta, Minerva, Alibem, Pamplona e outras), além de "Resfriado", "Congelado" e "Bandeja". Temperados, Chester, Fiesta e peito de peru ficaram de fora, porque podem ser processados ou ultraprocessados. Antes de treinar, cada nome e cada combinação nome + complemento foi conferida com a normalização do modelo (`normalizar_texto_item`): três combinações com "Kg" ("Costela Suina Kg" e semelhantes) coincidiam com itens de avaliação, e o "Kg" saiu dos complementos da linha suína. As variações com o sufixo "KG" que o gerador acrescenta são retiradas pelo filtro de sempre do treino.
+
+**Como foi medido:** primeiro, o retreino com as listas atuais reproduziu exatamente o modelo versionado (`2026-12-08-69ed9bef`), para garantir que a diferença vem só das linhas novas. Depois, `treinar_modelo.py` com as linhas novas (modelo `2026-12-08-d12ade44`, 946 exemplos a mais, todos in natura) e `avaliar_modelo.py`, com o limite escolhido pela regra de sempre (maior saldo, piso de 80%). A regra de decisão foi fixada no plano antes de rodar: o grupo NOVA precisa ganhar acertos sem ganhar erros, e a categoria não pode perder acertos nem ganhar erros.
+
+| Modelo | Limite | Categoria certa (421) | Erros de categoria | "Não identificado" | Grupo NOVA certo (331) | Erros do grupo NOVA |
+|---|---|---|---|---|---|---|
+| **Atual (`69ed9bef`)** | **0,40 (pela regra)** | **395 (93,8%)** | **20** | **6 (1,4%)** | **271 (81,9%)** | **54** |
+| **Com as linhas novas (`d12ade44`)** | **0,40 (pela regra)** | **393 (93,3%)** | **20** | **8 (1,9%)** | **274 (82,8%)** | **52** |
+| Atual | 0,00 | 396 (94,1%) | 25 | 0 | 273 (82,5%) | — |
+| Com as linhas novas | 0,00 | 395 (93,8%) | 26 | 0 | 276 (83,4%) | — |
+
+Os erros do grupo NOVA contam as respostas erradas, sem os alimentos que ficaram "Não identificado" (6 antes, 5 depois). Nos produtos separados do treino, sem limite, a categoria foi de 88,2% para 87,7% e o grupo NOVA de 78,3% para 78,5%.
+
+Descrições escritas para o teste (não tiradas do conjunto de avaliação), com o grupo NOVA e a certeza:
+
+| Descrição | Atual | Com as linhas novas |
+|---|---|---|
+| Peito Frango Sadia Kg | ultraprocessado (0,52) | in natura (0,73) |
+| Frango Sadia Supreme | ultraprocessado (0,95) | ultraprocessado (0,73) |
+| Coxa Sobrecoxa Seara Resfriada | in natura (0,99) | in natura (0,99) |
+| Lombo Suino Perdigao Kg | in natura (0,93) | in natura (0,99) |
+| Picanha Friboi Kg | in natura (0,99) | in natura (0,99) |
+| Salsicha Hot Dog Sadia | ultraprocessado (1,00) | ultraprocessado (1,00) |
+| Empanado Frango Seara | ultraprocessado (0,99) | ultraprocessado (0,99) |
+| Nuggets Frango Sadia 300g | ultraprocessado (1,00) | ultraprocessado (0,99) |
+
+**Decisão: não entra.** O grupo NOVA cumpriu a regra (3 acertos a mais e 2 erros a menos), mas a categoria perdeu 2 acertos (de 395 para 393), com os mesmos 20 erros. A regra pede que a categoria não perca acertos.
+
+O que o experimento mostra, para a próxima rodada:
+
+- As linhas novas corrigem o viés quando a marca vem depois do corte ("Peito Frango Sadia Kg"), mas só baixam a certeza quando a marca fica no meio ("Frango Sadia Supreme"). No conjunto de avaliação, dois cortes de frango passaram a sair in natura, como esperado.
+- A perda na categoria não está nas carnes: dois não alimentos (um aparelho de barbear e um anzol) caíram logo abaixo do limite e viraram "Não identificado", e uma forma de pizza passou a sair como Lanches e Doces; um corte de frango saiu do erro, por isso os erros ficaram iguais. São poucos itens, perto do limite de certeza.
+- Trocar as linhas até passar na regra seria ajustar o modelo ao conjunto de avaliação, e por isso não foi feito. Com mais notas reais no conjunto de avaliação, o experimento pode ser repetido: acrescente as linhas abaixo ao fim de `itens_granel.csv`, rode `treinar_modelo.py` e compare com a tabela acima.
+
+```
+Peito Frango|Peito de Frango Resfriado|File Peito Frango|File de Frango|Filezinho de Frango|Sassami|Peito Frango Desossado|Peito Frango Congelado Iqf|File Peito Frango Congelado|Peito de Frango em Cubos|Tiras de Frango|Frango em Cubos Congelado;Carnes e Proteínas;1;Sadia|Seara|Perdigao|Aurora|Copacol|Pif Paf|Frimesa|Languiru|Lar|Coasul|C Vale|Jaguafrangos|Korin|Dalia|Seara Resfriado|Sadia Congelado|Perdigao Kg|Aurora Bandeja
+Coxa Sobrecoxa Frango|Coxa Frango Congelada|Sobrecoxa Frango Desossada|Asa Frango Congelada|Coxinha Asa Frango Congelada|Meio Asa Frango Congelado|Frango Inteiro Congelado|Frango Congelado|Frango Resfriado Inteiro|Frango Supreme|Frango Passarinho Congelado|Galinha Inteira|Galeto Congelado|Coracao Frango Congelado|Moela Frango Congelada|Figado Frango Congelado|Pe de Frango|Dorso de Frango;Carnes e Proteínas;1;Sadia|Seara|Perdigao|Aurora|Copacol|Pif Paf|Frimesa|Languiru|Lar|Coasul|C Vale|Jaguafrangos|Korin|Dalia|Bello Alimentos|Kg|Bandeja|Pacote 1kg
+Picanha Bovina|Alcatra Bovina|Contra File Bovino|File Mignon Bovino|Maminha Bovina|Fraldinha Bovina|Cupim Bovino|Patinho Bovino|Coxao Mole Bovino|Coxao Duro Bovino|Acem Bovino|Musculo Bovino Resfriado|Costela Bovina Resfriada|Carne Moida Bovina|Carne Bovina Moida Congelada|Bife Bovino|Bife de Contra File|Ancho Bovino|Chorizo Bovino|Prime Rib|Short Rib|Denver Steak|Flat Iron|Ponta de Peito Bovina;Carnes e Proteínas;1;Friboi|Swift|Maturatta|Minerva|Marfrig|JBS|1953 Friboi|Bassi|Estancia 92|VPJ|Angus|Novilho|Kg|a Vacuo|Resfriado|Congelado|Peca
+Lombo Suino|Bisteca Suina|Pernil Suino|Costela Suina|Costelinha Suina Congelada|Paleta Suina|File Mignon Suino|Copa Lombo Suina|Panceta Suina|Carre Suino|Picanha Suina|Barriga Suina|Suino em Cubos|Carne Suina Moida|Pe Suino|Joelho Suino|Orelha Suina Fresca;Carnes e Proteínas;1;Sadia|Seara|Perdigao|Aurora|Frimesa|Alibem|Pamplona|Pif Paf|Languiru|Majestade|Dalia|Friella|Swift|Resfriado|Congelado|Bandeja|a Vacuo
+Peru Inteiro Congelado|Coxa de Peru|Sobrecoxa de Peru|Pato Congelado;Carnes e Proteínas;1;Sadia|Perdigao|Seara|Aurora|Kg|Congelado|Resfriado
+```
 
 ## O que nunca fazer
 

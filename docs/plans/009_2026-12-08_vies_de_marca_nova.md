@@ -29,7 +29,11 @@ Se não cumprir, o modelo atual fica, o experimento é documentado em `docs/MODE
 
 ## Pronto quando
 
-- [ ] Números antes e depois documentados em `docs/MODELO_IA.md`.
-- [ ] A decisão seguiu a regra acima.
-- [ ] Teste de regressão do viés de marca em `tests/test_modelo_proprio.py` (só se o modelo novo entrar).
-- [ ] Gate 2 passa.
+- [x] Números antes e depois documentados em `docs/MODELO_IA.md`.
+- [x] A decisão seguiu a regra acima.
+- [x] Teste de regressão do viés de marca em `tests/test_modelo_proprio.py` (só se o modelo novo entrar). Não se aplica: o modelo novo não entrou (ver "Resultado").
+- [x] Gate 2 passa.
+
+## Resultado
+
+**Não entrou.** Com as linhas novas, o grupo NOVA ganhou 3 acertos (271 para 274 de 331) e perdeu 2 erros (54 para 52), mas a categoria perdeu 2 acertos (395 para 393 de 421, com os mesmos 20 erros), e a regra pede que ela não perca acertos. O modelo `2026-12-08-69ed9bef` e `scripts/treino/itens_granel.csv` ficaram como estavam. Números e linhas testadas em [MODELO_IA.md](../MODELO_IA.md#experimento-do-viés-de-marca-no-grupo-nova).
