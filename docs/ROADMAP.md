@@ -16,7 +16,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 1 | Leitura real da nota (QR Code → SEFAZ) | Concluída | [002](plans/done/002_2026-12-07_leitura_real_nfce.md) |
 | 1.5 | Qualidade: gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code | Concluída | [003](plans/done/003_2026-12-08_qualidade_gates.md) |
 | 2 | Modelo de IA próprio para categorizar itens | Concluída | [004](plans/done/004_2026-12-08_modelo_ia_proprio.md) |
-| 3 | Feedback financeiro e nutricional + monitoramento | A fazer | — |
+| 3 | Feedback financeiro e nutricional + monitoramento | Em andamento | [005](plans/005_2026-12-08_feedback_monitoramento.md) |
 | 4 | IA externa opcional e plugável | A fazer | — |
 | 5 | Documentação, skills e entrega | A fazer | — |
 
@@ -41,8 +41,13 @@ Um modelo pequeno, treinado por nós, que categoriza os itens (categoria de gast
 **Pronta quando:** a taxa de acerto é medida com produtos que o modelo nunca viu, o número está documentado, e itens com baixa certeza aparecem como "não identificado". ✔ Em 421 itens reais: 94% de acerto da categoria, 82% do grupo NOVA e 1% de "Não identificado" (guia em [`MODELO_IA.md`](MODELO_IA.md)).
 
 ### Fase 3 — Feedback e monitoramento
-Indicadores de saúde financeira e nutricional calculados pelo código, evolução dos gastos ao longo do tempo, texto de feedback e gráficos. Inclui dados de exemplo para demonstração.
-**Pronta quando:** o painel mostra o feedback de uma nota e do conjunto de notas, funciona mesmo com o banco vazio (dados de exemplo) e os gráficos não dependem de internet (bibliotecas dentro do projeto).
+Indicadores calculados pelo código, evolução dos gastos ao longo do tempo, texto de feedback e gráficos. Inclui dados de exemplo para demonstração.
+- **Financeiro:** para onde vai o dinheiro (essenciais e dispensáveis), tendência mensal e maiores gastos.
+- **Nutricional:** parte do valor em cada grupo NOVA, com faixas para os ultraprocessados baseadas no Guia Alimentar para a População Brasileira, tendência e os itens que mais pesam.
+- **Perfil da casa (opcional):** renda, pessoas e meta mensal, com simulação sem salvar; libera gasto por pessoa, uso da meta e parte da renda (referência: POF 2017-2018 do IBGE).
+- Pendências herdadas da Fase 2: totais do `/api/analytics`, `/api/scan-html` só em demonstração e validação de cada salto do redirecionamento da SEFAZ.
+
+**Pronta quando:** cada indicador tem teste com números conhecidos, o painel mostra o feedback de uma nota e do período, funciona com o banco vazio (dados de exemplo, sem misturar com as notas reais) e os gráficos e a câmera não dependem de internet (bibliotecas dentro do projeto).
 
 ### Fase 4 — IA externa opcional
 Conexão com qualquer serviço de IA que siga o padrão compatível com OpenAI, configurada apenas pelo `.env`. Usada só para enriquecer o texto do feedback.
@@ -83,6 +88,7 @@ As camadas 1 e 2 rodam **dentro** do programa. A camada 3 fica **fora**: é o ag
 | Receitas de manutenção em `.agents/skills/`, escritas quando cada tipo de mudança é feito pela primeira vez | O passo a passo já chega testado e o agente só carrega a receita quando precisa; evita documentar o que ainda não existe |
 | Modelo próprio com `scikit-learn`, treinado com o Open Food Facts (ODbL) e medido em itens reais de notas, anonimizados | Confirmado pelo usuário em 2026-12-08; é a única base aberta com grupo NOVA de produtos brasileiros |
 | Limite de certeza do modelo próprio: o de maior saldo (acertos menos erros), com piso de 80% de acerto da categoria | Só o maior saldo podia derrubar o acerto abaixo de 80%; só o piso deixava 19% dos itens sem classificação com o modelo atual |
+| Perfil da casa opcional (renda, pessoas e meta), salvo só no banco local, sem login | Dá contexto ao gasto sem exigir cadastro; a renda é dado sensível e nunca vai para a IA externa |
 | Agente de terminal pode substituir as camadas 1 e 2, por um módulo próprio (`agente_cli`) | Quem já usa um agente não precisa de modelo local nem de chave de API; o módulo separado segue a regra de uma responsabilidade por módulo |
 
 ## Extras (só se sobrar tempo)

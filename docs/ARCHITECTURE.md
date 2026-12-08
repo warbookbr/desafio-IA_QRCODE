@@ -165,7 +165,7 @@ Os modelos vêm do repositório `WeChatCV/opencv_3rdparty`, branch `wechat_qrcod
 
 As próximas fases do roadmap alteram esta arquitetura. Este documento será atualizado quando cada uma for concluída.
 
-- **Fase 2 (em andamento):** o modelo próprio já é o classificador principal; falta ampliar o conjunto de avaliação para pelo menos 150 itens reais rotulados.
+- **Fase 3 (em andamento):** um módulo novo de indicadores, perfil da casa opcional, feedback do período e bibliotecas do painel dentro do projeto ([plano 005](plans/005_2026-12-08_feedback_monitoramento.md)).
 - **Fase 4:** a IA externa passa a ser qualquer serviço compatível com o padrão OpenAI, configurado pelo `.env`, e só enriquece o texto do feedback.
 
 ## Arquitetura anterior (descontinuada)

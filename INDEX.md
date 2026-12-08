@@ -86,3 +86,4 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `docs/plans/done/002_2026-12-07_leitura_real_nfce.md` | Plano da leitura real da NFC-e (Fase 1) | Concluído |
 | `docs/plans/done/003_2026-12-08_qualidade_gates.md` | Plano de gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code (Fase 1.5) | Concluído |
 | `docs/plans/done/004_2026-12-08_modelo_ia_proprio.md` | Plano do modelo de IA próprio, com as correções da revisão de 2026-12-08 (Fase 2) | Concluído |
+| `docs/plans/005_2026-12-08_feedback_monitoramento.md` | Plano do feedback financeiro e nutricional, perfil da casa e monitoramento (Fase 3) | Em andamento |
