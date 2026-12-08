@@ -46,8 +46,8 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 |---|---|---|
 | `scripts/treino/baixar_open_food_facts.py` | Lê o CSV do Open Food Facts em streaming e grava só os produtos do Brasil em `dados_treino/` (fora do git) | Implementado |
 | `scripts/treino/dados_treino.py` | Mapa de categorias do Open Food Facts, rótulo NOVA e variações no formato da NFC-e | Implementado |
-| `scripts/treino/itens_granel.csv` | Lista própria de hortifruti, açougue, frios e padaria a granel | Implementado |
-| `scripts/treino/nao_alimentos.csv` | Lista própria de limpeza, higiene e utilidades | Implementado |
+| `scripts/treino/itens_granel.csv` | Lista própria de hortifruti, açougue, frios, laticínios, padaria e mercearia básica, com grupo NOVA e complementos | Implementado |
+| `scripts/treino/nao_alimentos.csv` | Lista própria de limpeza, higiene e utilidades (cozinha, casa, jardim, pesca, vestuário e outras) | Implementado |
 | `scripts/treino/treinar_modelo.py` | Treina, mede em produtos separados, escolhe o limite de certeza e grava o modelo | Implementado |
 | `scripts/treino/avaliar_modelo.py` | Acerto de categoria e NOVA e taxa de "Não identificado" no conjunto de avaliação | Implementado |
 

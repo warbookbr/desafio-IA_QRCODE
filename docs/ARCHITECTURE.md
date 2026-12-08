@@ -53,13 +53,17 @@ Desde o plano 004 (Fase 2), quem classifica os itens é um modelo pequeno treina
 | Fonte | O que entra | Exemplos |
 |---|---|---|
 | Open Food Facts, produtos com `en:brazil` em `countries_tags` | Nome do produto e marca; categorias do Open Food Facts mapeadas para as categorias de gasto (`MAPA_CATEGORIAS` em `scripts/treino/dados_treino.py`) e `nova_group` como grupo NOVA | 71.684 |
-| `scripts/treino/itens_granel.csv` (lista própria) | Hortifruti, açougue, frios e padaria vendidos a granel, que quase não existem no Open Food Facts | 1.327 |
-| `scripts/treino/nao_alimentos.csv` (lista própria) | Limpeza, higiene e utilidades (o Open Food Facts só tem alimentos) | 1.612 |
+| `scripts/treino/itens_granel.csv` (lista própria) | Hortifruti, cortes de carne, miúdos, peixes, frios, laticínios, padaria, grãos, farinhas, massas, ingredientes, temperos e conservas, com o grupo NOVA de cada linha; a coluna opcional `complementos` junta ao nome o que a nota costuma trazer ("Resfriado", "Bandeja", uma marca) | 1.327 |
+| `scripts/treino/nao_alimentos.csv` (lista própria) | Limpeza, higiene e utilidades por família: cozinha, mesa, casa, jardim, pesca, vestuário, calçados, ferramentas, papelaria, pet (o Open Food Facts só tem alimentos) | 1.612 |
 
 - O recorte de 2026-12-08 tem 37.208 produtos do Brasil com nome (de 4.954.788 na base). Só 11.459 têm alguma categoria e 7.733 têm grupo NOVA; entram no treino os 11.438 que têm categoria mapeada ou grupo NOVA. Uma parte dos produtos marcados como vendidos no Brasil tem nome em espanhol.
 - **Volume pequeno no Open Food Facts:** Hortifruti (74 produtos, muitos processados, como coco ralado, leite de coco e polpas) e Carnes (495, a maioria industrializada: empanados, embutidos, hambúrgueres). Também são poucos os não alimentos de Utilidades (só da lista própria). Por isso a lista própria de itens a granel. Os itens de Hortifruti do conjunto de avaliação são, na prática, medidos contra essa lista.
 - Cada nome gera variações no formato da NFC-e: maiúsculas, sem acento, palavras abreviadas ("REFRIGERANTE" → "REFRI"), cortadas ou sem vogais, peso ("2L", "500 G"), "KG" e código do produto no fim. No total, 74.610 exemplos.
 - Exemplos iguais (depois da normalização) a um item do conjunto de avaliação são retirados do treino; no treino atual, 13 saíram.
+- **Rodada 2 do treino (2026-12-08):** as listas próprias foram ampliadas (granel de 326 para 2.015 nomes; não alimentos de 122 para 1.230 tipos), escritas de memória pelo agente, sem consultar as descrições do conjunto de avaliação. Os números dos exemplos na tabela acima e as medições abaixo são do treino anterior e serão refeitos no retreino final.
+- **Mapa de categorias revisto:** tapioca, amidos, granola e coco ralado saem do Hortifruti (o Open Food Facts os marca como "vegetais" ou "frutas") e vão para Alimentação Básica; frutas secas e castanhas vão para Lanches e Doces; categorias em espanhol (sobremesas, sorvetes, molhos, pães, cereais) ganham categoria de gasto, e os suplementos em espanhol são descartados.
+- **Pesos no ajuste** (`scripts/treino/treinar_modelo.py`): os exemplos da lista a granel pesam 2 (`PESO_POR_FONTE`), porque descrevem o que mais aparece nas notas e são poucos perto do Open Food Facts. Na categoria, as classes pesam o mesmo (`EQUILIBRIO_CATEGORIA = 1`). No grupo NOVA, a compensação das classes pequenas é parcial (`EQUILIBRIO_NOVA = 0,5`): com compensação total, o modelo trocava mais ultraprocessados por processados do que ganhava nas classes pequenas. Os valores foram escolhidos nos produtos separados do treino, não no conjunto de avaliação.
+- **Validação interna por tipo:** nos não alimentos, todas as marcas e materiais de um mesmo tipo ("Frigideira") ficam do mesmo lado da divisão entre treino e validação, para a medição não contar como acerto um tipo já visto com outra marca.
 - O download (`scripts/treino/baixar_open_food_facts.py`) lê o CSV completo em streaming e grava só o recorte em `dados_treino/`, fora do git. O app nunca baixa nada.
 
 **Atribuição:** os dados de produtos vêm do [Open Food Facts](https://world.openfoodfacts.org), disponibilizados sob a [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). O recorte e os exemplos gerados a partir dele são obras derivadas sob a mesma licença; o recorte bruto não é versionado e pode ser refeito pelo script.
@@ -80,7 +84,7 @@ Medido em 2026-12-08, modelo `2026-12-08-cb57d508`, com `scripts/treino/avaliar_
 - Com 19 itens o acerto parecia 89%; com 421 ficou em 80%. O conjunto maior é a medida confiável.
 - Erros de categoria mais comuns: utensílios, material de pesca e sementes (Utilidades) indo para Lanches ou Bebidas, porque a lista de não alimentos quase não tem esses itens; carnes e itens básicos indo para Lanches e Doces.
 - Erros de NOVA: confusão entre processado e ultraprocessado, e alimentos in natura marcados como ultraprocessados. O Open Food Facts quase não tem hortifruti nem carne fresca e puxa os alimentos para ultraprocessado.
-- Próximo passo do plano: ampliar as listas próprias (utilidades, granel, carnes) e reequilibrar os grupos NOVA no treino, e medir de novo nos mesmos 421 itens.
+- Feito na rodada 2 do treino: listas próprias ampliadas (utilidades, granel, carnes) e grupos NOVA reequilibrados; ver "Dados de treino". Falta refazer as medições desta seção depois da revisão dos rótulos.
 
 **Produtos separados do treino (15% dos produtos, com todas as variações):** medida maior, mas em texto gerado a partir do Open Food Facts e das listas, não em texto real de nota.
 

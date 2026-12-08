@@ -65,7 +65,7 @@ Feito: `tests/fixtures/avaliacao_itens_reais.csv` tem 421 descrições distintas
 - Ordem na classificação: cache → modelo próprio → plano B por regras. O Gemini deixa de classificar itens; a IA externa passa a servir só para o texto do feedback (Fase 4).
 - O treino roda por um script em `scripts/`, e o teste de acerto é marcado como `lento` (Gate 3).
 
-Feito: modelo `2026-12-08-cb57d508` (JSON + NPZ, 393 KB, sem `pickle`), limite de certeza 0,40: o maior limite que mantém pelo menos 80% de acerto da categoria (decisão do usuário em 2026-12-08). **Próximo passo:** ampliar as listas próprias (utilidades, granel, carnes) e reequilibrar os grupos NOVA no treino. O Gemini não classifica mais itens.
+Feito: modelo `2026-12-08-cb57d508` (JSON + NPZ, 393 KB, sem `pickle`), limite de certeza 0,40: o maior limite que mantém pelo menos 80% de acerto da categoria (decisão do usuário em 2026-12-08). **Rodada 2 do treino (2026-12-08):** listas próprias ampliadas (utilidades, granel, carnes, mercearia básica), mapa de categorias do Open Food Facts revisto, peso 2 para a lista a granel e compensação parcial das classes no grupo NOVA. Os números desta seção ainda são do modelo anterior; serão refeitos no retreino final, depois da revisão dos rótulos. O Gemini não classifica mais itens.
 
 ### Etapa 5 — Documentação ✔
 
