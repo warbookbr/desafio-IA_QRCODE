@@ -62,10 +62,10 @@ QUANTIDADE_ULTRA_QUE_MAIS_PESAM = 5
 # --- Parte da renda: referência da POF 2017-2018 ----------------------------------
 
 # Salário mínimo usado para converter a renda informada em salários mínimos e escolher
-# a classe de rendimento da POF. Decreto nº 12.342/2024 (vigente em 2025).
+# a classe de rendimento da POF. Decreto nº 12.797/2025 (vigente em 2026).
 # Atualize os dois juntos quando mudar o salário mínimo.
-SALARIO_MINIMO_REFERENCIA = 1518.00
-ANO_SALARIO_MINIMO_REFERENCIA = 2025
+SALARIO_MINIMO_REFERENCIA = 1621.00
+ANO_SALARIO_MINIMO_REFERENCIA = 2026
 
 # Fonte e números conferidos: docs/pesquisa/002_referencias_feedback.md.
 FONTE_POF = "IBGE, POF 2017-2018: Primeiros resultados (Tabelas 6 e 11)"
