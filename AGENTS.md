@@ -74,7 +74,7 @@ Cada módulo tem uma única responsabilidade. Não misture.
 3. Cada teste usa um banco temporário (`tmp_path` + `DATABASE_PATH`), nunca `data/app.db`.
 4. **Gates:** durante o trabalho, rode o Gate 1 (`scripts/gates.py rapido`, o mesmo do pre-commit). Antes de concluir, rode o Gate 2 (`scripts/gates.py completo`). Se mexeu em algo coberto por teste `lento` (navegador, ferramentas de `scripts/dev/`), rode também o Gate 3. Só diga que está pronto com os gates passando.
 5. Teste demorado ou que depende de navegador leva `@pytest.mark.lento`. Ao criar um arquivo de teste ou módulo novo, inclua-o no mapa de `scripts/gates.py`.
-6. **O que o Gate 2 confere na documentação (bloqueia):** todo arquivo versionado aparece no `INDEX.md`; todo link relativo dos `.md` aponta para algo que existe; todo `tests/....py` e `test_...` citado no `docs/BASE_CONTRACT.md` existe; toda variável de ambiente lida em `modules/` e `main.py` está no `.env.example`; todo `tests/test_*.py` e toda pasta de `modules/` estão no `MAPA_TESTES`; no máximo um plano ativo em `docs/plans/` e o status do roadmap combina com a pasta do plano. O Gate 1 só avisa (sem bloquear) sobre links quebrados e mapa nos arquivos alterados, e lembra de rodar `scripts/dev/capturar_readme.py` quando `static/` muda e a captura do README não.
+6. **O que o Gate 2 confere na documentação (bloqueia):** todo arquivo versionado aparece no `INDEX.md`; todo link relativo dos `.md` aponta para algo que existe; todo `tests/....py` e `test_...` citado no `docs/BASE_CONTRACT.md` existe; toda variável de ambiente lida em `modules/` e `main.py` está no `.env.example`; todo `tests/test_*.py` e toda pasta de `modules/` estão no `MAPA_TESTES`; no máximo dois planos ativos em `docs/plans/` e o status do roadmap combina com a pasta do plano. O Gate 1 só avisa (sem bloquear) sobre links quebrados e mapa nos arquivos alterados, e lembra de rodar `scripts/dev/capturar_readme.py` quando `static/` muda e a captura do README não.
 
 ## Ajustes na interface
 
@@ -98,9 +98,9 @@ Use as ferramentas de `scripts/dev/`, que não precisam de internet nem tocam no
 ## Roadmap e planos
 
 - `docs/ROADMAP.md` é a visão macro: fases, ordem, status e decisões fechadas. **Leia antes de começar qualquer trabalho.**
-- `docs/plans/` guarda a visão micro: um plano por fase, um plano ativo por vez (regras em `docs/plans/README.md`).
+- `docs/plans/` guarda a visão micro: um plano por fase, no máximo dois planos ativos ao mesmo tempo, cada um na sua worktree (regras em `docs/plans/README.md`).
 - `docs/pesquisa/` guarda o que foi pesquisado antes de decidir: pergunta, fontes (com licença), achados, decisão e pendências (regras em `docs/pesquisa/README.md`). Antes de pesquisar, veja se o tema já existe. Registre só o que foi verificado.
-- Trabalhe apenas no plano ativo. Ao concluí-lo, mova-o para `done/` e atualize o roadmap.
+- Trabalhe apenas no seu plano ativo. Com dois ativos, cada fase fica numa worktree e branch próprias; ao juntar, resolva os conflitos de `ROADMAP.md` e `INDEX.md` mantendo as duas mudanças. Ao concluir um plano, mova-o para `done/` e atualize o roadmap.
 - Não implemente nada que esteja fora do roadmap sem antes registrar a mudança nele.
 
 ## Documentação

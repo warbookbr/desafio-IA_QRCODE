@@ -368,14 +368,19 @@ def test_planos_e_roadmap_coerentes(tmp_path):
     assert gates.problemas_dos_planos(tmp_path) == []
 
 
+def test_dois_planos_ativos_sao_permitidos(tmp_path):
+    _planos(tmp_path, ativos=("002_atual.md", "003_outro.md"))
+    assert gates.problemas_dos_planos(tmp_path) == []
+
+
 @pytest.mark.parametrize(
     "opcoes, trecho",
     [
-        ({"ativos": ("002_atual.md", "003_outro.md")}, "2 planos ativos"),
+        ({"ativos": ("002_atual.md", "003_outro.md", "004_mais.md")}, "3 planos ativos"),
         ({"s1": "Em andamento"}, "plans/done/001_base.md está em done/"),
         ({"s2": "Concluída"}, "plans/002_atual.md está ativo"),
     ],
-    ids=["dois-ativos", "done-sem-concluida", "ativo-concluido"],
+    ids=["tres-ativos", "done-sem-concluida", "ativo-concluido"],
 )
 def test_planos_e_roadmap_incoerentes(tmp_path, opcoes, trecho):
     _planos(tmp_path, **opcoes)

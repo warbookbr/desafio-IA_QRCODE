@@ -434,16 +434,17 @@ def avisos_do_mapa(arquivos: list[str], raiz: Path = RAIZ) -> list[str]:
 
 
 PASTA_PLANOS = "docs/plans"
+LIMITE_PLANOS_ATIVOS = 2
 ARQUIVO_ROADMAP = "docs/ROADMAP.md"
 PADRAO_LINK_PLANO = re.compile(r"\]\((plans/[^)#\s]+)")
 
 
 def problemas_dos_planos(raiz: Path = RAIZ) -> list[str]:
-    """Um plano ativo no máximo; status do roadmap combina com a pasta do plano."""
+    """No máximo LIMITE_PLANOS_ATIVOS planos ativos; status do roadmap combina com a pasta do plano."""
     problemas = []
     pasta = raiz / PASTA_PLANOS
     ativos = sorted(c.name for c in pasta.glob("*.md") if c.name != "README.md")
-    if len(ativos) > 1:
+    if len(ativos) > LIMITE_PLANOS_ATIVOS:
         problemas.append(f"{PASTA_PLANOS}/: {len(ativos)} planos ativos ({', '.join(ativos)}).")
     roadmap = raiz / ARQUIVO_ROADMAP
     if not roadmap.is_file():

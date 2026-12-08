@@ -5,11 +5,11 @@ Escopo: planos de implementação do projeto. Cada plano detalha **uma fase** do
 - **Roadmap:** visão macro — quais fases existem e em que estado estão.
 - **Plano:** visão micro — como implementar uma fase, passo a passo.
 
-O plano ativo e o estado de cada fase estão na tabela do [`ROADMAP`](../ROADMAP.md).
+Os planos ativos e o estado de cada fase estão na tabela do [`ROADMAP`](../ROADMAP.md).
 
 ## Regras de Ciclo de Vida
 
-1. **Apenas um plano ativo por vez** na raiz de `docs/plans/`.
+1. **No máximo dois planos ativos ao mesmo tempo** na raiz de `docs/plans/`, de fases que não dependem uma da outra. Cada um é feito numa worktree e branch próprias.
 2. **Nomenclatura:** `NNN_YYYY-MM-DD_nome.md` para o plano e `NNN_YYYY-MM-DD_nome_REPORT.md` para o relatório de conclusão.
 3. **Todo plano aponta para a fase do roadmap** que ele implementa e termina com uma lista "Pronto quando".
 4. **Pastas de estado:**
