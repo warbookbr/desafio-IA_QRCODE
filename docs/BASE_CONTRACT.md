@@ -6,7 +6,7 @@ Este documento registra os requisitos obrigatórios do desafio e os vincula aos 
 |---|---|---|---|---|
 | `REQ-01` | Leitura de QR Code de NFC-e (foto, câmera ou link colado) | `modules/qr_sefaz/`, `modules/api_ui/` | `tests/test_qr_sefaz.py`, `tests/test_qr_robustez.py`, `tests/test_api_dashboard.py` | Implementado |
 | `REQ-02` | Extração dos itens, quantidades, valores, total e data na SEFAZ | `modules/qr_sefaz/` | `tests/test_qr_sefaz.py`, `tests/test_api_dashboard.py` | Implementado |
-| `REQ-03` | Categorização automática dos itens com IA (financeiro e nutricional) | `modules/ai_categorizer/` | `tests/test_ai_categorizer.py` | Planejado |
+| `REQ-03` | Categorização automática dos itens com IA (financeiro e nutricional) | `modules/ai_categorizer/`, `scripts/treino/` | `tests/test_ai_categorizer.py`, `tests/test_modelo_proprio.py`, `tests/test_treino.py`, `tests/test_storage.py` | Implementado; medição preliminar (19 itens reais, meta 150) |
 | `REQ-04` | Monitoramento de gastos no mercado ao longo do tempo | `modules/storage/`, `modules/api_ui/` | `tests/test_storage.py`, `tests/test_api_dashboard.py` | Planejado |
 | `REQ-05` | Feedback de saúde financeira e nutricional (textual e/ou gráfico) | `modules/ai_categorizer/` | `tests/test_ai_categorizer.py` | Planejado |
 
@@ -32,13 +32,32 @@ Nenhum teste usa internet: a SEFAZ é simulada (`sefaz_simulada` em `tests/conft
 
 **Limite conhecido:** a SEFAZ não aceita consulta só pela chave de 44 dígitos (exige o código de segurança que vem no link do QR Code). Por isso a entrada alternativa é colar o link.
 
-## REQ-03 e REQ-05 — comportamentos já garantidos
+## REQ-03 — categorização pelo modelo próprio
 
-A categorização e o feedback ainda estão em construção (Fase 2). Estes comportamentos já têm teste:
+Os itens são classificados por um modelo treinado no projeto (`modules/ai_categorizer/modelo_proprio.py`), sem chave e sem internet. Os testes rápidos usam um modelo pequeno treinado na hora com uma amostra sintética; os testes do modelo real são `lento` (Gate 3). Medição e limites em [`ARCHITECTURE.md`](ARCHITECTURE.md#medição-do-modelo).
 
 | Comportamento | Teste |
 |---|---|
-| Sem chave de IA, o plano B por regras classifica os itens reconhecidos e grava no cache | `test_categorizar_itens_fallback_e_cache` |
+| Ordem cache → modelo próprio → plano B; o cache grava origem e versão do modelo | `test_modelo_proprio_classifica_e_grava_origem_e_versao` |
+| Item com certeza abaixo do limite vira "Não identificado", sem cair nas regras, e não vai para o cache | `test_baixa_certeza_vira_nao_identificado_sem_usar_as_regras`, `test_abaixo_do_limite_vira_nao_identificado` |
+| Modelo ausente, corrompido ou com erro: o plano B por regras classifica | `test_modelo_com_defeito_cai_no_plano_b`, `test_sem_arquivos_ou_com_arquivo_invalido_nao_ha_modelo`, `test_categorizar_itens_fallback_e_cache` |
+| O Gemini não classifica itens, mesmo com chave | `test_com_chave_do_gemini_os_itens_nao_vao_para_o_gemini` |
+| Saída do modelo validada por Pydantic; não alimento recebe "Não aplicável" | `test_modelo_classifica_com_saida_validada` |
+| Cache reaproveitado só de origem mais forte ou da mesma origem e versão; classificações antigas do plano B são refeitas | `test_regra_de_reaproveitamento_do_cache`, `test_cache_de_versao_desconhecida_e_refeito`, `test_cache_das_regras_e_refeito_pelo_modelo`, `test_cache_da_mesma_versao_do_modelo_nao_chama_o_modelo`, `test_cache_de_origem_mais_forte_e_reaproveitado` |
+| Banco antigo é migrado sem perder dados; o schema é conferido uma vez por processo | `test_migracao_do_cache_antigo_preserva_dados`, `test_schema_e_criado_uma_vez_por_processo` |
+| Modelo salvo sem `pickle`, com versão derivada dos pesos | `test_modelo_salvo_e_lido_sem_pickle`, `test_versao_muda_quando_os_pesos_mudam`, `test_modelo_real_e_pequeno_e_tem_versao_dos_pesos` (lento) |
+| Treino: só produtos do Brasil, mapa de categorias, variações no formato da NFC-e, listas próprias válidas | `test_filtro_mantem_so_produtos_do_brasil_com_nome`, `test_mapa_de_categorias_prefere_a_mais_especifica`, `test_variacoes_imitam_o_texto_da_nfce`, `test_exemplos_da_amostra_do_open_food_facts`, `test_listas_proprias_sao_validas` |
+| Conjunto de avaliação = itens reais das fixtures, e nenhum deles entra no treino | `test_conjunto_de_avaliacao_tem_os_itens_reais_das_fixtures`, `test_itens_de_avaliacao_nunca_entram_no_treino` |
+| O limite de certeza maximiza acertos menos erros; os números documentados batem com o modelo versionado | `test_limite_escolhido_maximiza_acertos_menos_erros`, `test_acerto_do_modelo_real_no_conjunto_de_avaliacao` (lento) |
+
+**Limite conhecido:** o conjunto de avaliação tem 19 descrições (21 itens) rotuladas pelo agente de IA, ainda sem revisão do usuário. É pouco para uma medição confiável; a meta é 150.
+
+## REQ-05 — comportamentos já garantidos
+
+O feedback ainda está em construção (Fase 3). Estes comportamentos já têm teste:
+
+| Comportamento | Teste |
+|---|---|
 | Item que as regras não reconhecem vira "Não identificado" e não vai para o cache | `test_item_desconhecido_vira_nao_identificado_e_nao_vai_para_cache` |
 | O feedback informa quanto do valor ficou sem classificação e calcula os percentuais só sobre o que foi identificado | `test_diagnostico_informa_valor_sem_classificacao`, `test_gerar_diagnostico_nota` |
 | Classificação e diagnóstico não travam o servidor enquanto a IA responde | `test_processamento_da_nota_nao_trava_o_servidor` |

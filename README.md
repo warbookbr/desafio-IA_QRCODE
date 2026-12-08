@@ -17,10 +17,10 @@ Requer Python 3.11 ou mais novo. Os comandos abaixo são para o Windows PowerShe
    ```powershell
    .\.venv\Scripts\python.exe -m pip uninstall -y opencv-python-headless
    ```
-2. **Configurar variáveis de ambiente (opcional; sem chave de API o sistema usa o plano B por regras):**
+2. **Configurar variáveis de ambiente (opcional):** os itens são classificados pelo modelo próprio, que já vem no projeto e roda sem chave e sem internet. A chave do Gemini é opcional e só muda o texto do diagnóstico.
    ```powershell
    copy .env.example .env
-   # Preencha GEMINI_API_KEY se quiser a classificação pelo Gemini
+   # Preencha GEMINI_API_KEY se quiser o texto do diagnóstico pelo Gemini
    ```
 3. **Subir a aplicação (API + painel web):**
    ```powershell
@@ -51,12 +51,28 @@ Requer Python 3.11 ou mais novo. Os comandos abaixo são para o Windows PowerShe
 - **Auditoria da interface:** `.\.venv\Scripts\python.exe scripts/dev/auditar_interface.py` sobe o servidor de demonstração, abre o painel no tamanho de desktop e de celular, salva screenshots em `auditoria_interface/` e lista erros do console e requisições com falha. Com `--sem-internet`, bloqueia no navegador tudo que não for o servidor local.
 - **Comparação de detectores de QR Code:** `.\.venv\Scripts\python.exe scripts/dev/comparar_detectores_qr.py --fotos PASTA` mede a leitura em imagens sintéticas degradadas e, se informada, em uma pasta de fotos reais. Resultado em `docs/ARCHITECTURE.md`.
 
+## Modelo próprio de classificação (`scripts/treino/`)
+
+Os itens da nota são classificados (categoria de gasto e escala NOVA) por um modelo pequeno treinado no projeto: n-gramas de caracteres com regressão logística (`scikit-learn`), 392 KB em `modules/ai_categorizer/modelo/`. Item com pouca certeza aparece como "Não identificado". O app nunca baixa nada; só o treino usa a internet.
+
+Para treinar de novo (opcional; o modelo treinado já está no repositório):
+
+```powershell
+.\.venv\Scripts\python.exe scripts/treino/baixar_open_food_facts.py   # recorte do Brasil em dados_treino/ (fora do git)
+.\.venv\Scripts\python.exe scripts/treino/treinar_modelo.py           # treina, mede e grava o modelo
+.\.venv\Scripts\python.exe scripts/treino/avaliar_modelo.py           # acerto no conjunto de avaliação
+```
+
+Medição atual (2026-12-08), em 19 itens reais de NFC-e que o modelo nunca viu: 17 de 19 categorias certas, 11 de 18 grupos NOVA certos, nenhum "Não identificado". É uma medição preliminar: o conjunto ainda é pequeno (a meta é 150 itens) e os rótulos precisam de revisão. Detalhes em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#modelo-próprio-de-classificação).
+
+**Dados de treino e licença:** os dados de produtos vêm do [Open Food Facts](https://world.openfoodfacts.org), sob a [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). O modelo e os exemplos gerados a partir desses dados são obras derivadas sob a mesma licença. Itens a granel e não alimentos vêm de listas próprias (`scripts/treino/itens_granel.csv` e `nao_alimentos.csv`).
+
 ## Arquitetura e Conceitos de Engenharia de IA
 
 - **Monólito Modular (`modules/`):**
   - `modules/qr_sefaz/`: decodificação de QR Code (`WeChatQRCode` do `opencv-contrib-python-headless`, com o `QRCodeDetector` como segunda tentativa), validação de URL SEFAZ e scraping resiliente de NFC-e.
-  - `modules/storage/`: banco SQLite automático (`data/app.db`), deduplicação pela chave de acesso de 44 dígitos e cache local de produtos.
-  - `modules/ai_categorizer/`: padronização de nomes de mercado, classificação financeira e nutricional (**Escala NOVA**) via **Structured Outputs (Pydantic)** com cache de zero custo para itens recorrentes e fallback determinístico offline.
+  - `modules/storage/`: banco SQLite automático (`data/app.db`), deduplicação pela chave de acesso de 44 dígitos e cache local de classificações (com origem e versão; bancos antigos são migrados sozinhos).
+  - `modules/ai_categorizer/`: classificação financeira e nutricional (**Escala NOVA**) pelo modelo próprio, com saída validada por **Pydantic**, cache com origem e versão para itens recorrentes e plano B por regras se o modelo não carregar. O Gemini (opcional) só redige o texto do diagnóstico.
   - `modules/api_ui/`: API REST em FastAPI e dashboard interativo (`Chart.js` + leitura de QR Code pela câmera via `html5-qrcode`).
 - **Documentação e Governança:**
   - `INDEX.md`: mapa estrutural e status dos módulos.

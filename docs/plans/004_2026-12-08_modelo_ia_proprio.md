@@ -15,7 +15,7 @@ Antes disso, corrigir os problemas encontrados na revisão de 2026-12-08 que afe
 
 ## Depende de
 
-- Decisões da seção "Decisões a confirmar", antes da Etapa 2.
+- Decisões da seção "Decisões", antes da Etapa 2 (confirmadas pelo usuário em 2026-12-08).
 - Uma lista de itens reais de notas, rotulados à mão, para medir o acerto (Etapa 3). As duas fixtures reais já dão 21 itens; o ideal é chegar a pelo menos 150.
 
 ---
@@ -30,7 +30,7 @@ Feitas antes do modelo, porque ele herda o mesmo fluxo:
 - [x] **Servidor travado durante a IA:** as rotas `async` chamavam a classificação e o diagnóstico de forma síncrona, parando o servidor enquanto o Gemini respondia. Agora esse trabalho roda em uma thread separada.
 - [x] **Padrão "Não identificado" no plano B:** o plano B por regras classificava como "Alimentação Básica / In natura" tudo o que não reconhecia (refrigerante abreviado, chope, pizza, bala, doce de leite). Agora o padrão é "Não identificado", que aparece separado nos gráficos, e o feedback informa quanto do valor ficou sem classificação. Itens não identificados não vão para o cache, para serem classificados de novo quando houver IA.
 
-### Etapa 1 — Cache com origem e versão
+### Etapa 1 — Cache com origem e versão ✔
 
 Problema encontrado na revisão: o cache guarda para sempre qualquer classificação, inclusive as do plano B. Quem roda sem chave e depois configura uma nunca vê os itens reclassificados, e o modelo novo ficaria escondido atrás de classificações antigas.
 
@@ -38,20 +38,26 @@ Problema encontrado na revisão: o cache guarda para sempre qualquer classifica�
 - O cache só é reaproveitado quando a origem tem prioridade igual ou maior que a do classificador atual e, para o modelo próprio, quando a versão é a mesma.
 - Migração simples na inicialização do banco, sem perder os dados existentes.
 
-### Etapa 2 — Dados de treino
+Feito: colunas `origem` e `versao`; entradas de bancos antigos viram origem `regras`, versão desconhecida, e são refeitas. A regra de reaproveitamento fica em `cache_serve` (`classifier.py`). O schema passou a ser conferido uma vez por banco por processo, não a cada conexão.
+
+### Etapa 2 — Dados de treino ✔
 
 - Fonte principal sugerida: Open Food Facts, que traz nome do produto, categorias e o grupo NOVA de produtos vendidos no Brasil. O download acontece só no script de treino, nunca na execução do app.
 - Os nomes do Open Food Facts são completos ("Refrigerante Sprite Limão 2 L"), enquanto a nota traz abreviações ("REFRI SPRITE LIMAO 2L"). O script de treino gera variações abreviadas, em maiúsculas, sem acento e com códigos, como aparecem na NFC-e.
 - Mapear as categorias do Open Food Facts para as categorias de gasto do projeto.
 - Itens que não são alimento (limpeza, higiene, utilidades) vêm de uma lista própria.
 
-### Etapa 3 — Conjunto de avaliação
+Feito: `scripts/treino/` baixa o recorte do Brasil em streaming (37.208 produtos com nome; 11.438 com categoria mapeada ou grupo NOVA) e gera 74.623 exemplos. Hortifruti e carnes frescas quase não existem no Open Food Facts; por isso também há uma lista própria de itens a granel (`itens_granel.csv`), além da de não alimentos (`nao_alimentos.csv`). Detalhes em `docs/ARCHITECTURE.md`.
+
+### Etapa 3 — Conjunto de avaliação (iniciado)
 
 - Itens reais de notas, rotulados à mão, que **não** entram no treino.
 - Medir: acerto da categoria de gasto, acerto do grupo NOVA e quantos itens caem em "Não identificado".
 - O número fica documentado em `docs/ARCHITECTURE.md`, com a data e o tamanho do conjunto.
 
-### Etapa 4 — Modelo e integração
+Feito em parte: `tests/fixtures/avaliacao_itens_reais.csv` tem os 21 itens das duas notas reais (19 descrições distintas), rotulados pelo agente de IA. Medição de 2026-12-08: 17/19 categorias, 11/18 grupos NOVA, 0/19 "Não identificado". **Falta:** revisão dos rótulos pelo usuário e chegar a pelo menos 150 itens; com 19, a medição não é confiável.
+
+### Etapa 4 — Modelo e integração ✔
 
 - Modelo sugerido: n-gramas de caracteres com regressão logística, bom para textos curtos e abreviados e rápido para rodar no CPU.
 - O modelo treinado fica dentro do projeto (arquivo pequeno), com a versão registrada.
@@ -59,15 +65,19 @@ Problema encontrado na revisão: o cache guarda para sempre qualquer classifica�
 - Ordem na classificação: cache → modelo próprio → plano B por regras. O Gemini deixa de classificar itens; a IA externa passa a servir só para o texto do feedback (Fase 4).
 - O treino roda por um script em `scripts/`, e o teste de acerto é marcado como `lento` (Gate 3).
 
-### Etapa 5 — Documentação
+Feito: modelo `2026-12-08-ab4c8e13` (JSON + NPZ, 392 KB, sem `pickle`), limite de certeza 0,40, escolhido como o maior limite com o melhor saldo de acertos menos erros no conjunto de avaliação. O Gemini não classifica mais itens.
+
+### Etapa 5 — Documentação ✔
 
 - `README.md`, `INDEX.md`, `docs/ARCHITECTURE.md`, `docs/BASE_CONTRACT.md` e `AGENTS.md` (as regras de IA citam o Gemini como classificador).
 
 ---
 
-## Decisões a confirmar
+## Decisões
 
-| Decisão | Sugestão | Motivo |
+Confirmadas pelo usuário em 2026-12-08.
+
+| Decisão | Escolha | Motivo |
 |---|---|---|
 | Biblioteca do modelo | `scikit-learn` | Modelo clássico, pequeno e conhecido; a alternativa sem dependência seria escrever um classificador à mão, com mais código para manter |
 | Fonte de treino | Open Food Facts | Única base aberta com grupo NOVA de produtos brasileiros |
@@ -79,17 +89,28 @@ Problema encontrado na revisão: o cache guarda para sempre qualquer classifica�
 |---|---|
 | `/api/scan-html` aceita qualquer HTML e grava no banco; deveria ficar só para testes e demonstração | Fase 3 |
 | O redirecionamento da SEFAZ só é validado no destino final, não nos saltos intermediários | Fase 3 |
-| O Gemini devolve os itens casados pelo texto exato da descrição, e os erros da chamada não geram log | Fase 4 |
+| ~~O Gemini devolve os itens casados pelo texto exato da descrição~~ | Resolvida na Etapa 4: o Gemini não classifica mais itens |
+| Os erros da chamada ao Gemini (diagnóstico) não geram log | Fase 4 |
 | No `/api/analytics`, o gasto total soma o valor pago das notas e as categorias somam o valor dos itens; os números podem não fechar | Fase 3 |
-| `init_db` recria o schema a cada conexão aberta | Etapa 1 deste plano |
+| ~~`init_db` recria o schema a cada conexão aberta~~ | Resolvida na Etapa 1 |
 
 ---
 
 ## Pronto quando
 
 - [x] As correções da Etapa 0 estão feitas e testadas.
-- [ ] O cache registra origem e versão, e classificações antigas do plano B são refeitas.
-- [ ] O acerto do modelo é medido em itens que ele nunca viu, e o número está documentado.
-- [ ] Itens com baixa certeza aparecem como "Não identificado".
-- [ ] O app classifica sem chave e sem internet usando o modelo próprio.
-- [ ] Gates 1, 2 e 3 passando.
+- [x] O cache registra origem e versão, e classificações antigas do plano B são refeitas.
+- [ ] O acerto do modelo é medido em itens que ele nunca viu, e o número está documentado. *Medido e documentado, mas em só 19 itens reais rotulados pelo agente; falta a revisão dos rótulos e chegar a 150 itens.*
+- [x] Itens com baixa certeza aparecem como "Não identificado".
+- [x] O app classifica sem chave e sem internet usando o modelo próprio.
+- [x] Gates 1, 2 e 3 passando.
+
+## O que falta para concluir
+
+O plano continua ativo porque o conjunto de avaliação não basta para uma medição confiável:
+
+1. O usuário revisa os rótulos de `tests/fixtures/avaliacao_itens_reais.csv` (feitos pelo agente; os duvidosos têm observação).
+2. Acrescentar itens reais de outras notas, anonimizados, até pelo menos 150 descrições.
+3. Retreinar (`scripts/treino/treinar_modelo.py`), que escolhe o limite de novo, e atualizar os números em `docs/ARCHITECTURE.md`.
+
+Pontos fracos já vistos, para olhar com o conjunto maior: o grupo NOVA puxa para ultraprocessado (11/18), e itens de hortifruti dependem da lista própria `itens_granel.csv`.

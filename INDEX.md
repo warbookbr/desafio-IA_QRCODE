@@ -7,13 +7,13 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 | Caminho | Responsabilidade | Status |
 |---|---|---|
 | `main.py` | Ponto de entrada FastAPI, inicialização do SQLite e servidor web | Implementado |
-| `requirements.txt` | Dependências de execução | Implementado |
+| `requirements.txt` | Dependências de execução (inclui `scikit-learn`, usado pelo modelo próprio) | Implementado |
 | `requirements-dev.txt` | Dependências de desenvolvimento: `pytest`, `ruff`, `playwright` | Implementado |
 | `pytest.ini` | Marcador `lento` e seleção padrão dos testes rápidos | Implementado |
 | `ruff.toml` | Regras de verificação e formatação do `ruff` | Implementado |
-| `.gitattributes` | Fim de linha LF no hook e modelos do QR Code como binários | Implementado |
-| `.env.example` | Modelo de variáveis de ambiente (`GEMINI_API_KEY`, `GEMINI_MODEL`, `DATABASE_PATH`, `APP_PORT`) | Implementado |
-| `.gitignore` | Exclusões de ambiente virtual, cache, banco local e saída da auditoria | Implementado |
+| `.gitattributes` | Fim de linha LF no hook; modelos do QR Code e pesos do modelo próprio como binários | Implementado |
+| `.env.example` | Modelo de variáveis de ambiente (`GEMINI_API_KEY`, `GEMINI_MODEL`, `DATABASE_PATH`, `APP_PORT`, `MODELO_PROPRIO_PASTA`, `PASTA_DADOS_TREINO`) | Implementado |
+| `.gitignore` | Exclusões de ambiente virtual, cache, banco local, saída da auditoria e recorte bruto do Open Food Facts (`dados_treino/`) | Implementado |
 | `README.md` | Guia rápido de execução, testes e arquitetura | Implementado |
 | `AGENTS.md` | Diretrizes operacionais e regras de governança | Implementado |
 
@@ -22,8 +22,8 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 | Módulo | Arquivos | Responsabilidade | Status |
 |---|---|---|---|
 | `modules/qr_sefaz/` | `schemas.py`, `decoder.py`, `scraper.py`, `erros.py`, `__init__.py`, `modelos_wechat/` | Decodificação de QR Code (`WeChatQRCode` com modelos, `QRCodeDetector` como segunda tentativa), validação do link (só `.gov.br`), leitura da página da SEFAZ e erros com mensagem clara | Implementado |
-| `modules/storage/` | `database.py`, `repository.py`, `__init__.py` | Banco SQLite automático, deduplicação por chave de 44 dígitos, cache de produtos e analytics | Implementado |
-| `modules/ai_categorizer/` | `schemas.py`, `prompts.py`, `classifier.py`, `__init__.py` | Padronização, categorização financeira e escala NOVA via Pydantic + cache + fallback heurístico | Implementado |
+| `modules/storage/` | `database.py`, `repository.py`, `__init__.py` | Banco SQLite automático (schema conferido uma vez por processo, migração de bancos antigos), deduplicação por chave de 44 dígitos, cache de classificações com origem e versão, e analytics | Implementado |
+| `modules/ai_categorizer/` | `schemas.py`, `classifier.py`, `modelo_proprio.py`, `regras.py`, `prompts.py`, `__init__.py`, `modelo/modelo_itens.json`, `modelo/modelo_itens.npz` | Classificação (categoria de gasto e escala NOVA): cache → modelo próprio → plano B por regras; diagnóstico da nota (código ou Gemini). `modelo/` guarda o modelo treinado (392 KB) | Implementado |
 | `modules/api_ui/` | `routes.py`, `__init__.py`, `static/index.html`, `static/styles.css`, `static/app.js` | Rotas REST FastAPI e dashboard web com câmera QR e gráficos `Chart.js` | Implementado |
 
 ## Gates, CI e ferramentas de desenvolvimento
@@ -38,17 +38,34 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 | `scripts/dev/qr_sintetico.py` | Imagens sintéticas degradadas de QR Code | Implementado |
 | `scripts/dev/comparar_detectores_qr.py` | Comparação dos detectores de QR Code (sintéticas e fotos reais) | Implementado |
 
+## Treino do modelo próprio (`scripts/treino/`)
+
+Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
+
+| Caminho | Responsabilidade | Status |
+|---|---|---|
+| `scripts/treino/baixar_open_food_facts.py` | Lê o CSV do Open Food Facts em streaming e grava só os produtos do Brasil em `dados_treino/` (fora do git) | Implementado |
+| `scripts/treino/dados_treino.py` | Mapa de categorias do Open Food Facts, rótulo NOVA e variações no formato da NFC-e | Implementado |
+| `scripts/treino/itens_granel.csv` | Lista própria de hortifruti, açougue, frios e padaria a granel | Implementado |
+| `scripts/treino/nao_alimentos.csv` | Lista própria de limpeza, higiene e utilidades | Implementado |
+| `scripts/treino/treinar_modelo.py` | Treina, mede em produtos separados, escolhe o limite de certeza e grava o modelo | Implementado |
+| `scripts/treino/avaliar_modelo.py` | Acerto de categoria e NOVA e taxa de "Não identificado" no conjunto de avaliação | Implementado |
+
 ## Testes (`tests/`)
 
 | Arquivo | Cobertura | Status |
 |---|---|---|
-| `tests/conftest.py` | Utilidades comuns: leitura de fixtures e SEFAZ simulada (sem internet) | Implementado |
+| `tests/conftest.py` | Utilidades comuns: leitura de fixtures, SEFAZ simulada (sem internet), modelo pequeno treinado na hora e testes rápidos sem o modelo real | Implementado |
 | `tests/fixtures/nfce_exemplo.html` | Nota sintética no padrão SEFAZ | Implementado |
 | `tests/fixtures/nfce_rs_6_itens.html`, `nfce_rs_15_itens.html` | Notas reais da SEFAZ-RS, anonimizadas (sem CPF, chave e protocolo fictícios) | Implementado |
 | `tests/fixtures/nfce_erro_sefaz.html` | Resposta de erro da SEFAZ (nota não encontrada) | Implementado |
+| `tests/fixtures/avaliacao_itens_reais.csv` | Conjunto de avaliação do modelo: itens reais das duas notas, rotulados pelo agente de IA (precisam de revisão) | Implementado |
+| `tests/fixtures/open_food_facts_amostra.csv` | Amostra sintética no formato do Open Food Facts para testar o treino sem internet | Implementado |
 | `tests/test_qr_sefaz.py` | Imagem do QR Code, validação do link, leitura das notas reais e erros (`REQ-01`, `REQ-02`) | Implementado |
 | `tests/test_storage.py` | SQLite, deduplicação de notas e cache de IA (`REQ-04`) | Implementado |
-| `tests/test_ai_categorizer.py` | Categorização, escala NOVA, cache e diagnóstico (`REQ-03`, `REQ-05`) | Implementado |
+| `tests/test_ai_categorizer.py` | Categorização (modelo próprio, plano B, cache com origem e versão) e diagnóstico (`REQ-03`, `REQ-05`) | Implementado |
+| `tests/test_modelo_proprio.py` | Modelo próprio: formato, limite de certeza, conjunto de avaliação; modelo real (lento) (`REQ-03`) | Implementado |
+| `tests/test_treino.py` | Dados de treino: filtro do Brasil, mapa de categorias, variações e listas próprias (`REQ-03`) | Implementado |
 | `tests/test_api_dashboard.py` | Endpoints FastAPI e dashboard (`REQ-04`, `REQ-05`) | Implementado |
 | `tests/test_qr_robustez.py` | Leitura de QR Code em imagens sintéticas degradadas (`REQ-01`) | Implementado |
 | `tests/test_gates.py` | Mapa de testes, verificações de arquivo e hook de pre-commit | Implementado |

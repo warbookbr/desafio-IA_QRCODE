@@ -9,11 +9,11 @@ Monólito modular em Python 3.11+ com `FastAPI`, `Pydantic` e `SQLite`. A API e 
 | Camada | Módulo | Tecnologia | Responsabilidade |
 |---|---|---|---|
 | Leitura e SEFAZ | `modules/qr_sefaz/` | `opencv-contrib-python-headless` 4.x (`WeChatQRCode`), `httpx`, `BeautifulSoup4` | Decodifica o QR Code de uma foto, valida o link (só `.gov.br`) e extrai os itens da NFC-e na página da SEFAZ. |
-| Categorização e feedback | `modules/ai_categorizer/` | `Pydantic`, `google-genai` | Classifica os itens (categoria de gasto e escala NOVA) e gera o texto de feedback. Usa o Gemini quando há chave e um plano B por regras quando não há. |
-| Persistência | `modules/storage/` | `SQLite` | Banco local criado automaticamente (`DATABASE_PATH`), deduplicação pela chave de 44 dígitos, cache de classificações e agregados para os gráficos. |
+| Categorização e feedback | `modules/ai_categorizer/` | `scikit-learn`, `NumPy`, `Pydantic`, `google-genai` | Classifica os itens (categoria de gasto e escala NOVA) com o modelo próprio, sem chave e sem internet; plano B por regras se o modelo não carregar. Gera o texto de feedback (pelo código, ou pelo Gemini quando há chave). |
+| Persistência | `modules/storage/` | `SQLite` | Banco local criado automaticamente (`DATABASE_PATH`), deduplicação pela chave de 44 dígitos, cache de classificações (com origem e versão) e agregados para os gráficos. |
 | API e painel | `modules/api_ui/` | `FastAPI`, HTML/CSS/JS, `Chart.js` | Rotas REST (`/api/scan`, `/api/analytics`, `/docs`) e painel com leitura pela câmera, envio de foto ou link colado. |
 | Testes | `tests/` | `pytest` | Valida os requisitos de [`BASE_CONTRACT.md`](BASE_CONTRACT.md) sem usar internet (SEFAZ e IA simuladas). |
-| Gates e ferramentas | `scripts/` | `ruff`, `playwright` | Gates de qualidade e ferramentas de desenvolvimento. Não fazem parte do programa que roda para o usuário. |
+| Gates, ferramentas e treino | `scripts/` | `ruff`, `playwright`, `scikit-learn` | Gates de qualidade, ferramentas de desenvolvimento e treino do modelo próprio (`scripts/treino/`). Não fazem parte do programa que roda para o usuário. |
 
 ### Leitura do QR Code
 
@@ -28,11 +28,75 @@ Em qualquer caso, a pessoa pode colar o link do QR Code. A SEFAZ não aceita con
 
 1. O link do QR Code é validado e a página da SEFAZ é buscada.
 2. Se a chave já existe no banco, a nota não é consultada de novo.
-3. Cada item passa pelo cache de classificações; só os itens novos vão para a classificação. Item que nenhum classificador reconhece vira "Não identificado", aparece separado nos gráficos e não vai para o cache, para ser classificado de novo quando houver IA.
+3. Cada item passa pelo cache de classificações; só os itens novos vão para o modelo próprio (ou para o plano B por regras, se o modelo não carregar). Item com certeza abaixo do limite do modelo vira "Não identificado", aparece separado nos gráficos e não vai para o cache.
 4. O código calcula somas e percentuais; o texto de feedback apenas descreve esses números. Os percentuais da escala NOVA consideram só os alimentos identificados, e o texto informa quanto do valor ficou sem classificação.
 5. Nota, itens e classificações são gravados no SQLite.
 
-A classificação e o diagnóstico podem chamar a IA e demorar. As rotas rodam esse trabalho em uma thread separada (`run_in_threadpool`), para o servidor continuar atendendo outras requisições. O painel monta as tabelas só com `textContent`, para que nenhum texto vindo da nota seja interpretado como HTML.
+O diagnóstico pode chamar a IA externa e demorar. As rotas rodam esse trabalho em uma thread separada (`run_in_threadpool`), para o servidor continuar atendendo outras requisições. O painel monta as tabelas só com `textContent`, para que nenhum texto vindo da nota seja interpretado como HTML.
+
+## Modelo próprio de classificação
+
+Desde o plano 004 (Fase 2), quem classifica os itens é um modelo pequeno treinado no projeto. Ele roda dentro do app, sem chave e sem internet.
+
+**Ordem:** cache → modelo próprio → plano B por regras. As regras só entram quando o modelo não carrega (arquivo ausente ou corrompido) ou falha. O Gemini não classifica itens; com `GEMINI_API_KEY`, ele só redige o diagnóstico a partir dos números calculados pelo código.
+
+**Cache com origem e versão:** cada entrada de `cache_classificacao` guarda `origem` (`regras`, `modelo_proprio`, `ia_externa`, `agente`) e `versao`. A entrada só é reaproveitada se veio de uma origem de prioridade maior que a do classificador atual, ou da mesma origem e da mesma versão. Bancos antigos são migrados na inicialização: as entradas ganham origem `regras` e versão desconhecida, e por isso são refeitas. O schema do banco é conferido uma vez por processo, não a cada conexão.
+
+**Modelo:** n-gramas de caracteres (2 a 4, com borda de palavra) e palavras inteiras, transformados por `HashingVectorizer` (16.384 + 4.096 posições), e duas regressões logísticas: uma para a categoria de gasto (8 classes) e outra para o grupo NOVA dos alimentos (4 classes). O texto é normalizado igual no treino e na execução: maiúsculas, sem acento, sem códigos de produto e com os números trocados por `0`. Limpeza e Utilidades recebem "Não aplicável (Não alimento)".
+
+**Formato:** `modules/ai_categorizer/modelo/modelo_itens.json` (versão, configuração, classes, limite e medições) e `modelo_itens.npz` (pesos em `float16`, lidos sem `pickle`), 392 KB no total. Como o `HashingVectorizer` não guarda estado, o arquivo não depende da versão do scikit-learn. A versão é a data do treino mais o início do SHA-256 dos pesos.
+
+**Limite de certeza:** abaixo dele, categoria e NOVA viram "Não identificado"; se só a certeza do grupo NOVA ficar abaixo, só a NOVA vira "Não identificado". O treino escolhe o limite no conjunto de avaliação: o que dá o maior saldo de acertos menos erros de categoria e, entre os empatados, o maior (o mais cauteloso que não perde acertos). No modelo atual, o saldo é o mesmo (17 acertos, 2 erros) de 0,00 a 0,40, e cai a partir de 0,45, onde um acerto vira "Não identificado" sem eliminar nenhum erro. O limite ficou em **0,40**.
+
+### Dados de treino
+
+| Fonte | O que entra | Exemplos |
+|---|---|---|
+| Open Food Facts, produtos com `en:brazil` em `countries_tags` | Nome do produto e marca; categorias do Open Food Facts mapeadas para as categorias de gasto (`MAPA_CATEGORIAS` em `scripts/treino/dados_treino.py`) e `nova_group` como grupo NOVA | 71.684 |
+| `scripts/treino/itens_granel.csv` (lista própria) | Hortifruti, açougue, frios e padaria vendidos a granel, que quase não existem no Open Food Facts | 1.327 |
+| `scripts/treino/nao_alimentos.csv` (lista própria) | Limpeza, higiene e utilidades (o Open Food Facts só tem alimentos) | 1.612 |
+
+- O recorte de 2026-12-08 tem 37.208 produtos do Brasil com nome (de 4.954.788 na base). Só 11.459 têm alguma categoria e 7.733 têm grupo NOVA; entram no treino os 11.438 que têm categoria mapeada ou grupo NOVA. Uma parte dos produtos marcados como vendidos no Brasil tem nome em espanhol.
+- **Volume pequeno no Open Food Facts:** Hortifruti (74 produtos, muitos processados, como coco ralado, leite de coco e polpas) e Carnes (495, a maioria industrializada: empanados, embutidos, hambúrgueres). Também são poucos os não alimentos de Utilidades (só da lista própria). Por isso a lista própria de itens a granel. Os itens de Hortifruti do conjunto de avaliação são, na prática, medidos contra essa lista.
+- Cada nome gera variações no formato da NFC-e: maiúsculas, sem acento, palavras abreviadas ("REFRIGERANTE" → "REFRI"), cortadas ou sem vogais, peso ("2L", "500 G"), "KG" e código do produto no fim. No total, 74.623 exemplos.
+- Exemplos iguais (depois da normalização) a um item do conjunto de avaliação são retirados do treino; no treino atual, nenhum precisou sair.
+- O download (`scripts/treino/baixar_open_food_facts.py`) lê o CSV completo em streaming e grava só o recorte em `dados_treino/`, fora do git. O app nunca baixa nada.
+
+**Atribuição:** os dados de produtos vêm do [Open Food Facts](https://world.openfoodfacts.org), disponibilizados sob a [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). O recorte e os exemplos gerados a partir dele são obras derivadas sob a mesma licença; o recorte bruto não é versionado e pode ser refeito pelo script.
+
+### Medição do modelo
+
+Medido em 2026-12-08, modelo `2026-12-08-ab4c8e13`, com `scripts/treino/avaliar_modelo.py` e `scripts/treino/treinar_modelo.py`.
+
+**Conjunto de avaliação (itens reais de NFC-e):** os 21 itens das duas notas reais anonimizadas (`nfce_rs_6_itens.html` e `nfce_rs_15_itens.html`), que são **19 descrições distintas**, em `tests/fixtures/avaliacao_itens_reais.csv`. Os rótulos foram feitos pelo agente de IA e ainda precisam de revisão do usuário. Esses itens nunca entram no treino.
+
+| Medida (limite 0,40) | Resultado |
+|---|---|
+| Acerto da categoria de gasto | 17 de 19 (89%) |
+| Acerto do grupo NOVA (só alimentos) | 11 de 18 (61%) |
+| Itens como "Não identificado" | 0 de 19 (0%) |
+
+- Erros de categoria: "Galinha Bom Frango C/Muidos Cong Kg" e "Chopp Senhor Do Malte Pilsen Pet 1 L" foram para Lanches e Doces, com certeza de 0,66 e 0,64. Como a certeza deles é maior que a de vários acertos (a laranja acerta com 0,43), nenhum limite elimina esses erros sem perder acertos.
+- Erros de NOVA: os 7 erros foram para ultraprocessado (laranja, uma das ervas-mate, pão, galinha, chope, frango e doce de leite). Ultraprocessado é o grupo mais comum no Open Food Facts (34 mil dos 50 mil exemplos com NOVA).
+- **19 itens é pouco:** um item a mais ou a menos muda o acerto em 5 pontos, e o limite foi escolhido nesses mesmos itens, o que deixa o número otimista. A meta do plano é chegar a pelo menos 150 itens reais rotulados antes de considerar a medição confiável.
+
+**Produtos separados do treino (15% dos produtos, com todas as variações):** medida maior, mas em texto gerado a partir do Open Food Facts e das listas, não em texto real de nota.
+
+| Medida | Sem limite | Limite 0,40 |
+|---|---|---|
+| Acerto da categoria (9.001 exemplos) | 85,3% | 84,5% |
+| Itens como "Não identificado" | 0% | 2,6% |
+| Acerto do grupo NOVA (7.573 exemplos) | 72,5% | 70,1% |
+
+### Como retreinar
+
+```
+python scripts/treino/baixar_open_food_facts.py   # ~2 min, só o recorte do Brasil
+python scripts/treino/treinar_modelo.py           # ~1 min, grava o modelo e as medições
+python scripts/treino/avaliar_modelo.py           # tabela por limite e erro por item
+```
+
+O treino é reproduzível na mesma máquina (sementes fixas, uma thread). Em outra máquina, os pesos podem diferir no último dígito e gerar outra versão. Depois de retreinar, atualize os números desta seção; o teste `lento` confere que os números gravados no modelo batem com a medição.
 
 ## Qualidade e gates
 
@@ -40,7 +104,7 @@ A classificação e o diagnóstico podem chamar a IA e demorar. As rotas rodam e
 |---|---|---|
 | Gate 1 | pre-commit (`.githooks/pre-commit`) | Verificações de arquivo, `ruff` e testes rápidos dos módulos alterados |
 | Gate 2 | CI a cada push, em `windows-latest` e `ubuntu-latest` | O mesmo no repositório inteiro, com todos os testes rápidos |
-| Gate 3 | CI em PR para `main`, ou manual | Testes marcados como `lento` (auditoria da interface, comparação de detectores) |
+| Gate 3 | CI em PR para `main`, ou manual | Testes marcados como `lento` (auditoria da interface, comparação de detectores, medição do modelo próprio real) |
 
 O mapa módulo → testes fica em `scripts/gates.py`. O servidor de demonstração e a auditoria da interface ficam em `scripts/dev/` e simulam a SEFAZ com as fixtures, sem internet.
 
@@ -56,6 +120,14 @@ O mapa módulo → testes fica em `scripts/gates.py`. O servidor de demonstraç�
 | `opencv-contrib-python-headless` fixado na versão 4.x | O `WeChatQRCode` só existe no pacote contrib. No OpenCV 4.x ele usa os modelos Caffe oficiais do repositório `WeChatCV/opencv_3rdparty`; no 5.x passou a exigir modelos ONNX, publicados fora da organização do OpenCV. O resultado medido foi o mesmo nas duas versões. |
 | Saída da IA validada por schema Pydantic | Evita interpretar texto livre do modelo. |
 | O código calcula, a IA explica | Evita números inventados no feedback. |
+| `scikit-learn` com n-gramas de caracteres e regressão logística | Modelo clássico, pequeno e rápido no CPU, bom para textos curtos e abreviados; escrever um classificador à mão daria mais código para manter. |
+| Modelo salvo em JSON + NPZ, sem `pickle`/`joblib` | O arquivo não depende da versão do scikit-learn e não executa código ao ser lido. |
+| Open Food Facts como fonte de treino, mais listas próprias para granel e não alimentos | É a única base aberta com grupo NOVA de produtos brasileiros; granel e não alimentos quase não existem nela. |
+| Itens reais de notas, anonimizados, como conjunto de avaliação | Mede o modelo no texto real da NFC-e, não no texto gerado para o treino. |
+| Abaixo do limite de certeza, "Não identificado" sem cair nas regras | Melhor admitir a dúvida do que um palpite das regras. |
+| O Gemini não classifica itens | O modelo próprio é a IA principal; a IA externa fica opcional, só para o texto (Fase 4). |
+| Cache com origem e versão | Classificações antigas ou de um classificador mais fraco não escondem um modelo novo. |
+| Testes rápidos com um modelo pequeno treinado na hora | Não dependem do modelo versionado nem de internet; o modelo real é testado no Gate 3. |
 | Mapa manual módulo → testes em vez de `pytest-testmon` | Não acrescenta dependência enquanto o projeto é pequeno. |
 | Hook próprio em `.githooks/` em vez do framework `pre-commit` | Não acrescenta dependência e funciona igual no Windows (o Git for Windows traz o `sh`). |
 | `ruff` com as regras E, F, W, I, B e UP, linha de 100 | Pega erros e imports fora de ordem sem exigir reescrita do código existente. |
@@ -86,7 +158,7 @@ Os modelos vêm do repositório `WeChatCV/opencv_3rdparty`, branch `wechat_qrcod
 
 As próximas fases do roadmap alteram esta arquitetura. Este documento será atualizado quando cada uma for concluída.
 
-- **Fase 2:** um modelo próprio, treinado no projeto, passa a ser o classificador principal. O Gemini deixa de classificar itens.
+- **Fase 2 (em andamento):** o modelo próprio já é o classificador principal; falta ampliar o conjunto de avaliação para pelo menos 150 itens reais rotulados.
 - **Fase 4:** a IA externa passa a ser qualquer serviço compatível com o padrão OpenAI, configurado pelo `.env`, e só enriquece o texto do feedback.
 
 ## Arquitetura anterior (descontinuada)

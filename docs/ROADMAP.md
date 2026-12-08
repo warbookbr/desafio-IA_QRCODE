@@ -39,6 +39,7 @@ Gates em níveis (pre-commit rápido, CI completo, testes lentos separados), CI 
 ### Fase 2 — Modelo de IA próprio
 Um modelo pequeno, treinado por nós, que categoriza os itens (categoria de gasto + escala NOVA) e roda dentro do projeto: sem chave, sem internet.
 **Pronta quando:** a taxa de acerto é medida com produtos que o modelo nunca viu, o número está documentado, e itens com baixa certeza aparecem como "não identificado".
+**Situação (2026-12-08):** o modelo próprio já classifica os itens no app, com limite de certeza e "Não identificado". A medição em itens reais existe, mas em só 19 itens; a fase fecha quando o conjunto de avaliação tiver pelo menos 150 itens revisados.
 
 ### Fase 3 — Feedback e monitoramento
 Indicadores de saúde financeira e nutricional calculados pelo código, evolução dos gastos ao longo do tempo, texto de feedback e gráficos. Inclui dados de exemplo para demonstração.
@@ -81,6 +82,7 @@ As camadas 1 e 2 rodam **dentro** do programa. A camada 3 fica **fora**: é o ag
 | CI no GitHub Actions, não no GitLab | O repositório está no GitHub |
 | Ferramentas de desenvolvimento em `scripts/dev/`, fora de `modules/` | Ajudam agentes e pessoas a manter o projeto, mas não fazem parte do programa que roda para o usuário |
 | Receitas de manutenção em `.agents/skills/`, escritas quando cada tipo de mudança é feito pela primeira vez | O passo a passo já chega testado e o agente só carrega a receita quando precisa; evita documentar o que ainda não existe |
+| Modelo próprio com `scikit-learn`, treinado com o Open Food Facts (ODbL) e medido em itens reais de notas, anonimizados | Confirmado pelo usuário em 2026-12-08; é a única base aberta com grupo NOVA de produtos brasileiros |
 | Agente de terminal pode substituir as camadas 1 e 2, por um módulo próprio (`agente_cli`) | Quem já usa um agente não precisa de modelo local nem de chave de API; o módulo separado segue a regra de uma responsabilidade por módulo |
 
 ## Extras (só se sobrar tempo)
