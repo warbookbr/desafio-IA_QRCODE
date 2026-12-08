@@ -20,7 +20,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 3.5 | Ampliar o treino do modelo com a DESCMERC (experimento medido) | Concluída (não entrou no modelo) | [006](plans/done/006_2026-12-08_descmerc_no_treino.md) |
 | 3.6 | Interface limpa, intuitiva e profissional | Concluída | [007](plans/done/007_2026-12-08_interface.md) |
 | 3.6.1 | Automações para quem trabalha no projeto (agentes de IA e pessoas) | Concluída | [008](plans/done/008_2026-12-08_automacoes.md) |
-| 3.7 | Corrigir o viés de marca no grupo NOVA do modelo | Em andamento | [009](plans/009_2026-12-08_vies_de_marca_nova.md) |
+| 3.7 | Corrigir o viés de marca no grupo NOVA do modelo | Concluída (não entrou no modelo) | [009](plans/done/009_2026-12-08_vies_de_marca_nova.md) |
 | 4 | IA externa opcional e plugável | A fazer | — |
 | 5 | Documentação, skills e entrega | A fazer | — |
 
@@ -70,7 +70,8 @@ Ferramentas e verificações que poupam trabalho manual e pegam esquecimentos an
 
 ### Fase 3.7 — Corrigir o viés de marca no grupo NOVA
 O modelo classifica cortes frescos como ultraprocessados quando a descrição traz uma marca que também vende ultraprocessados (ex.: "Frango Sadia Kg" sai ultraprocessado; no Open Food Facts, a maioria dos produtos dessas marcas é empanado, salsicha ou presunto). Correção pelo treino, sem copiar itens do conjunto de avaliação: ampliar `itens_granel.csv` com cortes frescos de frango, carne e porco combinados com essas marcas (Sadia, Seara, Perdigão, Aurora e outras), retreinar e medir.
-**Pronta quando:** a medição foi refeita e a mudança só entrou se o grupo NOVA melhorou sem piorar a categoria (mesma regra das fases anteriores).
+**Pronta quando:** a medição foi refeita e a mudança só entrou se o grupo NOVA melhorou sem piorar a categoria (mesma regra das fases anteriores). ✔
+**Resultado:** não entrou. O grupo NOVA ganhou 3 acertos (81,9% para 82,8%), mas a categoria perdeu 2 (93,8% para 93,3%), por itens fora das carnes que caíram abaixo do limite. "Frango Sadia Supreme" continuou ultraprocessado. O experimento fica documentado para repetir ([MODELO_IA](MODELO_IA.md)).
 
 ### Fase 4 — IA externa opcional
 Conexão com qualquer serviço de IA que siga o padrão compatível com OpenAI, configurada apenas pelo `.env`. Usada só para enriquecer o texto do feedback.

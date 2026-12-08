@@ -1,8 +1,8 @@
 # Plano 009: Corrigir o Viés de Marca no Grupo NOVA
 
-**Status:** Em andamento
+**Status:** Concluído em 2026-12-08: o modelo novo **não entrou** (ver "Resultado")
 **Data:** 2026-12-08
-**Fase do roadmap:** 3.7 · [ROADMAP](../ROADMAP.md)
+**Fase do roadmap:** 3.7 · [ROADMAP](../../ROADMAP.md)
 **Requisitos:** `REQ-03`
 
 ---
@@ -36,4 +36,4 @@ Se não cumprir, o modelo atual fica, o experimento é documentado em `docs/MODE
 
 ## Resultado
 
-**Não entrou.** Com as linhas novas, o grupo NOVA ganhou 3 acertos (271 para 274 de 331) e perdeu 2 erros (54 para 52), mas a categoria perdeu 2 acertos (395 para 393 de 421, com os mesmos 20 erros), e a regra pede que ela não perca acertos. O modelo `2026-12-08-69ed9bef` e `scripts/treino/itens_granel.csv` ficaram como estavam. Números e linhas testadas em [MODELO_IA.md](../MODELO_IA.md#experimento-do-viés-de-marca-no-grupo-nova).
+**Não entrou.** Com as linhas novas, o grupo NOVA ganhou 3 acertos (271 para 274 de 331) e perdeu 2 erros (54 para 52), mas a categoria perdeu 2 acertos (395 para 393 de 421, com os mesmos 20 erros), e a regra pede que ela não perca acertos. O modelo `2026-12-08-69ed9bef` e `scripts/treino/itens_granel.csv` ficaram como estavam. Números e linhas testadas em [MODELO_IA.md](../../MODELO_IA.md#experimento-do-viés-de-marca-no-grupo-nova).
