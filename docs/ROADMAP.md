@@ -49,7 +49,9 @@ Conexão com qualquer serviço de IA que siga o padrão compatível com OpenAI, 
 **Pronta quando:** com o `.env` preenchido o texto vem da IA externa; com o `.env` vazio tudo funciona igual, pelo modelo próprio.
 
 ### Fase 5 — Documentação, skills e entrega
-README, arquitetura e contrato alinhados com o código real; skills em `.agents/skills/` — incluindo uma que permite a um agente de IA (ex.: Antigravity) operar o programa e analisar as compras pelo chat; documento explicando como a IA foi usada na criação; pacote `.zip` limpo.
+README, arquitetura e contrato alinhados com o código real; skills em `.agents/skills/`, incluindo uma que permite a um agente de IA de terminal (ex.: Antigravity, Claude Code) operar o programa e analisar as compras pelo chat; documento explicando como a IA foi usada na criação; pacote `.zip` limpo.
+
+Para a camada 3, um módulo próprio, `modules/agente_cli/`, com uma interface de linha de comando de saída em JSON: ler nota, listar itens pendentes, gravar as classificações feitas pelo agente e consultar os agregados. O módulo só orquestra, como o `api_ui`. Quem decide quem classifica (`MODO_IA` no `.env`) é o `ai_categorizer`, e quem grava é o `storage`. As classificações do agente passam pelos mesmos schemas Pydantic de qualquer outra IA.
 **Pronta quando:** uma pessoa que nunca viu o projeto consegue rodá-lo seguindo apenas o README, e o zip não contém arquivos temporários.
 
 ---
@@ -60,9 +62,9 @@ README, arquitetura e contrato alinhados com o código real; skills em `.agents/
 |---|---|---|---|
 | 1. IA própria | Modelo treinado por nós, dentro do projeto | Sim — sempre ligada | 2 |
 | 2. Porta para IA externa | Qualquer serviço no padrão compatível com OpenAI, via `.env` | Não — enriquece o texto | 4 |
-| 3. Skill para agentes | Um agente de IA (ex.: Antigravity) usa o programa pelo chat | Não — é uma forma extra de uso | 5 |
+| 3. Agente de terminal | Um agente de IA (ex.: Antigravity, Claude Code) usa o programa pela linha de comando e pode fazer ele mesmo a classificação e o feedback | Não — alternativa às camadas 1 e 2 | 5 |
 
-As camadas 1 e 2 rodam **dentro** do programa. A camada 3 fica **fora**: é o agente que opera o programa.
+As camadas 1 e 2 rodam **dentro** do programa. A camada 3 fica **fora**: é o agente que opera o programa. Com `MODO_IA=agente`, o programa não classifica sozinho: deixa os itens como pendentes e o agente grava as classificações. Os cálculos continuam no código.
 
 ---
 
@@ -77,6 +79,7 @@ As camadas 1 e 2 rodam **dentro** do programa. A camada 3 fica **fora**: é o ag
 | Sem Docker, login ou deploy | Fora do escopo; aumentam o risco de não rodar |
 | Fase 1.5 de qualidade antes da Fase 2 | A Fase 2 traz testes lentos; os gates precisam existir antes para não rodar tudo a cada mudança |
 | CI no GitHub Actions, não no GitLab | O repositório está no GitHub |
+| Agente de terminal pode substituir as camadas 1 e 2, por um módulo próprio (`agente_cli`) | Quem já usa um agente não precisa de modelo local nem de chave de API; o módulo separado segue a regra de uma responsabilidade por módulo |
 
 ## Extras (só se sobrar tempo)
 
