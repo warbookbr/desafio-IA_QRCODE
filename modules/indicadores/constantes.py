@@ -130,7 +130,6 @@ AVISO_PARTE_RENDA = (
 # --- Limites que o painel mostra --------------------------------------------------
 
 LIMITES = [
-    "O valor gasto não equivale a calorias.",
-    "A nota mostra as compras da casa, não o que cada pessoa come.",
-    "Não é avaliação de saúde.",
+    "O resumo avalia a qualidade das compras da casa pelo valor gasto, não o que cada pessoa come.",
+    "É uma orientação geral e não substitui um nutricionista.",
 ]

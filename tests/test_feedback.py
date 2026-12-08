@@ -111,7 +111,7 @@ def test_texto_do_periodo_pelo_codigo():
     # avisos de `limites` nem os números dos cartões.
     assert _frases(texto) <= feedback.MAXIMO_FRASES_PERIODO
     assert "—" not in texto and "–" not in texto
-    assert "calorias" not in texto and "saúde" not in texto
+    assert "nutricionista" not in texto and "calorias" not in texto
     _sem_numeros_dos_cartoes(texto)
     # A renda em reais não aparece nem no texto do código.
     assert "8.000" not in texto

@@ -42,7 +42,7 @@ Se você configurar uma chave do Gemini (opcional), ele só reescreve o texto do
 
 - **Ultraprocessados:** a faixa (bom até 20% do valor gasto em alimentos, atenção até 40%, alto acima disso) é uma escolha do projeto, baseada no Guia Alimentar para a População Brasileira, do Ministério da Saúde.
 - **Parte da renda:** a comparação usa a Pesquisa de Orçamentos Familiares (POF 2017-2018) do IBGE como referência.
-- O cálculo é feito em reais, não em calorias. A nota mostra as compras da casa, não o que cada pessoa come. O resumo é uma orientação geral, não uma avaliação de saúde.
+- O resumo avalia a qualidade das compras da casa pelo valor gasto (em reais, não em calorias), não o que cada pessoa come. É uma orientação geral e não substitui um nutricionista.
 
 Fontes e números de referência: [`docs/pesquisa/002_referencias_feedback.md`](docs/pesquisa/002_referencias_feedback.md).
 

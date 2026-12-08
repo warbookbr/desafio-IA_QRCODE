@@ -63,7 +63,7 @@ Decisões aprovadas pelo usuário em 2026-12-08 ([plano 005](plans/done/005_2026
 | Projeção da meta | É o único lugar com projeção, marcada como estimativa ("no ritmo atual", "se o ritmo continuar"). Mês em andamento: gasto ÷ dias passados × dias do mês. Mês fechado: o próprio gasto. Mês futuro: sem projeção. Com menos de 7 dias, o texto cita só a parte usada, sem a projeção | `MINIMO_DIAS_PROJECAO_META` |
 | Parte da renda | Gasto do mês ÷ renda, comparado com a coluna "alimentação em casa na despesa total" da POF (calculada pelo projeto, ver pesquisa 002). A classe vem da renda em salários mínimos: até 2 SM, mais de 25 SM ou, entre elas, a média nacional, sem interpolar | `SALARIO_MINIMO_REFERENCIA`, `ANO_SALARIO_MINIMO_REFERENCIA`, `REFERENCIA_POF_*` |
 
-**Limites que o painel mostra** (em `limites`; o texto não os repete): o valor gasto não equivale a calorias; a nota mostra as compras da casa, não o que cada pessoa come; não é avaliação de saúde. A referência da POF é contexto, não régua: o denominador dela é a despesa total, não a renda, e inclui refeições fora de casa.
+**Limites que o painel mostra** (em `limites`; o texto não os repete): o resumo avalia a qualidade das compras da casa pelo valor gasto, não o que cada pessoa come; é uma orientação geral e não substitui um nutricionista. A referência da POF é contexto, não régua: o denominador dela é a despesa total, não a renda, e inclui refeições fora de casa.
 
 **Perfil da casa:** tabela `perfil_casa` com uma linha só (`id = 1`), criada também em bancos antigos na inicialização. Campos opcionais: renda mensal, pessoas (um número) ou adultos e crianças (não os dois), meta mensal. Renda e meta precisam ser maiores que zero; as rotas recusam valores inválidos com 422.
 
