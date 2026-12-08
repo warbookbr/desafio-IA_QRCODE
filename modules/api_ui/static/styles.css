@@ -32,7 +32,7 @@ body {
 .topbar h1 { margin: 0; font-size: 1.35rem; }
 .topbar p { margin: 0.2rem 0 0; opacity: 0.85; font-size: 0.9rem; }
 
-.kpis { display: flex; gap: 1rem; }
+.kpis { display: flex; flex-wrap: wrap; gap: 1rem; }
 
 .kpi-card {
   background: rgba(255, 255, 255, 0.12);
@@ -53,6 +53,7 @@ body {
 }
 
 .card {
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -69,12 +70,18 @@ body {
 
 label { display: block; font-weight: 600; margin: 0.75rem 0 0.25rem; font-size: 0.9rem; }
 
-input[type="url"], input[type="file"] {
+input[type="text"], input[type="url"], input[type="number"], input[type="file"], select {
   width: 100%;
   padding: 0.6rem;
   border: 1px solid var(--border);
   border-radius: 6px;
+  font: inherit;
+  background: #fff;
 }
+
+input[aria-invalid="true"] { border-color: #d32f2f; outline-color: #d32f2f; }
+fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
+fieldset:disabled { opacity: 0.55; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
 
@@ -92,12 +99,12 @@ button.secondary { background: #4b5563; }
 button:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .camera-box { max-width: 360px; }
-.hidden { display: none; }
+.hidden { display: none !important; }
 .status { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--primary); font-weight: 500; }
 
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 1.25rem;
 }
 

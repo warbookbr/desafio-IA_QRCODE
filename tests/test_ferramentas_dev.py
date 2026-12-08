@@ -20,6 +20,7 @@ def app_demo(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_PATH", "nao-deve-ser-usado.db")
     monkeypatch.setenv("GEMINI_API_KEY", "nao-deve-ser-usada")
     monkeypatch.delenv("MODO_DEMONSTRACAO", raising=False)
+    monkeypatch.delenv("DATABASE_EXEMPLO_PATH", raising=False)
     monkeypatch.setattr(httpx, "AsyncClient", httpx.AsyncClient)
     return servidor_demo.criar_app_demo(tmp_path)
 
@@ -78,3 +79,21 @@ def test_auditoria_sem_internet_passa_sem_erros_e_gera_screenshots(tmp_path):
     assert "cdn.jsdelivr.net" not in saida and "unpkg.com" not in saida
     assert "Nenhum problema encontrado" in saida, saida
     assert resultado.returncode == 0, saida
+
+
+def test_servidor_demo_sem_notas_e_exemplos_na_pasta_de_demonstracao(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATABASE_PATH", "nao-deve-ser-usado.db")
+    monkeypatch.setenv("GEMINI_API_KEY", "nao-deve-ser-usada")
+    monkeypatch.delenv("MODO_DEMONSTRACAO", raising=False)
+    monkeypatch.delenv("DATABASE_EXEMPLO_PATH", raising=False)
+    monkeypatch.setattr(httpx, "AsyncClient", httpx.AsyncClient)
+    app = servidor_demo.criar_app_demo(tmp_path, com_notas=False)
+    assert os.environ["DATABASE_EXEMPLO_PATH"] == str(tmp_path / "exemplo.db")
+
+    cliente = TestClient(app)
+    assert cliente.get("/api/analytics").json()["total_notas"] == 0
+    assert cliente.post("/api/exemplos").status_code == 200
+    assert (tmp_path / "exemplo.db").is_file()
+    exemplos = cliente.get("/api/analytics", headers={"X-Dados-Exemplo": "1"}).json()
+    assert exemplos["total_notas"] > 0
+    assert cliente.get("/api/analytics").json()["total_notas"] == 0

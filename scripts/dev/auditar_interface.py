@@ -1,8 +1,10 @@
 """Auditoria da interface: abre o painel no navegador e lista o que deu errado.
 
 Sobe o servidor de demonstração (scripts/dev/servidor_demo.py), abre o painel com o
-Playwright no tamanho de desktop e de celular, lê uma nota pelo link (SEFAZ simulada)
-e salva screenshots. Lista erros do console, erros de JavaScript, requisições que
+Playwright no tamanho de desktop e de celular, simula o perfil da casa, lê uma nota pelo
+link (SEFAZ simulada) e salva screenshots. Sobe também um segundo servidor de
+demonstração com o banco vazio, para conferir a oferta de dados de exemplo, o painel com
+os exemplos e a volta aos dados reais. Lista erros do console, erros de JavaScript, requisições que
 falharam (por exemplo, bibliotecas de CDN que não carregaram), respostas com erro e
 rolagem horizontal no celular. Termina com código 1 se encontrar problemas.
 
@@ -94,14 +96,17 @@ def _esperar_servidor(url: str, processo: subprocess.Popen | None, limite: float
     raise RuntimeError(f"O servidor não respondeu em {url} dentro de {limite:.0f} s.")
 
 
-def subir_servidor_demo(pasta_dados: Path) -> tuple[subprocess.Popen, str, list[str]]:
+def subir_servidor_demo(
+    pasta_dados: Path, sem_notas: bool = False
+) -> tuple[subprocess.Popen, str, list[str]]:
     """Sobe o servidor de demonstração e devolve (processo, url, links para testar)."""
     pasta_dados.mkdir(parents=True, exist_ok=True)
-    porta = int(os.getenv("DEMO_PORT") or _porta_livre())
+    porta = int((not sem_notas and os.getenv("DEMO_PORT")) or _porta_livre())
     ambiente = {
         **os.environ,
         "DEMO_PORT": str(porta),
         "DEMO_PASTA_DADOS": str(pasta_dados),
+        "DEMO_SEM_NOTAS": "1" if sem_notas else "",
         "PYTHONIOENCODING": "utf-8",
     }
     log = (pasta_dados / "servidor_demo.log").open("w", encoding="utf-8")
@@ -159,7 +164,113 @@ def _local(url: str, base: str) -> bool:
     return urlparse(url).netloc == urlparse(base).netloc or url.startswith(("data:", "blob:"))
 
 
-def auditar(url: str, pasta: Path, sem_internet: bool, links: list[str]) -> Relatorio:
+def _abrir_pagina(navegador, opcoes: dict, base: str, sem_internet: bool, relatorio, prefixo):
+    """Contexto novo do navegador, com os ouvintes que alimentam o relatório."""
+    contexto = navegador.new_context(**opcoes)
+    if sem_internet:
+        contexto.route(
+            "**/*",
+            lambda rota: (
+                rota.continue_()
+                if _local(rota.request.url, base)
+                else rota.abort("internetdisconnected")
+            ),
+        )
+    pagina = contexto.new_page()
+    pagina.on(
+        "console",
+        lambda msg: (
+            relatorio.erros_console.append(f"{prefixo} {msg.text}") if msg.type == "error" else None
+        ),
+    )
+    pagina.on("pageerror", lambda erro: relatorio.erros_javascript.append(f"{prefixo} {erro}"))
+    pagina.on(
+        "requestfailed",
+        lambda req: relatorio.requisicoes_com_falha.append(
+            f"{prefixo} {req.method} {req.url} ({req.failure})"
+        ),
+    )
+    pagina.on(
+        "response",
+        lambda resp: (
+            relatorio.respostas_com_erro.append(
+                f"{prefixo} {resp.status} {resp.request.method} {resp.url}"
+            )
+            if resp.status >= 400
+            else None
+        ),
+    )
+    return contexto, pagina
+
+
+def _conferir_largura(pagina, relatorio: Relatorio, prefixo: str) -> None:
+    largura = pagina.evaluate("document.documentElement.scrollWidth")
+    visivel = pagina.evaluate("window.innerWidth")
+    if largura > visivel:
+        relatorio.problemas_de_layout.append(
+            f"{prefixo} rolagem horizontal: conteúdo com {largura}px numa tela de {visivel}px"
+        )
+
+
+def _visivel(pagina, seletor: str) -> None:
+    pagina.wait_for_selector(f"{seletor}:not(.hidden)", state="visible", timeout=30_000)
+
+
+def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo) -> None:
+    """Painel com notas, simulação do perfil e leitura de uma nota pelo link."""
+    _visivel(pagina, "#area-painel")
+    _esperar_rede(pagina)
+    relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_painel"))
+    _conferir_largura(pagina, relatorio, f"{prefixo}[painel]")
+
+    pagina.fill("#perfil-renda", "4500")
+    pagina.fill("#perfil-pessoas", "3")
+    pagina.fill("#perfil-meta", "900")
+    pagina.click("#btn-simular")
+    _visivel(pagina, "#aviso-simulacao")
+    _esperar_rede(pagina)
+    relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_simulacao_perfil"))
+    _conferir_largura(pagina, relatorio, f"{prefixo}[simulação]")
+    pagina.click("#btn-fim-simulacao")
+    _esperar_rede(pagina)
+
+    if links:
+        pagina.fill("#url-input", links[0])
+        pagina.click("#btn-submit")
+        pagina.wait_for_function("!document.getElementById('btn-submit').disabled", timeout=30_000)
+        _esperar_rede(pagina)
+        relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_apos_leitura_por_link"))
+
+
+def _roteiro_banco_vazio(pagina, pasta, nome_tela, relatorio, prefixo) -> None:
+    """Banco vazio: oferta de exemplos, painel com os exemplos e volta aos dados reais."""
+    _visivel(pagina, "#oferta-exemplo")
+    _esperar_rede(pagina)
+    relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_vazio"))
+    _conferir_largura(pagina, relatorio, f"{prefixo}[vazio]")
+
+    pagina.click("#btn-exemplos")
+    _visivel(pagina, "#faixa-exemplo")
+    _visivel(pagina, "#area-painel")
+    _esperar_rede(pagina)
+    relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_exemplo"))
+    _conferir_largura(pagina, relatorio, f"{prefixo}[exemplo]")
+
+    pagina.click("#btn-sair-exemplo")
+    _visivel(pagina, "#oferta-exemplo")
+    if pagina.is_visible("#faixa-exemplo") or pagina.is_visible("#area-painel"):
+        relatorio.problemas_de_layout.append(
+            f"{prefixo} ao voltar dos exemplos, o painel ainda mostra os dados de exemplo"
+        )
+
+
+def auditar(
+    url: str,
+    pasta: Path,
+    sem_internet: bool,
+    links: list[str],
+    url_vazio: str | None = None,
+) -> Relatorio:
     from playwright.sync_api import sync_playwright
 
     relatorio = Relatorio(url=url)
@@ -169,70 +280,21 @@ def auditar(url: str, pasta: Path, sem_internet: bool, links: list[str]) -> Rela
         navegador = _abrir_chromium(playwright)
         try:
             for nome_tela, opcoes in TELAS.items():
-                contexto = navegador.new_context(**opcoes)
-                if sem_internet:
-                    contexto.route(
-                        "**/*",
-                        lambda rota: (
-                            rota.continue_()
-                            if _local(rota.request.url, url)
-                            else rota.abort("internetdisconnected")
-                        ),
-                    )
-                pagina = contexto.new_page()
                 prefixo = f"[{nome_tela}]"
-                pagina.on(
-                    "console",
-                    lambda msg, p=prefixo: (
-                        relatorio.erros_console.append(f"{p} {msg.text}")
-                        if msg.type == "error"
-                        else None
-                    ),
+                contexto, pagina = _abrir_pagina(
+                    navegador, opcoes, url, sem_internet, relatorio, prefixo
                 )
-                pagina.on(
-                    "pageerror",
-                    lambda erro, p=prefixo: relatorio.erros_javascript.append(f"{p} {erro}"),
-                )
-                pagina.on(
-                    "requestfailed",
-                    lambda req, p=prefixo: relatorio.requisicoes_com_falha.append(
-                        f"{p} {req.method} {req.url} ({req.failure})"
-                    ),
-                )
-                pagina.on(
-                    "response",
-                    lambda resp, p=prefixo: (
-                        relatorio.respostas_com_erro.append(
-                            f"{p} {resp.status} {resp.request.method} {resp.url}"
-                        )
-                        if resp.status >= 400
-                        else None
-                    ),
-                )
-
                 pagina.goto(url, wait_until="load")
-                _esperar_rede(pagina)
-                relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_painel"))
-
-                largura = pagina.evaluate("document.documentElement.scrollWidth")
-                visivel = pagina.evaluate("window.innerWidth")
-                if largura > visivel:
-                    relatorio.problemas_de_layout.append(
-                        f"{prefixo} rolagem horizontal: conteúdo com {largura}px "
-                        f"numa tela de {visivel}px"
-                    )
-
-                if links:
-                    pagina.fill("#url-input", links[0])
-                    pagina.click("#btn-submit")
-                    pagina.wait_for_function(
-                        "!document.getElementById('btn-submit').disabled", timeout=30_000
-                    )
-                    _esperar_rede(pagina)
-                    relatorio.screenshots.append(
-                        _foto(pagina, pasta, f"{nome_tela}_apos_leitura_por_link")
-                    )
+                _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo)
                 contexto.close()
+
+                if url_vazio:
+                    contexto, pagina = _abrir_pagina(
+                        navegador, opcoes, url_vazio, sem_internet, relatorio, prefixo
+                    )
+                    pagina.goto(url_vazio, wait_until="load")
+                    _roteiro_banco_vazio(pagina, pasta, nome_tela, relatorio, prefixo)
+                    contexto.close()
         finally:
             navegador.close()
 
@@ -288,17 +350,21 @@ def main(argv: list[str] | None = None) -> int:
 
     pasta = Path(args.pasta)
     pasta.mkdir(parents=True, exist_ok=True)
-    processo = None
+    processos: list[subprocess.Popen] = []
     links: list[str] = []
+    url_vazio = None
     try:
         if args.url:
             url = args.url.rstrip("/")
             _esperar_servidor(url, None, limite=10)
         else:
             processo, url, links = subir_servidor_demo(pasta / "dados_demo")
-        relatorio = auditar(url, pasta, args.sem_internet, links)
+            processos.append(processo)
+            processo, url_vazio, _ = subir_servidor_demo(pasta / "dados_demo_vazio", sem_notas=True)
+            processos.append(processo)
+        relatorio = auditar(url, pasta, args.sem_internet, links, url_vazio)
     finally:
-        if processo is not None:
+        for processo in processos:
             processo.terminate()
             try:
                 processo.wait(timeout=10)

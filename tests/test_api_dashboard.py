@@ -173,14 +173,31 @@ def test_processamento_da_nota_nao_trava_o_servidor(client: TestClient, monkeypa
     assert fora_do_laco == [True]
 
 
+PASTA_STATIC = Path(__file__).parents[1] / "modules" / "api_ui" / "static"
+
+
 def test_painel_nao_monta_html_com_dados_da_nota():
     """Nome do produto, estabelecimento e diagnóstico entram como texto, nunca como HTML."""
-    app_js = (Path(__file__).parents[1] / "modules" / "api_ui" / "static" / "app.js").read_text(
-        encoding="utf-8"
-    )
-    assert "innerHTML" not in app_js
-    assert "insertAdjacentHTML" not in app_js
-    assert "textContent" in app_js
+    arquivos = sorted(PASTA_STATIC.glob("*.js"))
+    assert {a.name for a in arquivos} >= {"app.js", "util.js", "painel.js", "perfil.js"}
+    for arquivo in arquivos:
+        codigo = arquivo.read_text(encoding="utf-8")
+        for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write"):
+            assert proibido not in codigo, f"{arquivo.name} usa {proibido}"
+    assert "textContent" in (PASTA_STATIC / "util.js").read_text(encoding="utf-8")
+
+
+def test_painel_carrega_os_modulos_js_e_css_locais(client: TestClient):
+    html = client.get("/").text
+    assert '<script type="module" src="/static/app.js">' in html
+    importados = set()
+    for arquivo in PASTA_STATIC.glob("*.js"):
+        importados.update(
+            re.findall(r'from "\./([\w.]+\.js)"', arquivo.read_text(encoding="utf-8"))
+        )
+    for nome in importados | {"app.js", "styles.css", "painel.css"}:
+        assert client.get(f"/static/{nome}").status_code == 200, nome
+        assert (PASTA_STATIC / nome).is_file()
 
 
 def test_painel_usa_bibliotecas_locais_sem_cdn(client: TestClient):
