@@ -39,9 +39,10 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 
 | Caminho | Responsabilidade | Status |
 |---|---|---|
-| `docs/ARCHITECTURE.md` | Arquitetura alvo e histórico de decisões | Implementado |
+| `docs/ARCHITECTURE.md` | Arquitetura atual, decisões e mudanças previstas | Implementado |
 | `docs/BASE_CONTRACT.md` | Requisitos do desafio (`REQ-01` a `REQ-05`) | Implementado |
 | `docs/ROADMAP.md` | Visão macro: fases, status e decisões fechadas | Implementado |
 | `docs/plans/README.md` | Regras de ciclo de vida dos planos | Implementado |
 | `docs/plans/done/001_2026-12-07_mvp_qrcode_sefaz.md` | Plano do MVP inicial (Fase 0) | Concluído |
 | `docs/plans/done/002_2026-12-07_leitura_real_nfce.md` | Plano da leitura real da NFC-e (Fase 1) | Concluído |
+| `docs/plans/003_2026-12-08_qualidade_gates.md` | Plano de gates, pre-commit, CI e leitura robusta do QR Code (Fase 1.5) | Em andamento |

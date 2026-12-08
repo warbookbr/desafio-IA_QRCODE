@@ -1,33 +1,55 @@
-# Arquitetura da Solução - Monitor Inteligente de NFC-e
+# Arquitetura da Solução
 
-## Arquitetura Atual (Monólito Modular em Python)
+Este documento descreve a arquitetura **como ela está no código hoje** e registra as decisões que levaram a ela. O que ainda é plano fica no [`ROADMAP`](ROADMAP.md).
 
-A solução adota um **monólito modular em Python 3.11+** com `FastAPI`, `Pydantic`, `SQLite` e frontend web leve servido na mesma porta, empacotável via `Docker` (`docker-compose.yml`) ou execução direta (`uvicorn`).
+## Visão geral
 
-| Camada | Módulo / Tecnologia | Responsabilidade |
-|---|---|---|
-| **Leitura & SEFAZ** | `modules/qr_sefaz/` (`OpenCV`/`pyzbar`, `httpx`, `BeautifulSoup4`) | Decodificação de QR Code (imagem/URL) e extração resiliente dos itens da NFC-e na SEFAZ. |
-| **Motor de IA** | `modules/ai_categorizer/` (`Pydantic` Structured Outputs + LLM) | Padronização de descrições truncadas, classificação financeira e nutricional (escala NOVA) e feedback de saúde. |
-| **Persistência** | `modules/storage/` (`SQLite`) | Armazenamento local automático (`data/app.db`), deduplicação por chave fiscal (44 dígitos) e cache de itens classificados para economia de tokens. |
-| **API & Dashboard** | `modules/api_ui/` (`FastAPI` + `HTML/CSS/JS` + `Chart.js`) | Endpoints REST (`/api/scan`, `/api/analytics`, `/docs`) e interface web com leitura por câmera/upload e gráficos temporais. |
-| **CI/CD & Qualidade** | `tests/` (`pytest`) + GitLab CI | Validação automatizada dos contratos de `docs/BASE_CONTRACT.md` e empacotamento limpo para entrega. |
+Monólito modular em Python 3.11+ com `FastAPI`, `Pydantic` e `SQLite`. A API e o painel web são servidos na mesma porta. A aplicação roda com um único comando (`python main.py`), sem Docker e sem serviços externos obrigatórios.
 
----
+| Camada | Módulo | Tecnologia | Responsabilidade |
+|---|---|---|---|
+| Leitura e SEFAZ | `modules/qr_sefaz/` | `opencv-python-headless`, `httpx`, `BeautifulSoup4` | Decodifica o QR Code de uma foto, valida o link (só `.gov.br`) e extrai os itens da NFC-e na página da SEFAZ. |
+| Categorização e feedback | `modules/ai_categorizer/` | `Pydantic`, `google-genai` | Classifica os itens (categoria de gasto e escala NOVA) e gera o texto de feedback. Usa o Gemini quando há chave e um plano B por regras quando não há. |
+| Persistência | `modules/storage/` | `SQLite` | Banco local criado automaticamente (`DATABASE_PATH`), deduplicação pela chave de 44 dígitos, cache de classificações e agregados para os gráficos. |
+| API e painel | `modules/api_ui/` | `FastAPI`, HTML/CSS/JS, `Chart.js` | Rotas REST (`/api/scan`, `/api/analytics`, `/docs`) e painel com leitura pela câmera, envio de foto ou link colado. |
+| Testes | `tests/` | `pytest` | Valida os requisitos de [`BASE_CONTRACT.md`](BASE_CONTRACT.md) sem usar internet (SEFAZ e IA simuladas). |
 
-## Por que trocamos a arquitetura (Registro de Decisão)
+### Leitura do QR Code
 
-1. **Autonomia do `.zip` na avaliação:** O desafio exige que a solução rode corretamente a partir do `.zip` enviado. Com `FastAPI + SQLite`, o avaliador executa o projeto localmente com um único comando, sem depender de contas, permissões ou planilhas externas.
-2. **Resiliência no scraping da SEFAZ:** Portais estaduais (como a SEFAZ-RS) frequentemente bloqueiam IPs de nuvem pública (caso do `UrlFetchApp` do Google) e utilizam `iframe`/redirecionamentos que exigem controle fino de sessão e cabeçalhos HTTP.
-3. **Alinhamento ao ecossistema de IA e testabilidade:** A stack Python permite uso nativo de `Pydantic` (Structured Outputs), cache local de classificações repetidas e cobertura completa com `pytest` no GitLab CI.
+Há dois caminhos:
 
----
+- **Câmera no navegador:** a leitura acontece no próprio navegador, com a biblioteca `html5-qrcode`, e o painel envia o link já decodificado.
+- **Foto enviada:** o servidor decodifica com o `cv2.QRCodeDetector` do OpenCV, tentando a imagem original, em tons de cinza e binarizada.
 
-## Resumo da Arquitetura Anterior (Descontinuada)
+Em qualquer caso, a pessoa pode colar o link do QR Code. A SEFAZ não aceita consulta só pela chave de 44 dígitos, porque exige o código de segurança que vem no link.
 
-Originalmente, planejou-se uma estrutura serverless composta por:
-- **Frontend:** `GitLab Pages` (HTML/CSS/JS estático).
-- **Backend / API:** `Google Apps Script` (`doGet`/`doPost` + `UrlFetchApp` para contornar CORS).
-- **Banco de Dados:** `Google Sheets` para histórico de notas e itens.
-- **CI/CD:** `GitLab CI` para testes e deploy estático.
+### Fluxo de uma nota
 
-Essa abordagem foi substituída pelos riscos de bloqueio na SEFAZ e pela dependência de infraestrutura externa fora do pacote `.zip`.
+1. O link do QR Code é validado e a página da SEFAZ é buscada.
+2. Se a chave já existe no banco, a nota não é consultada de novo.
+3. Cada item passa pelo cache de classificações; só os itens novos vão para a classificação.
+4. O código calcula somas e percentuais; o texto de feedback apenas descreve esses números.
+5. Nota, itens e classificações são gravados no SQLite.
+
+## Decisões
+
+| Decisão | Motivo |
+|---|---|
+| Python + FastAPI + SQLite em um único processo | O avaliador roda o projeto a partir do `.zip` com um comando, sem contas nem serviços externos. |
+| Sem Docker | Acrescenta uma dependência de instalação sem ganho para a avaliação e aumenta o risco de não rodar. |
+| Scraping com `httpx` no próprio servidor | Os portais da SEFAZ (como o da SEFAZ-RS) costumam bloquear IPs de nuvem e usam redirecionamentos que exigem controle de sessão e cabeçalhos. |
+| Só OpenCV para decodificar o QR Code, sem `pyzbar` | O `pyzbar` depende da biblioteca nativa `libzbar`, que no Linux e no macOS precisa ser instalada fora do pip. A robustez com fotos reais está sendo avaliada no plano 003. |
+| Saída da IA validada por schema Pydantic | Evita interpretar texto livre do modelo. |
+| O código calcula, a IA explica | Evita números inventados no feedback. |
+
+## Mudanças previstas
+
+As próximas fases do roadmap alteram esta arquitetura. Este documento será atualizado quando cada uma for concluída.
+
+- **Fase 1.5:** gates de qualidade, pre-commit, CI no GitHub Actions e avaliação do detector `WeChatQRCode`.
+- **Fase 2:** um modelo próprio, treinado no projeto, passa a ser o classificador principal. O Gemini deixa de classificar itens.
+- **Fase 4:** a IA externa passa a ser qualquer serviço compatível com o padrão OpenAI, configurado pelo `.env`, e só enriquece o texto do feedback.
+
+## Arquitetura anterior (descontinuada)
+
+O primeiro desenho era serverless: frontend no GitLab Pages, backend em Google Apps Script (`UrlFetchApp` para contornar CORS) e Google Sheets como banco. Foi abandonado porque a SEFAZ bloqueava as requisições vindas da nuvem do Google e porque o projeto dependeria de infraestrutura fora do `.zip`.

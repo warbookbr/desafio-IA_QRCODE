@@ -1,0 +1,93 @@
+# Plano 003: Qualidade, Gates e Leitura Robusta do QR Code
+
+**Status:** Em andamento
+**Data:** 2026-12-08
+**Fase do roadmap:** 1.5 — [ROADMAP](../ROADMAP.md)
+**Requisitos:** `REQ-01` (robustez da leitura); os demais apenas pela proteção dos gates
+
+---
+
+## Objetivo
+
+Criar a infraestrutura de qualidade antes da Fase 2, que vai trazer testes lentos (treino e medição de acerto do modelo). A ideia é rodar só o necessário em cada momento: verificações rápidas a cada commit, a suíte completa no CI e os testes lentos apenas quando fizer sentido.
+
+Também aproveitar a fase para medir se a leitura de fotos reais do QR Code é boa o suficiente e, se não for, trocar para o detector `WeChatQRCode`.
+
+## Depende de
+
+- Fotos reais de QR Code de notas, tiradas com celular, para a Etapa 5. Elas não entram no repositório (a chave dá acesso à nota); servem só para a medição local.
+
+---
+
+## Etapas
+
+### Etapa 1 — Níveis de gate
+
+| Nível | Quando roda | O que roda | Tempo alvo |
+|---|---|---|---|
+| Gate 1 | pre-commit | Verificações de arquivo + testes rápidos dos módulos alterados | menos de 10 s |
+| Gate 2 | CI a cada push | Todos os testes rápidos, em Windows e Linux | menos de 2 min |
+| Gate 3 | CI no PR para `main`, ou manual | Testes marcados como `lento` | sem limite rígido |
+
+- Criar `pytest.ini` com os marcadores `lento` e a seleção padrão `-m "not lento"`, para que `pytest` sozinho rode só os rápidos.
+- Criar `scripts/gates.py` com o mapa módulo → testes:
+  - `modules/qr_sefaz/` → `tests/test_qr_sefaz.py`
+  - `modules/storage/` → `tests/test_storage.py`
+  - `modules/ai_categorizer/` → `tests/test_ai_categorizer.py`
+  - `modules/api_ui/` e `main.py` → `tests/test_api_dashboard.py`
+  - Arquivo de teste alterado → ele mesmo
+  - `conftest.py`, `requirements*.txt`, `pytest.ini` ou qualquer `schemas.py` → todos os testes rápidos
+  - Só documentação → nenhum teste
+- Comandos: `python scripts/gates.py rapido` (alterados), `completo` (todos os rápidos) e `lento`.
+- Escolha registrada: mapa manual em vez de `pytest-testmon`, para não acrescentar dependência enquanto o projeto é pequeno.
+
+### Etapa 2 — Verificações de arquivo
+
+No mesmo `scripts/gates.py`, rodadas pelo Gate 1:
+
+- Limite de 800 linhas por arquivo Python e 300 por arquivo em `static/`.
+- Bloqueio de `.env`, `*.db`, `data/`, `.venv/` e arquivos maiores que 1 MB.
+- Busca de padrão de CPF em `tests/fixtures/`.
+- `ruff check` e `ruff format --check` nos arquivos alterados.
+
+`ruff` e `pytest` passam para um `requirements-dev.txt`, separado das dependências de execução.
+
+### Etapa 3 — Pre-commit
+
+- Hook versionado em `.githooks/pre-commit`, que chama `python scripts/gates.py rapido`.
+- Ativação com `git config core.hooksPath .githooks`, documentada no README.
+- Escolha registrada: hook próprio em vez do framework `pre-commit`, para não acrescentar dependência e funcionar igual no Windows.
+
+### Etapa 4 — CI no GitHub Actions
+
+- `.github/workflows/testes.yml`:
+  - A cada push: Gate 2 em `windows-latest` e `ubuntu-latest`, Python 3.11.
+  - Em PR para `main`: Gate 3.
+- Cache do pip para manter o tempo baixo.
+
+### Etapa 5 — Leitura robusta do QR Code
+
+Teste feito em 2026-12-08 com `opencv-contrib-python-headless` 5.1.0: o `WeChatQRCode` funciona sem arquivos de modelo, mas nesse modo não leu QR Codes borrados que o detector atual também não leu. A vantagem dele vem dos modelos de rede neural (cerca de 1 MB), que precisariam ficar dentro do projeto.
+
+- Montar um conjunto de imagens sintéticas degradadas (borrão, rotação, perspectiva, baixa resolução, baixo contraste), geradas no próprio teste.
+- Medir localmente com as fotos reais.
+- Comparar três opções: detector atual, `WeChatQRCode` sem modelos e `WeChatQRCode` com modelos.
+- Trocar só se o ganho for claro. A troca é substituir `opencv-python-headless` por `opencv-contrib-python-headless` (os dois não podem ficar instalados juntos) e manter o detector atual como segunda tentativa.
+- Registrar o resultado e a decisão em `docs/ARCHITECTURE.md`.
+
+### Etapa 6 — Documentação
+
+- `AGENTS.md`: trocar "rode todos os testes" pela regra dos gates (Gate 1 durante o trabalho, Gate 2 antes de concluir).
+- `README.md`: comandos dos gates e ativação do hook. Corrigir as menções a `OPENAI_API_KEY`, que não existe no código.
+- `INDEX.md` e `docs/BASE_CONTRACT.md`: novos arquivos e testes.
+
+---
+
+## Pronto quando
+
+- [ ] `python scripts/gates.py rapido` roda só os testes dos módulos alterados, em menos de 10 s.
+- [ ] O hook de pre-commit bloqueia um commit com `.env`, com arquivo acima do limite de linhas ou com teste falhando.
+- [ ] O CI roda no GitHub Actions em Windows e Linux e fica verde.
+- [ ] A comparação dos detectores de QR Code está documentada, com a decisão tomada.
+- [ ] `AGENTS.md`, `README.md`, `INDEX.md` e `BASE_CONTRACT.md` atualizados.
+- [ ] Todos os testes passam sem usar internet.
