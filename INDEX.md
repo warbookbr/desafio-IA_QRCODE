@@ -106,3 +106,4 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `docs/plans/done/005_2026-12-08_feedback_monitoramento.md` | Plano do feedback financeiro e nutricional, perfil da casa e monitoramento (Fase 3) | Concluído |
 | `docs/plans/done/006_2026-12-08_descmerc_no_treino.md` | Plano do experimento com a DESCMERC no treino do modelo (Fase 3.5); a DESCMERC não entrou | Concluído |
 | `docs/plans/done/007_2026-12-08_interface.md` | Plano da interface limpa, intuitiva e profissional (Fase 3.6) | Concluído |
+| `docs/plans/008_2026-12-08_automacoes.md` | Plano das automações para quem trabalha no projeto (Fase 3.6.1) | Em andamento |

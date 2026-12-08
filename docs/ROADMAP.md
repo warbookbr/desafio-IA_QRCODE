@@ -19,6 +19,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 3 | Feedback financeiro e nutricional + monitoramento | Concluída | [005](plans/done/005_2026-12-08_feedback_monitoramento.md) |
 | 3.5 | Ampliar o treino do modelo com a DESCMERC (experimento medido) | Concluída (não entrou no modelo) | [006](plans/done/006_2026-12-08_descmerc_no_treino.md) |
 | 3.6 | Interface limpa, intuitiva e profissional | Concluída | [007](plans/done/007_2026-12-08_interface.md) |
+| 3.6.1 | Automações para quem trabalha no projeto (agentes de IA e pessoas) | Em andamento | [008](plans/008_2026-12-08_automacoes.md) |
 | 3.7 | Corrigir o viés de marca no grupo NOVA do modelo | A fazer | — |
 | 4 | IA externa opcional e plugável | A fazer | — |
 | 5 | Documentação, skills e entrega | A fazer | — |
@@ -61,6 +62,10 @@ Testar a DESCMERC (descrições reais de notas fiscais, domínio público) no tr
 Nova organização do painel em três áreas (Resumo, Notas e Perfil da casa), sem informação repetida, e uma base visual única (cores, fontes e espaçamentos num só arquivo, CSS organizado por função). Começa por um protótipo aprovado pelo usuário. Sem framework e sem build.
 **Pronta quando:** o protótipo foi aprovado, o painel novo passa na auditoria sem internet no computador e no celular, e nenhuma cor ou tamanho fica fora da base visual. ✔
 **Resultado:** tema único "papel e tinta", resumo em camadas (abertas no computador, recolhidas no celular), texto do mês que explica a mudança em vez de repetir os números, nota lida com destaques, procedência e certeza de cada item, e auditoria sem internet no computador, no celular e em duas larguras intermediárias.
+
+### Fase 3.6.1 — Automações para quem trabalha no projeto
+Ferramentas e verificações que poupam trabalho manual e pegam esquecimentos antes do commit, pensadas principalmente para os agentes de IA que trabalham no repositório: script que refaz a captura do README, aviso quando a tela muda e a captura não, e verificação de que todo arquivo versionado aparece no `INDEX.md`.
+**Pronta quando:** as ferramentas existem, têm teste, estão no `AGENTS.md` e os gates passam.
 
 ### Fase 3.7 — Corrigir o viés de marca no grupo NOVA
 O modelo classifica cortes frescos como ultraprocessados quando a descrição traz uma marca que também vende ultraprocessados (ex.: "Frango Sadia Kg" sai ultraprocessado; no Open Food Facts, a maioria dos produtos dessas marcas é empanado, salsicha ou presunto). Correção pelo treino, sem copiar itens do conjunto de avaliação: ampliar `itens_granel.csv` com cortes frescos de frango, carne e porco combinados com essas marcas (Sadia, Seara, Perdigão, Aurora e outras), retreinar e medir.
