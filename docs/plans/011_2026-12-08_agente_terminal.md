@@ -31,9 +31,17 @@ Permitir que um agente de IA de terminal (ex.: Claude Code, Antigravity) opere o
 5. **Testes sem internet** em `tests/test_agente_cli.py` (SEFAZ simulada, banco temporário), no mapa de `scripts/gates.py`.
 6. **Documentação:** `AGENTS.md` (mapa de módulos e regras de IA), `README.md` (seção curta para quem usa um agente de terminal), `docs/ARCHITECTURE.md`, `docs/BASE_CONTRACT.md`, `INDEX.md` e `modules/README.md`.
 
+## Notas da implementação (2026-12-08)
+
+- O limite da certeza baixa (`LIMITE_CERTEZA_BAIXA`, 0,6) saiu do `nota_lida.js` para `modules/ai_categorizer/schemas.py`. A API manda `certeza_baixa` em cada item, e o painel e o `revisar` usam o mesmo critério.
+- `ler_nota_pelo_link` (`routes.py`) e `montar_indicadores` (`rotas_indicadores.py`) ficaram públicas para o `agente_cli` reaproveitar a orquestração do painel.
+- O `classificar` grava tudo ou nada e recusa "Não identificado", item repetido e item que não está em nenhuma nota. `eh_alimento` sai do grupo NOVA ("Não aplicável" = não alimento). A certeza do modelo é apagada nos itens revisados.
+- O `resumo` usa o texto do código, sem IA externa, para o agente de terminal não depender de rede além da SEFAZ.
+- Além da skill principal, entrou a receita `ajustar-interface`, com os comandos já cobertos pelo Gate 3.
+
 ## Pronto quando
 
-- [ ] Um agente consegue, só com a skill, ler uma nota, revisar os itens incertos e consultar o resumo.
-- [ ] Classificações do agente aparecem no painel com a origem "agente" e são reaproveitadas pelo cache.
-- [ ] `docs/USO_DA_IA.md` escrito.
-- [ ] Documentação atualizada e Gates 2 e 3 passando.
+- [x] Um agente consegue, só com a skill, ler uma nota, revisar os itens incertos e consultar o resumo.
+- [x] Classificações do agente aparecem no painel com a origem "agente" e são reaproveitadas pelo cache.
+- [x] `docs/USO_DA_IA.md` escrito.
+- [x] Documentação atualizada e Gates 2 e 3 passando.

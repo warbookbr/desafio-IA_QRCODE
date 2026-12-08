@@ -126,6 +126,7 @@ Comece pelo [`AGENTS.md`](AGENTS.md): ele tem os comandos, as regras do projeto 
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Como o app é montado e por quê |
 | [`docs/BASE_CONTRACT.md`](docs/BASE_CONTRACT.md) | Requisitos e os testes de cada um |
 | [`docs/plans/`](docs/plans/README.md) | Plano de cada fase |
+| [`docs/USO_DA_IA.md`](docs/USO_DA_IA.md) | Como a IA foi usada na criação do projeto |
 | [`docs/pesquisa/`](docs/pesquisa/README.md) | Pesquisas que embasaram as decisões |
 
 ## Licenças de terceiros
