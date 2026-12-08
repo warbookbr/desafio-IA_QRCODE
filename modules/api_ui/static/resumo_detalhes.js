@@ -4,7 +4,7 @@ import { gastoPorMes } from "./graficos.js";
 import { el, mostrar, nomeMes, pct, porId, reais } from "./util.js";
 
 // Grupo NOVA (como vem da API) -> classe da cor e nome curto na legenda.
-const GRUPOS_NOVA = {
+export const GRUPOS_NOVA = {
   "In natura / Minimamente processado": ["in_natura", "In natura ou minimamente processado"],
   "Ingrediente culinário processado": ["ingrediente", "Ingrediente culinário"],
   "Alimento processado": ["processado", "Processado"],

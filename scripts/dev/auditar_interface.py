@@ -3,7 +3,9 @@
 Sobe o servidor de demonstração (scripts/dev/servidor_demo.py), abre o painel com o
 Playwright no tamanho de desktop e de celular, nos dois temas (papel e tinta e contraste,
 conferindo o botão que troca o tema), passa pelas três áreas (Resumo, Notas e
-Perfil da casa), confere a ajuda "?" (só uma aberta, fecha com Esc e clique fora), simula
+Perfil da casa), confere o Resumo em camadas (recolhido com prévia, abre pelo teclado e
+pelo "Abrir tudo", o gráfico ganha tamanho ao abrir e o estado volta ao recarregar), confere
+a ajuda "?" (só uma aberta, fecha com Esc e clique fora), simula
 o perfil da casa, lê uma nota pelo link (SEFAZ simulada), confere o voltar do navegador e
 salva screenshots. Sobe também um segundo servidor de demonstração com o banco vazio, para
 conferir a oferta de dados de exemplo, as áreas com os exemplos e a volta aos dados reais. Lista erros do console, erros de JavaScript, requisições que
@@ -277,12 +279,70 @@ def _conferir_tema(pagina, tema: str, relatorio: Relatorio, prefixo: str) -> Non
             )
 
 
+def _conferir_grafico(pagina, relatorio: Relatorio, prefixo: str) -> None:
+    """O gráfico ocupa a largura do conteúdo da seção aberta."""
+    larguras = pagina.evaluate(
+        "[Chart.getChart('chart-mensal').width,"
+        " document.querySelector('#camada-mes .grafico').clientWidth]"
+    )
+    if abs(larguras[0] - larguras[1]) > 2:
+        relatorio.problemas_de_layout.append(
+            f"{prefixo} gráfico com {larguras[0]}px numa seção de {larguras[1]}px"
+        )
+
+
+def _conferir_gasto(pagina, relatorio: Relatorio, prefixo: str) -> None:
+    """Sem média (zero) ou sem comparação: "Sem comparação" e nenhum marcador."""
+    detalhe = pagina.inner_text("#num-gasto-detalhe")
+    marcadores = pagina.locator("#num-gasto-detalhe .selo").count()
+    if "R$ 0,00" in detalhe or (detalhe.strip() == "Sem comparação" and marcadores):
+        relatorio.problemas_de_layout.append(f"{prefixo} cartão do gasto: {detalhe!r}")
+
+
+def _conferir_camadas(pagina, pasta, nome_tela, relatorio: Relatorio, prefixo: str) -> None:
+    """Resumo em camadas: tudo recolhido com prévia; abre pelo teclado e pelo "Abrir tudo";
+    o gráfico ganha tamanho ao abrir e o estado volta depois de recarregar a página."""
+    problemas = relatorio.problemas_de_layout
+    _conferir_gasto(pagina, relatorio, prefixo)
+    secoes = pagina.locator(".camada:visible")
+    if pagina.locator(".camada-botao[aria-expanded='true']").count():
+        problemas.append(f"{prefixo} camadas: alguma seção começou aberta")
+    for i in range(secoes.count()):
+        if not secoes.nth(i).locator(".camada-previa").inner_text().strip():
+            problemas.append(f"{prefixo} camadas: seção {i + 1} sem prévia")
+
+    # Uma seção pelo teclado: "Gasto por mês", que tem o gráfico.
+    pagina.focus("#secao-mes .camada-botao")
+    pagina.keyboard.press("Enter")
+    _visivel(pagina, "#camada-mes")
+    pagina.wait_for_function("Chart.getChart('chart-mensal')?.width > 0", timeout=10_000)
+    pagina.wait_for_timeout(400)  # a seta termina de girar
+    pagina.evaluate("document.activeElement.blur()")
+    _conferir_grafico(pagina, relatorio, prefixo)
+    relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_painel_uma_aberta"))
+
+    pagina.click("#btn-camadas")
+    abertas = pagina.locator(".camada:visible .camada-botao[aria-expanded='true']").count()
+    if abertas != secoes.count() or pagina.inner_text("#btn-camadas") != "Recolher tudo":
+        problemas.append(f"{prefixo} camadas: Abrir tudo abriu {abertas} de {secoes.count()}")
+    pagina.reload(wait_until="load")
+    _visivel(pagina, "#resumo-painel")
+    _esperar_rede(pagina)
+    if pagina.locator(".camada:visible .camada-botao[aria-expanded='true']").count() != abertas:
+        problemas.append(f"{prefixo} camadas: as seções abertas não voltaram depois de recarregar")
+    pagina.wait_for_function("Chart.getChart('chart-mensal')?.width > 0", timeout=10_000)
+    _conferir_grafico(pagina, relatorio, prefixo)
+    relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_painel_aberto"))
+    _conferir_largura(pagina, relatorio, f"{prefixo}[resumo aberto]")
+
+
 def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo, tema) -> None:
     """Resumo, Notas, simulação do perfil, leitura de uma nota pelo link e o voltar."""
     _visivel(pagina, "#resumo-painel")
     _esperar_rede(pagina)
     relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_painel"))
     _conferir_largura(pagina, relatorio, f"{prefixo}[resumo]")
+    _conferir_camadas(pagina, pasta, nome_tela, relatorio, prefixo)
     _conferir_ajuda(pagina, relatorio, f"{prefixo}[resumo]")
     _conferir_tema(pagina, tema, relatorio, f"{prefixo}[tema]")
 
@@ -331,6 +391,7 @@ def _roteiro_banco_vazio(pagina, pasta, nome_tela, relatorio, prefixo) -> None:
     _visivel(pagina, "#resumo-painel")
     _esperar_rede(pagina)
     relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_exemplo"))
+    _conferir_gasto(pagina, relatorio, f"{prefixo}[exemplo]")
     _conferir_largura(pagina, relatorio, f"{prefixo}[exemplo]")
     for area in ("notas", "perfil"):
         _ir_para(pagina, area)

@@ -139,9 +139,11 @@ def test_indicadores_do_mes_atual_e_de_um_mes_escolhido(client):
     assert "projecao_mes" not in tend and "projetado" not in tend
     assert ind["nutricional"]["percentual_ultraprocessados"] == 28.6  # 40 de 140
     assert ind["nutricional"]["nao_identificado"]["valor"] == 10.0
-    assert corpo["feedback"]["texto"].startswith(
-        "Em dezembro de 2026, até o dia 10, as compras somam R$ 200,00; no mês anterior, "
-        "até o dia 10, foram R$ 0,00."
+    # Novembro não tem compras até o dia 10: sem comparação, o texto vai direto ao que mais
+    # pesou, por categoria (nunca a descrição do item, como "Bolacha").
+    assert corpo["feedback"]["texto"] == (
+        "O que mais pesou foi Hortifruti, com 50% do gasto. "
+        "Entre os ultraprocessados, pesou mais Lanches e Doces."
     )
 
     novembro = client.get("/api/indicadores", params={"mes": "2026-11"}).json()["indicadores"]
@@ -184,8 +186,8 @@ def test_mes_em_andamento_com_rancho_no_comeco_compara_o_mesmo_periodo(client, m
     assert tend["variacao_percentual"] is None
     texto = corpo["feedback"]["texto"]
     assert texto.startswith(
-        "Em dezembro de 2026, até o dia 8, as compras somam R$ 601,90; nos 2 meses "
-        "anteriores, até o dia 8, a média foi R$ 510,00."
+        "Até o dia 8, você gastou 18% a mais que nos meses anteriores no mesmo período, "
+        "principalmente em Carnes e Proteínas (R$ 601,90, contra R$ 510,00 em média)."
     )
     assert "acima" not in texto and "abaixo" not in texto
 
@@ -198,7 +200,9 @@ def test_mes_em_andamento_com_rancho_no_comeco_compara_o_mesmo_periodo(client, m
         560.0,
     )
     assert fechado["variacao_valor"] == 0.0
-    assert "igual à média do mês anterior" in novembro["feedback"]["texto"]
+    assert novembro["feedback"]["texto"].startswith(
+        "Novembro de 2026 fechou quase igual à média do mês anterior."
+    )
 
 
 @pytest.mark.parametrize(
@@ -310,7 +314,7 @@ def test_banco_antigo_ganha_a_tabela_do_perfil(tmp_path: Path):
 
 def test_get_usa_o_gemini_uma_vez_por_conjunto_de_numeros(client, monkeypatch):
     _popular()
-    reescrito = "Em dezembro de 2026, as compras somam R$ 200,00 até agora."
+    reescrito = "Hortifruti foi o que mais pesou, com 50% do gasto."
     gemini = GeminiFalso(monkeypatch, resposta=json.dumps({"texto": reescrito}))
 
     primeira = client.get("/api/indicadores").json()["feedback"]

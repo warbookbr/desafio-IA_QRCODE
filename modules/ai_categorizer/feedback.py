@@ -26,7 +26,14 @@ from modules.indicadores import (
     calcular_indicadores_nota,
 )
 from modules.indicadores import constantes as c
-from modules.indicadores.schemas import FaixaUltraprocessados, IndicadoresNutricionais
+from modules.indicadores.schemas import (
+    FaixaUltraprocessados,
+    IndicadoresNutricionais,
+    ParteRenda,
+    TendenciaGasto,
+    UsoMeta,
+    ValorCategoria,
+)
 from modules.storage.textos_ia import buscar_texto_reescrito, salvar_texto_reescrito
 
 DEFAULT_MODEL = "gemini-2.5-flash"
@@ -53,8 +60,16 @@ NOMES_FAIXAS = {
 }
 
 # Tamanho do texto: os cartões do painel já mostram os números; o texto só destaca.
-MAXIMO_FRASES_PERIODO = 4
+# Período: o que mudou e, na segunda frase, a meta e a renda (com perfil) ou os
+# ultraprocessados.
+MAXIMO_FRASES_PERIODO = 2
 MAXIMO_FRASES_NOTA = 3
+
+# Abaixo destes limites, a mudança é pequena: o texto diz "quase o mesmo", "estável" ou
+# não cita a categoria.
+LIMITE_ESTAVEL_PCT = 3
+LIMITE_ESTAVEL_PONTOS = 2.0
+MINIMO_VARIACAO_CATEGORIA = 10.0
 
 _NUMERO = re.compile(r"\d+(?:[.,]\d+)*")
 
@@ -135,86 +150,185 @@ def texto_nota_pelo_codigo(
     return " ".join(frases)
 
 
-def _comparacao(variacao_percentual: float | None, media: float, meses: str) -> str:
-    """ "60% acima da média dos 2 meses anteriores (R$ 250,00)" ou "igual à média ..."."""
-    if not variacao_percentual:
-        return f"igual à média {meses} ({formatar_reais(media)})"
-    direcao = "acima" if variacao_percentual > 0 else "abaixo"
+def _diferenca_pct(atual: float, media: float) -> int:
+    """Diferença percentual do gasto contra a média, arredondada (só com média > 0)."""
+    return round((atual - media) / media * 100)
+
+
+def _categoria_que_mais_mudou(tend: TendenciaGasto) -> tuple[str, float, float] | None:
+    """Categoria com a maior variação absoluta em reais; None se a variação for pequena.
+
+    "Não identificado" fica de fora: não diz nada sobre o que mudou nas compras.
+    """
+    candidatas = [
+        (v.categoria.value, v.atual, v.media_anterior)
+        for v in tend.por_categoria
+        if v.categoria.value != "Não identificado"
+    ]
+    if not candidatas:
+        return None
+    maior = max(candidatas, key=lambda cat: abs(cat[1] - cat[2]))
+    return maior if abs(maior[1] - maior[2]) >= MINIMO_VARIACAO_CATEGORIA else None
+
+
+def _trecho_categoria(tend: TendenciaGasto, subiu: bool | None) -> str:
+    """ ", principalmente em Hortifruti (R$ 57,58, contra R$ 10,73 em média)" ou vazio."""
+    categoria = _categoria_que_mais_mudou(tend)
+    if categoria is None:
+        return ""
+    nome, atual, media = categoria
+    um_mes = len(tend.meses_anteriores) == 1
+    if media <= 0:
+        antes = "sem gasto antes"
+    else:
+        antes = f"contra {formatar_reais(media)} {'no mês anterior' if um_mes else 'em média'}"
+    mesma_direcao = subiu is not None and (atual > media) == subiu
+    ligacao = ", principalmente em" if mesma_direcao else "; a maior mudança foi em"
+    agora = formatar_reais(atual) if atual > 0 else "nenhum gasto"
+    return f"{ligacao} {nome} ({agora}, {antes})"
+
+
+def _frase_mudanca(ind: IndicadoresPeriodo, tend: TendenciaGasto) -> str:
+    """O que mudou no gasto e o que puxou a diferença.
+
+    Mês em andamento: compara o mesmo período (do dia 1 até hoje) e só descreve ("a mais",
+    "a menos"), sem veredito. Mês fechado: o gasto do mês contra a média, com veredito
+    ("acima", "abaixo").
+    """
+    um_mes = len(tend.meses_anteriores) == 1
+    diferenca = _diferenca_pct(tend.atual, tend.media_anterior)
+    estavel = abs(diferenca) < LIMITE_ESTAVEL_PCT
+    subiu = None if estavel else diferenca > 0
+    if tend.em_andamento:
+        antes = "no mês anterior" if um_mes else "nos meses anteriores"
+        if estavel:
+            inicio = f"Até o dia {tend.ate_o_dia}, você gastou quase o mesmo que {antes}"
+        else:
+            quanto = "a mais" if subiu else "a menos"
+            inicio = (
+                f"Até o dia {tend.ate_o_dia}, você gastou "
+                f"{formatar_pct(abs(diferenca))} {quanto} que {antes}"
+            )
+        inicio += " no mesmo período"
+    else:
+        media = "do mês anterior" if um_mes else "dos meses anteriores"
+        mes = nome_do_mes(ind.mes).capitalize()
+        if estavel:
+            inicio = f"{mes} fechou quase igual à média {media}"
+        else:
+            direcao = "acima" if subiu else "abaixo"
+            inicio = f"{mes} fechou {formatar_pct(abs(diferenca))} {direcao} da média {media}"
+    return f"{inicio}{_trecho_categoria(tend, subiu)}."
+
+
+def _frase_ultraprocessados(nut: IndicadoresNutricionais) -> str | None:
+    """Mudança da parte de ultraprocessados nos alimentos; None sem comparação."""
+    tend = nut.tendencia
+    if tend is None or nut.percentual_ultraprocessados is None:
+        return None
+    if abs(tend.variacao_pontos) < LIMITE_ESTAVEL_PONTOS:
+        return "A parte de ultraprocessados nos alimentos ficou estável."
+    verbo = "subiram" if tend.variacao_pontos > 0 else "caíram"
     return (
-        f"{formatar_pct(abs(variacao_percentual))} {direcao} da média {meses} "
-        f"({formatar_reais(media)})"
+        f"Os ultraprocessados {verbo} de {formatar_pct(tend.media_anterior)} para "
+        f"{formatar_pct(tend.percentual_atual)} do valor dos alimentos."
     )
 
 
-def _frases_gasto(ind: IndicadoresPeriodo) -> list[str]:
-    """Gasto do mês e comparação com os meses anteriores.
+def _maior_categoria(ind: IndicadoresPeriodo) -> ValorCategoria | None:
+    """A categoria identificada de maior valor no mês (None se nada foi identificado)."""
+    identificadas = [
+        v for v in ind.financeiro.por_categoria if v.categoria.value != "Não identificado"
+    ]
+    return identificadas[0] if identificadas else None
 
-    Mês fechado: gasto real contra a média, com veredito (acima, abaixo ou igual).
-    Mês em andamento: o mesmo período (do dia 1 até hoje) nos dois lados, só descrito,
-    sem veredito nem percentual.
-    """
-    fin = ind.financeiro
-    mes = nome_do_mes(ind.mes)
-    total = formatar_reais(fin.total_itens)
-    tend = fin.tendencia
-    quantidade = len(tend.meses_anteriores) if tend else 0
-    if tend is not None and tend.em_andamento:
-        dia = tend.ate_o_dia
-        anterior = (
-            f"no mês anterior, até o dia {dia}, foram {formatar_reais(tend.media_anterior)}"
-            if quantidade == 1
-            else f"nos {quantidade} meses anteriores, até o dia {dia}, a média foi "
-            f"{formatar_reais(tend.media_anterior)}"
+
+def _frase_sem_comparacao(ind: IndicadoresPeriodo) -> str:
+    """Sem meses anteriores para comparar: vai direto ao que mais pesou (a categoria)."""
+    maior = _maior_categoria(ind)
+    if maior is None:
+        return "Os itens do mês ainda não foram identificados."
+    return (
+        f"O que mais pesou foi {maior.categoria.value}, com "
+        f"{formatar_pct(maior.percentual)} do gasto."
+    )
+
+
+def _frase_categoria_ultra(nut: IndicadoresNutricionais, maior_geral: str | None) -> str | None:
+    """A categoria em que os ultraprocessados mais pesaram (nunca a descrição da nota)."""
+    por_categoria: dict[str, float] = {}
+    for item in nut.ultraprocessados_que_mais_pesam:
+        nome = item.categoria.value
+        por_categoria[nome] = por_categoria.get(nome, 0.0) + item.valor
+    if not por_categoria:
+        return None
+    maior = max(por_categoria, key=lambda nome: por_categoria[nome])
+    if maior == maior_geral:
+        return "Entre os ultraprocessados, essa categoria também foi a que mais pesou."
+    return f"Entre os ultraprocessados, pesou mais {maior}."
+
+
+def _trecho_meta(meta: UsoMeta) -> str:
+    """Onde o mês está em relação à meta, sem repetir o percentual do cartão "Meta usada"."""
+    if not meta.mes_em_andamento:
+        return (
+            "o mês passou da meta" if meta.percentual_usado > 100 else "o mês ficou dentro da meta"
         )
-        return [
-            f"Em {mes}, até o dia {dia}, as compras somam {formatar_reais(tend.atual)}; {anterior}."
-        ]
-    if ind.mes_em_andamento:
-        return [f"Em {mes}, as compras somam {total} até agora."]
-    if tend is None:
-        return [f"Em {mes}, as compras somaram {total}."]
-    meses = "do mês anterior" if quantidade == 1 else f"dos {quantidade} meses anteriores"
-    comparacao = _comparacao(tend.variacao_percentual, tend.media_anterior, meses)
-    return [f"Em {mes}, as compras somaram {total}, {comparacao}."]
+    if meta.percentual_usado > 100:
+        return "você já passou da meta do mês"
+    # Com poucos dias passados, a projeção é instável: o texto não a cita.
+    projecao_estavel = meta.dias_passados >= c.MINIMO_DIAS_PROJECAO_META
+    if meta.percentual_projetado is not None and projecao_estavel:
+        if meta.percentual_projetado > 100:
+            return "no ritmo atual, o mês passaria da meta"
+        return "no ritmo atual, o mês fica dentro da meta"
+    return "você ainda está dentro da meta do mês"
+
+
+def _trecho_renda(renda: ParteRenda) -> str:
+    """A parte da renda contra a referência do IBGE, sem repetir os percentuais do cartão."""
+    diferenca = renda.percentual - renda.referencia_percentual
+    if abs(diferenca) < LIMITE_ESTAVEL_PONTOS:
+        posicao = "perto da"
+    else:
+        posicao = "acima da" if diferenca > 0 else "abaixo da"
+    return f"a parte da renda no mercado está {posicao} referência do IBGE"
 
 
 def _frase_perfil(ind: IndicadoresPeriodo) -> str | None:
     """Uma frase sobre a meta e a parte da renda, se o perfil as informa."""
     fin = ind.financeiro
     partes = []
-    meta = fin.uso_meta
-    if meta is not None:
-        # Com poucos dias passados, a projeção é instável: o texto não a cita.
-        projecao_estavel = meta.dias_passados >= c.MINIMO_DIAS_PROJECAO_META
-        if meta.mes_em_andamento and meta.percentual_projetado is not None and projecao_estavel:
-            partes.append(
-                f"você já usou {formatar_pct(meta.percentual_usado)} da meta do mês "
-                f"({formatar_pct(meta.percentual_projetado)} se o ritmo continuar)"
-            )
-        elif meta.mes_em_andamento:
-            partes.append(f"você já usou {formatar_pct(meta.percentual_usado)} da meta do mês")
-        else:
-            partes.append(f"o mês usou {formatar_pct(meta.percentual_usado)} da meta")
-    renda = fin.parte_renda
-    if renda is not None:
-        texto = f"as compras foram {formatar_pct(renda.percentual)} da renda da casa"
-        if meta is None:
-            texto += f" (referência do IBGE: {formatar_pct(renda.referencia_percentual)})"
-        partes.append(texto)
+    if fin.uso_meta is not None:
+        partes.append(_trecho_meta(fin.uso_meta))
+    if fin.parte_renda is not None:
+        partes.append(_trecho_renda(fin.parte_renda))
     return _juntar(partes) if partes else None
 
 
 def texto_periodo_pelo_codigo(ind: IndicadoresPeriodo) -> str:
-    """Feedback do período, em 3 ou 4 frases: gasto, ultraprocessados e perfil, se houver.
+    """Feedback do período em até duas frases curtas: o que mudou e o que puxou a diferença.
 
-    Os avisos de limite ficam em `limites` (o painel os mostra); o texto não os repete.
+    Não repete os números dos cartões (gasto do mês, essenciais, ultraprocessados, frutas e
+    verduras) e cita categorias, nunca a descrição crua dos itens da nota. A segunda frase é
+    a da meta e da renda, se o perfil as informa; sem perfil, a dos ultraprocessados. Sem
+    comparação possível, vai direto ao que mais pesou. Os avisos de limite ficam em
+    `limites` (o painel os mostra).
     """
     if ind.financeiro.total_itens <= 0:
         return f"Ainda não há notas em {nome_do_mes(ind.mes)}."
-    frases = _frases_gasto(ind)
-    for frase in (_frase_nutricional(ind.nutricional), _frase_perfil(ind)):
-        if frase:
-            frases.append(frase)
+    tend = ind.financeiro.tendencia
+    if tend is None or tend.media_anterior <= 0:
+        maior = _maior_categoria(ind)
+        maior_geral = maior.categoria.value if maior else None
+        frases = [_frase_sem_comparacao(ind)]
+        ultra = _frase_categoria_ultra(ind.nutricional, maior_geral)
+    else:
+        frases = [_frase_mudanca(ind, tend)]
+        ultra = _frase_ultraprocessados(ind.nutricional)
+    segunda = _frase_perfil(ind) or ultra
+    if segunda:
+        frases.append(segunda)
     return " ".join(frases)
 
 

@@ -1,5 +1,7 @@
 // Área Resumo: título do mês, seletor, texto do resumo, os quatro números e o bloco do
 // perfil da casa. Os detalhes (categorias, processamento, gráfico) ficam em resumo_detalhes.js.
+import { atualizarBotaoTudo } from "./camadas.js";
+import { renderizarPrevias } from "./previas.js";
 import { diaDoMes, renderizarDetalhes, renderizarGraficoMensal } from "./resumo_detalhes.js";
 import { renderizarNumerosPerfil } from "./perfil_numeros.js";
 import {
@@ -60,22 +62,18 @@ function marcadorDaMedia(diferenca, quanto) {
   ]);
 }
 
-// Média dos meses anteriores e o marcador. Mês em andamento: o mesmo período (do dia 1 até
-// hoje) nos dois lados, só descrito; mês fechado: a variação calculada pelo servidor.
+// Legenda curta do gasto: a média dos meses anteriores e o marcador. Mês em andamento: o
+// mesmo período (do dia 1 até hoje) nos dois lados, só descrito; mês fechado: a variação
+// calculada pelo servidor. Sem meses anteriores ou com média zero: "Sem comparação", sem
+// marcador (comparar com zero não diz nada).
 function detalheDoGasto(tend) {
-  if (!tend) return ["Sem meses anteriores para comparar."];
-  if (tend.em_andamento) {
-    return [
-      el("span", { texto: `Média no mesmo período: ${reais(tend.media_anterior)}` }),
-      marcadorDaMedia(tend.atual - tend.media_anterior),
-    ];
-  }
-  const qtd = tend.meses_anteriores.length;
-  const base = el("span", { texto: `Média de ${qtd} ${qtd === 1 ? "mês" : "meses"}: ${reais(tend.media_anterior)}` });
+  if (!tend || !(tend.media_anterior > 0)) return ["Sem comparação"];
+  const media = el("span", { texto: `Média: ${reais(tend.media_anterior)}` });
+  if (tend.em_andamento) return [media, marcadorDaMedia(tend.atual - tend.media_anterior)];
   const variacao = tend.variacao_percentual === null
     ? reais(Math.abs(tend.variacao_valor || 0))
     : pct(Math.abs(tend.variacao_percentual));
-  return [base, marcadorDaMedia(tend.variacao_valor || 0, variacao)];
+  return [media, marcadorDaMedia(tend.variacao_valor || 0, variacao)];
 }
 
 function renderizarNumeros(ind) {
@@ -86,7 +84,7 @@ function renderizarNumeros(ind) {
 
   const { essenciais, dispensaveis } = fin.divisao;
   texto("num-essenciais", pct(essenciais.percentual));
-  texto("num-essenciais-detalhe", `${reais(essenciais.valor)} · dispensáveis ${reais(dispensaveis.valor)}`);
+  texto("num-essenciais-detalhe", `Dispensáveis: ${reais(dispensaveis.valor)}`);
 
   const selo = porId("num-faixa");
   const faixa = nut.faixa_ultraprocessados;
@@ -96,12 +94,12 @@ function renderizarNumeros(ind) {
   const temUltra = nut.percentual_ultraprocessados !== null;
   texto("num-ultra", temUltra ? pct(nut.percentual_ultraprocessados) : "Sem dado");
   texto("num-ultra-detalhe", !temUltra
-    ? "Sem alimentos identificados no mês."
-    : nut.tendencia ? `Média anterior: ${pct(nut.tendencia.media_anterior)}` : "dos alimentos");
+    ? "Sem alimentos identificados"
+    : nut.tendencia ? `Média: ${pct(nut.tendencia.media_anterior)}` : "dos alimentos");
 
   const horti = nut.hortifruti_in_natura;
   texto("num-hortifruti", horti ? pct(horti.percentual) : "Sem dado");
-  texto("num-hortifruti-detalhe", horti ? `${reais(horti.valor)} dos alimentos` : "Sem alimentos identificados no mês.");
+  texto("num-hortifruti-detalhe", horti ? `${reais(horti.valor)} dos alimentos` : "Sem alimentos identificados");
 }
 
 // Perfil vazio: o convite para preencher. Com perfil: os números dele.
@@ -121,8 +119,7 @@ function renderizarIndicadores(resposta) {
 
   const temNotas = ind.financeiro.total_itens > 0;
   mostrar(porId("resumo-numeros"), temNotas);
-  mostrar(porId("detalhes-mes"), temNotas);
-  mostrar(porId("maiores-card"), temNotas);
+  for (const id of ["secao-categorias", "secao-nova", "secao-maiores"]) mostrar(porId(id), temNotas);
   mostrar(porId("sem-notas-mes"), !temNotas);
   porId("sem-notas-mes").textContent = `Sem notas em ${nomeMes(ind.mes)}. Escolha outro mês.`;
   if (temNotas) {
@@ -130,6 +127,8 @@ function renderizarIndicadores(resposta) {
     renderizarDetalhes(ind);
   }
   renderizarGraficoMensal(ind);
+  renderizarPrevias(ind);
+  atualizarBotaoTudo();
   renderizarPerfil(resposta);
   aoCarregar(resposta);
 }

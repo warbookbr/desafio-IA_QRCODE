@@ -1,9 +1,10 @@
 // Entrada do painel: liga as áreas e carrega os dados. Cada parte fica no seu arquivo:
 // navegacao.js (troca de área pelo hash), tema_inicial.js e tema.js (temas), ajuda.js (os
-// "?"), resumo.js e resumo_detalhes.js (área Resumo), leitura.js e notas.js (área Notas),
-// perfil.js e perfil_numeros.js (área Perfil da casa), exemplos.js (dados de exemplo),
-// graficos.js (Chart.js) e util.js.
+// "?"), resumo.js, resumo_detalhes.js, camadas.js e previas.js (área Resumo), leitura.js e
+// notas.js (área Notas), perfil.js e perfil_numeros.js (área Perfil da casa), exemplos.js
+// (dados de exemplo), graficos.js (Chart.js) e util.js.
 import { ligarAjuda } from "./ajuda.js";
+import { ligarCamadas } from "./camadas.js";
 import { iniciarExemplos, ligarExemplos } from "./exemplos.js";
 import { redesenharGrafico } from "./graficos.js";
 import { atualizarLeitura, ligarLeitura } from "./leitura.js";
@@ -32,6 +33,8 @@ async function recarregarTudo() {
 ligarNavegacao();
 ligarTema(redesenharGrafico);
 ligarAjuda();
+// O canvas oculto tem tamanho zero: ao abrir "Gasto por mês", o gráfico é redesenhado.
+ligarCamadas((chave) => { if (chave === "mes") redesenharGrafico(); });
 ligarLeitura(recarregarPainel);
 ligarResumo(mostrarResultadoPerfil);
 ligarPerfil();

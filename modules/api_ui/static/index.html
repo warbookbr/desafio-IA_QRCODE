@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="/static/base.css" />
   <link rel="stylesheet" href="/static/componentes.css" />
   <link rel="stylesheet" href="/static/resumo.css" />
+  <link rel="stylesheet" href="/static/camadas.css" />
   <link rel="stylesheet" href="/static/notas.css" />
   <link rel="stylesheet" href="/static/perfil.css" />
   <script src="/static/vendor/chart.umd.js"></script>
@@ -32,8 +33,8 @@
         <a href="#notas" data-area="notas">Notas</a>
         <a href="#perfil" data-area="perfil">Perfil<span class="so-computador"> da casa</span></a>
       </nav>
-      <button type="button" id="btn-tema" class="botao-tema" aria-pressed="false"
-              title="Alterna entre o tema papel e tinta e o tema de contraste">Contraste</button>
+      <button type="button" id="btn-tema" class="botao-tema" aria-pressed="false" aria-label="Tema de contraste"
+              title="Tema de contraste"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z"></path></svg></button>
       <a class="botao botao-secundario botao-cabecalho" href="#notas" id="btn-ler-nota">Ler nota</a>
     </div>
   </header>
@@ -64,9 +65,8 @@
             <h1 id="resumo-titulo" class="titulo-area">Resumo do mês</h1>
             <p id="resumo-subtitulo" class="subtitulo"></p>
           </div>
-          <label class="seletor-mes">Mês
-            <select id="seletor-mes"></select>
-          </label>
+          <label class="seletor-mes"><span class="visualmente-oculto">Mês</span>
+            <select id="seletor-mes"></select></label>
         </div>
 
         <section class="cartao abertura" aria-label="Resumo em texto">
@@ -111,37 +111,44 @@
           </div>
         </div>
 
-        <div id="detalhes-mes" class="grade-duas">
-          <section class="cartao">
-            <h2 class="titulo-cartao">Para onde vai o dinheiro</h2>
-            <ul id="categorias-lista" class="barras-categorias"></ul>
-          </section>
-          <section class="cartao">
-            <div class="titulo-com-ajuda">
-              <h2 class="titulo-cartao">Processamento dos alimentos</h2>
-              <span class="ajuda" data-ajuda>
-                <button type="button" class="ajuda-botao" aria-label="O que é a classificação NOVA?" aria-expanded="false" aria-controls="ajuda-nova">?</button>
-                <span id="ajuda-nova" class="ajuda-texto ajuda-direita" role="note" hidden>Os alimentos são separados pela <strong>classificação NOVA</strong>, da USP, usada no Guia Alimentar do Ministério da Saúde: in natura, ingredientes culinários, processados e ultraprocessados.</span>
-              </span>
-            </div>
-            <div id="nova-barra" class="barra-nova" role="img"></div>
-            <ul id="nova-legenda" class="legenda-nova"></ul>
-            <p id="nova-fora" class="texto-apoio hidden"></p>
-            <h3 class="subtitulo-cartao">Ultraprocessados que mais pesaram</h3>
-            <ol id="ultra-itens" class="lista-linhas"></ol>
-          </section>
-        </div>
+        <div id="camadas" class="camadas">
+          <div class="camadas-acoes"><button type="button" id="btn-camadas" class="botao-link">Abrir tudo</button></div>
 
-        <div class="grade-duas">
-          <section class="cartao">
-            <h2 class="titulo-cartao">Gasto por mês</h2>
-            <div class="grafico"><canvas id="chart-mensal" role="img"></canvas></div>
+          <section id="secao-categorias" class="camada" data-camada="categorias">
+            <div class="camada-cabeca"><h2 class="camada-titulo"><button type="button" class="camada-botao" aria-expanded="false" aria-controls="camada-categorias">Para onde vai o dinheiro</button></h2>
+              <p class="camada-escopo">Quanto foi para cada categoria neste mês</p></div>
+            <div id="camada-categorias" class="camada-conteudo" hidden>
+              <ul id="categorias-lista" class="barras-categorias"></ul>
+            </div>
           </section>
-          <section id="maiores-card" class="cartao">
-            <h2 class="titulo-cartao">Maiores gastos do mês</h2>
-            <ol id="maiores-itens" class="lista-linhas lista-numerada"></ol>
-            <h3 id="altas-titulo" class="subtitulo-cartao hidden">Maiores altas contra a média</h3>
-            <ul id="maiores-altas" class="lista-linhas"></ul>
+          <section id="secao-nova" class="camada" data-camada="nova">
+            <div class="camada-cabeca"><h2 class="camada-titulo"><button type="button" class="camada-botao" aria-expanded="false" aria-controls="camada-nova">Processamento dos alimentos</button></h2>
+              <p class="camada-escopo">Divisão do valor gasto em alimentos pela classificação NOVA
+                <span class="ajuda" data-ajuda><button type="button" class="ajuda-botao" aria-label="O que é a classificação NOVA?" aria-expanded="false" aria-controls="ajuda-nova">?</button>
+                  <span id="ajuda-nova" class="ajuda-texto" role="note" hidden>Os alimentos são separados pela <strong>classificação NOVA</strong>, da USP, usada no Guia Alimentar do Ministério da Saúde: in natura, ingredientes culinários, processados e ultraprocessados.</span></span></p></div>
+            <div id="camada-nova" class="camada-conteudo" hidden>
+              <div id="nova-barra" class="barra-nova" role="img"></div>
+              <ul id="nova-legenda" class="legenda-nova"></ul>
+              <p id="nova-fora" class="texto-apoio hidden"></p>
+              <h3 class="subtitulo-cartao">Ultraprocessados que mais pesaram</h3>
+              <ol id="ultra-itens" class="lista-linhas"></ol>
+            </div>
+          </section>
+          <section id="secao-mes" class="camada" data-camada="mes">
+            <div class="camada-cabeca"><h2 class="camada-titulo"><button type="button" class="camada-botao" aria-expanded="false" aria-controls="camada-mes">Gasto por mês</button></h2>
+              <p class="camada-escopo">Total das notas de cada mês</p></div>
+            <div id="camada-mes" class="camada-conteudo" hidden>
+              <div class="grafico"><canvas id="chart-mensal" role="img"></canvas></div>
+            </div>
+          </section>
+          <section id="secao-maiores" class="camada" data-camada="maiores">
+            <div class="camada-cabeca"><h2 class="camada-titulo"><button type="button" class="camada-botao" aria-expanded="false" aria-controls="camada-maiores">Maiores gastos do mês</button></h2>
+              <p class="camada-escopo">Os 5 itens de maior valor no mês</p></div>
+            <div id="camada-maiores" class="camada-conteudo" hidden>
+              <ol id="maiores-itens" class="lista-linhas lista-numerada"></ol>
+              <h3 id="altas-titulo" class="subtitulo-cartao hidden">Maiores altas contra a média</h3>
+              <ul id="maiores-altas" class="lista-linhas"></ul>
+            </div>
           </section>
         </div>
 
