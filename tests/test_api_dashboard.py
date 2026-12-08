@@ -384,13 +384,13 @@ def test_listas_do_resumo_na_caixa_e_maiores_gastos_com_o_item_em_bloco():
 
 def test_faixa_de_numeros_com_o_mesmo_desenho_em_todos_os_cartoes():
     css = (PASTA_STATIC / "resumo.css").read_text(encoding="utf-8")
-    assert "grid-template-rows: subgrid;" in css and "grid-row: span 4;" in css
+    assert "grid-template-rows: subgrid;" in css and "grid-row: span 5;" in css
     assert "container: faixa / inline-size;" in css
     # Mesmo espaço interno em todos os cartões, inclusive o primeiro.
     assert "padding-left: 0" not in css.split("/* Para onde vai o dinheiro")[0]
     # O selo nunca fica entre o rótulo e o número: na linha do rótulo ou embaixo do detalhe.
     assert (
-        ".numero-selo { grid-row: 4;" in css
+        ".numero-selo { grid-row: 5;" in css
         and ".numero-selo { grid-row: 1; grid-column: 2;" in css
     )
     html = (PASTA_STATIC / "index.html").read_text(encoding="utf-8")
@@ -402,3 +402,24 @@ def test_faixa_de_numeros_com_o_mesmo_desenho_em_todos_os_cartoes():
     )
     codigo = (PASTA_STATIC / "nota_lida.js").read_text(encoding="utf-8")
     assert "numero-rotulo-separado" not in codigo and "selo numero-selo selo-" in codigo
+
+
+def test_faixa_do_perfil_no_resumo_usa_o_componente_da_faixa_de_numeros():
+    html = (PASTA_STATIC / "index.html").read_text(encoding="utf-8")
+    assert 'id="resumo-perfil-numeros" class="numeros numeros-perfil-linha"' in html
+    codigo = (PASTA_STATIC / "perfil_numeros.js").read_text(encoding="utf-8")
+    assert 'classe: "numero item-perfil"' in codigo
+    css = (PASTA_STATIC / "resumo.css").read_text(encoding="utf-8")
+    assert ".numero > .trilho { grid-row: 3;" in css
+    # Sem o recuo zero do primeiro cartão que a faixa do perfil tinha antes.
+    assert ".numeros-perfil-linha .item-perfil:first-child" not in css
+
+
+def test_ajuda_aberta_cabe_na_janela():
+    codigo = (PASTA_STATIC / "ajuda.js").read_text(encoding="utf-8")
+    assert "function posicionar(botao)" in codigo and "posicionar(botao);" in codigo
+    assert 'classList.toggle("ajuda-direita"' in codigo
+    assert 'addEventListener("resize"' in codigo
+    css = (PASTA_STATIC / "componentes.css").read_text(encoding="utf-8")
+    assert "max-width: calc(100vw - 2 * var(--esp-4));" in css
+    assert "80vw" not in css

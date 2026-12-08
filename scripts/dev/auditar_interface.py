@@ -11,8 +11,9 @@ navegador e salva screenshots. Sobe também um segundo servidor de demonstraçã
 vazio, para conferir a oferta de dados de exemplo, as áreas com os exemplos, a leitura da
 nota de exemplo (tabela com quem classificou cada item) e a volta aos dados reais, que
 continuam vazios. Confere também que nada se sobrepõe nem transborda (itens da nota,
-números da faixa, linhas do histórico) e que os números de cada linha da faixa ficam na
-mesma altura (até 2px de diferença). Lista erros do console, erros de JavaScript, requisições que
+números da faixa, linhas do histórico), que os números de cada linha da faixa ficam na
+mesma altura (até 2px de diferença), que cada ajuda "?" aberta cabe na janela e, com o
+perfil salvo, a faixa do perfil da casa no Resumo. Lista erros do console, erros de JavaScript, requisições que
 falharam (por exemplo, bibliotecas de CDN que não carregaram), respostas com erro e
 rolagem horizontal no celular. Termina com código 1 se encontrar problemas.
 
@@ -321,6 +322,29 @@ def _conferir_ajuda(pagina, relatorio: Relatorio, prefixo: str) -> None:
         relatorio.problemas_de_layout.append(f"{prefixo} ajuda não fechou ao clicar fora")
 
 
+def _conferir_ajudas_na_janela(pagina, relatorio: Relatorio, prefixo: str) -> None:
+    """Cada "?" visível, aberto, mostra o texto inteiro dentro da janela."""
+    botoes = pagina.locator(".ajuda-botao:visible")
+    for i in range(botoes.count()):
+        botao = botoes.nth(i)
+        botao.scroll_into_view_if_needed()
+        botao.click()
+        fora = pagina.evaluate(
+            """(id) => {
+              const r = document.getElementById(id).getBoundingClientRect();
+              const janela = document.documentElement.clientWidth;
+              return r.left < 0 || r.right > janela ? `${Math.round(r.left)} a `
+                + `${Math.round(r.right)}px numa janela de ${janela}px` : "";
+            }""",
+            botao.get_attribute("aria-controls"),
+        )
+        if fora:
+            relatorio.problemas_de_layout.append(
+                f"{prefixo} ajuda {botao.get_attribute('aria-label')!r} fora da janela: {fora}"
+            )
+        pagina.keyboard.press("Escape")
+
+
 def _conferir_grafico(pagina, relatorio: Relatorio, prefixo: str) -> None:
     """O gráfico ocupa a largura do conteúdo da seção aberta."""
     larguras = pagina.evaluate(
@@ -451,6 +475,7 @@ def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo) -> N
     _conferir_largura(pagina, relatorio, f"{prefixo}[resumo]")
     _conferir_camadas(pagina, pasta, nome_tela, relatorio, prefixo)
     _conferir_ajuda(pagina, relatorio, f"{prefixo}[resumo]")
+    _conferir_ajudas_na_janela(pagina, relatorio, f"{prefixo}[resumo]")
 
     _ir_para(pagina, "notas")
     if pagina.is_visible("#btn-ler-nota"):
@@ -477,6 +502,23 @@ def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo) -> N
     _conferir_sobreposicao(pagina, relatorio, f"{prefixo}[simulação]")
     pagina.click("#btn-fim-simulacao")
     _esperar_rede(pagina)
+
+    # Perfil salvo: o Resumo mostra a faixa do perfil da casa, no desenho da faixa de números.
+    pagina.fill("#perfil-renda", "4500")
+    pagina.click("#modo-total")
+    pagina.fill("#perfil-pessoas", "3")
+    pagina.fill("#perfil-meta", "900")
+    pagina.click("#btn-salvar")
+    _esperar_rede(pagina)
+    _ir_para(pagina, "resumo")
+    _visivel(pagina, "#resumo-perfil")
+    pagina.locator("#resumo-perfil").scroll_into_view_if_needed()
+    relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_resumo_com_perfil"))
+    _conferir_largura(pagina, relatorio, f"{prefixo}[resumo com perfil]")
+    _conferir_sobreposicao(pagina, relatorio, f"{prefixo}[resumo com perfil]")
+    if pagina.locator("#resumo-perfil-numeros > .numero").count() < 2:
+        relatorio.problemas_de_layout.append(f"{prefixo} faixa do perfil sem os números")
+    _ir_para(pagina, "perfil")
 
     if links:
         pagina.click("#btn-ler-nota")
@@ -513,6 +555,7 @@ def _roteiro_banco_vazio(pagina, pasta, nome_tela, relatorio, prefixo) -> None:
         relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_exemplo_{area}"))
         _conferir_largura(pagina, relatorio, f"{prefixo}[exemplo {area}]")
         _conferir_sobreposicao(pagina, relatorio, f"{prefixo}[exemplo {area}]")
+        _conferir_ajudas_na_janela(pagina, relatorio, f"{prefixo}[exemplo {area}]")
 
     # Leitura da nota de exemplo: SEFAZ simulada, sem internet, só no banco de exemplo.
     _ir_para(pagina, "notas")

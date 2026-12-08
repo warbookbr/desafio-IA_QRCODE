@@ -1,9 +1,10 @@
 // Números que dependem do perfil da casa: gasto por pessoa, meta usada e parte da renda.
-// Usados no Resumo (perfil salvo) e no resultado da área Perfil (salvo ou simulado).
+// Usados no Resumo (perfil salvo, na faixa de números) e no resultado da área Perfil
+// (salvo ou simulado, em lista). Cada item tem o desenho do cartão da faixa.
 import { el, numero, pct, reais } from "./util.js";
 
 function item(rotulo, valor, { lado, detalhe, barra } = {}) {
-  return el("div", { classe: "item-perfil" }, [
+  return el("div", { classe: "numero item-perfil" }, [
     el("div", { classe: "numero-rotulo" }, [
       el("span", { texto: rotulo }),
       lado ? el("span", { texto: lado }) : null,

@@ -4,6 +4,23 @@
 
 let aberta = null;
 
+// O texto aberto cabe sempre na janela: alinhado à direita do "?" quando o "?" está na metade
+// direita da tela (à esquerda, no outro caso) e, se ainda passar da borda, deslocado para
+// dentro, com a margem de --esp-4. A largura máxima também respeita a janela (componentes.css).
+function posicionar(botao) {
+  const texto = document.getElementById(botao.getAttribute("aria-controls"));
+  const janela = document.documentElement.clientWidth;
+  const margem = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--esp-4")) || 0;
+  const caixa = botao.getBoundingClientRect();
+  texto.classList.toggle("ajuda-direita", caixa.left + caixa.width / 2 > janela / 2);
+  texto.style.translate = "";
+  const area = texto.getBoundingClientRect();
+  let ajuste = 0;
+  if (area.right > janela - margem) ajuste = janela - margem - area.right;
+  if (area.left + ajuste < margem) ajuste = margem - area.left;
+  if (ajuste) texto.style.translate = `${ajuste}px 0`;
+}
+
 function fechar(devolverFoco = false) {
   if (!aberta) return;
   const botao = aberta;
@@ -18,6 +35,7 @@ function abrir(botao) {
   aberta = botao;
   botao.setAttribute("aria-expanded", "true");
   document.getElementById(botao.getAttribute("aria-controls")).hidden = false;
+  posicionar(botao);
 }
 
 export function ligarAjuda() {
@@ -33,6 +51,10 @@ export function ligarAjuda() {
   });
   document.addEventListener("keydown", (evento) => {
     if (evento.key === "Escape") fechar(true);
+  });
+  // Janela redimensionada (ou celular girado): o texto aberto é reposicionado.
+  window.addEventListener("resize", () => {
+    if (aberta) posicionar(aberta);
   });
   // Trocar de área fecha a ajuda que estiver aberta.
   window.addEventListener("hashchange", () => fechar());

@@ -170,7 +170,8 @@ fieldset:disabled { opacity: 0.55; }
 .erros { margin: 0; padding-left: var(--esp-5); color: var(--cor-alerta-texto); font-size: var(--texto-medio); }
 .erros:empty { display: none; }
 
-/* Ajuda "?": botão real com aria-expanded; só uma aberta por vez (ajuda.js). */
+/* Ajuda "?": botão real com aria-expanded; só uma aberta por vez. ajuda.js alinha o texto
+   aberto à esquerda ou à direita do "?" e o desloca para caber na janela. */
 .ajuda { position: relative; display: inline-flex; vertical-align: middle; }
 
 .ajuda-botao {
@@ -195,7 +196,7 @@ fieldset:disabled { opacity: 0.55; }
   top: calc(var(--tamanho-botao-ajuda) + var(--esp-2));
   left: 0;
   width: var(--largura-dica);
-  max-width: 80vw;
+  max-width: calc(100vw - 2 * var(--esp-4));
   padding: var(--esp-3) var(--esp-4);
   background: var(--cor-dica-fundo);
   color: var(--cor-dica-texto);
