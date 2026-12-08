@@ -122,7 +122,7 @@ document.getElementById("scan-form").addEventListener("submit", async (e) => {
   if (fileInput.files.length > 0) fd.append("file", fileInput.files[0]);
   else if (url) fd.append("url", url);
   else {
-    setStatus("Informe a URL da SEFAZ ou selecione uma imagem do QR Code.");
+    setStatus("Cole o link do QR Code ou selecione uma foto do QR Code.");
     return;
   }
   await enviarScan(fd);

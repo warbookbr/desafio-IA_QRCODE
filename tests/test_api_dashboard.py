@@ -1,11 +1,15 @@
 """Testes de integração da API FastAPI e dashboard (REQ-04 e REQ-05)."""
 
 from pathlib import Path
-from fastapi.testclient import TestClient
+
+import cv2
+import httpx
 import pytest
+from fastapi.testclient import TestClient
 
 from main import app
 from modules.storage import init_db
+from tests.conftest import URL_NOTA_6_ITENS, ler_fixture
 
 FIXTURE_HTML = Path(__file__).parent / "fixtures" / "nfce_exemplo.html"
 
@@ -50,3 +54,76 @@ def test_scan_html_deduplicacao_e_analytics(client: TestClient):
     detalhe = client.get(f"/api/receipts/{chave}")
     assert detalhe.status_code == 200
     assert len(detalhe.json()["itens"]) == 4
+
+
+def test_scan_por_link_com_sefaz_simulada(client: TestClient, sefaz_simulada):
+    chamadas = sefaz_simulada(
+        lambda req: httpx.Response(200, text=ler_fixture("nfce_rs_6_itens.html"))
+    )
+
+    r1 = client.post("/api/scan", data={"url": URL_NOTA_6_ITENS})
+    assert r1.status_code == 200, r1.text
+    nota = r1.json()["nota"]
+    assert r1.json()["duplicada"] is False
+    assert nota["valor_total"] == 51.10
+    assert len(nota["itens"]) == 6
+
+    # Mesma nota de novo: vem do banco, sem consultar a SEFAZ outra vez.
+    r2 = client.post("/api/scan", data={"url": URL_NOTA_6_ITENS})
+    assert r2.json()["duplicada"] is True
+    assert len(chamadas) == 1
+
+
+def test_scan_por_foto_do_qr_code(client: TestClient, sefaz_simulada):
+    sefaz_simulada(lambda req: httpx.Response(200, text=ler_fixture("nfce_rs_15_itens.html")))
+    url = URL_NOTA_6_ITENS.replace(
+        "43261188587357008909650520000000011000000014",
+        "43261288587357008909650510000000021000000027",
+    )
+    qr = cv2.resize(cv2.QRCodeEncoder.create().encode(url), None, fx=8, fy=8,
+                    interpolation=cv2.INTER_NEAREST)
+    qr = cv2.copyMakeBorder(qr, 40, 40, 40, 40, cv2.BORDER_CONSTANT, value=255)
+    png = cv2.imencode(".png", qr)[1].tobytes()
+
+    resp = client.post("/api/scan", files={"file": ("nota.png", png, "image/png")})
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["nota"]["valor_total"] == 385.80
+
+
+@pytest.mark.parametrize(
+    "dados, status, trecho",
+    [
+        ({}, 400, "Cole o link"),
+        ({"url": "4326 1188 5873 5700 8909 6505 2000 0000 0110 0000 0014"}, 422, "link completo"),
+        ({"url": "https://site-qualquer.com/?p=43261188587357008909650520000000011000000014"}, 422, "site oficial"),
+    ],
+    ids=["sem-entrada", "so-a-chave", "site-falso"],
+)
+def test_scan_erros_de_entrada(client: TestClient, dados, status, trecho):
+    resp = client.post("/api/scan", data=dados)
+    assert resp.status_code == status
+    assert trecho in resp.json()["detail"]
+
+
+def test_scan_imagem_sem_qr_code(client: TestClient):
+    resp = client.post("/api/scan", files={"file": ("x.png", b"nao e imagem", "image/png")})
+    assert resp.status_code == 422
+    assert "imagem" in resp.json()["detail"]
+
+
+def test_scan_sefaz_fora_do_ar(client: TestClient, sefaz_simulada):
+    def tempo_esgotado(req):
+        raise httpx.ConnectTimeout("tempo esgotado", request=req)
+
+    sefaz_simulada(tempo_esgotado)
+    resp = client.post("/api/scan", data={"url": URL_NOTA_6_ITENS})
+    assert resp.status_code == 502
+    assert "demorou demais" in resp.json()["detail"]
+
+
+def test_scan_nota_inexistente_nao_e_salva(client: TestClient, sefaz_simulada):
+    sefaz_simulada(lambda req: httpx.Response(200, text=ler_fixture("nfce_erro_sefaz.html")))
+    resp = client.post("/api/scan", data={"url": URL_NOTA_6_ITENS})
+    assert resp.status_code == 422
+    assert "902" in resp.json()["detail"]
+    assert client.get("/api/analytics").json()["total_notas"] == 0

@@ -31,8 +31,9 @@
       <h2>Importar Cupom Fiscal</h2>
       <div class="scan-grid">
         <form id="scan-form">
-          <label for="url-input">URL do QR Code da SEFAZ</label>
-          <input id="url-input" type="url" placeholder="https://www.sefaz.rs.gov.br/NFCE/..." />
+          <label for="url-input">Link do QR Code da nota (copie de um leitor de QR Code)</label>
+          <input id="url-input" type="text" inputmode="url" autocomplete="off"
+                 placeholder="https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=..." />
 
           <label for="file-input">Ou enviar foto/imagem do QR Code</label>
           <input id="file-input" type="file" accept="image/*" />

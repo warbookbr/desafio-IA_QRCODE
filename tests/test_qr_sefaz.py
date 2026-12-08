@@ -1,38 +1,146 @@
-"""Testes do módulo qr_sefaz (REQ-01 e REQ-02)."""
+"""Testes do módulo qr_sefaz (REQ-01 e REQ-02). Nenhum teste usa internet."""
 
-from pathlib import Path
+import asyncio
+import re
+from datetime import datetime
+
+import cv2
+import httpx
+import numpy as np
 import pytest
 
 from modules.qr_sefaz import (
+    LinkInvalido,
+    NotaNaoEncontrada,
+    QrCodeIlegivel,
+    SefazIndisponivel,
+    buscar_e_extrair_nfce,
     decodificar_qr_bytes,
     extrair_chave_acesso,
     parse_nfce_html,
     validar_url_sefaz,
 )
+from tests.conftest import PASTA_FIXTURES, URL_NOTA_6_ITENS, ler_fixture
 
-FIXTURE_HTML = Path(__file__).parent / "fixtures" / "nfce_exemplo.html"
+URL_RS = "https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx"
 
+# Valores conferidos com as notas impressas (fixtures anonimizadas de notas reais).
+NOTAS_REAIS = [
+    pytest.param(
+        "nfce_rs_6_itens.html", 6, 51.10, datetime(2026, 11, 24, 17, 17, 23),
+        "43261188587357008909650520000000011000000014", id="nota-6-itens",
+    ),
+    pytest.param(
+        "nfce_rs_15_itens.html", 15, 385.80, datetime(2026, 12, 3, 18, 33, 59),
+        "43261288587357008909650510000000021000000027", id="nota-15-itens",
+    ),
+]
+
+
+# --- Chave e link ---------------------------------------------------------
 
 def test_extrair_chave_acesso_da_url():
-    url = "https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=43261212345678000199650010000012341000012345|2|1|1|ABC"
-    chave = extrair_chave_acesso(url)
-    assert len(chave) == 44
-    assert chave == "43261212345678000199650010000012341000012345"
+    url = f"{URL_RS}?p=43261212345678000199650010000012341000012345|2|1|1|ABC"
+    assert extrair_chave_acesso(url) == "43261212345678000199650010000012341000012345"
 
 
-def test_validar_url_sefaz_rejeita_texto_invalido():
-    with pytest.raises(ValueError):
+def test_validar_url_sefaz_aceita_link_oficial():
+    assert validar_url_sefaz(URL_NOTA_6_ITENS) == URL_NOTA_6_ITENS
+
+
+def test_validar_url_sefaz_rejeita_texto_que_nao_e_link():
+    with pytest.raises(LinkInvalido, match="não contém um link"):
         validar_url_sefaz("nao_e_uma_url")
 
 
+def test_validar_url_sefaz_rejeita_site_que_nao_e_da_sefaz():
+    url = "https://site-qualquer.com/NFCE?p=43261188587357008909650520000000011000000014|2|1|1|x"
+    with pytest.raises(LinkInvalido, match="não é um site oficial"):
+        validar_url_sefaz(url)
+
+
+def test_validar_url_sefaz_rejeita_dominio_que_imita_gov_br():
+    url = "https://sefaz.rs.gov.br.golpe.com/?p=43261188587357008909650520000000011000000014"
+    with pytest.raises(LinkInvalido, match="não é um site oficial"):
+        validar_url_sefaz(url)
+
+
+def test_validar_url_sefaz_explica_que_so_a_chave_nao_basta():
+    with pytest.raises(LinkInvalido, match="exige o link completo"):
+        validar_url_sefaz("4326 1188 5873 5700 8909 6505 2000 0000 0110 0000 0014")
+
+
+def test_validar_url_sefaz_rejeita_link_sem_chave():
+    with pytest.raises(LinkInvalido, match="chave de acesso"):
+        validar_url_sefaz("https://www.sefaz.rs.gov.br/NFCE/")
+
+
+# --- Imagem do QR Code ----------------------------------------------------
+
+def _imagem_qr_png(texto: str) -> bytes:
+    """Gera um PNG de QR Code como o de uma nota (borda branca, ampliado)."""
+    qr = cv2.QRCodeEncoder.create().encode(texto)
+    qr = cv2.resize(qr, None, fx=8, fy=8, interpolation=cv2.INTER_NEAREST)
+    qr = cv2.copyMakeBorder(qr, 40, 40, 40, 40, cv2.BORDER_CONSTANT, value=255)
+    ok, png = cv2.imencode(".png", qr)
+    assert ok
+    return png.tobytes()
+
+
+def test_decodificar_qr_de_imagem_real():
+    assert decodificar_qr_bytes(_imagem_qr_png(URL_NOTA_6_ITENS)) == URL_NOTA_6_ITENS
+
+
 def test_decodificar_qr_bytes_vazio_levanta_erro():
-    with pytest.raises(ValueError):
+    with pytest.raises(QrCodeIlegivel):
         decodificar_qr_bytes(b"")
 
 
-def test_parse_nfce_html_fixture():
-    html = FIXTURE_HTML.read_text(encoding="utf-8")
-    nota = parse_nfce_html(html, url_origem="https://www.sefaz.rs.gov.br/NFCE/")
+def test_decodificar_arquivo_que_nao_e_imagem():
+    with pytest.raises(QrCodeIlegivel, match="Não foi possível abrir a imagem"):
+        decodificar_qr_bytes(b"isto nao e uma imagem")
+
+
+def test_decodificar_imagem_sem_qr_code():
+    branco = np.full((200, 200), 255, dtype=np.uint8)
+    _, png = cv2.imencode(".png", branco)
+    with pytest.raises(QrCodeIlegivel, match="QR Code legível"):
+        decodificar_qr_bytes(png.tobytes())
+
+
+# --- Leitura da página da SEFAZ -------------------------------------------
+
+@pytest.mark.parametrize("arquivo, qtd_itens, total, emissao, chave", NOTAS_REAIS)
+def test_parse_notas_reais(arquivo, qtd_itens, total, emissao, chave):
+    nota = parse_nfce_html(ler_fixture(arquivo), url_origem=URL_RS)
+
+    assert nota.estabelecimento == "COOPERATIVA SANTA CLARA LTDa"
+    assert nota.cnpj == "88.587.357/0089-09"
+    assert nota.chave_acesso == chave
+    assert nota.data_emissao == emissao
+    assert len(nota.itens) == qtd_itens
+    assert nota.valor_total == total
+    assert round(sum(i.valor_total for i in nota.itens), 2) == total
+
+
+def test_parse_nota_real_le_item_pesado():
+    nota = parse_nfce_html(ler_fixture("nfce_rs_6_itens.html"), url_origem=URL_RS)
+    laranja = nota.itens[1]
+    assert laranja.descricao_original == "Laranja Valencia Kg"
+    assert laranja.codigo_produto == "677767"
+    assert laranja.quantidade == 1.342
+    assert laranja.unidade == "Kg"
+    assert laranja.valor_unitario == 5.14
+    assert laranja.valor_total == 6.90
+
+
+def test_fixtures_nao_tem_dados_pessoais():
+    for arquivo in PASTA_FIXTURES.glob("*.html"):
+        assert not re.search(r"\d{3}\.\d{3}\.\d{3}-\d{2}", arquivo.read_text(encoding="utf-8")), arquivo
+
+
+def test_parse_nfce_html_fixture_sintetica():
+    nota = parse_nfce_html(ler_fixture("nfce_exemplo.html"), url_origem=URL_RS)
     assert nota.estabelecimento == "SUPERMERCADO MODELO LTDA"
     assert nota.chave_acesso == "43261212345678000199650010000012341000012345"
     assert nota.valor_total == 61.90
@@ -40,3 +148,62 @@ def test_parse_nfce_html_fixture():
     assert nota.itens[1].descricao_original == "BANANA PRATA KG"
     assert nota.itens[1].quantidade == 1.5
     assert nota.itens[1].unidade == "KG"
+
+
+def test_pagina_de_erro_da_sefaz_vira_erro_claro():
+    with pytest.raises(NotaNaoEncontrada, match="902 - Parâmetros informados inválidos"):
+        parse_nfce_html(ler_fixture("nfce_erro_sefaz.html"), url_origem=URL_NOTA_6_ITENS)
+
+
+def test_nota_sem_data_de_emissao_nao_inventa_data():
+    html = re.sub(r"\d{2}/\d{2}/\d{4}", "", ler_fixture("nfce_rs_6_itens.html"))
+    with pytest.raises(NotaNaoEncontrada, match="data de emissão"):
+        parse_nfce_html(html, url_origem=URL_RS)
+
+
+# --- Consulta à SEFAZ (rede simulada) -------------------------------------
+
+def test_buscar_nota_na_sefaz(sefaz_simulada):
+    chamadas = sefaz_simulada(lambda req: httpx.Response(200, text=ler_fixture("nfce_rs_6_itens.html")))
+    nota = asyncio.run(buscar_e_extrair_nfce(URL_NOTA_6_ITENS))
+    assert len(chamadas) == 1 and "43261188587357008909650520000000011000000014" in chamadas[0]
+    assert nota.valor_total == 51.10
+    assert len(nota.itens) == 6
+
+
+def test_buscar_sefaz_fora_do_ar(sefaz_simulada):
+    def tempo_esgotado(req):
+        raise httpx.ConnectTimeout("tempo esgotado", request=req)
+
+    sefaz_simulada(tempo_esgotado)
+    with pytest.raises(SefazIndisponivel, match="demorou demais"):
+        asyncio.run(buscar_e_extrair_nfce(URL_NOTA_6_ITENS))
+
+
+def test_buscar_sefaz_bloqueando(sefaz_simulada):
+    sefaz_simulada(lambda req: httpx.Response(403, text="Forbidden"))
+    with pytest.raises(SefazIndisponivel, match="recusou a consulta"):
+        asyncio.run(buscar_e_extrair_nfce(URL_NOTA_6_ITENS))
+
+
+def test_buscar_sefaz_com_erro_interno(sefaz_simulada):
+    sefaz_simulada(lambda req: httpx.Response(500, text="erro"))
+    with pytest.raises(SefazIndisponivel, match="código 500"):
+        asyncio.run(buscar_e_extrair_nfce(URL_NOTA_6_ITENS))
+
+
+def test_buscar_nota_inexistente(sefaz_simulada):
+    sefaz_simulada(lambda req: httpx.Response(200, text=ler_fixture("nfce_erro_sefaz.html")))
+    with pytest.raises(NotaNaoEncontrada):
+        asyncio.run(buscar_e_extrair_nfce(URL_NOTA_6_ITENS))
+
+
+def test_buscar_nao_segue_redirecionamento_para_fora_da_sefaz(sefaz_simulada):
+    def handler(req):
+        if req.url.host.endswith(".gov.br"):
+            return httpx.Response(302, headers={"Location": "https://site-falso.com/nota"})
+        return httpx.Response(200, text=ler_fixture("nfce_rs_6_itens.html"))
+
+    sefaz_simulada(handler)
+    with pytest.raises(LinkInvalido, match="site-falso.com"):
+        asyncio.run(buscar_e_extrair_nfce(URL_NOTA_6_ITENS))

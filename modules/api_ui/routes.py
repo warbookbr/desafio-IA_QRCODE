@@ -3,15 +3,16 @@
 from typing import Any, Optional
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
-import httpx
 
 from modules.ai_categorizer import categorizar_itens, gerar_diagnostico_nota
 from modules.qr_sefaz import (
+    ErroLeituraNota,
     NotaFiscalExtraida,
     buscar_e_extrair_nfce,
     decodificar_qr_bytes,
     extrair_chave_acesso,
     parse_nfce_html,
+    validar_url_sefaz,
 )
 from modules.storage import (
     buscar_nota_por_chave,
@@ -62,31 +63,25 @@ async def escanear_nfce(
 ) -> dict[str, Any]:
     """Recebe uma URL da SEFAZ ou imagem com QR Code, extrai, categoriza e salva."""
     if not url and not file:
-        raise HTTPException(status_code=400, detail="Envie uma URL da NFC-e ou uma imagem com QR Code.")
-
-    target_url = (url or "").strip()
-    if file is not None:
-        raw_bytes = await file.read()
-        try:
-            target_url = decodificar_qr_bytes(raw_bytes)
-        except ValueError as exc:
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=400,
+            detail="Cole o link do QR Code ou envie uma foto do QR Code da nota.",
+        )
 
     try:
-        chave = extrair_chave_acesso(target_url)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if file is not None:
+            target_url = decodificar_qr_bytes(await file.read())
+        else:
+            target_url = (url or "").strip()
 
-    existente = buscar_nota_por_chave(chave)
-    if existente:
-        return {"duplicada": True, "nota": existente}
+        url_valida = validar_url_sefaz(target_url)
+        existente = buscar_nota_por_chave(extrair_chave_acesso(url_valida))
+        if existente:
+            return {"duplicada": True, "nota": existente}
 
-    try:
-        nota = await buscar_e_extrair_nfce(target_url)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except httpx.HTTPError as exc:
-        raise HTTPException(status_code=502, detail=f"Falha ao consultar a SEFAZ: {exc}") from exc
+        nota = await buscar_e_extrair_nfce(url_valida)
+    except ErroLeituraNota as exc:
+        raise HTTPException(status_code=exc.status_http, detail=exc.mensagem) from exc
 
     return _processar_nota_extraida(nota)
 
@@ -99,6 +94,8 @@ async def escanear_html_local(
     """Processa HTML de NFC-e enviado diretamente (útil para testes e demonstração offline)."""
     try:
         nota = parse_nfce_html(html, url_origem=url_origem)
+    except ErroLeituraNota as exc:
+        raise HTTPException(status_code=exc.status_http, detail=exc.mensagem) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return _processar_nota_extraida(nota)

@@ -6,18 +6,23 @@ from urllib.parse import parse_qs, urlparse
 import cv2
 import numpy as np
 
+from modules.qr_sefaz.erros import LinkInvalido, QrCodeIlegivel
+
 CHAVE_REGEX = re.compile(r"\b(\d{44})\b")
+
+# Todos os portais oficiais de consulta de NFC-e das SEFAZ ficam sob .gov.br.
+DOMINIO_OFICIAL = ".gov.br"
 
 
 def decodificar_qr_bytes(image_bytes: bytes) -> str:
     """Decodifica um QR Code a partir dos bytes de uma imagem."""
     if not image_bytes:
-        raise ValueError("Arquivo de imagem vazio.")
+        raise QrCodeIlegivel("O arquivo de imagem está vazio.")
 
     arr = np.frombuffer(image_bytes, dtype=np.uint8)
     img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
     if img is None:
-        raise ValueError("Não foi possível ler a imagem enviada.")
+        raise QrCodeIlegivel("Não foi possível abrir a imagem. Envie uma foto em JPG ou PNG.")
 
     detector = cv2.QRCodeDetector()
     texto, _, _ = detector.detectAndDecode(img)
@@ -36,14 +41,17 @@ def decodificar_qr_bytes(image_bytes: bytes) -> str:
     if texto:
         return texto.strip()
 
-    raise ValueError("Nenhum QR Code válido foi encontrado na imagem.")
+    raise QrCodeIlegivel(
+        "Não encontramos um QR Code legível na imagem. "
+        "Tente uma foto mais próxima e nítida, ou cole o link do QR Code."
+    )
 
 
 def extrair_chave_acesso(url_ou_texto: str) -> str:
     """Extrai a chave de acesso de 44 dígitos da URL ou parâmetro da NFC-e."""
     texto = url_ou_texto.strip()
     if not texto:
-        raise ValueError("URL ou texto do QR Code vazio.")
+        raise LinkInvalido("Informe o link do QR Code ou envie uma foto dele.")
 
     parsed = urlparse(texto)
     params = parse_qs(parsed.query)
@@ -58,13 +66,27 @@ def extrair_chave_acesso(url_ou_texto: str) -> str:
     if match:
         return match.group(1)
 
-    raise ValueError("Chave de acesso de 44 dígitos não encontrada no QR Code.")
+    raise LinkInvalido("O link não traz a chave de acesso da nota (44 dígitos).")
 
 
 def validar_url_sefaz(url: str) -> str:
-    """Valida se o conteúdo decodificado é uma URL HTTP/HTTPS válida."""
+    """Aceita apenas links http/https de portais oficiais (.gov.br) com a chave da nota."""
     texto = url.strip()
+    somente_digitos = re.sub(r"\D", "", texto)
+    if len(somente_digitos) == 44 and not texto.lower().startswith("http"):
+        raise LinkInvalido(
+            "Só a chave de 44 dígitos não basta: a SEFAZ exige o link completo do QR Code. "
+            "Cole o link (começa com https://) ou envie uma foto do QR Code."
+        )
+
     parsed = urlparse(texto)
-    if parsed.scheme not in ("http", "https") or not parsed.netloc:
-        raise ValueError("O QR Code não contém uma URL válida da SEFAZ.")
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme not in ("http", "https") or not host:
+        raise LinkInvalido("O QR Code não contém um link. Confira se é o QR Code da nota fiscal.")
+    if not host.endswith(DOMINIO_OFICIAL):
+        raise LinkInvalido(
+            f"O link aponta para '{host}', que não é um site oficial da SEFAZ (.gov.br)."
+        )
+
+    extrair_chave_acesso(texto)
     return texto
