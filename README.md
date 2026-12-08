@@ -4,6 +4,8 @@ Leia o QR Code da nota fiscal do mercado e veja para onde vai o seu dinheiro e c
 
 ![Resumo do mês no painel, com dados de exemplo](docs/imagens/painel_resumo.png)
 
+Feito com Python 3.11, FastAPI, Pydantic, SQLite e scikit-learn. A interface usa HTML, CSS e JavaScript sem framework, com Chart.js.
+
 ## O que o app faz
 
 ```
@@ -16,9 +18,16 @@ QR Code  ->  site da SEFAZ  ->  classificação dos itens  ->  indicadores  ->  
 4. **Calcula os indicadores** do mês em Python: gasto, essenciais, ultraprocessados e frutas e verduras.
 5. **Mostra o resumo** com um texto curto e gráficos.
 
-O grau de processamento segue a **classificação NOVA**, criada por pesquisadores da USP e usada no Guia Alimentar para a População Brasileira, do Ministério da Saúde. Ela separa os alimentos em quatro grupos: in natura ou minimamente processados (arroz, frutas, carne fresca), ingredientes culinários (óleo, açúcar, sal), processados (queijo, pão francês, conservas) e ultraprocessados (refrigerante, biscoito recheado, salsicha).
-
 Não precisa de conta, de chave de API nem de internet para classificar.
+
+O grau de processamento segue a **classificação NOVA**, criada por pesquisadores da USP e usada no Guia Alimentar para a População Brasileira, do Ministério da Saúde:
+
+| Grupo | Exemplos |
+|---|---|
+| In natura ou minimamente processados | arroz, frutas, carne fresca |
+| Ingredientes culinários | óleo, açúcar, sal |
+| Processados | queijo, pão francês, conservas |
+| Ultraprocessados | refrigerante, biscoito recheado, salsicha |
 
 ## Como rodar
 
@@ -35,19 +44,26 @@ Você precisa do Python 3.11 ou mais novo. Os comandos são para o PowerShell do
    ```
 3. Abra `http://localhost:8000` no navegador.
 
-Sem nenhuma nota lida, o painel oferece **Ver com dados de exemplo**. Nesse modo, o botão **Ler uma nota de exemplo** (área Notas) faz a leitura completa sem internet: lê uma página da SEFAZ simulada, classifica os itens e grava só no banco de exemplo.
+Para conhecer o app sem ler uma nota de verdade, use **Ver com dados de exemplo**. Nesse modo, **Ler uma nota de exemplo** (área Notas) faz a leitura completa sem internet, com uma página da SEFAZ simulada. Os dados de exemplo ficam num banco separado e nunca se misturam com as suas notas.
 
 ## Como usar
 
 O painel tem três áreas, no menu do topo.
 
-**Resumo.** Escolha o mês no seletor ao lado do título. No topo ficam o texto do mês, que diz o que mudou em relação aos meses anteriores, e quatro números: gasto no mês, essenciais, ultraprocessados e frutas e verduras. Abaixo vêm as seções "Para onde vai o dinheiro", "Processamento dos alimentos", "Gasto por mês" e "Maiores gastos do mês". Elas ficam abertas no computador e recolhidas no celular, e a sua escolha vale na próxima visita. O "?" ao lado de alguns termos explica o que eles querem dizer.
+**Resumo:** o texto do mês, que diz o que mudou em relação aos meses anteriores, e quatro números (gasto, essenciais, ultraprocessados e frutas e verduras). Abaixo, quatro seções:
 
-**Notas.** Leia uma nota pelo botão **Ler nota**. A nota lida mostra os destaques da compra, uma frase que a interpreta, quem classificou os itens e a tabela dos itens com a categoria, o grupo NOVA e a certeza do modelo. "Não identificado" quer dizer que o modelo não teve certeza. O histórico mostra uma nota por linha.
+- **Para onde vai o dinheiro:** gasto por categoria.
+- **Processamento dos alimentos:** divisão pela classificação NOVA e os ultraprocessados que mais pesaram.
+- **Gasto por mês:** comparação com os meses anteriores.
+- **Maiores gastos do mês:** os 5 itens de maior valor.
 
-**Perfil da casa (opcional).** Informe a renda, quem mora na casa e uma meta de gasto no mercado para ver o gasto por pessoa, quanto da meta já foi usado e quanto da renda vai para o mercado. **Simular sem salvar** testa valores sem gravar nada.
+**Notas:** leia uma nota pelo botão **Ler nota**, colando o link do QR Code, enviando uma foto ou usando a câmera. A nota lida mostra:
 
-Os dados de exemplo ficam num banco separado e nunca se misturam com as suas notas.
+- os destaques da compra e uma frase que a interpreta;
+- quem classificou os itens (modelo próprio, regras ou cache);
+- a tabela dos itens com a categoria, o grupo NOVA e a certeza do modelo. "Não identificado" quer dizer que o modelo não teve certeza.
+
+**Perfil da casa (opcional):** com a renda, quem mora na casa e uma meta de gasto, aparecem o gasto por pessoa, quanto da meta já foi usado e quanto da renda vai para o mercado.
 
 ## Privacidade
 
@@ -94,8 +110,6 @@ Comece pelo [`AGENTS.md`](AGENTS.md): ele tem os comandos, as regras do projeto 
 | [`docs/BASE_CONTRACT.md`](docs/BASE_CONTRACT.md) | Requisitos e os testes de cada um |
 | [`docs/plans/`](docs/plans/README.md) | Plano de cada fase |
 | [`docs/pesquisa/`](docs/pesquisa/README.md) | Pesquisas que embasaram as decisões |
-
-Stack: Python 3.11, FastAPI, Pydantic, SQLite e scikit-learn. A interface usa HTML, CSS e JavaScript sem framework, com Chart.js.
 
 ## Licenças de terceiros
 
