@@ -13,7 +13,10 @@ from scripts import gates
 @pytest.mark.parametrize(
     "arquivos, esperado",
     [
-        (["modules/qr_sefaz/decoder.py"], ["tests/test_qr_sefaz.py"]),
+        (
+            ["modules/qr_sefaz/decoder.py"],
+            ["tests/test_qr_robustez.py", "tests/test_qr_sefaz.py"],
+        ),
         (["modules/storage/repository.py"], ["tests/test_storage.py"]),
         (["modules/ai_categorizer/classifier.py"], ["tests/test_ai_categorizer.py"]),
         (["modules/api_ui/static/app.js"], ["tests/test_api_dashboard.py"]),
@@ -21,7 +24,7 @@ from scripts import gates
         (["tests/test_storage.py"], ["tests/test_storage.py"]),
         (
             ["modules/storage/database.py", "modules/qr_sefaz/scraper.py"],
-            ["tests/test_qr_sefaz.py", "tests/test_storage.py"],
+            ["tests/test_qr_robustez.py", "tests/test_qr_sefaz.py", "tests/test_storage.py"],
         ),
         (["README.md", "docs/ROADMAP.md"], []),
         (["modules\\storage\\database.py"], ["tests/test_storage.py"]),
