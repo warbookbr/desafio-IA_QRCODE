@@ -18,7 +18,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 2 | Modelo de IA próprio para categorizar itens | Concluída | [004](plans/done/004_2026-12-08_modelo_ia_proprio.md) |
 | 3 | Feedback financeiro e nutricional + monitoramento | Concluída | [005](plans/done/005_2026-12-08_feedback_monitoramento.md) |
 | 3.5 | Ampliar o treino do modelo com a DESCMERC (experimento medido) | Concluída (não entrou no modelo) | [006](plans/done/006_2026-12-08_descmerc_no_treino.md) |
-| 3.6 | Interface limpa, intuitiva e profissional | Concluída | [007](plans/done/007_2026-12-08_interface.md) |
+| 3.6 | Interface limpa, intuitiva e profissional | Em andamento | [007](plans/007_2026-12-08_interface.md) |
 | 4 | IA externa opcional e plugável | A fazer | — |
 | 5 | Documentação, skills e entrega | A fazer | — |
 
@@ -58,8 +58,8 @@ Testar a DESCMERC (descrições reais de notas fiscais, domínio público) no tr
 
 ### Fase 3.6 — Interface limpa, intuitiva e profissional
 Nova organização do painel em três áreas (Resumo, Notas e Perfil da casa), sem informação repetida, e uma base visual única (cores, fontes e espaçamentos num só arquivo, CSS organizado por função). Começa por um protótipo aprovado pelo usuário. Sem framework e sem build.
-**Pronta quando:** o protótipo foi aprovado, o painel novo passa na auditoria sem internet no computador e no celular, e nenhuma cor ou tamanho fica fora da base visual. ✔
-**Resultado:** três áreas (Resumo, Notas e Perfil da casa), visual "papel e tinta" como padrão e um tema alternativo de contraste, alternável no cabeçalho.
+**Pronta quando:** o protótipo foi aprovado, o painel novo passa na auditoria sem internet no computador e no celular, e nenhuma cor ou tamanho fica fora da base visual.
+**Ajuste em andamento:** resumo em camadas e texto do resumo que explica a mudança, em vez de repetir os números.
 
 ### Fase 4 — IA externa opcional
 Conexão com qualquer serviço de IA que siga o padrão compatível com OpenAI, configurada apenas pelo `.env`. Usada só para enriquecer o texto do feedback.
