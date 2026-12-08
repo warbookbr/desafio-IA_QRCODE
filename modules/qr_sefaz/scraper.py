@@ -8,6 +8,7 @@ import httpx
 from bs4 import BeautifulSoup
 
 from modules.qr_sefaz.decoder import extrair_chave_acesso, validar_url_sefaz
+from modules.qr_sefaz.erros import LinkInvalido, NotaNaoEncontrada, SefazIndisponivel
 from modules.qr_sefaz.schemas import ItemNota, NotaFiscalExtraida
 
 BROWSER_HEADERS = {
@@ -20,6 +21,14 @@ BROWSER_HEADERS = {
 }
 
 DATE_REGEX = re.compile(r"(\d{2}/\d{2}/\d{4}(?:\s+\d{2}:\d{2}:\d{2})?)")
+EMISSAO_REGEX = re.compile(r"Emiss[ãa]o:?\s*(\d{2}/\d{2}/\d{4}(?:\s+\d{2}:\d{2}:\d{2})?)", re.I)
+# Mensagens de erro da SEFAZ: "Motivo: ..." ou "902 - Parâmetros informados inválidos."
+MOTIVO_SEFAZ_REGEXES = (
+    re.compile(r"Motivo:\s*([^.]{3,100})"),
+    re.compile(r"\b(\d{3}\s+-\s+[^.]{3,100})"),
+)
+# Ordem de preferência: "valor a pagar" já desconta descontos; "valor total" é o plano B.
+ROTULOS_TOTAL = ("valor a pagar", "valor total")
 CNPJ_REGEX = re.compile(r"(\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2})")
 FLOAT_REGEX = re.compile(r"[\d.]+,\d+|\d+(?:\.\d+)?")
 
@@ -41,8 +50,8 @@ def _parse_br_float(texto: str, default: float = 0.0) -> float:
 
 
 def _parse_data_emissao(texto_pagina: str) -> datetime:
-    """Extrai a data de emissão do texto da NFC-e com fallback para data atual."""
-    match = DATE_REGEX.search(texto_pagina)
+    """Extrai a data de emissão da NFC-e. Sem data na página, recusa a nota."""
+    match = EMISSAO_REGEX.search(texto_pagina) or DATE_REGEX.search(texto_pagina)
     if match:
         raw = match.group(1)
         for fmt in ("%d/%m/%Y %H:%M:%S", "%d/%m/%Y"):
@@ -50,7 +59,32 @@ def _parse_data_emissao(texto_pagina: str) -> datetime:
                 return datetime.strptime(raw, fmt)
             except ValueError:
                 continue
-    return datetime.now()
+    raise NotaNaoEncontrada("A página da SEFAZ não informa a data de emissão da nota.")
+
+
+def _extrair_valor_total(soup: BeautifulSoup) -> Optional[float]:
+    """Lê o valor pago no bloco de totais, pelo rótulo (não pela posição)."""
+    linhas = soup.select("#totalNota > div")
+    for rotulo_alvo in ROTULOS_TOTAL:
+        for linha in linhas:
+            rotulo = linha.find("label")
+            valor = linha.select_one("span.totalNumb")
+            if rotulo and valor and rotulo_alvo in rotulo.get_text(" ", strip=True).lower():
+                return _parse_br_float(valor.get_text(), default=0.0)
+    return None
+
+
+def _mensagem_erro_sefaz(texto_pagina: str) -> str:
+    """Monta a mensagem para uma página da SEFAZ que não trouxe a nota."""
+    base = (
+        "A SEFAZ não retornou os itens desta nota. "
+        "Confira se o QR Code é de uma NFC-e e tente novamente."
+    )
+    for regex in MOTIVO_SEFAZ_REGEXES:
+        motivo = regex.search(texto_pagina)
+        if motivo:
+            return f"{base} Resposta da SEFAZ: {motivo.group(1).strip()}."
+    return base
 
 
 def _extrair_itens_tabela(soup: BeautifulSoup) -> list[ItemNota]:
@@ -114,14 +148,21 @@ def parse_nfce_html(html: str, url_origem: str, chave_hint: Optional[str] = None
     soup = BeautifulSoup(html, "html.parser")
     texto_completo = soup.get_text(" ", strip=True)
 
+    itens = _extrair_itens_tabela(soup)
+    if not itens:
+        raise NotaNaoEncontrada(_mensagem_erro_sefaz(texto_completo))
+
     chave = chave_hint
     if not chave:
         chave_el = soup.select_one("span.chave")
         fonte_chave = chave_el.get_text(" ", strip=True).replace(" ", "") if chave_el else texto_completo.replace(" ", "")
         try:
             chave = extrair_chave_acesso(fonte_chave)
-        except ValueError:
-            chave = extrair_chave_acesso(url_origem)
+        except LinkInvalido:
+            try:
+                chave = extrair_chave_acesso(url_origem)
+            except LinkInvalido as exc:
+                raise NotaNaoEncontrada("A página não informa a chave de acesso da nota.") from exc
 
     estab_el = soup.select_one("div.txtTopo, #u20, .txtCenter .txtTopo")
     estabelecimento = (
@@ -133,10 +174,9 @@ def parse_nfce_html(html: str, url_origem: str, chave_hint: Optional[str] = None
     cnpj_match = CNPJ_REGEX.search(texto_completo)
     cnpj = cnpj_match.group(1) if cnpj_match else None
 
-    itens = _extrair_itens_tabela(soup)
-    total_el = soup.select_one("span.totalNumb.txtMax, #totalNota span.totalNumb")
-    valor_total = _parse_br_float(total_el.get_text() if total_el else "", default=0.0)
-    if valor_total == 0.0 and itens:
+    valor_total = _extrair_valor_total(soup)
+    if not valor_total:
+        # Sem bloco de totais: usa a soma dos itens (calculada, não inventada).
         valor_total = round(sum(item.valor_total for item in itens), 2)
 
     return NotaFiscalExtraida(
@@ -155,8 +195,30 @@ async def buscar_e_extrair_nfce(url: str, timeout: float = 15.0) -> NotaFiscalEx
     url_valida = validar_url_sefaz(url)
     chave = extrair_chave_acesso(url_valida)
 
-    async with httpx.AsyncClient(headers=BROWSER_HEADERS, follow_redirects=True, timeout=timeout) as client:
-        response = await client.get(url_valida)
-        response.raise_for_status()
+    try:
+        async with httpx.AsyncClient(
+            headers=BROWSER_HEADERS, follow_redirects=True, timeout=timeout
+        ) as client:
+            response = await client.get(url_valida)
+    except httpx.TimeoutException as exc:
+        raise SefazIndisponivel(
+            "A SEFAZ demorou demais para responder. Tente de novo em alguns minutos."
+        ) from exc
+    except httpx.HTTPError as exc:
+        raise SefazIndisponivel(
+            "Não foi possível conectar à SEFAZ. Verifique a internet e tente de novo."
+        ) from exc
+
+    if response.status_code in (401, 403, 429):
+        raise SefazIndisponivel(
+            "A SEFAZ recusou a consulta (acesso bloqueado ou muitas tentativas). "
+            "Tente de novo mais tarde."
+        )
+    if response.status_code >= 400:
+        raise SefazIndisponivel(
+            f"A SEFAZ está com problemas (código {response.status_code}). Tente de novo mais tarde."
+        )
+    # Redirecionamentos não podem levar para fora dos portais oficiais.
+    validar_url_sefaz(str(response.url))
 
     return parse_nfce_html(response.text, url_origem=url_valida, chave_hint=chave)

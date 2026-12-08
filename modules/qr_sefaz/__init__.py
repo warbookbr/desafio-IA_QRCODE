@@ -5,12 +5,24 @@ from modules.qr_sefaz.decoder import (
     extrair_chave_acesso,
     validar_url_sefaz,
 )
+from modules.qr_sefaz.erros import (
+    ErroLeituraNota,
+    LinkInvalido,
+    NotaNaoEncontrada,
+    QrCodeIlegivel,
+    SefazIndisponivel,
+)
 from modules.qr_sefaz.schemas import ItemNota, NotaFiscalExtraida
 from modules.qr_sefaz.scraper import buscar_e_extrair_nfce, parse_nfce_html
 
 __all__ = [
+    "ErroLeituraNota",
     "ItemNota",
+    "LinkInvalido",
     "NotaFiscalExtraida",
+    "NotaNaoEncontrada",
+    "QrCodeIlegivel",
+    "SefazIndisponivel",
     "buscar_e_extrair_nfce",
     "decodificar_qr_bytes",
     "extrair_chave_acesso",

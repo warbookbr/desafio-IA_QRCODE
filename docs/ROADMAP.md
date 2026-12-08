@@ -1,0 +1,85 @@
+# ROADMAP — Visão Macro do Projeto
+
+Este documento é a visão geral: **quais fases existem, em que ordem e em que estado estão**.
+O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README.md).
+
+- **Roadmap (macro):** o que entregar e quando.
+- **Plano (micro):** como implementar uma fase, passo a passo.
+
+---
+
+## Fases
+
+| Fase | Entrega | Status | Plano |
+|---|---|---|---|
+| 0 | Base do projeto | Concluída | [001](plans/done/001_2026-12-07_mvp_qrcode_sefaz.md) |
+| 1 | Leitura real da nota (QR Code → SEFAZ) | Concluída | [002](plans/done/002_2026-12-07_leitura_real_nfce.md) |
+| 2 | Modelo de IA próprio para categorizar itens | A fazer | — |
+| 3 | Feedback financeiro e nutricional + monitoramento | A fazer | — |
+| 4 | IA externa opcional e plugável | A fazer | — |
+| 5 | Documentação, skills e entrega | A fazer | — |
+
+---
+
+## O que cada fase entrega
+
+### Fase 0 — Base do projeto
+Estrutura em módulos, API, painel web, banco SQLite, repositório git e testes passando.
+**Pronta quando:** o projeto sobe com um comando e todos os testes passam. ✔
+
+### Fase 1 — Leitura real da nota
+Ler o QR Code (foto, câmera ou link), buscar a nota no site da SEFAZ e extrair itens, quantidades e valores.
+**Pronta quando:** duas notas reais são lidas com itens e total corretos, e os erros (QR ilegível, SEFAZ fora do ar) aparecem com mensagem clara e alternativa de entrada. ✔
+
+### Fase 2 — Modelo de IA próprio
+Um modelo pequeno, treinado por nós, que categoriza os itens (categoria de gasto + escala NOVA) e roda dentro do projeto: sem chave, sem internet.
+**Pronta quando:** a taxa de acerto é medida com produtos que o modelo nunca viu, o número está documentado, e itens com baixa certeza aparecem como "não identificado".
+
+### Fase 3 — Feedback e monitoramento
+Indicadores de saúde financeira e nutricional calculados pelo código, evolução dos gastos ao longo do tempo, texto de feedback e gráficos. Inclui dados de exemplo para demonstração.
+**Pronta quando:** o painel mostra o feedback de uma nota e do conjunto de notas, funciona mesmo com o banco vazio (dados de exemplo) e os gráficos não dependem de internet (bibliotecas dentro do projeto).
+
+### Fase 4 — IA externa opcional
+Conexão com qualquer serviço de IA que siga o padrão compatível com OpenAI, configurada apenas pelo `.env`. Usada só para enriquecer o texto do feedback.
+**Pronta quando:** com o `.env` preenchido o texto vem da IA externa; com o `.env` vazio tudo funciona igual, pelo modelo próprio.
+
+### Fase 5 — Documentação, skills e entrega
+README, arquitetura e contrato alinhados com o código real; skills em `.agents/skills/` — incluindo uma que permite a um agente de IA (ex.: Antigravity) operar o programa e analisar as compras pelo chat; documento explicando como a IA foi usada na criação; pacote `.zip` limpo.
+**Pronta quando:** uma pessoa que nunca viu o projeto consegue rodá-lo seguindo apenas o README, e o zip não contém arquivos temporários.
+
+---
+
+## Onde a IA aparece
+
+| Camada | O que é | Obrigatória? | Fase |
+|---|---|---|---|
+| 1. IA própria | Modelo treinado por nós, dentro do projeto | Sim — sempre ligada | 2 |
+| 2. Porta para IA externa | Qualquer serviço no padrão compatível com OpenAI, via `.env` | Não — enriquece o texto | 4 |
+| 3. Skill para agentes | Um agente de IA (ex.: Antigravity) usa o programa pelo chat | Não — é uma forma extra de uso | 5 |
+
+As camadas 1 e 2 rodam **dentro** do programa. A camada 3 fica **fora**: é o agente que opera o programa.
+
+---
+
+## Decisões fechadas
+
+| Decisão | Motivo |
+|---|---|
+| Manter Python + FastAPI + SQLite + painel web | Roda com um comando a partir do zip |
+| A IA principal roda dentro do projeto | O avaliador não pode precisar de chave ou cadastro |
+| IA externa é opcional | Enriquece o texto, mas nada depende dela |
+| O código calcula, a IA explica | Evita números inventados |
+| Sem Docker, login ou deploy | Fora do escopo; aumentam o risco de não rodar |
+
+## Extras (só se sobrar tempo)
+
+- Correção manual de categorias na tela.
+- Servidor MCP para consultar as compras por um assistente de IA.
+
+---
+
+## Como manter este roadmap
+
+1. Ao **iniciar** uma fase: crie o plano em `docs/plans/`, coloque o link na tabela e mude o status para "Em andamento".
+2. Ao **concluir** uma fase: mova o plano para `docs/plans/done/`, atualize o link e mude o status para "Concluída".
+3. Mudou o escopo ou a ordem? Altere aqui primeiro e registre o motivo em "Decisões fechadas".
