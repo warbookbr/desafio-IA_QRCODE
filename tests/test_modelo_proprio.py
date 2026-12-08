@@ -21,6 +21,8 @@ from modules.ai_categorizer.schemas import CategoriaFinanceira, ClassificacaoNOV
 from modules.qr_sefaz import parse_nfce_html
 from scripts.treino import dados_treino
 from scripts.treino.avaliar_modelo import (
+    LIMITES_CANDIDATOS,
+    PISO_ACERTO_CATEGORIA,
     escolher_limite,
     ler_conjunto_avaliacao,
     medir,
@@ -106,12 +108,21 @@ def test_versao_muda_quando_os_pesos_mudam():
     assert versao_dos_pesos(pesos, dia) != versao_dos_pesos(outros, dia)
 
 
-def test_limite_escolhido_maximiza_acertos_menos_erros(modelo_pequeno: ModeloItens):
+def test_limite_escolhido_e_o_mais_cauteloso_que_mantem_o_piso(modelo_pequeno: ModeloItens):
     itens = ler_conjunto_avaliacao()
     limite = escolher_limite(modelo_pequeno, itens)
     escolhida = medir(modelo_pequeno, itens, limite)
-    for outro in (0.0, 0.5, 0.9):
-        assert escolhida.saldo >= medir(modelo_pequeno, itens, outro).saldo
+    acima = [candidato for candidato in LIMITES_CANDIDATOS if candidato > limite]
+    if escolhida.acerto_categoria >= PISO_ACERTO_CATEGORIA:
+        # Nenhum limite maior mantém o piso.
+        for outro in acima:
+            assert medir(modelo_pequeno, itens, outro).acerto_categoria < PISO_ACERTO_CATEGORIA
+    else:
+        # Nenhum limite chega ao piso: fica o de maior acerto.
+        for outro in LIMITES_CANDIDATOS:
+            assert (
+                medir(modelo_pequeno, itens, outro).acerto_categoria <= escolhida.acerto_categoria
+            )
 
 
 def test_conjunto_de_avaliacao_tem_os_itens_reais_das_fixtures():
@@ -121,8 +132,10 @@ def test_conjunto_de_avaliacao_tem_os_itens_reais_das_fixtures():
         nota = parse_nfce_html(ler_fixture(nome), url_origem="https://www.sefaz.rs.gov.br/")
         descricoes_fixtures.update(item.descricao_original for item in nota.itens)
 
-    assert {item.descricao for item in itens} == descricoes_fixtures
-    assert len(itens) == 19  # 21 itens nas notas, 2 repetidos
+    # As fixtures entram inteiras; o resto vem de outras notas reais (só as descrições).
+    assert descricoes_fixtures <= {item.descricao for item in itens}
+    assert len(itens) >= 150  # meta do plano 004
+    assert len({item.descricao for item in itens}) == len(itens)  # sem repetidos
     for item in itens:
         nao_alimento = item.categoria in {
             CategoriaFinanceira.LIMPEZA_HIGIENE,

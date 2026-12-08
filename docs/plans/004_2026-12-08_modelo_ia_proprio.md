@@ -55,7 +55,7 @@ Feito: `scripts/treino/` baixa o recorte do Brasil em streaming (37.208 produtos
 - Medir: acerto da categoria de gasto, acerto do grupo NOVA e quantos itens caem em "Não identificado".
 - O número fica documentado em `docs/ARCHITECTURE.md`, com a data e o tamanho do conjunto.
 
-Feito em parte: `tests/fixtures/avaliacao_itens_reais.csv` tem os 21 itens das duas notas reais (19 descrições distintas), rotulados pelo agente de IA. Medição de 2026-12-08: 17/19 categorias, 11/18 grupos NOVA, 0/19 "Não identificado". **Falta:** revisão dos rótulos pelo usuário e chegar a pelo menos 150 itens; com 19, a medição não é confiável.
+Feito: `tests/fixtures/avaliacao_itens_reais.csv` tem 421 descrições distintas de oito notas reais, rotuladas pelo agente de IA. Medição de 2026-12-08 no limite 0,40: 337/421 categorias (80%), 219/331 grupos NOVA (66%), 17/421 "Não identificado" (4%). **Falta:** revisão dos rótulos pelo usuário.
 
 ### Etapa 4 — Modelo e integração ✔
 
@@ -65,7 +65,7 @@ Feito em parte: `tests/fixtures/avaliacao_itens_reais.csv` tem os 21 itens das d
 - Ordem na classificação: cache → modelo próprio → plano B por regras. O Gemini deixa de classificar itens; a IA externa passa a servir só para o texto do feedback (Fase 4).
 - O treino roda por um script em `scripts/`, e o teste de acerto é marcado como `lento` (Gate 3).
 
-Feito: modelo `2026-12-08-ab4c8e13` (JSON + NPZ, 392 KB, sem `pickle`), limite de certeza 0,40, escolhido como o maior limite com o melhor saldo de acertos menos erros no conjunto de avaliação. O Gemini não classifica mais itens.
+Feito: modelo `2026-12-08-cb57d508` (JSON + NPZ, 393 KB, sem `pickle`), limite de certeza 0,40: o maior limite que mantém pelo menos 80% de acerto da categoria (decisão do usuário em 2026-12-08). **Próximo passo:** ampliar as listas próprias (utilidades, granel, carnes) e reequilibrar os grupos NOVA no treino. O Gemini não classifica mais itens.
 
 ### Etapa 5 — Documentação ✔
 
@@ -100,7 +100,7 @@ Confirmadas pelo usuário em 2026-12-08.
 
 - [x] As correções da Etapa 0 estão feitas e testadas.
 - [x] O cache registra origem e versão, e classificações antigas do plano B são refeitas.
-- [ ] O acerto do modelo é medido em itens que ele nunca viu, e o número está documentado. *Medido e documentado, mas em só 19 itens reais rotulados pelo agente; falta a revisão dos rótulos e chegar a 150 itens.*
+- [ ] O acerto do modelo é medido em itens que ele nunca viu, e o número está documentado. *Medido e documentado em 421 itens reais rotulados pelo agente; falta a revisão dos rótulos pelo usuário.*
 - [x] Itens com baixa certeza aparecem como "Não identificado".
 - [x] O app classifica sem chave e sem internet usando o modelo próprio.
 - [x] Gates 1, 2 e 3 passando.

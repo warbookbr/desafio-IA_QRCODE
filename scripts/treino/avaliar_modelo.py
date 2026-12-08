@@ -30,6 +30,9 @@ from modules.ai_categorizer.schemas import CategoriaFinanceira, ClassificacaoNOV
 
 ARQUIVO_AVALIACAO = RAIZ / "tests" / "fixtures" / "avaliacao_itens_reais.csv"
 LIMITES_CANDIDATOS = [round(0.05 * i, 2) for i in range(0, 19)]
+# Acerto mínimo da categoria no conjunto de avaliação: o modelo não pode ficar pior
+# que isso só para deixar mais itens como "Não identificado".
+PISO_ACERTO_CATEGORIA = 0.80
 
 
 @dataclass
@@ -102,14 +105,19 @@ def medir(modelo: ModeloItens, itens: list[ItemAvaliacao], limite: float) -> Med
 
 
 def escolher_limite(modelo: ModeloItens, itens: list[ItemAvaliacao]) -> float:
-    """Limite com o maior saldo (acertos menos erros de categoria) no conjunto de avaliação.
+    """Maior limite que mantém o acerto da categoria no piso (`PISO_ACERTO_CATEGORIA`).
 
-    Entre limites empatados, fica o maior: o mais cauteloso que não perde saldo, para
-    que um item duvidoso apareça como "Não identificado" em vez de um palpite.
+    Quanto maior o limite, mais itens duvidosos aparecem como "Não identificado" em vez
+    de um palpite, mas também mais acertos se perdem. A regra fica com o mais cauteloso
+    que ainda acerta pelo menos 80% das categorias. Se nenhum limite chega ao piso, fica
+    o de maior acerto (o menor, entre os empatados).
     """
     medicoes = [medir(modelo, itens, limite) for limite in LIMITES_CANDIDATOS]
-    melhor = max(m.saldo for m in medicoes)
-    return max(m.limite for m in medicoes if m.saldo == melhor)
+    no_piso = [m.limite for m in medicoes if m.acerto_categoria >= PISO_ACERTO_CATEGORIA]
+    if no_piso:
+        return max(no_piso)
+    melhor = max(m.acerto_categoria for m in medicoes)
+    return min(m.limite for m in medicoes if m.acerto_categoria == melhor)
 
 
 def tabela_markdown(modelo: ModeloItens, itens: list[ItemAvaliacao]) -> str:

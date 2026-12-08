@@ -63,7 +63,7 @@ Para treinar de novo (opcional; o modelo treinado já está no repositório):
 .\.venv\Scripts\python.exe scripts/treino/avaliar_modelo.py           # acerto no conjunto de avaliação
 ```
 
-Medição atual (2026-12-08), em 19 itens reais de NFC-e que o modelo nunca viu: 17 de 19 categorias certas, 11 de 18 grupos NOVA certos, nenhum "Não identificado". É uma medição preliminar: o conjunto ainda é pequeno (a meta é 150 itens) e os rótulos precisam de revisão. Detalhes em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#modelo-próprio-de-classificação).
+Medição atual (2026-12-08), em 421 itens reais de NFC-e que o modelo nunca viu: 80% das categorias certas, 66% dos grupos NOVA certos e 4% como "Não identificado". Os rótulos ainda precisam de revisão. Detalhes em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#modelo-próprio-de-classificação).
 
 **Dados de treino e licença:** os dados de produtos vêm do [Open Food Facts](https://world.openfoodfacts.org), sob a [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). O modelo e os exemplos gerados a partir desses dados são obras derivadas sob a mesma licença. Itens a granel e não alimentos vêm de listas próprias (`scripts/treino/itens_granel.csv` e `nao_alimentos.csv`).
 

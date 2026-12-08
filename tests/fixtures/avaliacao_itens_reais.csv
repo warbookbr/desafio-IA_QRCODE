@@ -1,7 +1,9 @@
 # Conjunto de avaliação do modelo próprio: itens reais de NFC-e, anonimizados, rotulados à mão.
 # ATENÇÃO: os rótulos abaixo foram feitos pelo agente de IA (Claude) em 2026-12-08 e PRECISAM DE REVISÃO DO USUÁRIO.
 # Estes itens nunca entram no treino (há teste que confere isso).
-# Origem: tests/fixtures/nfce_rs_6_itens.html e nfce_rs_15_itens.html (21 itens, 19 descrições distintas; as repetidas aparecem uma vez).
+# Origem: tests/fixtures/nfce_rs_6_itens.html e nfce_rs_15_itens.html (21 itens, 19 descrições distintas) e mais duas notas reais da SEFAZ-RS lidas em 2026-12-08
+# (nota_rs_134_itens e nota_rs_3_itens) e mais quatro em seguida (nota_rs_151_itens, nota_rs_150_itens_a, nota_rs_150_itens_b, nota_rs_153_itens).
+# Das notas novas, só as descrições dos itens foram guardadas. As repetidas aparecem uma vez.
 # Colunas: descricao (como na nota); categoria (categoria de gasto); nova (grupo NOVA ou "Não aplicável (Não alimento)"); fonte; observacao (dúvidas do rótulo).
 descricao;categoria;nova;fonte;observacao
 Agua Sanitaria QBoa 1 L 0101001;Limpeza e Higiene;Não aplicável (Não alimento);nfce_rs_6_itens;
@@ -23,3 +25,405 @@ Frango Sadia Supreme Kg Fgts 371751;Carnes e Proteínas;In natura / Minimamente 
 Pizza Sadia Calabresa 460 G 277770;Lanches e Doces;Alimento ultraprocessado;nfce_rs_15_itens;Pizza congelada: refeição pronta conta como Lanches e Doces; aparece duas vezes na nota.
 Doce De Leite Santa Clara Pote 400G;Lanches e Doces;Alimento processado;nfce_rs_15_itens;Leite e açúcar: processado; se tiver aditivos, seria ultraprocessado.
 Comp Coblens Cereja 100 G 00000053;Lanches e Doces;Alimento ultraprocessado;nfce_rs_15_itens;Supõe compota ou cereja em calda colorida; rótulo incerto.
+CARNE MIOLO PALETA KG;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_134_itens;
+CARNE PALETA GADO KG;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_134_itens;
+CARNE COXAO DENTRO GADO KG;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_134_itens;
+CARNE BOVINA COSTELA 2 KG;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_134_itens;
+BARRIGA SUINA KG;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_134_itens;
+COSTELA SUINA KG;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_134_itens;
+TOALHA PAPEL MILI 2RL 100T;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_134_itens;Papel toalha.
+LEITE FERMENTADO S.CLARA GARRAFA 850G;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_134_itens;Leite fermentado com açúcar, aromatizante e corante.
+OVOS GALINHA NICOLINI 12UND VERMELHO;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_134_itens;
+PAPEL DUETTO FOLHA DUPLA NEUTRO FIT L16P;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_134_itens;Papel higiênico.
+PANTUFA ZANOTTO R 1818;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_134_itens;Vestuário.
+CREME DE LEITE S.CLARA PT300G NATA;Laticínios e Padaria;Alimento processado;nota_rs_134_itens;Creme de leite com estabilizante pode ser classificado como ultraprocessado; rótulo incerto.
+MARGARINA QUALY 500G C SAL;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_134_itens;
+MANTEIGA S.CLARA PT 200G C SAL;Laticínios e Padaria;Ingrediente culinário processado;nota_rs_134_itens;Manteiga: ingrediente culinário, mesmo com sal.
+REFRI.CHARRUA FS 2L GUARANA;Bebidas;Alimento ultraprocessado;nota_rs_134_itens;
+LEITE EM PO NINHO LT 350G ADULTO;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_134_itens;Fórmula com vitaminas, fibras e emulsificante.
+CERVEJA MALTA LT 473ML MALZBIER;Bebidas;Alimento ultraprocessado;nota_rs_134_itens;Malzbier tem açúcar e corante caramelo; diferente do chope puro malte.
+AGUA DE COCO NATURAL BRASIL TP 1L C POLP;Bebidas;In natura / Minimamente processado;nota_rs_134_itens;
+MAIONESE HEINZ FS 390G;Alimentação Básica;Alimento ultraprocessado;nota_rs_134_itens;Condimento.
+BALA DE GOMA FLORESTAL 150G SINO;Lanches e Doces;Alimento ultraprocessado;nota_rs_134_itens;
+BALA BUBBALOO 75G MIX;Lanches e Doces;Alimento ultraprocessado;nota_rs_134_itens;Goma de mascar.
+BALA BUBBALOO 75G MORANGO;Lanches e Doces;Alimento ultraprocessado;nota_rs_134_itens;Goma de mascar.
+BISCOITO CLUB SOCIAL 106G REQUEIJAO;Lanches e Doces;Alimento ultraprocessado;nota_rs_134_itens;
+PEPINO BOM PRINCIPIO 300G;Alimentação Básica;Alimento processado;nota_rs_134_itens;Supõe pepino em conserva (pote de 300 g); se for fresco, seria Hortifruti / in natura.
+BISCOITO ISABELA 130G MOUSSE MOR CHOCOLA;Lanches e Doces;Alimento ultraprocessado;nota_rs_134_itens;
+BISCOITO TRICKS 110G CHURRASCO COROA;Lanches e Doces;Alimento ultraprocessado;nota_rs_134_itens;
+BACON DEFUMADO KG AIDA;Carnes e Proteínas;Alimento ultraprocessado;nota_rs_134_itens;Carne curada e defumada, tratada como embutido.
+BACON DEF.KG BORRUSSIA;Carnes e Proteínas;Alimento ultraprocessado;nota_rs_134_itens;Carne curada e defumada, tratada como embutido.
+FORMA P PIZZA DOCESAR N35 R 85;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_134_itens;Utensílio de cozinha.
+ASSADEIRA ALTA DOCESAR N1 3,4L R 620;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_134_itens;Utensílio de cozinha.
+ACUCAR MASCAVO DACOLONIA 1KG;Alimentação Básica;Ingrediente culinário processado;nota_rs_134_itens;
+MASSA P PASTEL ITALIANY 1KG DG;Alimentação Básica;Alimento ultraprocessado;nota_rs_134_itens;Massa industrial com conservante; rótulo incerto.
+BISCOITO ANTONIOLLI 300G ROSCA GLACEADA;Lanches e Doces;Alimento ultraprocessado;nota_rs_134_itens;
+FERMENTO PO ROYAL POTE 100G;Alimentação Básica;Ingrediente culinário processado;nota_rs_134_itens;Fermento químico tratado como ingrediente culinário; rótulo incerto.
+MASSA OVOS ORQUIDEA 500G CONCHA;Alimentação Básica;In natura / Minimamente processado;nota_rs_134_itens;Macarrão seco: minimamente processado pelo Guia Alimentar.
+MISTURA P BOLO APTI 400G CHOCOLATE;Alimentação Básica;Alimento ultraprocessado;nota_rs_134_itens;
+VINAGRE ROSANI 500ML MACA;Alimentação Básica;Ingrediente culinário processado;nota_rs_134_itens;
+COCO RALADO COCO BOM 100G ADOCADO;Alimentação Básica;Alimento processado;nota_rs_134_itens;Coco com açúcar; se tiver conservante, seria ultraprocessado.
+AZEITE OLIVA GALLO VD 250ML EX.VIRGEM AC;Alimentação Básica;Ingrediente culinário processado;nota_rs_134_itens;
+CREME DENTAL CLOSE-UP 90G M.MINT;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_134_itens;
+GEL DENTAL SORRISO 90G FRESH HORT.;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_134_itens;
+FERMENTO S-INSTANT 125G SECO;Alimentação Básica;Ingrediente culinário processado;nota_rs_134_itens;Fermento biológico seco.
+CALDO MAGGI TBL 114G GALINHA MENOS SODIO;Alimentação Básica;Alimento ultraprocessado;nota_rs_134_itens;
+ESPATULA BRINOX 28CM SILICONE FLEX VANIL;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_134_itens;Utensílio de cozinha.
+COLHER SERVIR SILICONE SOFTTA;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_134_itens;Utensílio de cozinha.
+REPOLHO VERDE KG;Hortifruti;In natura / Minimamente processado;nota_rs_134_itens;
+REFRI.SPRITE FS 2L;Bebidas;Alimento ultraprocessado;nota_rs_134_itens;
+BATATA DOCE ROSA KG;Hortifruti;In natura / Minimamente processado;nota_rs_134_itens;
+CENOURA KG;Hortifruti;In natura / Minimamente processado;nota_rs_134_itens;
+CEBOLA KG NACIONAL;Hortifruti;In natura / Minimamente processado;nota_rs_134_itens;
+MACA IMPORTADA PINK LADY KG;Hortifruti;In natura / Minimamente processado;nota_rs_134_itens;
+MANGA PALMER KG;Hortifruti;In natura / Minimamente processado;nota_rs_134_itens;
+BETERRABA KG;Hortifruti;In natura / Minimamente processado;nota_rs_134_itens;
+BATATA INGLESA BCA. KG;Hortifruti;In natura / Minimamente processado;nota_rs_134_itens;
+BEBIDA GATORADE FS 500ML BERRY BLUE;Bebidas;Alimento ultraprocessado;nota_rs_134_itens;
+ANTI-SEPTICO BUCAL DENTALCLEAN 600ML ICE;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_134_itens;
+SAND.HAVAIANAS SLIM SQUARE SMOKE GREEN T;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_134_itens;Calçado.
+DESCANSO P PANELA EDAL SEXTAVADO R 231;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_134_itens;Utensílio de cozinha.
+TINTURA P CAB.IMEDIA 5;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_134_itens;Tintura de cabelo.
+ESPONJA TININDO MULTI-USO L4P3;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_134_itens;
+DESOD.AERO AXE 150ML BLACK;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_134_itens;
+LEITE EM PO S.CLARA SCH 360G INTEGRAL;Laticínios e Padaria;In natura / Minimamente processado;nota_rs_134_itens;
+CREME DENTAL ORAL-B 4EM1 180G;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_134_itens;
+ERVA MATE SABADIN 1KG GROSSA;Bebidas;In natura / Minimamente processado;nota_rs_134_itens;Erva-mate tratada como bebida (como café e chá).
+PIZZA MORTARI 800G SORTIDA;Lanches e Doces;Alimento ultraprocessado;nota_rs_134_itens;Pizza congelada: refeição pronta conta como Lanches e Doces.
+LEITE EM PO NINHO LT 380G INTEGRAL INSTA;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_134_itens;Instantâneo com emulsificante (lecitina); sem ele seria minimamente processado. Rótulo incerto.
+EXTRATO DE TOMATE ELEFANTE PT 300G;Alimentação Básica;Alimento processado;nota_rs_134_itens;
+CAFE NESCAFE VD 160G SOL.TRADICIONAL;Bebidas;Alimento processado;nota_rs_134_itens;Café solúvel; a classificação NOVA varia entre fontes. Rótulo incerto.
+CAFE MELITTA CX 500G TRADICIONAL;Bebidas;In natura / Minimamente processado;nota_rs_134_itens;Café torrado e moído.
+REFRESCO TANG 18G LIMAO;Bebidas;Alimento ultraprocessado;nota_rs_134_itens;Refresco em pó.
+REFRESCO TANG 18G LARANJA;Bebidas;Alimento ultraprocessado;nota_rs_134_itens;Refresco em pó.
+FARINHA TRIGO ORQUIDEA 1KG ESPECIAL;Alimentação Básica;In natura / Minimamente processado;nota_rs_134_itens;
+LEITE COND.PIRACANJUBA TP 395G SEMIDESNA;Laticínios e Padaria;Alimento processado;nota_rs_134_itens;Leite e açúcar, como o doce de leite; versões com lactose adicionada seriam ultraprocessadas. Rótulo incerto.
+REFRESCO TANG 18G UVA;Bebidas;Alimento ultraprocessado;nota_rs_134_itens;Refresco em pó.
+CAFE IGUACU LT 200G SOL.PO TRADICIONAL;Bebidas;Alimento processado;nota_rs_134_itens;Café solúvel; a classificação NOVA varia entre fontes. Rótulo incerto.
+EXTRATO DE TOMATE FUGINI SCH 300G;Alimentação Básica;Alimento processado;nota_rs_134_itens;
+COXINHA DA ASA DE FRANGO TEMP.BDJ 700G A;Carnes e Proteínas;Alimento ultraprocessado;nota_rs_134_itens;Frango temperado industrial (costuma ter fosfatos e realçador); rótulo incerto.
+ACUCAR CRISTAL ALTO ALEGRE 2KG;Alimentação Básica;Ingrediente culinário processado;nota_rs_134_itens;
+FILE DE FRANGO MENEGON KG;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_134_itens;
+MOELA DE FRANGO BDJ 700G AVE SERRA;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_134_itens;
+FIGADO FRANGO BDJ 700G AVE SERRA;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_134_itens;
+MONDONGO BUCHO KG;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_134_itens;
+FARINHA MANDIOCA FRITZ 500G CRUA;Alimentação Básica;In natura / Minimamente processado;nota_rs_134_itens;
+FARINHA TRIGO ORQUIDEA 5KG ESPECIAL;Alimentação Básica;In natura / Minimamente processado;nota_rs_134_itens;
+ACUCAR CRISTAL ALTO ALEGRE 5KG;Alimentação Básica;Ingrediente culinário processado;nota_rs_134_itens;
+ARROZ TIO JOAO 5KG BRANCO T1;Alimentação Básica;In natura / Minimamente processado;nota_rs_134_itens;
+CARNE DE GADO MOIDA KG;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_134_itens;
+DESOD.AERO DOVE 150ML FM GO FRESH ROMA V;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_134_itens;
+DESOD.AERO AXE 152ML MARINE;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_134_itens;
+AGUA MINERAL AGUA PEDRA 500ML C GAS;Bebidas;In natura / Minimamente processado;nota_rs_134_itens;
+LEITE UHT SANTA CLARA TP 1L INTEGRAL;Laticínios e Padaria;In natura / Minimamente processado;nota_rs_134_itens;
+Biscoito Klain Suspiro C/Chocolate Ao Leite 140 G 72;Lanches e Doces;Alimento ultraprocessado;nota_rs_3_itens;
+Biscoito Club Social Integral 144 G 15913;Lanches e Doces;Alimento ultraprocessado;nota_rs_3_itens;
+REFRI.SUKITA FS 2L LARANJA;Bebidas;Alimento ultraprocessado;nota_rs_151_itens;
+OLEO SOYA FS 900ML SOJA;Alimentação Básica;Ingrediente culinário processado;nota_rs_151_itens;
+BEB.LACT.S.CLARA FS 1L COCO;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_151_itens;Bebida láctea com aromatizante.
+PAO JUSTINA 500 G;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_151_itens;Supõe pão industrial embalado; rótulo incerto.
+BANHA SUINA PT 1,5KG BORRUSSIA;Alimentação Básica;Ingrediente culinário processado;nota_rs_151_itens;
+EMBUTIDO S.CLARA 400G COZIDO DE SUINO;Carnes e Proteínas;Alimento ultraprocessado;nota_rs_151_itens;Embutido.
+PAO DE FORMA DELICIAS E SABORES PCT 500G;Laticínios e Padaria;Alimento processado;nota_rs_151_itens;Pão de padaria da loja; se tiver aditivos, seria ultraprocessado.
+BISCOITO ESTACAO DO PAO 220G ROMEU E JUL;Lanches e Doces;Alimento ultraprocessado;nota_rs_151_itens;
+BISCOITO MARILAN 280G DISTRACAO RECH CHO;Lanches e Doces;Alimento ultraprocessado;nota_rs_151_itens;
+BISCOITO CLUB SOCIAL 144G TRADICIONAL;Lanches e Doces;Alimento ultraprocessado;nota_rs_151_itens;
+BOLO BELLA VITTA 500G;Lanches e Doces;Alimento ultraprocessado;nota_rs_151_itens;
+BISCOITO MARA 400G MAIZENA;Lanches e Doces;Alimento ultraprocessado;nota_rs_151_itens;
+BISCOITO DEL.KROKKANTE 350G CAST.C CHOCO;Lanches e Doces;Alimento ultraprocessado;nota_rs_151_itens;
+MORTADELA S.CLARA S TOUCINHO PCT 400G;Carnes e Proteínas;Alimento ultraprocessado;nota_rs_151_itens;Embutido.
+CREME DE LEITE S.CLARA PT200G NATA;Laticínios e Padaria;Alimento processado;nota_rs_151_itens;Mesmo critério do creme de leite anterior; rótulo incerto.
+MANTEIGA S.CLARA TBL 200G C SAL;Laticínios e Padaria;Ingrediente culinário processado;nota_rs_151_itens;
+CHIMICHURRI PCT 15G DELGOURMET;Alimentação Básica;In natura / Minimamente processado;nota_rs_151_itens;Ervas desidratadas; se tiver sal e aditivos, seria outro grupo.
+MOLHO CASA LUCHESE 230G PESTO;Alimentação Básica;Alimento ultraprocessado;nota_rs_151_itens;
+ACUCAR PATROA TB 45G BAUNILHA;Alimentação Básica;Alimento ultraprocessado;nota_rs_151_itens;Açúcar com aroma.
+FERMENTO PO OETKER 100G;Alimentação Básica;Ingrediente culinário processado;nota_rs_151_itens;Fermento químico tratado como ingrediente culinário; rótulo incerto.
+MOLHO KNORR FS 150ML SHOYU;Alimentação Básica;Alimento ultraprocessado;nota_rs_151_itens;Shoyu industrial com corante caramelo.
+MAIONESE HELLMANN S SCH 1KG;Alimentação Básica;Alimento ultraprocessado;nota_rs_151_itens;
+MASSA INST.CUP NOODLES CP 70G YAKISSOBA;Alimentação Básica;Alimento ultraprocessado;nota_rs_151_itens;Macarrão instantâneo.
+MASSA INST.CUP NOODLES CP 72G FRANGO TER;Alimentação Básica;Alimento ultraprocessado;nota_rs_151_itens;Macarrão instantâneo.
+BISCOITO KLAIN 500G MARACUJA;Lanches e Doces;Alimento ultraprocessado;nota_rs_151_itens;
+APAR.GILLETTE CRT 2UN PRESTOB.3 EXTRA SU;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;Aparelho de barbear.
+CHAMYTO BIG CJ 720 G;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_151_itens;
+SARDINHA COQUEIRO 125G EM OLEO;Carnes e Proteínas;Alimento processado;nota_rs_151_itens;
+SARDINHA GOMES DA COSTA LT 125G C ERVAS;Carnes e Proteínas;Alimento processado;nota_rs_151_itens;
+SARDINHA GOMES DA COSTA LT 110G C TOMATE;Carnes e Proteínas;Alimento processado;nota_rs_151_itens;
+PEPINO HEMMER VD 440G RODELAS AGRIDOCE;Alimentação Básica;Alimento processado;nota_rs_151_itens;Conserva com açúcar; se tiver aditivos, seria ultraprocessado.
+CENOURA FRUTTICIPRI BDJ 500G;Hortifruti;In natura / Minimamente processado;nota_rs_151_itens;
+NUGGETS SADIA 300G FRANGO TRADICIONAL;Carnes e Proteínas;Alimento ultraprocessado;nota_rs_151_itens;
+OSSO SUINO CONG.NONO HONORIO KG;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_151_itens;
+MORCELA PRETA BORRUSSIA KG;Carnes e Proteínas;Alimento ultraprocessado;nota_rs_151_itens;Embutido.
+COXINHA DA ASA DE FRANGO BDJ 700G CHESIN;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_151_itens;
+TORRESMO PRENSADO BORRUSSIA KG;Carnes e Proteínas;Alimento processado;nota_rs_151_itens;Couro suíno frito e prensado com sal; rótulo incerto.
+MASSA INST.CUP NOODLES CP 72G BOLONHESA;Alimentação Básica;Alimento ultraprocessado;nota_rs_151_itens;Macarrão instantâneo.
+FILE DE FRANGO SASSAMI BDJ 700G SAZIARE;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_151_itens;
+QUEIJO S.CLARA KG MUSSARELA PECA INTEIRA;Laticínios e Padaria;Alimento processado;nota_rs_151_itens;
+MACA FUJI KG;Hortifruti;In natura / Minimamente processado;nota_rs_151_itens;
+ESSENCIA OETKER 30ML BAUNILHA;Alimentação Básica;Alimento ultraprocessado;nota_rs_151_itens;Aroma artificial.
+DOCE MABON 90G SUSPIRO;Lanches e Doces;Alimento ultraprocessado;nota_rs_151_itens;
+LAVA ROUPA LIQ.OMO POD.ACELER.FS 5L;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+ALVEJANTE SAIF 1,5L TIRA MOFO;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+AGUA SANITARIA YPE 2L;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+CREME DENTAL COLGATE L180P140G TRIPLA AC;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+CREME DENTAL COLGATE 90G TRIPLA ACAO MEN;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+CURAT.BAND-AID 10UN TRANSP.ANAT.;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;Curativo.
+SHAMPOO CLEAR CONTROLE COCEIRA 200ML;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+ESCOVA DENTAL COLGATE 360 GRAUS MC L2P1;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+DESOD.ROLL-ON REXONA 50ML ACTIVE EMOTION;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+COND.ELSEVE 200ML LISO DOS SONHOS;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;Condicionador.
+SABONETE LUX 85G ROSAS FRANCESAS;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+SABONETE LUX 85G GARDENIA E OLEO DE AMEN;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+SABONETE LUX 85G BUQUE DE JASMIM;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+SHAMPOO ELSEVE 200ML LISO DOS SONHOS;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+DETERGENTE YPE 500ML CLEAR CARE;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+SABONETE ALBANY 85G LAVANDA DELICADA;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+DETERGENTE YPE 500ML CAPIM LIMAO;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+AMACIANTE DOWNY 1,5L CONC.FLOR DE BAUNIL;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+AMACIANTE MONBIJOU 1,7L MAIS MACIEZ;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+LIMPADOR YPE PERF.FS 500M JARDIM SECRETO;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+AROMATIZADOR AMBIENTE PITANGA BLACK 60ML;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+PAPEL HIG.NEVE COMP.L16P15 FOLHA DUPLA;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+PAPEL HIG.DUETTO L P- 30M FOLHA DUPLA V;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_151_itens;
+MANGA TOMMY KG;Hortifruti;In natura / Minimamente processado;nota_rs_151_itens;
+PEPINO SALADA KG;Hortifruti;In natura / Minimamente processado;nota_rs_151_itens;
+CHA PRENDA CX 25SC MATE NATURAL;Bebidas;In natura / Minimamente processado;nota_rs_151_itens;
+CHA PRENDA CX 10SCH CAMOMILA;Bebidas;In natura / Minimamente processado;nota_rs_151_itens;
+EMBAL.EMBALEBEM RL 100UN CONG.5K;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_151_itens;Saco para congelar.
+MORANGA KG CABOTIA;Hortifruti;In natura / Minimamente processado;nota_rs_151_itens;
+MOLHO TOMATE CAJAMAR SCH 300G TRAD.;Alimentação Básica;Alimento ultraprocessado;nota_rs_151_itens;Molho pronto com amido e aditivos; o extrato puro seria processado.
+CREME DE LEITE PIRACANJUBA TP 200G TRADI;Laticínios e Padaria;Alimento processado;nota_rs_151_itens;Mesmo critério do creme de leite anterior; rótulo incerto.
+FRIGIDEIRA ALUM. R 20260 716;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_151_itens;Utensílio de cozinha.
+REFRESCO APTI 170G UVA;Bebidas;Alimento ultraprocessado;nota_rs_151_itens;Refresco em pó.
+MASSA CASEIRA ROSANE 500G TALHARIM N4;Alimentação Básica;In natura / Minimamente processado;nota_rs_151_itens;Massa de farinha e ovos.
+REFRESCO APTI 170G ABACAXI;Bebidas;Alimento ultraprocessado;nota_rs_151_itens;Refresco em pó.
+CHOC.NEUGEBAUER 130G P B;Lanches e Doces;Alimento ultraprocessado;nota_rs_151_itens;
+CHOC.DIVINE 70G BRANCO MAIS CREMOSO;Lanches e Doces;Alimento ultraprocessado;nota_rs_151_itens;
+SEMENTE ISLA ENV.MULTI ABOBRINHA TORTUG;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_151_itens;Semente para plantio.
+ALHO 200G FRUTTICIPRI;Hortifruti;In natura / Minimamente processado;nota_rs_151_itens;
+REFRESCO APTI 170G PESSEGO;Bebidas;Alimento ultraprocessado;nota_rs_151_itens;Refresco em pó.
+PANETTONE PARATI 400G CHOCOMAX CHOCOLATE;Lanches e Doces;Alimento ultraprocessado;nota_rs_151_itens;
+PANETTONE NESTLE 450G CHOC.ALPINO;Lanches e Doces;Alimento ultraprocessado;nota_rs_151_itens;
+CAFE IGUACU LT 50G SOL.PO TRADICIONAL;Bebidas;Alimento processado;nota_rs_151_itens;Café solúvel; a classificação NOVA varia entre fontes. Rótulo incerto.
+ERVA MATE NATIVA PCT 1KG EMB.PLAS.;Bebidas;In natura / Minimamente processado;nota_rs_151_itens;Erva-mate tratada como bebida (como café e chá).
+MASSA OVOS ORQUIDEA 500G ESPAGUETE;Alimentação Básica;In natura / Minimamente processado;nota_rs_151_itens;Macarrão seco: minimamente processado pelo Guia Alimentar.
+FARINHA DE MILHO BURATI 1KG;Alimentação Básica;In natura / Minimamente processado;nota_rs_151_itens;
+FAROFA GERMANI PCT 500G PRONTA;Alimentação Básica;Alimento ultraprocessado;nota_rs_151_itens;
+ARROZ TIO JOAO 5KG PARBOILIZADO T1;Alimentação Básica;In natura / Minimamente processado;nota_rs_151_itens;
+ARROZ BLUE VILLE 1KG BRANCO T1;Alimentação Básica;In natura / Minimamente processado;nota_rs_151_itens;
+AGUA MINERAL ELAN 500ML S GAS;Bebidas;In natura / Minimamente processado;nota_rs_150_itens_a;
+SUCO AURORA 750ML BRANCO ZERO RIESLING I;Bebidas;In natura / Minimamente processado;nota_rs_150_itens_a;Suco de uva integral.
+PESCOCO DE FRANGO BDJ 700G AVE SERRA;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_150_itens_a;
+PERNIL SUINO KG;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_150_itens_a;
+CARNE DE GADO MOIDA ESPECIAL KG;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_150_itens_a;
+SAMBIQUIRA DE FRANGO BDJ 700G SAZIARE;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_150_itens_a;
+BOLO DELICIAS E SABORES 450G AIPIM C COC;Lanches e Doces;Alimento processado;nota_rs_150_itens_a;Bolo de padaria da loja; se tiver aditivos, seria ultraprocessado.
+BISCOITO ESTACAO DO PAO 200G AMENDOIM CA;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_a;
+GROSTOLI CASEIRO PANINE PCT 250G;Lanches e Doces;Alimento processado;nota_rs_150_itens_a;Massa frita caseira com açúcar; rótulo incerto.
+PIZZA BELLA MANJARE 600G MISTA;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_a;Pizza congelada: refeição pronta conta como Lanches e Doces.
+PIZZA BELLA MANJARE 600G BACON;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_a;Pizza congelada: refeição pronta conta como Lanches e Doces.
+REFRESCO APTI 170G MANGA;Bebidas;Alimento ultraprocessado;nota_rs_150_itens_a;Refresco em pó.
+SAGU FRITZ FRIDA 400G;Alimentação Básica;In natura / Minimamente processado;nota_rs_150_itens_a;Fécula de mandioca em bolinhas.
+CREME DE LEITE S.CLARA UHT 200ML;Laticínios e Padaria;Alimento processado;nota_rs_150_itens_a;Mesmo critério do creme de leite anterior; rótulo incerto.
+REFRESCO TRINK 15G ABACAXI;Bebidas;Alimento ultraprocessado;nota_rs_150_itens_a;Refresco em pó.
+MACA NACIONAL PCT 1KG FRUTTICIPRI;Hortifruti;In natura / Minimamente processado;nota_rs_150_itens_a;
+MINI CHURROS DO CHALE 500G;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_a;
+FOLHA ALUM. EMBALEBEM 45CM X7,5M;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_a;Papel alumínio.
+TOALHA PAPEL MAXIM 2RL 120T;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_150_itens_a;Papel toalha.
+CAFE LOR VD 130G SOL.CLASSIQUE;Bebidas;Alimento processado;nota_rs_150_itens_a;Café solúvel; a classificação NOVA varia entre fontes. Rótulo incerto.
+VINAGRE WEINMANN 250ML BALSAMICO TINTO;Alimentação Básica;Ingrediente culinário processado;nota_rs_150_itens_a;
+CASTANHA CAJU ELYZAN 80G C SAL;Lanches e Doces;Alimento processado;nota_rs_150_itens_a;Castanha com sal.
+TOMATE LONGA VIDA KG;Hortifruti;In natura / Minimamente processado;nota_rs_150_itens_a;
+BANANA CATURRA KG;Hortifruti;In natura / Minimamente processado;nota_rs_150_itens_a;
+REPOLHO ROXO KG;Hortifruti;In natura / Minimamente processado;nota_rs_150_itens_a;
+SAL CISNE 1K REFINADO;Alimentação Básica;Ingrediente culinário processado;nota_rs_150_itens_a;
+COLORAU SINHA PCT 100G;Alimentação Básica;Ingrediente culinário processado;nota_rs_150_itens_a;Urucum com fubá; rótulo incerto.
+COSTELA OVINA KG CONGELADA CARNEIROSUL;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_150_itens_a;
+RECHEIO PIEN EDG 500G CONGELADO;Alimentação Básica;Alimento ultraprocessado;nota_rs_150_itens_a;Recheio congelado pronto; produto não identificado com certeza.
+BOIA N4 R 4133 CRT 5UND QUTIL;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_a;Material de pesca.
+CHUMBADA OLIVA N2 R 4138 50G QUTIL;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_a;Material de pesca.
+ANZOL MAGURO 4330 N6 R 4115 10UN QUTIL;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_a;Material de pesca.
+CREME DENTAL COLGATE 90G PRO ALIVIO ORIG;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_150_itens_a;
+VELA SAO MARQUENSE 8UN ESPERM. B;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_a;
+DESOD.AERO AXE 152ML MUSK;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_150_itens_a;
+CEBOLA SC 1KG FRUTTICIPRI;Hortifruti;In natura / Minimamente processado;nota_rs_150_itens_a;
+CHAMBINHO MORANGO CJ 480G;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_150_itens_a;Petit suisse.
+PAO DE HAMBURGUER PULLMAN 420G C GERGELI;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_150_itens_a;
+LEITE FERM.CHAMYTO CJ 450 G;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_150_itens_a;
+MASSA OVOS NORDESTE 500G PARAFUSO;Alimentação Básica;In natura / Minimamente processado;nota_rs_150_itens_a;Macarrão seco: minimamente processado pelo Guia Alimentar.
+QUEIJO S.CLARA KG CAMEMBERT;Laticínios e Padaria;Alimento processado;nota_rs_150_itens_a;
+RICOTA S.CLARA KG C ERVAS FINAS;Laticínios e Padaria;Alimento processado;nota_rs_150_itens_a;
+LENTILHA YOKI 400G TP2;Alimentação Básica;In natura / Minimamente processado;nota_rs_150_itens_a;
+TEMPERO SAZON PCT 60G VERMELHO;Alimentação Básica;Alimento ultraprocessado;nota_rs_150_itens_a;
+EXTRATO DE TOMATE OLE SCH 300G;Alimentação Básica;Alimento processado;nota_rs_150_itens_a;
+TEMPERO SAZON PCT 60G LARANJA;Alimentação Básica;Alimento ultraprocessado;nota_rs_150_itens_a;
+CALDO MAGGI TB 114G GALINHA;Alimentação Básica;Alimento ultraprocessado;nota_rs_150_itens_a;
+TEMPERO MAIS SABOR 60G P ARROZ;Alimentação Básica;Alimento ultraprocessado;nota_rs_150_itens_a;
+MACARRAO OVOS CASAREDO 1KG CASEIRO;Alimentação Básica;In natura / Minimamente processado;nota_rs_150_itens_a;Macarrão seco: minimamente processado pelo Guia Alimentar.
+DUETTO FUGINI 170G ERVILHA E MILHO;Alimentação Básica;Alimento processado;nota_rs_150_itens_a;Conserva.
+MILHO VERDE FUGINI SCH 170G;Alimentação Básica;Alimento processado;nota_rs_150_itens_a;Conserva.
+QUEIJO BRIE CUNHA S.CLARA KG;Laticínios e Padaria;Alimento processado;nota_rs_150_itens_a;
+QUEIJO GORG.CUNHA S.CLARA KG;Laticínios e Padaria;Alimento processado;nota_rs_150_itens_a;
+PEPINO CONSERVA GRANJA CASAGRANDE VD 300;Alimentação Básica;Alimento processado;nota_rs_150_itens_a;
+MORTADELA S.CLARA C TOUCINHO PCT 400G;Carnes e Proteínas;Alimento ultraprocessado;nota_rs_150_itens_a;Embutido.
+BISCOITO CLUB SOCIAL 141G QUEIJO;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_a;
+BISCOITO CLUB SOCIAL 141G PIZZA;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_a;
+BISCOITO CLUB SOCIAL INTEGRAL 144G;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_a;
+BISCOITO G.CASEIRO 250G SALGADINHO QUEIJ;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_a;
+BISCOITO PARATI 100G HOT CRACKER PEITO D;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_a;
+PAO DE LEITE DELICIAS E SABORES PCT 300G;Laticínios e Padaria;Alimento processado;nota_rs_150_itens_a;Pão de padaria da loja; se tiver aditivos, seria ultraprocessado.
+SALAME RABAIOLLI KG;Carnes e Proteínas;Alimento ultraprocessado;nota_rs_150_itens_a;Embutido.
+BISCOITO NESTLE 90G RECH.NEGRESCO;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_a;
+BISCOITO NESTLE 90G RECH.NEGRESCO MORANG;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_a;
+MASSA P PASTEL FAMIGLIARE 500G DL;Alimentação Básica;Alimento ultraprocessado;nota_rs_150_itens_a;Massa industrial com conservante; rótulo incerto.
+MASSA P LASANHA FAMIGLIARE 500G LZ;Alimentação Básica;In natura / Minimamente processado;nota_rs_150_itens_a;Massa de farinha e ovos; se for fresca com conservante, seria ultraprocessada.
+OVOS GALINHA BAMPI 12UN VERMELHO;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_150_itens_a;
+IOGURTE BATAVO 110G SURPRESA MORANGO BOB;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_150_itens_a;
+SABONETE DOVE 90G REVIGORANTE;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_150_itens_a;
+SABONETE DOVE 90G PELE SENSIVEL;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_150_itens_a;
+SABONETE DOVE 90G CREMOSO MIC.ANTI STRES;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_150_itens_a;
+LIMPA VIDROS SAIF 500ML GATILHO 3;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_150_itens_a;
+ACUCAREIRO EWEL 08 DEC MARM.PRETO;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_a;Utensílio de cozinha.
+BOWL BELLA DURALEX 1L R 400031503;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_a;Utensílio de cozinha.
+BOWL BELLA DURALEX 2L R 400031703;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_a;Utensílio de cozinha.
+FORMA P BOLO RED.ALUMINIO DOCESAR N24 R;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_a;Utensílio de cozinha.
+JARRA RUVOLO LORD R 80362;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_a;Utensílio de cozinha.
+XICARA CHA C P SCHMIDT T08 M114 CL58;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_a;Utensílio de cozinha.
+XICARA CAFE SCHMIDT D 2347 T 008 M 003CL;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_a;Utensílio de cozinha.
+BULE SCHMIDT E351 T 125 M 114 CL 53;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_a;Utensílio de cozinha.
+CARNE PATINHO GADO KG;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_150_itens_b;
+COSTELA SUINA KG MINGA;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_150_itens_b;
+FILE DE PEITO DE FRANGO BDJ 700G SAZIARE;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_150_itens_b;
+EMBUTIDO COZIDO DE SUINO KG CASA VELHA;Carnes e Proteínas;Alimento ultraprocessado;nota_rs_150_itens_b;Embutido.
+REFRESCO APTI 170G SALADA DE FRUTAS;Bebidas;Alimento ultraprocessado;nota_rs_150_itens_b;Refresco em pó.
+REFRESCO TRINK 15G UVA;Bebidas;Alimento ultraprocessado;nota_rs_150_itens_b;Refresco em pó.
+REFRESCO TRINK 15G TANGERINA;Bebidas;Alimento ultraprocessado;nota_rs_150_itens_b;Refresco em pó.
+REFRESCO TANG 18G MARACUJA;Bebidas;Alimento ultraprocessado;nota_rs_150_itens_b;Refresco em pó.
+REFRESCO TANG 18G UVA INTENSA;Bebidas;Alimento ultraprocessado;nota_rs_150_itens_b;Refresco em pó.
+POTES PLASTICOS SANREMO 282UN;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_b;
+POTE SANREMO SORTIDO R SR10 40;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_b;
+PO P PUDIM OETKER 50G COCO;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_b;
+PO P PUDIM OETKER 50G BAUNILHA;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_b;
+MASSA OVOS BARILLA 500G PARAFUSO;Alimentação Básica;In natura / Minimamente processado;nota_rs_150_itens_b;Macarrão seco: minimamente processado pelo Guia Alimentar.
+MASSA CASEIRA ROSANE 400G TALHARIM DO CH;Alimentação Básica;In natura / Minimamente processado;nota_rs_150_itens_b;Massa de farinha e ovos.
+MASSA OVOS BARILLA 500G ESPAGUETE N8;Alimentação Básica;In natura / Minimamente processado;nota_rs_150_itens_b;Macarrão seco: minimamente processado pelo Guia Alimentar.
+MASSA OVOS ISABELA 500G ESPAGUETE;Alimentação Básica;In natura / Minimamente processado;nota_rs_150_itens_b;Macarrão seco: minimamente processado pelo Guia Alimentar.
+MASSA OVOS ISABELA 500G FURADINHA;Alimentação Básica;In natura / Minimamente processado;nota_rs_150_itens_b;Macarrão seco: minimamente processado pelo Guia Alimentar.
+AZEITE OLIVA TRES OLIVEIRAS 250ML EXTRAV;Alimentação Básica;Ingrediente culinário processado;nota_rs_150_itens_b;
+VINAGRE ROSINA 750ML VINHO TINTO;Alimentação Básica;Ingrediente culinário processado;nota_rs_150_itens_b;
+VINAGRE ROSANI 750ML BRANCO ALCOOL;Alimentação Básica;Ingrediente culinário processado;nota_rs_150_itens_b;
+CAFE IGUACU LT L200P190G SOL.PO TRADICIO;Bebidas;Alimento processado;nota_rs_150_itens_b;Café solúvel; a classificação NOVA varia entre fontes. Rótulo incerto.
+SALAME SANTA CLARA CRT 100G MILANO;Carnes e Proteínas;Alimento ultraprocessado;nota_rs_150_itens_b;Embutido.
+CEBOLA ROXA KG;Hortifruti;In natura / Minimamente processado;nota_rs_150_itens_b;
+CALDO MAGGI 114G CARNE;Alimentação Básica;Alimento ultraprocessado;nota_rs_150_itens_b;
+CACAROLA AD MARTINAZZO N16 BE GRAF.C TAM;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_b;Utensílio de cozinha.
+BOMBOM LACTA 220G OURO BRANCO SONHO DE V;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_b;
+CANECA TOP HOME 325ML SIGNATURE PET R 20;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_b;Utensílio de cozinha.
+PAO PRIMO PALATO 300G BISNAGA PALATINHO;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_150_itens_b;
+MOLHO TOMATE FUGINI SCH 300G TRAD.;Alimentação Básica;Alimento ultraprocessado;nota_rs_150_itens_b;Molho pronto com amido e aditivos; o extrato puro seria processado.
+BISCOITO DA BISA 200G BAUNILHA S GLUTEN;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_b;
+BISCOITO KLAIN 260G PAO DE MEL CHOCO MEN;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_b;
+BISCOITO PARATI 100G HOT CRACKER REQUEIJ;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_b;
+BANANA BRANCA KG;Hortifruti;In natura / Minimamente processado;nota_rs_150_itens_b;
+ACHOC.PO NESCAU LT 350G CILINDRO LV350 P;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_b;Achocolatado em pó.
+BISCOITO L.CARRARO 280G COLON.MAIZENA;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_b;
+FARINHA TRIGO MARIA INES 1KG ESPECIAL;Alimentação Básica;In natura / Minimamente processado;nota_rs_150_itens_b;
+DOCE SANTA CLARA 400G UVA;Lanches e Doces;Alimento processado;nota_rs_150_itens_b;Doce de fruta; se tiver aditivos, seria ultraprocessado.
+REFRI.SPRITE LT 350ML;Bebidas;Alimento ultraprocessado;nota_rs_150_itens_b;
+FARINHA DE MILHO BEATRIZ 1KG MEDIA;Alimentação Básica;In natura / Minimamente processado;nota_rs_150_itens_b;
+SARDINHA GOMES DA COSTA LT 125G C TOMATE;Carnes e Proteínas;Alimento processado;nota_rs_150_itens_b;
+SARDINHA GOMES DA COSTA LT 250G MOLHO TO;Carnes e Proteínas;Alimento processado;nota_rs_150_itens_b;
+TEMPERO ODERICH 300G COMPLETO;Alimentação Básica;Alimento ultraprocessado;nota_rs_150_itens_b;Tempero pronto com realçador; rótulo incerto.
+CATCHUP HEINZ TRAD.PICANTE 397G;Alimentação Básica;Alimento ultraprocessado;nota_rs_150_itens_b;
+ALHO CEBOLA CBS 350G PICADOS;Alimentação Básica;Alimento processado;nota_rs_150_itens_b;Conserva de alho e cebola.
+MAIONESE HEINZ PT 400G;Alimentação Básica;Alimento ultraprocessado;nota_rs_150_itens_b;
+VASO NUTRIPLAN ROMANO CERAM. N2;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_150_itens_b;
+ATUM GOMES DA COSTA LT 170G RALADO MOL.T;Carnes e Proteínas;Alimento processado;nota_rs_150_itens_b;
+SARDINHA GOMES DA COSTA LT 125G EM OLEO;Carnes e Proteínas;Alimento processado;nota_rs_150_itens_b;
+CHOC.LACTA 104G DIAMANTE NEGRO RECHEADO;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_b;
+CHOC.LACTA 80G SHOT BRANCO;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_b;
+CHOC.LACTA 98G RECH.OURO BCO;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_b;
+ARROZ PRATO FINO 2KG BRANCO T1;Alimentação Básica;In natura / Minimamente processado;nota_rs_150_itens_b;
+ARROZ BLUE VILLE 1KG PARBOILIZADO T1;Alimentação Básica;In natura / Minimamente processado;nota_rs_150_itens_b;
+ARROZ PRATO FINO 2KG PARBOILIZADO T1;Alimentação Básica;In natura / Minimamente processado;nota_rs_150_itens_b;
+CHIKENITOS TRADICIONAL SEARA 300G;Carnes e Proteínas;Alimento ultraprocessado;nota_rs_150_itens_b;Empanado de frango.
+LIMPADOR DESENG.VEJA LIMAO GATIL.L500P40;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_150_itens_b;
+TOALHA PAPEL KITCHEN 360FLS JUMBO;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_150_itens_b;Papel toalha.
+AMACIANTE GIRANDO SOL 2L ROSA;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_150_itens_b;
+ODORIZ.AERO GLADE 360ML L.INFANCIA OF.ES;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_150_itens_b;
+ENXAG.BUCAL PLAX 750ML FRESH MNT LV750 P;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_150_itens_b;
+SABONETE LUX 85G FLOR DE VERBENA;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_150_itens_b;
+SABONETE LIQ.SENSUS 1L LUXO SEDUCAO;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_150_itens_b;
+AGUA MINERAL CRYSTAL 500ML S GAS;Bebidas;In natura / Minimamente processado;nota_rs_150_itens_b;
+PROFITEROLES LIMAO KG MARQUESPAN;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_b;Doce de confeitaria industrial; rótulo incerto.
+RISOLIS PEQUENOS KG DELICIAS E SABORES;Lanches e Doces;Alimento processado;nota_rs_150_itens_b;Salgado de padaria da loja; rótulo incerto.
+BOMBOM DE MORANGO KG DELICIAS E SABORES;Lanches e Doces;Alimento ultraprocessado;nota_rs_150_itens_b;Bombom com chocolate e cobertura; rótulo incerto.
+FOLHADO KG DELICIAS E SABORES;Lanches e Doces;Alimento processado;nota_rs_150_itens_b;Salgado de padaria da loja; rótulo incerto.
+MINI ESFIRRA KG DELICIAS E SABORES;Lanches e Doces;Alimento processado;nota_rs_150_itens_b;Salgado de padaria da loja; rótulo incerto.
+SALGADINHO STIKSY 160G CLASSICOS;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+PACOCA GUIMARAES PT 520G ROLHA PACOKINHA;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+OLEO LEGITIMO 900ML SOJA;Alimentação Básica;Ingrediente culinário processado;nota_rs_153_itens;
+CHOCOLATE EM PO QUALICAU PCT 1,01K 32;Lanches e Doces;Alimento processado;nota_rs_153_itens;Chocolate em pó (cacau e açúcar); se tiver emulsificante, seria ultraprocessado.
+AGUA DE COCO DUCOCO TP 1L;Bebidas;In natura / Minimamente processado;nota_rs_153_itens;
+AGUA DE COCO QUALICOCO TP 1L INTEGRAL;Bebidas;In natura / Minimamente processado;nota_rs_153_itens;
+DOCE GUIMARAES 200G COCADA BCA;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;Cocada industrial com conservante; rótulo incerto.
+POMADA CALC.NUGGET 36G PRETO;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_153_itens;Graxa de calçado.
+BACON EM CUBOS PCT 150G AIDA;Carnes e Proteínas;Alimento ultraprocessado;nota_rs_153_itens;Carne curada e defumada, tratada como embutido.
+FONDUE S.CLARA 400G QUEIJO;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_153_itens;
+FONDUE S.CLARA 400G QUATRO QUEIJOS;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_153_itens;
+FONDUE S.CLARA 400G CHOCOLATE;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+BACON EM PEDACO FRIMESA KG;Carnes e Proteínas;Alimento ultraprocessado;nota_rs_153_itens;Carne curada e defumada, tratada como embutido.
+BATATA PALHA DEUTSCHIPS 140G TRAD;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+MASSA OVOS ROSANE 500G PENNE;Alimentação Básica;In natura / Minimamente processado;nota_rs_153_itens;Macarrão seco: minimamente processado pelo Guia Alimentar.
+MOLHO TRADICIONAL STAND UP ODERICH 36 30;Alimentação Básica;Alimento ultraprocessado;nota_rs_153_itens;Molho de tomate pronto.
+MASSA OVOS ORQUIDEA 400G PAPPARDELLE CAS;Alimentação Básica;In natura / Minimamente processado;nota_rs_153_itens;Macarrão seco: minimamente processado pelo Guia Alimentar.
+MASSA OVOS NORDESTE 500G ESPAGUETE;Alimentação Básica;In natura / Minimamente processado;nota_rs_153_itens;Macarrão seco: minimamente processado pelo Guia Alimentar.
+AZEITONA COBLENS SACHE 110G VERDE C CARO;Alimentação Básica;Alimento processado;nota_rs_153_itens;
+MASSA OVOS ISABELA 400G PAPPARDELLE CASE;Alimentação Básica;In natura / Minimamente processado;nota_rs_153_itens;Macarrão seco: minimamente processado pelo Guia Alimentar.
+REFRESCO TANG 18G LARANJA MAMAO;Bebidas;Alimento ultraprocessado;nota_rs_153_itens;Refresco em pó.
+REFRESCO TANG 18G GUARANA;Bebidas;Alimento ultraprocessado;nota_rs_153_itens;Refresco em pó.
+BISCOITO ISABELA 80G TORT.CROSTATA CHEES;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+BOMBOM LACTA 250,6G GRANDES SUCESSOS MIX;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+CAFE NESCAFE VD 200G ORIGINAL EX.FORTE;Bebidas;Alimento processado;nota_rs_153_itens;Café solúvel; a classificação NOVA varia entre fontes. Rótulo incerto.
+MAIONESE ODERICH BS 220G C AZEITONA;Alimentação Básica;Alimento ultraprocessado;nota_rs_153_itens;
+MAIONESE ODERICH FS 220G CASEIRA;Alimentação Básica;Alimento ultraprocessado;nota_rs_153_itens;
+PO P PUDIM OETKER 50G CHOCOLATE;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+BISCOITO TORTUGUITA 86G BAUNILHA;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+BISCOITO TORTUGUITA 86G RECH.BRIGADEIRO;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+BISCOITO ISABELA 130G MOUSSE LIMAO CHOCO;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+TEMPERO MAGGI 50G FLOPPY CARNE;Alimentação Básica;Alimento ultraprocessado;nota_rs_153_itens;
+MOSTARDA ODERICH FS 190G AMARELA;Alimentação Básica;Alimento ultraprocessado;nota_rs_153_itens;
+SALSICHA PERDIGAO 500G VIENA C COR.;Carnes e Proteínas;Alimento ultraprocessado;nota_rs_153_itens;Embutido.
+CREME DE RICOTA PRESIDENT LIGHT 380G;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_153_itens;
+QUEIJO S.CLARA KG AZUL CUNHA;Laticínios e Padaria;Alimento processado;nota_rs_153_itens;
+SALAME TEBALDI KG TIPO SOPRESSA DEFUMADO;Carnes e Proteínas;Alimento ultraprocessado;nota_rs_153_itens;Embutido.
+BISCOITO ZEZE 150G COOKIES FRUTAS CITRIC;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+BISCOITO ZEZE 150G COOKIES BANANA AVEIA;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+BISCOITO ZEZE 150G COOKIES 5 GRAOS COCO;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+BISCOITO ORQUIDEA 150G COOKIES INT.CACAU;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+BISCOITO CASAREDO 200G AMANT.CHOCO LEITE;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+BISCOITO CLUB SOCIAL INTEGRAL 288G;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+BARRA PINATI 30G L4P3 NUTS TRAD.ORIGINAL;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;Barra de castanhas com xarope; rótulo incerto.
+PAO DE ALHO BDJ 450G MARSALA;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_153_itens;
+ADUBO ISLA FLORES 5ML FLORACAO E FRUTIFI;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_153_itens;
+SEMENTE ISLA ENV.MULTI ALMEIR.AMARELO;Utilidades e Outros;Não aplicável (Não alimento);nota_rs_153_itens;Semente para plantio.
+BISCOITO PALU 300G COCO;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+BISCOITO BELLA VITTA 400G COLONIAL;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+BISCOITO BENEFER 400G MILHO;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+AMENDOIM SANTA JUSTINA 360G CROC.JAPONES;Lanches e Doces;Alimento ultraprocessado;nota_rs_153_itens;
+CAQUI CHOC.BCO KG;Hortifruti;In natura / Minimamente processado;nota_rs_153_itens;Fruta (caqui chocolate).
+POLVILHO AZEDO FRITZ FRIDA PCT 500G;Alimentação Básica;In natura / Minimamente processado;nota_rs_153_itens;
+PALITO DENTAL GINA 200 UND;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_153_itens;
+SAL ZIZO 1KG P CHURRASCO;Alimentação Básica;Ingrediente culinário processado;nota_rs_153_itens;
+LEITE EM PO S.CLARA SCH 400G INTEGRAL IN;Laticínios e Padaria;Alimento ultraprocessado;nota_rs_153_itens;Instantâneo com emulsificante (lecitina); mesmo critério do Ninho. Rótulo incerto.
+CANJIQUINHA GERMANI 500G MILHO AMARELO;Alimentação Básica;In natura / Minimamente processado;nota_rs_153_itens;
+LEITE FRESCO S.CLARA SC 1L INTEGRAL;Laticínios e Padaria;In natura / Minimamente processado;nota_rs_153_itens;
+OVO GALINHA PILOTI 12UN VERMELHO;Carnes e Proteínas;In natura / Minimamente processado;nota_rs_153_itens;
+SHAMPOO ORIGEM 300ML FOR MEN ANTIQUEDA;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_153_itens;
+SHAMPOO DOVE 350ML HIDRATACAO HIALURON V;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_153_itens;
+SHAMPOO H.SHOULDERS 400ML REMOC.OLEOSIDA;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_153_itens;
+AMAC CONC FOFO.REFIL AZUL TUDAO 1X900ML;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_153_itens;
+AMACIANTE FOFO 500ML CONC.AMARELO CHAMEG;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_153_itens;
+DESOD.ROLL-ON DOVE 50ML INVISIBLE DRY;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_153_itens;
+VINAGRE ROSANI 750ML MACA;Alimentação Básica;Ingrediente culinário processado;nota_rs_153_itens;
+LAVA ROUPA LIQ.OMO SCH 900ML LAVANDA;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_153_itens;
+AGUA SANITARIA Q.BOA 1L;Limpeza e Higiene;Não aplicável (Não alimento);nota_rs_153_itens;
