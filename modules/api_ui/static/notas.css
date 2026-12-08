@@ -33,16 +33,6 @@
    espaço antes do histórico. */
 .nota-lida-bloco { margin-bottom: var(--esp-8); }
 
-/* Caixa das duas listas (itens da nota e histórico): borda fina, cantos levemente
-   arredondados e fundo um pouco mais claro que a página. É um container: a tabela dos
-   itens vira blocos quando a caixa fica estreita para as 6 colunas. */
-.caixa-lista {
-  container: lista / inline-size;
-  padding: 0 var(--esp-4);
-  border: var(--borda-fina) solid var(--cor-linha);
-  border-radius: var(--raio-medio);
-  background: var(--cor-superficie);
-}
 .lista-itens .tabela th { padding-top: var(--esp-3); }
 .botao-mais-itens { display: none; }
 
@@ -112,31 +102,21 @@
 .historico-lista .valor { text-align: right; white-space: nowrap; }
 .historico-lista .nota-detalhe { padding: var(--esp-2) 0 var(--esp-6); }
 
-/* Item em bloco, com desenho fixo: nome e valor; quantidade e categoria; selo da NOVA e
-   certeza. Vale quando a caixa não comporta as 6 colunas (celular, tablet, janela
-   estreita). */
+/* Tabela dos itens: cada linha é um item em bloco (componentes.css), com o nome e o valor;
+   a quantidade e a categoria; o selo da NOVA e a certeza. Com a caixa estreita para as 6
+   colunas (celular, tablet, janela estreita), a tabela vira a lista de blocos; com a caixa
+   larga, cada linha volta a ser uma linha comum da tabela. */
 @container lista (max-width: 760px) {
   .tabela-itens, .tabela-itens tbody { display: block; }
   .tabela-itens thead { display: none; }
-  .tabela-itens tr {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "nome nome valor" "qtd categoria categoria" "nova certeza certeza";
-    align-items: center;
-    gap: var(--esp-1-5) var(--esp-3);
-    padding: var(--esp-3) 0;
-    border-top: var(--borda-fina) solid var(--cor-linha-clara);
-  }
-  .tabela-itens tbody tr:first-child { border-top: none; }
   .tabela-itens td { padding: 0; border-top: none; }
-  .tabela-itens .celula-nome { grid-area: nome; font-weight: var(--peso-forte); }
-  .tabela-itens .celula-valor { grid-area: valor; text-align: right; font-weight: var(--peso-forte); }
-  .tabela-itens .celula-qtd { grid-area: qtd; color: var(--cor-texto-secundario); }
-  .tabela-itens .celula-categoria { grid-area: categoria; }
-  .tabela-itens .celula-nova { grid-area: nova; }
-  .tabela-itens .celula-certeza { grid-area: certeza; }
   .tabela-itens .nota-explicacao { display: inline; margin-left: var(--esp-1); }
   .tabela-itens .celula-certeza::before { content: "Certeza "; color: var(--cor-texto-secundario); }
+}
+@container lista (min-width: 761px) {
+  .tabela-itens tr.item-bloco { display: table-row; padding: 0; border-top: none; }
+  .tabela-itens .item-nome, .tabela-itens .item-valor { font-weight: inherit; text-align: left; overflow-wrap: normal; }
+  .tabela-itens .item-detalhe { color: inherit; font-size: inherit; }
 }
 
 @media (max-width: 720px) {
@@ -144,7 +124,6 @@
   .historico-cabeca { display: none; }
   .historico-lista summary { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--esp-2); }
   .historico-lista .data { grid-column: 1 / -1; font-size: var(--texto-pequeno); }
-  .caixa-lista { padding: 0 var(--esp-3); }
   /* No celular, só os itens de maior valor, até a pessoa pedir todos. */
   .tabela-itens.recolhida tbody tr:nth-child(n+6) { display: none; }
   .botao-mais-itens { display: inline-block; margin: var(--esp-1) 0 var(--esp-3); }

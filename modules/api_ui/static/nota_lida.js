@@ -23,14 +23,14 @@ const CERTEZA_BAIXA = 0.6;
 const porcento = (certeza) => `${Math.round(certeza * 100)}%`;
 const itens = (n) => `${n} ${n === 1 ? "item" : "itens"}`;
 
+// Cartão da faixa, com o mesmo desenho do Resumo: rótulo, número, detalhe e o selo (o CSS
+// põe o selo ao lado do rótulo ou, se o cartão for estreito, embaixo do detalhe).
 function numero(rotulo, valor, detalhe, selo) {
-  const cabeca = selo
-    ? el("div", { classe: "numero-rotulo numero-rotulo-separado" }, [el("span", { texto: rotulo }), selo])
-    : el("div", { classe: "numero-rotulo", texto: rotulo });
   return el("div", { classe: "numero" }, [
-    cabeca,
+    el("div", { classe: "numero-rotulo", texto: rotulo }),
     el("div", { classe: "numero-valor", texto: valor }),
     el("div", { classe: "numero-detalhe", texto: detalhe }),
+    selo,
   ]);
 }
 
@@ -48,7 +48,7 @@ function faixaDeDestaques(nota) {
     d.percentual_ultraprocessados === null
       ? numero("Ultraprocessados", "—", semAlimentos)
       : numero("Ultraprocessados", pct(d.percentual_ultraprocessados), "do valor dos alimentos",
-        el("span", { classe: `selo selo-${faixa}`, texto: FAIXAS[faixa] })),
+        el("span", { classe: `selo numero-selo selo-${faixa}`, texto: FAIXAS[faixa] })),
     maior ? numero("Item de maior valor", reais(maior.valor), maior.nome) : numero("Item de maior valor", "—", ""),
   ]);
 }
@@ -76,9 +76,9 @@ function linhaDeProcedencia(procedencia) {
 
 function celulaCategoria(item) {
   if (item.categoria_financeira !== NAO_IDENTIFICADO) {
-    return el("td", { classe: "celula-categoria", texto: item.categoria_financeira });
+    return el("td", { classe: "item-detalhe-extra", texto: item.categoria_financeira });
   }
-  return el("td", { classe: "celula-categoria" }, [
+  return el("td", { classe: "item-detalhe-extra" }, [
     el("span", { texto: NAO_IDENTIFICADO }),
     el("small", { classe: "nota-explicacao", texto: "O modelo não teve certeza" }),
   ]);
@@ -89,7 +89,7 @@ function celulaNova(item) {
   const filho = grupo
     ? el("span", { classe: `selo selo-nova selo-nova-${grupo[0]}`, texto: grupo[1] })
     : el("span", { classe: "texto-apoio", texto: item.eh_alimento ? "Sem certeza" : "Não é alimento" });
-  return el("td", { classe: "celula-nova" }, [filho]);
+  return el("td", { classe: "item-selo" }, [filho]);
 }
 
 // Só a certeza; a origem aparece apenas no item que foge da maioria.
@@ -106,7 +106,7 @@ function celulaCerteza(item, maioria) {
   if (item.origem_classificacao !== maioria && ORIGENS[item.origem_classificacao]) {
     filhos.push(el("small", { classe: "nota-origem", texto: ORIGENS[item.origem_classificacao][1] }));
   }
-  return el("td", { classe: "sem-quebra celula-certeza" }, filhos);
+  return el("td", { classe: "sem-quebra item-selo-extra celula-certeza" }, filhos);
 }
 
 // No celular, a lista mostra os itens de maior valor e um botão para ver todos (o CSS
@@ -128,10 +128,10 @@ function botaoMaisItens(tabela, total) {
 function tabelaDeItens(nota) {
   const maioria = nota.procedencia.length ? nota.procedencia[0].origem : null;
   const cabeca = ["Produto", "Qtd", "Total", "Categoria", "Processamento", "Certeza"];
-  const linhas = nota.itens.map((item) => el("tr", {}, [
-    el("td", { classe: "celula-nome", texto: item.nome_padronizado }),
-    el("td", { classe: "sem-quebra celula-qtd", texto: quantidade(item.quantidade, item.unidade) }),
-    el("td", { classe: "sem-quebra celula-valor", texto: reais(item.valor_total) }),
+  const linhas = nota.itens.map((item) => el("tr", { classe: "item-bloco" }, [
+    el("td", { classe: "item-nome", texto: item.nome_padronizado }),
+    el("td", { classe: "sem-quebra item-detalhe", texto: quantidade(item.quantidade, item.unidade) }),
+    el("td", { classe: "sem-quebra item-valor", texto: reais(item.valor_total) }),
     celulaCategoria(item),
     celulaNova(item),
     celulaCerteza(item, maioria),

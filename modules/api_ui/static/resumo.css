@@ -17,25 +17,45 @@
 }
 .resumo-origem { margin: var(--esp-3) 0 0; font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
 
-/* Faixa dos quatro números, separados por linhas finas verticais. */
+/* Faixa dos quatro números (Resumo e nota lida), separados por linhas finas verticais. Todo
+   cartão tem o mesmo desenho e o mesmo espaço interno: rótulo (com o selo à direita, se
+   couber), número, detalhe e, embaixo, o selo que não coube ao lado do rótulo. Cada cartão
+   ocupa quatro linhas da grade da faixa (subgrid), então os números de uma mesma linha da
+   faixa ficam sempre na mesma altura, mesmo que um rótulo quebre. */
 .numeros {
+  container: faixa / inline-size;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-top: var(--borda-fina) solid var(--cor-linha);
   border-bottom: var(--borda-fina) solid var(--cor-linha);
 }
-.numero { padding: var(--esp-4-5) var(--esp-5); border-left: var(--borda-fina) solid var(--cor-linha); }
-.numero:first-child { border-left: none; padding-left: 0; }
+.numero {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 0;
+  padding: var(--esp-4-5) var(--esp-5);
+  border-left: var(--borda-fina) solid var(--cor-linha);
+}
+.numero:first-child { border-left: none; }
+.numero > .numero-rotulo { grid-row: 1; grid-column: 1; }
+.numero > .numero-valor { grid-row: 2; grid-column: 1 / -1; }
+.numero > .numero-detalhe { grid-row: 3; grid-column: 1 / -1; }
+/* O selo precisa de uns 280px de cartão ao lado do rótulo. Com quatro colunas o cartão é
+   mais estreito que isso, então o selo fica embaixo do detalhe; com duas colunas numa faixa
+   de 640px ou mais (tablet), ele vai para a linha do rótulo, à direita. A faixa é o
+   container: o cartão não pode ser, porque um container não vira subgrid. */
+.numero-selo { grid-row: 4; grid-column: 1 / -1; justify-self: start; margin-top: var(--esp-2); }
 
 .numero-rotulo {
   display: flex;
   align-items: center;
   gap: var(--esp-1-5);
+  min-height: var(--tamanho-botao-ajuda);
   font-size: var(--texto-medio);
   color: var(--cor-texto-secundario);
 }
-.numero-rotulo-separado { justify-content: space-between; flex-wrap: wrap; gap: var(--esp-1) var(--esp-2); }
-.numero-selos { display: flex; align-items: center; gap: var(--esp-1-5); }
 
 .numero-valor {
   font-family: var(--fonte-destaque);
@@ -48,7 +68,7 @@
 .numero-detalhe { font-size: var(--texto-medio); color: var(--cor-texto-secundario); }
 .com-marcador { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-1) var(--esp-2); }
 
-/* Para onde vai o dinheiro: tabela com barra fina. */
+/* Para onde vai o dinheiro: uma linha por categoria, com barra fina, dentro da caixa. */
 .barras-categorias { margin: 0; padding: 0; list-style: none; }
 .barras-categorias li {
   display: grid;
@@ -56,8 +76,8 @@
   align-items: center;
   gap: var(--esp-3);
   padding: var(--esp-2-5) 0;
-  border-top: var(--borda-fina) solid var(--cor-linha-clara);
 }
+.barras-categorias li + li { border-top: var(--borda-fina) solid var(--cor-linha-clara); }
 .barra-categoria { height: var(--altura-barra); background: var(--cor-destaque); border-radius: var(--raio-pequeno); }
 .barras-categorias .valor { text-align: right; white-space: nowrap; }
 .barras-categorias .parte { color: var(--cor-texto-secundario); }
@@ -124,8 +144,11 @@
 
 @media (max-width: 980px) {
   .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .numero:nth-child(odd) { border-left: none; padding-left: 0; }
+  .numero:nth-child(odd) { border-left: none; }
   .numero:nth-child(n+3) { border-top: var(--borda-fina) solid var(--cor-linha); }
+  @container faixa (min-width: 640px) {
+    .numero-selo { grid-row: 1; grid-column: 2; align-self: center; margin: 0 0 0 var(--esp-2); }
+  }
 }
 
 @media (max-width: 720px) {

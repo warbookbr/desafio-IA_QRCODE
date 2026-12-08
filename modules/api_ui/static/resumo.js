@@ -94,7 +94,7 @@ function renderizarNumeros(ind) {
   const selo = porId("num-faixa");
   const faixa = nut.faixa_ultraprocessados;
   mostrar(selo, Boolean(faixa));
-  selo.className = faixa ? `selo selo-${faixa}` : "selo hidden";
+  selo.className = faixa ? `selo numero-selo selo-${faixa}` : "selo numero-selo hidden";
   selo.textContent = faixa ? FAIXAS[faixa] : "";
   const temUltra = nut.percentual_ultraprocessados !== null;
   texto("num-ultra", temUltra ? pct(nut.percentual_ultraprocessados) : "Sem dado");

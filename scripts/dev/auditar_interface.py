@@ -11,7 +11,8 @@ navegador e salva screenshots. Sobe também um segundo servidor de demonstraçã
 vazio, para conferir a oferta de dados de exemplo, as áreas com os exemplos, a leitura da
 nota de exemplo (tabela com quem classificou cada item) e a volta aos dados reais, que
 continuam vazios. Confere também que nada se sobrepõe nem transborda (itens da nota,
-números da faixa, linhas do histórico). Lista erros do console, erros de JavaScript, requisições que
+números da faixa, linhas do histórico) e que os números de cada linha da faixa ficam na
+mesma altura (até 2px de diferença). Lista erros do console, erros de JavaScript, requisições que
 falharam (por exemplo, bibliotecas de CDN que não carregaram), respostas com erro e
 rolagem horizontal no celular. Termina com código 1 se encontrar problemas.
 
@@ -255,8 +256,38 @@ _SOBREPOSICAO_JS = """
 """
 
 
+# Em cada faixa de números visível, os cartões de uma mesma linha (mesmo topo) precisam ter
+# os números na mesma altura: no máximo 2px de diferença entre os topos.
+_NUMEROS_ALINHADOS_JS = """
+() => {
+  const problemas = [];
+  const visivel = (e) => e.getClientRects().length > 0;
+  for (const faixa of [...document.querySelectorAll(".numeros")].filter(visivel)) {
+    const linhas = new Map();
+    for (const cartao of [...faixa.querySelectorAll(":scope > .numero")].filter(visivel)) {
+      const valor = cartao.querySelector(".numero-valor");
+      if (!valor || !visivel(valor)) continue;
+      const topo = Math.round(cartao.getBoundingClientRect().top);
+      const linha = [...linhas.keys()].find((t) => Math.abs(t - topo) <= 2) ?? topo;
+      if (!linhas.has(linha)) linhas.set(linha, []);
+      linhas.get(linha).push(valor.getBoundingClientRect().top);
+    }
+    for (const topos of linhas.values()) {
+      const diferenca = Math.max(...topos) - Math.min(...topos);
+      if (topos.length > 1 && diferenca > 2) {
+        problemas.push(`números desalinhados em ${faixa.id || faixa.className}: `
+          + `${Math.round(diferenca)}px entre os topos de ${topos.length} cartões`);
+      }
+    }
+  }
+  return problemas;
+}
+"""
+
+
 def _conferir_sobreposicao(pagina, relatorio: Relatorio, prefixo: str) -> None:
-    for problema in pagina.evaluate(_SOBREPOSICAO_JS):
+    """Sobreposição, conteúdo transbordando e números da faixa fora da mesma altura."""
+    for problema in pagina.evaluate(_SOBREPOSICAO_JS) + pagina.evaluate(_NUMEROS_ALINHADOS_JS):
         relatorio.problemas_de_layout.append(f"{prefixo} {problema}")
 
 

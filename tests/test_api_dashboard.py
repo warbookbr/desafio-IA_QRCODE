@@ -332,13 +332,73 @@ def test_leitura_devolve_o_detalhe_com_procedencia(client: TestClient):
 
 
 def test_listas_da_area_notas_em_caixa_e_itens_em_bloco_quando_estreitas():
+    componentes = (PASTA_STATIC / "componentes.css").read_text(encoding="utf-8")
+    assert "container: lista / inline-size" in componentes
+    assert (
+        '"nome nome valor" "detalhe detalhe-extra detalhe-extra" "selo selo-extra selo-extra"'
+        in componentes
+    )
     css = (PASTA_STATIC / "notas.css").read_text(encoding="utf-8")
-    assert "container: lista / inline-size" in css
     assert "@container lista (max-width: 760px)" in css
-    assert '"nome nome valor" "qtd categoria categoria" "nova certeza certeza"' in css
+    assert "@container lista (min-width: 761px)" in css
+    assert ".tabela-itens tr.item-bloco { display: table-row;" in css
     assert ".tabela-itens.recolhida tbody tr:nth-child(n+6) { display: none; }" in css
     html = (PASTA_STATIC / "index.html").read_text(encoding="utf-8")
     assert 'class="caixa-lista lista-historico"' in html and "nota-lida-bloco" in html
     codigo = (PASTA_STATIC / "nota_lida.js").read_text(encoding="utf-8")
     assert "ITENS_NO_CELULAR = 5" in codigo and '"Mostrar menos"' in codigo
     assert "caixa-lista lista-itens" in codigo
+    # Linha do item: nome e valor; quantidade e categoria; selo da NOVA e certeza.
+    for classe in (
+        "item-bloco",
+        "item-nome",
+        "item-valor",
+        "item-detalhe",
+        "item-detalhe-extra",
+        "item-selo",
+        "item-selo-extra",
+    ):
+        assert f'"{classe}' in codigo or f" {classe}" in codigo
+
+
+def test_listas_do_resumo_na_caixa_e_maiores_gastos_com_o_item_em_bloco():
+    html = (PASTA_STATIC / "index.html").read_text(encoding="utf-8")
+    for lista in (
+        'id="categorias-lista"',
+        'id="ultra-itens"',
+        'id="maiores-itens"',
+        'id="maiores-altas"',
+    ):
+        assert (
+            f'<div class="caixa-lista"><ul {lista}' in html
+            or f'<div class="caixa-lista"><ol {lista}' in html
+        )
+    # O gráfico do gasto por mês continua sem caixa.
+    assert '<div class="caixa-lista"><div class="grafico">' not in html
+    assert '<div class="grafico"><canvas id="chart-mensal"' in html
+    codigo = (PASTA_STATIC / "resumo_detalhes.js").read_text(encoding="utf-8")
+    assert 'el("li", { classe: "item-bloco" }' in codigo
+    assert '"item-nome"' in codigo and '"item-valor"' in codigo and '"item-detalhe"' in codigo
+    assert "lista-linhas" not in html + codigo  # sem o estilo antigo duplicado
+
+
+def test_faixa_de_numeros_com_o_mesmo_desenho_em_todos_os_cartoes():
+    css = (PASTA_STATIC / "resumo.css").read_text(encoding="utf-8")
+    assert "grid-template-rows: subgrid;" in css and "grid-row: span 4;" in css
+    assert "container: faixa / inline-size;" in css
+    # Mesmo espaço interno em todos os cartões, inclusive o primeiro.
+    assert "padding-left: 0" not in css.split("/* Para onde vai o dinheiro")[0]
+    # O selo nunca fica entre o rótulo e o número: na linha do rótulo ou embaixo do detalhe.
+    assert (
+        ".numero-selo { grid-row: 4;" in css
+        and ".numero-selo { grid-row: 1; grid-column: 2;" in css
+    )
+    html = (PASTA_STATIC / "index.html").read_text(encoding="utf-8")
+    cartao = html.split('id="num-ultra"')[0].rsplit('<div class="cartao numero">', 1)[1]
+    assert "num-faixa" not in cartao
+    assert (
+        'id="num-ultra-detalhe" class="numero-detalhe"></div>\n            <span id="num-faixa"'
+        in html
+    )
+    codigo = (PASTA_STATIC / "nota_lida.js").read_text(encoding="utf-8")
+    assert "numero-rotulo-separado" not in codigo and "selo numero-selo selo-" in codigo

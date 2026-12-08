@@ -50,30 +50,35 @@ function renderizarNova(nut) {
   fora.textContent = `${reais(nut.nao_identificado.valor)} em itens não identificados ficaram fora desta conta.`;
 }
 
+// Item em bloco, o mesmo dos itens da nota: nome e valor na linha 1; o detalhe (categoria,
+// média anterior), quando houver, na linha 2.
 function itemDeLista(nome, valor, detalhe) {
-  return el("li", {}, [
-    el("span", { classe: "nome", texto: nome }, [detalhe ? el("small", { texto: detalhe }) : null]),
-    el("span", { classe: "valor", texto: valor }),
+  return el("li", { classe: "item-bloco" }, [
+    el("span", { classe: "item-nome", texto: nome }),
+    el("span", { classe: "item-valor", texto: valor }),
+    detalhe ? el("span", { classe: "item-detalhe", texto: detalhe }) : null,
   ]);
 }
 
+// Lista vazia ganha uma linha que diz o caso, para a caixa nunca ficar vazia.
 function preencherLista(id, itens, vazio) {
   const lista = porId(id);
   lista.replaceChildren(...itens);
-  if (!itens.length && vazio) lista.appendChild(el("li", { classe: "sem-itens", texto: vazio }));
+  if (!itens.length) lista.appendChild(el("li", { classe: "item-vazio", texto: vazio }));
 }
 
 function renderizarListas(ind) {
   preencherLista(
     "maiores-itens",
     ind.financeiro.maiores_itens.map((i) => itemDeLista(i.nome, reais(i.valor), i.categoria)),
+    "Sem itens neste mês.",
   );
-  // Só em mês fechado: no mês em andamento, a tendência não dá veredito (lista vazia).
+  // Só em mês fechado: no mês em andamento, a tendência não dá veredito (o bloco some).
   const altas = ind.financeiro.tendencia ? ind.financeiro.tendencia.maiores_altas : [];
   preencherLista("maiores-altas", altas.map((a) => itemDeLista(
     a.categoria, `+${reais(a.variacao_valor)}`, `média anterior ${reais(a.media_anterior)}`,
-  )));
-  mostrar(porId("altas-titulo"), altas.length > 0);
+  )), "");
+  mostrar(porId("altas-bloco"), altas.length > 0);
   preencherLista(
     "ultra-itens",
     ind.nutricional.ultraprocessados_que_mais_pesam.map((i) => itemDeLista(i.nome, reais(i.valor))),

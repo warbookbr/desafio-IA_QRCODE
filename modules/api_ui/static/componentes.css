@@ -1,5 +1,5 @@
 /* Componentes usados em mais de uma área: seções, botões, campos, abas, avisos, ajuda ("?"),
-   listas, selos, barras e tabela. Valores só pelas variáveis de tokens.css.
+   selos, caixa das listas, item em bloco, barras e tabela. Valores só pelas variáveis de tokens.css.
    Sem cartões com borda: as seções se separam por espaço e títulos com serifa. */
 
 /* Seções */
@@ -236,29 +236,38 @@ fieldset:disabled { opacity: 0.55; }
 .selo-alto::before { background: var(--cor-status-alto); }
 .selo-neutro { background: var(--cor-status-neutro-fundo); color: var(--cor-status-neutro-texto); }
 
-/* Listas em linhas (maiores gastos, ultraprocessados); numerada nos maiores gastos. */
-.lista-linhas { margin: 0; padding: 0; list-style: none; }
-.lista-linhas li {
-  display: flex;
-  align-items: baseline;
-  gap: var(--esp-4);
-  padding: var(--esp-2-5) 0;
-  border-top: var(--borda-fina) solid var(--cor-linha-clara);
+/* Caixa das listas (Notas e Resumo): borda fina, cantos levemente arredondados e fundo um
+   pouco mais claro que a página. O título, o escopo e o "?" da seção ficam fora dela. É um
+   container: a tabela dos itens da nota vira blocos quando a caixa fica estreita (notas.css). */
+.caixa-lista {
+  container: lista / inline-size;
+  padding: 0 var(--esp-4);
+  border: var(--borda-fina) solid var(--cor-linha);
+  border-radius: var(--raio-medio);
+  background: var(--cor-superficie);
 }
-.lista-linhas .nome { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.lista-linhas .nome small { display: block; font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
-.lista-linhas .valor { white-space: nowrap; }
-.lista-linhas li.sem-itens { color: var(--cor-texto-secundario); }
+.lista-blocos { margin: 0; padding: 0; list-style: none; font-size: var(--texto-medio); }
 
-.lista-numerada { counter-reset: posicao; }
-.lista-numerada li::before {
-  counter-increment: posicao;
-  content: counter(posicao);
-  flex: none;
-  width: var(--largura-numero-lista);
-  font-family: var(--fonte-destaque);
-  color: var(--cor-texto-secundario);
+/* Item em bloco, com desenho fixo (itens da nota, maiores gastos, ultraprocessados):
+   linha 1, nome à esquerda e valor à direita; linha 2, os detalhes (quantidade, categoria);
+   linha 3, os selos, quando houver. Linha vazia não ocupa espaço (sem row-gap). */
+.item-bloco {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "nome nome valor" "detalhe detalhe-extra detalhe-extra" "selo selo-extra selo-extra";
+  align-items: center;
+  column-gap: var(--esp-3);
+  padding: var(--esp-3) 0;
 }
+.item-bloco + .item-bloco { border-top: var(--borda-fina) solid var(--cor-linha-clara); }
+.item-nome { grid-area: nome; min-width: 0; overflow-wrap: anywhere; font-weight: var(--peso-forte); }
+.item-valor { grid-area: valor; text-align: right; white-space: nowrap; font-weight: var(--peso-forte); }
+.item-detalhe { grid-area: detalhe; font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
+.item-detalhe-extra { grid-area: detalhe-extra; }
+.item-selo { grid-area: selo; }
+.item-selo-extra { grid-area: selo-extra; }
+.item-detalhe, .item-detalhe-extra, .item-selo, .item-selo-extra { margin-top: var(--esp-1-5); }
+.item-vazio { padding: var(--esp-3) 0; color: var(--cor-texto-secundario); }
 
 /* Barra de progresso (categorias, meta) */
 .trilho { height: var(--altura-barra-meta); background: var(--cor-trilho); border-radius: var(--raio-pequeno); overflow: hidden; }
@@ -273,4 +282,5 @@ fieldset:disabled { opacity: 0.55; }
 
 @media (max-width: 720px) {
   .titulo-cartao { font-size: var(--texto-cartao-celular); margin-bottom: var(--esp-3); }
+  .caixa-lista { padding: 0 var(--esp-3); }
 }

@@ -90,17 +90,15 @@
             <div id="num-essenciais-detalhe" class="numero-detalhe"></div>
           </div>
           <div class="cartao numero">
-            <div class="numero-rotulo numero-rotulo-separado"><span>Ultraprocessados</span>
-              <span class="numero-selos">
-                <span id="num-faixa" class="selo hidden"></span>
-                <span class="ajuda" data-ajuda>
-                  <button type="button" class="ajuda-botao" aria-label="O que é a faixa?" aria-expanded="false" aria-controls="ajuda-faixa">?</button>
-                  <span id="ajuda-faixa" class="ajuda-texto ajuda-direita" role="note" hidden>Parte do valor gasto em alimentos que foi para ultraprocessados: até 20% é boa, de 20% a 40% pede atenção e acima de 40% é alta. Escolha do projeto, com base no Guia Alimentar.</span>
-                </span>
+            <div class="numero-rotulo">Ultraprocessados
+              <span class="ajuda" data-ajuda>
+                <button type="button" class="ajuda-botao" aria-label="O que é a faixa?" aria-expanded="false" aria-controls="ajuda-faixa">?</button>
+                <span id="ajuda-faixa" class="ajuda-texto" role="note" hidden>Parte do valor gasto em alimentos que foi para ultraprocessados: até 20% é boa, de 20% a 40% pede atenção e acima de 40% é alta. Escolha do projeto, com base no Guia Alimentar.</span>
               </span>
             </div>
             <div id="num-ultra" class="numero-valor"></div>
             <div id="num-ultra-detalhe" class="numero-detalhe"></div>
+            <span id="num-faixa" class="selo numero-selo hidden"></span>
           </div>
           <div class="cartao numero">
             <div class="numero-rotulo">Frutas e verduras</div>
@@ -116,7 +114,7 @@
             <div class="camada-cabeca"><h2 class="camada-titulo"><button type="button" class="camada-botao" aria-expanded="false" aria-controls="camada-categorias">Para onde vai o dinheiro</button></h2>
               <p class="camada-escopo">Quanto foi para cada categoria neste mês</p></div>
             <div id="camada-categorias" class="camada-conteudo" hidden>
-              <ul id="categorias-lista" class="barras-categorias"></ul>
+              <div class="caixa-lista"><ul id="categorias-lista" class="barras-categorias"></ul></div>
             </div>
           </section>
           <section id="secao-nova" class="camada" data-camada="nova">
@@ -129,7 +127,7 @@
               <ul id="nova-legenda" class="legenda-nova"></ul>
               <p id="nova-fora" class="texto-apoio hidden"></p>
               <h3 class="subtitulo-cartao">Ultraprocessados que mais pesaram</h3>
-              <ol id="ultra-itens" class="lista-linhas"></ol>
+              <div class="caixa-lista"><ol id="ultra-itens" class="lista-blocos"></ol></div>
             </div>
           </section>
           <section id="secao-mes" class="camada" data-camada="mes">
@@ -143,9 +141,11 @@
             <div class="camada-cabeca"><h2 class="camada-titulo"><button type="button" class="camada-botao" aria-expanded="false" aria-controls="camada-maiores">Maiores gastos do mês</button></h2>
               <p class="camada-escopo">Os 5 itens de maior valor no mês</p></div>
             <div id="camada-maiores" class="camada-conteudo" hidden>
-              <ol id="maiores-itens" class="lista-linhas lista-numerada"></ol>
-              <h3 id="altas-titulo" class="subtitulo-cartao hidden">Maiores altas contra a média</h3>
-              <ul id="maiores-altas" class="lista-linhas"></ul>
+              <div class="caixa-lista"><ol id="maiores-itens" class="lista-blocos"></ol></div>
+              <div id="altas-bloco" class="hidden">
+                <h3 class="subtitulo-cartao">Maiores altas contra a média</h3>
+                <div class="caixa-lista"><ul id="maiores-altas" class="lista-blocos"></ul></div>
+              </div>
             </div>
           </section>
         </div>
