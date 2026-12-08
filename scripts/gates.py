@@ -33,6 +33,7 @@ MAPA_TESTES: dict[str, list[str]] = {
     "modules/api_ui/": ["tests/test_api_dashboard.py"],
     "main.py": ["tests/test_api_dashboard.py"],
     "scripts/gates.py": ["tests/test_gates.py"],
+    ".githooks/": ["tests/test_gates.py"],
 }
 
 # Arquivos que afetam todos os testes.

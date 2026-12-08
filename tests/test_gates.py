@@ -1,5 +1,10 @@
 """Testes dos gates de qualidade (scripts/gates.py)."""
 
+import os
+import shutil
+import subprocess
+import sys
+
 import pytest
 
 from scripts import gates
@@ -116,3 +121,75 @@ def test_cpf_em_fixture_e_bloqueado(tmp_path):
 def test_repositorio_atual_passa_nas_verificacoes():
     arquivos = gates._git("ls-files")
     assert gates.verificar_arquivos(arquivos) == []
+
+
+# --- Hook de pre-commit em um repositório temporário ------------------------
+
+
+@pytest.fixture
+def repo_com_hook(tmp_path):
+    """Repositório git temporário com o hook e o gates.py do projeto."""
+    for relativo in ("scripts/gates.py", ".githooks/pre-commit", "ruff.toml", "pytest.ini"):
+        destino = tmp_path / relativo
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(gates.RAIZ / relativo, destino)
+    ambiente = {
+        **os.environ,
+        "PYTHON_GATES": sys.executable,
+        "GIT_AUTHOR_NAME": "Teste",
+        "GIT_AUTHOR_EMAIL": "teste@exemplo.com",
+        "GIT_COMMITTER_NAME": "Teste",
+        "GIT_COMMITTER_EMAIL": "teste@exemplo.com",
+    }
+
+    def git(*argumentos):
+        return subprocess.run(
+            ["git", *argumentos],
+            cwd=tmp_path,
+            env=ambiente,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+
+    git("init", "-q")
+    git("config", "core.hooksPath", ".githooks")
+    git("config", "commit.gpgsign", "false")
+    git("add", "-A")
+    assert git("commit", "-q", "--no-verify", "-m", "base").returncode == 0
+    return tmp_path, git
+
+
+def test_hook_permite_commit_limpo(repo_com_hook):
+    raiz, git = repo_com_hook
+    _criar(raiz, "LEIAME.md", "Só documentação.\n")
+    git("add", "LEIAME.md")
+    resultado = git("commit", "-m", "docs")
+    assert resultado.returncode == 0, resultado.stdout + resultado.stderr
+
+
+def test_hook_bloqueia_env(repo_com_hook):
+    raiz, git = repo_com_hook
+    _criar(raiz, ".env", "GEMINI_API_KEY=segredo\n")
+    git("add", "-f", ".env")
+    resultado = git("commit", "-m", "env")
+    assert resultado.returncode != 0
+    assert ".env não pode ser commitado" in resultado.stdout + resultado.stderr
+
+
+def test_hook_bloqueia_arquivo_acima_do_limite_de_linhas(repo_com_hook):
+    raiz, git = repo_com_hook
+    _criar(raiz, "modules/grande.py", "x = 1\n" * 801)
+    git("add", "-A")
+    resultado = git("commit", "-m", "grande")
+    assert resultado.returncode != 0
+    assert "801 linhas" in resultado.stdout + resultado.stderr
+
+
+def test_hook_bloqueia_teste_falhando(repo_com_hook):
+    raiz, git = repo_com_hook
+    _criar(raiz, "tests/test_quebrado.py", "def test_quebrado():\n    assert 1 == 2\n")
+    git("add", "-A")
+    resultado = git("commit", "-m", "teste quebrado")
+    assert resultado.returncode != 0
+    assert "1 failed" in resultado.stdout + resultado.stderr
