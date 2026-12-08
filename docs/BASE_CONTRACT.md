@@ -19,7 +19,7 @@ Nenhum teste usa internet: a SEFAZ é simulada (`sefaz_simulada` em `tests/conft
 | Lê o QR Code de uma imagem | `test_decodificar_qr_de_imagem_real`, `test_scan_por_foto_do_qr_code` |
 | Lê as duas notas reais (anonimizadas) com itens, total, data e chave corretos | `test_parse_notas_reais` |
 | Total é o valor pago, não a quantidade de itens | `test_parse_notas_reais` |
-| Aceita só links oficiais da SEFAZ (`.gov.br`), inclusive após redirecionamento | `test_validar_url_sefaz_rejeita_*`, `test_buscar_nao_segue_redirecionamento_para_fora_da_sefaz` |
+| Aceita só links oficiais da SEFAZ (`.gov.br`); cada salto do redirecionamento é validado, não só o destino final | `test_validar_url_sefaz_rejeita_*`, `test_buscar_nao_segue_redirecionamento_para_fora_da_sefaz`, `test_buscar_valida_salto_intermediario_mesmo_voltando_para_a_sefaz`, `test_buscar_segue_redirecionamento_entre_portais_oficiais` |
 | Só a chave de 44 dígitos: explica que a SEFAZ exige o link completo | `test_validar_url_sefaz_explica_que_so_a_chave_nao_basta` |
 | Página da SEFAZ sem nota: erro claro e nada é salvo | `test_pagina_de_erro_da_sefaz_vira_erro_claro`, `test_scan_nota_inexistente_nao_e_salva` |
 | Sem data de emissão: recusa em vez de inventar | `test_nota_sem_data_de_emissao_nao_inventa_data` |
@@ -29,6 +29,15 @@ Nenhum teste usa internet: a SEFAZ é simulada (`sefaz_simulada` em `tests/conft
 | Sem o `WeChatQRCode`, o `QRCodeDetector` continua lendo | `test_sem_wechat_usa_o_qrcodedetector` |
 | Nota repetida não consulta a SEFAZ de novo | `test_scan_por_link_com_sefaz_simulada` |
 | Fixtures sem CPF | `test_fixtures_nao_tem_dados_pessoais` |
+
+Rota e painel (`tests/test_api_dashboard.py`, `tests/test_storage.py`, `tests/test_ferramentas_dev.py`):
+
+| Comportamento | Teste |
+|---|---|
+| `/api/scan-html` só existe com `MODO_DEMONSTRACAO` ligado; sem ele responde 404 e nada é gravado | `test_scan_html_fora_do_modo_demonstracao_responde_404` |
+| O servidor de demonstração liga o modo de demonstração | `test_servidor_demo_usa_banco_temporario_e_carrega_exemplos` |
+| Total pago = soma das categorias + descontos e acréscimos | `test_analytics_total_pago_fecha_com_categorias_e_descontos`, `test_analytics_sem_notas_tem_totais_zerados` |
+| O painel não depende de CDN: Chart.js e html5-qrcode são servidos de `static/vendor/` | `test_painel_usa_bibliotecas_locais_sem_cdn` |
 
 **Limite conhecido:** a SEFAZ não aceita consulta só pela chave de 44 dígitos (exige o código de segurança que vem no link do QR Code). Por isso a entrada alternativa é colar o link.
 

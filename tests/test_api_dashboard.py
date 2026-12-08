@@ -1,5 +1,6 @@
 """Testes de integração da API FastAPI e dashboard (REQ-04 e REQ-05)."""
 
+import re
 from pathlib import Path
 
 import cv2
@@ -180,3 +181,14 @@ def test_painel_nao_monta_html_com_dados_da_nota():
     assert "innerHTML" not in app_js
     assert "insertAdjacentHTML" not in app_js
     assert "textContent" in app_js
+
+
+def test_painel_usa_bibliotecas_locais_sem_cdn(client: TestClient):
+    html = client.get("/").text
+    assert not re.search(r"""(?:src|href)=["']\s*(?:https?:)?//""", html)
+    for arquivo in ("chart.umd.js", "html5-qrcode.min.js"):
+        assert f"/static/vendor/{arquivo}" in html
+        resposta = client.get(f"/static/vendor/{arquivo}")
+        assert resposta.status_code == 200 and len(resposta.content) > 10_000
+    assert client.get("/static/vendor/chart.js.LICENSE.md").status_code == 200
+    assert client.get("/static/vendor/html5-qrcode.LICENSE").status_code == 200

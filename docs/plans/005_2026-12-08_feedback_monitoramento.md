@@ -28,9 +28,9 @@ A pessoa pode informar, de forma opcional, um **perfil da casa** (renda, pessoas
 
 ### Etapa 0 — Pendências herdadas da Fase 2
 
-- **Total que não fecha:** no `/api/analytics`, o gasto total soma o valor pago das notas, e as categorias somam o valor dos itens (desconto e acréscimo ficam de fora). Definir uma base única para os indicadores, mostrar a diferença como "Descontos e acréscimos" quando houver e testar que os números fecham.
-- **`/api/scan-html`:** aceita qualquer HTML e grava no banco. Passa a existir só quando uma variável de ambiente de demonstração estiver ligada (o servidor de demonstração liga).
-- **Redirecionamento da SEFAZ:** validar cada salto, não só o destino final, contra a lista de domínios aceitos.
+- [x] **Total que não fecha:** no `/api/analytics`, o gasto total soma o valor pago das notas, e as categorias somam o valor dos itens (desconto e acréscimo ficam de fora). Definir uma base única para os indicadores, mostrar a diferença como "Descontos e acréscimos" quando houver e testar que os números fecham.
+- [x] **`/api/scan-html`:** aceita qualquer HTML e grava no banco. Passa a existir só quando uma variável de ambiente de demonstração estiver ligada (o servidor de demonstração liga).
+- [x] **Redirecionamento da SEFAZ:** validar cada salto, não só o destino final, contra a lista de domínios aceitos.
 
 ### Etapa 1 — Módulo de indicadores
 
@@ -86,7 +86,7 @@ Base: valor gasto em alimentos, sem os itens "Não identificado" (o painel infor
 
 - Novas áreas: resumo do mês, tendência mensal (gráfico), composição por categoria e por grupo NOVA, maiores gastos, perfil da casa com simulação.
 - Série temporal por mês, não por dia.
-- **Sem internet:** `Chart.js` e `html5-qrcode` passam para dentro do projeto (`modules/api_ui/static/vendor/`), com as licenças (MIT e Apache 2.0) registradas. A auditoria com `--sem-internet` deve passar sem erros.
+- **Sem internet:** (feito: `Chart.js` e `html5-qrcode` estão em `modules/api_ui/static/vendor/`, com as licenças MIT e Apache 2.0) A auditoria com `--sem-internet` deve passar sem erros.
 - **Limite de 300 linhas:** o `app.js` será dividido por área (leitura da nota, painel, perfil).
 - Antes e depois: rodar `scripts/dev/auditar_interface.py` em desktop e celular e comparar.
 
@@ -125,8 +125,8 @@ Base: valor gasto em alimentos, sem os itens "Não identificado" (o painel infor
 
 ## Pronto quando
 
-- [ ] Os números do `/api/analytics` fecham (total = soma das categorias + descontos e acréscimos), com teste.
-- [ ] `/api/scan-html` só existe no modo de demonstração, e o redirecionamento da SEFAZ é validado em cada salto.
+- [x] Os números do `/api/analytics` fecham (total = soma das categorias + descontos e acréscimos), com teste.
+- [x] `/api/scan-html` só existe no modo de demonstração, e o redirecionamento da SEFAZ é validado em cada salto.
 - [ ] Cada indicador das Etapas 2 e 3 tem teste com números conhecidos, inclusive os casos sem perfil, sem meses anteriores e só com itens "Não identificado".
 - [ ] O perfil da casa pode ser simulado e salvo; a renda nunca aparece no prompt da IA externa (teste).
 - [ ] O painel mostra o feedback de uma nota e do período, com tendência mensal e composição por categoria e por grupo NOVA.

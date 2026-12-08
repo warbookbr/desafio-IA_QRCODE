@@ -24,7 +24,7 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 | `modules/qr_sefaz/` | `schemas.py`, `decoder.py`, `scraper.py`, `erros.py`, `__init__.py`, `modelos_wechat/` | Decodificação de QR Code (`WeChatQRCode` com modelos, `QRCodeDetector` como segunda tentativa), validação do link (só `.gov.br`), leitura da página da SEFAZ e erros com mensagem clara | Implementado |
 | `modules/storage/` | `database.py`, `repository.py`, `__init__.py` | Banco SQLite automático (schema conferido uma vez por processo, migração de bancos antigos), deduplicação por chave de 44 dígitos, cache de classificações com origem e versão, e analytics | Implementado |
 | `modules/ai_categorizer/` | `schemas.py`, `classifier.py`, `modelo_proprio.py`, `regras.py`, `prompts.py`, `__init__.py`, `modelo/modelo_itens.json`, `modelo/modelo_itens.npz` | Classificação (categoria de gasto e escala NOVA): cache → modelo próprio → plano B por regras; diagnóstico da nota (código ou Gemini). `modelo/` guarda o modelo treinado (392 KB) | Implementado |
-| `modules/api_ui/` | `routes.py`, `__init__.py`, `static/index.html`, `static/styles.css`, `static/app.js` | Rotas REST FastAPI e dashboard web com câmera QR e gráficos `Chart.js` | Implementado |
+| `modules/api_ui/` | `routes.py`, `__init__.py`, `static/index.html`, `static/styles.css`, `static/app.js`, `static/vendor/` | Rotas REST FastAPI e dashboard web com câmera QR e gráficos `Chart.js`. `static/vendor/` guarda `chart.umd.js` (Chart.js 4.4.3, MIT) e `html5-qrcode.min.js` (2.3.8, Apache 2.0) com as licenças e um `README.md` de origem; nada vem de CDN | Implementado |
 
 ## Gates, CI e ferramentas de desenvolvimento
 

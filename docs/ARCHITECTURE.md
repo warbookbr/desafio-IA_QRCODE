@@ -11,7 +11,7 @@ Monólito modular em Python 3.11+ com `FastAPI`, `Pydantic` e `SQLite`. A API e 
 | Leitura e SEFAZ | `modules/qr_sefaz/` | `opencv-contrib-python-headless` 4.x (`WeChatQRCode`), `httpx`, `BeautifulSoup4` | Decodifica o QR Code de uma foto, valida o link (só `.gov.br`) e extrai os itens da NFC-e na página da SEFAZ. |
 | Categorização e feedback | `modules/ai_categorizer/` | `scikit-learn`, `NumPy`, `Pydantic`, `google-genai` | Classifica os itens (categoria de gasto e escala NOVA) com o modelo próprio, sem chave e sem internet; plano B por regras se o modelo não carregar. Gera o texto de feedback (pelo código, ou pelo Gemini quando há chave). |
 | Persistência | `modules/storage/` | `SQLite` | Banco local criado automaticamente (`DATABASE_PATH`), deduplicação pela chave de 44 dígitos, cache de classificações (com origem e versão) e agregados para os gráficos. |
-| API e painel | `modules/api_ui/` | `FastAPI`, HTML/CSS/JS, `Chart.js` | Rotas REST (`/api/scan`, `/api/analytics`, `/docs`) e painel com leitura pela câmera, envio de foto ou link colado. |
+| API e painel | `modules/api_ui/` | `FastAPI`, HTML/CSS/JS, `Chart.js` | Rotas REST (`/api/scan`, `/api/analytics`, `/docs`) e painel com leitura pela câmera, envio de foto ou link colado. `Chart.js` e `html5-qrcode` ficam em `static/vendor/` (sem CDN). `/api/scan-html` só existe com `MODO_DEMONSTRACAO=1`. |
 | Testes | `tests/` | `pytest` | Valida os requisitos de [`BASE_CONTRACT.md`](BASE_CONTRACT.md) sem usar internet (SEFAZ e IA simuladas). |
 | Gates, ferramentas e treino | `scripts/` | `ruff`, `playwright`, `scikit-learn` | Gates de qualidade, ferramentas de desenvolvimento e treino do modelo próprio (`scripts/treino/`). Não fazem parte do programa que roda para o usuário. |
 
@@ -120,6 +120,10 @@ O mapa módulo → testes fica em `scripts/gates.py`. O servidor de demonstraç�
 | Decisão | Motivo |
 |---|---|
 | Python + FastAPI + SQLite em um único processo | O avaliador roda o projeto a partir do `.zip` com um comando, sem contas nem serviços externos. |
+| `gasto_total` do `/api/analytics` é o valor pago; a diferença para a soma dos itens aparece em `descontos_acrescimos` | O valor pago (total da nota) inclui descontos e acréscimos que os itens não mostram; assim total pago = soma das categorias + `descontos_acrescimos` e os números fecham. |
+| Cada salto de redirecionamento da SEFAZ é validado (`httpx` com gancho de requisição) | Validar só o destino final deixaria uma requisição sair para um domínio fora de `.gov.br` no meio do caminho. |
+| `/api/scan-html` só com `MODO_DEMONSTRACAO=1` | A rota grava qualquer HTML no banco; fica restrita à demonstração e aos testes. |
+| `Chart.js` e `html5-qrcode` dentro do projeto (`static/vendor/`) | O painel funciona sem internet e sem depender de CDN; as licenças (MIT e Apache 2.0) vão junto. |
 | Sem Docker | Acrescenta uma dependência de instalação sem ganho para a avaliação e aumenta o risco de não rodar. |
 | Scraping com `httpx` no próprio servidor | Os portais da SEFAZ (como o da SEFAZ-RS) costumam bloquear IPs de nuvem e usam redirecionamentos que exigem controle de sessão e cabeçalhos. |
 | Só OpenCV para decodificar o QR Code, sem `pyzbar` | O `pyzbar` depende da biblioteca nativa `libzbar`, que no Linux e no macOS precisa ser instalada fora do pip. |
