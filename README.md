@@ -32,7 +32,7 @@ Sem nenhuma nota lida, o painel oferece **Ver com dados de exemplo**, para conhe
 
 As notas e o perfil da casa ficam só no banco local, no seu computador. O app guarda os itens e os valores da nota, não o seu CPF.
 
-Se você configurar uma chave do Gemini (opcional), ele só reescreve o texto do resumo, a partir de números já calculados. A renda em reais nunca é enviada.
+Se você configurar uma chave do Gemini (opcional), ele só reescreve o texto do resumo do mês salvo, a partir de números já calculados, e o texto fica guardado até os números mudarem. A simulação do perfil e os dados de exemplo usam sempre o texto do próprio app. A renda em reais nunca é enviada.
 
 ## O que o resumo leva em conta
 

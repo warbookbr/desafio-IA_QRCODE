@@ -114,6 +114,14 @@ Base: valor gasto em alimentos, sem os itens "Não identificado" (o painel infor
 
 - `README.md`, `INDEX.md`, `docs/ARCHITECTURE.md` (módulo novo, referências e faixas), `docs/BASE_CONTRACT.md` (`REQ-04` e `REQ-05` com os testes), `AGENTS.md` (mapa dos módulos) e `scripts/gates.py` (módulo e testes novos).
 
+### Ajustes depois da revisão ✔
+
+**Feito (2026-12-08, branch `fase3-ajustes`), aprovados pelo usuário:**
+
+1. **Tendência do mês em andamento pelo ritmo:** compara a projeção do mês (mesma conta da meta) com a média dos anteriores, no total e por categoria (`projetado`, `projecao_mes`, `projecao`). Mês fechado compara o valor real. Com menos de 7 dias (`MINIMO_DIAS_TENDENCIA_PROJETADA`), não há variação (`poucos_dias`) e o texto diz que é cedo. Ultraprocessados não são projetados.
+2. **Gemini só no texto do período salvo, com cache:** simulação e dados de exemplo usam o texto do código; o `GET /api/indicadores` reaproveita o texto guardado em `cache_texto_ia` (hash dos indicadores do prompt + versão do prompt + modelo). Falha não é guardada.
+3. **Textos curtos:** período em 3 ou 4 frases, nota em 2 ou 3, sem travessões e sem repetir os avisos de `limites`; o prompt pede o mesmo tamanho.
+
 ---
 
 ## Decisões
@@ -125,7 +133,8 @@ Base: valor gasto em alimentos, sem os itens "Não identificado" (o painel infor
 | Itens dispensáveis | Lanches e Doces e Bebidas (exceto água, café e erva-mate, que o grupo NOVA in natura já identifica); Utilidades e Outros fica à parte | Confirmado em 2026-12-08 |
 | Faixas de ultraprocessados (parte do valor em alimentos) | Até 20% bom, 20% a 40% atenção, acima de 40% alto | Confirmado em 2026-12-08 |
 | Peso das crianças no gasto por pessoa | Adulto 1; criança (até 12 anos) 0,5 | Confirmado em 2026-12-08 |
-| Comparação de tendência | Mês atual contra a média de até 3 meses anteriores; só aparece com pelo menos 2 meses | Confirmado em 2026-12-08 |
+| Comparação de tendência | Mês atual contra a média de até 3 meses anteriores; só aparece com pelo menos 2 meses. Mês em andamento: pela projeção do mês | Confirmado em 2026-12-08; projeção aprovada na revisão |
+| IA externa no texto do período | Só no texto do período salvo, com cache no SQLite; nunca na simulação nem nos exemplos | Aprovado na revisão (2026-12-08) |
 | Perfil da casa | Opcional, uma linha no SQLite, com simulação sem salvar; renda nunca vai para IA externa | Confirmado em 2026-12-08 |
 | Dados de exemplo | Banco separado, ativado por botão, com aviso visível | Confirmado em 2026-12-08 |
 

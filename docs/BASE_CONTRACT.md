@@ -70,10 +70,11 @@ Regras e constantes em [`ARCHITECTURE.md`](ARCHITECTURE.md#indicadores-e-feedbac
 |---|---|
 | Para onde vai o dinheiro: por categoria, essenciais (com bebidas in natura), dispensáveis, à parte e "Não identificado" | `test_para_onde_vai_o_dinheiro` |
 | Maiores gastos do mês | `test_maiores_gastos` |
-| Tendência do gasto: média dos até 3 meses anteriores com notas, maiores altas sem "Não identificado" | `test_tendencia_contra_a_media_dos_meses_anteriores_com_notas` |
+| Tendência do gasto: média dos até 3 meses anteriores com notas, maiores altas sem "Não identificado"; mês fechado compara o gasto real | `test_tendencia_de_mes_fechado_compara_o_gasto_real` |
+| Mês em andamento: a tendência compara a projeção do mês (total e categorias), marcada como projeção; com menos de 7 dias, sem variação | `test_tendencia_de_mes_em_andamento_compara_a_projecao`, `test_tendencia_com_poucos_dias_nao_mostra_variacao`, `test_indicadores_do_mes_atual_e_de_um_mes_escolhido` |
 | Sem meses anteriores ou sem notas no mês, não há tendência | `test_sem_meses_anteriores_nao_ha_tendencia`, `test_sem_notas_no_mes_nao_ha_tendencia` |
 | Base NOVA, faixa de ultraprocessados, os que mais pesam, sinal de hortifruti e valor deixado de fora | `test_base_nova_faixa_e_sinal_positivo`, `test_faixas_de_ultraprocessados` |
-| Tendência dos ultraprocessados em pontos | `test_tendencia_de_ultraprocessados` |
+| Tendência dos ultraprocessados em pontos, sem projeção | `test_tendencia_de_ultraprocessados`, `test_tendencia_de_ultraprocessados_nao_e_projetada` |
 | Só itens "Não identificado" e banco vazio | `test_so_nao_identificado`, `test_banco_vazio`, `test_banco_vazio_nao_quebra` |
 | Sem perfil, os indicadores do perfil não aparecem | `test_sem_perfil_nao_ha_indicadores_do_perfil` |
 | Gasto por pessoa (criança pesa 0,5) | `test_gasto_por_pessoa_com_numero_unico_e_com_criancas` |
@@ -82,9 +83,11 @@ Regras e constantes em [`ARCHITECTURE.md`](ARCHITECTURE.md#indicadores-e-feedbac
 | Perfil validado (valores não negativos, pessoas de um jeito só) | `test_perfil_invalido`, `test_perfil_invalido_e_recusado` |
 | Perfil salvo em uma linha, lido, usado nos indicadores; simular não salva; banco antigo ganha a tabela | `test_perfil_salvar_ler_e_usar`, `test_salvar_de_novo_substitui_o_perfil`, `test_simular_nao_salva`, `test_banco_antigo_ganha_a_tabela_do_perfil` |
 | Agregados no SQLite pela soma dos itens; indicadores do mês atual e de um mês escolhido | `test_agregados_por_mes_e_por_item`, `test_indicadores_do_mes_atual_e_de_um_mes_escolhido`, `test_mes_invalido` |
-| Texto do período e da nota montado pelo código, com os limites | `test_texto_do_periodo_pelo_codigo`, `test_texto_sem_perfil_e_sem_meses_anteriores`, `test_texto_com_banco_vazio_e_so_nao_identificado`, `test_feedback_da_nota_destaca_o_item_de_maior_valor` |
+| Texto do período (até 4 frases) e da nota (até 3) montado pelo código, sem travessões e sem repetir os limites; mês fechado, em andamento e com poucos dias | `test_texto_do_periodo_pelo_codigo`, `test_texto_de_mes_fechado_compara_o_gasto_real`, `test_texto_com_poucos_dias_nao_compara_nem_projeta`, `test_texto_so_com_a_renda_cita_a_referencia_do_ibge`, `test_texto_sem_perfil_e_sem_meses_anteriores`, `test_texto_com_banco_vazio_e_so_nao_identificado`, `test_feedback_da_nota_destaca_o_item_de_maior_valor`, `test_prompt_pede_o_mesmo_tamanho_do_texto` |
 | Com chave, o Gemini só reescreve; sem chave, com falha, resposta inválida ou número inventado, fica o texto do código | `test_com_chave_o_gemini_reescreve`, `test_sem_chave_o_texto_e_do_codigo`, `test_resposta_invalida_da_ia_volta_para_o_texto_do_codigo`, `test_falha_da_ia_volta_para_o_texto_do_codigo` |
-| A renda em reais nunca vai no prompt da IA externa | `test_renda_em_reais_nunca_vai_no_prompt` |
+| A renda em reais nunca vai no prompt da IA externa | `test_renda_em_reais_nunca_vai_no_prompt`, `test_get_usa_o_gemini_uma_vez_por_conjunto_de_numeros` |
+| O Gemini só reescreve o texto do período salvo: com os mesmos números usa o cache; números, modelo ou versão do prompt diferentes refazem; falha não é guardada | `test_texto_reescrito_fica_no_cache`, `test_falha_da_ia_nao_fica_no_cache`, `test_chave_do_cache_e_estavel`, `test_get_usa_o_gemini_uma_vez_por_conjunto_de_numeros`, `test_cache_de_texto_reescrito` |
+| Simulação e dados de exemplo nunca chamam o Gemini | `test_sem_usar_ia_o_gemini_nunca_e_chamado`, `test_simulacao_nunca_chama_o_gemini`, `test_dados_de_exemplo_nunca_chamam_o_gemini` |
 | Série mensal para o gráfico de tendência: total e parte de ultraprocessados por mês com notas, até o mês escolhido | `test_serie_mensal_para_o_grafico_de_tendencia` |
 | Dados de exemplo num banco separado, escolhido pelo cabeçalho `X-Dados-Exemplo: 1`, cobrindo 4 meses até hoje; nada é gravado no banco real (nem o perfil) | `test_exemplos_cobrem_tres_meses_e_nao_gravam_no_banco_real`, `test_caminho_do_banco_de_exemplo`, `test_cabecalho_diferente_de_1_usa_o_banco_real`, `test_exemplos_recriados_do_zero_e_datas_relativas_a_hoje`, `test_data_da_nota_nao_passa_de_hoje_nem_do_fim_do_mes` |
 | Os exemplos não chamam a IA externa e não têm dados pessoais | `test_exemplos_nao_usam_ia_externa`, `test_arquivo_de_exemplos_nao_tem_dados_pessoais` |
