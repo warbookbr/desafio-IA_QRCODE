@@ -262,6 +262,7 @@ class Exemplo:
     nova: ClassificacaoNOVA | None
     grupo: str  # produto de origem (variações do mesmo produto ficam juntas na divisão)
     fonte: str
+    estrato: str = ""  # só na DESCMERC: linha do mapa NCM que aceitou o exemplo (amostragem)
 
 
 def sem_acento_maiusculo(texto: str) -> str:

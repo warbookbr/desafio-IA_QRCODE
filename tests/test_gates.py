@@ -29,6 +29,7 @@ from scripts import gates
             ["scripts/treino/itens_granel.csv"],
             [
                 "tests/test_adicionar_nota_avaliacao.py",
+                "tests/test_descmerc.py",
                 "tests/test_modelo_proprio.py",
                 "tests/test_treino.py",
             ],
