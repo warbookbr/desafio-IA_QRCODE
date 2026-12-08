@@ -1,29 +1,10 @@
-"""Prompts do sistema para classificação de itens e diagnóstico de compras."""
+"""Prompts da IA externa. Hoje só o diagnóstico da nota usa IA externa (Gemini).
+
+Os itens são classificados pelo modelo próprio (`modelo_proprio.py`), sem prompt.
+"""
 
 import json
 from typing import Any
-
-SYSTEM_CLASSIFICACAO = """Você é um especialista em finanças pessoais e nutrição (Guia Alimentar para a População Brasileira - escala NOVA).
-Para cada item abreviado de cupom fiscal (NFC-e):
-1. Padronize o nome do produto para português claro e legível (`nome_padronizado`).
-2. Defina `eh_alimento` como True apenas para alimentos e bebidas ingeríveis; False para limpeza, higiene, utilidades, sacolas, etc.
-3. Classifique na `categoria_financeira` mais adequada.
-4. Classifique na `classificacao_nutricional` pela escala NOVA:
-   - In natura / Minimamente processado: frutas, legumes, arroz, feijão, carnes frescas, ovos, leite, café em pó.
-   - Ingrediente culinário processado: óleo, azeite, manteiga, açúcar, sal.
-   - Alimento processado: queijo, pão francês, conservas, extrato de tomate.
-   - Alimento ultraprocessado: refrigerante, salgadinho, biscoito recheado, embutidos (salsicha/mortadela), macarrão instantâneo, achocolatado.
-   - Não aplicável (Não alimento): sempre que `eh_alimento` for False.
-5. Se não for possível identificar o produto com segurança, use "Não identificado" na categoria e na classificação nutricional, em vez de adivinhar.
-Mantenha exatamente a string original em `descricao_original`."""
-
-
-def montar_prompt_lote(descricoes: list[str]) -> str:
-    """Monta o prompt com a lista de descrições para classificação em lote."""
-    return (
-        "Classifique os seguintes itens extraídos de uma NFC-e brasileira:\n"
-        f"{json.dumps(descricoes, ensure_ascii=False)}"
-    )
 
 
 def montar_prompt_diagnostico(

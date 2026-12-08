@@ -7,7 +7,7 @@ from modules.ai_categorizer.schemas import (
 )
 
 # Muda quando as regras mudam: entradas de cache com outra versão são refeitas.
-VERSAO_REGRAS = "regras-2026-12-08"
+VERSAO_REGRAS = "regras-2026-12-08b"
 
 REGRAS_NAO_ALIMENTO = (
     "DETERG",
@@ -37,6 +37,7 @@ REGRAS_ULTRAPROCESSADO = (
     "INSTANTANEO",
     "ACHOCOLAT",
 )
+REGRAS_EMBUTIDOS = ("SALSICHA", "MORTADELA", "LINGUICA", "NUGGET")
 REGRAS_PROCESSADO = ("QUEIJO", "PRESUNTO", "PAO FRANCES", "EXTRATO", "CONSERVA", "SARDINHA")
 REGRAS_INGREDIENTE = ("OLEO", "AZEITE", "MANTEIGA", "ACUCAR", "SAL REFINADO")
 REGRAS_PROTEINA = ("CARNE", "FRANGO", "PATINHO", "ALCATRA", "PEIXE", "OVO")
@@ -57,11 +58,13 @@ def classificar_por_regras(descricao: str) -> ItemCategorizadoIA:
             classificacao_nutricional=ClassificacaoNOVA.NAO_APLICAVEL,
         )
     if any(k in upper for k in REGRAS_ULTRAPROCESSADO):
-        cat = (
-            CategoriaFinanceira.BEBIDAS
-            if any(b in upper for b in ("REFRIG", "COCA", "GUARANA"))
-            else CategoriaFinanceira.LANCHES_DOCES
-        )
+        if any(b in upper for b in ("REFRIG", "COCA", "GUARANA")):
+            cat = CategoriaFinanceira.BEBIDAS
+        elif any(e in upper for e in REGRAS_EMBUTIDOS):
+            # Embutidos são gasto com carnes, como no modelo próprio.
+            cat = CategoriaFinanceira.CARNES_PROTEINAS
+        else:
+            cat = CategoriaFinanceira.LANCHES_DOCES
         return ItemCategorizadoIA(
             descricao_original=descricao,
             nome_padronizado=nome,

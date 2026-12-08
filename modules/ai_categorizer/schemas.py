@@ -36,12 +36,6 @@ class ItemCategorizadoIA(BaseModel):
     classificacao_nutricional: ClassificacaoNOVA
 
 
-class LoteCategorizadoIA(BaseModel):
-    """Lote de itens classificados em uma única chamada ao LLM."""
-
-    itens: list[ItemCategorizadoIA]
-
-
 class OrigemClassificacao(str, Enum):
     """Quem classificou o item. Define a prioridade no cache (maior vence)."""
 

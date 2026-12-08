@@ -4,7 +4,7 @@
 - Carrega notas das fixtures como dados de exemplo.
 - Simula a SEFAZ com as mesmas fixtures dos testes: um link de QR Code com a chave de
   uma fixture devolve aquela nota; qualquer outra chave devolve a página de erro da SEFAZ.
-- Desliga a IA externa (sem chave, o classificador usa o plano B por regras).
+- Desliga a IA externa: os itens são classificados pelo modelo próprio, sem internet.
 
 Uso, a partir da raiz do repositório:
 

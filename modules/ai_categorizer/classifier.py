@@ -1,28 +1,32 @@
-"""Orquestra a classificação dos itens (cache, Gemini, plano B por regras) e o diagnóstico."""
+"""Orquestra a classificação dos itens e o diagnóstico da nota.
+
+Classificação: cache -> modelo próprio -> plano B por regras (só quando o modelo não
+está disponível). O Gemini não classifica itens; com `GEMINI_API_KEY` ele só redige o
+texto do diagnóstico, a partir dos números calculados aqui.
+"""
 
 import os
+import re
 from typing import Any
 
 from google import genai
 from google.genai import types
 
-from modules.ai_categorizer.prompts import (
-    SYSTEM_CLASSIFICACAO,
-    montar_prompt_diagnostico,
-    montar_prompt_lote,
-)
+from modules.ai_categorizer.modelo_proprio import ModeloItens, carregar_modelo
+from modules.ai_categorizer.prompts import montar_prompt_diagnostico
 from modules.ai_categorizer.regras import VERSAO_REGRAS, classificar_por_regras
 from modules.ai_categorizer.schemas import (
     PRIORIDADE_ORIGEM,
+    CategoriaFinanceira,
     ClassificacaoEmCache,
     ClassificacaoNOVA,
     ItemCategorizadoIA,
-    LoteCategorizadoIA,
     OrigemClassificacao,
 )
 from modules.storage.repository import buscar_cache_item, salvar_cache_item
 
 DEFAULT_MODEL = "gemini-2.5-flash"
+_CODIGO_PRODUTO = re.compile(r"^\d{4,}$")
 
 
 def _api_key_disponivel() -> str | None:
@@ -32,26 +36,33 @@ def _api_key_disponivel() -> str | None:
     return chave
 
 
-def _modelo_gemini() -> str:
-    return os.getenv("GEMINI_MODEL", DEFAULT_MODEL)
+def padronizar_nome(descricao: str) -> str:
+    """Nome legível: palavras com inicial maiúscula e sem o código do produto no fim."""
+    palavras = [p for p in descricao.split() if not _CODIGO_PRODUTO.match(p)]
+    return " ".join(palavras).title() or descricao.strip()
 
 
-def _chamar_gemini_lote(descricoes: list[str], api_key: str) -> dict[str, ItemCategorizadoIA]:
-    """Chama o Gemini com Structured Outputs para classificar um lote de itens."""
-    client = genai.Client(api_key=api_key)
-    modelo = _modelo_gemini()
-    response = client.models.generate_content(
-        model=modelo,
-        contents=montar_prompt_lote(descricoes),
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_CLASSIFICACAO,
-            response_mime_type="application/json",
-            response_schema=LoteCategorizadoIA,
-            temperature=0.1,
-        ),
+def _tem_nao_identificado(classif: ItemCategorizadoIA) -> bool:
+    return (
+        classif.categoria_financeira == CategoriaFinanceira.NAO_IDENTIFICADO
+        or classif.classificacao_nutricional == ClassificacaoNOVA.NAO_IDENTIFICADO
     )
-    lote = LoteCategorizadoIA.model_validate_json(response.text)
-    return {item.descricao_original: item for item in lote.itens}
+
+
+def _classificar_com_modelo(
+    modelo: ModeloItens, descricoes: list[str]
+) -> dict[str, ItemCategorizadoIA]:
+    previsoes = modelo.prever(descricoes)
+    return {
+        desc: ItemCategorizadoIA(
+            descricao_original=desc,
+            nome_padronizado=padronizar_nome(desc),
+            eh_alimento=prev.eh_alimento,
+            categoria_financeira=prev.categoria_financeira,
+            classificacao_nutricional=prev.classificacao_nutricional,
+        )
+        for desc, prev in zip(descricoes, previsoes, strict=True)
+    }
 
 
 def cache_serve(
@@ -85,10 +96,10 @@ def categorizar_itens(
     itens: list[dict[str, Any]],
     db_path: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Enriquece os itens da NFC-e usando o cache local + Gemini (ou plano B por regras)."""
-    api_key = _api_key_disponivel()
-    if api_key:
-        origem_atual, versao_atual = OrigemClassificacao.IA_EXTERNA, _modelo_gemini()
+    """Enriquece os itens da NFC-e: cache -> modelo próprio -> plano B por regras."""
+    modelo = carregar_modelo()
+    if modelo is not None:
+        origem_atual, versao_atual = OrigemClassificacao.MODELO_PROPRIO, modelo.versao
     else:
         origem_atual, versao_atual = OrigemClassificacao.REGRAS, VERSAO_REGRAS
 
@@ -111,17 +122,18 @@ def categorizar_itens(
 
     if pendentes:
         descricoes_unicas = list(dict.fromkeys(desc for _, desc in pendentes))
-        mapa_ia: dict[str, ItemCategorizadoIA] = {}
-        if api_key:
+        mapa_modelo: dict[str, ItemCategorizadoIA] = {}
+        if modelo is not None:
             try:
-                mapa_ia = _chamar_gemini_lote(descricoes_unicas, api_key)
+                mapa_modelo = _classificar_com_modelo(modelo, descricoes_unicas)
             except Exception:
-                mapa_ia = {}
+                # Modelo com defeito não derruba a nota: segue pelo plano B.
+                mapa_modelo = {}
 
         for idx, desc in pendentes:
-            if desc in mapa_ia:
-                classif = mapa_ia[desc]
-                origem, versao = OrigemClassificacao.IA_EXTERNA, _modelo_gemini()
+            if desc in mapa_modelo:
+                classif = mapa_modelo[desc]
+                origem, versao = OrigemClassificacao.MODELO_PROPRIO, versao_atual
             else:
                 classif = classificar_por_regras(desc)
                 origem, versao = OrigemClassificacao.REGRAS, VERSAO_REGRAS
@@ -131,9 +143,9 @@ def categorizar_itens(
                 "categoria_financeira": classif.categoria_financeira.value,
                 "classificacao_nutricional": classif.classificacao_nutricional.value,
             }
-            # "Não identificado" não vai para o cache: o item volta a ser
-            # classificado quando houver uma IA disponível.
-            if classif.classificacao_nutricional != ClassificacaoNOVA.NAO_IDENTIFICADO:
+            # "Não identificado" não vai para o cache: o item é classificado de novo
+            # na próxima vez (por exemplo, por um modelo mais novo).
+            if not _tem_nao_identificado(classif):
                 salvar_cache_item(
                     desc, {**payload, "origem": origem.value, "versao": versao}, db_path=db_path
                 )
@@ -162,9 +174,9 @@ def gerar_diagnostico_nota(
     if api_key:
         try:
             client = genai.Client(api_key=api_key)
-            modelo = os.getenv("GEMINI_MODEL", DEFAULT_MODEL)
+            modelo_gemini = os.getenv("GEMINI_MODEL", DEFAULT_MODEL)
             resp = client.models.generate_content(
-                model=modelo,
+                model=modelo_gemini,
                 contents=montar_prompt_diagnostico(
                     estabelecimento, valor_total, resumo_fin, resumo_nova
                 ),

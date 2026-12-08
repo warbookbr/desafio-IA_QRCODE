@@ -23,6 +23,9 @@ Execute a partir da raiz do repositório (Windows PowerShell):
 | Subir a aplicação | `.\.venv\Scripts\python.exe main.py` → `http://localhost:8000` |
 | Servidor de demonstração (sem internet) | `.\.venv\Scripts\python.exe scripts/dev/servidor_demo.py` → `http://127.0.0.1:8001` |
 | Auditoria da interface | `.\.venv\Scripts\python.exe scripts/dev/auditar_interface.py` |
+| Baixar o recorte do Open Food Facts (só para treinar) | `.\.venv\Scripts\python.exe scripts/treino/baixar_open_food_facts.py` |
+| Treinar o modelo próprio | `.\.venv\Scripts\python.exe scripts/treino/treinar_modelo.py` |
+| Medir o modelo no conjunto de avaliação | `.\.venv\Scripts\python.exe scripts/treino/avaliar_modelo.py` |
 
 Em Linux/macOS, troque `.\.venv\Scripts\python.exe` por `.venv/bin/python`.
 
@@ -33,11 +36,11 @@ Cada módulo tem uma única responsabilidade. Não misture.
 | Módulo | Faz | Não faz |
 |---|---|---|
 | `modules/qr_sefaz/` | Decodifica o QR Code e extrai os dados da nota no site da SEFAZ | Não chama IA, não grava no banco |
-| `modules/ai_categorizer/` | Categoriza os itens e gera o feedback financeiro/nutricional (Gemini + plano B por regras) | Não acessa a SEFAZ, não monta tela |
+| `modules/ai_categorizer/` | Categoriza os itens (modelo próprio + plano B por regras) e gera o feedback financeiro/nutricional (texto pelo código ou pelo Gemini) | Não acessa a SEFAZ, não monta tela, não baixa nada |
 | `modules/storage/` | Grava e consulta no SQLite: notas, itens, cache de classificações e agregados | Não chama IA nem rede |
 | `modules/api_ui/` | Rotas da API e painel web (`static/`) | Não contém regra de negócio; só orquestra os outros módulos |
 
-`main.py` apenas monta a aplicação. `scripts/` guarda os gates (`gates.py`) e as ferramentas de desenvolvimento (`dev/`), que não fazem parte do programa que roda para o usuário. O mapa completo de arquivos está em `INDEX.md`.
+`main.py` apenas monta a aplicação. `scripts/` guarda os gates (`gates.py`), as ferramentas de desenvolvimento (`dev/`) e o treino do modelo próprio (`treino/`), que não fazem parte do programa que roda para o usuário. O mapa completo de arquivos está em `INDEX.md`.
 
 ## Regras de arquitetura
 
@@ -48,11 +51,13 @@ Cada módulo tem uma única responsabilidade. Não misture.
 
 ## Regras de IA
 
-1. **Saída estruturada sempre:** a resposta do modelo é validada por um schema Pydantic. Nunca interprete texto livre do modelo com `split` ou regex.
-2. **Funciona sem chave:** se `GEMINI_API_KEY` não existir ou a chamada falhar, o sistema usa o plano B por regras e segue funcionando. Nenhuma tela pode quebrar por falta de IA.
-3. **Cache antes de chamar:** consulte `cache_classificacao` antes de enviar um item ao modelo. Item já classificado não gera nova chamada.
-4. **Prompts ficam em `modules/ai_categorizer/prompts.py`**, nunca espalhados pelo código.
-5. **A IA explica, o código calcula:** somas, percentuais e indicadores são calculados em Python; o modelo só recebe os números prontos para redigir o texto.
+1. **Quem classifica os itens:** cache → modelo próprio (`modules/ai_categorizer/modelo_proprio.py`, sem chave e sem internet) → plano B por regras (só quando o modelo não carrega). Abaixo do limite de certeza do modelo, o item vira "Não identificado"; não adivinhe. O Gemini não classifica itens: com `GEMINI_API_KEY`, ele só redige o texto do diagnóstico.
+2. **Saída estruturada sempre:** a saída de qualquer classificador ou modelo é validada por um schema Pydantic (`schemas.py`). Nunca interprete texto livre do modelo com `split` ou regex.
+3. **Funciona sem chave:** sem `GEMINI_API_KEY`, ou se a chamada falhar, o diagnóstico usa o texto montado pelo código e tudo segue funcionando. Nenhuma tela pode quebrar por falta de IA.
+4. **Cache com origem e versão:** consulte `cache_classificacao` antes de classificar. A entrada só é reaproveitada se veio de uma origem de prioridade maior (`regras` < `modelo_proprio` < `ia_externa` < `agente`) ou da mesma origem e versão. Ao mudar as regras, troque `VERSAO_REGRAS`; o modelo ganha versão nova a cada treino.
+5. **O app nunca baixa nada:** o treino roda por `scripts/treino/` (baixa o Open Food Facts, licença ODbL) e grava o modelo em `modules/ai_categorizer/modelo/`. O recorte bruto fica em `dados_treino/`, fora do git. Itens do conjunto de avaliação (`tests/fixtures/avaliacao_itens_reais.csv`) nunca entram no treino.
+6. **Prompts ficam em `modules/ai_categorizer/prompts.py`**, nunca espalhados pelo código.
+7. **A IA explica, o código calcula:** somas, percentuais e indicadores são calculados em Python; o modelo só recebe os números prontos para redigir o texto.
 
 ## Testes e contrato
 
@@ -71,7 +76,8 @@ Use as ferramentas de `scripts/dev/`, que não precisam de internet nem tocam no
 
 ## Nunca faça
 
-- Commitar `.env`, chaves de API, `data/`, `*.db`, `.venv/`, caches ou screenshots da auditoria (`auditoria_interface/`).
+- Commitar `.env`, chaves de API, `data/`, `*.db`, `.venv/`, caches, screenshots da auditoria (`auditoria_interface/`) ou o recorte bruto do Open Food Facts (`dados_treino/`).
+- Colocar itens do conjunto de avaliação no treino do modelo.
 - Pular o pre-commit com `--no-verify` para esconder um gate falhando.
 - Colocar dados pessoais reais (CPF, nome de consumidor) em fixtures — anonimize antes.
 - Inventar dados quando a SEFAZ falhar: retorne o erro com mensagem clara.

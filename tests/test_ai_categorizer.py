@@ -1,5 +1,7 @@
 """Testes do módulo ai_categorizer (REQ-03 e REQ-05)."""
 
+import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -179,3 +181,150 @@ def test_cache_de_origem_mais_forte_e_reaproveitado(temp_db: Path):
 
     assert resultado[0]["categoria_financeira"] == "Bebidas"
     assert resultado[0]["nome_padronizado"] == "Gravado No Cache"
+
+
+# --- Modelo próprio no fluxo de classificação -------------------------------------
+
+
+def _usar_modelo(monkeypatch, pasta_origem: Path, destino: Path, limite: float | None = None):
+    """Aponta o app para uma cópia do modelo pequeno, opcionalmente com outro limite."""
+    destino.mkdir()
+    shutil.copy(pasta_origem / "modelo_itens.npz", destino / "modelo_itens.npz")
+    metadados = json.loads((pasta_origem / "modelo_itens.json").read_text("utf-8"))
+    if limite is not None:
+        metadados["limite_certeza"] = limite
+    (destino / "modelo_itens.json").write_text(json.dumps(metadados), encoding="utf-8")
+    monkeypatch.setenv("MODELO_PROPRIO_PASTA", str(destino))
+
+
+def test_modelo_proprio_classifica_e_grava_origem_e_versao(
+    temp_db: Path, pasta_modelo_pequeno: Path, tmp_path: Path, monkeypatch
+):
+    _usar_modelo(monkeypatch, pasta_modelo_pequeno, tmp_path / "modelo", limite=0.0)
+
+    resultado = categorizar_itens(
+        [_item("DETERGENTE LIQUIDO YPE 500ML 123456"), _item("BANANA PRATA KG")]
+    )
+
+    assert resultado[0]["categoria_financeira"] == "Limpeza e Higiene"
+    assert resultado[0]["eh_alimento"] is False
+    assert resultado[0]["nome_padronizado"] == "Detergente Liquido Ype 500Ml"
+    assert resultado[1]["categoria_financeira"] == "Hortifruti"
+    cached = buscar_cache_item("BANANA PRATA KG")
+    assert cached["origem"] == "modelo_proprio"
+    assert cached["versao"] == "teste-pequeno"
+
+
+def test_cache_das_regras_e_refeito_pelo_modelo(
+    temp_db: Path, pasta_modelo_pequeno: Path, tmp_path: Path, monkeypatch
+):
+    from modules.ai_categorizer.regras import VERSAO_REGRAS
+
+    _gravar_cache("BANANA PRATA KG", "Bebidas", "Alimento processado", "regras", VERSAO_REGRAS)
+    _usar_modelo(monkeypatch, pasta_modelo_pequeno, tmp_path / "modelo", limite=0.0)
+
+    resultado = categorizar_itens([_item("BANANA PRATA KG")])
+
+    assert resultado[0]["categoria_financeira"] == "Hortifruti"
+    assert buscar_cache_item("BANANA PRATA KG")["origem"] == "modelo_proprio"
+
+
+def test_cache_da_mesma_versao_do_modelo_nao_chama_o_modelo(
+    temp_db: Path, pasta_modelo_pequeno: Path, tmp_path: Path, monkeypatch
+):
+    from modules.ai_categorizer.modelo_proprio import ModeloItens
+
+    _usar_modelo(monkeypatch, pasta_modelo_pequeno, tmp_path / "modelo")
+    salvar_cache_item(
+        "BANANA PRATA KG",
+        {
+            "nome_padronizado": "Do Cache",
+            "eh_alimento": True,
+            "categoria_financeira": "Hortifruti",
+            "classificacao_nutricional": "In natura / Minimamente processado",
+            "origem": "modelo_proprio",
+            "versao": "teste-pequeno",
+        },
+    )
+
+    def nao_chamar(*args, **kwargs):
+        raise AssertionError("item em cache não deveria ir para o modelo")
+
+    monkeypatch.setattr(ModeloItens, "prever", nao_chamar)
+    resultado = categorizar_itens([_item("BANANA PRATA KG")])
+    assert resultado[0]["nome_padronizado"] == "Do Cache"
+
+
+def test_baixa_certeza_vira_nao_identificado_sem_usar_as_regras(
+    temp_db: Path, pasta_modelo_pequeno: Path, tmp_path: Path, monkeypatch
+):
+    # Limite impossível: toda previsão fica abaixo dele.
+    _usar_modelo(monkeypatch, pasta_modelo_pequeno, tmp_path / "modelo", limite=1.01)
+
+    # As regras reconheceriam "BANANA", mas quem decide é o modelo.
+    resultado = categorizar_itens([_item("BANANA PRATA KG")])
+
+    assert resultado[0]["categoria_financeira"] == "Não identificado"
+    assert resultado[0]["classificacao_nutricional"] == "Não identificado"
+    assert buscar_cache_item("BANANA PRATA KG") is None
+
+
+def test_modelo_com_defeito_cai_no_plano_b(
+    temp_db: Path, pasta_modelo_pequeno: Path, tmp_path: Path, monkeypatch
+):
+    from modules.ai_categorizer.modelo_proprio import ModeloItens
+
+    _usar_modelo(monkeypatch, pasta_modelo_pequeno, tmp_path / "modelo")
+
+    def quebrar(*args, **kwargs):
+        raise ValueError("pesos corrompidos")
+
+    monkeypatch.setattr(ModeloItens, "prever", quebrar)
+    resultado = categorizar_itens([_item("BANANA PRATA KG")])
+
+    assert resultado[0]["categoria_financeira"] == "Hortifruti"
+    assert buscar_cache_item("BANANA PRATA KG")["origem"] == "regras"
+
+
+def test_com_chave_do_gemini_os_itens_nao_vao_para_o_gemini(temp_db: Path, monkeypatch):
+    from modules.ai_categorizer import classifier
+
+    monkeypatch.setenv("GEMINI_API_KEY", "chave-de-teste")
+
+    def nao_chamar(*args, **kwargs):
+        raise AssertionError("o Gemini não classifica itens")
+
+    monkeypatch.setattr(classifier.genai, "Client", nao_chamar)
+    resultado = categorizar_itens([_item("BANANA PRATA KG")])
+    assert resultado[0]["categoria_financeira"] == "Hortifruti"
+
+
+@pytest.mark.parametrize(
+    "origem_cache, versao_cache, origem_atual, versao_atual, serve",
+    [
+        ("regras", None, "regras", "r2", False),  # banco antigo: versão desconhecida
+        ("regras", "r1", "regras", "r2", False),  # regras mudaram
+        ("regras", "r2", "regras", "r2", True),
+        ("regras", "r2", "modelo_proprio", "m1", False),  # modelo vence as regras
+        ("modelo_proprio", "m1", "modelo_proprio", "m2", False),  # modelo novo refaz
+        ("modelo_proprio", "m2", "modelo_proprio", "m2", True),
+        ("modelo_proprio", "m1", "regras", "r2", True),  # sem modelo, não piora o cache
+        ("ia_externa", "x", "modelo_proprio", "m2", True),
+        ("agente", None, "modelo_proprio", "m2", True),
+    ],
+)
+def test_regra_de_reaproveitamento_do_cache(
+    origem_cache, versao_cache, origem_atual, versao_atual, serve
+):
+    from modules.ai_categorizer.classifier import cache_serve
+    from modules.ai_categorizer.schemas import ClassificacaoEmCache, OrigemClassificacao
+
+    cache = ClassificacaoEmCache(
+        nome_padronizado="X",
+        eh_alimento=True,
+        categoria_financeira="Bebidas",
+        classificacao_nutricional="Alimento processado",
+        origem=origem_cache,
+        versao=versao_cache,
+    )
+    assert cache_serve(cache, OrigemClassificacao(origem_atual), versao_atual) is serve

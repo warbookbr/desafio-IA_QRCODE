@@ -5,14 +5,12 @@ from modules.ai_categorizer.schemas import (
     CategoriaFinanceira,
     ClassificacaoNOVA,
     ItemCategorizadoIA,
-    LoteCategorizadoIA,
 )
 
 __all__ = [
     "CategoriaFinanceira",
     "ClassificacaoNOVA",
     "ItemCategorizadoIA",
-    "LoteCategorizadoIA",
     "categorizar_itens",
     "gerar_diagnostico_nota",
 ]
