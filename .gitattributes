@@ -1,2 +1,4 @@
 # O hook roda no sh (também no Git for Windows): precisa de fim de linha LF.
 .githooks/* text eol=lf
+# Modelos do WeChatQRCode: nunca converter fim de linha.
+modules/qr_sefaz/modelos_wechat/* binary

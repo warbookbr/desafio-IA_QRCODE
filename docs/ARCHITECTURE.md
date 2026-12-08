@@ -8,7 +8,7 @@ Monólito modular em Python 3.11+ com `FastAPI`, `Pydantic` e `SQLite`. A API e 
 
 | Camada | Módulo | Tecnologia | Responsabilidade |
 |---|---|---|---|
-| Leitura e SEFAZ | `modules/qr_sefaz/` | `opencv-python-headless`, `httpx`, `BeautifulSoup4` | Decodifica o QR Code de uma foto, valida o link (só `.gov.br`) e extrai os itens da NFC-e na página da SEFAZ. |
+| Leitura e SEFAZ | `modules/qr_sefaz/` | `opencv-contrib-python-headless` 4.x (`WeChatQRCode`), `httpx`, `BeautifulSoup4` | Decodifica o QR Code de uma foto, valida o link (só `.gov.br`) e extrai os itens da NFC-e na página da SEFAZ. |
 | Categorização e feedback | `modules/ai_categorizer/` | `Pydantic`, `google-genai` | Classifica os itens (categoria de gasto e escala NOVA) e gera o texto de feedback. Usa o Gemini quando há chave e um plano B por regras quando não há. |
 | Persistência | `modules/storage/` | `SQLite` | Banco local criado automaticamente (`DATABASE_PATH`), deduplicação pela chave de 44 dígitos, cache de classificações e agregados para os gráficos. |
 | API e painel | `modules/api_ui/` | `FastAPI`, HTML/CSS/JS, `Chart.js` | Rotas REST (`/api/scan`, `/api/analytics`, `/docs`) e painel com leitura pela câmera, envio de foto ou link colado. |
@@ -19,7 +19,7 @@ Monólito modular em Python 3.11+ com `FastAPI`, `Pydantic` e `SQLite`. A API e 
 Há dois caminhos:
 
 - **Câmera no navegador:** a leitura acontece no próprio navegador, com a biblioteca `html5-qrcode`, e o painel envia o link já decodificado.
-- **Foto enviada:** o servidor decodifica com o `cv2.QRCodeDetector` do OpenCV, tentando a imagem original, em tons de cinza e binarizada.
+- **Foto enviada:** o servidor decodifica primeiro com o `WeChatQRCode` do OpenCV, que usa dois modelos de rede neural pequenos (detecção e super-resolução, cerca de 1 MB no total, em `modules/qr_sefaz/modelos_wechat/`). Se ele não ler, a segunda tentativa é o `cv2.QRCodeDetector`, na imagem original, em tons de cinza e binarizada.
 
 Em qualquer caso, a pessoa pode colar o link do QR Code. A SEFAZ não aceita consulta só pela chave de 44 dígitos, porque exige o código de segurança que vem no link.
 
@@ -38,9 +38,31 @@ Em qualquer caso, a pessoa pode colar o link do QR Code. A SEFAZ não aceita con
 | Python + FastAPI + SQLite em um único processo | O avaliador roda o projeto a partir do `.zip` com um comando, sem contas nem serviços externos. |
 | Sem Docker | Acrescenta uma dependência de instalação sem ganho para a avaliação e aumenta o risco de não rodar. |
 | Scraping com `httpx` no próprio servidor | Os portais da SEFAZ (como o da SEFAZ-RS) costumam bloquear IPs de nuvem e usam redirecionamentos que exigem controle de sessão e cabeçalhos. |
-| Só OpenCV para decodificar o QR Code, sem `pyzbar` | O `pyzbar` depende da biblioteca nativa `libzbar`, que no Linux e no macOS precisa ser instalada fora do pip. A robustez com fotos reais está sendo avaliada no plano 003. |
+| Só OpenCV para decodificar o QR Code, sem `pyzbar` | O `pyzbar` depende da biblioteca nativa `libzbar`, que no Linux e no macOS precisa ser instalada fora do pip. |
+| `WeChatQRCode` com modelos como primeira tentativa, `QRCodeDetector` como segunda | Nas imagens sintéticas degradadas, lê 23 de 25 casos, contra 15 do `QRCodeDetector` (medição abaixo). |
+| `opencv-contrib-python-headless` fixado na versão 4.x | O `WeChatQRCode` só existe no pacote contrib. No OpenCV 4.x ele usa os modelos Caffe oficiais do repositório `WeChatCV/opencv_3rdparty`; no 5.x passou a exigir modelos ONNX, publicados fora da organização do OpenCV. O resultado medido foi o mesmo nas duas versões. |
 | Saída da IA validada por schema Pydantic | Evita interpretar texto livre do modelo. |
 | O código calcula, a IA explica | Evita números inventados no feedback. |
+
+## Medição dos detectores de QR Code
+
+Medido em 2026-12-08 com `scripts/dev/comparar_detectores_qr.py` sobre 25 imagens sintéticas geradas por `scripts/dev/qr_sintetico.py`: um QR Code no formato do link da SEFAZ-RS (chave fictícia) com borrão, borrão de movimento, rotação, perspectiva, baixa resolução, baixo contraste, sombra e uma combinação que imita uma foto de celular, cada uma em três níveis.
+
+| Detector | Lê (de 25) | Tempo médio por imagem |
+|---|---|---|
+| `QRCodeDetector` (usado até o plano 003) | 15 | 47 ms |
+| `WeChatQRCode` sem modelos | 20 | 52 ms |
+| `WeChatQRCode` com modelos | 23 | 20 ms |
+| Projeto hoje (`WeChatQRCode` com modelos e, se falhar, `QRCodeDetector`) | 23 | 23 ms |
+
+- O `QRCodeDetector` falhou em todos os casos de baixa resolução (cerca de 3 pixels por módulo ou menos), na perspectiva forte e nas fotos de celular simuladas de nível médio e forte.
+- O `WeChatQRCode` sem modelos recuperou a baixa resolução e a perspectiva, mas não os borrões médios nem as fotos simuladas mais difíceis.
+- Com os modelos, só os dois casos de borrão forte (gaussiano e de movimento) ficaram sem leitura. Para eles, a tela pede uma foto mais nítida ou o link colado.
+- Os números foram os mesmos com o OpenCV 4.14 (modelos Caffe) e com o 5.1 (modelos ONNX, medido em um ambiente virtual separado).
+
+**Decisão:** o ganho nas imagens sintéticas foi claro, então o projeto passou a usar o `WeChatQRCode` com modelos, mantendo o `QRCodeDetector` como segunda tentativa. Falta confirmar com fotos reais de notas tiradas com celular: a medição roda com `python scripts/dev/comparar_detectores_qr.py --fotos PASTA` e o resultado entra nesta seção. As fotos não entram no repositório, porque a chave dá acesso à nota.
+
+Os modelos vêm do repositório `WeChatCV/opencv_3rdparty`, branch `wechat_qrcode` (licença Apache 2.0), e foram conferidos pelo SHA-1 listado no `opencv_extra` (`testdata/dnn/download_models.py`).
 
 ## Mudanças previstas
 

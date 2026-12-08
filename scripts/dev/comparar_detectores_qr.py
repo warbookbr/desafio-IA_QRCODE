@@ -1,8 +1,11 @@
-"""Compara detectores de QR Code: o atual do projeto e o WeChatQRCode (com e sem modelos).
+"""Compara detectores de QR Code: QRCodeDetector, WeChatQRCode (com e sem modelos) e o do projeto.
 
-O `WeChatQRCode` vem no pacote `opencv-contrib-python-headless`, que não pode ficar
-instalado junto com o `opencv-python-headless` do projeto. Por isso a comparação roda
-em um ambiente virtual separado:
+Uso, a partir da raiz do repositório:
+
+    python scripts/dev/comparar_detectores_qr.py --fotos PASTA_COM_FOTOS
+
+Para medir outra versão do OpenCV, use um ambiente virtual separado (o pacote contrib
+não pode ficar instalado junto com outro pacote do OpenCV):
 
     python -m venv .venv-wechat
     .venv-wechat/bin/python -m pip install opencv-contrib-python-headless httpx beautifulsoup4 pydantic
@@ -18,7 +21,13 @@ em um ambiente virtual separado:
 - `--fotos`: pasta com fotos reais de QR Code de notas (JPG ou PNG). Também pode vir da
   variável `QR_FOTOS_REAIS`. As fotos não entram no repositório: a chave dá acesso à nota.
 
-Sem o pacote contrib, só o detector atual é medido.
+Detectores comparados: `QRCodeDetector` (o usado até o plano 003), `WeChatQRCode` sem e
+com modelos e o que o projeto usa hoje (`decodificar_qr_bytes`: WeChatQRCode com modelos e,
+se falhar, QRCodeDetector). Sem o pacote contrib, o WeChatQRCode fica de fora.
+
+Desde o plano 003 o projeto já usa o `opencv-contrib-python-headless` 4.x, então o
+`.venv` do projeto serve para rodar a comparação; o ambiente separado só é necessário
+para medir outra versão do OpenCV (por exemplo, a 5.x, que usa modelos ONNX).
 """
 
 from __future__ import annotations
@@ -37,7 +46,7 @@ if str(RAIZ) not in sys.path:
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 
-from modules.qr_sefaz.decoder import decodificar_qr_bytes  # noqa: E402
+from modules.qr_sefaz.decoder import PASTA_MODELOS_WECHAT, decodificar_qr_bytes  # noqa: E402
 from modules.qr_sefaz.erros import QrCodeIlegivel  # noqa: E402
 from scripts.dev.qr_sintetico import TEXTO_PADRAO, gerar_casos, para_png  # noqa: E402
 
@@ -49,7 +58,23 @@ EXTENSOES_FOTO = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 Detector = Callable[[bytes], str]
 
 
-def detector_atual(dados: bytes) -> str:
+def detector_qrcodedetector(dados: bytes) -> str:
+    """O detector usado até o plano 003: QRCodeDetector na imagem, em cinza e binarizada."""
+    img = cv2.imdecode(np.frombuffer(dados, dtype=np.uint8), cv2.IMREAD_COLOR)
+    if img is None:
+        return ""
+    detector = cv2.QRCodeDetector()
+    cinza = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    _, binaria = cv2.threshold(cinza, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    for versao in (img, cinza, binaria):
+        texto, _, _ = detector.detectAndDecode(versao)
+        if texto:
+            return texto.strip()
+    return ""
+
+
+def detector_projeto(dados: bytes) -> str:
+    """O que o projeto usa hoje (`decodificar_qr_bytes`), com todas as tentativas."""
     try:
         return decodificar_qr_bytes(dados)
     except QrCodeIlegivel:
@@ -75,9 +100,10 @@ def _criar_wechat(pasta_modelos: Path | None) -> Detector:
 
 
 def montar_detectores(pasta_modelos: Path | None) -> dict[str, Detector]:
-    detectores: dict[str, Detector] = {"atual (QRCodeDetector)": detector_atual}
+    detectores: dict[str, Detector] = {"QRCodeDetector": detector_qrcodedetector}
     if not hasattr(cv2, "wechat_qrcode_WeChatQRCode"):
         print("Aviso: este OpenCV não tem o WeChatQRCode (instale opencv-contrib-python-headless).")
+        detectores["projeto (decodificar_qr_bytes)"] = detector_projeto
         return detectores
     detectores["WeChatQRCode sem modelos"] = _criar_wechat(None)
     if pasta_modelos is not None:
@@ -87,6 +113,7 @@ def montar_detectores(pasta_modelos: Path | None) -> dict[str, Detector]:
             print(f"Aviso: modelos ausentes em {pasta_modelos}: {', '.join(faltando)}")
         else:
             detectores["WeChatQRCode com modelos"] = _criar_wechat(pasta_modelos)
+    detectores["projeto (decodificar_qr_bytes)"] = detector_projeto
     return detectores
 
 
@@ -144,7 +171,8 @@ def comparar_fotos(detectores: dict[str, Detector], pasta: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--modelos", default=os.getenv("WECHAT_QR_MODELOS"))
+    # Padrão: os modelos Caffe que o projeto já traz (servem para o OpenCV 4.x).
+    parser.add_argument("--modelos", default=os.getenv("WECHAT_QR_MODELOS", PASTA_MODELOS_WECHAT))
     parser.add_argument("--fotos", default=os.getenv("QR_FOTOS_REAIS"))
     args = parser.parse_args(argv)
 

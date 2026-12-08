@@ -1,6 +1,9 @@
 """Decodificação de QR Code de NFC-e (imagem) e extração da chave de acesso."""
 
 import re
+import threading
+from functools import lru_cache
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import cv2
@@ -8,10 +11,41 @@ import numpy as np
 
 from modules.qr_sefaz.erros import LinkInvalido, QrCodeIlegivel
 
+# Modelos de rede neural do WeChatQRCode (Caffe, para o OpenCV 4.x), versionados com o
+# módulo. Origem: github.com/WeChatCV/opencv_3rdparty, branch wechat_qrcode (Apache 2.0).
+PASTA_MODELOS_WECHAT = Path(__file__).resolve().parent / "modelos_wechat"
+MODELOS_WECHAT = ("detect.prototxt", "detect.caffemodel", "sr.prototxt", "sr.caffemodel")
+
+_trava_wechat = threading.Lock()
+
 CHAVE_REGEX = re.compile(r"\b(\d{44})\b")
 
 # Todos os portais oficiais de consulta de NFC-e das SEFAZ ficam sob .gov.br.
 DOMINIO_OFICIAL = ".gov.br"
+
+
+@lru_cache(maxsize=1)
+def _criar_wechat():
+    """Cria o WeChatQRCode uma vez. Devolve None se o OpenCV instalado não o tiver."""
+    if not hasattr(cv2, "wechat_qrcode_WeChatQRCode"):
+        return None
+    caminhos = [PASTA_MODELOS_WECHAT / nome for nome in MODELOS_WECHAT]
+    if all(caminho.is_file() for caminho in caminhos):
+        try:
+            return cv2.wechat_qrcode_WeChatQRCode(*[str(caminho) for caminho in caminhos])
+        except cv2.error:
+            pass
+    # Sem os modelos, o WeChatQRCode ainda funciona, com menos acertos.
+    return cv2.wechat_qrcode_WeChatQRCode()
+
+
+def _ler_com_wechat(img: np.ndarray) -> str:
+    wechat = _criar_wechat()
+    if wechat is None:
+        return ""
+    with _trava_wechat:
+        textos, _ = wechat.detectAndDecode(img)
+    return textos[0].strip() if textos else ""
 
 
 def decodificar_qr_bytes(image_bytes: bytes) -> str:
@@ -24,6 +58,11 @@ def decodificar_qr_bytes(image_bytes: bytes) -> str:
     if img is None:
         raise QrCodeIlegivel("Não foi possível abrir a imagem. Envie uma foto em JPG ou PNG.")
 
+    texto = _ler_com_wechat(img)
+    if texto:
+        return texto
+
+    # Segunda tentativa: detector padrão do OpenCV.
     detector = cv2.QRCodeDetector()
     texto, _, _ = detector.detectAndDecode(img)
     if texto:
