@@ -20,7 +20,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 3.5 | Ampliar o treino do modelo com a DESCMERC (experimento medido) | Concluída (não entrou no modelo) | [006](plans/done/006_2026-12-08_descmerc_no_treino.md) |
 | 3.6 | Interface limpa, intuitiva e profissional | Concluída | [007](plans/done/007_2026-12-08_interface.md) |
 | 3.6.1 | Automações para quem trabalha no projeto (agentes de IA e pessoas) | Concluída | [008](plans/done/008_2026-12-08_automacoes.md) |
-| 3.7 | Corrigir o viés de marca no grupo NOVA do modelo | A fazer | — |
+| 3.7 | Corrigir o viés de marca no grupo NOVA do modelo | Em andamento | [009](plans/009_2026-12-08_vies_de_marca_nova.md) |
 | 4 | IA externa opcional e plugável | A fazer | — |
 | 5 | Documentação, skills e entrega | A fazer | — |
 
