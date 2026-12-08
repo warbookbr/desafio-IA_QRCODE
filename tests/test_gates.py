@@ -42,6 +42,18 @@ from scripts import gates
         ),
         (["README.md", "docs/ROADMAP.md"], []),
         (["modules\\storage\\database.py"], ["tests/test_storage.py"]),
+        (
+            ["modules/indicadores/financeiro.py"],
+            [
+                "tests/test_api_indicadores.py",
+                "tests/test_feedback.py",
+                "tests/test_indicadores.py",
+            ],
+        ),
+        (
+            ["modules/storage/perfil.py"],
+            ["tests/test_api_indicadores.py", "tests/test_storage.py"],
+        ),
     ],
     ids=[
         "qr_sefaz",
@@ -54,6 +66,8 @@ from scripts import gates
         "dois-modulos",
         "so-documentacao",
         "barra-do-windows",
+        "indicadores",
+        "perfil-da-casa",
     ],
 )
 def test_mapa_modulo_para_testes(arquivos, esperado):
@@ -151,8 +165,11 @@ def repo_com_hook(tmp_path):
         destino = tmp_path / relativo
         destino.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(gates.RAIZ / relativo, destino)
+    # Dentro de um hook (o Gate 1 roda estes testes), o git exporta GIT_DIR e
+    # GIT_INDEX_FILE do repositório real; num worktree eles são absolutos e fariam o
+    # git deste teste mexer no repositório real. Por isso ficam de fora.
     ambiente = {
-        **os.environ,
+        **{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
         "PYTHON_GATES": sys.executable,
         "PYTHONIOENCODING": "utf-8",
         "GIT_AUTHOR_NAME": "Teste",
