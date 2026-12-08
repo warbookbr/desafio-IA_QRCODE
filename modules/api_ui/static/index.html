@@ -3,172 +3,280 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monitor NFC-e SEFAZ + IA</title>
+  <title>Monitor de NFC-e</title>
   <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="/static/styles.css" />
-  <link rel="stylesheet" href="/static/painel.css" />
+  <link rel="stylesheet" href="/static/fontes.css" />
+  <link rel="stylesheet" href="/static/tokens.css" />
+  <link rel="stylesheet" href="/static/base.css" />
+  <link rel="stylesheet" href="/static/componentes.css" />
+  <link rel="stylesheet" href="/static/resumo.css" />
+  <link rel="stylesheet" href="/static/notas.css" />
+  <link rel="stylesheet" href="/static/perfil.css" />
   <script src="/static/vendor/chart.umd.js"></script>
   <script src="/static/vendor/html5-qrcode.min.js"></script>
 </head>
 <body>
-  <div id="faixa-exemplo" class="faixa-exemplo hidden" role="status">
-    <span>Você está vendo <strong>dados de exemplo</strong>. Nada aqui é seu, e suas notas não foram alteradas.</span>
-    <button type="button" id="btn-sair-exemplo" class="secondary">Voltar aos meus dados</button>
-  </div>
-
-  <header class="topbar">
-    <div>
-      <h1>Monitor Inteligente de NFC-e (SEFAZ)</h1>
-      <p>Análise Financeira e Nutricional (Escala NOVA)</p>
-    </div>
-    <div class="kpis">
-      <div class="kpi-card">
-        <span>Total pago (todas as notas)</span>
-        <strong id="kpi-total">R$ 0,00</strong>
-      </div>
-      <div class="kpi-card">
-        <span>Notas lidas</span>
-        <strong id="kpi-notas">0</strong>
-      </div>
+  <header class="cabecalho">
+    <div class="cabecalho-interno">
+      <a class="marca" href="#resumo">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path>
+        </svg>
+        <span>Monitor de NFC-e</span>
+      </a>
+      <nav class="navegacao" aria-label="Áreas">
+        <a href="#resumo" data-area="resumo">Resumo</a>
+        <a href="#notas" data-area="notas">Notas</a>
+        <a href="#perfil" data-area="perfil">Perfil<span class="so-computador"> da casa</span></a>
+      </nav>
+      <a class="botao botao-secundario botao-cabecalho" href="#notas" id="btn-ler-nota">Ler nota</a>
     </div>
   </header>
 
-  <main class="container">
-    <section id="oferta-exemplo" class="card oferta hidden">
-      <h2>Ainda não há notas</h2>
-      <p>Leia a primeira nota abaixo ou veja como o painel fica com algumas compras de exemplo. Os exemplos ficam num banco separado e não se misturam com as suas notas.</p>
-      <button type="button" id="btn-exemplos">Ver com dados de exemplo</button>
-      <p id="oferta-status" class="status"></p>
-    </section>
+  <div id="faixa-exemplo" class="faixa-exemplo hidden" role="status">
+    <div class="faixa-interna">
+      <span>Você está vendo <strong>dados de exemplo</strong><span class="so-computador">. Eles ficam separados das suas notas</span>.</span>
+      <button type="button" id="btn-sair-exemplo" class="botao botao-aviso">Voltar aos meus dados</button>
+    </div>
+  </div>
 
-    <section class="card scan-panel">
-      <h2>Importar Cupom Fiscal</h2>
-      <p id="scan-bloqueado" class="aviso hidden">No modo de exemplo não dá para ler notas. Volte aos seus dados para ler uma nota de verdade.</p>
-      <form id="scan-form">
-        <fieldset id="scan-campos">
-          <label for="url-input">Link do QR Code da nota (copie de um leitor de QR Code)</label>
-          <input id="url-input" type="text" inputmode="url" autocomplete="off"
-                 placeholder="https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=..." />
+  <main class="conteudo">
+    <!-- Resumo -->
+    <section id="area-resumo" class="area" data-area="resumo" aria-labelledby="resumo-titulo">
+      <section id="oferta-exemplo" class="cartao oferta hidden">
+        <h1 class="titulo-area">Ainda não há notas</h1>
+        <p>Leia a primeira nota ou veja como o painel fica com algumas compras de exemplo. Os exemplos ficam num banco separado e não se misturam com as suas notas.</p>
+        <div class="acoes">
+          <button type="button" id="btn-exemplos" class="botao botao-principal">Ver com dados de exemplo</button>
+          <a class="botao botao-secundario" href="#notas">Ler a primeira nota</a>
+        </div>
+        <p id="oferta-status" class="status"></p>
+      </section>
 
-          <label for="file-input">Ou enviar foto/imagem do QR Code</label>
-          <input id="file-input" type="file" accept="image/*" />
-
-          <div class="actions">
-            <button type="submit" id="btn-submit">Analisar Nota</button>
-            <button type="button" id="btn-camera" class="secondary">Ler pela Câmera</button>
+      <div id="resumo-painel" class="pilha hidden">
+        <div class="cabeca-area">
+          <div>
+            <h1 id="resumo-titulo" class="titulo-area">Resumo do mês</h1>
+            <p id="resumo-subtitulo" class="subtitulo"></p>
           </div>
-        </fieldset>
-      </form>
-      <div id="camera-box" class="camera-box hidden">
-        <div id="qr-reader"></div>
-        <button type="button" id="btn-stop-camera" class="secondary">Fechar Câmera</button>
-      </div>
-      <p id="status-msg" class="status" role="status"></p>
-    </section>
-
-    <section id="diagnostico-card" class="card hidden">
-      <h2>Diagnóstico da Última Compra</h2>
-      <p id="diagnostico-texto"></p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Produto</th><th>Qtd</th><th>Total</th><th>Categoria</th><th>Escala NOVA</th></tr>
-          </thead>
-          <tbody id="itens-tbody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <div id="area-painel" class="area-painel hidden">
-      <section class="card resumo">
-        <div class="resumo-topo">
-          <h2 id="resumo-titulo">Resumo do mês</h2>
           <label class="seletor-mes">Mês
             <select id="seletor-mes"></select>
           </label>
         </div>
-        <p id="aviso-simulacao" class="aviso hidden">
-          <span>Simulação com o perfil digitado: nada foi salvo.</span>
-          <button type="button" id="btn-fim-simulacao" class="link">Voltar ao perfil salvo</button>
-        </p>
-        <p id="resumo-texto" class="resumo-texto"></p>
-        <div id="resumo-numeros" class="numeros"></div>
-        <p id="convite-perfil" class="convite hidden">
-          Quer ver o gasto por pessoa, o uso da meta e a parte da renda?
-          <a href="#perfil-card">Preencha o perfil da casa</a> (opcional).
-        </p>
-      </section>
 
-      <div id="detalhes-mes" class="charts-grid">
-        <article class="card">
-          <h3>Para onde vai o dinheiro</h3>
-          <div id="divisao-barra" class="barra-divisao" aria-hidden="true"></div>
-          <ul id="divisao-lista" class="lista-legenda"></ul>
-        </article>
-        <article class="card">
-          <h3>Ultraprocessados</h3>
-          <div id="ultra-faixa" class="faixa-ultra"></div>
-          <ul id="ultra-detalhes" class="lista-simples"></ul>
-        </article>
-        <article class="card">
-          <h3>Composição por categoria</h3>
-          <div class="grafico"><canvas id="chart-categorias"></canvas></div>
-        </article>
-        <article class="card">
-          <h3>Base das compras (escala NOVA)</h3>
-          <div class="grafico"><canvas id="chart-nova"></canvas></div>
-        </article>
-        <article class="card">
-          <h3>Maiores gastos do mês</h3>
-          <ol id="maiores-itens" class="lista-simples"></ol>
-          <h4 id="altas-titulo" class="hidden">Maiores altas contra a média</h4>
-          <ul id="maiores-altas" class="lista-simples"></ul>
-        </article>
-        <article class="card">
-          <h3>Ultraprocessados que mais pesam</h3>
-          <ol id="ultra-itens" class="lista-simples"></ol>
-        </article>
-      </div>
-      <p id="sem-notas-mes" class="card vazio hidden"></p>
+        <section class="cartao abertura" aria-label="Resumo em texto">
+          <p id="resumo-texto" class="resumo-texto"></p>
+        </section>
 
-      <section class="card">
-        <h3>Tendência mensal</h3>
-        <div class="grafico largo"><canvas id="chart-mensal"></canvas></div>
+        <p id="sem-notas-mes" class="cartao vazio hidden"></p>
+
+        <div id="resumo-numeros" class="numeros">
+          <div class="cartao numero">
+            <div class="numero-rotulo">Gasto no mês</div>
+            <div id="num-gasto" class="numero-valor"></div>
+            <div id="num-gasto-detalhe" class="numero-detalhe"></div>
+          </div>
+          <div class="cartao numero">
+            <div class="numero-rotulo">Essenciais
+              <span class="ajuda" data-ajuda>
+                <button type="button" class="ajuda-botao" aria-label="O que é essencial?" aria-expanded="false" aria-controls="ajuda-essenciais">?</button>
+                <span id="ajuda-essenciais" class="ajuda-texto" role="note" hidden>Essenciais são a comida do dia a dia (arroz, feijão, carnes, frutas, verduras, leite, pão), higiene e limpeza. Dispensáveis são lanches, doces e bebidas como refrigerante, suco e álcool; água e café contam como essenciais.</span>
+              </span>
+            </div>
+            <div id="num-essenciais" class="numero-valor"></div>
+            <div id="num-essenciais-detalhe" class="numero-detalhe"></div>
+          </div>
+          <div class="cartao numero">
+            <div class="numero-rotulo numero-rotulo-separado"><span>Ultraprocessados</span>
+              <span class="numero-selos">
+                <span id="num-faixa" class="selo hidden"></span>
+                <span class="ajuda" data-ajuda>
+                  <button type="button" class="ajuda-botao" aria-label="O que é a faixa?" aria-expanded="false" aria-controls="ajuda-faixa">?</button>
+                  <span id="ajuda-faixa" class="ajuda-texto ajuda-direita" role="note" hidden>Parte do valor gasto em alimentos que foi para ultraprocessados: até 20% é boa, de 20% a 40% pede atenção e acima de 40% é alta. Escolha do projeto, com base no Guia Alimentar.</span>
+                </span>
+              </span>
+            </div>
+            <div id="num-ultra" class="numero-valor"></div>
+            <div id="num-ultra-detalhe" class="numero-detalhe"></div>
+          </div>
+          <div class="cartao numero">
+            <div class="numero-rotulo">Frutas e verduras</div>
+            <div id="num-hortifruti" class="numero-valor"></div>
+            <div id="num-hortifruti-detalhe" class="numero-detalhe"></div>
+          </div>
+        </div>
+
+        <div id="detalhes-mes" class="grade-duas">
+          <section class="cartao">
+            <h2 class="titulo-cartao">Para onde vai o dinheiro</h2>
+            <ul id="categorias-lista" class="barras-categorias"></ul>
+          </section>
+          <section class="cartao">
+            <div class="titulo-com-ajuda">
+              <h2 class="titulo-cartao">Processamento dos alimentos</h2>
+              <span class="ajuda" data-ajuda>
+                <button type="button" class="ajuda-botao" aria-label="O que é a classificação NOVA?" aria-expanded="false" aria-controls="ajuda-nova">?</button>
+                <span id="ajuda-nova" class="ajuda-texto ajuda-direita" role="note" hidden>Os alimentos são separados pela <strong>classificação NOVA</strong>, da USP, usada no Guia Alimentar do Ministério da Saúde: in natura, ingredientes culinários, processados e ultraprocessados.</span>
+              </span>
+            </div>
+            <div id="nova-barra" class="barra-nova" role="img"></div>
+            <ul id="nova-legenda" class="legenda-nova"></ul>
+            <p id="nova-fora" class="texto-apoio hidden"></p>
+            <h3 class="subtitulo-cartao">Ultraprocessados que mais pesaram</h3>
+            <ol id="ultra-itens" class="lista-linhas"></ol>
+          </section>
+        </div>
+
+        <div class="grade-duas">
+          <section class="cartao">
+            <h2 class="titulo-cartao">Gasto por mês</h2>
+            <div class="grafico"><canvas id="chart-mensal" role="img"></canvas></div>
+          </section>
+          <section id="maiores-card" class="cartao">
+            <h2 class="titulo-cartao">Maiores gastos do mês</h2>
+            <ol id="maiores-itens" class="lista-linhas lista-numerada"></ol>
+            <h3 id="altas-titulo" class="subtitulo-cartao hidden">Maiores altas contra a média</h3>
+            <ul id="maiores-altas" class="lista-linhas"></ul>
+          </section>
+        </div>
+
+        <section id="resumo-perfil" class="cartao hidden" aria-labelledby="resumo-perfil-titulo">
+          <div class="cabeca-cartao">
+            <h2 id="resumo-perfil-titulo" class="titulo-cartao">Com o perfil da casa</h2>
+            <a href="#perfil">Editar o perfil</a>
+          </div>
+          <div id="resumo-perfil-numeros" class="numeros-perfil numeros-perfil-linha"></div>
+        </section>
+
+        <section id="convite-perfil" class="cartao convite hidden">
+          <p>Informe a renda e quantas pessoas moram na casa para ver o gasto por pessoa e quanto da meta já foi usado.</p>
+          <a href="#perfil">Preencher o perfil da casa</a>
+        </section>
+
         <ul id="limites" class="limites"></ul>
-      </section>
-    </div>
-
-    <section id="perfil-card" class="card">
-      <h2>Perfil da casa <small>(opcional)</small></h2>
-      <p class="muted">Os dados ficam só neste computador, no banco local do app. A renda nunca é enviada para IA externa.</p>
-      <form id="perfil-form" novalidate>
-        <div class="campos">
-          <label>Renda mensal da casa (R$)<input id="perfil-renda" name="renda_mensal" type="number" min="0" step="0.01" inputmode="decimal" /></label>
-          <label>Meta de gasto no mercado por mês (R$)<input id="perfil-meta" name="meta_mensal" type="number" min="0" step="0.01" inputmode="decimal" /></label>
-          <label id="campo-pessoas">Pessoas na casa<input id="perfil-pessoas" name="pessoas" type="number" min="1" step="1" inputmode="numeric" /></label>
-          <label class="hidden campo-detalhe">Adultos<input id="perfil-adultos" name="adultos" type="number" min="0" step="1" inputmode="numeric" /></label>
-          <label class="hidden campo-detalhe">Crianças (até 12 anos)<input id="perfil-criancas" name="criancas" type="number" min="0" step="1" inputmode="numeric" /></label>
-        </div>
-        <label class="marcar"><input id="perfil-detalhar" type="checkbox" /> Detalhar adultos e crianças</label>
-        <div class="actions">
-          <button type="button" id="btn-simular" class="secondary">Simular</button>
-          <button type="submit" id="btn-salvar">Salvar</button>
-        </div>
-        <ul id="perfil-erros" class="erros" role="alert"></ul>
-        <p id="perfil-status" class="status" role="status"></p>
-      </form>
+      </div>
     </section>
 
-    <section id="historico-card" class="card hidden">
-      <h2>Histórico de Notas Fiscais</h2>
-      <p id="descontos" class="muted hidden"></p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Data</th><th>Estabelecimento</th><th>Valor pago</th><th>Resumo</th></tr>
-          </thead>
-          <tbody id="historico-tbody"></tbody>
-        </table>
+    <!-- Notas -->
+    <section id="area-notas" class="area hidden" data-area="notas" aria-labelledby="notas-titulo">
+      <div class="cabeca-area">
+        <div>
+          <h1 id="notas-titulo" class="titulo-area">Notas</h1>
+          <p id="notas-subtitulo" class="subtitulo"></p>
+        </div>
+      </div>
+
+      <section class="cartao" aria-labelledby="ler-titulo">
+        <h2 id="ler-titulo" class="titulo-cartao titulo-colado">Ler uma nota</h2>
+        <p class="texto-apoio">Use o QR Code impresso na nota fiscal. O app busca os itens no site da SEFAZ.</p>
+        <p id="scan-bloqueado" class="aviso hidden">No modo de exemplo não dá para ler notas. Volte aos seus dados para ler uma nota de verdade.</p>
+        <div class="abas" role="tablist" aria-label="Forma de leitura">
+          <button type="button" role="tab" id="aba-link" aria-controls="painel-link" aria-selected="true">Colar link</button>
+          <button type="button" role="tab" id="aba-foto" aria-controls="painel-foto" aria-selected="false" tabindex="-1">Enviar foto</button>
+          <button type="button" role="tab" id="aba-camera" aria-controls="painel-camera" aria-selected="false" tabindex="-1">Usar a câmera</button>
+        </div>
+        <form id="scan-form" novalidate>
+          <fieldset id="scan-campos">
+            <div id="painel-link" role="tabpanel" aria-labelledby="aba-link" class="leitura-link">
+              <label class="campo campo-largo" for="url-input">Link do QR Code
+                <input id="url-input" type="text" inputmode="url" autocomplete="off"
+                       placeholder="https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=..." />
+              </label>
+              <button type="submit" id="btn-submit" class="botao botao-principal">Ler nota</button>
+            </div>
+            <div id="painel-foto" role="tabpanel" aria-labelledby="aba-foto" class="leitura-caixa" hidden>
+              <label class="botao botao-contorno campo-arquivo">Escolher foto
+                <input id="file-input" type="file" accept="image/*" class="visualmente-oculto" />
+              </label>
+              <span id="foto-nome" class="texto-apoio">Nenhuma foto escolhida. Use uma foto nítida do QR Code.</span>
+              <button type="submit" id="btn-enviar-foto" class="botao botao-principal" disabled>Ler nota</button>
+            </div>
+            <div id="painel-camera" role="tabpanel" aria-labelledby="aba-camera" class="leitura-caixa leitura-camera" hidden>
+              <span>Aponte a câmera para o QR Code da nota.</span>
+              <button type="button" id="btn-camera" class="botao botao-principal">Abrir câmera</button>
+              <div id="camera-box" class="camera-box hidden">
+                <div id="qr-reader"></div>
+                <button type="button" id="btn-stop-camera" class="botao botao-secundario">Fechar câmera</button>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+        <p id="status-msg" class="status" role="status"></p>
+      </section>
+
+      <section id="diagnostico-card" class="cartao hidden" aria-labelledby="diagnostico-titulo">
+        <h2 id="diagnostico-titulo" class="titulo-cartao">Nota lida</h2>
+        <p id="diagnostico-texto" class="caixa-texto"></p>
+        <div class="tabela-rolagem">
+          <table class="tabela">
+            <thead>
+              <tr><th>Produto</th><th>Qtd</th><th>Total</th><th>Categoria</th><th>Processamento</th></tr>
+            </thead>
+            <tbody id="itens-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="historico-card" class="cartao hidden" aria-labelledby="historico-titulo">
+        <h2 id="historico-titulo" class="titulo-cartao">Histórico</h2>
+        <div class="historico-cabeca" aria-hidden="true">
+          <span>Data</span><span>Local</span><span class="alinhar-direita">Valor</span>
+        </div>
+        <div id="historico-lista" class="historico-lista"></div>
+        <p class="texto-apoio">Clique em uma nota para ver o resumo dela.</p>
+        <p id="descontos" class="texto-apoio hidden"></p>
+      </section>
+    </section>
+
+    <!-- Perfil da casa -->
+    <section id="area-perfil" class="area hidden" data-area="perfil" aria-labelledby="perfil-titulo">
+      <div class="cabeca-area">
+        <div>
+          <h1 id="perfil-titulo" class="titulo-area">Perfil da casa</h1>
+          <p class="subtitulo">Opcional. Os dados ficam só no seu computador, e a renda nunca é enviada para a IA.</p>
+        </div>
+      </div>
+      <div class="perfil-colunas">
+        <form id="perfil-form" class="cartao perfil-formulario" novalidate>
+          <label class="campo">Renda mensal da casa (R$)
+            <input id="perfil-renda" name="renda_mensal" type="number" min="0" step="0.01" inputmode="decimal" />
+            <span class="campo-ajuda">Soma do que todos recebem por mês.</span>
+          </label>
+          <fieldset class="grupo-campos">
+            <legend>Quem mora na casa</legend>
+            <div class="alternador" role="group" aria-label="Como informar">
+              <button type="button" id="modo-detalhado" aria-pressed="true">Adultos e crianças</button>
+              <button type="button" id="modo-total" aria-pressed="false">Só o total</button>
+            </div>
+            <div id="campos-detalhe" class="campos-dupla">
+              <label class="campo">Adultos<input id="perfil-adultos" name="adultos" type="number" min="0" step="1" inputmode="numeric" /></label>
+              <label class="campo">Crianças (até 12 anos)<input id="perfil-criancas" name="criancas" type="number" min="0" step="1" inputmode="numeric" /></label>
+              <span class="campo-ajuda campo-inteiro">Cada criança conta como meia pessoa no gasto por pessoa.</span>
+            </div>
+            <label id="campo-pessoas" class="campo campo-curto hidden">Pessoas
+              <input id="perfil-pessoas" name="pessoas" type="number" min="1" step="1" inputmode="numeric" />
+            </label>
+          </fieldset>
+          <label class="campo">Meta de gasto no mercado por mês (R$)
+            <input id="perfil-meta" name="meta_mensal" type="number" min="0" step="0.01" inputmode="decimal" />
+          </label>
+          <div class="acoes">
+            <button type="submit" id="btn-salvar" class="botao botao-principal">Salvar perfil</button>
+            <button type="button" id="btn-simular" class="botao botao-secundario">Simular sem salvar</button>
+          </div>
+          <ul id="perfil-erros" class="erros" role="alert"></ul>
+          <p id="perfil-status" class="status" role="status"></p>
+        </form>
+        <section class="cartao perfil-resultado" aria-labelledby="perfil-resultado-titulo">
+          <h2 id="perfil-resultado-titulo" class="titulo-cartao">Com esses dados</h2>
+          <p id="aviso-simulacao" class="aviso hidden">
+            <span>Simulação com o perfil digitado: nada foi salvo.</span>
+            <button type="button" id="btn-fim-simulacao" class="botao-link">Voltar ao perfil salvo</button>
+          </p>
+          <div id="perfil-numeros" class="numeros-perfil"></div>
+          <p id="perfil-vazio" class="texto-apoio"></p>
+        </section>
       </div>
     </section>
   </main>

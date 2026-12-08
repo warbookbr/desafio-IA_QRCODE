@@ -1,5 +1,6 @@
 // Dados de exemplo: com o banco vazio, o painel oferece ver notas de exemplo, que ficam
 // num banco separado no servidor. Uma faixa no topo avisa e tem o botão para voltar.
+import { irPara } from "./navegacao.js";
 import { api, definirModoExemplo, estado, mensagemDeErro, mostrar, porId } from "./util.js";
 
 let aoMudarModo = async () => {};
@@ -25,7 +26,7 @@ async function entrar() {
     atualizarFaixa();
     porId("oferta-status").textContent = "";
     await aoMudarModo();
-    window.scrollTo({ top: 0 });
+    irPara("resumo");
   } catch (erro) {
     porId("oferta-status").textContent = erro.message;
   } finally {
@@ -37,7 +38,7 @@ async function sair() {
   definirModoExemplo(false);
   atualizarFaixa();
   await aoMudarModo();
-  window.scrollTo({ top: 0 });
+  irPara("resumo");
 }
 
 // Na abertura: se a aba estava no modo de exemplo, prepara o banco de novo.

@@ -1,0 +1,44 @@
+/* Área Perfil da casa: formulário à esquerda, resultado à direita, separados por uma
+   linha fina (uma coluna no celular, com o resultado embaixo). */
+
+.perfil-colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--esp-10);
+  align-items: start;
+}
+
+.perfil-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+
+.perfil-resultado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding-left: var(--esp-8);
+  border-left: var(--borda-fina) solid var(--cor-linha);
+}
+.perfil-resultado .titulo-cartao { margin: 0; }
+.perfil-resultado .numeros-perfil .item-perfil:last-child { border-bottom: var(--borda-fina) solid var(--cor-linha-clara); }
+
+.grupo-campos { display: flex; flex-direction: column; gap: var(--esp-2-5); }
+.grupo-campos legend { padding: 0; margin-bottom: var(--esp-2-5); font-size: var(--texto-medio); font-weight: var(--peso-forte); }
+
+.campos-dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-2-5) var(--esp-4); }
+.campo-inteiro { grid-column: 1 / -1; }
+.campo-curto input { max-width: var(--largura-seletor); }
+
+.perfil-formulario .acoes { padding-top: var(--esp-1); }
+
+@media (max-width: 860px) {
+  .perfil-colunas { grid-template-columns: minmax(0, 1fr); }
+  .perfil-resultado {
+    padding-left: 0;
+    padding-top: var(--esp-6);
+    border-left: none;
+    border-top: var(--borda-fina) solid var(--cor-linha);
+  }
+}

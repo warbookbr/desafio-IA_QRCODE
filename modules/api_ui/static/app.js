@@ -1,20 +1,39 @@
-// Entrada do painel: liga as áreas e carrega os dados. Cada área fica no seu arquivo:
-// leitura.js (nota), painel.js e painel_detalhes.js (período), perfil.js (perfil da casa),
-// exemplos.js (dados de exemplo), graficos.js e util.js.
+// Entrada do painel: liga as áreas e carrega os dados. Cada parte fica no seu arquivo:
+// navegacao.js (troca de área pelo hash), ajuda.js (os "?"), resumo.js e resumo_detalhes.js
+// (área Resumo), leitura.js e notas.js (área Notas), perfil.js e perfil_numeros.js (área
+// Perfil da casa), exemplos.js (dados de exemplo), graficos.js (Chart.js) e util.js.
+import { ligarAjuda } from "./ajuda.js";
 import { iniciarExemplos, ligarExemplos } from "./exemplos.js";
 import { atualizarLeitura, ligarLeitura } from "./leitura.js";
-import { carregarPainel, ligarPainel } from "./painel.js";
-import { carregarPerfil, ligarPerfil } from "./perfil.js";
+import { ligarNavegacao } from "./navegacao.js";
+import { renderizarNotas } from "./notas.js";
+import { carregarPerfil, ligarPerfil, mostrarResultadoPerfil } from "./perfil.js";
+import { carregarResumo, ligarResumo } from "./resumo.js";
+import { api } from "./util.js";
+
+// Notas e Resumo partem da mesma consulta: o histórico e o total ficam em Notas;
+// o Resumo mostra só o mês.
+async function recarregarPainel() {
+  const analytics = await api("/api/analytics");
+  if (!analytics.ok) return;
+  renderizarNotas(analytics.dados);
+  await carregarResumo(analytics.dados);
+}
 
 async function recarregarTudo() {
   atualizarLeitura();
-  await Promise.all([carregarPainel(), carregarPerfil()]);
+  await carregarPerfil();
+  await recarregarPainel();
 }
 
-ligarLeitura(carregarPainel);
-ligarPainel();
+ligarNavegacao();
+ligarAjuda();
+ligarLeitura(recarregarPainel);
+ligarResumo(mostrarResultadoPerfil);
 ligarPerfil();
 ligarExemplos(recarregarTudo);
 
+// As fontes locais carregam antes do gráfico, que desenha o texto no canvas.
+await document.fonts.ready;
 await iniciarExemplos();
 await recarregarTudo();

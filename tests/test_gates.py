@@ -40,6 +40,7 @@ from scripts import gates
                 "tests/test_api_dashboard.py",
                 "tests/test_dados_exemplo.py",
                 "tests/test_ferramentas_dev.py",
+                "tests/test_interface_estilo.py",
             ],
         ),
         (["main.py"], ["tests/test_api_dashboard.py"]),

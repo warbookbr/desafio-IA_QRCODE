@@ -13,6 +13,7 @@ export const estado = {
   // Modo de exemplo vale só nesta aba (sessionStorage): fechar a aba volta aos dados reais.
   exemplo: sessionStorage.getItem(CHAVE_EXEMPLO) === "1",
   mes: null,
+  // Perfil digitado em "Simular sem salvar"; só muda o resultado da área do perfil.
   simulacao: null,
 };
 
@@ -33,9 +34,25 @@ export function nomeMes(mes) {
   return `${MESES[Number(numeroMes) - 1]} de ${ano}`;
 }
 
-export function mesCurto(mes) {
+export function nomeDoMes(mes) {
+  return MESES[Number(mes.split("-")[1]) - 1];
+}
+
+export function capitalizar(texto) {
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+// Rótulo curto do gráfico: "Dez", ou "Dez/25" quando a série passa de um ano.
+export function mesCurto(mes, comAno = false) {
   const [ano, numeroMes] = mes.split("-");
-  return `${MESES[Number(numeroMes) - 1].slice(0, 3)}/${ano.slice(2)}`;
+  const curto = capitalizar(MESES[Number(numeroMes) - 1].slice(0, 3));
+  return comAno ? `${curto}/${ano.slice(2)}` : curto;
+}
+
+// "2026-12-06T10:00:00" -> "06/12/2026".
+export function dataCurta(texto) {
+  const [ano, mes, dia] = (texto || "").slice(0, 10).split("-");
+  return dia ? `${dia}/${mes}/${ano}` : "";
 }
 
 export function porId(id) {

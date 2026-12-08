@@ -1,23 +1,30 @@
-// Perfil da casa (opcional): renda, pessoas (ou adultos e crianças) e meta do mês.
-// "Simular" recalcula o painel sem salvar; "Salvar" grava no banco local.
-import { carregarIndicadores } from "./painel.js";
-import { api, el, estado, mostrar, porId } from "./util.js";
+// Área Perfil da casa (opcional): renda, quem mora na casa (adultos e crianças ou só o total)
+// e meta do mês. "Simular sem salvar" mostra o resultado ao lado sem gravar nada;
+// "Salvar perfil" grava no banco local e atualiza o Resumo.
+import { renderizarNumerosPerfil } from "./perfil_numeros.js";
+import { carregarIndicadores } from "./resumo.js";
+import { api, el, estado, mostrar, nomeDoMes, nomeMes, porId } from "./util.js";
 
 const CAMPOS = {
-  renda_mensal: { id: "perfil-renda", nome: "Renda mensal", decimal: true },
-  meta_mensal: { id: "perfil-meta", nome: "Meta do mês", decimal: true },
-  pessoas: { id: "perfil-pessoas", nome: "Pessoas na casa" },
+  renda_mensal: { id: "perfil-renda", nome: "Renda mensal" },
+  meta_mensal: { id: "perfil-meta", nome: "Meta do mês" },
+  pessoas: { id: "perfil-pessoas", nome: "Pessoas" },
   adultos: { id: "perfil-adultos", nome: "Adultos" },
   criancas: { id: "perfil-criancas", nome: "Crianças" },
 };
 
+// Últimos indicadores do perfil salvo, para voltar a eles depois de uma simulação.
+let ultimaSalva = null;
+
 function detalhado() {
-  return porId("perfil-detalhar").checked;
+  return porId("modo-detalhado").getAttribute("aria-pressed") === "true";
 }
 
-function atualizarCamposPessoas() {
-  mostrar(porId("campo-pessoas"), !detalhado());
-  for (const campo of document.querySelectorAll(".campo-detalhe")) mostrar(campo, detalhado());
+function escolherModo(comDetalhe) {
+  porId("modo-detalhado").setAttribute("aria-pressed", String(comDetalhe));
+  porId("modo-total").setAttribute("aria-pressed", String(!comDetalhe));
+  mostrar(porId("campos-detalhe"), comDetalhe);
+  mostrar(porId("campo-pessoas"), !comDetalhe);
 }
 
 function lerNumero(chave) {
@@ -44,8 +51,8 @@ function preencher(perfil) {
     const valor = perfil[chave];
     porId(campo.id).value = valor === null || valor === undefined ? "" : String(valor);
   }
-  porId("perfil-detalhar").checked = perfil.adultos !== null || perfil.criancas !== null;
-  atualizarCamposPessoas();
+  const soTotal = perfil.pessoas !== null && perfil.pessoas !== undefined;
+  escolherModo(!soTotal);
 }
 
 function traduzir(erro) {
@@ -61,10 +68,15 @@ function traduzir(erro) {
   }
 }
 
-function mostrarErros(dados) {
-  const lista = porId("perfil-erros");
-  lista.replaceChildren();
+function limparMensagens(status = "") {
+  porId("perfil-erros").replaceChildren();
   for (const campo of Object.values(CAMPOS)) porId(campo.id).removeAttribute("aria-invalid");
+  porId("perfil-status").textContent = status;
+}
+
+function mostrarErros(dados) {
+  limparMensagens();
+  const lista = porId("perfil-erros");
   const detalhes = Array.isArray(dados && dados.detail) ? dados.detail : [];
   if (!detalhes.length) {
     const texto = dados && typeof dados.detail === "string" ? dados.detail : "Confira os valores digitados.";
@@ -79,28 +91,52 @@ function mostrarErros(dados) {
   }
 }
 
-function limparMensagens(status = "") {
-  porId("perfil-erros").replaceChildren();
-  for (const campo of Object.values(CAMPOS)) porId(campo.id).removeAttribute("aria-invalid");
-  porId("perfil-status").textContent = status;
+function explicarVazio(resposta) {
+  if (!resposta) return "Ainda não há notas. Leia uma nota para ver o resultado do perfil.";
+  const ind = resposta.indicadores;
+  if (ind.financeiro.total_itens === 0) return `Sem notas em ${nomeMes(ind.mes)} para calcular.`;
+  return "Preencha a renda, as pessoas ou a meta e use \"Simular sem salvar\" ou \"Salvar perfil\".";
+}
+
+// Resultado à direita do formulário: o do perfil salvo ou o da simulação.
+function desenharResultado(resposta, simulada) {
+  mostrar(porId("aviso-simulacao"), simulada);
+  porId("perfil-resultado-titulo").textContent = resposta
+    ? `Com esses dados, em ${nomeDoMes(resposta.indicadores.mes)}`
+    : "Com esses dados";
+  const caixa = porId("perfil-numeros");
+  const semNotas = !resposta || resposta.indicadores.financeiro.total_itens === 0;
+  const quantos = semNotas ? 0 : renderizarNumerosPerfil(caixa, resposta.indicadores.financeiro);
+  if (semNotas) caixa.replaceChildren();
+  const vazio = porId("perfil-vazio");
+  vazio.textContent = quantos ? "" : explicarVazio(resposta);
+  mostrar(vazio, !quantos);
+}
+
+// Chamado pelo Resumo a cada carga dos indicadores do perfil salvo (null sem notas).
+export function mostrarResultadoPerfil(resposta) {
+  ultimaSalva = resposta;
+  if (!estado.simulacao) desenharResultado(resposta, false);
 }
 
 async function simular() {
   limparMensagens("Simulando...");
-  const anterior = estado.simulacao;
-  estado.simulacao = lerPerfil();
-  const resposta = await carregarIndicadores();
-  if (!resposta || !resposta.ok) {
-    estado.simulacao = anterior;
-    porId("perfil-status").textContent = "";
-    mostrarErros(resposta && resposta.dados);
+  const perfil = lerPerfil();
+  const consulta = estado.mes ? `?mes=${encodeURIComponent(estado.mes)}` : "";
+  const resposta = await api(`/api/indicadores/simular${consulta}`, { method: "POST", json: perfil });
+  if (!resposta.ok) {
+    mostrarErros(resposta.dados);
     return;
   }
-  const semNotas = porId("area-painel").classList.contains("hidden");
-  porId("perfil-status").textContent = semNotas
-    ? "Simulação feita, mas ainda não há notas para comparar."
-    : "Simulação no painel acima: nada foi salvo.";
-  if (!semNotas) porId("aviso-simulacao").scrollIntoView({ behavior: "smooth", block: "center" });
+  estado.simulacao = perfil;
+  limparMensagens();
+  desenharResultado(resposta.dados, true);
+  porId("aviso-simulacao").scrollIntoView({ block: "nearest" });
+}
+
+function encerrarSimulacao() {
+  estado.simulacao = null;
+  desenharResultado(ultimaSalva, false);
 }
 
 async function salvar(evento) {
@@ -108,7 +144,6 @@ async function salvar(evento) {
   limparMensagens("Salvando...");
   const resposta = await api("/api/perfil", { method: "PUT", json: lerPerfil() });
   if (!resposta.ok) {
-    porId("perfil-status").textContent = "";
     mostrarErros(resposta.dados);
     return;
   }
@@ -117,18 +152,22 @@ async function salvar(evento) {
   porId("perfil-status").textContent = estado.exemplo
     ? "Perfil salvo só nos dados de exemplo."
     : "Perfil salvo neste computador.";
-  if (!porId("area-painel").classList.contains("hidden")) await carregarIndicadores();
+  if (!porId("resumo-painel").classList.contains("hidden")) await carregarIndicadores();
+  else desenharResultado(null, false);
 }
 
 export async function carregarPerfil() {
   limparMensagens();
+  estado.simulacao = null;
   const resposta = await api("/api/perfil");
   if (resposta.ok) preencher(resposta.dados.perfil);
 }
 
 export function ligarPerfil() {
-  porId("perfil-detalhar").addEventListener("change", atualizarCamposPessoas);
+  porId("modo-detalhado").addEventListener("click", () => escolherModo(true));
+  porId("modo-total").addEventListener("click", () => escolherModo(false));
   porId("btn-simular").addEventListener("click", simular);
+  porId("btn-fim-simulacao").addEventListener("click", encerrarSimulacao);
   porId("perfil-form").addEventListener("submit", salvar);
-  atualizarCamposPessoas();
+  escolherModo(true);
 }

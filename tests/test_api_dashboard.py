@@ -46,7 +46,7 @@ def test_health_e_dashboard(client: TestClient):
 
     dash = client.get("/")
     assert dash.status_code == 200
-    assert "Monitor Inteligente de NFC-e" in dash.text
+    assert "Monitor de NFC-e" in dash.text
 
 
 def test_scan_html_deduplicacao_e_analytics(client: TestClient):
@@ -179,7 +179,7 @@ PASTA_STATIC = Path(__file__).parents[1] / "modules" / "api_ui" / "static"
 def test_painel_nao_monta_html_com_dados_da_nota():
     """Nome do produto, estabelecimento e diagnóstico entram como texto, nunca como HTML."""
     arquivos = sorted(PASTA_STATIC.glob("*.js"))
-    assert {a.name for a in arquivos} >= {"app.js", "util.js", "painel.js", "perfil.js"}
+    assert {a.name for a in arquivos} >= {"app.js", "util.js", "resumo.js", "perfil.js"}
     for arquivo in arquivos:
         codigo = arquivo.read_text(encoding="utf-8")
         for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write"):
@@ -195,7 +195,9 @@ def test_painel_carrega_os_modulos_js_e_css_locais(client: TestClient):
         importados.update(
             re.findall(r'from "\./([\w.]+\.js)"', arquivo.read_text(encoding="utf-8"))
         )
-    for nome in importados | {"app.js", "styles.css", "painel.css"}:
+    estilos = set(re.findall(r'href="/static/([\w.]+\.css)"', html))
+    assert {"fontes.css", "tokens.css", "base.css", "componentes.css"} <= estilos
+    for nome in importados | estilos | {"app.js"}:
         assert client.get(f"/static/{nome}").status_code == 200, nome
         assert (PASTA_STATIC / nome).is_file()
 

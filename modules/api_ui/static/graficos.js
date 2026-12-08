@@ -1,97 +1,75 @@
-// Gráficos do painel (Chart.js local, em static/vendor). Um gráfico por canvas.
-import { mesCurto, pct, porId, reais } from "./util.js";
+// Gráfico do gasto por mês (Chart.js local, em static/vendor). As cores, a fonte e os
+// tamanhos vêm das variáveis CSS de tokens.css: nenhuma cor fica escrita aqui.
+import { mesCurto, porId, reais } from "./util.js";
 
-const PALETA = ["#0f3d7a", "#1e88e5", "#26a69a", "#f59e0b", "#ef4444", "#8b5cf6", "#64748b", "#a16207", "#0e7490"];
+let grafico = null;
 
-export const CORES_NOVA = {
-  "In natura / Minimamente processado": "#2e7d32",
-  "Ingrediente culinário processado": "#a3a635",
-  "Alimento processado": "#f59e0b",
-  "Alimento ultraprocessado": "#d32f2f",
-};
+// Valor de uma variável CSS (por exemplo, "--cor-destaque").
+export function variavel(nome) {
+  return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+}
 
-const graficos = {};
+const medida = (nome) => parseFloat(variavel(nome));
 
 // Sem animação: os números aparecem de uma vez (e os screenshots da auditoria saem completos).
 Chart.defaults.animation = false;
 
-function desenhar(id, config) {
-  if (graficos[id]) graficos[id].destroy();
-  graficos[id] = new Chart(porId(id), config);
+// Rótulo de cada barra, embaixo dela: o mês, o valor e, no mês em andamento, até que dia.
+function rotulo(ponto, comAno, escolhido, ateODia) {
+  const linhas = [mesCurto(ponto.mes, comAno), reais(ponto.total_itens)];
+  if (ponto.mes === escolhido && ateODia) linhas.push(`até dia ${ateODia}`);
+  return linhas;
 }
 
-const legendaEmbaixo = { position: "bottom", labels: { boxWidth: 12, padding: 10 } };
-
-export function rosca(id, rotulos, valores, cores) {
-  desenhar(id, {
-    type: "doughnut",
-    data: {
-      labels: rotulos,
-      datasets: [{ data: valores, backgroundColor: cores || PALETA, borderWidth: 1 }],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: legendaEmbaixo,
-        tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${reais(ctx.parsed)}` } },
-      },
-    },
-  });
-}
-
-// Barras: gasto (soma dos itens) por mês; linha: parte de ultraprocessados (eixo à direita).
-export function tendenciaMensal(id, serie, mesEscolhido) {
-  const rotulos = serie.map((p) => mesCurto(p.mes));
-  desenhar(id, {
+// Barras do gasto (soma dos itens) de cada mês; o mês escolhido fica em destaque.
+export function gastoPorMes(id, serie, mesEscolhido, ateODia) {
+  if (grafico) grafico.destroy();
+  const comAno = new Set(serie.map((p) => p.mes.slice(0, 4))).size > 1;
+  const indiceEscolhido = serie.findIndex((p) => p.mes === mesEscolhido);
+  const tinta = variavel("--cor-texto");
+  const secundario = variavel("--cor-texto-secundario");
+  grafico = new Chart(porId(id), {
     type: "bar",
     data: {
-      labels: rotulos,
-      datasets: [
-        {
-          type: "bar",
-          label: "Gasto no mês (R$)",
-          data: serie.map((p) => p.total_itens),
-          backgroundColor: serie.map((p) => (p.mes === mesEscolhido ? "#0f3d7a" : "#90b4e0")),
-          yAxisID: "y",
-          order: 2,
-        },
-        {
-          type: "line",
-          label: "Ultraprocessados (% dos alimentos)",
-          data: serie.map((p) => p.percentual_ultraprocessados),
-          borderColor: "#d32f2f",
-          backgroundColor: "#d32f2f",
-          spanGaps: true,
-          yAxisID: "y2",
-          order: 1,
-        },
-      ],
+      labels: serie.map((p) => rotulo(p, comAno, mesEscolhido, ateODia)),
+      datasets: [{
+        label: "Gasto no mês",
+        data: serie.map((p) => p.total_itens),
+        backgroundColor: serie.map((p) => variavel(
+          p.mes === mesEscolhido ? "--cor-destaque" : "--cor-barra-anterior",
+        )),
+        categoryPercentage: 0.8,
+        barPercentage: 0.9,
+      }],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      interaction: { mode: "index", intersect: false },
       plugins: {
-        legend: legendaEmbaixo,
+        legend: { display: false },
         tooltip: {
+          backgroundColor: variavel("--cor-dica-fundo"),
+          titleColor: variavel("--cor-dica-texto"),
+          bodyColor: variavel("--cor-dica-texto"),
+          titleFont: { family: variavel("--fonte") },
+          bodyFont: { family: variavel("--fonte") },
           callbacks: {
-            label: (ctx) =>
-              ctx.dataset.yAxisID === "y2"
-                ? ` Ultraprocessados: ${ctx.parsed.y === null ? "sem dado" : pct(ctx.parsed.y)}`
-                : ` Gasto: ${reais(ctx.parsed.y)}`,
+            title: (itens) => itens[0].label.split(",")[0],
+            label: (ctx) => ` ${reais(ctx.parsed.y)}`,
           },
         },
       },
       scales: {
-        y: { beginAtZero: true, ticks: { callback: (v) => reais(v).replace(",00", "") } },
-        y2: {
-          position: "right",
-          beginAtZero: true,
-          suggestedMax: 50,
-          grid: { drawOnChartArea: false },
-          ticks: { callback: (v) => `${v}%` },
+        x: {
+          grid: { display: false },
+          border: { color: tinta, width: medida("--borda-fina") },
+          ticks: {
+            color: (ctx) => (ctx.index === indiceEscolhido ? tinta : secundario),
+            font: { family: variavel("--fonte"), size: medida("--texto-pequeno") },
+            maxRotation: 0,
+          },
         },
+        y: { display: false, beginAtZero: true },
       },
     },
   });

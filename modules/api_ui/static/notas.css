@@ -1,0 +1,75 @@
+/* Área Notas: leitura da nota (link, foto, câmera), nota lida e histórico. */
+
+.leitura-link { display: flex; flex-wrap: wrap; gap: var(--esp-3); align-items: flex-end; }
+.campo-largo { flex: 1 1 var(--largura-campo-link); min-width: 0; }
+
+.leitura-caixa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-4);
+  padding: var(--esp-6);
+  border: var(--borda-fina) dashed var(--cor-linha-campo);
+  border-radius: var(--raio-medio);
+}
+.leitura-caixa #foto-nome { flex: 1 1 var(--largura-nome-foto); }
+.leitura-camera { flex-direction: column; color: var(--cor-texto-secundario); font-size: var(--texto-medio); }
+
+.campo-arquivo { position: relative; }
+.campo-arquivo:focus-within { box-shadow: var(--sombra-foco); }
+
+.camera-box { width: 100%; max-width: var(--largura-camera); display: flex; flex-direction: column; gap: var(--esp-3); }
+
+/* Histórico: cada nota é uma linha, com pontilhado entre o local e o valor (como no
+   cupom fiscal); o texto da nota abre ao clicar. */
+.historico-cabeca, .historico-lista summary {
+  display: grid;
+  grid-template-columns: var(--coluna-data) minmax(0, 1fr) auto;
+  gap: var(--esp-4);
+}
+
+.historico-cabeca {
+  padding-bottom: var(--esp-2);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-forte);
+  color: var(--cor-texto-secundario);
+}
+
+.historico-lista { margin-bottom: var(--esp-3); border-bottom: var(--borda-fina) solid var(--cor-linha-clara); }
+.historico-lista details { border-top: var(--borda-fina) solid var(--cor-linha-clara); }
+
+.historico-lista summary {
+  align-items: baseline;
+  padding: var(--esp-3) 0;
+  cursor: pointer;
+  list-style: none;
+}
+.historico-lista summary::-webkit-details-marker { display: none; }
+.historico-lista summary:hover .local { color: var(--cor-destaque); }
+.historico-lista .data { color: var(--cor-texto-secundario); }
+
+.historico-lista .local { display: flex; align-items: baseline; gap: var(--esp-2); min-width: 0; }
+.historico-lista .local::before {
+  content: "›";
+  flex: none;
+  color: var(--cor-texto-secundario);
+  transition: transform 0.15s;
+}
+.historico-lista details[open] .local::before { transform: rotate(90deg); }
+.historico-lista .local::after {
+  content: "";
+  flex: 1 1 var(--esp-6);
+  min-width: var(--esp-6);
+  border-bottom: var(--borda-fina) dotted var(--cor-linha-campo);
+}
+.historico-lista .nome-local { min-width: 0; overflow-wrap: anywhere; }
+.historico-lista .valor { text-align: right; white-space: nowrap; }
+.historico-lista .caixa-texto { margin: 0 0 var(--esp-4) var(--coluna-data); }
+
+@media (max-width: 720px) {
+  .leitura-caixa { padding: var(--esp-4); }
+  .historico-cabeca { display: none; }
+  .historico-lista summary { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--esp-2); }
+  .historico-lista .data { grid-column: 1 / -1; font-size: var(--texto-pequeno); }
+  .historico-lista .caixa-texto { margin: 0 0 var(--esp-3); }
+}

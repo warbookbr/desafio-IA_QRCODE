@@ -87,7 +87,18 @@ A resposta dos indicadores traz também `serie_mensal` (total dos itens e parte 
 
 ### Painel
 
-O painel (`modules/api_ui/static/`) é dividido em módulos ES por área, sem framework e sem CDN; todo texto vindo da API entra por `textContent`. Ao abrir, mostra o mês atual ou, se ele não tem notas, o último mês com notas. Indicadores que vêm `null` não aparecem; sem perfil, aparece um convite discreto para preenchê-lo. A simulação do perfil mostra um aviso de que nada foi salvo.
+O painel (`modules/api_ui/static/`) é uma página só, sem framework, sem etapa de build e sem CDN; todo texto vindo da API entra por `textContent`.
+
+**Telas.** Três áreas, trocadas pelo hash do endereço (`#resumo`, `#notas`, `#perfil`) sem recarregar a página; o voltar do navegador funciona (`navegacao.js`). O botão "Ler nota" do cabeçalho leva a Notas.
+- **Resumo** (principal): título do mês, seletor de mês, o texto do resumo como parágrafo de abertura, quatro números (gasto no mês com a média do mesmo período, essenciais, ultraprocessados com a faixa, frutas e verduras), para onde vai o dinheiro (uma barra por categoria), processamento dos alimentos (barra NOVA, legenda e os ultraprocessados que mais pesaram), gasto por mês (Chart.js) e maiores gastos. O topo mostra só o mês; o total de todas as notas fica em Notas. Com perfil salvo, uma faixa com gasto por pessoa, meta usada e parte da renda; com o perfil vazio, só o convite para preenchê-lo.
+- **Notas**: ler a nota em abas ("Colar link", "Enviar foto" com o botão "Escolher foto" em português, "Usar a câmera"), a nota lida e o histórico, em que cada nota é uma linha e o texto dela só abre ao clicar (`<details>`).
+- **Perfil da casa**: formulário à esquerda ("Adultos e crianças" ou "Só o total"), resultado à direita; "Simular sem salvar" mostra o resultado só nessa área, com aviso de que nada foi salvo, e "Salvar perfil" grava e atualiza o Resumo.
+
+Ao abrir, o Resumo mostra o mês atual ou, se ele não tem notas, o último mês com notas. Indicadores que vêm `null` não aparecem. Os termos que geram dúvida (classificação NOVA, essenciais, faixa dos ultraprocessados) têm um "?" (`ajuda.js`): botão real com `aria-expanded`, só um aberto por vez, fecha ao clicar fora e com Esc.
+
+**CSS.** Organizado por função, cada arquivo com no máximo 300 linhas: `tokens.css` é a única fonte de cores, fontes, escala de tamanhos, espaçamentos, bordas, raios e sombras (variáveis CSS); `fontes.css` declara as fontes locais; `base.css` tem o reset, o cabeçalho, a navegação e as áreas; `componentes.css`, o que se repete (botões, campos, abas, avisos, ajuda, listas, selos, barras, tabela); `resumo.css`, `notas.css` e `perfil.css`, o que é de cada área. Nomes de classe em português. O gráfico (`graficos.js`) lê as cores, a fonte e os tamanhos das variáveis com `getComputedStyle`. `tests/test_interface_estilo.py` falha se aparecer cor fora de `tokens.css` ou medida fixa em fonte, margem, espaçamento, borda ou raio.
+
+**Visual ("papel e tinta").** Fundo de papel, texto em tinta escura, destaque azul-tinta; sem cartões com borda: as seções se separam por espaço, linhas finas e títulos com serifa. Serifa (Source Serif 4) só em títulos, no parágrafo de abertura e nos números grandes; o resto em sem serifa (Source Sans 3), mais legível no celular. Números com `tabular-nums`. As fontes ficam em `static/vendor/fontes/` (SIL OFL 1.1); sem elas, o navegador usa Georgia e a fonte do sistema. No celular, coluna única e o menu logo abaixo do cabeçalho.
 
 ### Dados de exemplo
 
@@ -113,6 +124,8 @@ O mapa módulo → testes fica em `scripts/gates.py`. O servidor de demonstraç�
 | `/api/scan-html` só com `MODO_DEMONSTRACAO=1` | A rota grava qualquer HTML no banco; fica restrita à demonstração e aos testes. |
 | Dados de exemplo escolhidos por cabeçalho e `ContextVar`, não por rotas próprias | As mesmas rotas e telas servem aos dois bancos; sem o cabeçalho, nada muda, e o banco de exemplo nunca é o real. O modo fica só na aba (`sessionStorage`), sem estado no servidor. |
 | `Chart.js` e `html5-qrcode` dentro do projeto (`static/vendor/`) | O painel funciona sem internet e sem depender de CDN; as licenças (MIT e Apache 2.0) vão junto. |
+| Fontes Source Serif 4 e Source Sans 3 dentro do projeto (`static/vendor/fontes/`), só o recorte latino em woff2 | Mesmo motivo: nada vem da internet; a licença (SIL OFL 1.1) vai junto. |
+| Cores e tamanhos só pelas variáveis de `static/tokens.css` | Uma fonte única para o visual; trocar a paleta é mudar um arquivo. Um teste confere. |
 | Sem Docker | Acrescenta uma dependência de instalação sem ganho para a avaliação e aumenta o risco de não rodar. |
 | Scraping com `httpx` no próprio servidor | Os portais da SEFAZ (como o da SEFAZ-RS) costumam bloquear IPs de nuvem e usam redirecionamentos que exigem controle de sessão e cabeçalhos. |
 | Só OpenCV para decodificar o QR Code, sem `pyzbar` | O `pyzbar` depende da biblioteca nativa `libzbar`, que no Linux e no macOS precisa ser instalada fora do pip. |

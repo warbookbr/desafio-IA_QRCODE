@@ -1,0 +1,126 @@
+/* Variáveis da interface (direção visual "papel e tinta"): a única fonte de cores, fontes,
+   espaçamentos, bordas, raios e sombras. Os outros CSS e o gráfico (graficos.js) leem
+   daqui; um teste confere que nenhuma cor aparece fora deste arquivo.
+   Texto sobre fundo sempre com contraste de pelo menos 4,5:1. */
+
+:root {
+  /* Papel e tinta */
+  --cor-fundo: #F7F4EE;
+  --cor-superficie: #FFFDF8;
+  --cor-texto: #22201C;
+  --cor-texto-secundario: #6A655C;
+  --cor-texto-suave: #4F4A42;
+  --cor-linha: #D8D2C6;
+  --cor-linha-clara: #E4DFD4;
+  --cor-linha-campo: #8C8578;
+  --cor-trilho: #EDE8DE;
+
+  /* Destaque (botões, barras, links) */
+  --cor-destaque: #2B3A67;
+  --cor-destaque-forte: #1B2645;
+  --cor-destaque-fundo: #E6E8F0;
+  --cor-sobre-destaque: #FFFFFF;
+  --cor-barra-anterior: #CFC8B8;
+
+  /* Aviso (dados de exemplo, simulação, faixa de atenção) */
+  --cor-aviso-fundo: #F3E7C9;
+  --cor-aviso-borda: #DCC48E;
+  --cor-aviso-texto: #5E4510;
+  --cor-aviso-contorno: #B8975A;
+
+  /* Alerta (erros de formulário, faixa alta, meta estourada) */
+  --cor-alerta: #A33A22;
+  --cor-alerta-fundo: #F5E1DA;
+  --cor-alerta-texto: #8A2F1B;
+
+  /* Faixa boa */
+  --cor-bom-fundo: #E2E9E1;
+  --cor-bom-texto: #3E5C4A;
+
+  /* Classificação NOVA */
+  --cor-nova-in-natura: #3E5C4A;
+  --cor-nova-ingrediente: #8FA593;
+  --cor-nova-processado: #C9A86A;
+  --cor-nova-ultraprocessado: #B0452B;
+
+  /* Caixa de ajuda ("?") */
+  --cor-dica-fundo: #22201C;
+  --cor-dica-texto: #F7F4EE;
+
+  /* Sombras e foco */
+  --sombra-dica: 0 6px 16px rgba(34, 32, 28, 0.18);
+  --sombra-foco: 0 0 0 3px rgba(43, 58, 103, 0.35);
+
+  /* Fontes (arquivos locais em vendor/fontes, declarados em fontes.css; nada vem da
+     internet). Serifa só em títulos, no parágrafo de abertura e nos números grandes. */
+  --fonte-serifa: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --fonte: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-forte: 600;
+  --altura-linha: 1.5;
+  --altura-linha-abertura: 1.45;
+  --altura-linha-titulo: 1.15;
+
+  /* Escala de fontes */
+  --texto-mini: 12px;
+  --texto-pequeno: 13px;
+  --texto-medio: 14px;
+  --texto-base: 16px;
+  --texto-cartao: 22px;
+  --texto-cartao-celular: 20px;
+  --texto-abertura: 24px;
+  --texto-abertura-celular: 19px;
+  --texto-numero: 32px;
+  --texto-numero-celular: 24px;
+  --texto-titulo: 40px;
+  --texto-titulo-celular: 28px;
+
+  /* Espaçamentos */
+  --esp-meio: 2px;
+  --esp-1: 4px;
+  --esp-1-5: 6px;
+  --esp-2: 8px;
+  --esp-2-5: 10px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-4-5: 18px;
+  --esp-5: 20px;
+  --esp-6: 24px;
+  --esp-7: 28px;
+  --esp-8: 32px;
+  --esp-9: 36px;
+  --esp-10: 40px;
+  --esp-11: 44px;
+  --esp-12: 48px;
+  --esp-14: 56px;
+
+  /* Bordas e raios */
+  --borda-fina: 1px;
+  --borda-grossa: 2px;
+  --borda-dupla: 3px;
+  --raio-pequeno: 3px;
+  --raio: 6px;
+  --raio-medio: 8px;
+  --raio-pilula: 999px;
+  --deslocamento-sublinhado: 6px;
+
+  /* Medidas */
+  --largura-conteudo: 1120px;
+  --largura-texto: 820px;
+  --largura-dica: 300px;
+  --largura-seletor: 200px;
+  --largura-numero-lista: 16px;
+  --tamanho-botao-ajuda: 22px;
+  --tamanho-marca-legenda: 10px;
+  --altura-barra: 6px;
+  --altura-barra-meta: 8px;
+  --altura-barra-nova: 10px;
+  --altura-grafico: 230px;
+  --altura-grafico-celular: 200px;
+  --largura-camera: 360px;
+  --largura-campo-link: 420px;
+  --largura-nome-foto: 220px;
+  --coluna-data: 120px;
+  --coluna-categoria: 42%;
+}

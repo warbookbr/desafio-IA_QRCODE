@@ -25,9 +25,11 @@ Sem nenhuma nota lida, o painel oferece **Ver com dados de exemplo**, para conhe
 
 ## Como usar
 
-- **Ler uma nota:** cole o link do QR Code, envie uma foto dele ou use a câmera.
-- **Resumo do mês:** escolha o mês e veja o texto do resumo, quanto foi para itens essenciais e dispensáveis, a parte de ultraprocessados, os maiores gastos e a comparação com os meses anteriores.
-- **Perfil da casa (opcional):** informe a renda, quantas pessoas moram na casa e uma meta de gasto no mercado. Com isso aparecem o gasto por pessoa, quanto da meta já foi usado e quanto da renda vai para o mercado. O botão **Simular** testa valores sem salvar.
+O painel tem três áreas, no menu do topo:
+
+- **Resumo:** escolha o mês e veja o texto do resumo, quanto foi para itens essenciais, a parte de ultraprocessados, frutas e verduras, para onde vai o dinheiro, o processamento dos alimentos, o gasto por mês e os maiores gastos. O "?" ao lado de alguns termos explica o que eles querem dizer.
+- **Notas:** leia uma nota (botão **Ler nota** no topo) colando o link do QR Code, enviando uma foto dele ou usando a câmera. O histórico mostra uma nota por linha; clique nela para ver o resumo.
+- **Perfil da casa (opcional):** informe a renda, quem mora na casa (adultos e crianças ou só o total) e uma meta de gasto no mercado. Com isso aparecem o gasto por pessoa, quanto da meta já foi usado e quanto da renda vai para o mercado. **Simular sem salvar** testa valores sem gravar nada.
 - **Dados de exemplo:** ficam num banco separado e nunca se misturam com as suas notas. O botão **Voltar aos meus dados** sai do modo de exemplo.
 
 ## Privacidade
@@ -71,3 +73,4 @@ Comece pelo [`AGENTS.md`](AGENTS.md): ele tem os comandos, as regras do projeto 
 
 - Os dados de produtos usados no treino vêm do [Open Food Facts](https://world.openfoodfacts.org), sob a [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). O modelo e os exemplos gerados a partir deles seguem a mesma licença.
 - O painel inclui o Chart.js (MIT) e o html5-qrcode (Apache 2.0), com as licenças em `modules/api_ui/static/vendor/`.
+- O painel usa as fontes Source Serif 4 e Source Sans 3, da Adobe, sob a SIL Open Font License 1.1. Os arquivos woff2 e a licença (`OFL.txt`) ficam em `modules/api_ui/static/vendor/fontes/`; nada é baixado da internet.

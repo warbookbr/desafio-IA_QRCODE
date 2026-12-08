@@ -36,6 +36,8 @@ MAPA_TESTES: dict[str, list[str]] = {
         "tests/test_ferramentas_dev.py",
         "tests/test_dados_exemplo.py",
     ],
+    # Base visual: cores e tamanhos só pelas variáveis de static/tokens.css.
+    "modules/api_ui/static/": ["tests/test_interface_estilo.py"],
     "main.py": ["tests/test_api_dashboard.py"],
     # Fase 3: indicadores, perfil da casa e feedback em texto.
     "modules/indicadores/": [

@@ -1,10 +1,11 @@
 """Auditoria da interface: abre o painel no navegador e lista o que deu errado.
 
 Sobe o servidor de demonstração (scripts/dev/servidor_demo.py), abre o painel com o
-Playwright no tamanho de desktop e de celular, simula o perfil da casa, lê uma nota pelo
-link (SEFAZ simulada) e salva screenshots. Sobe também um segundo servidor de
-demonstração com o banco vazio, para conferir a oferta de dados de exemplo, o painel com
-os exemplos e a volta aos dados reais. Lista erros do console, erros de JavaScript, requisições que
+Playwright no tamanho de desktop e de celular, passa pelas três áreas (Resumo, Notas e
+Perfil da casa), confere a ajuda "?" (só uma aberta, fecha com Esc e clique fora), simula
+o perfil da casa, lê uma nota pelo link (SEFAZ simulada), confere o voltar do navegador e
+salva screenshots. Sobe também um segundo servidor de demonstração com o banco vazio, para
+conferir a oferta de dados de exemplo, as áreas com os exemplos e a volta aos dados reais. Lista erros do console, erros de JavaScript, requisições que
 falharam (por exemplo, bibliotecas de CDN que não carregaram), respostas com erro e
 rolagem horizontal no celular. Termina com código 1 se encontrar problemas.
 
@@ -216,14 +217,48 @@ def _visivel(pagina, seletor: str) -> None:
     pagina.wait_for_selector(f"{seletor}:not(.hidden)", state="visible", timeout=30_000)
 
 
+def _ir_para(pagina, area: str) -> None:
+    """Troca de área pelo menu do topo e espera a área aparecer."""
+    pagina.click(f".navegacao a[data-area='{area}']")
+    _visivel(pagina, f"#area-{area}")
+
+
+def _conferir_ajuda(pagina, relatorio: Relatorio, prefixo: str) -> None:
+    """O "?" abre com clique, só um fica aberto e fecha com Esc e com clique fora."""
+    botoes = pagina.locator(".ajuda-botao:visible")
+    if botoes.count() < 2:
+        relatorio.problemas_de_layout.append(f"{prefixo} menos de dois botões de ajuda visíveis")
+        return
+    botoes.nth(0).click()
+    botoes.nth(1).click()
+    abertos = pagina.locator(".ajuda-botao[aria-expanded='true']").count()
+    if abertos != 1 or pagina.locator(".ajuda-texto:visible").count() != 1:
+        relatorio.problemas_de_layout.append(f"{prefixo} ajuda: {abertos} abertas ao mesmo tempo")
+    pagina.keyboard.press("Escape")
+    if pagina.locator(".ajuda-texto:visible").count():
+        relatorio.problemas_de_layout.append(f"{prefixo} ajuda não fechou com Esc")
+    botoes.nth(0).click()
+    pagina.click("#resumo-titulo")
+    if pagina.locator(".ajuda-texto:visible").count():
+        relatorio.problemas_de_layout.append(f"{prefixo} ajuda não fechou ao clicar fora")
+
+
 def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo) -> None:
-    """Painel com notas, simulação do perfil e leitura de uma nota pelo link."""
-    _visivel(pagina, "#area-painel")
+    """Resumo, Notas, simulação do perfil, leitura de uma nota pelo link e o voltar."""
+    _visivel(pagina, "#resumo-painel")
     _esperar_rede(pagina)
     relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_painel"))
-    _conferir_largura(pagina, relatorio, f"{prefixo}[painel]")
+    _conferir_largura(pagina, relatorio, f"{prefixo}[resumo]")
+    _conferir_ajuda(pagina, relatorio, f"{prefixo}[resumo]")
 
+    _ir_para(pagina, "notas")
+    pagina.click("#historico-lista summary")
+    relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_notas"))
+    _conferir_largura(pagina, relatorio, f"{prefixo}[notas]")
+
+    _ir_para(pagina, "perfil")
     pagina.fill("#perfil-renda", "4500")
+    pagina.click("#modo-total")
     pagina.fill("#perfil-pessoas", "3")
     pagina.fill("#perfil-meta", "900")
     pagina.click("#btn-simular")
@@ -235,15 +270,22 @@ def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo) -> N
     _esperar_rede(pagina)
 
     if links:
+        pagina.click("#btn-ler-nota")
+        _visivel(pagina, "#area-notas")
         pagina.fill("#url-input", links[0])
         pagina.click("#btn-submit")
         pagina.wait_for_function("!document.getElementById('btn-submit').disabled", timeout=30_000)
         _esperar_rede(pagina)
         relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_apos_leitura_por_link"))
 
+    # O voltar do navegador leva à área anterior, sem recarregar a página.
+    pagina.go_back()
+    if not pagina.is_visible("#area-perfil"):
+        relatorio.problemas_de_layout.append(f"{prefixo} o voltar do navegador não trocou de área")
+
 
 def _roteiro_banco_vazio(pagina, pasta, nome_tela, relatorio, prefixo) -> None:
-    """Banco vazio: oferta de exemplos, painel com os exemplos e volta aos dados reais."""
+    """Banco vazio: oferta de exemplos, as três áreas com os exemplos e a volta aos dados reais."""
     _visivel(pagina, "#oferta-exemplo")
     _esperar_rede(pagina)
     relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_vazio"))
@@ -251,14 +293,18 @@ def _roteiro_banco_vazio(pagina, pasta, nome_tela, relatorio, prefixo) -> None:
 
     pagina.click("#btn-exemplos")
     _visivel(pagina, "#faixa-exemplo")
-    _visivel(pagina, "#area-painel")
+    _visivel(pagina, "#resumo-painel")
     _esperar_rede(pagina)
     relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_exemplo"))
     _conferir_largura(pagina, relatorio, f"{prefixo}[exemplo]")
+    for area in ("notas", "perfil"):
+        _ir_para(pagina, area)
+        relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_exemplo_{area}"))
+        _conferir_largura(pagina, relatorio, f"{prefixo}[exemplo {area}]")
 
     pagina.click("#btn-sair-exemplo")
     _visivel(pagina, "#oferta-exemplo")
-    if pagina.is_visible("#faixa-exemplo") or pagina.is_visible("#area-painel"):
+    if pagina.is_visible("#faixa-exemplo") or pagina.is_visible("#resumo-painel"):
         relatorio.problemas_de_layout.append(
             f"{prefixo} ao voltar dos exemplos, o painel ainda mostra os dados de exemplo"
         )
