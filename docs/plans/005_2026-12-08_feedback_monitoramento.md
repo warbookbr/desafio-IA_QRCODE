@@ -1,6 +1,6 @@
 # Plano 005: Feedback Financeiro e Nutricional e Monitoramento
 
-**Status:** Em andamento (aguardando aprovação das decisões)
+**Status:** Em andamento
 **Data:** 2026-12-08
 **Fase do roadmap:** 3 · [ROADMAP](../ROADMAP.md)
 **Requisitos:** `REQ-04`, `REQ-05`
@@ -19,7 +19,7 @@ A pessoa pode informar, de forma opcional, um **perfil da casa** (renda, pessoas
 
 ## Depende de
 
-- Aprovação das decisões marcadas como **"a confirmar"** na seção "Decisões".
+- Decisões aprovadas pelo usuário em 2026-12-08.
 - Os números de referência do IBGE (Etapa 2) conferidos nas tabelas oficiais da POF 2017-2018 antes de entrarem no código.
 
 ---
@@ -105,14 +105,14 @@ Base: valor gasto em alimentos, sem os itens "Não identificado" (o painel infor
 
 | Decisão | Proposta | Situação |
 |---|---|---|
-| Módulo novo para os cálculos | `modules/indicadores/`, só Python puro | A confirmar |
-| Itens essenciais | Alimentação Básica, Hortifruti, Carnes e Proteínas, Laticínios e Padaria, Limpeza e Higiene | A confirmar |
-| Itens dispensáveis | Lanches e Doces e Bebidas (exceto água, café e erva-mate, que o grupo NOVA in natura já identifica); Utilidades e Outros fica à parte | A confirmar |
-| Faixas de ultraprocessados (parte do valor em alimentos) | Até 20% bom, 20% a 40% atenção, acima de 40% alto | A confirmar |
-| Peso das crianças no gasto por pessoa | Adulto 1; criança (até 12 anos) 0,5 | A confirmar |
-| Comparação de tendência | Mês atual contra a média de até 3 meses anteriores; só aparece com pelo menos 2 meses | A confirmar |
+| Módulo novo para os cálculos | `modules/indicadores/`, só Python puro | Confirmado em 2026-12-08 |
+| Itens essenciais | Alimentação Básica, Hortifruti, Carnes e Proteínas, Laticínios e Padaria, Limpeza e Higiene | Confirmado em 2026-12-08 |
+| Itens dispensáveis | Lanches e Doces e Bebidas (exceto água, café e erva-mate, que o grupo NOVA in natura já identifica); Utilidades e Outros fica à parte | Confirmado em 2026-12-08 |
+| Faixas de ultraprocessados (parte do valor em alimentos) | Até 20% bom, 20% a 40% atenção, acima de 40% alto | Confirmado em 2026-12-08 |
+| Peso das crianças no gasto por pessoa | Adulto 1; criança (até 12 anos) 0,5 | Confirmado em 2026-12-08 |
+| Comparação de tendência | Mês atual contra a média de até 3 meses anteriores; só aparece com pelo menos 2 meses | Confirmado em 2026-12-08 |
 | Perfil da casa | Opcional, uma linha no SQLite, com simulação sem salvar; renda nunca vai para IA externa | Confirmado em 2026-12-08 |
-| Dados de exemplo | Banco separado, ativado por botão, com aviso visível | A confirmar |
+| Dados de exemplo | Banco separado, ativado por botão, com aviso visível | Confirmado em 2026-12-08 |
 
 ## Fora do escopo
 
