@@ -6,7 +6,7 @@ Leia este arquivo antes de alterar qualquer coisa. Ele é a fonte de verdade par
 
 Aplicação web que lê o QR Code de uma nota fiscal de mercado (NFC-e / SEFAZ), categoriza os itens com IA, acompanha os gastos ao longo do tempo e dá um feedback financeiro e nutricional (escala NOVA) em texto e gráficos.
 
-Stack: Python 3.11+, FastAPI, Pydantic, SQLite, Gemini (`google-genai`), HTML/CSS/JS com Chart.js.
+Stack: Python 3.11+, FastAPI, Pydantic, SQLite, IA externa opcional em qualquer serviço compatível com a OpenAI (via `httpx`; ex.: Gemini), HTML/CSS/JS com Chart.js.
 
 ## Comandos
 
@@ -41,7 +41,7 @@ Cada módulo tem uma única responsabilidade. Não misture.
 | Módulo | Faz | Não faz |
 |---|---|---|
 | `modules/qr_sefaz/` | Decodifica o QR Code e extrai os dados da nota no site da SEFAZ | Não chama IA, não grava no banco |
-| `modules/ai_categorizer/` | Categoriza os itens (modelo próprio + plano B por regras) e redige o feedback financeiro/nutricional a partir dos indicadores (texto pelo código ou reescrito pelo Gemini) | Não acessa a SEFAZ, não monta tela, não baixa nada, não calcula indicadores |
+| `modules/ai_categorizer/` | Categoriza os itens (modelo próprio + plano B por regras) e redige o feedback financeiro/nutricional a partir dos indicadores (texto pelo código ou reescrito pela IA externa) | Não acessa a SEFAZ, não monta tela, não baixa nada, não calcula indicadores |
 | `modules/indicadores/` | Calcula os indicadores financeiros e nutricionais a partir dos agregados e do perfil da casa (só Python puro) | Não acessa banco, rede nem IA |
 | `modules/storage/` | Grava e consulta no SQLite: notas, itens, cache de classificações, agregados e perfil da casa | Não chama IA nem rede, não calcula indicadores |
 | `modules/api_ui/` | Rotas da API e painel web (`static/`) | Não contém regra de negócio; só orquestra os outros módulos |
@@ -58,9 +58,9 @@ Cada módulo tem uma única responsabilidade. Não misture.
 
 ## Regras de IA
 
-1. **Quem classifica os itens:** cache → modelo próprio (`modules/ai_categorizer/modelo_proprio.py`, sem chave e sem internet) → plano B por regras (só quando o modelo não carrega). Abaixo do limite de certeza do modelo, o item vira "Não identificado"; não adivinhe. O Gemini não classifica itens: com `GEMINI_API_KEY`, ele só redige o texto do diagnóstico.
+1. **Quem classifica os itens:** cache → modelo próprio (`modules/ai_categorizer/modelo_proprio.py`, sem chave e sem internet) → plano B por regras (só quando o modelo não carrega). Abaixo do limite de certeza do modelo, o item vira "Não identificado"; não adivinhe. A IA externa não classifica itens: configurada (`IA_BASE_URL`, `IA_API_KEY`, `IA_MODELO`), ela só redige o texto do diagnóstico.
 2. **Saída estruturada sempre:** a saída de qualquer classificador ou modelo é validada por um schema Pydantic (`schemas.py`). Nunca extraia dados de texto livre do modelo com `split` ou regex. A única exceção é conferir, depois de validar o schema, se o texto reescrito pela IA só cita números que o código calculou; se citar outro, o texto da IA é descartado.
-3. **Funciona sem chave:** sem `GEMINI_API_KEY`, ou se a chamada falhar, o diagnóstico usa o texto montado pelo código e tudo segue funcionando. Nenhuma tela pode quebrar por falta de IA.
+3. **Funciona sem chave:** sem `IA_BASE_URL`, `IA_API_KEY` ou `IA_MODELO`, ou se a chamada falhar, o diagnóstico usa o texto montado pelo código e tudo segue funcionando. Nenhuma tela pode quebrar por falta de IA.
 4. **Cache com origem e versão:** consulte `cache_classificacao` antes de classificar. A entrada só é reaproveitada se veio de uma origem de prioridade maior (`regras` < `modelo_proprio` < `ia_externa` < `agente`) ou da mesma origem e versão. Ao mudar as regras, troque `VERSAO_REGRAS`; o modelo ganha versão nova a cada treino.
 5. **O app nunca baixa nada:** o treino roda por `scripts/treino/` (baixa o Open Food Facts, licença ODbL) e grava o modelo em `modules/ai_categorizer/modelo/`. Os dados brutos (o recorte e a DESCMERC, que hoje só é usada no experimento do plano 006) ficam em `dados_treino/`, fora do git. Itens do conjunto de avaliação (`tests/fixtures/avaliacao_itens_reais.csv`) nunca entram no treino. O limite de certeza é o de maior saldo (acertos menos erros) com piso de 80% de acerto da categoria; não afrouxe o piso. Guia completo em `docs/MODELO_IA.md`.
 6. **Prompts ficam em `modules/ai_categorizer/prompts.py`**, nunca espalhados pelo código.
@@ -70,7 +70,7 @@ Cada módulo tem uma única responsabilidade. Não misture.
 ## Testes e contrato
 
 1. Toda funcionalidade tem uma linha em `docs/BASE_CONTRACT.md` vinculada a um teste em `tests/`.
-2. **Os testes não usam internet:** nada de chamar a SEFAZ ou o Gemini de verdade. Use `tests/fixtures/` e remova a chave do ambiente com `monkeypatch`.
+2. **Os testes não usam internet:** nada de chamar a SEFAZ ou a IA externa de verdade. Use `tests/fixtures/` e `httpx.MockTransport`, e remova a chave do ambiente com `monkeypatch`.
 3. Cada teste usa um banco temporário (`tmp_path` + `DATABASE_PATH`), nunca `data/app.db`.
 4. **Gates:** durante o trabalho, rode o Gate 1 (`scripts/gates.py rapido`, o mesmo do pre-commit). Antes de concluir, rode o Gate 2 (`scripts/gates.py completo`). Se mexeu em algo coberto por teste `lento` (navegador, ferramentas de `scripts/dev/`), rode também o Gate 3. Só diga que está pronto com os gates passando.
 5. Teste demorado ou que depende de navegador leva `@pytest.mark.lento`. Ao criar um arquivo de teste ou módulo novo, inclua-o no mapa de `scripts/gates.py`.

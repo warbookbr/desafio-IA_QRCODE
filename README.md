@@ -69,7 +69,7 @@ O painel tem três áreas, no menu do topo.
 
 - As notas e o perfil da casa ficam só no banco local, no seu computador.
 - O app guarda os itens e os valores da nota, não o seu CPF.
-- Com uma chave do Gemini (opcional), ele só reescreve o texto do resumo do mês salvo, a partir de números já calculados. A simulação do perfil e os dados de exemplo usam sempre o texto do próprio app, e a renda em reais nunca é enviada.
+- Com uma IA externa configurada (opcional, qualquer serviço compatível com a OpenAI, como o Gemini), ela só reescreve o texto do resumo do mês salvo, a partir de números já calculados. São enviados só esse texto e os indicadores em percentuais; a renda em reais e os itens das notas nunca são enviados. A simulação do perfil e os dados de exemplo usam sempre o texto do próprio app.
 
 ## O que o resumo leva em conta
 
@@ -83,6 +83,8 @@ Fontes e números de referência: [`docs/pesquisa/002_referencias_feedback.md`](
 
 Os itens são classificados por um modelo pequeno, treinado neste projeto, que já vem pronto. Ele foi medido em centenas de itens reais de notas que nunca viu no treino. Quando não tem certeza, o item aparece como "Não identificado", em vez de um palpite. Somas e percentuais são calculados em Python; a IA só redige o texto a partir deles.
 
+A IA externa (opcional) hoje só redige o texto do resumo; ela não classifica itens. Para usá-la também nos itens que ficam como "Não identificado", veja [Como usar a IA externa também nos itens incertos](docs/MODELO_IA.md#como-usar-a-ia-externa-também-nos-itens-incertos).
+
 Como o modelo foi criado, quanto acerta e como melhorar: [`docs/MODELO_IA.md`](docs/MODELO_IA.md).
 
 ## Configuração opcional
@@ -91,11 +93,13 @@ Copie `.env.example` para `.env` se quiser mudar algo.
 
 | Variável | Para que serve |
 |---|---|
-| `GEMINI_API_KEY` | Texto do resumo redigido pelo Gemini |
+| `IA_BASE_URL` | Endereço de um serviço de IA compatível com a OpenAI (ex.: Gemini ou OpenAI; exemplos no `.env.example`) |
+| `IA_API_KEY` | Chave desse serviço |
+| `IA_MODELO` | Modelo que reescreve o texto do resumo (ex.: `gemini-2.5-flash`) |
 | `DATABASE_PATH` | Onde fica o banco |
 | `APP_PORT` | Porta do app |
 
-As demais estão descritas no próprio `.env.example`.
+A IA externa só é usada com as três `IA_*` preenchidas; sem alguma delas, ou se a chamada falhar, o resumo usa o texto do próprio app. As demais estão descritas no próprio `.env.example`.
 
 ## Para quem vai desenvolver
 

@@ -11,7 +11,7 @@ Para cada item da nota ("REFRI COCA COLA 2L", "BANANA PRATA KG"), o modelo respo
 
 Junto com a resposta, ele diz quanta certeza tem. Quando a certeza fica abaixo do limite, o item aparece como **"Não identificado"**: o modelo prefere admitir a dúvida a dar um palpite.
 
-O modelo roda dentro do app, sem chave e sem internet. O Gemini, quando configurado, só escreve o texto do diagnóstico; ele não classifica itens.
+O modelo roda dentro do app, sem chave e sem internet. A IA externa (opcional, qualquer serviço compatível com a OpenAI, como o Gemini), quando configurada, só escreve o texto do diagnóstico; ela não classifica itens.
 
 ## Como ele foi criado
 
@@ -127,7 +127,7 @@ Para quem vai mexer no código do modelo ou no treino.
 
 Desde o plano 004 (Fase 2), quem classifica os itens é um modelo pequeno treinado no projeto. Ele roda dentro do app, sem chave e sem internet.
 
-**Ordem:** cache → modelo próprio → plano B por regras. As regras só entram quando o modelo não carrega (arquivo ausente ou corrompido) ou falha. O Gemini não classifica itens; com `GEMINI_API_KEY`, ele só redige o diagnóstico a partir dos números calculados pelo código.
+**Ordem:** cache → modelo próprio → plano B por regras. As regras só entram quando o modelo não carrega (arquivo ausente ou corrompido) ou falha. A IA externa não classifica itens; configurada (`IA_BASE_URL`, `IA_API_KEY`, `IA_MODELO`), ela só redige o diagnóstico a partir dos números calculados pelo código.
 
 **Cache com origem e versão:** cada entrada de `cache_classificacao` guarda `origem` (`regras`, `modelo_proprio`, `ia_externa`, `agente`) e `versao`. A entrada só é reaproveitada se veio de uma origem de prioridade maior que a do classificador atual, ou da mesma origem e da mesma versão. Bancos antigos são migrados na inicialização: as entradas ganham origem `regras` e versão desconhecida, e por isso são refeitas. O schema do banco é conferido uma vez por processo, não a cada conexão.
 
