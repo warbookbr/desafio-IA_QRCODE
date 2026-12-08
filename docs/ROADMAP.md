@@ -14,7 +14,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 |---|---|---|---|
 | 0 | Base do projeto | Concluída | [001](plans/done/001_2026-12-07_mvp_qrcode_sefaz.md) |
 | 1 | Leitura real da nota (QR Code → SEFAZ) | Concluída | [002](plans/done/002_2026-12-07_leitura_real_nfce.md) |
-| 1.5 | Qualidade: gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code | Em andamento | [003](plans/003_2026-12-08_qualidade_gates.md) |
+| 1.5 | Qualidade: gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code | Concluída | [003](plans/done/003_2026-12-08_qualidade_gates.md) |
 | 2 | Modelo de IA próprio para categorizar itens | A fazer | — |
 | 3 | Feedback financeiro e nutricional + monitoramento | A fazer | — |
 | 4 | IA externa opcional e plugável | A fazer | — |
@@ -34,7 +34,7 @@ Ler o QR Code (foto, câmera ou link), buscar a nota no site da SEFAZ e extrair 
 
 ### Fase 1.5 — Qualidade e gates
 Gates em níveis (pre-commit rápido, CI completo, testes lentos separados), CI no GitHub Actions em Windows e Linux, ferramentas de desenvolvimento em `scripts/dev/` (servidor de demonstração sem internet e auditoria da interface com screenshots) e medição da leitura de fotos reais do QR Code comparando o detector atual com o `WeChatQRCode`.
-**Pronta quando:** o pre-commit roda em menos de 10 s só com os testes dos módulos alterados, o CI fica verde nos dois sistemas a auditoria da interface roda sobre o servidor de demonstração e a decisão sobre o detector de QR Code está documentada.
+**Pronta quando:** o pre-commit roda em menos de 10 s só com os testes dos módulos alterados, o CI fica verde nos dois sistemas a auditoria da interface roda sobre o servidor de demonstração e a decisão sobre o detector de QR Code está documentada. ✔
 
 ### Fase 2 — Modelo de IA próprio
 Um modelo pequeno, treinado por nós, que categoriza os itens (categoria de gasto + escala NOVA) e roda dentro do projeto: sem chave, sem internet.

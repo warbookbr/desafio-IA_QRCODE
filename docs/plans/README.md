@@ -5,7 +5,7 @@ Escopo: planos de implementação do projeto. Cada plano detalha **uma fase** do
 - **Roadmap:** visão macro — quais fases existem e em que estado estão.
 - **Plano:** visão micro — como implementar uma fase, passo a passo.
 
-Plano ativo: [`003_2026-12-08_qualidade_gates.md`](003_2026-12-08_qualidade_gates.md) (Fase 1.5). Próximo: Fase 2 (modelo de IA próprio). Último concluído: [`done/002_2026-12-07_leitura_real_nfce.md`](done/002_2026-12-07_leitura_real_nfce.md)
+Plano ativo: nenhum. Próximo: Fase 2 (modelo de IA próprio). Último concluído: [`done/003_2026-12-08_qualidade_gates.md`](done/003_2026-12-08_qualidade_gates.md)
 
 ## Regras de Ciclo de Vida
 

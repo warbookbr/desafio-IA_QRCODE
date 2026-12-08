@@ -1,8 +1,8 @@
 # Plano 003: Qualidade, Gates, Ferramentas de Desenvolvimento e Leitura Robusta do QR Code
 
-**Status:** Em andamento
+**Status:** Concluído
 **Data:** 2026-12-08
-**Fase do roadmap:** 1.5 — [ROADMAP](../ROADMAP.md)
+**Fase do roadmap:** 1.5 — [ROADMAP](../../ROADMAP.md)
 **Requisitos:** `REQ-01` (robustez da leitura); os demais apenas pela proteção dos gates
 
 ---
@@ -109,7 +109,7 @@ Ficam em `scripts/dev/`, fora de `modules/`, porque não fazem parte do programa
 - [x] O CI roda no GitHub Actions em Windows e Linux e fica verde.
 - [x] O servidor de demonstração mostra o painel com dados de exemplo, sem internet e sem tocar no `data/app.db`.
 - [x] A auditoria gera screenshots de desktop e celular e lista erros do console e requisições com falha.
-- [ ] A comparação dos detectores de QR Code está documentada, com a decisão tomada. **Em aberto:** a comparação com imagens sintéticas está feita e documentada em `docs/ARCHITECTURE.md` (QRCodeDetector 15 de 25, WeChatQRCode sem modelos 20, com modelos 23), e o projeto já passou a usar o WeChatQRCode com modelos. Falta a medição com fotos reais tiradas com celular, que não estão no repositório. Ela roda com `python scripts/dev/comparar_detectores_qr.py --fotos PASTA`, e o resultado confirma ou revê a decisão.
+- [x] A comparação dos detectores de QR Code está documentada, com a decisão tomada. Imagens sintéticas: QRCodeDetector 15 de 25, WeChatQRCode sem modelos 20, com modelos 23. Fotos reais: 2 de 2 em todos os detectores. Decisão: WeChatQRCode com modelos, com o QRCodeDetector como segunda tentativa (`docs/ARCHITECTURE.md`).
 - [x] `AGENTS.md`, `README.md`, `INDEX.md` e `BASE_CONTRACT.md` atualizados.
 - [x] Todos os testes passam sem usar internet.
 

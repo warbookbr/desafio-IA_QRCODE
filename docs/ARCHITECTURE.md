@@ -74,7 +74,9 @@ Medido em 2026-12-08 com `scripts/dev/comparar_detectores_qr.py` sobre 25 imagen
 - Com os modelos, só os dois casos de borrão forte (gaussiano e de movimento) ficaram sem leitura. Para eles, a tela pede uma foto mais nítida ou o link colado.
 - Os números foram os mesmos com o OpenCV 4.14 (modelos Caffe) e com o 5.1 (modelos ONNX, medido em um ambiente virtual separado).
 
-**Decisão:** o ganho nas imagens sintéticas foi claro, então o projeto passou a usar o `WeChatQRCode` com modelos, mantendo o `QRCodeDetector` como segunda tentativa. Falta confirmar com fotos reais de notas tiradas com celular: a medição roda com `python scripts/dev/comparar_detectores_qr.py --fotos PASTA` e o resultado entra nesta seção. As fotos não entram no repositório, porque a chave dá acesso à nota.
+**Decisão:** o ganho nas imagens sintéticas foi claro, então o projeto passou a usar o `WeChatQRCode` com modelos, mantendo o `QRCodeDetector` como segunda tentativa.
+
+**Fotos reais (2026-12-08):** duas fotos de QR Code de notas reais, tiradas com celular e recortadas no QR Code. Os quatro caminhos leram as duas (2 de 2), e o link lido passou na validação da SEFAZ. As fotos tinham boa nitidez, então não diferenciaram os detectores; a decisão continua apoiada nas imagens sintéticas. As fotos não entram no repositório, porque a chave dá acesso à nota.
 
 Os modelos vêm do repositório `WeChatCV/opencv_3rdparty`, branch `wechat_qrcode` (licença Apache 2.0), e foram conferidos pelo SHA-1 listado no `opencv_extra` (`testdata/dnn/download_models.py`).
 
@@ -82,7 +84,6 @@ Os modelos vêm do repositório `WeChatCV/opencv_3rdparty`, branch `wechat_qrcod
 
 As próximas fases do roadmap alteram esta arquitetura. Este documento será atualizado quando cada uma for concluída.
 
-- **Fase 1.5:** falta medir a leitura com fotos reais de QR Code de notas (ver a medição dos detectores acima).
 - **Fase 2:** um modelo próprio, treinado no projeto, passa a ser o classificador principal. O Gemini deixa de classificar itens.
 - **Fase 4:** a IA externa passa a ser qualquer serviço compatível com o padrão OpenAI, configurado pelo `.env`, e só enriquece o texto do feedback.
 
