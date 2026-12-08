@@ -22,7 +22,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 3.6.1 | Automações para quem trabalha no projeto (agentes de IA e pessoas) | Concluída | [008](plans/done/008_2026-12-08_automacoes.md) |
 | 3.7 | Corrigir o viés de marca no grupo NOVA do modelo | Concluída (não entrou no modelo) | [009](plans/done/009_2026-12-08_vies_de_marca_nova.md) |
 | 4 | IA externa opcional e plugável | Em andamento | [010](plans/010_2026-12-08_ia_externa.md) |
-| 5a | Agente de terminal (`agente_cli`), skills e documento de como a IA foi usada | A fazer | — |
+| 5a | Agente de terminal (`agente_cli`), skills e documento de como a IA foi usada | Em andamento | [011](plans/011_2026-12-08_agente_terminal.md) |
 | 5b | Revisão final da documentação e pacote de entrega | A fazer | — |
 
 ---
@@ -81,7 +81,7 @@ Conexão com qualquer serviço de IA que siga o padrão compatível com OpenAI, 
 ### Fase 5a — Agente de terminal, skills e uso da IA
 Pode correr em paralelo com a Fase 4. Skills em `.agents/skills/`, incluindo uma que permite a um agente de IA de terminal (ex.: Antigravity, Claude Code) operar o programa e analisar as compras pelo chat, e um documento explicando como a IA foi usada na criação do projeto.
 
-Para a camada 3, um módulo próprio, `modules/agente_cli/`, com uma interface de linha de comando de saída em JSON: ler nota, listar itens pendentes, gravar as classificações feitas pelo agente e consultar os agregados. O módulo só orquestra, como o `api_ui`. Quem decide quem classifica é o `ai_categorizer`, e quem grava é o `storage`. As classificações do agente passam pelos mesmos schemas Pydantic de qualquer outra IA.
+Para a camada 3, um módulo próprio, `modules/agente_cli/`, com uma interface de linha de comando de saída em JSON: ler nota, listar os itens para revisão ("Não identificado" e certeza baixa), gravar as classificações feitas pelo agente e consultar os agregados. O módulo só orquestra, como o `api_ui`. Decisões de 2026-12-08: o modelo próprio classifica sempre e o agente só revisa (sem `MODO_IA`); o agente analisa o feedback no chat, a partir dos números do app, e não grava texto. As classificações do agente passam pelos mesmos schemas Pydantic de qualquer outra IA.
 **Pronta quando:** um agente de terminal consegue, só com a skill, ler uma nota, classificar os itens pendentes e consultar os agregados, com testes sem internet.
 
 ### Fase 5b — Revisão final e entrega
@@ -96,9 +96,9 @@ Depende de todas as outras fases. README, arquitetura e contrato alinhados com o
 |---|---|---|---|
 | 1. IA própria | Modelo treinado por nós, dentro do projeto | Sim — sempre ligada | 2 |
 | 2. Porta para IA externa | Qualquer serviço no padrão compatível com OpenAI, via `.env` | Não — enriquece o texto | 4 |
-| 3. Agente de terminal | Um agente de IA (ex.: Antigravity, Claude Code) usa o programa pela linha de comando e pode fazer ele mesmo a classificação e o feedback | Não — alternativa às camadas 1 e 2 | 5a |
+| 3. Agente de terminal | Um agente de IA (ex.: Antigravity, Claude Code) usa o programa pela linha de comando, revisa os itens incertos e analisa as compras no chat | Não — complementa as camadas 1 e 2 | 5a |
 
-As camadas 1 e 2 rodam **dentro** do programa. A camada 3 fica **fora**: é o agente que opera o programa. Com `MODO_IA=agente`, o programa não classifica sozinho: deixa os itens como pendentes e o agente grava as classificações. Os cálculos continuam no código.
+As camadas 1 e 2 rodam **dentro** do programa. A camada 3 fica **fora**: é o agente que opera o programa. O programa classifica sempre com o modelo próprio; o agente revisa só os itens "Não identificado" e os de certeza baixa, e a classificação dele tem prioridade no cache. Os cálculos continuam no código.
 
 ---
 
@@ -118,7 +118,7 @@ Decisões de escopo e de ordem (o que fazer e quando). As decisões técnicas (c
 | DESCMERC só como experimento medido, depois da Fase 3 | Pode melhorar a categoria com texto real de nota, mas um mapa NCM errado ensina erros em massa; não mistura mudança no modelo com o trabalho do painel |
 | Interface refeita antes da Fase 4, começando por protótipo | É a primeira coisa que o avaliador vê; aprovar o desenho antes evita refazer código |
 | Perfil da casa opcional (renda, pessoas e meta), salvo só no banco local, sem login | Dá contexto ao gasto sem exigir cadastro; a renda é dado sensível e nunca vai para a IA externa |
-| Agente de terminal pode substituir as camadas 1 e 2, por um módulo próprio (`agente_cli`) | Quem já usa um agente não precisa de modelo local nem de chave de API; o módulo separado segue a regra de uma responsabilidade por módulo |
+| Agente de terminal revisa os itens incertos, por um módulo próprio (`agente_cli`), sem `MODO_IA` | O painel nunca fica com itens pendentes e o app funciona igual sem agente; o módulo separado segue a regra de uma responsabilidade por módulo |
 
 ## Extras (só se sobrar tempo)
 
