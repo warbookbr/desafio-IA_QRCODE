@@ -28,7 +28,7 @@ from scripts.treino.avaliar_modelo import (
     medir,
     textos_proibidos_no_treino,
 )
-from scripts.treino.treinar_modelo import versao_dos_pesos
+from scripts.treino.treinar_modelo import pesos_das_classes, versao_dos_pesos
 from tests.conftest import PASTA_FIXTURES, ler_fixture
 
 
@@ -106,6 +106,20 @@ def test_versao_muda_quando_os_pesos_mudam():
     assert versao_dos_pesos(pesos, dia).startswith("2026-12-08-")
     assert versao_dos_pesos(pesos, dia) == versao_dos_pesos(pesos, dia)
     assert versao_dos_pesos(pesos, dia) != versao_dos_pesos(outros, dia)
+
+
+def test_pesos_das_classes_compensam_as_classes_pequenas():
+    rotulos = ["ultra"] * 90 + ["natura"] * 10
+
+    total = pesos_das_classes(rotulos, 1.0)
+    parcial = pesos_das_classes(rotulos, 0.5)
+    nenhum = pesos_das_classes(rotulos, 0.0)
+
+    # Compensação total: as duas classes somam o mesmo peso no ajuste.
+    assert total["ultra"] * 90 == pytest.approx(total["natura"] * 10)
+    assert nenhum == {"ultra": 1.0, "natura": 1.0}
+    assert nenhum["natura"] < parcial["natura"] < total["natura"]
+    assert total["ultra"] < parcial["ultra"] < nenhum["ultra"]
 
 
 def test_limite_escolhido_e_o_mais_cauteloso_que_mantem_o_piso(modelo_pequeno: ModeloItens):

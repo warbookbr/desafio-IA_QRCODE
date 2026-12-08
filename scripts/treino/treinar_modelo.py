@@ -65,7 +65,10 @@ ATRIBUTOS = [
 C_REGULARIZACAO = 4.0
 # Peso de cada exemplo no ajuste, por fonte. As listas próprias descrevem o que mais
 # aparece nas notas (granel, açougue, utilidades) e são pequenas perto do Open Food Facts.
-PESO_POR_FONTE: dict[str, float] = {"open_food_facts": 1.0, "granel": 1.0, "nao_alimentos": 1.0}
+# Quanto o ajuste compensa as classes pequenas (ver `pesos_das_classes`).
+EQUILIBRIO_CATEGORIA = 1.0
+EQUILIBRIO_NOVA = 0.5
+PESO_POR_FONTE: dict[str, float] = {"open_food_facts": 1.0, "granel": 2.0, "nao_alimentos": 1.0}
 
 
 def remover_itens_de_avaliacao(
@@ -86,11 +89,27 @@ def dividir_por_grupo(
     return [e for e in exemplos if e.grupo not in teste], [e for e in exemplos if e.grupo in teste]
 
 
-def _ajustar(exemplos: list[Exemplo], rotulos: list[str], vetorizadores) -> LogisticRegression:
-    """Ajusta uma regressão: classes equilibradas e peso de cada exemplo pela fonte."""
+def pesos_das_classes(rotulos: list[str], equilibrio: float) -> dict[str, float]:
+    """Peso de cada classe: (total / (classes * exemplos da classe)) elevado a `equilibrio`.
+
+    Com 1, todas as classes pesam o mesmo no ajuste (o "balanced" do scikit-learn); com 0,
+    cada exemplo pesa o mesmo e as classes grandes dominam. Valores no meio compensam em
+    parte as classes pequenas.
+    """
+    contagem = Counter(rotulos)
+    total, classes = len(rotulos), len(contagem)
+    return {c: (total / (classes * n)) ** equilibrio for c, n in contagem.items()}
+
+
+def _ajustar(
+    exemplos: list[Exemplo], rotulos: list[str], vetorizadores, equilibrio: float
+) -> LogisticRegression:
+    """Ajusta uma regressão, com peso por classe e peso de cada exemplo pela fonte."""
     matriz = vetorizar(vetorizadores, [normalizar_texto_item(e.texto) for e in exemplos])
     pesos = np.array([PESO_POR_FONTE.get(e.fonte, 1.0) for e in exemplos])
-    modelo = LogisticRegression(C=C_REGULARIZACAO, max_iter=2000, class_weight="balanced")
+    modelo = LogisticRegression(
+        C=C_REGULARIZACAO, max_iter=2000, class_weight=pesos_das_classes(rotulos, equilibrio)
+    )
     # Uma thread só: com matrizes esparsas, várias threads deixam o ajuste mais lento.
     with threadpool_limits(limits=1):
         modelo.fit(matriz, rotulos, sample_weight=pesos)
@@ -108,9 +127,17 @@ def treinar(exemplos: list[Exemplo], atributos: list[dict] | None = None) -> tup
     alimentos_com_nova = [
         e for e in exemplos if e.nova is not None and e.nova != ClassificacaoNOVA.NAO_APLICAVEL
     ]
-    reg_cat = _ajustar(com_categoria, [e.categoria.value for e in com_categoria], vetorizadores)
+    reg_cat = _ajustar(
+        com_categoria,
+        [e.categoria.value for e in com_categoria],
+        vetorizadores,
+        EQUILIBRIO_CATEGORIA,
+    )
     reg_nova = _ajustar(
-        alimentos_com_nova, [e.nova.value for e in alimentos_com_nova], vetorizadores
+        alimentos_com_nova,
+        [e.nova.value for e in alimentos_com_nova],
+        vetorizadores,
+        EQUILIBRIO_NOVA,
     )
     pesos = {
         "coef_categoria": reg_cat.coef_.astype(np.float16),
