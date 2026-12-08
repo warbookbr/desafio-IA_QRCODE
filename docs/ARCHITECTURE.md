@@ -143,6 +143,17 @@ Decisões aprovadas pelo usuário em 2026-12-08 ([plano 005](plans/005_2026-12-0
 | `PUT /api/perfil` | Salva o perfil (substitui o anterior) |
 | `GET /api/indicadores?mes=AAAA-MM` | Indicadores e feedback do mês (sem `mes`, o mês atual), com o perfil salvo |
 | `POST /api/indicadores/simular?mes=AAAA-MM` | O mesmo, com o perfil enviado no corpo, sem salvar |
+| `POST /api/exemplos` | Recria o banco de exemplo com as notas sintéticas (até o mês atual e os 3 anteriores) |
+
+A resposta dos indicadores traz também `serie_mensal` (total dos itens e parte de ultraprocessados de cada mês com notas, até o mês escolhido, no máximo 12), usada no gráfico de tendência.
+
+### Painel
+
+O painel (`modules/api_ui/static/`) é dividido em módulos ES por área, sem framework e sem CDN; todo texto vindo da API entra por `textContent`. Ao abrir, mostra o mês atual ou, se ele não tem notas, o último mês com notas. Indicadores que vêm `null` não aparecem; sem perfil, aparece um convite discreto para preenchê-lo. A simulação do perfil mostra um aviso de que nada foi salvo.
+
+### Dados de exemplo
+
+Banco separado (`DATABASE_EXEMPLO_PATH`, ou `exemplo.db` ao lado do banco real), nunca o mesmo arquivo do banco real (`BancoExemploInvalido`). O `storage` escolhe o banco por uma `ContextVar` (`usar_banco_exemplo()`); o `api_ui` liga essa variável num middleware ASGI quando a requisição traz o cabeçalho `X-Dados-Exemplo: 1`. O painel guarda o modo de exemplo no `sessionStorage` (só aquela aba) e manda o cabeçalho em todas as chamadas. As notas de exemplo (`modules/api_ui/exemplos/notas_exemplo.json`) usam itens das fixtures com mercados fictícios e datas relativas a hoje; são classificadas pelo classificador local e o texto de cada nota é o do código, sem IA externa.
 
 ## Qualidade e gates
 
@@ -162,6 +173,7 @@ O mapa módulo → testes fica em `scripts/gates.py`. O servidor de demonstraç�
 | `gasto_total` do `/api/analytics` é o valor pago; a diferença para a soma dos itens aparece em `descontos_acrescimos` | O valor pago (total da nota) inclui descontos e acréscimos que os itens não mostram; assim total pago = soma das categorias + `descontos_acrescimos` e os números fecham. |
 | Cada salto de redirecionamento da SEFAZ é validado (`httpx` com gancho de requisição) | Validar só o destino final deixaria uma requisição sair para um domínio fora de `.gov.br` no meio do caminho. |
 | `/api/scan-html` só com `MODO_DEMONSTRACAO=1` | A rota grava qualquer HTML no banco; fica restrita à demonstração e aos testes. |
+| Dados de exemplo escolhidos por cabeçalho e `ContextVar`, não por rotas próprias | As mesmas rotas e telas servem aos dois bancos; sem o cabeçalho, nada muda, e o banco de exemplo nunca é o real. O modo fica só na aba (`sessionStorage`), sem estado no servidor. |
 | `Chart.js` e `html5-qrcode` dentro do projeto (`static/vendor/`) | O painel funciona sem internet e sem depender de CDN; as licenças (MIT e Apache 2.0) vão junto. |
 | Sem Docker | Acrescenta uma dependência de instalação sem ganho para a avaliação e aumenta o risco de não rodar. |
 | Scraping com `httpx` no próprio servidor | Os portais da SEFAZ (como o da SEFAZ-RS) costumam bloquear IPs de nuvem e usam redirecionamentos que exigem controle de sessão e cabeçalhos. |
