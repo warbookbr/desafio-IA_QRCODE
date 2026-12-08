@@ -1,0 +1,77 @@
+"""Testes das ferramentas de desenvolvimento (scripts/dev/). Nenhum usa internet."""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from scripts.dev import servidor_demo
+
+RAIZ = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture
+def app_demo(tmp_path, monkeypatch):
+    # O monkeypatch guarda os valores atuais e os devolve no fim do teste.
+    monkeypatch.setenv("DATABASE_PATH", "nao-deve-ser-usado.db")
+    monkeypatch.setenv("GEMINI_API_KEY", "nao-deve-ser-usada")
+    monkeypatch.setattr(httpx, "AsyncClient", httpx.AsyncClient)
+    return servidor_demo.criar_app_demo(tmp_path)
+
+
+def test_servidor_demo_usa_banco_temporario_e_carrega_exemplos(app_demo, tmp_path):
+    assert os.environ["DATABASE_PATH"] == str(tmp_path / "demo.db")
+    assert os.environ["GEMINI_API_KEY"] == ""
+    assert (tmp_path / "demo.db").is_file()
+
+    cliente = TestClient(app_demo)
+    analytics = cliente.get("/api/analytics").json()
+    assert analytics["total_notas"] == 2
+    assert analytics["gasto_total"] == pytest.approx(61.90 + 51.10)
+
+
+def test_servidor_demo_simula_a_sefaz_sem_internet(app_demo):
+    links = servidor_demo.links_para_testar(servidor_demo.PASTA_FIXTURES_PADRAO)
+    assert len(links) == 1
+
+    cliente = TestClient(app_demo)
+    resposta = cliente.post("/api/scan", data={"url": links[0]})
+    assert resposta.status_code == 200, resposta.text
+    assert resposta.json()["nota"]["valor_total"] == 385.80
+
+    chave_desconhecida = links[0].replace("0000000021000000027", "0000000021000000099")
+    resposta = cliente.post("/api/scan", data={"url": chave_desconhecida})
+    assert resposta.status_code == 422
+    assert "902" in resposta.json()["detail"]
+
+
+@pytest.mark.lento
+def test_auditoria_gera_screenshots_e_lista_falhas(tmp_path):
+    pytest.importorskip("playwright")
+    resultado = subprocess.run(
+        [
+            sys.executable,
+            str(RAIZ / "scripts" / "dev" / "auditar_interface.py"),
+            "--sem-internet",
+            "--pasta",
+            str(tmp_path),
+        ],
+        cwd=RAIZ,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        timeout=180,
+    )
+    saida = resultado.stdout + resultado.stderr
+    for nome in ("desktop_painel", "celular_painel"):
+        assert (tmp_path / f"{nome}.png").is_file(), saida
+    assert (tmp_path / "relatorio.json").is_file(), saida
+    # Sem internet, as bibliotecas de CDN não carregam: a auditoria precisa apontar isso.
+    assert "cdn.jsdelivr.net" in saida
+    assert resultado.returncode == 1

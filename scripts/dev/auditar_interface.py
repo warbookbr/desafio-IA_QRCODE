@@ -1,0 +1,313 @@
+"""Auditoria da interface: abre o painel no navegador e lista o que deu errado.
+
+Sobe o servidor de demonstração (scripts/dev/servidor_demo.py), abre o painel com o
+Playwright no tamanho de desktop e de celular, lê uma nota pelo link (SEFAZ simulada)
+e salva screenshots. Lista erros do console, erros de JavaScript, requisições que
+falharam (por exemplo, bibliotecas de CDN que não carregaram), respostas com erro e
+rolagem horizontal no celular. Termina com código 1 se encontrar problemas.
+
+Uso, a partir da raiz do repositório:
+
+    python scripts/dev/auditar_interface.py
+    python scripts/dev/auditar_interface.py --sem-internet   # bloqueia tudo fora do servidor local
+    python scripts/dev/auditar_interface.py --url http://127.0.0.1:8001  # servidor já no ar
+
+Variáveis de ambiente (opcionais):
+
+- `AUDITORIA_PASTA`: onde salvar screenshots e relatório (padrão: `auditoria_interface/`,
+  ignorada pelo git).
+- `DEMO_PORT`: porta do servidor de demonstração (padrão: uma porta livre).
+- `CHROMIUM_EXECUTAVEL`: caminho de um Chromium já instalado, se o do Playwright não estiver.
+
+Requer `pip install -r requirements-dev.txt` e, uma vez, `python -m playwright install chromium`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from urllib.parse import urlparse
+
+RAIZ = Path(__file__).resolve().parents[2]
+SERVIDOR_DEMO = RAIZ / "scripts" / "dev" / "servidor_demo.py"
+PASTA_PADRAO = RAIZ / "auditoria_interface"
+
+TELAS = {
+    "desktop": {"viewport": {"width": 1366, "height": 900}},
+    "celular": {
+        "viewport": {"width": 390, "height": 844},
+        "device_scale_factor": 2,
+        "is_mobile": True,
+        "has_touch": True,
+    },
+}
+
+
+@dataclass
+class Relatorio:
+    url: str
+    screenshots: list[str] = field(default_factory=list)
+    erros_console: list[str] = field(default_factory=list)
+    erros_javascript: list[str] = field(default_factory=list)
+    requisicoes_com_falha: list[str] = field(default_factory=list)
+    respostas_com_erro: list[str] = field(default_factory=list)
+    problemas_de_layout: list[str] = field(default_factory=list)
+
+    def problemas(self) -> int:
+        return sum(
+            len(lista)
+            for lista in (
+                self.erros_console,
+                self.erros_javascript,
+                self.requisicoes_com_falha,
+                self.respostas_com_erro,
+                self.problemas_de_layout,
+            )
+        )
+
+
+def _porta_livre() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def _esperar_servidor(url: str, processo: subprocess.Popen | None, limite: float = 60) -> None:
+    fim = time.monotonic() + limite
+    while time.monotonic() < fim:
+        if processo is not None and processo.poll() is not None:
+            raise RuntimeError("O servidor de demonstração terminou antes de responder.")
+        try:
+            with urllib.request.urlopen(f"{url}/api/health", timeout=2) as resposta:
+                if resposta.status == 200:
+                    return
+        except OSError:
+            time.sleep(0.3)
+    raise RuntimeError(f"O servidor não respondeu em {url} dentro de {limite:.0f} s.")
+
+
+def subir_servidor_demo(pasta_dados: Path) -> tuple[subprocess.Popen, str, list[str]]:
+    """Sobe o servidor de demonstração e devolve (processo, url, links para testar)."""
+    pasta_dados.mkdir(parents=True, exist_ok=True)
+    porta = int(os.getenv("DEMO_PORT") or _porta_livre())
+    ambiente = {
+        **os.environ,
+        "DEMO_PORT": str(porta),
+        "DEMO_PASTA_DADOS": str(pasta_dados),
+        "PYTHONIOENCODING": "utf-8",
+    }
+    log = (pasta_dados / "servidor_demo.log").open("w", encoding="utf-8")
+    processo = subprocess.Popen(
+        [sys.executable, str(SERVIDOR_DEMO)],
+        cwd=RAIZ,
+        env=ambiente,
+        stdout=log,
+        stderr=subprocess.STDOUT,
+    )
+    url = f"http://127.0.0.1:{porta}"
+    _esperar_servidor(url, processo)
+    log.flush()
+    texto = (pasta_dados / "servidor_demo.log").read_text(encoding="utf-8")
+    links = [
+        linha.split(": ", 1)[1].strip()
+        for linha in texto.splitlines()
+        if linha.startswith("Link para testar a leitura")
+    ]
+    return processo, url, links
+
+
+def _abrir_chromium(playwright):
+    """Abre o Chromium do Playwright; se não estiver instalado, procura outro já instalado."""
+    executavel = os.getenv("CHROMIUM_EXECUTAVEL")
+    if executavel:
+        return playwright.chromium.launch(executable_path=executavel)
+    try:
+        return playwright.chromium.launch()
+    except Exception as erro:
+        if "Executable doesn't exist" not in str(erro):
+            raise
+        alternativo = _chromium_ja_instalado()
+        if alternativo is None:
+            raise RuntimeError(
+                "Chromium do Playwright não encontrado. Rode uma vez: "
+                "python -m playwright install chromium"
+            ) from erro
+        print(f"Aviso: usando o Chromium já instalado em {alternativo}")
+        return playwright.chromium.launch(executable_path=str(alternativo))
+
+
+def _chromium_ja_instalado() -> Path | None:
+    """Procura um Chromium em PLAYWRIGHT_BROWSERS_PATH (por exemplo, de outra versão)."""
+    pasta = os.getenv("PLAYWRIGHT_BROWSERS_PATH")
+    if not pasta or not Path(pasta).is_dir():
+        return None
+    candidatos = [Path(pasta) / "chromium"]
+    for padrao in ("chromium-*/chrome-linux*/chrome", "chromium-*/chrome-win*/chrome.exe"):
+        candidatos.extend(sorted(Path(pasta).glob(padrao), reverse=True))
+    return next((c for c in candidatos if c.is_file()), None)
+
+
+def _local(url: str, base: str) -> bool:
+    return urlparse(url).netloc == urlparse(base).netloc or url.startswith(("data:", "blob:"))
+
+
+def auditar(url: str, pasta: Path, sem_internet: bool, links: list[str]) -> Relatorio:
+    from playwright.sync_api import sync_playwright
+
+    relatorio = Relatorio(url=url)
+    pasta.mkdir(parents=True, exist_ok=True)
+
+    with sync_playwright() as playwright:
+        navegador = _abrir_chromium(playwright)
+        try:
+            for nome_tela, opcoes in TELAS.items():
+                contexto = navegador.new_context(**opcoes)
+                if sem_internet:
+                    contexto.route(
+                        "**/*",
+                        lambda rota: (
+                            rota.continue_()
+                            if _local(rota.request.url, url)
+                            else rota.abort("internetdisconnected")
+                        ),
+                    )
+                pagina = contexto.new_page()
+                prefixo = f"[{nome_tela}]"
+                pagina.on(
+                    "console",
+                    lambda msg, p=prefixo: (
+                        relatorio.erros_console.append(f"{p} {msg.text}")
+                        if msg.type == "error"
+                        else None
+                    ),
+                )
+                pagina.on(
+                    "pageerror",
+                    lambda erro, p=prefixo: relatorio.erros_javascript.append(f"{p} {erro}"),
+                )
+                pagina.on(
+                    "requestfailed",
+                    lambda req, p=prefixo: relatorio.requisicoes_com_falha.append(
+                        f"{p} {req.method} {req.url} ({req.failure})"
+                    ),
+                )
+                pagina.on(
+                    "response",
+                    lambda resp, p=prefixo: (
+                        relatorio.respostas_com_erro.append(
+                            f"{p} {resp.status} {resp.request.method} {resp.url}"
+                        )
+                        if resp.status >= 400
+                        else None
+                    ),
+                )
+
+                pagina.goto(url, wait_until="load")
+                _esperar_rede(pagina)
+                relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_painel"))
+
+                largura = pagina.evaluate("document.documentElement.scrollWidth")
+                visivel = pagina.evaluate("window.innerWidth")
+                if largura > visivel:
+                    relatorio.problemas_de_layout.append(
+                        f"{prefixo} rolagem horizontal: conteúdo com {largura}px "
+                        f"numa tela de {visivel}px"
+                    )
+
+                if links:
+                    pagina.fill("#url-input", links[0])
+                    pagina.click("#btn-submit")
+                    pagina.wait_for_function(
+                        "!document.getElementById('btn-submit').disabled", timeout=30_000
+                    )
+                    _esperar_rede(pagina)
+                    relatorio.screenshots.append(
+                        _foto(pagina, pasta, f"{nome_tela}_apos_leitura_por_link")
+                    )
+                contexto.close()
+        finally:
+            navegador.close()
+
+    (pasta / "relatorio.json").write_text(
+        json.dumps(asdict(relatorio), ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return relatorio
+
+
+def _esperar_rede(pagina) -> None:
+    try:
+        pagina.wait_for_load_state("networkidle", timeout=10_000)
+    except Exception:
+        pass  # Requisições penduradas aparecem no relatório; não travam a auditoria.
+
+
+def _foto(pagina, pasta: Path, nome: str) -> str:
+    caminho = pasta / f"{nome}.png"
+    pagina.screenshot(path=str(caminho), full_page=True)
+    return str(caminho)
+
+
+def imprimir(relatorio: Relatorio) -> None:
+    print(f"Auditoria de {relatorio.url}")
+    print("Screenshots:")
+    for caminho in relatorio.screenshots:
+        print(f"  {caminho}")
+    secoes = {
+        "Erros no console": relatorio.erros_console,
+        "Erros de JavaScript": relatorio.erros_javascript,
+        "Requisições com falha": relatorio.requisicoes_com_falha,
+        "Respostas com erro (4xx/5xx)": relatorio.respostas_com_erro,
+        "Problemas de layout": relatorio.problemas_de_layout,
+    }
+    for titulo, itens in secoes.items():
+        print(f"{titulo}: {len(itens)}")
+        for item in itens:
+            print(f"  - {item}")
+    total = relatorio.problemas()
+    print("Nenhum problema encontrado." if total == 0 else f"{total} problema(s) encontrado(s).")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Auditoria da interface com o Playwright.")
+    parser.add_argument("--url", help="audita um servidor já no ar, em vez de subir o de demo")
+    parser.add_argument(
+        "--sem-internet",
+        action="store_true",
+        help="bloqueia no navegador tudo que não for o servidor local",
+    )
+    parser.add_argument("--pasta", default=os.getenv("AUDITORIA_PASTA", str(PASTA_PADRAO)))
+    args = parser.parse_args(argv)
+
+    pasta = Path(args.pasta)
+    pasta.mkdir(parents=True, exist_ok=True)
+    processo = None
+    links: list[str] = []
+    try:
+        if args.url:
+            url = args.url.rstrip("/")
+            _esperar_servidor(url, None, limite=10)
+        else:
+            processo, url, links = subir_servidor_demo(pasta / "dados_demo")
+        relatorio = auditar(url, pasta, args.sem_internet, links)
+    finally:
+        if processo is not None:
+            processo.terminate()
+            try:
+                processo.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                processo.kill()
+
+    imprimir(relatorio)
+    return 1 if relatorio.problemas() else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

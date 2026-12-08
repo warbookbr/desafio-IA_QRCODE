@@ -19,7 +19,10 @@ from scripts import gates
         ),
         (["modules/storage/repository.py"], ["tests/test_storage.py"]),
         (["modules/ai_categorizer/classifier.py"], ["tests/test_ai_categorizer.py"]),
-        (["modules/api_ui/static/app.js"], ["tests/test_api_dashboard.py"]),
+        (
+            ["modules/api_ui/static/app.js"],
+            ["tests/test_api_dashboard.py", "tests/test_ferramentas_dev.py"],
+        ),
         (["main.py"], ["tests/test_api_dashboard.py"]),
         (["tests/test_storage.py"], ["tests/test_storage.py"]),
         (

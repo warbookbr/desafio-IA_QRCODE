@@ -31,12 +31,14 @@ MAPA_TESTES: dict[str, list[str]] = {
     "modules/qr_sefaz/": ["tests/test_qr_sefaz.py", "tests/test_qr_robustez.py"],
     "modules/storage/": ["tests/test_storage.py"],
     "modules/ai_categorizer/": ["tests/test_ai_categorizer.py"],
-    "modules/api_ui/": ["tests/test_api_dashboard.py"],
+    "modules/api_ui/": ["tests/test_api_dashboard.py", "tests/test_ferramentas_dev.py"],
     "main.py": ["tests/test_api_dashboard.py"],
     "scripts/gates.py": ["tests/test_gates.py"],
     ".githooks/": ["tests/test_gates.py"],
     "scripts/dev/qr_sintetico.py": ["tests/test_qr_robustez.py"],
     "scripts/dev/comparar_detectores_qr.py": ["tests/test_qr_robustez.py"],
+    "scripts/dev/servidor_demo.py": ["tests/test_ferramentas_dev.py"],
+    "scripts/dev/auditar_interface.py": ["tests/test_ferramentas_dev.py"],
 }
 
 # Arquivos que afetam todos os testes.
