@@ -1,22 +1,17 @@
 /* Variáveis da interface: a única fonte de cores, fontes, espaçamentos, bordas, raios e
    sombras. Os outros CSS e o gráfico (graficos.js) leem daqui; um teste confere que nenhuma
-   cor aparece fora deste arquivo.
-
-   Dois temas com a mesma estrutura; só mudam as variáveis:
-   - "papel e tinta" (padrão): bloco `:root, :root[data-tema="papel"]`;
-   - "contraste": bloco `:root[data-tema="contraste"]`, com as mesmas variáveis (teste confere).
-   O tema vem do atributo data-tema do <html>, aplicado por tema_inicial.js antes de desenhar.
+   cor aparece fora deste arquivo. Um tema só, "papel e tinta".
    Texto sobre fundo sempre com contraste de pelo menos 4,5:1. */
 
-/* Comum aos dois temas: escala de espaços, bordas e medidas. */
+/* Escala de espaços, bordas e medidas. */
 :root {
   --peso-normal: 400;
   --peso-medio: 500;
   --peso-forte: 600;
   --altura-linha: 1.5;
 
-  --texto-mini: 12px;
-  --texto-pequeno: 13px;
+  --texto-mini: 13px;
+  --texto-pequeno: 14px;
   --texto-medio: 14px;
   --texto-base: 16px;
 
@@ -48,8 +43,6 @@
   --largura-seletor: 200px;
   --largura-numero-lista: 16px;
   --tamanho-botao-ajuda: 22px;
-  --tamanho-botao-tema: 32px;
-  --tamanho-icone-tema: 18px;
   --tamanho-marca-legenda: 10px;
   --tamanho-marcador: 8px;
   --altura-barra-meta: 8px;
@@ -61,19 +54,14 @@
   --coluna-data: 120px;
   --coluna-categoria: 42%;
 
-  /* Resumo em camadas: silhueta apagada do gráfico e seta das seções recolhidas. */
-  --largura-silhueta: 200px;
-  --altura-silhueta: 44px;
-  --altura-linha-silhueta: 4px;
-  --altura-pilha-silhueta: 12px;
-  --opacidade-silhueta: 0.35;
-  --desfoque-silhueta: 1.5px;
+  /* Resumo em camadas: seta das seções e largura máxima das barras do gráfico mensal. */
   --tamanho-seta: 20px;
+  --largura-maxima-barra-grafico: 56px;
   --duracao-transicao: 0.2s;
 }
 
-/* Tema "papel e tinta" (padrão). */
-:root, :root[data-tema="papel"] {
+/* Cores, fontes e tamanhos do tema "papel e tinta". */
+:root {
   --cor-fundo: #F7F4EE;
   --cor-superficie: #FFFDF8;
   --cor-texto: #22201C;
@@ -96,22 +84,24 @@
   --cor-alerta: #A33A22;
   --cor-alerta-fundo: #F5E1DA;
   --cor-alerta-texto: #8A2F1B;
-  --cor-nova-in-natura: #3E5C4A;
-  --cor-nova-ingrediente: #8FA593;
-  --cor-nova-processado: #C9A86A;
-  --cor-nova-ultraprocessado: #B0452B;
+  /* NOVA: luminosidades bem separadas (verde médio, âmbar claro, vermelho escuro). */
+  --cor-nova-in-natura: #4F8A63;
+  --cor-nova-ingrediente: #A3BFA9;
+  --cor-nova-processado: #E0B04A;
+  --cor-nova-ultraprocessado: #7E2614;
   --cor-status-bom: #3E5C4A;
   --cor-status-bom-fundo: #E2E9E1;
   --cor-status-bom-texto: #3E5C4A;
-  --cor-status-atencao: #B8975A;
-  --cor-status-atencao-fundo: #F3E7C9;
-  --cor-status-atencao-texto: #5E4510;
+  /* Atenção em laranja, diferente do âmbar da faixa de dados de exemplo. */
+  --cor-status-atencao: #C2621F;
+  --cor-status-atencao-fundo: #F6DCC8;
+  --cor-status-atencao-texto: #7A3A12;
   --cor-status-alto: #B0452B;
   --cor-status-alto-fundo: #F5E1DA;
   --cor-status-alto-texto: #8A2F1B;
   --cor-status-neutro-fundo: #EDE8DE;
   --cor-status-neutro-texto: #4F4A42;
-  --cor-fundo-apoio: transparent;
+  --cor-fundo-apoio: #EFEAE0;
   --cor-dica-fundo: #22201C;
   --cor-dica-texto: #F7F4EE;
   --sombra-dica: 0 6px 16px rgba(34, 32, 28, 0.18);
@@ -143,83 +133,7 @@
   --raio-medio: 8px;
   --raio-pilula: 999px;
   --borda-titulo-area: 3px double var(--cor-linha-forte);
-  --recuo-apoio: 0px;
-  --altura-barra: 6px;
-  --altura-barra-nova: 10px;
-}
-
-/* Tema "contraste": branco e preto, destaque azul, Archivo em tudo, cantos pouco arredondados
-   e fundo cinza claro nas áreas de apoio (faixa dos números e cabeçalho das seções). */
-:root[data-tema="contraste"] {
-  --cor-fundo: #FFFFFF;
-  --cor-superficie: #FFFFFF;
-  --cor-texto: #111111;
-  --cor-texto-secundario: #555555;
-  --cor-texto-suave: #333333;
-  --cor-linha: #111111;
-  --cor-linha-forte: #111111;
-  --cor-linha-clara: #E2E2E2;
-  --cor-linha-campo: #767676;
-  --cor-trilho: #F0F0F0;
-  --cor-destaque: #1D4ED8;
-  --cor-destaque-forte: #1E3A8A;
-  --cor-destaque-fundo: #E8EEFC;
-  --cor-sobre-destaque: #FFFFFF;
-  --cor-barra-anterior: #D6D6D6;
-  --cor-aviso-fundo: #FFF4CC;
-  --cor-aviso-borda: #111111;
-  --cor-aviso-texto: #5C4400;
-  --cor-aviso-contorno: #5C4400;
-  --cor-alerta: #B91C1C;
-  --cor-alerta-fundo: #FEE2E2;
-  --cor-alerta-texto: #991B1B;
-  --cor-nova-in-natura: #15803D;
-  --cor-nova-ingrediente: #65A30D;
-  --cor-nova-processado: #EAB308;
-  --cor-nova-ultraprocessado: #DC2626;
-  --cor-status-bom: #15803D;
-  --cor-status-bom-fundo: #DCFCE7;
-  --cor-status-bom-texto: #14532D;
-  --cor-status-atencao: #EAB308;
-  --cor-status-atencao-fundo: #FEF9C3;
-  --cor-status-atencao-texto: #713F12;
-  --cor-status-alto: #DC2626;
-  --cor-status-alto-fundo: #FEE2E2;
-  --cor-status-alto-texto: #991B1B;
-  --cor-status-neutro-fundo: #F0F0F0;
-  --cor-status-neutro-texto: #333333;
-  --cor-fundo-apoio: #F4F4F5;
-  --cor-dica-fundo: #111111;
-  --cor-dica-texto: #FFFFFF;
-  --sombra-dica: 0 6px 16px rgba(17, 17, 17, 0.25);
-  --sombra-foco: 0 0 0 3px rgba(29, 78, 216, 0.45);
-
-  --fonte: Archivo, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --fonte-destaque: Archivo, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --peso-titulo: 800;
-  --peso-secao: 700;
-  --caixa-secao: none;
-  --espaco-letras-secao: normal;
-  --espaco-letras-titulo: -0.02em;
-  --altura-linha-abertura: 1.5;
-  --altura-linha-titulo: 1.1;
-  --texto-marca: 15px;
-  --texto-marca-celular: 14px;
-  --texto-cartao: 19px;
-  --texto-cartao-celular: 17px;
-  --texto-abertura: 20px;
-  --texto-abertura-celular: 17px;
-  --texto-numero: 34px;
-  --texto-numero-celular: 24px;
-  --texto-titulo: 44px;
-  --texto-titulo-celular: 30px;
-
-  --raio-pequeno: 4px;
-  --raio: 4px;
-  --raio-medio: 4px;
-  --raio-pilula: 4px;
-  --borda-titulo-area: 6px solid var(--cor-linha-forte);
   --recuo-apoio: 16px;
-  --altura-barra: 10px;
+  --altura-barra: 6px;
   --altura-barra-nova: 10px;
 }

@@ -29,6 +29,11 @@ export const reais = (valor) => BRL.format(valor || 0);
 export const pct = (valor) => `${NUMERO.format(valor || 0)}%`;
 export const numero = (valor) => NUMERO.format(valor || 0);
 
+const QUANTIDADE = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 });
+// "3,652 kg", "2 un": vírgula decimal e unidade em minúsculas.
+export const quantidade = (valor, unidade) =>
+  `${QUANTIDADE.format(valor || 0)} ${(unidade || "").toLowerCase()}`.trim();
+
 export function nomeMes(mes) {
   const [ano, numeroMes] = mes.split("-");
   return `${MESES[Number(numeroMes) - 1]} de ${ano}`;
@@ -70,10 +75,6 @@ export function el(tag, { classe, texto } = {}, filhos = []) {
   if (texto !== undefined && texto !== null) elemento.textContent = String(texto);
   for (const filho of filhos) if (filho) elemento.appendChild(filho);
   return elemento;
-}
-
-export function linhaDeTexto(celulas) {
-  return el("tr", {}, celulas.map((texto) => el("td", { texto })));
 }
 
 export function setStatus(mensagem) {

@@ -64,25 +64,6 @@ a:hover { color: var(--cor-destaque-forte); }
   text-decoration: none;
 }
 .navegacao a:hover { color: var(--cor-texto); }
-/* Tema: botão pequeno, só com o ícone (aria-label e aria-pressed no HTML). */
-.botao-tema {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--tamanho-botao-tema);
-  height: var(--tamanho-botao-tema);
-  padding: 0;
-  border: var(--borda-fina) solid var(--cor-linha-campo);
-  border-radius: var(--raio-pilula);
-  background: none;
-  color: var(--cor-texto-secundario);
-  cursor: pointer;
-}
-.botao-tema svg { width: var(--tamanho-icone-tema); height: var(--tamanho-icone-tema); }
-.botao-tema circle { fill: none; stroke: currentColor; stroke-width: 2; }
-.botao-tema path { fill: currentColor; }
-.botao-tema:hover { color: var(--cor-texto); border-color: var(--cor-texto); }
-.botao-tema[aria-pressed="true"] { color: var(--cor-destaque); border-color: var(--cor-destaque); background: var(--cor-destaque-fundo); }
 
 .navegacao a[aria-current="page"] {
   color: var(--cor-texto);
@@ -138,6 +119,9 @@ a:hover { color: var(--cor-destaque-forte); }
   gap: var(--esp-11) var(--esp-12);
 }
 
+/* Na área Notas, o "Ler nota" do cabeçalho seria repetido: some. */
+body[data-area="notas"] .botao-cabecalho { visibility: hidden; }
+
 /* Celular: coluna única, menu logo abaixo do cabeçalho. */
 @media (max-width: 720px) {
   .cabecalho-interno {
@@ -149,7 +133,6 @@ a:hover { color: var(--cor-destaque-forte); }
   }
   .marca { font-size: var(--texto-marca-celular); white-space: nowrap; }
   .botao-cabecalho { grid-row: 1; grid-column: 2; }
-  .botao-tema { grid-row: 2; grid-column: 2; justify-self: end; }
   .navegacao {
     grid-column: 1;
     grid-row: 2;

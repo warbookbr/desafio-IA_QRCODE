@@ -18,6 +18,7 @@ function mostrarArea(area, rolar) {
     if (link.dataset.area === area) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
+  document.body.dataset.area = area;
   if (rolar) window.scrollTo({ top: 0 });
 }
 

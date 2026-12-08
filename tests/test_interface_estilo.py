@@ -96,32 +96,52 @@ def test_fontes_sao_locais_e_tem_licenca():
         assert (PASTA_STATIC / relativo).is_file(), relativo
     assert not re.search(r"url\(\s*[\"']?(?:https?:)?//", fontes)
     familias = set(re.findall(r"font-family:\s*\"?([\w ]+?)\"?;", fontes))
-    assert familias == {"Source Serif 4", "Source Sans 3", "Archivo"}
-    for licenca, nome in (("OFL-Source.txt", "Source"), ("OFL-Archivo.txt", "Archivo")):
-        texto = (PASTA_STATIC / "vendor" / "fontes" / licenca).read_text(encoding="utf-8")
-        assert "Open Font License" in texto and nome in texto
+    assert familias == {"Source Serif 4", "Source Sans 3"}
+    texto = (PASTA_STATIC / "vendor" / "fontes" / "OFL-Source.txt").read_text(encoding="utf-8")
+    assert "Open Font License" in texto and "Source" in texto
 
 
-def _variaveis_do_bloco(seletor: str) -> set[str]:
+def _cores_de_tokens() -> dict[str, str]:
     texto = COMENTARIO_CSS.sub("", TOKENS.read_text(encoding="utf-8"))
-    bloco = re.search(re.escape(seletor) + r"\s*\{([^}]*)\}", texto)
-    assert bloco, f"bloco {seletor} não encontrado em tokens.css"
-    return set(re.findall(r"(--[\w-]+)\s*:", bloco.group(1)))
+    return dict(re.findall(r"(--cor-[\w-]+)\s*:\s*(#[0-9A-Fa-f]{6})\s*;", texto))
 
 
-def test_tema_contraste_define_todas_as_variaveis_do_tema_papel():
-    papel = _variaveis_do_bloco(':root, :root[data-tema="papel"]')
-    contraste = _variaveis_do_bloco(':root[data-tema="contraste"]')
-    assert len(papel) > 40
-    assert papel == contraste, (
-        f"só no papel: {papel - contraste}; só no contraste: {contraste - papel}"
-    )
+def _luminancia(hexa: str) -> float:
+    canais = [int(hexa[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    lineares = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in canais]
+    return 0.2126 * lineares[0] + 0.7152 * lineares[1] + 0.0722 * lineares[2]
 
 
-def test_tema_e_aplicado_antes_de_desenhar_e_o_padrao_e_papel():
+def _contraste(a: str, b: str) -> float:
+    claro, escuro = sorted((_luminancia(a), _luminancia(b)), reverse=True)
+    return (claro + 0.05) / (escuro + 0.05)
+
+
+def test_um_tema_so_sem_alternador_nem_fonte_do_tema_antigo():
     html = (PASTA_STATIC / "index.html").read_text(encoding="utf-8")
-    cabeca = html.split("</head>")[0]
-    assert cabeca.index("/static/tema_inicial.js") < cabeca.index('rel="stylesheet"')
-    inicial = (PASTA_STATIC / "tema_inicial.js").read_text(encoding="utf-8")
-    assert "localStorage" in inicial and '"papel"' in inicial
-    assert 'id="btn-tema"' in html and 'aria-pressed="false"' in html
+    tokens = TOKENS.read_text(encoding="utf-8")
+    assert "data-tema" not in tokens and "data-tema" not in html
+    assert "btn-tema" not in html and "tema_inicial.js" not in html
+    assert not (PASTA_STATIC / "tema.js").exists()
+    assert not (PASTA_STATIC / "tema_inicial.js").exists()
+    assert not list((PASTA_STATIC / "vendor" / "fontes").glob("*rchivo*"))
+
+
+def test_cores_nova_tem_luminosidades_bem_separadas():
+    cores = _cores_de_tokens()
+    natura = cores["--cor-nova-in-natura"]
+    processado = cores["--cor-nova-processado"]
+    ultra = cores["--cor-nova-ultraprocessado"]
+    # Os três grupos principais se distinguem pela luminosidade, não só pelo tom.
+    assert _contraste(natura, processado) >= 1.8
+    assert _contraste(natura, ultra) >= 2.0
+    assert _contraste(processado, ultra) >= 4.5
+    # O processado não some na barra sobre o fundo do papel.
+    assert _contraste(processado, cores["--cor-superficie"]) >= 1.8
+
+
+def test_selo_de_atencao_nao_usa_o_ambar_da_faixa_de_exemplo():
+    cores = _cores_de_tokens()
+    atencao = {cores["--cor-status-atencao"], cores["--cor-status-atencao-fundo"]}
+    faixa = {cores["--cor-aviso-fundo"], cores["--cor-aviso-borda"], cores["--cor-aviso-contorno"]}
+    assert not atencao & faixa

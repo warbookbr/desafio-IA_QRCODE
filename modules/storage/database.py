@@ -47,6 +47,10 @@ CREATE TABLE IF NOT EXISTS itens_nota (
     eh_alimento INTEGER NOT NULL,
     categoria_financeira TEXT NOT NULL,
     classificacao_nutricional TEXT NOT NULL,
+    origem_classificacao TEXT,
+    classificacao_do_cache INTEGER NOT NULL DEFAULT 0,
+    certeza_categoria REAL,
+    certeza_nova REAL,
     FOREIGN KEY (nota_id) REFERENCES notas_fiscais(id) ON DELETE CASCADE
 );
 
@@ -58,6 +62,8 @@ CREATE TABLE IF NOT EXISTS cache_classificacao (
     classificacao_nutricional TEXT NOT NULL,
     origem TEXT NOT NULL DEFAULT 'regras',
     versao TEXT,
+    certeza_categoria REAL,
+    certeza_nova REAL,
     atualizado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -156,6 +162,21 @@ def _migrar(conn: sqlite3.Connection) -> None:
         )
     if "versao" not in colunas_cache:
         conn.execute("ALTER TABLE cache_classificacao ADD COLUMN versao TEXT")
+    # Certeza do modelo próprio (Etapa 4.3 do plano 007). Bancos antigos ficam com NULL:
+    # a tela mostra a origem sem a certeza.
+    for coluna in ("certeza_categoria", "certeza_nova"):
+        if coluna not in colunas_cache:
+            conn.execute(f"ALTER TABLE cache_classificacao ADD COLUMN {coluna} REAL")
+    colunas_itens = _colunas(conn, "itens_nota")
+    novas_itens = {
+        "origem_classificacao": "TEXT",
+        "classificacao_do_cache": "INTEGER NOT NULL DEFAULT 0",
+        "certeza_categoria": "REAL",
+        "certeza_nova": "REAL",
+    }
+    for coluna, tipo in novas_itens.items():
+        if coluna not in colunas_itens:
+            conn.execute(f"ALTER TABLE itens_nota ADD COLUMN {coluna} {tipo}")
 
 
 def init_db(db_path: str | None = None) -> Path:

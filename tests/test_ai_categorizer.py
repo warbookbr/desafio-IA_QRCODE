@@ -329,3 +329,42 @@ def test_regra_de_reaproveitamento_do_cache(
         versao=versao_cache,
     )
     assert cache_serve(cache, OrigemClassificacao(origem_atual), versao_atual) is serve
+
+
+def test_procedencia_do_modelo_e_do_cache_com_certeza(
+    temp_db: Path, pasta_modelo_pequeno: Path, tmp_path: Path, monkeypatch
+):
+    _usar_modelo(monkeypatch, pasta_modelo_pequeno, tmp_path / "modelo", limite=0.0)
+
+    primeira = categorizar_itens([_item("BANANA PRATA KG")])[0]
+    assert primeira["origem_classificacao"] == "modelo_proprio"
+    assert primeira["classificacao_do_cache"] is False
+    assert 0.0 < primeira["certeza_categoria"] <= 1.0
+    assert 0.0 < primeira["certeza_nova"] <= 1.0
+
+    # Na segunda vez vem do cache, com a mesma origem e a mesma certeza.
+    segunda = categorizar_itens([_item("BANANA PRATA KG")])[0]
+    assert segunda["origem_classificacao"] == "modelo_proprio"
+    assert segunda["classificacao_do_cache"] is True
+    assert segunda["certeza_categoria"] == primeira["certeza_categoria"]
+
+
+def test_procedencia_abaixo_do_limite_guarda_a_certeza_baixa(
+    temp_db: Path, pasta_modelo_pequeno: Path, tmp_path: Path, monkeypatch
+):
+    _usar_modelo(monkeypatch, pasta_modelo_pequeno, tmp_path / "modelo", limite=1.01)
+    item = categorizar_itens([_item("BANANA PRATA KG")])[0]
+    # "Não identificado": o modelo não teve certeza suficiente, e a tela mostra quanto.
+    assert item["categoria_financeira"] == "Não identificado"
+    assert item["origem_classificacao"] == "modelo_proprio"
+    assert item["certeza_categoria"] < 1.01
+
+
+def test_procedencia_das_regras_sem_certeza(temp_db: Path, monkeypatch):
+    from modules.ai_categorizer import classifier
+
+    monkeypatch.setattr(classifier, "carregar_modelo", lambda: None)
+    item = categorizar_itens([_item("BANANA PRATA KG")])[0]
+    assert item["origem_classificacao"] == "regras"
+    assert item["classificacao_do_cache"] is False
+    assert item["certeza_categoria"] is None and item["certeza_nova"] is None

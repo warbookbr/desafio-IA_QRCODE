@@ -1,19 +1,25 @@
-// Resumo em camadas: as quatro seções do mês vêm recolhidas, cada uma com o título, a linha
-// do escopo, uma prévia dos dados e uma silhueta apagada do gráfico. O botão da seção (com
-// aria-expanded e aria-controls) abre e fecha; o localStorage guarda quais ficam abertas.
-// "Abrir tudo" e "Recolher tudo" valem para as seções visíveis.
+// Resumo em camadas: quatro seções com o título, a linha do escopo e, fechadas, uma prévia
+// dos dados. No computador vêm abertas; no celular (mesmo ponto de corte do CSS), recolhidas.
+// O botão da seção (com aria-expanded e aria-controls) abre e fecha; depois que a pessoa
+// mexe, o localStorage guarda quais ficam abertas. "Abrir tudo" e "Recolher tudo" valem
+// para as seções visíveis.
 import { el, porId } from "./util.js";
 
 const CHAVE = "nfce-camadas-abertas";
+// Mesmo ponto de corte de camadas.css e base.css (celular: até 720px).
+const CELULAR = "(max-width: 720px)";
 let aoAbrir = () => {};
 
+// Seções abertas guardadas; sem escolha guardada, todas no computador e nenhuma no celular.
 function lerAbertas() {
   try {
-    const abertas = JSON.parse(localStorage.getItem(CHAVE) || "[]");
-    return new Set(Array.isArray(abertas) ? abertas : []);
+    const guardadas = JSON.parse(localStorage.getItem(CHAVE));
+    if (Array.isArray(guardadas)) return new Set(guardadas);
   } catch {
-    return new Set();
+    // Valor estragado: vale o padrão.
   }
+  const todas = secoes().map((s) => s.dataset.camada);
+  return new Set(window.matchMedia(CELULAR).matches ? [] : todas);
 }
 
 function guardarAbertas() {
@@ -34,7 +40,7 @@ function seta() {
   return svg;
 }
 
-// Completa o cabeçalho: a prévia embaixo do escopo e, à direita, a silhueta e a seta. O
+// Completa o cabeçalho: a prévia embaixo do escopo e, à direita, a seta. O
 // botão (só o título) cobre o cabeçalho inteiro pelo CSS; o "?" da NOVA fica por cima dele,
 // fora do botão (botão dentro de botão não vale).
 function prepararCabeca(secao) {
@@ -43,10 +49,7 @@ function prepararCabeca(secao) {
   const botao = cabeca.querySelector(".camada-botao");
   const previa = el("p", { classe: "camada-previa" });
   previa.id = `previa-${chave}`;
-  const silhueta = el("span", { classe: "silhueta" });
-  silhueta.id = `silhueta-${chave}`;
-  silhueta.setAttribute("aria-hidden", "true");
-  cabeca.append(previa, silhueta, seta());
+  cabeca.append(previa, seta());
   botao.setAttribute("aria-describedby", previa.id);
   return botao;
 }

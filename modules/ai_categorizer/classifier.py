@@ -17,6 +17,8 @@ from modules.ai_categorizer.schemas import (
     ClassificacaoNOVA,
     ItemCategorizadoIA,
     OrigemClassificacao,
+    PrevisaoModelo,
+    ProcedenciaItem,
 )
 from modules.storage.repository import buscar_cache_item, salvar_cache_item
 
@@ -38,15 +40,18 @@ def _tem_nao_identificado(classif: ItemCategorizadoIA) -> bool:
 
 def _classificar_com_modelo(
     modelo: ModeloItens, descricoes: list[str]
-) -> dict[str, ItemCategorizadoIA]:
+) -> dict[str, tuple[ItemCategorizadoIA, PrevisaoModelo]]:
     previsoes = modelo.prever(descricoes)
     return {
-        desc: ItemCategorizadoIA(
-            descricao_original=desc,
-            nome_padronizado=padronizar_nome(desc),
-            eh_alimento=prev.eh_alimento,
-            categoria_financeira=prev.categoria_financeira,
-            classificacao_nutricional=prev.classificacao_nutricional,
+        desc: (
+            ItemCategorizadoIA(
+                descricao_original=desc,
+                nome_padronizado=padronizar_nome(desc),
+                eh_alimento=prev.eh_alimento,
+                categoria_financeira=prev.categoria_financeira,
+                classificacao_nutricional=prev.classificacao_nutricional,
+            ),
+            prev,
         )
         for desc, prev in zip(descricoes, previsoes, strict=True)
     }
@@ -83,7 +88,11 @@ def categorizar_itens(
     itens: list[dict[str, Any]],
     db_path: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Enriquece os itens da NFC-e: cache -> modelo próprio -> plano B por regras."""
+    """Enriquece os itens da NFC-e: cache -> modelo próprio -> plano B por regras.
+
+    Cada item ganha também a procedência da classificação (`ProcedenciaItem`): quem
+    classificou, se veio do cache e a certeza do modelo, quando houver.
+    """
     modelo = carregar_modelo()
     if modelo is not None:
         origem_atual, versao_atual = OrigemClassificacao.MODELO_PROPRIO, modelo.versao
@@ -97,19 +106,26 @@ def categorizar_itens(
         desc = item["descricao_original"]
         cache = _ler_cache(desc, db_path)
         if cache and cache_serve(cache, origem_atual, versao_atual):
+            procedencia = ProcedenciaItem(
+                origem=cache.origem,
+                do_cache=True,
+                certeza_categoria=cache.certeza_categoria,
+                certeza_nova=cache.certeza_nova,
+            )
             resultados[idx] = {
                 **item,
                 "nome_padronizado": cache.nome_padronizado,
                 "eh_alimento": cache.eh_alimento,
                 "categoria_financeira": cache.categoria_financeira.value,
                 "classificacao_nutricional": cache.classificacao_nutricional.value,
+                **procedencia.como_campos(),
             }
         else:
             pendentes.append((idx, desc))
 
     if pendentes:
         descricoes_unicas = list(dict.fromkeys(desc for _, desc in pendentes))
-        mapa_modelo: dict[str, ItemCategorizadoIA] = {}
+        mapa_modelo: dict[str, tuple[ItemCategorizadoIA, PrevisaoModelo]] = {}
         if modelo is not None:
             try:
                 mapa_modelo = _classificar_com_modelo(modelo, descricoes_unicas)
@@ -119,11 +135,17 @@ def categorizar_itens(
 
         for idx, desc in pendentes:
             if desc in mapa_modelo:
-                classif = mapa_modelo[desc]
+                classif, previsao = mapa_modelo[desc]
                 origem, versao = OrigemClassificacao.MODELO_PROPRIO, versao_atual
+                procedencia = ProcedenciaItem(
+                    origem=origem,
+                    certeza_categoria=previsao.certeza_categoria,
+                    certeza_nova=previsao.certeza_nova,
+                )
             else:
                 classif = classificar_por_regras(desc)
                 origem, versao = OrigemClassificacao.REGRAS, VERSAO_REGRAS
+                procedencia = ProcedenciaItem(origem=origem)
             payload = {
                 "nome_padronizado": classif.nome_padronizado,
                 "eh_alimento": classif.eh_alimento,
@@ -134,8 +156,16 @@ def categorizar_itens(
             # na próxima vez (por exemplo, por um modelo mais novo).
             if not _tem_nao_identificado(classif):
                 salvar_cache_item(
-                    desc, {**payload, "origem": origem.value, "versao": versao}, db_path=db_path
+                    desc,
+                    {
+                        **payload,
+                        "origem": origem.value,
+                        "versao": versao,
+                        "certeza_categoria": procedencia.certeza_categoria,
+                        "certeza_nova": procedencia.certeza_nova,
+                    },
+                    db_path=db_path,
                 )
-            resultados[idx] = {**itens[idx], **payload}
+            resultados[idx] = {**itens[idx], **payload, **procedencia.como_campos()}
 
     return [resultados[i] for i in range(len(itens))]

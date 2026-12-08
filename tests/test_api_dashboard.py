@@ -239,9 +239,34 @@ def test_resumo_em_camadas_tem_botoes_acessiveis():
     assert ":focus-visible" in camadas and ":focus " not in camadas
 
 
-def test_botao_de_tema_e_so_icone_com_rotulo_acessivel():
+def test_secoes_abertas_no_computador_e_recolhidas_no_celular():
+    camadas = (PASTA_STATIC / "camadas.js").read_text(encoding="utf-8")
+    assert 'CELULAR = "(max-width: 720px)"' in camadas and "matchMedia(CELULAR)" in camadas
+    assert "localStorage" in camadas
+    css = (PASTA_STATIC / "camadas.css").read_text(encoding="utf-8")
+    assert "@media (max-width: 720px)" in css
+    assert "silhueta" not in camadas and "silhueta" not in css
+
+
+def test_nota_lida_mostra_selo_nova_e_quem_classificou():
     html = (PASTA_STATIC / "index.html").read_text(encoding="utf-8")
-    botao = re.search(r'<button[^>]*id="btn-tema"[^>]*>(.*?)</button>', html, re.S)
-    assert botao and 'aria-label="Tema de contraste"' in botao.group(0)
-    assert 'aria-pressed="false"' in botao.group(0)
-    assert re.sub(r"<[^>]+>", "", botao.group(1)).strip() == ""
+    assert "<th>Quem classificou</th>" in html
+    assert 'class="resumo-texto texto-nota"' in html
+    codigo = (PASTA_STATIC / "nota_lida.js").read_text(encoding="utf-8")
+    for nome in ("In natura", "Ingrediente", "Processado", "Ultraprocessado"):
+        assert f'"{nome}"]' in codigo
+    for origem in ("modelo_proprio", "regras", "ia_externa", "agente"):
+        assert f"{origem}:" in codigo
+    assert "classificacao_do_cache" in codigo and "certeza_categoria" in codigo
+    assert "O modelo não teve certeza" in codigo
+
+
+def test_modo_de_exemplo_le_a_nota_de_exemplo_sem_a_leitura_real():
+    html = (PASTA_STATIC / "index.html").read_text(encoding="utf-8")
+    assert 'id="btn-ler-exemplo"' in html and "scan-bloqueado" not in html
+    leitura = (PASTA_STATIC / "leitura.js").read_text(encoding="utf-8")
+    assert '"/api/exemplos/ler-nota"' in leitura
+    assert 'mostrar(porId("scan-form"), !exemplo)' in leitura
+    resumo = (PASTA_STATIC / "resumo.js").read_text(encoding="utf-8")
+    assert "Texto montado pelo app a partir dos números." in resumo
+    assert "Texto reescrito pela IA externa a partir dos números do app." in resumo

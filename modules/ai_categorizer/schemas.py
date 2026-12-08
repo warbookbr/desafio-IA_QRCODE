@@ -62,6 +62,31 @@ class ClassificacaoEmCache(BaseModel):
     classificacao_nutricional: ClassificacaoNOVA
     origem: OrigemClassificacao
     versao: str | None = None
+    certeza_categoria: float | None = Field(default=None, ge=0.0, le=1.0)
+    certeza_nova: float | None = Field(default=None, ge=0.0, le=1.0)
+
+
+class ProcedenciaItem(BaseModel):
+    """De onde veio a classificação de um item, para mostrar na tela.
+
+    `origem`: quem classificou (modelo próprio, regras, IA externa ou agente).
+    `do_cache`: se a classificação foi reaproveitada do cache (com a origem de quem a fez).
+    `certeza_*`: certeza do modelo próprio (0 a 1); None para regras e bancos antigos.
+    """
+
+    origem: OrigemClassificacao
+    do_cache: bool = False
+    certeza_categoria: float | None = Field(default=None, ge=0.0, le=1.0)
+    certeza_nova: float | None = Field(default=None, ge=0.0, le=1.0)
+
+    def como_campos(self) -> dict:
+        """Campos com os nomes das colunas de `itens_nota`."""
+        return {
+            "origem_classificacao": self.origem.value,
+            "classificacao_do_cache": self.do_cache,
+            "certeza_categoria": self.certeza_categoria,
+            "certeza_nova": self.certeza_nova,
+        }
 
 
 class PrevisaoModelo(BaseModel):

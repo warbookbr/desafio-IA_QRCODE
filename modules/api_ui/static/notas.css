@@ -18,6 +18,36 @@
 .campo-arquivo { position: relative; }
 .campo-arquivo:focus-within { box-shadow: var(--sombra-foco); }
 
+/* Dados de exemplo: um botão lê a nota da SEFAZ simulada no lugar das abas. */
+.leitura-exemplo { justify-content: space-between; color: var(--cor-texto-suave); }
+.leitura-exemplo > span { flex: 1 1 var(--largura-nome-foto); max-width: var(--largura-texto); }
+
+/* Nota lida: o texto da nota no estilo do parágrafo de abertura do Resumo. */
+.texto-nota { margin-bottom: var(--esp-6); }
+
+/* Selo da NOVA: marcador na cor do grupo (a mesma do gráfico) e o nome curto. */
+.selo-nova { background: var(--cor-status-neutro-fundo); color: var(--cor-texto); }
+.selo-nova::before {
+  content: "";
+  width: var(--tamanho-marcador);
+  height: var(--tamanho-marcador);
+  border-radius: var(--raio-pilula);
+}
+.selo-nova-in_natura::before { background: var(--cor-nova-in-natura); }
+.selo-nova-ingrediente::before { background: var(--cor-nova-ingrediente); }
+.selo-nova-processado::before { background: var(--cor-nova-processado); }
+.selo-nova-ultraprocessado::before { background: var(--cor-nova-ultraprocessado); }
+
+/* Quem classificou: discreto, sem cor de status; a explicação completa fica no title. */
+.selo-origem {
+  border: var(--borda-fina) solid var(--cor-linha);
+  color: var(--cor-texto-secundario);
+  font-weight: var(--peso-normal);
+  cursor: help;
+}
+.nota-explicacao { display: block; font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
+.sem-quebra { white-space: nowrap; }
+
 .camera-box { width: 100%; max-width: var(--largura-camera); display: flex; flex-direction: column; gap: var(--esp-3); }
 
 /* Histórico: cada nota é uma linha, com pontilhado entre o local e o valor (como no
@@ -72,4 +102,17 @@
   .historico-lista summary { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--esp-2); }
   .historico-lista .data { grid-column: 1 / -1; font-size: var(--texto-pequeno); }
   .historico-lista .caixa-texto { margin: 0 0 var(--esp-3); }
+  /* Itens da nota lida em blocos: o nome numa linha, o resto (com os selos) logo abaixo. */
+  .tabela-itens thead { display: none; }
+  .tabela-itens tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--esp-1) var(--esp-3);
+    padding: var(--esp-3) 0;
+    border-top: var(--borda-fina) solid var(--cor-linha-clara);
+  }
+  .tabela-itens td { padding: 0; border-top: none; }
+  .tabela-itens td:first-child { flex-basis: 100%; font-weight: var(--peso-forte); }
+  .tabela-itens .nota-explicacao { display: inline; margin-left: var(--esp-1); }
 }

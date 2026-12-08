@@ -1,6 +1,7 @@
-// Leitura da nota (área Notas): abas "Colar link", "Enviar foto" e "Usar a câmera", e o
-// resultado da nota lida.
-import { api, estado, linhaDeTexto, mensagemDeErro, mostrar, porId, reais, setStatus } from "./util.js";
+// Leitura da nota (área Notas): abas "Colar link", "Enviar foto" e "Usar a câmera". Nos dados
+// de exemplo, um botão lê uma nota da SEFAZ simulada (sem internet) e grava só no banco de exemplo.
+import { renderizarNotaLida } from "./nota_lida.js";
+import { api, estado, mensagemDeErro, mostrar, porId, setStatus } from "./util.js";
 
 const ABAS = ["link", "foto", "camera"];
 const SEM_FOTO = "Nenhuma foto escolhida. Use uma foto nítida do QR Code.";
@@ -8,22 +9,22 @@ const SEM_FOTO = "Nenhuma foto escolhida. Use uma foto nítida do QR Code.";
 let leitorQr = null;
 let aoSalvarNota = async () => {};
 
-function renderizarItens(itens) {
-  const tbody = porId("itens-tbody");
-  tbody.replaceChildren();
-  for (const item of itens || []) {
-    tbody.appendChild(linhaDeTexto([
-      item.nome_padronizado,
-      `${item.quantidade} ${item.unidade}`,
-      reais(item.valor_total),
-      item.categoria_financeira,
-      item.classificacao_nutricional,
-    ]));
-  }
-}
-
 function botoesDeEnvio() {
   return [porId("btn-submit"), porId("btn-enviar-foto")];
+}
+
+// Chama a rota de leitura e mostra a nota lida; serve para a nota real e para a de exemplo.
+async function lerNota(caminho, opcoes) {
+  const resposta = await api(caminho, { method: "POST", ...opcoes });
+  if (!resposta.ok) {
+    setStatus(`Erro: ${mensagemDeErro(resposta.dados, "Falha ao processar a nota.")}`);
+    return;
+  }
+  renderizarNotaLida(resposta.dados.nota);
+  setStatus(resposta.dados.duplicada
+    ? "Esta nota já estava registrada (carregada do histórico)."
+    : "Nota lida e salva.");
+  await aoSalvarNota();
 }
 
 async function enviarNota(formulario) {
@@ -31,25 +32,25 @@ async function enviarNota(formulario) {
   for (const botao of botoes) botao.disabled = true;
   setStatus("Buscando a nota na SEFAZ e classificando os itens...");
   try {
-    const resposta = await api("/api/scan", { method: "POST", body: formulario });
-    if (!resposta.ok) {
-      setStatus(`Erro: ${mensagemDeErro(resposta.dados, "Falha ao processar a nota.")}`);
-      return;
-    }
-    const nota = resposta.dados.nota;
-    mostrar(porId("diagnostico-card"), true);
-    porId("diagnostico-titulo").textContent = `Nota lida: ${nota.estabelecimento || "mercado"}`;
-    porId("diagnostico-texto").textContent = nota.diagnostico_ia || "";
-    renderizarItens(nota.itens);
-    setStatus(resposta.dados.duplicada
-      ? "Esta nota já estava registrada (carregada do histórico)."
-      : "Nota lida e salva.");
-    await aoSalvarNota();
+    await lerNota("/api/scan", { body: formulario });
   } catch (erro) {
     setStatus(`Erro de conexão: ${erro.message}`);
   } finally {
     porId("btn-submit").disabled = false;
     porId("btn-enviar-foto").disabled = porId("file-input").files.length === 0;
+  }
+}
+
+async function lerNotaDeExemplo() {
+  const botao = porId("btn-ler-exemplo");
+  botao.disabled = true;
+  setStatus("Lendo a página da SEFAZ simulada e classificando os itens...");
+  try {
+    await lerNota("/api/exemplos/ler-nota", {});
+  } catch (erro) {
+    setStatus(`Erro de conexão: ${erro.message}`);
+  } finally {
+    botao.disabled = false;
   }
 }
 
@@ -114,20 +115,23 @@ function aoEscolherFoto() {
   porId("btn-enviar-foto").disabled = !arquivo;
 }
 
-// No modo de exemplo não se lê nota: ela iria para o banco de exemplo, não para o seu.
+// No modo de exemplo, a leitura real dá lugar à nota de exemplo (sem internet, banco de exemplo).
 export function atualizarLeitura() {
-  porId("scan-campos").disabled = estado.exemplo;
-  mostrar(porId("scan-bloqueado"), estado.exemplo);
-  if (estado.exemplo) {
-    mostrar(porId("diagnostico-card"), false);
-    setStatus("");
-  }
+  const exemplo = estado.exemplo;
+  porId("scan-campos").disabled = exemplo;
+  mostrar(porId("leitura-exemplo"), exemplo);
+  mostrar(porId("leitura-abas"), !exemplo);
+  mostrar(porId("scan-form"), !exemplo);
+  if (exemplo) pararCamera();
+  mostrar(porId("diagnostico-card"), false);
+  setStatus("");
 }
 
 export function ligarLeitura(depoisDeSalvar) {
   aoSalvarNota = depoisDeSalvar;
   for (const aba of ABAS) porId(`aba-${aba}`).addEventListener("click", () => escolherAba(aba));
-  document.querySelector(".abas").addEventListener("keydown", teclaNasAbas);
+  porId("btn-ler-exemplo").addEventListener("click", lerNotaDeExemplo);
+  porId("leitura-abas").addEventListener("keydown", teclaNasAbas);
   porId("file-input").addEventListener("change", aoEscolherFoto);
 
   porId("scan-form").addEventListener("submit", async (evento) => {

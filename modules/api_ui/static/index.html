@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Monitor de NFC-e</title>
   <link rel="icon" href="data:," />
-  <!-- Aplica o tema guardado antes de desenhar a página (sem piscar). -->
-  <script src="/static/tema_inicial.js"></script>
   <link rel="stylesheet" href="/static/fontes.css" />
   <link rel="stylesheet" href="/static/tokens.css" />
   <link rel="stylesheet" href="/static/base.css" />
@@ -33,8 +31,6 @@
         <a href="#notas" data-area="notas">Notas</a>
         <a href="#perfil" data-area="perfil">Perfil<span class="so-computador"> da casa</span></a>
       </nav>
-      <button type="button" id="btn-tema" class="botao-tema" aria-pressed="false" aria-label="Tema de contraste"
-              title="Tema de contraste"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z"></path></svg></button>
       <a class="botao botao-secundario botao-cabecalho" href="#notas" id="btn-ler-nota">Ler nota</a>
     </div>
   </header>
@@ -51,7 +47,8 @@
     <section id="area-resumo" class="area" data-area="resumo" aria-labelledby="resumo-titulo">
       <section id="oferta-exemplo" class="cartao oferta hidden">
         <h1 class="titulo-area">Ainda não há notas</h1>
-        <p>Leia a primeira nota ou veja como o painel fica com algumas compras de exemplo. Os exemplos ficam num banco separado e não se misturam com as suas notas.</p>
+        <p>Este app lê o QR Code da nota fiscal do mercado, classifica cada item com um modelo próprio que roda no seu computador, sem internet e sem chave de IA, e mostra para onde foi o dinheiro e quanto da comida é ultraprocessada.</p>
+        <p class="texto-apoio">Leia a primeira nota ou veja o painel com compras de exemplo, que ficam num banco separado das suas notas.</p>
         <div class="acoes">
           <button type="button" id="btn-exemplos" class="botao botao-principal">Ver com dados de exemplo</button>
           <a class="botao botao-secundario" href="#notas">Ler a primeira nota</a>
@@ -71,6 +68,7 @@
 
         <section class="cartao abertura" aria-label="Resumo em texto">
           <p id="resumo-texto" class="resumo-texto"></p>
+          <p id="resumo-origem" class="resumo-origem"></p>
         </section>
 
         <p id="sem-notas-mes" class="cartao vazio hidden"></p>
@@ -112,7 +110,7 @@
         </div>
 
         <div id="camadas" class="camadas">
-          <div class="camadas-acoes"><button type="button" id="btn-camadas" class="botao-link">Abrir tudo</button></div>
+          <div class="camadas-acoes"><button type="button" id="btn-camadas" class="botao botao-contorno">Abrir tudo</button></div>
 
           <section id="secao-categorias" class="camada" data-camada="categorias">
             <div class="camada-cabeca"><h2 class="camada-titulo"><button type="button" class="camada-botao" aria-expanded="false" aria-controls="camada-categorias">Para onde vai o dinheiro</button></h2>
@@ -181,8 +179,11 @@
       <section class="cartao" aria-labelledby="ler-titulo">
         <h2 id="ler-titulo" class="titulo-cartao titulo-colado">Ler uma nota</h2>
         <p class="texto-apoio">Use o QR Code impresso na nota fiscal. O app busca os itens no site da SEFAZ.</p>
-        <p id="scan-bloqueado" class="aviso hidden">No modo de exemplo não dá para ler notas. Volte aos seus dados para ler uma nota de verdade.</p>
-        <div class="abas" role="tablist" aria-label="Forma de leitura">
+        <div id="leitura-exemplo" class="leitura-caixa leitura-exemplo hidden">
+          <span>Nos dados de exemplo, a leitura usa uma página da SEFAZ simulada, sem internet: o app extrai os itens, classifica com o modelo próprio e grava só nos dados de exemplo.</span>
+          <button type="button" id="btn-ler-exemplo" class="botao botao-principal">Ler uma nota de exemplo</button>
+        </div>
+        <div id="leitura-abas" class="abas" role="tablist" aria-label="Forma de leitura">
           <button type="button" role="tab" id="aba-link" aria-controls="painel-link" aria-selected="true">Colar link</button>
           <button type="button" role="tab" id="aba-foto" aria-controls="painel-foto" aria-selected="false" tabindex="-1">Enviar foto</button>
           <button type="button" role="tab" id="aba-camera" aria-controls="painel-camera" aria-selected="false" tabindex="-1">Usar a câmera</button>
@@ -194,14 +195,14 @@
                 <input id="url-input" type="text" inputmode="url" autocomplete="off"
                        placeholder="https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=..." />
               </label>
-              <button type="submit" id="btn-submit" class="botao botao-principal">Ler nota</button>
+              <button type="submit" id="btn-submit" class="botao botao-principal">Buscar na SEFAZ</button>
             </div>
             <div id="painel-foto" role="tabpanel" aria-labelledby="aba-foto" class="leitura-caixa" hidden>
               <label class="botao botao-contorno campo-arquivo">Escolher foto
                 <input id="file-input" type="file" accept="image/*" class="visualmente-oculto" />
               </label>
               <span id="foto-nome" class="texto-apoio">Nenhuma foto escolhida. Use uma foto nítida do QR Code.</span>
-              <button type="submit" id="btn-enviar-foto" class="botao botao-principal" disabled>Ler nota</button>
+              <button type="submit" id="btn-enviar-foto" class="botao botao-principal" disabled>Ler a foto</button>
             </div>
             <div id="painel-camera" role="tabpanel" aria-labelledby="aba-camera" class="leitura-caixa leitura-camera" hidden>
               <span>Aponte a câmera para o QR Code da nota.</span>
@@ -218,11 +219,11 @@
 
       <section id="diagnostico-card" class="cartao hidden" aria-labelledby="diagnostico-titulo">
         <h2 id="diagnostico-titulo" class="titulo-cartao">Nota lida</h2>
-        <p id="diagnostico-texto" class="caixa-texto"></p>
+        <p id="diagnostico-texto" class="resumo-texto texto-nota"></p>
         <div class="tabela-rolagem">
-          <table class="tabela">
+          <table class="tabela tabela-itens">
             <thead>
-              <tr><th>Produto</th><th>Qtd</th><th>Total</th><th>Categoria</th><th>Processamento</th></tr>
+              <tr><th>Produto</th><th>Qtd</th><th>Total</th><th>Categoria</th><th>Processamento</th><th>Quem classificou</th></tr>
             </thead>
             <tbody id="itens-tbody"></tbody>
           </table>
@@ -235,7 +236,7 @@
           <span>Data</span><span>Local</span><span class="alinhar-direita">Valor</span>
         </div>
         <div id="historico-lista" class="historico-lista"></div>
-        <p class="texto-apoio">Clique em uma nota para ver o resumo dela.</p>
+        <p class="texto-apoio">Abra uma nota para ver o resumo dela.</p>
         <p id="descontos" class="texto-apoio hidden"></p>
       </section>
     </section>

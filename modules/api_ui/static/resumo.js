@@ -62,14 +62,21 @@ function marcadorDaMedia(diferenca, quanto) {
   ]);
 }
 
-// Legenda curta do gasto: a média dos meses anteriores e o marcador. Mês em andamento: o
-// mesmo período (do dia 1 até hoje) nos dois lados, só descrito; mês fechado: a variação
-// calculada pelo servidor. Sem meses anteriores ou com média zero: "Sem comparação", sem
-// marcador (comparar com zero não diz nada).
-function detalheDoGasto(tend) {
-  if (!tend || !(tend.media_anterior > 0)) return ["Sem comparação"];
-  const media = el("span", { texto: `Média: ${reais(tend.media_anterior)}` });
-  if (tend.em_andamento) return [media, marcadorDaMedia(tend.atual - tend.media_anterior)];
+// Legenda do gasto: a média dos meses anteriores e o marcador. Mês em andamento: o mesmo
+// período (do dia 1 até hoje) nos dois lados, só descrito; mês fechado: a variação calculada
+// pelo servidor. Sem média (sem meses anteriores ou média zero): o motivo, sem marcador.
+function detalheDoGasto(ind) {
+  const tend = ind.financeiro.tendencia;
+  if (!tend) {
+    const primeiro = ind.meses_disponiveis.length && ind.meses_disponiveis[0] === ind.mes;
+    return [primeiro ? "Primeiro mês com notas" : "Sem notas nos 3 meses anteriores"];
+  }
+  if (!(tend.media_anterior > 0)) return [`Nada até o dia ${tend.ate_o_dia} nos meses anteriores`];
+  if (tend.em_andamento) {
+    const media = el("span", { texto: `Média até o dia ${tend.ate_o_dia}: ${reais(tend.media_anterior)}` });
+    return [media, marcadorDaMedia(tend.atual - tend.media_anterior)];
+  }
+  const media = el("span", { texto: `Média dos meses anteriores: ${reais(tend.media_anterior)}` });
   const variacao = tend.variacao_percentual === null
     ? reais(Math.abs(tend.variacao_valor || 0))
     : pct(Math.abs(tend.variacao_percentual));
@@ -80,11 +87,11 @@ function renderizarNumeros(ind) {
   const fin = ind.financeiro;
   const nut = ind.nutricional;
   texto("num-gasto", reais(fin.total_itens));
-  porId("num-gasto-detalhe").replaceChildren(...detalheDoGasto(fin.tendencia));
+  porId("num-gasto-detalhe").replaceChildren(...detalheDoGasto(ind));
 
   const { essenciais, dispensaveis } = fin.divisao;
   texto("num-essenciais", pct(essenciais.percentual));
-  texto("num-essenciais-detalhe", `Dispensáveis: ${reais(dispensaveis.valor)}`);
+  texto("num-essenciais-detalhe", `Dispensáveis: ${pct(dispensaveis.percentual)} do gasto`);
 
   const selo = porId("num-faixa");
   const faixa = nut.faixa_ultraprocessados;
@@ -95,11 +102,15 @@ function renderizarNumeros(ind) {
   texto("num-ultra", temUltra ? pct(nut.percentual_ultraprocessados) : "Sem dado");
   texto("num-ultra-detalhe", !temUltra
     ? "Sem alimentos identificados"
-    : nut.tendencia ? `Média: ${pct(nut.tendencia.media_anterior)}` : "dos alimentos");
+    : nut.tendencia
+      ? `Média dos meses anteriores: ${pct(nut.tendencia.media_anterior)}`
+      : "do valor dos alimentos");
 
   const horti = nut.hortifruti_in_natura;
   texto("num-hortifruti", horti ? pct(horti.percentual) : "Sem dado");
-  texto("num-hortifruti-detalhe", horti ? `${reais(horti.valor)} dos alimentos` : "Sem alimentos identificados");
+  texto("num-hortifruti-detalhe", horti
+    ? `do valor dos alimentos (${reais(horti.valor)})`
+    : "Sem alimentos identificados");
 }
 
 // Perfil vazio: o convite para preencher. Com perfil: os números dele.
@@ -116,6 +127,10 @@ function renderizarIndicadores(resposta) {
   renderizarSeletor(ind);
   renderizarTitulo(ind);
   porId("resumo-texto").textContent = resposta.feedback.texto;
+  // Quem redigiu o texto: o código do app ou a IA externa (só reescreve, com os mesmos números).
+  porId("resumo-origem").textContent = resposta.feedback.origem === "ia_externa"
+    ? "Texto reescrito pela IA externa a partir dos números do app."
+    : "Texto montado pelo app a partir dos números.";
 
   const temNotas = ind.financeiro.total_itens > 0;
   mostrar(porId("resumo-numeros"), temNotas);

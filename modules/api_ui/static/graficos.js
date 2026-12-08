@@ -23,8 +23,8 @@ function rotulo(ponto, comAno, escolhido, ateODia) {
 
 let ultimoPedido = null;
 
-// Redesenha com as cores e a fonte do tema atual (depois de trocar de tema). Espera a fonte
-// do tema carregar, porque o canvas não troca a fonte sozinho.
+// Redesenha com o último pedido (por exemplo, quando a seção do gráfico abre: o canvas
+// oculto tem tamanho zero). Espera a fonte carregar, porque o canvas não a troca sozinho.
 export async function redesenharGrafico() {
   if (!ultimoPedido) return;
   await document.fonts.load(`${variavel("--texto-pequeno")} ${variavel("--fonte")}`);
@@ -51,6 +51,8 @@ export function gastoPorMes(id, serie, mesEscolhido, ateODia) {
         )),
         categoryPercentage: 0.8,
         barPercentage: 0.9,
+        // Com poucos meses, as barras não viram blocos.
+        maxBarThickness: medida("--largura-maxima-barra-grafico"),
       }],
     },
     options: {

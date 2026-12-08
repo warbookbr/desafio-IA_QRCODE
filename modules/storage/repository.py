@@ -38,8 +38,16 @@ def buscar_nota_por_chave(chave_acesso: str, db_path: str | None = None) -> dict
         ).fetchall()
 
         resultado = dict(nota)
-        resultado["itens"] = [dict(item) for item in itens]
+        resultado["itens"] = [_item_lido(item) for item in itens]
         return resultado
+
+
+def _item_lido(linha) -> dict[str, Any]:
+    """Item como sai do banco, com os campos booleanos como bool."""
+    item = dict(linha)
+    item["eh_alimento"] = bool(item["eh_alimento"])
+    item["classificacao_do_cache"] = bool(item.get("classificacao_do_cache"))
+    return item
 
 
 def salvar_nota_completa(
@@ -75,8 +83,10 @@ def salvar_nota_completa(
                 INSERT INTO itens_nota (
                     nota_id, descricao_original, nome_padronizado,
                     quantidade, unidade, valor_unitario, valor_total,
-                    eh_alimento, categoria_financeira, classificacao_nutricional
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    eh_alimento, categoria_financeira, classificacao_nutricional,
+                    origem_classificacao, classificacao_do_cache,
+                    certeza_categoria, certeza_nova
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     nota_id,
@@ -89,6 +99,10 @@ def salvar_nota_completa(
                     1 if item["eh_alimento"] else 0,
                     item["categoria_financeira"],
                     item["classificacao_nutricional"],
+                    item.get("origem_classificacao"),
+                    1 if item.get("classificacao_do_cache") else 0,
+                    item.get("certeza_categoria"),
+                    item.get("certeza_nova"),
                 ),
             )
         return nota_id
@@ -132,8 +146,9 @@ def salvar_cache_item(
             """
             INSERT INTO cache_classificacao (
                 descricao_normalizada, nome_padronizado, eh_alimento,
-                categoria_financeira, classificacao_nutricional, origem, versao
-            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                categoria_financeira, classificacao_nutricional, origem, versao,
+                certeza_categoria, certeza_nova
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(descricao_normalizada) DO UPDATE SET
                 nome_padronizado = excluded.nome_padronizado,
                 eh_alimento = excluded.eh_alimento,
@@ -141,6 +156,8 @@ def salvar_cache_item(
                 classificacao_nutricional = excluded.classificacao_nutricional,
                 origem = excluded.origem,
                 versao = excluded.versao,
+                certeza_categoria = excluded.certeza_categoria,
+                certeza_nova = excluded.certeza_nova,
                 atualizado_em = CURRENT_TIMESTAMP
             """,
             (
@@ -151,6 +168,8 @@ def salvar_cache_item(
                 classificacao["classificacao_nutricional"],
                 classificacao["origem"],
                 classificacao.get("versao"),
+                classificacao.get("certeza_categoria"),
+                classificacao.get("certeza_nova"),
             ),
         )
 

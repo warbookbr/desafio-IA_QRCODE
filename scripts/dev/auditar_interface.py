@@ -1,14 +1,15 @@
 """Auditoria da interface: abre o painel no navegador e lista o que deu errado.
 
 Sobe o servidor de demonstração (scripts/dev/servidor_demo.py), abre o painel com o
-Playwright no tamanho de desktop e de celular, nos dois temas (papel e tinta e contraste,
-conferindo o botão que troca o tema), passa pelas três áreas (Resumo, Notas e
-Perfil da casa), confere o Resumo em camadas (recolhido com prévia, abre pelo teclado e
-pelo "Abrir tudo", o gráfico ganha tamanho ao abrir e o estado volta ao recarregar), confere
-a ajuda "?" (só uma aberta, fecha com Esc e clique fora), simula
-o perfil da casa, lê uma nota pelo link (SEFAZ simulada), confere o voltar do navegador e
-salva screenshots. Sobe também um segundo servidor de demonstração com o banco vazio, para
-conferir a oferta de dados de exemplo, as áreas com os exemplos e a volta aos dados reais. Lista erros do console, erros de JavaScript, requisições que
+Playwright no tamanho de desktop e de celular, passa pelas três áreas (Resumo, Notas e
+Perfil da casa), confere o Resumo em camadas (aberto no computador e recolhido no celular,
+com prévia; abre pelo teclado e pelo "Abrir tudo", o gráfico ganha tamanho ao abrir e o
+estado volta ao recarregar), confere a ajuda "?" (só uma aberta, fecha com Esc e clique
+fora), simula o perfil da casa, lê uma nota pelo link (SEFAZ simulada), confere o voltar do
+navegador e salva screenshots. Sobe também um segundo servidor de demonstração com o banco
+vazio, para conferir a oferta de dados de exemplo, as áreas com os exemplos, a leitura da
+nota de exemplo (tabela com quem classificou cada item) e a volta aos dados reais, que
+continuam vazios. Lista erros do console, erros de JavaScript, requisições que
 falharam (por exemplo, bibliotecas de CDN que não carregaram), respostas com erro e
 rolagem horizontal no celular. Termina com código 1 se encontrar problemas.
 
@@ -31,7 +32,6 @@ Requer `pip install -r requirements-dev.txt` e, uma vez, `python -m playwright i
 from __future__ import annotations
 
 import argparse
-import itertools
 import json
 import os
 import socket
@@ -46,11 +46,6 @@ from urllib.parse import urlparse
 RAIZ = Path(__file__).resolve().parents[2]
 SERVIDOR_DEMO = RAIZ / "scripts" / "dev" / "servidor_demo.py"
 PASTA_PADRAO = RAIZ / "auditoria_interface"
-
-# Temas do painel: "papel" é o padrão; "contraste" é escolhido pelo botão do cabeçalho e
-# guardado no localStorage. Os screenshots do contraste levam "_contraste" no nome.
-TEMAS = ("papel", "contraste")
-CHAVE_TEMA = "nfce-tema"
 
 TELAS = {
     "desktop": {"viewport": {"width": 1366, "height": 900}},
@@ -174,13 +169,9 @@ def _local(url: str, base: str) -> bool:
     return urlparse(url).netloc == urlparse(base).netloc or url.startswith(("data:", "blob:"))
 
 
-def _abrir_pagina(
-    navegador, opcoes: dict, base: str, sem_internet: bool, relatorio, prefixo, tema="papel"
-):
-    """Contexto novo do navegador, com o tema escolhido e os ouvintes do relatório."""
+def _abrir_pagina(navegador, opcoes: dict, base: str, sem_internet: bool, relatorio, prefixo):
+    """Contexto novo do navegador, com os ouvintes do relatório."""
     contexto = navegador.new_context(**opcoes)
-    if tema != "papel":
-        contexto.add_init_script(f"window.localStorage.setItem('{CHAVE_TEMA}', '{tema}')")
     if sem_internet:
         contexto.route(
             "**/*",
@@ -256,29 +247,6 @@ def _conferir_ajuda(pagina, relatorio: Relatorio, prefixo: str) -> None:
         relatorio.problemas_de_layout.append(f"{prefixo} ajuda não fechou ao clicar fora")
 
 
-def _conferir_tema(pagina, tema: str, relatorio: Relatorio, prefixo: str) -> None:
-    """O tema pedido foi aplicado, e o botão do cabeçalho troca e destroca o tema."""
-    atual = pagina.evaluate("document.documentElement.dataset.tema")
-    if atual != tema:
-        relatorio.problemas_de_layout.append(f"{prefixo} tema aplicado: {atual}, pedido: {tema}")
-    outro = "papel" if tema == "contraste" else "contraste"
-    for esperado in (outro, tema):
-        pagina.click("#btn-tema")
-        _esperar_rede(pagina)
-        aplicado = pagina.evaluate("document.documentElement.dataset.tema")
-        pressionado = pagina.get_attribute("#btn-tema", "aria-pressed")
-        guardado = pagina.evaluate(f"window.localStorage.getItem('{CHAVE_TEMA}')")
-        if (aplicado, pressionado, guardado) != (
-            esperado,
-            str(esperado == "contraste").lower(),
-            esperado,
-        ):
-            relatorio.problemas_de_layout.append(
-                f"{prefixo} botão de tema: {aplicado}, aria-pressed={pressionado}, "
-                f"guardado={guardado}; esperado {esperado}"
-            )
-
-
 def _conferir_grafico(pagina, relatorio: Relatorio, prefixo: str) -> None:
     """O gráfico ocupa a largura do conteúdo da seção aberta."""
     larguras = pagina.evaluate(
@@ -292,26 +260,43 @@ def _conferir_grafico(pagina, relatorio: Relatorio, prefixo: str) -> None:
 
 
 def _conferir_gasto(pagina, relatorio: Relatorio, prefixo: str) -> None:
-    """Sem média (zero) ou sem comparação: "Sem comparação" e nenhum marcador."""
+    """Sem média (zero) ou sem meses para comparar: texto que diz o caso e nenhum marcador.
+    O texto de abertura diz quem o redigiu."""
     detalhe = pagina.inner_text("#num-gasto-detalhe")
     marcadores = pagina.locator("#num-gasto-detalhe .selo").count()
-    if "R$ 0,00" in detalhe or (detalhe.strip() == "Sem comparação" and marcadores):
+    sem_media = detalhe.strip() in ("Primeiro mês com notas", "Sem notas nos 3 meses anteriores")
+    if "R$ 0,00" in detalhe or (sem_media and marcadores):
         relatorio.problemas_de_layout.append(f"{prefixo} cartão do gasto: {detalhe!r}")
+    if not pagina.inner_text("#resumo-origem").startswith("Texto "):
+        relatorio.problemas_de_layout.append(f"{prefixo} Resumo sem dizer quem redigiu o texto")
+
+
+def _abertas(pagina) -> int:
+    return pagina.locator(".camada:visible .camada-botao[aria-expanded='true']").count()
 
 
 def _conferir_camadas(pagina, pasta, nome_tela, relatorio: Relatorio, prefixo: str) -> None:
-    """Resumo em camadas: tudo recolhido com prévia; abre pelo teclado e pelo "Abrir tudo";
-    o gráfico ganha tamanho ao abrir e o estado volta depois de recarregar a página."""
+    """Resumo em camadas: aberto no computador e recolhido no celular; cada seção tem prévia;
+    abre pelo teclado e pelo "Abrir tudo"; o gráfico ganha tamanho ao abrir e o estado
+    escolhido volta depois de recarregar a página."""
     problemas = relatorio.problemas_de_layout
     _conferir_gasto(pagina, relatorio, prefixo)
     secoes = pagina.locator(".camada:visible")
-    if pagina.locator(".camada-botao[aria-expanded='true']").count():
-        problemas.append(f"{prefixo} camadas: alguma seção começou aberta")
+    esperadas = 0 if nome_tela == "celular" else secoes.count()
+    if _abertas(pagina) != esperadas:
+        problemas.append(
+            f"{prefixo} camadas: {_abertas(pagina)} abertas no início, e não {esperadas}"
+        )
+    if _abertas(pagina):
+        pagina.click("#btn-camadas")  # "Recolher tudo"
+        if _abertas(pagina) or pagina.inner_text("#btn-camadas") != "Abrir tudo":
+            problemas.append(f"{prefixo} camadas: Recolher tudo deixou seções abertas")
     for i in range(secoes.count()):
         if not secoes.nth(i).locator(".camada-previa").inner_text().strip():
             problemas.append(f"{prefixo} camadas: seção {i + 1} sem prévia")
+    relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_painel_recolhido"))
 
-    # Uma seção pelo teclado: "Gasto por mês", que tem o gráfico.
+    # Uma seção pelo teclado: "Gasto por mês", que tem o gráfico. Ela volta sozinha ao recarregar.
     pagina.focus("#secao-mes .camada-botao")
     pagina.keyboard.press("Enter")
     _visivel(pagina, "#camada-mes")
@@ -320,23 +305,40 @@ def _conferir_camadas(pagina, pasta, nome_tela, relatorio: Relatorio, prefixo: s
     pagina.evaluate("document.activeElement.blur()")
     _conferir_grafico(pagina, relatorio, prefixo)
     relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_painel_uma_aberta"))
-
-    pagina.click("#btn-camadas")
-    abertas = pagina.locator(".camada:visible .camada-botao[aria-expanded='true']").count()
-    if abertas != secoes.count() or pagina.inner_text("#btn-camadas") != "Recolher tudo":
-        problemas.append(f"{prefixo} camadas: Abrir tudo abriu {abertas} de {secoes.count()}")
     pagina.reload(wait_until="load")
     _visivel(pagina, "#resumo-painel")
     _esperar_rede(pagina)
-    if pagina.locator(".camada:visible .camada-botao[aria-expanded='true']").count() != abertas:
-        problemas.append(f"{prefixo} camadas: as seções abertas não voltaram depois de recarregar")
+    if _abertas(pagina) != 1 or not pagina.is_visible("#camada-mes"):
+        problemas.append(f"{prefixo} camadas: a seção aberta não voltou depois de recarregar")
+
+    pagina.click("#btn-camadas")
+    if _abertas(pagina) != secoes.count() or pagina.inner_text("#btn-camadas") != "Recolher tudo":
+        problemas.append(
+            f"{prefixo} camadas: Abrir tudo abriu {_abertas(pagina)} de {secoes.count()}"
+        )
     pagina.wait_for_function("Chart.getChart('chart-mensal')?.width > 0", timeout=10_000)
+    pagina.wait_for_timeout(400)
     _conferir_grafico(pagina, relatorio, prefixo)
     relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_painel_aberto"))
     _conferir_largura(pagina, relatorio, f"{prefixo}[resumo aberto]")
 
 
-def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo, tema) -> None:
+def _conferir_nota_lida(pagina, relatorio: Relatorio, prefixo: str) -> None:
+    """A nota lida tem texto, itens e, por item, o selo da NOVA e quem classificou."""
+    problemas = relatorio.problemas_de_layout
+    linhas = pagina.locator("#itens-tbody tr").count()
+    origens = pagina.locator("#itens-tbody .selo-origem").count()
+    if not pagina.inner_text("#diagnostico-texto").strip():
+        problemas.append(f"{prefixo} nota lida sem texto")
+    if not linhas or origens != linhas:
+        problemas.append(
+            f"{prefixo} nota lida: {linhas} itens e {origens} selos de quem classificou"
+        )
+    if not pagina.locator("#itens-tbody .selo-nova").count():
+        problemas.append(f"{prefixo} nota lida sem selo da NOVA")
+
+
+def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo) -> None:
     """Resumo, Notas, simulação do perfil, leitura de uma nota pelo link e o voltar."""
     _visivel(pagina, "#resumo-painel")
     _esperar_rede(pagina)
@@ -344,9 +346,10 @@ def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo, tema
     _conferir_largura(pagina, relatorio, f"{prefixo}[resumo]")
     _conferir_camadas(pagina, pasta, nome_tela, relatorio, prefixo)
     _conferir_ajuda(pagina, relatorio, f"{prefixo}[resumo]")
-    _conferir_tema(pagina, tema, relatorio, f"{prefixo}[tema]")
 
     _ir_para(pagina, "notas")
+    if pagina.is_visible("#btn-ler-nota"):
+        relatorio.problemas_de_layout.append(f'{prefixo} "Ler nota" no cabeçalho da área Notas')
     pagina.click("#historico-lista summary")
     relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_notas"))
     _conferir_largura(pagina, relatorio, f"{prefixo}[notas]")
@@ -372,6 +375,7 @@ def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo, tema
         pagina.wait_for_function("!document.getElementById('btn-submit').disabled", timeout=30_000)
         _esperar_rede(pagina)
         relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_apos_leitura_por_link"))
+        _conferir_nota_lida(pagina, relatorio, f"{prefixo}[leitura por link]")
 
     # O voltar do navegador leva à área anterior, sem recarregar a página.
     pagina.go_back()
@@ -398,6 +402,21 @@ def _roteiro_banco_vazio(pagina, pasta, nome_tela, relatorio, prefixo) -> None:
         relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_exemplo_{area}"))
         _conferir_largura(pagina, relatorio, f"{prefixo}[exemplo {area}]")
 
+    # Leitura da nota de exemplo: SEFAZ simulada, sem internet, só no banco de exemplo.
+    _ir_para(pagina, "notas")
+    problemas = relatorio.problemas_de_layout
+    if pagina.is_visible("#scan-form") or pagina.is_visible("#leitura-abas"):
+        problemas.append(f"{prefixo} formulário de leitura real à mostra nos dados de exemplo")
+    if pagina.locator(".faixa-exemplo:visible, .aviso:visible").count() != 1:
+        problemas.append(f"{prefixo} mais de uma faixa de aviso nos dados de exemplo")
+    pagina.click("#btn-ler-exemplo")
+    _visivel(pagina, "#diagnostico-card")
+    _esperar_rede(pagina)
+    _conferir_nota_lida(pagina, relatorio, f"{prefixo}[nota de exemplo]")
+    pagina.locator("#diagnostico-card").scroll_into_view_if_needed()
+    relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_exemplo_notas_nota_lida"))
+    _conferir_largura(pagina, relatorio, f"{prefixo}[nota de exemplo]")
+
     pagina.click("#btn-sair-exemplo")
     _visivel(pagina, "#oferta-exemplo")
     if pagina.is_visible("#faixa-exemplo") or pagina.is_visible("#resumo-painel"):
@@ -421,19 +440,18 @@ def auditar(
     with sync_playwright() as playwright:
         navegador = _abrir_chromium(playwright)
         try:
-            for (nome_tela, opcoes), tema in itertools.product(TELAS.items(), TEMAS):
-                nome = nome_tela if tema == "papel" else f"{nome_tela}_{tema}"
+            for nome, opcoes in TELAS.items():
                 prefixo = f"[{nome}]"
                 contexto, pagina = _abrir_pagina(
-                    navegador, opcoes, url, sem_internet, relatorio, prefixo, tema
+                    navegador, opcoes, url, sem_internet, relatorio, prefixo
                 )
                 pagina.goto(url, wait_until="load")
-                _roteiro_com_notas(pagina, pasta, nome, links, relatorio, prefixo, tema)
+                _roteiro_com_notas(pagina, pasta, nome, links, relatorio, prefixo)
                 contexto.close()
 
                 if url_vazio:
                     contexto, pagina = _abrir_pagina(
-                        navegador, opcoes, url_vazio, sem_internet, relatorio, prefixo, tema
+                        navegador, opcoes, url_vazio, sem_internet, relatorio, prefixo
                     )
                     pagina.goto(url_vazio, wait_until="load")
                     _roteiro_banco_vazio(pagina, pasta, nome, relatorio, prefixo)

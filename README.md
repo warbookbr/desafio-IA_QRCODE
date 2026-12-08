@@ -21,16 +21,15 @@ Você precisa do Python 3.11 ou mais novo. Os comandos são para o PowerShell do
    ```
 3. Abra `http://localhost:8000` no navegador.
 
-Sem nenhuma nota lida, o painel oferece **Ver com dados de exemplo**, para conhecer o app antes de usar.
+Sem nenhuma nota lida, o painel explica o que o app faz e oferece **Ver com dados de exemplo**, para conhecer o app antes de usar. Nos dados de exemplo, o botão **Ler uma nota de exemplo** (área Notas) faz a leitura completa sem internet: lê uma página da SEFAZ simulada, classifica os itens com o modelo próprio e grava só no banco de exemplo.
 
 ## Como usar
 
 O painel tem três áreas, no menu do topo:
 
-- **Resumo:** escolha o mês no seletor ao lado do título. No topo ficam o texto do resumo, que diz o que mudou em relação aos meses anteriores e o que puxou a diferença, e quatro números: o gasto no mês, quanto foi para itens essenciais, a parte de ultraprocessados e frutas e verduras. Abaixo, as seções "Para onde vai o dinheiro", "Processamento dos alimentos", "Gasto por mês" e "Maiores gastos do mês" vêm recolhidas, cada uma com uma linha que diz o que ela mostra e uma prévia dos números; clique (ou toque, ou Enter) no título para abrir e fechar, ou use **Abrir tudo**/**Recolher tudo**. As seções que você deixar abertas continuam abertas na próxima visita, neste navegador. O "?" ao lado de alguns termos explica o que eles querem dizer.
-- **Notas:** leia uma nota (botão **Ler nota** no topo) colando o link do QR Code, enviando uma foto dele ou usando a câmera. O histórico mostra uma nota por linha; clique nela para ver o resumo.
+- **Resumo:** escolha o mês no seletor ao lado do título. No topo ficam o texto do resumo, que diz o que mudou em relação aos meses anteriores e o que puxou a diferença, e quatro números: o gasto no mês, quanto foi para itens essenciais, a parte de ultraprocessados e frutas e verduras. Abaixo, as seções "Para onde vai o dinheiro", "Processamento dos alimentos", "Gasto por mês" e "Maiores gastos do mês" vêm abertas no computador e recolhidas no celular, cada uma com uma linha que diz o que ela mostra e, recolhida, uma prévia dos números; clique (ou toque, ou Enter) no título para abrir e fechar, ou use **Abrir tudo**/**Recolher tudo**. Depois que você abre ou fecha uma seção, a escolha vale na próxima visita, neste navegador. Abaixo do texto, uma linha diz quem o redigiu: o app, a partir dos números, ou a IA externa, reescrevendo o texto do app. O "?" ao lado de alguns termos explica o que eles querem dizer.
+- **Notas:** leia uma nota (botão **Ler nota** no topo, nas outras áreas) colando o link do QR Code, enviando uma foto dele ou usando a câmera. A nota lida mostra o texto dela em destaque e a tabela dos itens com a categoria, o selo da classificação NOVA e quem classificou cada item (modelo próprio, regras, IA externa ou agente, e se veio do cache), com a certeza do modelo quando houver; "Não identificado" quer dizer que o modelo não teve certeza. O histórico mostra uma nota por linha; abra uma para ver o resumo dela.
 - **Perfil da casa (opcional):** informe a renda, quem mora na casa (adultos e crianças ou só o total) e uma meta de gasto no mercado. Com isso aparecem o gasto por pessoa, quanto da meta já foi usado e quanto da renda vai para o mercado. **Simular sem salvar** testa valores sem gravar nada.
-- **Tema:** o padrão é "papel e tinta". O botão com o ícone de meio círculo no topo ("Tema de contraste") troca para o tema de contraste (fundo branco, texto preto, títulos mais fortes e fundo cinza claro nas faixas de apoio) e volta; a escolha fica guardada neste navegador.
 - **Dados de exemplo:** ficam num banco separado e nunca se misturam com as suas notas. O botão **Voltar aos meus dados** sai do modo de exemplo.
 
 ## Privacidade
@@ -74,4 +73,4 @@ Comece pelo [`AGENTS.md`](AGENTS.md): ele tem os comandos, as regras do projeto 
 
 - Os dados de produtos usados no treino vêm do [Open Food Facts](https://world.openfoodfacts.org), sob a [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). O modelo e os exemplos gerados a partir deles seguem a mesma licença.
 - O painel inclui o Chart.js (MIT) e o html5-qrcode (Apache 2.0), com as licenças em `modules/api_ui/static/vendor/`.
-- O painel usa as fontes Source Serif 4 e Source Sans 3, da Adobe (tema papel e tinta), e Archivo, de The Archivo Project Authors (tema contraste), todas sob a SIL Open Font License 1.1. Os arquivos woff2 e as licenças (`OFL-Source.txt` e `OFL-Archivo.txt`) ficam em `modules/api_ui/static/vendor/fontes/`; nada é baixado da internet.
+- O painel usa as fontes Source Serif 4 e Source Sans 3, da Adobe, sob a SIL Open Font License 1.1. Os arquivos woff2 e a licença (`OFL-Source.txt`) ficam em `modules/api_ui/static/vendor/fontes/`; nada é baixado da internet.

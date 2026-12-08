@@ -215,3 +215,52 @@ def test_cache_de_texto_reescrito(temp_db: Path, monkeypatch):
     salvar_texto_reescrito("ghi", "G.")
     assert buscar_texto_reescrito("abc") is None
     assert (buscar_texto_reescrito("def"), buscar_texto_reescrito("ghi")) == ("D.", "G.")
+
+
+def test_migracao_acrescenta_procedencia_aos_itens_e_ao_cache(tmp_path: Path, monkeypatch):
+    banco = tmp_path / "antigo_itens.db"
+    monkeypatch.setenv("DATABASE_PATH", str(banco))
+    conn = sqlite3.connect(banco)
+    conn.executescript(
+        """
+        CREATE TABLE itens_nota (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, nota_id INTEGER NOT NULL,
+            descricao_original TEXT NOT NULL, nome_padronizado TEXT NOT NULL,
+            quantidade REAL NOT NULL, unidade TEXT NOT NULL, valor_unitario REAL NOT NULL,
+            valor_total REAL NOT NULL, eh_alimento INTEGER NOT NULL,
+            categoria_financeira TEXT NOT NULL, classificacao_nutricional TEXT NOT NULL
+        );
+        INSERT INTO itens_nota VALUES (1, 1, 'BANANA', 'Banana', 1, 'KG', 5, 5, 1,
+            'Hortifruti', 'In natura / Minimamente processado');
+        """
+    )
+    conn.commit()
+    conn.close()
+    _criar_banco_antigo_so_cache(banco)
+
+    init_db(banco)
+    init_db(banco)
+
+    conn = sqlite3.connect(banco)
+    conn.row_factory = sqlite3.Row
+    item = dict(conn.execute("SELECT * FROM itens_nota").fetchone())
+    colunas_cache = {linha[1] for linha in conn.execute("PRAGMA table_info(cache_classificacao)")}
+    conn.close()
+    # Itens antigos: origem desconhecida, fora do cache, sem certeza.
+    assert item["origem_classificacao"] is None
+    assert item["classificacao_do_cache"] == 0
+    assert item["certeza_categoria"] is None and item["certeza_nova"] is None
+    assert {"certeza_categoria", "certeza_nova"} <= colunas_cache
+
+
+def _criar_banco_antigo_so_cache(caminho: Path) -> None:
+    conn = sqlite3.connect(caminho)
+    conn.execute(
+        "CREATE TABLE cache_classificacao (descricao_normalizada TEXT PRIMARY KEY, "
+        "nome_padronizado TEXT NOT NULL, eh_alimento INTEGER NOT NULL, "
+        "categoria_financeira TEXT NOT NULL, classificacao_nutricional TEXT NOT NULL, "
+        "origem TEXT NOT NULL DEFAULT 'regras', versao TEXT, "
+        "atualizado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+    )
+    conn.commit()
+    conn.close()

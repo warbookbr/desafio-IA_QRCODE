@@ -31,8 +31,5 @@ export function renderizarNotas(dados) {
   const descontos = porId("descontos");
   const diferenca = dados.descontos_acrescimos || 0;
   mostrar(descontos, Math.abs(diferenca) >= 0.01);
-  descontos.textContent =
-    `Descontos e acréscimos: ${reais(diferenca)} ` +
-    `(total pago ${reais(dados.gasto_total)} = itens ${reais(dados.soma_itens)} ` +
-    `${diferenca < 0 ? "menos descontos" : "mais acréscimos"}).`;
+  descontos.textContent = `${diferenca < 0 ? "Descontos" : "Acréscimos"}: ${reais(Math.abs(diferenca))}`;
 }

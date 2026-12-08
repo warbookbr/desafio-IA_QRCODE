@@ -137,3 +137,50 @@ def test_arquivo_de_exemplos_nao_tem_dados_pessoais():
     notas = dados_exemplo.ler_notas_exemplo()
     assert all("EXEMPLO" in nota.estabelecimento for nota in notas)
     assert len({nota.meses_atras for nota in notas}) >= 4
+
+
+def test_ler_nota_de_exemplo_grava_so_no_banco_de_exemplo(client, bancos, monkeypatch):
+    real, exemplo = bancos
+    antes = _assinatura(real)
+
+    def sem_rede(*args, **kwargs):
+        raise AssertionError("a nota de exemplo não pode usar a internet")
+
+    monkeypatch.setattr("httpx.AsyncClient", sem_rede)
+    monkeypatch.setattr("modules.ai_categorizer.feedback.reescrever_com_ia", sem_rede)
+    client.post("/api/exemplos")
+    resposta = client.post("/api/exemplos/ler-nota", headers=EXEMPLO)
+    assert resposta.status_code == 200, resposta.text
+    corpo = resposta.json()
+    nota = corpo["nota"]
+    assert corpo["duplicada"] is False
+    assert nota["estabelecimento"] == "MERCADO EXEMPLO LTDA"
+    assert len(nota["itens"]) == 15
+    # Mesmo parser e classificador: cada item traz a procedência da classificação.
+    assert all(item["origem_classificacao"] for item in nota["itens"])
+    # A data vira a de hoje, para a nota aparecer no mês atual.
+    assert nota["data_emissao"].startswith(HOJE.isoformat())
+    assert _assinatura(real) == antes
+    with sqlite3.connect(exemplo) as conn:
+        chaves = [c for (c,) in conn.execute("SELECT chave_acesso FROM notas_fiscais")]
+    assert nota["chave_acesso"] in chaves
+
+    # De novo: a nota já está no banco de exemplo.
+    assert client.post("/api/exemplos/ler-nota", headers=EXEMPLO).json()["duplicada"] is True
+
+
+def test_ler_nota_de_exemplo_sem_o_cabecalho_nao_existe(client, bancos):
+    real, _ = bancos
+    antes = _assinatura(real)
+    assert client.post("/api/exemplos/ler-nota").status_code == 404
+    assert (
+        client.post("/api/exemplos/ler-nota", headers={"X-Dados-Exemplo": "0"}).status_code == 404
+    )
+    assert _assinatura(real) == antes
+
+
+def test_nota_sefaz_de_exemplo_nao_tem_dados_pessoais():
+    texto = dados_exemplo.ARQUIVO_NOTA_SEFAZ.read_text(encoding="utf-8").upper()
+    assert "CPF" not in texto
+    assert "CONSUMIDOR NÃO IDENTIFICADO" in texto
+    assert "MERCADO EXEMPLO LTDA" in texto

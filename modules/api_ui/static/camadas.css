@@ -1,11 +1,12 @@
 /* Resumo em camadas: as quatro seções do mês (categorias, processamento, gasto por mês e
-   maiores gastos) recolhidas por padrão. O cabeçalho tem o título (o botão), a linha do
-   escopo, a prévia, a silhueta apagada do gráfico e a seta; o botão cobre o cabeçalho
-   inteiro por um ::after, e o "?" da NOVA fica por cima dele. Só variáveis de tokens.css. */
+   maiores gastos), abertas no computador e recolhidas no celular. O cabeçalho, com fundo de
+   apoio para mostrar que é clicável, tem o título (o botão), a linha do escopo, a prévia
+   (só fechada) e a seta; o botão cobre o cabeçalho inteiro por um ::after, e o "?" da NOVA
+   fica por cima dele. Só variáveis de tokens.css. */
 
 .camadas { display: flex; flex-direction: column; }
-.camadas-acoes { display: flex; justify-content: flex-end; }
-.camadas-acoes .botao-link { padding: var(--esp-2-5) 0; font-size: var(--texto-medio); font-weight: var(--peso-forte); }
+.camadas-acoes { display: flex; justify-content: flex-end; margin-bottom: var(--esp-3); }
+.camadas-acoes .botao { padding: var(--esp-1-5) var(--esp-4); font-size: var(--texto-medio); }
 
 .camada { border-top: var(--borda-fina) solid var(--cor-linha); }
 .camadas .camada:last-child { border-bottom: var(--borda-fina) solid var(--cor-linha); }
@@ -13,7 +14,7 @@
 .camada-cabeca {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--esp-6);
   padding: var(--esp-5) var(--recuo-apoio);
@@ -48,12 +49,10 @@
 .camada-escopo .ajuda { position: relative; z-index: 1; }
 .camada-previa { margin-top: var(--esp-1-5); font-size: var(--texto-medio); color: var(--cor-texto-suave); }
 
-.silhueta, .camada-seta { grid-row: 1 / span 3; }
-.silhueta { grid-column: 2; }
-.camada-seta { grid-column: 3; }
+.camada-seta { grid-column: 2; grid-row: 1 / span 3; }
 
-/* Aberta: a prévia e a silhueta somem; o conteúdo aparece embaixo, com recuo e espaço no fim. */
-.camada.aberta .camada-previa, .camada.aberta .silhueta { display: none; }
+/* Aberta: a prévia some; o conteúdo aparece embaixo, com recuo e espaço no fim. */
+.camada.aberta .camada-previa { display: none; }
 .camada-conteudo { padding: var(--esp-4) var(--recuo-apoio) var(--esp-10) calc(var(--recuo-apoio) + var(--esp-4)); }
 
 .camada-seta {
@@ -66,23 +65,6 @@
   transition: transform var(--duracao-transicao);
 }
 .camada.aberta .camada-seta { transform: rotate(180deg); }
-
-/* Silhueta: só decorativa, apagada e desfocada. */
-.silhueta {
-  width: var(--largura-silhueta);
-  height: var(--altura-silhueta);
-  opacity: var(--opacidade-silhueta);
-  filter: blur(var(--desfoque-silhueta));
-}
-.silhueta:empty { display: none; }
-.silhueta-linhas { display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
-.silhueta-linhas span { display: block; height: var(--altura-linha-silhueta); }
-.silhueta-destaque span { background: var(--cor-destaque); }
-.silhueta-tinta span { background: var(--cor-texto); }
-.silhueta-pilha { display: flex; height: var(--altura-pilha-silhueta); margin-top: var(--esp-4); }
-.silhueta-colunas { display: flex; align-items: flex-end; gap: var(--esp-2); height: 100%; }
-.silhueta-colunas span { flex: 1; background: var(--cor-barra-anterior); }
-.silhueta-colunas .escolhida { background: var(--cor-destaque); }
 
 /* Subtítulos dentro da seção: menores, em cor secundária e afastados da lista de cima. */
 .camada-conteudo .subtitulo-cartao {
@@ -97,13 +79,19 @@
   .camada-seta { transition: none; }
 }
 
-/* Celular: sem silhueta nem fundo; fechada, a prévia (uma linha, com reticências) fica no
-   lugar do escopo; aberta, o escopo volta. */
+/* Celular: sem fundo; fechada, a prévia (até duas linhas) fica no lugar do escopo; aberta,
+   o escopo volta. */
 @media (max-width: 720px) {
-  .silhueta { display: none; }
   .camada-cabeca { column-gap: var(--esp-3); padding: var(--esp-4) 0; background: none; }
   .camada-titulo { font-size: var(--texto-cartao-celular); }
   .camada:not(.aberta) .camada-escopo { display: none; }
-  .camada-previa { font-size: var(--texto-pequeno); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .camada-previa {
+    font-size: var(--texto-pequeno);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
   .camada-conteudo { padding: 0 0 var(--esp-8) var(--esp-3); }
 }
