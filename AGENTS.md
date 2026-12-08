@@ -53,7 +53,7 @@ Cada módulo tem uma única responsabilidade. Não misture.
 2. **Dados validados:** tudo que entra ou sai de um módulo usa os modelos Pydantic em `schemas.py`.
 3. **Nomes em português** para funções, variáveis e textos, seguindo o padrão já existente.
 4. **Configuração só por variável de ambiente** (`.env`, modelo em `.env.example`). Nada de valores fixos de chave, porta ou caminho no código.
-5. **Estilo da interface:** cores, fontes, tamanhos, espaçamentos, bordas, raios e sombras só pelas variáveis de `modules/api_ui/static/tokens.css`; nenhuma cor escrita em outro CSS, no HTML ou no JS (o gráfico lê as variáveis com `getComputedStyle`). Os temas (`data-tema`) só mudam variáveis em `tokens.css`, e cada tema define as mesmas variáveis. CSS por função (`base.css`, `componentes.css`, um arquivo por área) e nomes de classe em português. `tests/test_interface_estilo.py` confere.
+5. **Estilo da interface:** cores, fontes, tamanhos, espaçamentos, bordas, raios e sombras só pelas variáveis de `modules/api_ui/static/tokens.css`; nenhuma cor escrita em outro CSS, no HTML ou no JS (o gráfico lê as variáveis com `getComputedStyle`). A interface tem um tema só (papel e tinta). CSS por função (`base.css`, `componentes.css`, um arquivo por área) e nomes de classe em português. `tests/test_interface_estilo.py` confere.
 
 ## Regras de IA
 
