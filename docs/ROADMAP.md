@@ -19,7 +19,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 3 | Feedback financeiro e nutricional + monitoramento | Concluída | [005](plans/done/005_2026-12-08_feedback_monitoramento.md) |
 | 3.5 | Ampliar o treino do modelo com a DESCMERC (experimento medido) | Concluída (não entrou no modelo) | [006](plans/done/006_2026-12-08_descmerc_no_treino.md) |
 | 3.6 | Interface limpa, intuitiva e profissional | Concluída | [007](plans/done/007_2026-12-08_interface.md) |
-| 3.6.1 | Automações para quem trabalha no projeto (agentes de IA e pessoas) | Em andamento | [008](plans/008_2026-12-08_automacoes.md) |
+| 3.6.1 | Automações para quem trabalha no projeto (agentes de IA e pessoas) | Concluída | [008](plans/done/008_2026-12-08_automacoes.md) |
 | 3.7 | Corrigir o viés de marca no grupo NOVA do modelo | A fazer | — |
 | 4 | IA externa opcional e plugável | A fazer | — |
 | 5 | Documentação, skills e entrega | A fazer | — |
@@ -65,7 +65,8 @@ Nova organização do painel em três áreas (Resumo, Notas e Perfil da casa), s
 
 ### Fase 3.6.1 — Automações para quem trabalha no projeto
 Ferramentas e verificações que poupam trabalho manual e pegam esquecimentos antes do commit, pensadas principalmente para os agentes de IA que trabalham no repositório: script que refaz a captura do README, aviso quando a tela muda e a captura não, e verificação de que todo arquivo versionado aparece no `INDEX.md`.
-**Pronta quando:** as ferramentas existem, têm teste, estão no `AGENTS.md` e os gates passam.
+**Pronta quando:** as ferramentas existem, têm teste, estão no `AGENTS.md` e os gates passam. ✔
+**Resultado:** além dos três itens, o Gate 2 passou a conferir links da documentação, testes citados no contrato, variáveis do `.env.example`, mapa de testes e coerência entre planos e roadmap. As verificações acharam dois links quebrados e o `INDEX.md` fora do próprio índice, já corrigidos.
 
 ### Fase 3.7 — Corrigir o viés de marca no grupo NOVA
 O modelo classifica cortes frescos como ultraprocessados quando a descrição traz uma marca que também vende ultraprocessados (ex.: "Frango Sadia Kg" sai ultraprocessado; no Open Food Facts, a maioria dos produtos dessas marcas é empanado, salsicha ou presunto). Correção pelo treino, sem copiar itens do conjunto de avaliação: ampliar `itens_granel.csv` com cortes frescos de frango, carne e porco combinados com essas marcas (Sadia, Seara, Perdigão, Aurora e outras), retreinar e medir.
