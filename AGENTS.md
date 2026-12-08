@@ -80,7 +80,7 @@ Use as ferramentas de `scripts/dev/`, que não precisam de internet nem tocam no
 
 - `servidor_demo.py` sobe o painel com notas de exemplo e a SEFAZ simulada.
 - Variáveis do servidor de demonstração: `DEMO_PORT`, `DEMO_PASTA_DADOS`, `DEMO_PASTA_FIXTURES` e `DEMO_SEM_NOTAS=1` (banco vazio, para ver a oferta de dados de exemplo).
-- `auditar_interface.py` abre o painel no tamanho de desktop e de celular, salva screenshots em `auditoria_interface/` e lista erros do console e requisições com falha. Rode antes e depois do ajuste e compare.
+- `auditar_interface.py` abre o painel no computador, no celular e em duas larguras intermediárias (1024 e 820 px), salva screenshots em `auditoria_interface/` e lista erros do console e requisições com falha. Rode antes e depois do ajuste e compare.
 
 ## Nunca faça
 
