@@ -103,7 +103,7 @@ def gravar_perfil(perfil: PerfilCasa) -> RespostaPerfil:
 def consultar_indicadores(mes: str | None = _PARAM_MES) -> RespostaIndicadores:
     """Indicadores e feedback do mês, com o perfil salvo (se houver).
 
-    Só aqui o texto pode ser reescrito pelo Gemini (com cache); nos dados de exemplo, não.
+    Só aqui o texto pode ser reescrito pela IA externa (com cache); nos dados de exemplo, não.
     """
     return _indicadores(mes, _perfil_salvo(), usar_ia=not banco_exemplo_ativo())
 

@@ -2,10 +2,9 @@
 
 import json
 from datetime import date
-from types import SimpleNamespace
 
+import httpx
 import pytest
-from google import genai
 
 from modules.ai_categorizer import feedback
 from modules.ai_categorizer.feedback import (
@@ -35,8 +34,8 @@ RENDA = 7654.32
 
 @pytest.fixture(autouse=True)
 def sem_chave(monkeypatch: pytest.MonkeyPatch, tmp_path):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    for variavel in ("IA_BASE_URL", "IA_API_KEY", "IA_MODELO"):
+        monkeypatch.delenv(variavel, raising=False)
     # O cache dos textos reescritos fica num banco temporário.
     monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "feedback.db"))
 
@@ -52,24 +51,41 @@ def _indicadores(perfil=None, linhas=None, itens=None, hoje=HOJE, ate_o_dia=None
     )
 
 
-class GeminiFalso:
-    """Troca o cliente do Gemini e guarda os prompts recebidos."""
+BASE_URL_TESTE = "https://ia.exemplo.test/v1"
 
-    def __init__(self, monkeypatch: pytest.MonkeyPatch, resposta=None, erro=None):
+
+def resposta_chat(conteudo: str | None) -> dict:
+    """Corpo de resposta de `/chat/completions` com o conteúdo dado."""
+    return {"choices": [{"index": 0, "message": {"role": "assistant", "content": conteudo}}]}
+
+
+class IAExternaFalsa:
+    """Configura a IA externa, troca o cliente HTTP por um `httpx.MockTransport` (sem
+    internet) e guarda os pedidos e os prompts recebidos."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, resposta=None, erro=None, status=200):
         self.prompts: list[str] = []
+        self.pedidos: list[httpx.Request] = []
         self.resposta = resposta
         self.erro = erro
-        monkeypatch.setenv("GEMINI_API_KEY", "chave-de-teste")
-        monkeypatch.setattr(genai, "Client", self._cliente)
+        self.status = status
+        monkeypatch.setenv("IA_BASE_URL", BASE_URL_TESTE)
+        monkeypatch.setenv("IA_API_KEY", "chave-de-teste")
+        monkeypatch.setenv("IA_MODELO", "modelo-de-teste")
+        monkeypatch.setattr(
+            feedback,
+            "_abrir_cliente",
+            lambda: httpx.Client(transport=httpx.MockTransport(self._responder)),
+        )
 
-    def _cliente(self, *args, **kwargs):
-        def gerar(model, contents, config):
-            self.prompts.append(contents)
-            if self.erro:
-                raise self.erro
-            return SimpleNamespace(text=self.resposta)
-
-        return SimpleNamespace(models=SimpleNamespace(generate_content=gerar))
+    def _responder(self, request: httpx.Request) -> httpx.Response:
+        self.pedidos.append(request)
+        self.prompts.append(json.loads(request.content)["messages"][0]["content"])
+        if self.erro:
+            raise self.erro
+        if isinstance(self.resposta, str):
+            return httpx.Response(self.status, json=resposta_chat(self.resposta))
+        return httpx.Response(self.status, json=self.resposta)
 
 
 def test_formatacao_brasileira():
@@ -257,13 +273,13 @@ def test_sem_chave_o_texto_e_do_codigo():
 
 
 def test_renda_em_reais_nunca_vai_no_prompt(monkeypatch):
-    gemini = GeminiFalso(monkeypatch, erro=RuntimeError("sem rede"))
+    ia = IAExternaFalsa(monkeypatch, erro=RuntimeError("sem rede"))
     perfil = PerfilCasa(renda_mensal=RENDA, pessoas=3, meta_mensal=900)
 
     feedback_periodo(_indicadores(perfil), usar_ia=True)
 
-    assert len(gemini.prompts) == 1
-    prompt = gemini.prompts[0]
+    assert len(ia.prompts) == 1
+    prompt = ia.prompts[0]
     # O percentual da renda vai; o valor em reais, em nenhum formato, não.
     assert "parte_renda" in prompt
     for formato in ("7654", "7.654", "7,654", "7 654"):
@@ -276,9 +292,9 @@ REESCRITO = (
 )
 
 
-def test_com_chave_o_gemini_reescreve(monkeypatch):
+def test_com_ia_configurada_o_texto_e_reescrito(monkeypatch):
     base = texto_periodo_pelo_codigo(_indicadores())
-    GeminiFalso(monkeypatch, resposta=json.dumps({"texto": REESCRITO}))
+    IAExternaFalsa(monkeypatch, resposta=json.dumps({"texto": REESCRITO}))
     assert "135%" in base and "R$ 60,00" in base
 
     resultado = feedback_periodo(_indicadores(), usar_ia=True)
@@ -286,43 +302,46 @@ def test_com_chave_o_gemini_reescreve(monkeypatch):
     assert resultado.texto == REESCRITO
 
 
-def test_sem_usar_ia_o_gemini_nunca_e_chamado(monkeypatch):
-    gemini = GeminiFalso(monkeypatch, resposta=json.dumps({"texto": REESCRITO}))
+def test_sem_usar_ia_a_ia_externa_nunca_e_chamada(monkeypatch):
+    ia = IAExternaFalsa(monkeypatch, resposta=json.dumps({"texto": REESCRITO}))
     resultado = feedback_periodo(_indicadores())
     assert resultado.origem.value == "codigo"
-    assert gemini.prompts == []
+    assert ia.prompts == []
 
 
 def test_texto_reescrito_fica_no_cache(monkeypatch):
-    gemini = GeminiFalso(monkeypatch, resposta=json.dumps({"texto": REESCRITO}))
+    ia = IAExternaFalsa(monkeypatch, resposta=json.dumps({"texto": REESCRITO}))
 
     primeira = feedback_periodo(_indicadores(), usar_ia=True)
     segunda = feedback_periodo(_indicadores(), usar_ia=True)
-    assert len(gemini.prompts) == 1
+    assert len(ia.prompts) == 1
     assert primeira == segunda
     assert segunda.origem.value == "ia_externa"
 
     # Números diferentes (perfil novo): hash novo, nova reescrita.
     feedback_periodo(_indicadores(PerfilCasa(meta_mensal=1000)), usar_ia=True)
-    assert len(gemini.prompts) == 2
-    # Outro modelo configurado ou outra versão do prompt: também refaz.
-    monkeypatch.setenv("GEMINI_MODEL", "outro-modelo")
+    assert len(ia.prompts) == 2
+    # Outro modelo, outro serviço (URL base) ou outra versão do prompt: também refaz.
+    monkeypatch.setenv("IA_MODELO", "outro-modelo")
     feedback_periodo(_indicadores(), usar_ia=True)
-    assert len(gemini.prompts) == 3
+    assert len(ia.prompts) == 3
+    monkeypatch.setenv("IA_BASE_URL", "https://outro.exemplo.test/v1")
+    feedback_periodo(_indicadores(), usar_ia=True)
+    assert len(ia.prompts) == 4
     monkeypatch.setattr(feedback, "VERSAO_PROMPT_REESCRITA", "versao-nova")
     feedback_periodo(_indicadores(), usar_ia=True)
-    assert len(gemini.prompts) == 4
+    assert len(ia.prompts) == 5
 
 
 def test_falha_da_ia_nao_fica_no_cache(monkeypatch):
-    gemini = GeminiFalso(monkeypatch, erro=TimeoutError())
+    ia = IAExternaFalsa(monkeypatch, erro=httpx.ConnectTimeout("tempo esgotado"))
     assert feedback_periodo(_indicadores(), usar_ia=True).origem.value == "codigo"
-    gemini.erro = None
-    gemini.resposta = json.dumps({"texto": "Você gastou R$ 999,00."})  # número inventado
+    ia.erro = None
+    ia.resposta = json.dumps({"texto": "Você gastou R$ 999,00."})  # número inventado
     assert feedback_periodo(_indicadores(), usar_ia=True).origem.value == "codigo"
-    gemini.resposta = json.dumps({"texto": REESCRITO})
+    ia.resposta = json.dumps({"texto": REESCRITO})
     assert feedback_periodo(_indicadores(), usar_ia=True).texto == REESCRITO
-    assert len(gemini.prompts) == 3
+    assert len(ia.prompts) == 3
 
 
 def test_chave_do_cache_e_estavel():
@@ -341,17 +360,69 @@ def test_chave_do_cache_e_estavel():
         "texto livre, sem JSON",
         json.dumps({"outro": "campo"}),
         json.dumps({"texto": ""}),
+        None,  # mensagem sem conteúdo
+        {"erro": "sem choices"},  # envelope fora do padrão
+        {"choices": []},
     ],
-    ids=["numero-inventado", "sem-json", "sem-campo", "vazio"],
+    ids=[
+        "numero-inventado",
+        "sem-json",
+        "sem-campo",
+        "vazio",
+        "sem-conteudo",
+        "sem-choices",
+        "choices-vazio",
+    ],
 )
 def test_resposta_invalida_da_ia_volta_para_o_texto_do_codigo(monkeypatch, resposta):
-    GeminiFalso(monkeypatch, resposta=resposta)
+    ia = IAExternaFalsa(monkeypatch, resposta=resposta)
+    if resposta is None:
+        ia.resposta = resposta_chat(None)
     resultado = feedback_periodo(_indicadores(), usar_ia=True)
     assert resultado.origem.value == "codigo"
 
 
+def test_status_de_erro_da_ia_volta_para_o_texto_do_codigo(monkeypatch):
+    IAExternaFalsa(monkeypatch, resposta=json.dumps({"texto": REESCRITO}), status=429)
+    assert feedback_periodo(_indicadores(), usar_ia=True).origem.value == "codigo"
+
+
+def test_pedido_segue_o_padrao_compativel_com_a_openai(monkeypatch):
+    ia = IAExternaFalsa(monkeypatch, resposta=json.dumps({"texto": REESCRITO}))
+    monkeypatch.setenv("IA_BASE_URL", BASE_URL_TESTE + "/")  # barra no fim é ignorada
+    feedback_periodo(_indicadores(), usar_ia=True)
+
+    (pedido,) = ia.pedidos
+    assert pedido.method == "POST"
+    assert str(pedido.url) == BASE_URL_TESTE + "/chat/completions"
+    assert pedido.headers["authorization"] == "Bearer chave-de-teste"
+    corpo = json.loads(pedido.content)
+    assert corpo["model"] == "modelo-de-teste"
+    formato = corpo["response_format"]
+    assert formato["type"] == "json_schema"
+    assert formato["json_schema"]["schema"]["required"] == ["texto"]
+
+
+@pytest.mark.parametrize(
+    "variavel, valor",
+    [
+        ("IA_BASE_URL", ""),
+        ("IA_API_KEY", ""),
+        ("IA_API_KEY", "sua_chave_aqui"),
+        ("IA_MODELO", ""),
+    ],
+    ids=["sem-url", "sem-chave", "chave-de-exemplo", "sem-modelo"],
+)
+def test_configuracao_incompleta_nao_chama_a_ia_externa(monkeypatch, variavel, valor):
+    ia = IAExternaFalsa(monkeypatch, resposta=json.dumps({"texto": REESCRITO}))
+    monkeypatch.setenv(variavel, valor)
+    resultado = feedback_periodo(_indicadores(), usar_ia=True)
+    assert resultado.origem.value == "codigo"
+    assert ia.pedidos == []
+
+
 def test_falha_da_ia_volta_para_o_texto_do_codigo(monkeypatch):
-    GeminiFalso(monkeypatch, erro=TimeoutError())
+    IAExternaFalsa(monkeypatch, erro=TimeoutError())
     resultado = feedback_periodo(_indicadores(), usar_ia=True)
     assert resultado.origem.value == "codigo"
     assert resultado.texto == texto_periodo_pelo_codigo(_indicadores())
@@ -461,13 +532,13 @@ def test_frase_da_nota_interpreta_sem_repetir_numeros(itens, esperado):
     assert "R$" not in texto and "%" not in texto and "Item " not in texto
 
 
-def test_frase_da_nota_nunca_usa_o_gemini(monkeypatch):
-    gemini = GeminiFalso(monkeypatch, resposta=json.dumps({"texto": "Outra frase."}))
+def test_frase_da_nota_nunca_usa_a_ia_externa(monkeypatch):
+    ia = IAExternaFalsa(monkeypatch, resposta=json.dumps({"texto": "Outra frase."}))
     resultado = feedback_nota(
         _nota((9.0, True, "Bebidas", ULTRA), (1.0, True, "Hortifruti", IN_NATURA))
     )
     assert resultado.origem.value == "codigo"
-    assert gemini.prompts == []
+    assert ia.prompts == []
 
 
 def test_prompt_esta_em_prompts_py():
@@ -476,9 +547,9 @@ def test_prompt_esta_em_prompts_py():
 
 
 def test_prompt_pede_o_mesmo_tamanho_do_texto(monkeypatch):
-    gemini = GeminiFalso(monkeypatch, erro=RuntimeError())
+    ia = IAExternaFalsa(monkeypatch, erro=RuntimeError())
     feedback_periodo(_indicadores(), usar_ia=True)
-    (periodo,) = gemini.prompts
+    (periodo,) = ia.prompts
     assert "no máximo 2 frases" in periodo
     assert "sem travessões" in periodo
 

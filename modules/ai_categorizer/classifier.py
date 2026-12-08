@@ -1,7 +1,7 @@
 """Orquestra a classificação dos itens.
 
 Classificação: cache -> modelo próprio -> plano B por regras (só quando o modelo não
-está disponível). O Gemini não classifica itens; com `GEMINI_API_KEY` ele só reescreve
+está disponível). A IA externa não classifica itens; configurada no `.env`, ela só reescreve
 o texto de feedback (`feedback.py`), a partir dos indicadores calculados pelo código.
 """
 

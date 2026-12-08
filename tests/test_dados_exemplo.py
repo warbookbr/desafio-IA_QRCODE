@@ -27,7 +27,7 @@ def bancos(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]
     real = tmp_path / "real" / "app.db"
     monkeypatch.setenv("DATABASE_PATH", str(real))
     monkeypatch.delenv("DATABASE_EXEMPLO_PATH", raising=False)
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("IA_API_KEY", raising=False)
     monkeypatch.setattr(dados_exemplo, "_hoje", lambda: HOJE)
     monkeypatch.setattr(rotas_indicadores, "_hoje", lambda: HOJE)
     init_db(str(real))
@@ -107,7 +107,9 @@ def test_exemplos_recriados_do_zero_e_datas_relativas_a_hoje(client):
 
 
 def test_exemplos_nao_usam_ia_externa(client, monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "nao-deve-ser-usada")
+    monkeypatch.setenv("IA_BASE_URL", "https://ia.exemplo.test/v1")
+    monkeypatch.setenv("IA_MODELO", "modelo-de-teste")
+    monkeypatch.setenv("IA_API_KEY", "nao-deve-ser-usada")
 
     def falhar(*args, **kwargs):
         raise AssertionError("a IA externa não pode ser chamada para os exemplos")

@@ -15,7 +15,7 @@ def temp_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     db_file = tmp_path / "test_ai.db"
     monkeypatch.setenv("DATABASE_PATH", str(db_file))
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("IA_API_KEY", raising=False)
     init_db(db_file)
     return db_file
 
@@ -283,15 +283,18 @@ def test_modelo_com_defeito_cai_no_plano_b(
     assert buscar_cache_item("BANANA PRATA KG")["origem"] == "regras"
 
 
-def test_com_chave_do_gemini_os_itens_nao_vao_para_o_gemini(temp_db: Path, monkeypatch):
-    from google import genai
+def test_com_ia_externa_configurada_os_itens_nao_vao_para_ela(temp_db: Path, monkeypatch):
+    from modules.ai_categorizer import feedback
 
-    monkeypatch.setenv("GEMINI_API_KEY", "chave-de-teste")
+    monkeypatch.setenv("IA_BASE_URL", "https://ia.exemplo.test/v1")
+    monkeypatch.setenv("IA_API_KEY", "chave-de-teste")
+    monkeypatch.setenv("IA_MODELO", "modelo-de-teste")
 
     def nao_chamar(*args, **kwargs):
-        raise AssertionError("o Gemini não classifica itens")
+        raise AssertionError("a IA externa não classifica itens")
 
-    monkeypatch.setattr(genai, "Client", nao_chamar)
+    monkeypatch.setattr(feedback, "_abrir_cliente", nao_chamar)
+    monkeypatch.setattr(feedback, "reescrever_com_ia", nao_chamar)
     resultado = categorizar_itens([_item("BANANA PRATA KG")])
     assert resultado[0]["categoria_financeira"] == "Hortifruti"
 

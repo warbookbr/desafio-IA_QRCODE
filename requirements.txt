@@ -6,7 +6,6 @@ beautifulsoup4>=4.12.3
 opencv-contrib-python-headless>=4.10.0.84,<5
 python-dotenv>=1.0.1
 python-multipart>=0.0.12
-google-genai>=0.3.0
 # Modelo próprio de classificação dos itens. O modelo salvo (JSON + NPZ) não depende
 # da versão: na execução só se usa o HashingVectorizer, que não guarda estado.
 scikit-learn>=1.3,<2

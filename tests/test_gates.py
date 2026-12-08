@@ -445,7 +445,7 @@ def test_hook_permite_commit_limpo(repo_com_hook):
 
 def test_hook_bloqueia_env(repo_com_hook):
     raiz, git = repo_com_hook
-    _criar(raiz, ".env", "GEMINI_API_KEY=segredo\n")
+    _criar(raiz, ".env", "IA_API_KEY=segredo\n")
     git("add", "-f", ".env")
     resultado = git("commit", "-m", "env")
     assert resultado.returncode != 0
