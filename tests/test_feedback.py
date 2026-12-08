@@ -1,6 +1,7 @@
 """Testes do feedback em texto (nota e período), com e sem IA externa (REQ-05)."""
 
 import json
+from datetime import date
 from types import SimpleNamespace
 
 import pytest
@@ -21,17 +22,20 @@ RENDA = 7654.32
 
 
 @pytest.fixture(autouse=True)
-def sem_chave(monkeypatch: pytest.MonkeyPatch):
+def sem_chave(monkeypatch: pytest.MonkeyPatch, tmp_path):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    # O cache dos textos reescritos fica num banco temporário.
+    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "feedback.db"))
 
 
-def _indicadores(perfil=None, linhas=None, itens=None):
+def _indicadores(perfil=None, linhas=None, itens=None, hoje=HOJE):
     return calcular_indicadores_periodo(
         "2026-12",
         DEZEMBRO + ANTERIORES if linhas is None else linhas,
         ITENS_DEZEMBRO if itens is None else itens,
         perfil,
-        HOJE,
+        hoje,
     )
 
 
@@ -61,50 +65,76 @@ def test_formatacao_brasileira():
     assert formatar_pct(20.0) == "20%"
 
 
+TEXTO_ANDAMENTO = (
+    "Em dezembro de 2026, as compras somam R$ 400,00 até agora. "
+    "No ritmo atual, o mês fecharia em R$ 1.240,00, 396% acima da média dos 2 meses "
+    "anteriores (R$ 250,00). "
+    "Nos alimentos identificados, 40% do valor foi para ultraprocessados (faixa de atenção), "
+    "e o que mais pesou foi Biscoito. "
+    "Você já usou 40% da meta do mês (124% se o ritmo continuar), e as compras foram 5% da "
+    "renda da casa."
+)
+
+
+def _frases(texto: str) -> int:
+    return texto.count(". ") + 1
+
+
 def test_texto_do_periodo_pelo_codigo():
     perfil = PerfilCasa(adultos=2, criancas=2, meta_mensal=1000, renda_mensal=8000)
     texto = texto_periodo_pelo_codigo(_indicadores(perfil))
-    assert "Em dezembro de 2026, os itens das notas somaram R$ 400,00." in texto
-    assert "O mês ainda está em andamento." in texto
-    assert "O maior gasto foi em Carnes e Proteínas (25% do valor dos itens)." in texto
-    assert "essenciais somaram 57,5% e os dispensáveis" in texto
-    assert "O gasto está 60% acima da média dos 2 meses anteriores (R$ 250,00)." in texto
-    assert "A maior alta foi em Bebidas (mais R$ 60,00)." in texto
-    assert "Por pessoa, foram R$ 133,33 (crianças contam como meia pessoa)." in texto
-    assert "Já foi usado 40% da meta do mês" in texto
-    assert "fecharia em R$ 1.240,00 (124% da meta)" in texto
-    assert "As compras de mercado foram 5% da renda da casa." in texto
-    assert "cerca de 9,5% do orçamento com alimentação em casa" in texto
-    assert "40% do valor foi para ultraprocessados: faixa de atenção" in texto
-    assert "10 pontos acima da média dos meses anteriores (30%)" in texto
-    assert "Biscoito, Refrigerante" in texto
-    assert "R$ 20,00 (6,2%) ficou sem classificação" in texto
-    assert "não em calorias" in texto
+    assert texto == TEXTO_ANDAMENTO
+    # Curto (até 4 frases), sem travessões e sem repetir os avisos de `limites`.
+    assert _frases(texto) <= feedback.MAXIMO_FRASES_PERIODO
+    assert "—" not in texto and "–" not in texto
+    assert "calorias" not in texto and "saúde" not in texto
     # A renda em reais não aparece nem no texto do código.
     assert "8.000" not in texto
+
+
+def test_texto_de_mes_fechado_compara_o_gasto_real():
+    ind = _indicadores(PerfilCasa(meta_mensal=1000), hoje=date(2027, 1, 5))
+    assert texto_periodo_pelo_codigo(ind) == (
+        "Em dezembro de 2026, as compras somaram R$ 400,00, 60% acima da média dos 2 meses "
+        "anteriores (R$ 250,00). Nos alimentos identificados, 40% do valor foi para "
+        "ultraprocessados (faixa de atenção), e o que mais pesou foi Biscoito. "
+        "O mês usou 40% da meta."
+    )
+
+
+def test_texto_com_poucos_dias_nao_compara_nem_projeta():
+    perfil = PerfilCasa(meta_mensal=1000, renda_mensal=8000)
+    texto = texto_periodo_pelo_codigo(_indicadores(perfil, hoje=date(2026, 12, 3)))
+    assert "Com só 3 dias passados, ainda é cedo para comparar com a média dos 2 meses" in texto
+    assert "ritmo" not in texto
+    assert "Você já usou 40% da meta do mês, e as compras foram 5% da renda da casa." in texto
+
+
+def test_texto_so_com_a_renda_cita_a_referencia_do_ibge():
+    texto = texto_periodo_pelo_codigo(_indicadores(PerfilCasa(renda_mensal=8000)))
+    assert texto.endswith("As compras foram 5% da renda da casa (referência do IBGE: 9,5%).")
 
 
 def test_texto_sem_perfil_e_sem_meses_anteriores():
     texto = texto_periodo_pelo_codigo(_indicadores(linhas=DEZEMBRO))
     assert "média" not in texto
-    assert "Por pessoa" not in texto
     assert "meta" not in texto
     assert "renda" not in texto
+    assert _frases(texto) == 2
 
 
 def test_texto_com_banco_vazio_e_so_nao_identificado():
-    vazio = feedback_periodo(_indicadores(linhas=[], itens=[]))
+    vazio = feedback_periodo(_indicadores(linhas=[], itens=[]), usar_ia=True)
     assert vazio.texto == "Ainda não há notas em dezembro de 2026."
     assert vazio.origem.value == "codigo"
 
     so_nao_id = [ln for ln in DEZEMBRO if ln.categoria_financeira.value == "Não identificado"]
     texto = texto_periodo_pelo_codigo(_indicadores(linhas=so_nao_id, itens=[]))
-    assert "ultraprocessados" not in texto
-    assert "R$ 20,00 (100%) ficou sem classificação" in texto
+    assert texto == "Em dezembro de 2026, as compras somam R$ 20,00 até agora."
 
 
 def test_sem_chave_o_texto_e_do_codigo():
-    resultado = feedback_periodo(_indicadores())
+    resultado = feedback_periodo(_indicadores(), usar_ia=True)
     assert resultado.origem.value == "codigo"
     assert resultado.texto == texto_periodo_pelo_codigo(_indicadores())
 
@@ -113,7 +143,7 @@ def test_renda_em_reais_nunca_vai_no_prompt(monkeypatch):
     gemini = GeminiFalso(monkeypatch, erro=RuntimeError("sem rede"))
     perfil = PerfilCasa(renda_mensal=RENDA, pessoas=3, meta_mensal=900)
 
-    feedback_periodo(_indicadores(perfil))
+    feedback_periodo(_indicadores(perfil), usar_ia=True)
 
     assert len(gemini.prompts) == 1
     prompt = gemini.prompts[0]
@@ -124,15 +154,65 @@ def test_renda_em_reais_nunca_vai_no_prompt(monkeypatch):
     assert "renda_mensal" not in prompt
 
 
+REESCRITO = "Em dezembro de 2026 você gastou R$ 400,00 até agora; o mês fecharia em R$ 1.240,00."
+
+
 def test_com_chave_o_gemini_reescreve(monkeypatch):
     base = texto_periodo_pelo_codigo(_indicadores())
-    reescrito = "Em dezembro de 2026 você gastou R$ 400,00, 60% acima da média."
-    GeminiFalso(monkeypatch, resposta=json.dumps({"texto": reescrito}))
-    assert "R$ 400,00" in base and "60%" in base
+    GeminiFalso(monkeypatch, resposta=json.dumps({"texto": REESCRITO}))
+    assert "R$ 400,00" in base and "R$ 1.240,00" in base
 
-    resultado = feedback_periodo(_indicadores())
+    resultado = feedback_periodo(_indicadores(), usar_ia=True)
     assert resultado.origem.value == "ia_externa"
-    assert resultado.texto == reescrito
+    assert resultado.texto == REESCRITO
+
+
+def test_sem_usar_ia_o_gemini_nunca_e_chamado(monkeypatch):
+    gemini = GeminiFalso(monkeypatch, resposta=json.dumps({"texto": REESCRITO}))
+    resultado = feedback_periodo(_indicadores())
+    assert resultado.origem.value == "codigo"
+    assert gemini.prompts == []
+
+
+def test_texto_reescrito_fica_no_cache(monkeypatch):
+    gemini = GeminiFalso(monkeypatch, resposta=json.dumps({"texto": REESCRITO}))
+
+    primeira = feedback_periodo(_indicadores(), usar_ia=True)
+    segunda = feedback_periodo(_indicadores(), usar_ia=True)
+    assert len(gemini.prompts) == 1
+    assert primeira == segunda
+    assert segunda.origem.value == "ia_externa"
+
+    # Números diferentes (perfil novo): hash novo, nova reescrita.
+    feedback_periodo(_indicadores(PerfilCasa(meta_mensal=1000)), usar_ia=True)
+    assert len(gemini.prompts) == 2
+    # Outro modelo configurado ou outra versão do prompt: também refaz.
+    monkeypatch.setenv("GEMINI_MODEL", "outro-modelo")
+    feedback_periodo(_indicadores(), usar_ia=True)
+    assert len(gemini.prompts) == 3
+    monkeypatch.setattr(feedback, "VERSAO_PROMPT_REESCRITA", "versao-nova")
+    feedback_periodo(_indicadores(), usar_ia=True)
+    assert len(gemini.prompts) == 4
+
+
+def test_falha_da_ia_nao_fica_no_cache(monkeypatch):
+    gemini = GeminiFalso(monkeypatch, erro=TimeoutError())
+    assert feedback_periodo(_indicadores(), usar_ia=True).origem.value == "codigo"
+    gemini.erro = None
+    gemini.resposta = json.dumps({"texto": "Você gastou R$ 999,00."})  # número inventado
+    assert feedback_periodo(_indicadores(), usar_ia=True).origem.value == "codigo"
+    gemini.resposta = json.dumps({"texto": REESCRITO})
+    assert feedback_periodo(_indicadores(), usar_ia=True).texto == REESCRITO
+    assert len(gemini.prompts) == 3
+
+
+def test_chave_do_cache_e_estavel():
+    dados = _indicadores().model_dump(mode="json")
+    texto = texto_periodo_pelo_codigo(_indicadores())
+    chave = feedback.chave_reescrita(texto, dados, "um mês")
+    invertido = dict(reversed(list(dados.items())))
+    assert feedback.chave_reescrita(texto, invertido, "um mês") == chave
+    assert len(chave) == 64
 
 
 @pytest.mark.parametrize(
@@ -147,7 +227,7 @@ def test_com_chave_o_gemini_reescreve(monkeypatch):
 )
 def test_resposta_invalida_da_ia_volta_para_o_texto_do_codigo(monkeypatch, resposta):
     GeminiFalso(monkeypatch, resposta=resposta)
-    resultado = feedback_periodo(_indicadores())
+    resultado = feedback_periodo(_indicadores(), usar_ia=True)
     assert resultado.origem.value == "codigo"
 
 
@@ -170,11 +250,23 @@ def _item_nota():
 
 def test_feedback_da_nota_destaca_o_item_de_maior_valor():
     texto = feedback_nota("MERCADO X", 50.0, [_item_nota()]).texto
-    assert "Item de maior valor: Banana Prata (R$ 50,00)." in texto
-    assert "0% do valor foi para ultraprocessados: faixa boa" in texto
-    assert "Frutas, verduras e legumes in natura foram 100%" in texto
+    assert texto == (
+        "Compra de R$ 50,00 em MERCADO X. O maior gasto foi em Hortifruti (100% dos itens), "
+        "e o item de maior valor foi Banana Prata (R$ 50,00). Nos alimentos identificados, "
+        "0% do valor foi para ultraprocessados (faixa boa)."
+    )
+    assert _frases(texto) <= feedback.MAXIMO_FRASES_NOTA
 
 
 def test_prompt_esta_em_prompts_py():
     # O feedback usa o prompt de prompts.py, nunca um texto próprio.
     assert feedback.montar_prompt_reescrita.__module__ == "modules.ai_categorizer.prompts"
+
+
+def test_prompt_pede_o_mesmo_tamanho_do_texto(monkeypatch):
+    gemini = GeminiFalso(monkeypatch, erro=RuntimeError())
+    feedback_periodo(_indicadores(), usar_ia=True)
+    feedback_nota("MERCADO X", 50.0, [_item_nota()])
+    periodo, nota = gemini.prompts
+    assert "no máximo 4 frases" in periodo and "no máximo 3 frases" in nota
+    assert "sem travessões" in periodo

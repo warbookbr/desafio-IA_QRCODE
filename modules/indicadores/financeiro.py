@@ -5,7 +5,14 @@ from datetime import date
 
 from modules.ai_categorizer.schemas import CategoriaFinanceira
 from modules.indicadores import constantes as c
-from modules.indicadores.comum import dias_no_mes, fatia, pct, reais
+from modules.indicadores.comum import (
+    dias_no_mes,
+    dias_passados_se_em_andamento,
+    fatia,
+    pct,
+    projecao_do_mes,
+    reais,
+)
 from modules.indicadores.schemas import (
     DivisaoGasto,
     GastoPorPessoa,
@@ -87,30 +94,61 @@ def _variacao(atual: float, media: float) -> tuple[float, float | None]:
 
 
 def tendencia(
-    linhas_mes: list[ValorClassificado], linhas_anteriores: dict[str, list[ValorClassificado]]
+    linhas_mes: list[ValorClassificado],
+    linhas_anteriores: dict[str, list[ValorClassificado]],
+    mes: str,
+    hoje: date,
 ) -> TendenciaGasto | None:
     """Mês escolhido contra a média dos meses anteriores (já filtrados, até 3).
 
+    Mês fechado: compara o gasto real. Mês em andamento: compara a projeção do mês pelo
+    ritmo dos dias passados (a mesma conta da meta), no total e por categoria. Com menos
+    de `MINIMO_DIAS_TENDENCIA_PROJETADA` dias, não há variação nem categorias.
     Sem notas no mês escolhido ou sem mês anterior, não há tendência.
     """
     if not linhas_mes or len(linhas_anteriores) + 1 < c.MINIMO_MESES_TENDENCIA:
         return None
     quantidade = len(linhas_anteriores)
+    total_dias = dias_no_mes(mes)
+    dias_passados = dias_passados_se_em_andamento(mes, hoje)
+    projetado = dias_passados is not None
     atual_cat = soma_por_categoria(linhas_mes)
     anteriores_cat: dict[CategoriaFinanceira, float] = defaultdict(float)
     for linhas in linhas_anteriores.values():
         for cat, valor in soma_por_categoria(linhas).items():
             anteriores_cat[cat] += valor
+    atual_total = sum(atual_cat.values())
+    media_total = sum(anteriores_cat.values()) / quantidade
+    base = TendenciaGasto(
+        meses_anteriores=sorted(linhas_anteriores),
+        atual=reais(atual_total),
+        projetado=projetado,
+        dias_passados=dias_passados,
+        dias_no_mes=total_dias,
+        media_anterior=reais(media_total),
+        variacao_valor=None,
+        variacao_percentual=None,
+        por_categoria=[],
+        maiores_altas=[],
+    )
+    if dias_passados is not None and dias_passados < c.MINIMO_DIAS_TENDENCIA_PROJETADA:
+        return base.model_copy(update={"poucos_dias": True})
+
+    def comparado(valor: float) -> float:
+        if dias_passados is None:
+            return valor
+        return projecao_do_mes(valor, dias_passados, total_dias)
 
     variacoes = []
     for cat in sorted(set(atual_cat) | set(anteriores_cat), key=lambda x: x.value):
         atual = atual_cat.get(cat, 0.0)
         media = anteriores_cat.get(cat, 0.0) / quantidade
-        valor, percentual = _variacao(atual, media)
+        valor, percentual = _variacao(comparado(atual), media)
         variacoes.append(
             VariacaoCategoria(
                 categoria=cat,
                 atual=reais(atual),
+                projecao=reais(comparado(atual)) if projetado else None,
                 media_anterior=reais(media),
                 variacao_valor=valor,
                 variacao_percentual=percentual,
@@ -123,17 +161,15 @@ def tendencia(
         if v.variacao_valor > 0 and v.categoria != CategoriaFinanceira.NAO_IDENTIFICADO
     ][: c.QUANTIDADE_MAIORES_ALTAS]
 
-    atual_total = sum(atual_cat.values())
-    media_total = sum(anteriores_cat.values()) / quantidade
-    valor, percentual = _variacao(atual_total, media_total)
-    return TendenciaGasto(
-        meses_anteriores=sorted(linhas_anteriores),
-        atual=reais(atual_total),
-        media_anterior=reais(media_total),
-        variacao_valor=valor,
-        variacao_percentual=percentual,
-        por_categoria=variacoes,
-        maiores_altas=altas,
+    valor, percentual = _variacao(comparado(atual_total), media_total)
+    return base.model_copy(
+        update={
+            "projecao_mes": reais(comparado(atual_total)) if projetado else None,
+            "variacao_valor": valor,
+            "variacao_percentual": percentual,
+            "por_categoria": variacoes,
+            "maiores_altas": altas,
+        }
     )
 
 
@@ -170,7 +206,7 @@ def uso_meta(total: float, perfil: PerfilCasa, mes: str, hoje: date) -> UsoMeta 
     em_andamento = mes == mes_hoje
     if em_andamento:
         dias_passados = hoje.day
-        projecao: float | None = total / dias_passados * total_dias
+        projecao: float | None = projecao_do_mes(total, dias_passados, total_dias)
     elif mes < mes_hoje:
         dias_passados, projecao = total_dias, total
     else:

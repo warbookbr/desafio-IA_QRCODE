@@ -73,6 +73,14 @@ CREATE TABLE IF NOT EXISTS perfil_casa (
     atualizado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Textos de feedback reescritos pela IA externa. A chave é um hash dos indicadores que
+-- foram no prompt, da versão do prompt e do modelo: números novos geram chave nova.
+CREATE TABLE IF NOT EXISTS cache_texto_ia (
+    chave TEXT PRIMARY KEY,
+    texto TEXT NOT NULL,
+    criado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_notas_data ON notas_fiscais(data_emissao);
 CREATE INDEX IF NOT EXISTS idx_itens_nota_id ON itens_nota(nota_id);
 """

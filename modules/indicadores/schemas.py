@@ -95,18 +95,37 @@ class DivisaoGasto(BaseModel):
 
 
 class VariacaoCategoria(BaseModel):
+    """Categoria no mês contra a média dos anteriores.
+
+    `atual` é o gasto real até agora. Com o mês em andamento, `projecao` é o valor do mês
+    inteiro no ritmo atual, e a variação compara a projeção (não o gasto parcial).
+    """
+
     categoria: CategoriaFinanceira
     atual: float
+    projecao: float | None = None
     media_anterior: float
     variacao_valor: float
     variacao_percentual: float | None
 
 
 class TendenciaGasto(BaseModel):
+    """Gasto do mês contra a média de até 3 meses anteriores com notas.
+
+    Mês fechado: compara o gasto real (`projetado` falso). Mês em andamento: compara a
+    projeção do mês (`projetado` verdadeiro, valor em `projecao_mes`). Com poucos dias
+    passados (`poucos_dias`), a projeção é instável: sem variação e sem categorias.
+    """
+
     meses_anteriores: list[str]
     atual: float
+    projetado: bool = False
+    projecao_mes: float | None = None
+    dias_passados: int | None = None
+    dias_no_mes: int
+    poucos_dias: bool = False
     media_anterior: float
-    variacao_valor: float
+    variacao_valor: float | None
     variacao_percentual: float | None
     por_categoria: list[VariacaoCategoria]
     maiores_altas: list[VariacaoCategoria]

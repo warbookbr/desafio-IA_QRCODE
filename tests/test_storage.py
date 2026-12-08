@@ -12,7 +12,9 @@ from modules.storage import (
     obter_analytics,
     salvar_cache_item,
     salvar_nota_completa,
+    textos_ia,
 )
+from modules.storage.textos_ia import buscar_texto_reescrito, salvar_texto_reescrito
 
 
 @pytest.fixture
@@ -199,3 +201,17 @@ def test_analytics_sem_notas_tem_totais_zerados(temp_db: Path):
     assert analytics["gasto_total"] == 0
     assert analytics["soma_itens"] == 0
     assert analytics["descontos_acrescimos"] == 0
+
+
+def test_cache_de_texto_reescrito(temp_db: Path, monkeypatch):
+    assert buscar_texto_reescrito("abc") is None
+    salvar_texto_reescrito("abc", "Texto um.")
+    salvar_texto_reescrito("abc", "Texto dois.")
+    assert buscar_texto_reescrito("abc") == "Texto dois."
+
+    # Além do limite, os mais antigos saem.
+    monkeypatch.setattr(textos_ia, "MAXIMO_TEXTOS_GUARDADOS", 2)
+    salvar_texto_reescrito("def", "D.")
+    salvar_texto_reescrito("ghi", "G.")
+    assert buscar_texto_reescrito("abc") is None
+    assert (buscar_texto_reescrito("def"), buscar_texto_reescrito("ghi")) == ("D.", "G.")

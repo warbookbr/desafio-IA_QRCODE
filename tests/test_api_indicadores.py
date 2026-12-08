@@ -1,5 +1,6 @@
 """Testes das consultas agregadas, do perfil da casa e das rotas de indicadores (REQ-04, REQ-05)."""
 
+import json
 import sqlite3
 from datetime import date
 from pathlib import Path
@@ -8,10 +9,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from main import app
-from modules.api_ui import rotas_indicadores
+from modules.api_ui import dados_exemplo, rotas_indicadores
 from modules.storage import init_db, salvar_nota_completa
 from modules.storage.agregados import consultar_agregados_mensais, consultar_itens_do_mes
 from modules.storage.perfil import ler_perfil, salvar_perfil
+from tests.test_feedback import GeminiFalso
 
 IN_NATURA = "In natura / Minimamente processado"
 ULTRA = "Alimento ultraprocessado"
@@ -124,11 +126,16 @@ def test_indicadores_do_mes_atual_e_de_um_mes_escolhido(client):
     ind = corpo["indicadores"]
     assert ind["mes_em_andamento"] is True
     assert ind["financeiro"]["total_itens"] == 200.0  # soma dos itens, não o valor pago
-    assert ind["financeiro"]["tendencia"]["media_anterior"] == 100.0
-    assert ind["financeiro"]["tendencia"]["variacao_percentual"] == 100.0
+    # Mês em andamento (10 de 31 dias): projeção 200 / 10 x 31 = 620 contra a média de 100.
+    tend = ind["financeiro"]["tendencia"]
+    assert tend["projetado"] is True
+    assert (tend["atual"], tend["projecao_mes"]) == (200.0, 620.0)
+    assert tend["media_anterior"] == 100.0
+    assert tend["variacao_percentual"] == 520.0
     assert ind["nutricional"]["percentual_ultraprocessados"] == 28.6  # 40 de 140
     assert ind["nutricional"]["nao_identificado"]["valor"] == 10.0
-    assert "R$ 200,00" in corpo["feedback"]["texto"]
+    assert "R$ 200,00 até agora" in corpo["feedback"]["texto"]
+    assert "o mês fecharia em R$ 620,00" in corpo["feedback"]["texto"]
 
     novembro = client.get("/api/indicadores", params={"mes": "2026-11"}).json()["indicadores"]
     assert novembro["financeiro"]["total_itens"] == 100.0
@@ -214,3 +221,46 @@ def test_banco_antigo_ganha_a_tabela_do_perfil(tmp_path: Path):
     assert ler_perfil(str(antigo)) is None
     salvar_perfil({"pessoas": 2}, str(antigo))
     assert ler_perfil(str(antigo))["pessoas"] == 2
+
+
+# --- Gemini só no texto do período salvo, com cache --------------------------------
+
+
+def test_get_usa_o_gemini_uma_vez_por_conjunto_de_numeros(client, monkeypatch):
+    _popular()
+    reescrito = "Em dezembro de 2026, as compras somam R$ 200,00 até agora."
+    gemini = GeminiFalso(monkeypatch, resposta=json.dumps({"texto": reescrito}))
+
+    primeira = client.get("/api/indicadores").json()["feedback"]
+    segunda = client.get("/api/indicadores").json()["feedback"]
+    assert primeira == segunda == {"texto": reescrito, "origem": "ia_externa"}
+    assert len(gemini.prompts) == 1
+
+    # Perfil alterado muda os números: nova reescrita, e a renda continua fora do prompt.
+    client.put("/api/perfil", json={"renda_mensal": 7654.32})
+    client.get("/api/indicadores")
+    assert len(gemini.prompts) == 2
+    assert "7654" not in gemini.prompts[1] and "7.654" not in gemini.prompts[1]
+    # Nova nota também.
+    _nota(9, "2026-12-08T10:00:00", [_item("Pera", 5.0)])
+    client.get("/api/indicadores")
+    assert len(gemini.prompts) == 3
+
+
+def test_simulacao_nunca_chama_o_gemini(client, monkeypatch):
+    _popular()
+    gemini = GeminiFalso(monkeypatch, resposta=json.dumps({"texto": "R$ 200,00."}))
+    corpo = client.post("/api/indicadores/simular", json={"renda_mensal": 3000.0}).json()
+    assert corpo["feedback"]["origem"] == "codigo"
+    assert gemini.prompts == []
+
+
+def test_dados_de_exemplo_nunca_chamam_o_gemini(client, monkeypatch, tmp_path):
+    monkeypatch.setenv("DATABASE_EXEMPLO_PATH", str(tmp_path / "exemplo.db"))
+    monkeypatch.setattr(dados_exemplo, "_hoje", lambda: date(2026, 12, 10))
+    assert client.post("/api/exemplos").status_code == 200
+    gemini = GeminiFalso(monkeypatch, resposta=json.dumps({"texto": "Texto."}))
+    corpo = client.get("/api/indicadores", headers={"X-Dados-Exemplo": "1"}).json()
+    assert corpo["indicadores"]["financeiro"]["total_itens"] > 0
+    assert corpo["feedback"]["origem"] == "codigo"
+    assert gemini.prompts == []

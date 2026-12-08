@@ -121,24 +121,82 @@ def test_maiores_gastos():
     ]
 
 
-def test_tendencia_contra_a_media_dos_meses_anteriores_com_notas():
-    tend = periodo().financeiro.tendencia
+FECHADO = date(2027, 1, 5)  # dezembro já fechado
+
+
+def test_tendencia_de_mes_fechado_compara_o_gasto_real():
+    tend = periodo(hoje=FECHADO).financeiro.tendencia
     assert tend is not None
     assert tend.meses_anteriores == ["2026-09", "2026-11"]
+    assert tend.projetado is False
+    assert tend.projecao_mes is None
+    assert tend.poucos_dias is False
     assert tend.atual == 400.0
     assert tend.media_anterior == 250.0
     assert tend.variacao_valor == 150.0
     assert tend.variacao_percentual == 60.0
     # Lanches: 80 contra (30 + 100) / 2 = 65 -> +15. Carnes: 100 contra 185 -> -85.
     lanches = next(v for v in tend.por_categoria if v.categoria.value == "Lanches e Doces")
-    assert (lanches.media_anterior, lanches.variacao_valor) == (65.0, 15.0)
+    assert (lanches.media_anterior, lanches.variacao_valor, lanches.projecao) == (65.0, 15.0, None)
     # Maiores altas: Hortifruti +60, Limpeza +50, Bebidas +60 -> ordenadas pelo valor.
     assert [a.categoria.value for a in tend.maiores_altas] == [
         "Bebidas",
         "Hortifruti",
         "Limpeza e Higiene",
     ]
-    assert all(a.categoria.value != NAO_ID for a in tend.maiores_altas)
+
+
+def test_tendencia_de_mes_em_andamento_compara_a_projecao():
+    # 10 de 31 dias: projeção = 400 / 10 x 31 = 1240, contra a média de 250.
+    tend = periodo().financeiro.tendencia
+    assert tend is not None
+    assert tend.projetado is True
+    assert (tend.dias_passados, tend.dias_no_mes) == (10, 31)
+    assert tend.atual == 400.0
+    assert tend.projecao_mes == 1240.0
+    assert tend.variacao_valor == 990.0
+    assert tend.variacao_percentual == 396.0
+    # Lanches: 80 / 10 x 31 = 248 contra 65 -> +183 (281,5%).
+    lanches = next(v for v in tend.por_categoria if v.categoria.value == "Lanches e Doces")
+    assert (lanches.atual, lanches.projecao) == (80.0, 248.0)
+    assert (lanches.variacao_valor, lanches.variacao_percentual) == (183.0, 281.5)
+    # Bebidas e Hortifruti: 60 -> 186 (média 0); Lanches +183 passa Limpeza (50 -> 155).
+    assert [(a.categoria.value, a.variacao_valor) for a in tend.maiores_altas] == [
+        ("Bebidas", 186.0),
+        ("Hortifruti", 186.0),
+        ("Lanches e Doces", 183.0),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("dia", "poucos"),
+    [
+        (1, True),
+        (c.MINIMO_DIAS_TENDENCIA_PROJETADA - 1, True),
+        (c.MINIMO_DIAS_TENDENCIA_PROJETADA, False),
+    ],
+)
+def test_tendencia_com_poucos_dias_nao_mostra_variacao(dia, poucos):
+    tend = periodo(hoje=date(2026, 12, dia)).financeiro.tendencia
+    assert tend is not None
+    assert tend.projetado is True
+    assert tend.poucos_dias is poucos
+    if poucos:
+        assert tend.variacao_valor is None and tend.variacao_percentual is None
+        assert tend.projecao_mes is None
+        assert tend.por_categoria == [] and tend.maiores_altas == []
+        assert (tend.atual, tend.media_anterior) == (400.0, 250.0)
+    else:
+        # 7 de 31 dias: 400 / 7 x 31 = 1771,43.
+        assert tend.projecao_mes == 1771.43
+        assert tend.variacao_valor == 1521.43
+
+
+def test_tendencia_de_ultraprocessados_nao_e_projetada():
+    # É percentual: com poucos dias ou mês fechado, o mesmo valor.
+    poucos = periodo(hoje=date(2026, 12, 2)).nutricional.tendencia
+    fechado = periodo(hoje=FECHADO).nutricional.tendencia
+    assert poucos is not None and poucos == fechado
 
 
 def test_sem_meses_anteriores_nao_ha_tendencia():
