@@ -27,6 +27,8 @@ O modelo aprende com exemplos de nomes de produtos já rotulados. Eles vêm de t
 
 O Open Food Facts é uma base aberta mantida por voluntários, sob a licença ODbL 1.0. O modelo e os exemplos gerados a partir dela seguem a mesma licença, e a fonte precisa ser citada.
 
+Uma quarta fonte foi testada e **não entrou**: a [DESCMERC](https://github.com/vinidiol/descmerc), com 1,1 milhão de descrições reais de notas fiscais (domínio público). Ela diminuiu os erros de categoria, mas o ganho de acertos ficou abaixo do mínimo combinado e o grupo NOVA piorou um pouco. Os números estão em "[Experimento com a DESCMERC](#experimento-com-a-descmerc)".
+
 A nota fiscal não escreve "Refrigerante Coca-Cola 2 litros", e sim "REFRI COCA COLA 2L 7894900". Por isso o treino transforma cada nome em várias versões no estilo da NFC-e: maiúsculas, sem acento, palavras abreviadas ou cortadas, peso, "KG" e código do produto no fim.
 
 ### 2. O modelo
@@ -107,6 +109,13 @@ python scripts/treino/avaliar_modelo.py           # tabela por limite e o result
 
 O `avaliar_modelo.py` mostra cada item com `ok` ou o erro, o que ajuda a descobrir o que falta nas listas. Depois de retreinar:
 
+Para repetir o experimento com a DESCMERC (por exemplo, depois de acrescentar notas ao conjunto de avaliação):
+
+```
+python scripts/treino/baixar_descmerc.py          # só na primeira vez (9 MB)
+python scripts/treino/experimento_descmerc.py     # ~3 min: compara com e sem; não grava modelo
+```
+
 1. Compare os números com os da tabela acima. Se caíram, desfaça a mudança nas listas.
 2. Atualize os números neste guia ("A medição" e "Medição detalhada"); eles não aparecem em nenhum outro documento.
 3. Rode os gates (`scripts/gates.py completo` e `lento`); o teste lento confere que os números gravados no modelo batem com a medição.
@@ -172,6 +181,60 @@ Medido em 2026-12-08, modelo `2026-12-08-69ed9bef`, com `scripts/treino/avaliar_
 | Acerto da categoria (16.737 exemplos) | 88,2% | 87,5% |
 | Itens como "Não identificado" | 0% | 2,1% |
 | Acerto do grupo NOVA (10.670 exemplos) | 78,3% | 76,5% |
+
+### Experimento com a DESCMERC
+
+Feito em 2026-12-08 (plano 006). Pergunta: as descrições reais de notas fiscais da [DESCMERC](https://github.com/vinidiol/descmerc) melhoram a categoria de gasto? **Resultado: não entrou no modelo.** O modelo versionado continua o `2026-12-08-69ed9bef`.
+
+**A base** (`scripts/treino/baixar_descmerc.py`, licença CC0 1.0, baixada em 2026-12-08):
+
+- 1.117.623 linhas, com descrição (`XPROD`), código NCM e um rótulo de especialistas (`Item`). São 1.071.512 descrições distintas (46.111 repetidas) e 771.252 depois da normalização do modelo.
+- Linhas por rótulo: material de construção 325.301; alimentos 296.539; perfumaria e higiene 260.359; material elétrico 89.637; limpeza 84.110; vinhos e outras bebidas alcoólicas 58.422; cachaças 3.255.
+- Cerca de 63% das linhas (702.685) são de produtos que um supermercado vende; os outros 37% são material de construção e elétrico.
+- Os alimentos são só industrializados (a base vem da fiscalização da substituição tributária): biscoitos, chocolates, laticínios, molhos, conservas, massas, sucos. Não há hortifruti nem carne fresca, e quase não há arroz e feijão.
+- 158 linhas têm NCM inválido, e os NCM que começam com zero vêm com 7 dígitos.
+- 33 linhas são iguais (depois da normalização) a 14 itens do conjunto de avaliação. O filtro de sempre as tira do treino.
+
+**O mapa** (`scripts/treino/mapa_ncm.csv`, uma linha por rótulo e prefixo de NCM, com o motivo):
+
+| Rótulo da DESCMERC | Categoria de gasto | Fica de fora |
+|---|---|---|
+| Cachaças; vinhos e outras alcoólicas | Bebidas | — |
+| Perfumaria, higiene e cosméticos | Limpeza e Higiene; utilidades de plástico (NCM 3924) vão para Utilidades e Outros | — |
+| Limpeza | Limpeza e Higiene | Vassouras, rodos e escovas (9603) e sacos plásticos (3923), que as listas do projeto dividem entre duas categorias |
+| Material de construção; material elétrico | Utilidades e Outros | — |
+| Alimentos | Pela posição do NCM, em 44 posições: laticínios (0401 a 0406), embutidos e conservas de carne e peixe (1601, 1602, 1604), balas e chocolates, biscoitos, doces e geleias, amendoim, café, chá, mate, sucos, refrigerantes, refresco em pó, óleos, azeite, massas, conservas, molhos, vinagre, pão de forma, panetone, ração | 24% das linhas: margarina e achocolatado (a categoria diverge entre as fontes do projeto), cereais e barras (1904), bolos e pães doces, alimentação infantil (1901), frutas em calda e polpas, caldos, suplementos e adoçantes (2106), bebidas lácteas prontas, posições com poucos exemplos e NCM inválido |
+
+Depois do mapa sobram 709.604 exemplos distintos: Utilidades e Outros 259.719; Limpeza e Higiene 236.113; Bebidas 72.998; Lanches e Doces 62.931; Alimentação Básica 46.576; Laticínios e Padaria 21.399; Carnes e Proteínas 9.868; Hortifruti, nenhum. Esses exemplos **não têm grupo NOVA** e só entram no ajuste da categoria (`nova=None`; a regressão do grupo NOVA recebe os mesmos exemplos com ou sem a DESCMERC).
+
+**Como foi medido** (`scripts/treino/experimento_descmerc.py`): mesma semente e mesmas fontes atuais, mais uma amostra da DESCMERC com um teto de exemplos por categoria. Dentro da categoria, a cota de cada linha do mapa é proporcional à raiz quadrada do seu tamanho, para os 50 mil vinhos não tomarem o lugar dos sucos em Bebidas. Três tamanhos foram testados, e o tamanho foi escolhido **só nos produtos separados do treino**, por uma regra fixada antes de rodar: entre os tamanhos que não perdem mais de 0,5 ponto nos produtos separados das fontes atuais, o de maior acerto nos exemplos separados da DESCMERC (15% dos grupos de produtos, 13.384 exemplos).
+
+| Exemplos da DESCMERC por categoria | Total da DESCMERC no treino | Categoria, fontes atuais (16.737) | NOVA, fontes atuais (10.670) | Categoria, DESCMERC separada (13.384) |
+|---|---|---|---|---|
+| 0 (sem) | 0 | 88,2% | 78,3% | 77,5% |
+| 1.000 | 7.000 | 88,7% | 78,2% | 89,0% |
+| 3.000 | 21.000 | 88,5% | 78,1% | 92,0% |
+| **10.000 (escolhido)** | 68.484 | 88,4% | 77,9% | 94,4% |
+
+Todos sem limite de certeza; "Não identificado" é 0% nas quatro linhas. O treino sem a DESCMERC acerta 77,5% das descrições reais de nota da DESCMERC, bem menos que os 94% do conjunto de avaliação: a DESCMERC tem muito material de construção e produtos de atacado.
+
+Só depois da escolha, o tamanho 10.000 foi treinado com todos os exemplos (69.868 da DESCMERC, mais os 120.510 atuais) e medido **uma vez** no conjunto de avaliação:
+
+| Modelo | Limite | Categoria certa (421) | Grupo NOVA certo (331) | "Não identificado" | Erros de categoria |
+|---|---|---|---|---|---|
+| **Sem a DESCMERC (modelo atual)** | **0,40 (pela regra)** | **395 (93,8%)** | **271 (81,9%)** | **6 (1,4%)** | **20** |
+| **Com a DESCMERC** | **0,45 (pela regra)** | **398 (94,5%)** | **269 (81,3%)** | **10 (2,4%)** | **13** |
+| Com a DESCMERC | 0,40 | 398 (94,5%) | 271 (81,9%) | 9 (2,1%) | 14 |
+| Sem a DESCMERC | 0,00 | 396 (94,1%) | 273 (82,5%) | 0 | 25 |
+| Com a DESCMERC | 0,00 | 402 (95,5%) | 274 (82,8%) | 0 | 19 |
+
+**Decisão: não entra.** A regra do plano 006 pede pelo menos 1 ponto percentual a mais na categoria (cerca de 4 itens em 421) sem piorar o grupo NOVA. O que vale é a linha com o limite escolhido pela regra de sempre, porque é assim que o `treinar_modelo.py` gravaria o modelo: 3 itens a mais na categoria (0,7 ponto, empate), 2 a menos no grupo NOVA e 4 itens a mais como "Não identificado".
+
+O que o experimento mostra, para a próxima rodada:
+
+- A DESCMERC **diminui os erros** de categoria (de 20 para 13), principalmente em Utilidades e Outros (de 7 para 2) e Limpeza e Higiene (de 2 para 0). Com ela o modelo erra menos e deixa mais itens sem resposta.
+- Sem limite de certeza o ganho seria de 6 itens (1,4 ponto) sem piorar a NOVA. Escolher o limite que mais favorece a DESCMERC seria ajustar o modelo ao conjunto de avaliação, e por isso não foi feito.
+- As diferenças são de poucos itens. Com mais notas reais no conjunto de avaliação o experimento pode dar outro resultado; ele se repete com dois comandos (ver "Retreinar e medir"). Para a DESCMERC entrar, o `treinar_modelo.py` precisa passar a somar a amostra (`amostrar_por_categoria` em `scripts/treino/dados_descmerc.py`) aos exemplos atuais.
 
 ## O que nunca fazer
 
