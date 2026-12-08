@@ -27,7 +27,7 @@ class ClassificacaoNOVA(str, Enum):
 
 
 class ItemCategorizadoIA(BaseModel):
-    """Saída estruturada por item retornada pelo modelo de IA."""
+    """Classificação de um item, qualquer que seja o classificador."""
 
     descricao_original: str
     nome_padronizado: str = Field(..., description="Nome legível e limpo do produto")
@@ -68,3 +68,13 @@ class ClassificacaoEmCache(BaseModel):
     classificacao_nutricional: ClassificacaoNOVA
     origem: OrigemClassificacao
     versao: str | None = None
+
+
+class PrevisaoModelo(BaseModel):
+    """Saída do modelo próprio para um item, com a certeza de cada previsão (0 a 1)."""
+
+    categoria_financeira: CategoriaFinanceira
+    classificacao_nutricional: ClassificacaoNOVA
+    eh_alimento: bool
+    certeza_categoria: float = Field(..., ge=0.0, le=1.0)
+    certeza_nova: float = Field(..., ge=0.0, le=1.0)

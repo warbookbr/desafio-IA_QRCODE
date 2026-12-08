@@ -1,0 +1,75 @@
+{
+  "versao": "2026-12-08-ab4c8e13",
+  "limite_certeza": 0.4,
+  "atributos": [
+    {
+      "analyzer": "char_wb",
+      "ngram_range": [
+        2,
+        4
+      ],
+      "n_features": 16384
+    },
+    {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        1
+      ],
+      "n_features": 4096
+    }
+  ],
+  "classes_categoria": [
+    "Alimentação Básica",
+    "Bebidas",
+    "Carnes e Proteínas",
+    "Hortifruti",
+    "Lanches e Doces",
+    "Laticínios e Padaria",
+    "Limpeza e Higiene",
+    "Utilidades e Outros"
+  ],
+  "classes_nova": [
+    "Alimento processado",
+    "Alimento ultraprocessado",
+    "In natura / Minimamente processado",
+    "Ingrediente culinário processado"
+  ],
+  "treinado_em": "2026-12-08",
+  "fontes": {
+    "open_food_facts": {
+      "licenca": "ODbL 1.0",
+      "url": "https://world.openfoodfacts.org",
+      "produtos_no_recorte": 37208
+    },
+    "listas_proprias": [
+      "scripts/treino/itens_granel.csv",
+      "scripts/treino/nao_alimentos.csv"
+    ]
+  },
+  "exemplos_de_treino": 74623,
+  "medicao_produtos_separados": [
+    {
+      "limite": 0.0,
+      "acerto_categoria": 0.8532,
+      "taxa_nao_identificado": 0.0,
+      "exemplos_categoria": 9001,
+      "acerto_nova": 0.7253,
+      "exemplos_nova": 7573
+    },
+    {
+      "limite": 0.4,
+      "acerto_categoria": 0.8445,
+      "taxa_nao_identificado": 0.0259,
+      "exemplos_categoria": 9001,
+      "acerto_nova": 0.7012,
+      "exemplos_nova": 7573
+    }
+  ],
+  "medicao_conjunto_avaliacao": {
+    "itens": 19,
+    "acerto_categoria": 0.8947,
+    "acerto_nova": 0.6111,
+    "taxa_nao_identificado": 0.0
+  }
+}

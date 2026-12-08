@@ -2,3 +2,5 @@
 .githooks/* text eol=lf
 # Modelos do WeChatQRCode: nunca converter fim de linha.
 modules/qr_sefaz/modelos_wechat/* binary
+# Pesos do modelo próprio (NumPy compactado): nunca converter fim de linha.
+modules/ai_categorizer/modelo/*.npz binary

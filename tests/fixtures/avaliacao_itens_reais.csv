@@ -1,0 +1,25 @@
+# Conjunto de avaliação do modelo próprio: itens reais de NFC-e, anonimizados, rotulados à mão.
+# ATENÇÃO: os rótulos abaixo foram feitos pelo agente de IA (Claude) em 2026-12-08 e PRECISAM DE REVISÃO DO USUÁRIO.
+# Estes itens nunca entram no treino (há teste que confere isso).
+# Origem: tests/fixtures/nfce_rs_6_itens.html e nfce_rs_15_itens.html (21 itens, 19 descrições distintas; as repetidas aparecem uma vez).
+# Colunas: descricao (como na nota); categoria (categoria de gasto); nova (grupo NOVA ou "Não aplicável (Não alimento)"); fonte; observacao (dúvidas do rótulo).
+descricao;categoria;nova;fonte;observacao
+Agua Sanitaria QBoa 1 L 0101001;Limpeza e Higiene;Não aplicável (Não alimento);nfce_rs_6_itens;
+Laranja Valencia Kg;Hortifruti;In natura / Minimamente processado;nfce_rs_6_itens;
+Mortadela Mini S/Toucinho Santa Clara 400G;Carnes e Proteínas;Alimento ultraprocessado;nfce_rs_6_itens;Embutido: categoria de gasto Carnes e Proteínas, NOVA ultraprocessado.
+Manga Kg;Hortifruti;In natura / Minimamente processado;nfce_rs_6_itens;
+Erva Mate Sabadin Grossa 500 G;Bebidas;In natura / Minimamente processado;nfce_rs_6_itens;Erva-mate tratada como bebida (como café e chá).
+Pao Gula Caseirinho Milho Kg 983301;Laticínios e Padaria;Alimento processado;nfce_rs_6_itens;Pão de padaria vendido por quilo; se for industrial com aditivos, seria ultraprocessado.
+Goma Dori Coracao 150 G 9012159;Lanches e Doces;Alimento ultraprocessado;nfce_rs_15_itens;Bala de goma.
+Erva Mate Ponche Verde Moida Grossa 1 Kg;Bebidas;In natura / Minimamente processado;nfce_rs_15_itens;
+Galinha Bom Frango C/Muidos Cong Kg 1003;Carnes e Proteínas;In natura / Minimamente processado;nfce_rs_15_itens;
+Moranguinho Bandeja;Hortifruti;In natura / Minimamente processado;nfce_rs_15_itens;Morango em bandeja.
+Linguica Werner Mista Kg;Carnes e Proteínas;Alimento ultraprocessado;nfce_rs_15_itens;Embutido.
+Ovos Naturovos Grande Branco C/12 51211;Carnes e Proteínas;In natura / Minimamente processado;nfce_rs_15_itens;
+Refri Sprite Limao Original 2 L 56274;Bebidas;Alimento ultraprocessado;nfce_rs_15_itens;
+Chopp Senhor Do Malte Pilsen Pet 1 L 107;Bebidas;Alimento processado;nfce_rs_15_itens;Bebida alcoólica fermentada: processado pela NOVA.
+Coxa S.Coxa Frango Cong Kg 3000037;Carnes e Proteínas;In natura / Minimamente processado;nfce_rs_15_itens;Coxa e sobrecoxa congeladas; aparece duas vezes na nota.
+Frango Sadia Supreme Kg Fgts 371751;Carnes e Proteínas;In natura / Minimamente processado;nfce_rs_15_itens;Supõe frango em pedaços sem tempero; se for temperado, seria processado ou ultraprocessado.
+Pizza Sadia Calabresa 460 G 277770;Lanches e Doces;Alimento ultraprocessado;nfce_rs_15_itens;Pizza congelada: refeição pronta conta como Lanches e Doces; aparece duas vezes na nota.
+Doce De Leite Santa Clara Pote 400G;Lanches e Doces;Alimento processado;nfce_rs_15_itens;Leite e açúcar: processado; se tiver aditivos, seria ultraprocessado.
+Comp Coblens Cereja 100 G 00000053;Lanches e Doces;Alimento ultraprocessado;nfce_rs_15_itens;Supõe compota ou cereja em calda colorida; rótulo incerto.

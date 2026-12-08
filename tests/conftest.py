@@ -16,6 +16,31 @@ URL_NOTA_6_ITENS = (
 )
 
 
+@pytest.fixture(autouse=True)
+def sem_modelo_real(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch):
+    """Os testes rápidos não dependem do modelo versionado: por padrão não há modelo.
+
+    Quem precisa de modelo usa `pasta_modelo_pequeno` (treinado na hora) ou, nos testes
+    `lento`, o modelo real.
+    """
+    monkeypatch.setenv("MODELO_PROPRIO_PASTA", str(tmp_path_factory.getbasetemp() / "sem_modelo"))
+
+
+@pytest.fixture(scope="session")
+def pasta_modelo_pequeno(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Modelo treinado com a amostra sintética do Open Food Facts e as listas próprias."""
+    from modules.ai_categorizer.modelo_proprio import salvar_modelo
+    from scripts.treino import dados_treino
+    from scripts.treino.treinar_modelo import treinar
+
+    linhas = dados_treino.ler_open_food_facts(PASTA_FIXTURES / "open_food_facts_amostra.csv")
+    metadados, pesos = treinar(dados_treino.montar_exemplos(linhas, semente=1))
+    metadados.update({"versao": "teste-pequeno", "limite_certeza": 0.3})
+    pasta = tmp_path_factory.mktemp("modelo_pequeno")
+    salvar_modelo(pasta, metadados, pesos)
+    return pasta
+
+
 def ler_fixture(nome: str) -> str:
     return (PASTA_FIXTURES / nome).read_text(encoding="utf-8")
 
