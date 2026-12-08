@@ -57,6 +57,27 @@ function barraDeUso(percentual) {
   return barra;
 }
 
+function numeroDaTendencia(tend) {
+  const qtd = tend.meses_anteriores.length;
+  const rotulo = `${tend.projetado ? "Projeção contra" : "Contra"} a média de ${qtd} ${qtd === 1 ? "mês anterior" : "meses anteriores"}`;
+  if (tend.poucos_dias) {
+    return numeroDoResumo(rotulo, "cedo demais", `só ${tend.dias_passados} dias passados`);
+  }
+  const subiu = tend.variacao_valor > 0;
+  const variacao = tend.variacao_percentual === null
+    ? reais(Math.abs(tend.variacao_valor))
+    : pct(Math.abs(tend.variacao_percentual));
+  const detalhe = tend.projetado
+    ? `no ritmo atual, ${reais(tend.projecao_mes)}; média ${reais(tend.media_anterior)}`
+    : `média ${reais(tend.media_anterior)}`;
+  return numeroDoResumo(
+    rotulo,
+    tend.variacao_valor === 0 ? "igual" : `${subiu ? "▲" : "▼"} ${variacao} ${subiu ? "acima" : "abaixo"}`,
+    detalhe,
+    subiu ? "alta" : "baixa",
+  );
+}
+
 function renderizarNumeros(ind) {
   const fin = ind.financeiro;
   const caixa = porId("resumo-numeros");
@@ -67,19 +88,7 @@ function renderizarNumeros(ind) {
   ));
 
   const tend = fin.tendencia;
-  if (tend) {
-    const subiu = tend.variacao_valor > 0;
-    const variacao = tend.variacao_percentual === null
-      ? reais(Math.abs(tend.variacao_valor))
-      : pct(Math.abs(tend.variacao_percentual));
-    const qtd = tend.meses_anteriores.length;
-    caixa.appendChild(numeroDoResumo(
-      `Contra a média de ${qtd} ${qtd === 1 ? "mês anterior" : "meses anteriores"}`,
-      tend.variacao_valor === 0 ? "igual" : `${subiu ? "▲" : "▼"} ${variacao} ${subiu ? "acima" : "abaixo"}`,
-      `média ${reais(tend.media_anterior)}`,
-      subiu ? "alta" : "baixa",
-    ));
-  }
+  if (tend) caixa.appendChild(numeroDaTendencia(tend));
   if (fin.gasto_por_pessoa) {
     const pessoas = fin.gasto_por_pessoa;
     caixa.appendChild(numeroDoResumo(

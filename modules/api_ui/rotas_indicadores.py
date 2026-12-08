@@ -15,6 +15,7 @@ from modules.indicadores import (
     calcular_indicadores_periodo,
 )
 from modules.indicadores.schemas import PADRAO_MES
+from modules.storage import banco_exemplo_ativo
 from modules.storage.agregados import consultar_agregados_mensais, consultar_itens_do_mes
 from modules.storage.perfil import ler_perfil, salvar_perfil
 
@@ -52,14 +53,14 @@ def _tem_algum_campo(perfil: PerfilCasa | None) -> bool:
     return perfil is not None and any(v is not None for v in perfil.model_dump().values())
 
 
-def _indicadores(mes: str | None, perfil: PerfilCasa | None) -> RespostaIndicadores:
+def _indicadores(mes: str | None, perfil: PerfilCasa | None, usar_ia: bool) -> RespostaIndicadores:
     mes_escolhido = _mes_ou_atual(mes)
     linhas = [LinhaAgregada.model_validate(linha) for linha in consultar_agregados_mensais()]
     itens = [ItemAgregado.model_validate(item) for item in consultar_itens_do_mes(mes_escolhido)]
     indicadores = calcular_indicadores_periodo(mes_escolhido, linhas, itens, perfil, _hoje())
     return RespostaIndicadores(
         indicadores=indicadores,
-        feedback=feedback_periodo(indicadores),
+        feedback=feedback_periodo(indicadores, usar_ia=usar_ia),
         perfil_usado=_tem_algum_campo(perfil),
     )
 
@@ -85,11 +86,14 @@ def gravar_perfil(perfil: PerfilCasa) -> RespostaPerfil:
 
 @router_indicadores.get("/indicadores")
 def consultar_indicadores(mes: str | None = _PARAM_MES) -> RespostaIndicadores:
-    """Indicadores e feedback do mês, com o perfil salvo (se houver)."""
-    return _indicadores(mes, _perfil_salvo())
+    """Indicadores e feedback do mês, com o perfil salvo (se houver).
+
+    Só aqui o texto pode ser reescrito pelo Gemini (com cache); nos dados de exemplo, não.
+    """
+    return _indicadores(mes, _perfil_salvo(), usar_ia=not banco_exemplo_ativo())
 
 
 @router_indicadores.post("/indicadores/simular")
 def simular_indicadores(perfil: PerfilCasa, mes: str | None = _PARAM_MES) -> RespostaIndicadores:
-    """Indicadores e feedback com o perfil enviado, sem salvar nada."""
-    return _indicadores(mes, perfil)
+    """Indicadores e feedback com o perfil enviado, sem salvar nada (texto do código)."""
+    return _indicadores(mes, perfil, usar_ia=False)

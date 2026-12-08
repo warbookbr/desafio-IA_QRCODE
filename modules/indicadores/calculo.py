@@ -58,7 +58,7 @@ def calcular_indicadores_periodo(
         por_categoria=por_categoria(linhas_mes),
         divisao=divisao(linhas_mes),
         maiores_itens=maiores_itens(itens_do_mes, c.QUANTIDADE_MAIORES_ITENS),
-        tendencia=tendencia(linhas_mes, anteriores),
+        tendencia=tendencia(linhas_mes, anteriores, mes, hoje),
         gasto_por_pessoa=gasto_por_pessoa(total, perfil) if total > 0 else None,
         uso_meta=uso_meta(total, perfil, mes, hoje),
         parte_renda=parte_renda(total, perfil),

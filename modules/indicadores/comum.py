@@ -2,6 +2,7 @@
 
 import calendar
 from collections.abc import Iterable
+from datetime import date
 
 from modules.indicadores.schemas import FatiaGasto
 
@@ -27,6 +28,16 @@ def mes_anterior(mes: str, passos: int = 1) -> str:
 
 def dias_no_mes(mes: str) -> int:
     return calendar.monthrange(int(mes[:4]), int(mes[5:7]))[1]
+
+
+def dias_passados_se_em_andamento(mes: str, hoje: date) -> int | None:
+    """Dias já passados (contando hoje) se `mes` é o mês de `hoje`; None caso contrário."""
+    return hoje.day if mes == f"{hoje.year:04d}-{hoje.month:02d}" else None
+
+
+def projecao_do_mes(valor: float, dias_passados: int, total_dias: int) -> float:
+    """Valor do mês inteiro no ritmo dos dias já passados."""
+    return valor / dias_passados * total_dias
 
 
 def meses_anteriores_com_dados(mes: str, meses_com_dados: Iterable[str], limite: int) -> list[str]:

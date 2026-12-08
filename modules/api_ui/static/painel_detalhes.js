@@ -103,7 +103,10 @@ function renderizarListas(ind) {
   const listaAltas = ind.financeiro.tendencia ? ind.financeiro.tendencia.maiores_altas : [];
   for (const alta of listaAltas) {
     altas.appendChild(itemDeLista(
-      alta.categoria, `+${reais(alta.variacao_valor)}`, `média anterior ${reais(alta.media_anterior)}`,
+      alta.categoria, `+${reais(alta.variacao_valor)}`,
+      alta.projecao === null
+        ? `média anterior ${reais(alta.media_anterior)}`
+        : `projeção ${reais(alta.projecao)}; média anterior ${reais(alta.media_anterior)}`,
     ));
   }
   mostrar(porId("altas-titulo"), listaAltas.length > 0);
