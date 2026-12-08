@@ -176,6 +176,84 @@ def test_repositorio_atual_passa_nas_verificacoes():
     assert gates.verificar_arquivos(arquivos) == []
 
 
+# --- Lembrete da captura do README (Gate 1, não bloqueia) -------------------
+
+
+@pytest.mark.parametrize(
+    "arquivos, avisa",
+    [
+        (["modules/api_ui/static/resumo.css"], True),
+        (["modules\\api_ui\\static\\app.js", "README.md"], True),
+        (["modules/api_ui/static/resumo.css", "docs/imagens/painel_resumo.png"], False),
+        (["modules/api_ui/routes.py"], False),
+        (["docs/imagens/painel_resumo.png"], False),
+        ([], False),
+    ],
+    ids=["interface", "barra-do-windows", "imagem-junto", "fora-do-static", "so-imagem", "nada"],
+)
+def test_lembrete_da_captura_do_readme(arquivos, avisa):
+    lembrete = gates.lembrete_captura(arquivos)
+    if avisa:
+        assert lembrete and "scripts/dev/capturar_readme.py" in lembrete
+    else:
+        assert lembrete is None
+
+
+# --- Verificação do INDEX.md (Gate 2) ---------------------------------------
+
+INDEX_EXEMPLO = """# INDEX
+
+| Caminho | Responsabilidade |
+|---|---|
+| `main.py` | Entrada |
+| `tests/fixtures/a.html`, `b.html` | Notas |
+
+## Módulos (`modules/`)
+
+| Módulo | Arquivos | Responsabilidade |
+|---|---|---|
+| `modules/ui/` | `routes.py`, `static/app.js`, `static/vendor/` | Rotas e painel |
+"""
+
+
+def test_index_aceita_caminho_nome_na_linha_da_pasta_e_pasta_listada():
+    arquivos = [
+        "main.py",
+        "tests/fixtures/a.html",
+        "tests/fixtures/b.html",
+        "modules/ui/routes.py",
+        "modules/ui/static/app.js",
+        "modules/ui/static/vendor/chart.js",
+        "modules/ui/static/vendor/fontes/x.woff2",
+        "pasta/.gitkeep",
+    ]
+    assert gates.arquivos_fora_do_index(arquivos, INDEX_EXEMPLO) == []
+
+
+def test_index_aponta_arquivos_que_faltam():
+    arquivos = [
+        "novo.py",
+        "modules/ui/novo.py",  # a pasta do módulo não cobre arquivos novos dentro dela
+        "modules/novo.py",  # `modules/` no título não cobre nada
+        "tests/fixtures/c.html",
+        "routes.py",  # o nome solto vale só relativo à pasta da linha
+    ]
+    assert gates.arquivos_fora_do_index(arquivos, INDEX_EXEMPLO) == arquivos
+
+
+def test_problemas_do_index_le_o_arquivo_da_raiz(tmp_path):
+    assert gates.problemas_do_index(["main.py"], tmp_path) == ["INDEX.md não encontrado."]
+    _criar(tmp_path, "INDEX.md", INDEX_EXEMPLO)
+    assert gates.problemas_do_index(["main.py"], tmp_path) == []
+    problemas = gates.problemas_do_index(["main.py", "sobrando.py"], tmp_path)
+    assert len(problemas) == 1 and "sobrando.py" in problemas[0]
+
+
+@pytest.mark.skipif(not (gates.RAIZ / ".git").exists(), reason="fora de um repositório git")
+def test_repositorio_atual_esta_todo_no_index():
+    assert gates.problemas_do_index(gates._git("ls-files")) == []
+
+
 # --- Hook de pre-commit em um repositório temporário ------------------------
 
 

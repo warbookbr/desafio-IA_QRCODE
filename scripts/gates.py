@@ -7,7 +7,9 @@ Uso (a partir da raiz do repositório):
     python scripts/gates.py lento      # Gate 3: testes marcados como `lento`
 
 O Gate 1 e o Gate 2 também fazem verificações de arquivo (itens proibidos,
-tamanho, limite de linhas, CPF nas fixtures) e rodam o ruff.
+tamanho, limite de linhas, CPF nas fixtures) e rodam o ruff. O Gate 1 lembra (sem
+bloquear) de atualizar a captura do README quando a interface muda; o Gate 2 confere
+que todo arquivo versionado aparece no INDEX.md.
 
 Este arquivo usa só a biblioteca padrão no topo, para o hook de pre-commit
 funcionar mesmo fora do ambiente virtual. O pytest e o ruff são chamados como subprocesso
@@ -79,6 +81,19 @@ EXTENSOES_BLOQUEADAS = {".db", ".sqlite", ".sqlite3"}
 PASTAS_BLOQUEADAS = {"data", ".venv", "venv"}
 PADRAO_CPF = re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")
 PASTA_FIXTURES = "tests/fixtures"
+
+# Captura do README (Gate 1, só aviso): a interface mudou e a imagem não.
+PREFIXO_INTERFACE = "modules/api_ui/static/"
+IMAGEM_README = "docs/imagens/painel_resumo.png"
+
+# Verificação do INDEX.md (Gate 2). Exceções curtas: arquivos que não precisam de linha
+# própria no índice. Pastas inteiras (`vendor/`, `fixtures/`) já são aceitas quando o
+# INDEX as lista; aqui ficam só marcadores sem conteúdo.
+ARQUIVO_INDEX = "INDEX.md"
+EXCECOES_INDEX = {
+    ".gitkeep",  # marcador de pasta vazia, sem conteúdo
+}
+PADRAO_CRASES = re.compile(r"`([^`\s]+)`")
 
 
 def _normalizar(caminho: str) -> str:
@@ -188,6 +203,70 @@ def verificar_arquivos(arquivos: list[str], raiz: Path = RAIZ) -> list[str]:
     return problemas
 
 
+def lembrete_captura(arquivos: list[str]) -> str | None:
+    """Lembrete (não bloqueia) quando a interface muda e a captura do README não."""
+    normalizados = [_normalizar(a) for a in arquivos]
+    if IMAGEM_README in normalizados:
+        return None
+    if not any(a.startswith(PREFIXO_INTERFACE) for a in normalizados):
+        return None
+    return (
+        f"Aviso: a interface ({PREFIXO_INTERFACE}) mudou e {IMAGEM_README} não. "
+        "Se o Resumo mudou de aparência, rode: python scripts/dev/capturar_readme.py"
+    )
+
+
+def _caminhos_do_index(texto: str) -> tuple[set[str], set[str]]:
+    """Arquivos e pastas citados entre crases no INDEX.md.
+
+    Em cada linha, a pasta do primeiro caminho citado é a base: os demais nomes da
+    linha valem também relativos a ela (o INDEX lista `routes.py` na linha de
+    `modules/api_ui/`). A própria base não conta como pasta listada, senão a linha de
+    um módulo cobriria qualquer arquivo novo dentro dele.
+    """
+    arquivos: set[str] = set()
+    pastas: set[str] = set()
+    for linha in texto.splitlines():
+        trechos = [t.removeprefix("./") for t in PADRAO_CRASES.findall(linha)]
+        primeiro = trechos[0] if trechos else ""
+        base = primeiro.rsplit("/", 1)[0] + "/" if "/" in primeiro else ""
+        for trecho in trechos:
+            # Nome solto (sem "/") numa linha com base vale só relativo a ela.
+            candidatos = {base + trecho} if base and "/" not in trecho else {trecho, base + trecho}
+            for candidato in candidatos:
+                if candidato.endswith("/"):
+                    if candidato != base:
+                        pastas.add(candidato)
+                else:
+                    arquivos.add(candidato)
+    return arquivos, pastas
+
+
+def arquivos_fora_do_index(arquivos: list[str], texto_index: str) -> list[str]:
+    """Arquivos versionados que não aparecem no INDEX.md (nem pelo nome, nem pela pasta)."""
+    citados, pastas = _caminhos_do_index(texto_index)
+    faltando = []
+    for bruto in arquivos:
+        arquivo = _normalizar(bruto)
+        if arquivo.rsplit("/", 1)[-1] in EXCECOES_INDEX or arquivo in citados:
+            continue
+        if any(arquivo.startswith(pasta) for pasta in pastas):
+            continue
+        faltando.append(arquivo)
+    return faltando
+
+
+def problemas_do_index(arquivos: list[str], raiz: Path = RAIZ) -> list[str]:
+    caminho = raiz / ARQUIVO_INDEX
+    if not caminho.is_file():
+        return [f"{ARQUIVO_INDEX} não encontrado."]
+    texto = caminho.read_text(encoding="utf-8")
+    return [
+        f"{arquivo}: não aparece no {ARQUIVO_INDEX}. Inclua uma linha com o que ele faz."
+        for arquivo in arquivos_fora_do_index(arquivos, texto)
+    ]
+
+
 def _git(*argumentos: str) -> list[str]:
     resultado = subprocess.run(
         ["git", *argumentos],
@@ -263,6 +342,10 @@ def gate_rapido() -> int:
     if _mostrar_problemas(verificar_arquivos(arquivos)):
         return 1
 
+    lembrete = lembrete_captura(arquivos)
+    if lembrete:
+        print(lembrete)
+
     arquivos_python = [a for a in arquivos if a.endswith(".py") and (RAIZ / a).is_file()]
     if rodar_ruff(arquivos_python):
         return 1
@@ -278,7 +361,8 @@ def gate_rapido() -> int:
 
 
 def gate_completo() -> int:
-    if _mostrar_problemas(verificar_arquivos(_git("ls-files"))):
+    versionados = _git("ls-files")
+    if _mostrar_problemas(verificar_arquivos(versionados) + problemas_do_index(versionados)):
         return 1
     if rodar_ruff(None):
         return 1

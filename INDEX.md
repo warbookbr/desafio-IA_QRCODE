@@ -17,6 +17,7 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 | `README.md` | Apresentação do projeto, como rodar e como usar, com uma captura do painel | Implementado |
 | `docs/imagens/painel_resumo.png` | Captura do Resumo com dados de exemplo, usada no `README.md` | Implementado |
 | `AGENTS.md` | Diretrizes operacionais e regras de governança | Implementado |
+| `INDEX.md` | Este mapa de arquivos; o Gate 2 confere que todo arquivo versionado aparece nele | Implementado |
 
 ## Módulos (`modules/`)
 
@@ -33,11 +34,12 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 
 | Caminho | Responsabilidade | Status |
 |---|---|---|
-| `scripts/gates.py` | Gates `rapido`, `completo` e `lento`; mapa módulo → testes; verificações de arquivo; `ruff` | Implementado |
+| `scripts/gates.py` | Gates `rapido`, `completo` e `lento`; mapa módulo → testes; verificações de arquivo; `ruff`; lembrete da captura do README (Gate 1, não bloqueia) e verificação do `INDEX.md` (Gate 2) | Implementado |
 | `.githooks/pre-commit` | Hook versionado que roda o Gate 1 | Implementado |
 | `.github/workflows/testes.yml` | CI: Gate 2 em Windows e Linux a cada push; Gate 3 em PR para `main` ou manual | Implementado |
 | `scripts/dev/servidor_demo.py` | Servidor de demonstração: banco temporário, notas de exemplo, SEFAZ simulada; `DEMO_SEM_NOTAS=1` sobe com o banco vazio | Implementado |
 | `scripts/dev/auditar_interface.py` | Auditoria da interface com Playwright: painel em desktop, 1024px, 820px e celular, simulação do perfil, leitura por link, banco vazio, dados de exemplo e nota de exemplo; screenshots, erros do console, requisições com falha, sobreposições e conteúdo que transborda | Implementado |
+| `scripts/dev/capturar_readme.py` | Captura do README: sobe o servidor de demonstração com o banco vazio, entra nos dados de exemplo, esconde a faixa amarela e grava o Resumo até "Para onde vai o dinheiro" em `docs/imagens/painel_resumo.png` | Implementado |
 | `scripts/dev/qr_sintetico.py` | Imagens sintéticas degradadas de QR Code | Implementado |
 | `scripts/dev/comparar_detectores_qr.py` | Comparação dos detectores de QR Code (sintéticas e fotos reais) | Implementado |
 
@@ -84,8 +86,8 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `tests/test_api_dashboard.py` | Endpoints FastAPI e dashboard (`REQ-04`, `REQ-05`) | Implementado |
 | `tests/test_interface_estilo.py` | Base visual do painel: nenhuma cor fora de `static/tokens.css`, fontes, espaços e raios só por variáveis, variáveis usadas existem, gráfico lê as cores do CSS, fontes locais com licença, um tema só, cores NOVA com luminosidades separadas e o selo de atenção diferente da faixa de exemplo (`REQ-05`) | Implementado |
 | `tests/test_qr_robustez.py` | Leitura de QR Code em imagens sintéticas degradadas (`REQ-01`) | Implementado |
-| `tests/test_gates.py` | Mapa de testes, verificações de arquivo e hook de pre-commit | Implementado |
-| `tests/test_ferramentas_dev.py` | Servidor de demonstração e auditoria da interface (lento) | Implementado |
+| `tests/test_gates.py` | Mapa de testes, verificações de arquivo, lembrete da captura do README, verificação do `INDEX.md` e hook de pre-commit | Implementado |
+| `tests/test_ferramentas_dev.py` | Servidor de demonstração, auditoria da interface e captura do README (lentos) | Implementado |
 
 ## Documentação e Planos (`docs/`)
 
