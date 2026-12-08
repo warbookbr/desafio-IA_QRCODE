@@ -1,7 +1,8 @@
 """Auditoria da interface: abre o painel no navegador e lista o que deu errado.
 
 Sobe o servidor de demonstração (scripts/dev/servidor_demo.py), abre o painel com o
-Playwright no tamanho de desktop e de celular, passa pelas três áreas (Resumo, Notas e
+Playwright no tamanho de desktop e de celular, nos dois temas (papel e tinta e contraste,
+conferindo o botão que troca o tema), passa pelas três áreas (Resumo, Notas e
 Perfil da casa), confere a ajuda "?" (só uma aberta, fecha com Esc e clique fora), simula
 o perfil da casa, lê uma nota pelo link (SEFAZ simulada), confere o voltar do navegador e
 salva screenshots. Sobe também um segundo servidor de demonstração com o banco vazio, para
@@ -28,6 +29,7 @@ Requer `pip install -r requirements-dev.txt` e, uma vez, `python -m playwright i
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import os
 import socket
@@ -42,6 +44,11 @@ from urllib.parse import urlparse
 RAIZ = Path(__file__).resolve().parents[2]
 SERVIDOR_DEMO = RAIZ / "scripts" / "dev" / "servidor_demo.py"
 PASTA_PADRAO = RAIZ / "auditoria_interface"
+
+# Temas do painel: "papel" é o padrão; "contraste" é escolhido pelo botão do cabeçalho e
+# guardado no localStorage. Os screenshots do contraste levam "_contraste" no nome.
+TEMAS = ("papel", "contraste")
+CHAVE_TEMA = "nfce-tema"
 
 TELAS = {
     "desktop": {"viewport": {"width": 1366, "height": 900}},
@@ -165,9 +172,13 @@ def _local(url: str, base: str) -> bool:
     return urlparse(url).netloc == urlparse(base).netloc or url.startswith(("data:", "blob:"))
 
 
-def _abrir_pagina(navegador, opcoes: dict, base: str, sem_internet: bool, relatorio, prefixo):
-    """Contexto novo do navegador, com os ouvintes que alimentam o relatório."""
+def _abrir_pagina(
+    navegador, opcoes: dict, base: str, sem_internet: bool, relatorio, prefixo, tema="papel"
+):
+    """Contexto novo do navegador, com o tema escolhido e os ouvintes do relatório."""
     contexto = navegador.new_context(**opcoes)
+    if tema != "papel":
+        contexto.add_init_script(f"window.localStorage.setItem('{CHAVE_TEMA}', '{tema}')")
     if sem_internet:
         contexto.route(
             "**/*",
@@ -230,7 +241,7 @@ def _conferir_ajuda(pagina, relatorio: Relatorio, prefixo: str) -> None:
         relatorio.problemas_de_layout.append(f"{prefixo} menos de dois botões de ajuda visíveis")
         return
     botoes.nth(0).click()
-    botoes.nth(1).click()
+    botoes.last.click()  # um "?" de outra linha, que o texto aberto não cobre
     abertos = pagina.locator(".ajuda-botao[aria-expanded='true']").count()
     if abertos != 1 or pagina.locator(".ajuda-texto:visible").count() != 1:
         relatorio.problemas_de_layout.append(f"{prefixo} ajuda: {abertos} abertas ao mesmo tempo")
@@ -243,13 +254,37 @@ def _conferir_ajuda(pagina, relatorio: Relatorio, prefixo: str) -> None:
         relatorio.problemas_de_layout.append(f"{prefixo} ajuda não fechou ao clicar fora")
 
 
-def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo) -> None:
+def _conferir_tema(pagina, tema: str, relatorio: Relatorio, prefixo: str) -> None:
+    """O tema pedido foi aplicado, e o botão do cabeçalho troca e destroca o tema."""
+    atual = pagina.evaluate("document.documentElement.dataset.tema")
+    if atual != tema:
+        relatorio.problemas_de_layout.append(f"{prefixo} tema aplicado: {atual}, pedido: {tema}")
+    outro = "papel" if tema == "contraste" else "contraste"
+    for esperado in (outro, tema):
+        pagina.click("#btn-tema")
+        _esperar_rede(pagina)
+        aplicado = pagina.evaluate("document.documentElement.dataset.tema")
+        pressionado = pagina.get_attribute("#btn-tema", "aria-pressed")
+        guardado = pagina.evaluate(f"window.localStorage.getItem('{CHAVE_TEMA}')")
+        if (aplicado, pressionado, guardado) != (
+            esperado,
+            str(esperado == "contraste").lower(),
+            esperado,
+        ):
+            relatorio.problemas_de_layout.append(
+                f"{prefixo} botão de tema: {aplicado}, aria-pressed={pressionado}, "
+                f"guardado={guardado}; esperado {esperado}"
+            )
+
+
+def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo, tema) -> None:
     """Resumo, Notas, simulação do perfil, leitura de uma nota pelo link e o voltar."""
     _visivel(pagina, "#resumo-painel")
     _esperar_rede(pagina)
     relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_painel"))
     _conferir_largura(pagina, relatorio, f"{prefixo}[resumo]")
     _conferir_ajuda(pagina, relatorio, f"{prefixo}[resumo]")
+    _conferir_tema(pagina, tema, relatorio, f"{prefixo}[tema]")
 
     _ir_para(pagina, "notas")
     pagina.click("#historico-lista summary")
@@ -325,21 +360,22 @@ def auditar(
     with sync_playwright() as playwright:
         navegador = _abrir_chromium(playwright)
         try:
-            for nome_tela, opcoes in TELAS.items():
-                prefixo = f"[{nome_tela}]"
+            for (nome_tela, opcoes), tema in itertools.product(TELAS.items(), TEMAS):
+                nome = nome_tela if tema == "papel" else f"{nome_tela}_{tema}"
+                prefixo = f"[{nome}]"
                 contexto, pagina = _abrir_pagina(
-                    navegador, opcoes, url, sem_internet, relatorio, prefixo
+                    navegador, opcoes, url, sem_internet, relatorio, prefixo, tema
                 )
                 pagina.goto(url, wait_until="load")
-                _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo)
+                _roteiro_com_notas(pagina, pasta, nome, links, relatorio, prefixo, tema)
                 contexto.close()
 
                 if url_vazio:
                     contexto, pagina = _abrir_pagina(
-                        navegador, opcoes, url_vazio, sem_internet, relatorio, prefixo
+                        navegador, opcoes, url_vazio, sem_internet, relatorio, prefixo, tema
                     )
                     pagina.goto(url_vazio, wait_until="load")
-                    _roteiro_banco_vazio(pagina, pasta, nome_tela, relatorio, prefixo)
+                    _roteiro_banco_vazio(pagina, pasta, nome, relatorio, prefixo)
                     contexto.close()
         finally:
             navegador.close()

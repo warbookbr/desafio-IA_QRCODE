@@ -21,8 +21,19 @@ function rotulo(ponto, comAno, escolhido, ateODia) {
   return linhas;
 }
 
+let ultimoPedido = null;
+
+// Redesenha com as cores e a fonte do tema atual (depois de trocar de tema). Espera a fonte
+// do tema carregar, porque o canvas não troca a fonte sozinho.
+export async function redesenharGrafico() {
+  if (!ultimoPedido) return;
+  await document.fonts.load(`${variavel("--texto-pequeno")} ${variavel("--fonte")}`);
+  gastoPorMes(...ultimoPedido);
+}
+
 // Barras do gasto (soma dos itens) de cada mês; o mês escolhido fica em destaque.
 export function gastoPorMes(id, serie, mesEscolhido, ateODia) {
+  ultimoPedido = [id, serie, mesEscolhido, ateODia];
   if (grafico) grafico.destroy();
   const comAno = new Set(serie.map((p) => p.mes.slice(0, 4))).size > 1;
   const indiceEscolhido = serie.findIndex((p) => p.mes === mesEscolhido);

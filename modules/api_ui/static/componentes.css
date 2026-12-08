@@ -5,7 +5,13 @@
 /* Seções */
 .cartao { min-width: 0; }
 
-.titulo-cartao { font-size: var(--texto-cartao); margin-bottom: var(--esp-4); }
+.titulo-cartao {
+  font-size: var(--texto-cartao);
+  font-weight: var(--peso-secao);
+  text-transform: var(--caixa-secao);
+  letter-spacing: var(--espaco-letras-secao);
+  margin-bottom: var(--esp-4);
+}
 .titulo-cartao.titulo-colado { margin-bottom: var(--esp-1); }
 .titulo-colado + .texto-apoio { margin-bottom: var(--esp-4); }
 
@@ -210,16 +216,31 @@ fieldset:disabled { opacity: 0.55; }
 .ajuda-texto.ajuda-direita { left: auto; right: 0; }
 
 /* Selo (faixa dos ultraprocessados) */
+/* Marcadores de status: sempre com texto; a cor nunca vai sozinha. A faixa dos
+   ultraprocessados tem cor por faixa; a comparação do gasto com a média é neutra. */
 .selo {
-  padding: 0 var(--esp-2-5);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1-5);
+  padding: 0 var(--esp-2);
   border-radius: var(--raio-pilula);
   font-size: var(--texto-mini);
   font-weight: var(--peso-forte);
   white-space: nowrap;
 }
-.selo-bom { background: var(--cor-bom-fundo); color: var(--cor-bom-texto); }
-.selo-atencao { background: var(--cor-aviso-fundo); color: var(--cor-aviso-texto); }
-.selo-alto { background: var(--cor-alerta-fundo); color: var(--cor-alerta-texto); }
+.selo-bom::before, .selo-atencao::before, .selo-alto::before {
+  content: "";
+  width: var(--tamanho-marcador);
+  height: var(--tamanho-marcador);
+  border-radius: var(--raio-pilula);
+}
+.selo-bom { background: var(--cor-status-bom-fundo); color: var(--cor-status-bom-texto); }
+.selo-bom::before { background: var(--cor-status-bom); }
+.selo-atencao { background: var(--cor-status-atencao-fundo); color: var(--cor-status-atencao-texto); }
+.selo-atencao::before { background: var(--cor-status-atencao); }
+.selo-alto { background: var(--cor-status-alto-fundo); color: var(--cor-status-alto-texto); }
+.selo-alto::before { background: var(--cor-status-alto); }
+.selo-neutro { background: var(--cor-status-neutro-fundo); color: var(--cor-status-neutro-texto); }
 
 /* Listas em linhas (maiores gastos, ultraprocessados); numerada nos maiores gastos. */
 .lista-linhas { margin: 0; padding: 0; list-style: none; }
@@ -241,7 +262,7 @@ fieldset:disabled { opacity: 0.55; }
   content: counter(posicao);
   flex: none;
   width: var(--largura-numero-lista);
-  font-family: var(--fonte-serifa);
+  font-family: var(--fonte-destaque);
   color: var(--cor-texto-secundario);
 }
 

@@ -95,6 +95,33 @@ def test_fontes_sao_locais_e_tem_licenca():
     for relativo in arquivos:
         assert (PASTA_STATIC / relativo).is_file(), relativo
     assert not re.search(r"url\(\s*[\"']?(?:https?:)?//", fontes)
-    assert "Open Font License" in (PASTA_STATIC / "vendor" / "fontes" / "OFL.txt").read_text(
-        encoding="utf-8"
+    familias = set(re.findall(r"font-family:\s*\"?([\w ]+?)\"?;", fontes))
+    assert familias == {"Source Serif 4", "Source Sans 3", "Archivo"}
+    for licenca, nome in (("OFL-Source.txt", "Source"), ("OFL-Archivo.txt", "Archivo")):
+        texto = (PASTA_STATIC / "vendor" / "fontes" / licenca).read_text(encoding="utf-8")
+        assert "Open Font License" in texto and nome in texto
+
+
+def _variaveis_do_bloco(seletor: str) -> set[str]:
+    texto = COMENTARIO_CSS.sub("", TOKENS.read_text(encoding="utf-8"))
+    bloco = re.search(re.escape(seletor) + r"\s*\{([^}]*)\}", texto)
+    assert bloco, f"bloco {seletor} não encontrado em tokens.css"
+    return set(re.findall(r"(--[\w-]+)\s*:", bloco.group(1)))
+
+
+def test_tema_contraste_define_todas_as_variaveis_do_tema_papel():
+    papel = _variaveis_do_bloco(':root, :root[data-tema="papel"]')
+    contraste = _variaveis_do_bloco(':root[data-tema="contraste"]')
+    assert len(papel) > 40
+    assert papel == contraste, (
+        f"só no papel: {papel - contraste}; só no contraste: {contraste - papel}"
     )
+
+
+def test_tema_e_aplicado_antes_de_desenhar_e_o_padrao_e_papel():
+    html = (PASTA_STATIC / "index.html").read_text(encoding="utf-8")
+    cabeca = html.split("</head>")[0]
+    assert cabeca.index("/static/tema_inicial.js") < cabeca.index('rel="stylesheet"')
+    inicial = (PASTA_STATIC / "tema_inicial.js").read_text(encoding="utf-8")
+    assert "localStorage" in inicial and '"papel"' in inicial
+    assert 'id="btn-tema"' in html and 'aria-pressed="false"' in html

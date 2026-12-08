@@ -1,14 +1,17 @@
 // Entrada do painel: liga as áreas e carrega os dados. Cada parte fica no seu arquivo:
-// navegacao.js (troca de área pelo hash), ajuda.js (os "?"), resumo.js e resumo_detalhes.js
-// (área Resumo), leitura.js e notas.js (área Notas), perfil.js e perfil_numeros.js (área
-// Perfil da casa), exemplos.js (dados de exemplo), graficos.js (Chart.js) e util.js.
+// navegacao.js (troca de área pelo hash), tema_inicial.js e tema.js (temas), ajuda.js (os
+// "?"), resumo.js e resumo_detalhes.js (área Resumo), leitura.js e notas.js (área Notas),
+// perfil.js e perfil_numeros.js (área Perfil da casa), exemplos.js (dados de exemplo),
+// graficos.js (Chart.js) e util.js.
 import { ligarAjuda } from "./ajuda.js";
 import { iniciarExemplos, ligarExemplos } from "./exemplos.js";
+import { redesenharGrafico } from "./graficos.js";
 import { atualizarLeitura, ligarLeitura } from "./leitura.js";
 import { ligarNavegacao } from "./navegacao.js";
 import { renderizarNotas } from "./notas.js";
 import { carregarPerfil, ligarPerfil, mostrarResultadoPerfil } from "./perfil.js";
 import { carregarResumo, ligarResumo } from "./resumo.js";
+import { ligarTema } from "./tema.js";
 import { api } from "./util.js";
 
 // Notas e Resumo partem da mesma consulta: o histórico e o total ficam em Notas;
@@ -27,6 +30,7 @@ async function recarregarTudo() {
 }
 
 ligarNavegacao();
+ligarTema(redesenharGrafico);
 ligarAjuda();
 ligarLeitura(recarregarPainel);
 ligarResumo(mostrarResultadoPerfil);

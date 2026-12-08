@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Monitor de NFC-e</title>
   <link rel="icon" href="data:," />
+  <!-- Aplica o tema guardado antes de desenhar a página (sem piscar). -->
+  <script src="/static/tema_inicial.js"></script>
   <link rel="stylesheet" href="/static/fontes.css" />
   <link rel="stylesheet" href="/static/tokens.css" />
   <link rel="stylesheet" href="/static/base.css" />
@@ -30,6 +32,8 @@
         <a href="#notas" data-area="notas">Notas</a>
         <a href="#perfil" data-area="perfil">Perfil<span class="so-computador"> da casa</span></a>
       </nav>
+      <button type="button" id="btn-tema" class="botao-tema" aria-pressed="false"
+              title="Alterna entre o tema papel e tinta e o tema de contraste">Contraste</button>
       <a class="botao botao-secundario botao-cabecalho" href="#notas" id="btn-ler-nota">Ler nota</a>
     </div>
   </header>
@@ -75,7 +79,7 @@
           <div class="cartao numero">
             <div class="numero-rotulo">Gasto no mês</div>
             <div id="num-gasto" class="numero-valor"></div>
-            <div id="num-gasto-detalhe" class="numero-detalhe"></div>
+            <div id="num-gasto-detalhe" class="numero-detalhe com-marcador"></div>
           </div>
           <div class="cartao numero">
             <div class="numero-rotulo">Essenciais

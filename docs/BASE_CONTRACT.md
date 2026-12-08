@@ -92,7 +92,7 @@ Regras e constantes em [`ARCHITECTURE.md`](ARCHITECTURE.md#indicadores-e-feedbac
 | Série mensal para o gráfico de tendência: total e parte de ultraprocessados por mês com notas, até o mês escolhido | `test_serie_mensal_para_o_grafico_de_tendencia` |
 | Dados de exemplo num banco separado, escolhido pelo cabeçalho `X-Dados-Exemplo: 1`, cobrindo 4 meses até hoje; nada é gravado no banco real (nem o perfil) | `test_exemplos_cobrem_tres_meses_e_nao_gravam_no_banco_real`, `test_caminho_do_banco_de_exemplo`, `test_cabecalho_diferente_de_1_usa_o_banco_real`, `test_exemplos_recriados_do_zero_e_datas_relativas_a_hoje`, `test_data_da_nota_nao_passa_de_hoje_nem_do_fim_do_mes` |
 | Os exemplos não chamam a IA externa e não têm dados pessoais | `test_exemplos_nao_usam_ia_externa`, `test_arquivo_de_exemplos_nao_tem_dados_pessoais` |
-| O painel (as três áreas, ajuda "?" com um aberto por vez e Esc, perfil com simulação, leitura por link, voltar do navegador, dados de exemplo e volta aos dados reais) funciona sem internet em desktop e celular, sem erros no console (lento) | `test_auditoria_sem_internet_passa_sem_erros_e_gera_screenshots` |
+| O painel (as três áreas nos dois temas, botão de tema, ajuda "?" com um aberto por vez e Esc, perfil com simulação, leitura por link, voltar do navegador, dados de exemplo e volta aos dados reais) funciona sem internet em desktop e celular, sem erros no console (lento) | `test_auditoria_sem_internet_passa_sem_erros_e_gera_screenshots` |
 
 ## REQ-05 — outros comportamentos garantidos
 
@@ -104,6 +104,7 @@ Regras e constantes em [`ARCHITECTURE.md`](ARCHITECTURE.md#indicadores-e-feedbac
 | O painel mostra os dados da nota como texto, nunca como HTML (todos os arquivos JS) | `test_painel_nao_monta_html_com_dados_da_nota` |
 | O painel carrega os módulos JS e CSS locais que importa | `test_painel_carrega_os_modulos_js_e_css_locais` |
 | Cores só em `static/tokens.css`; fontes, espaços, bordas e raios só por variáveis; o gráfico lê as cores do CSS; fontes locais com licença | `test_nenhuma_cor_fora_de_tokens`, `test_fontes_espacos_e_raios_vem_das_variaveis`, `test_variaveis_usadas_existem_em_tokens`, `test_grafico_le_as_cores_das_variaveis_css`, `test_fontes_sao_locais_e_tem_licenca` |
+| Os dois temas (papel e tinta, contraste) definem as mesmas variáveis; o tema guardado é aplicado antes de desenhar, com papel e tinta como padrão | `test_tema_contraste_define_todas_as_variaveis_do_tema_papel`, `test_tema_e_aplicado_antes_de_desenhar_e_o_padrao_e_papel` |
 
 ## Qualidade e ferramentas de desenvolvimento
 

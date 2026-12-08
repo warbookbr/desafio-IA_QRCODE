@@ -14,7 +14,7 @@
 .abertura { margin-top: calc(-1 * var(--esp-5)); }
 .resumo-texto {
   max-width: var(--largura-texto);
-  font-family: var(--fonte-serifa);
+  font-family: var(--fonte-destaque);
   font-size: var(--texto-abertura);
   line-height: var(--altura-linha-abertura);
 }
@@ -40,13 +40,15 @@
 .numero-selos { display: flex; align-items: center; gap: var(--esp-1-5); }
 
 .numero-valor {
-  font-family: var(--fonte-serifa);
+  font-family: var(--fonte-destaque);
   font-size: var(--texto-numero);
-  font-weight: var(--peso-forte);
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--espaco-letras-titulo);
   line-height: var(--altura-linha-titulo);
   margin-top: var(--esp-1);
 }
 .numero-detalhe { font-size: var(--texto-medio); color: var(--cor-texto-secundario); }
+.com-marcador { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-1) var(--esp-2); }
 
 /* Para onde vai o dinheiro: tabela com barra fina. */
 .barras-categorias { margin: 0; padding: 0; list-style: none; }
@@ -116,7 +118,7 @@
 }
 .convite p { color: var(--cor-texto-suave); }
 
-.oferta { display: flex; flex-direction: column; gap: var(--esp-4); border-top: var(--borda-dupla) double var(--cor-texto); padding-top: var(--esp-7); }
+.oferta { display: flex; flex-direction: column; gap: var(--esp-4); border-top: var(--borda-titulo-area); padding-top: var(--esp-7); }
 .oferta p { color: var(--cor-texto-suave); max-width: var(--largura-texto); }
 .oferta .status { margin: 0; }
 

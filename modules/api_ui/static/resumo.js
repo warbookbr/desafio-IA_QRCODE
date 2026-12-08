@@ -50,23 +50,39 @@ function texto(id, valor) {
   porId(id).textContent = valor;
 }
 
+// Marcador neutro (sem vermelho nem verde: gastar mais não é erro), com seta e texto.
+function marcadorDaMedia(diferenca, quanto) {
+  if (Math.abs(diferenca) < 0.005) return el("span", { classe: "selo selo-neutro", texto: "igual à média" });
+  const acima = diferenca > 0;
+  return el("span", { classe: "selo selo-neutro" }, [
+    el("span", { texto: acima ? "▲" : "▼" }),
+    el("span", { texto: `${quanto ? `${quanto} ` : ""}${acima ? "acima" : "abaixo"} da média` }),
+  ]);
+}
+
+// Média dos meses anteriores e o marcador. Mês em andamento: o mesmo período (do dia 1 até
+// hoje) nos dois lados, só descrito; mês fechado: a variação calculada pelo servidor.
 function detalheDoGasto(tend) {
-  if (!tend) return "Sem meses anteriores para comparar.";
-  if (tend.em_andamento) return `Média no mesmo período: ${reais(tend.media_anterior)}`;
+  if (!tend) return ["Sem meses anteriores para comparar."];
+  if (tend.em_andamento) {
+    return [
+      el("span", { texto: `Média no mesmo período: ${reais(tend.media_anterior)}` }),
+      marcadorDaMedia(tend.atual - tend.media_anterior),
+    ];
+  }
   const qtd = tend.meses_anteriores.length;
-  const base = `Média de ${qtd} ${qtd === 1 ? "mês" : "meses"}: ${reais(tend.media_anterior)}`;
-  if (!tend.variacao_valor) return base;
+  const base = el("span", { texto: `Média de ${qtd} ${qtd === 1 ? "mês" : "meses"}: ${reais(tend.media_anterior)}` });
   const variacao = tend.variacao_percentual === null
-    ? reais(Math.abs(tend.variacao_valor))
+    ? reais(Math.abs(tend.variacao_valor || 0))
     : pct(Math.abs(tend.variacao_percentual));
-  return `${base} · ${variacao} ${tend.variacao_valor > 0 ? "acima" : "abaixo"}`;
+  return [base, marcadorDaMedia(tend.variacao_valor || 0, variacao)];
 }
 
 function renderizarNumeros(ind) {
   const fin = ind.financeiro;
   const nut = ind.nutricional;
   texto("num-gasto", reais(fin.total_itens));
-  texto("num-gasto-detalhe", detalheDoGasto(fin.tendencia));
+  porId("num-gasto-detalhe").replaceChildren(...detalheDoGasto(fin.tendencia));
 
   const { essenciais, dispensaveis } = fin.divisao;
   texto("num-essenciais", pct(essenciais.percentual));

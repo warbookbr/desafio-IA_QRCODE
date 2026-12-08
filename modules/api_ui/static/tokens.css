@@ -1,82 +1,25 @@
-/* Variáveis da interface (direção visual "papel e tinta"): a única fonte de cores, fontes,
-   espaçamentos, bordas, raios e sombras. Os outros CSS e o gráfico (graficos.js) leem
-   daqui; um teste confere que nenhuma cor aparece fora deste arquivo.
+/* Variáveis da interface: a única fonte de cores, fontes, espaçamentos, bordas, raios e
+   sombras. Os outros CSS e o gráfico (graficos.js) leem daqui; um teste confere que nenhuma
+   cor aparece fora deste arquivo.
+
+   Dois temas com a mesma estrutura; só mudam as variáveis:
+   - "papel e tinta" (padrão): bloco `:root, :root[data-tema="papel"]`;
+   - "contraste": bloco `:root[data-tema="contraste"]`, com as mesmas variáveis (teste confere).
+   O tema vem do atributo data-tema do <html>, aplicado por tema_inicial.js antes de desenhar.
    Texto sobre fundo sempre com contraste de pelo menos 4,5:1. */
 
+/* Comum aos dois temas: escala de espaços, bordas e medidas. */
 :root {
-  /* Papel e tinta */
-  --cor-fundo: #F7F4EE;
-  --cor-superficie: #FFFDF8;
-  --cor-texto: #22201C;
-  --cor-texto-secundario: #6A655C;
-  --cor-texto-suave: #4F4A42;
-  --cor-linha: #D8D2C6;
-  --cor-linha-clara: #E4DFD4;
-  --cor-linha-campo: #8C8578;
-  --cor-trilho: #EDE8DE;
-
-  /* Destaque (botões, barras, links) */
-  --cor-destaque: #2B3A67;
-  --cor-destaque-forte: #1B2645;
-  --cor-destaque-fundo: #E6E8F0;
-  --cor-sobre-destaque: #FFFFFF;
-  --cor-barra-anterior: #CFC8B8;
-
-  /* Aviso (dados de exemplo, simulação, faixa de atenção) */
-  --cor-aviso-fundo: #F3E7C9;
-  --cor-aviso-borda: #DCC48E;
-  --cor-aviso-texto: #5E4510;
-  --cor-aviso-contorno: #B8975A;
-
-  /* Alerta (erros de formulário, faixa alta, meta estourada) */
-  --cor-alerta: #A33A22;
-  --cor-alerta-fundo: #F5E1DA;
-  --cor-alerta-texto: #8A2F1B;
-
-  /* Faixa boa */
-  --cor-bom-fundo: #E2E9E1;
-  --cor-bom-texto: #3E5C4A;
-
-  /* Classificação NOVA */
-  --cor-nova-in-natura: #3E5C4A;
-  --cor-nova-ingrediente: #8FA593;
-  --cor-nova-processado: #C9A86A;
-  --cor-nova-ultraprocessado: #B0452B;
-
-  /* Caixa de ajuda ("?") */
-  --cor-dica-fundo: #22201C;
-  --cor-dica-texto: #F7F4EE;
-
-  /* Sombras e foco */
-  --sombra-dica: 0 6px 16px rgba(34, 32, 28, 0.18);
-  --sombra-foco: 0 0 0 3px rgba(43, 58, 103, 0.35);
-
-  /* Fontes (arquivos locais em vendor/fontes, declarados em fontes.css; nada vem da
-     internet). Serifa só em títulos, no parágrafo de abertura e nos números grandes. */
-  --fonte-serifa: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --fonte: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --peso-normal: 400;
   --peso-medio: 500;
   --peso-forte: 600;
   --altura-linha: 1.5;
-  --altura-linha-abertura: 1.45;
-  --altura-linha-titulo: 1.15;
 
-  /* Escala de fontes */
   --texto-mini: 12px;
   --texto-pequeno: 13px;
   --texto-medio: 14px;
   --texto-base: 16px;
-  --texto-cartao: 22px;
-  --texto-cartao-celular: 20px;
-  --texto-abertura: 24px;
-  --texto-abertura-celular: 19px;
-  --texto-numero: 32px;
-  --texto-numero-celular: 24px;
-  --texto-titulo: 40px;
-  --texto-titulo-celular: 28px;
 
-  /* Espaçamentos */
   --esp-meio: 2px;
   --esp-1: 4px;
   --esp-1-5: 6px;
@@ -95,17 +38,10 @@
   --esp-12: 48px;
   --esp-14: 56px;
 
-  /* Bordas e raios */
   --borda-fina: 1px;
   --borda-grossa: 2px;
-  --borda-dupla: 3px;
-  --raio-pequeno: 3px;
-  --raio: 6px;
-  --raio-medio: 8px;
-  --raio-pilula: 999px;
   --deslocamento-sublinhado: 6px;
 
-  /* Medidas */
   --largura-conteudo: 1120px;
   --largura-texto: 820px;
   --largura-dica: 300px;
@@ -113,9 +49,8 @@
   --largura-numero-lista: 16px;
   --tamanho-botao-ajuda: 22px;
   --tamanho-marca-legenda: 10px;
-  --altura-barra: 6px;
+  --tamanho-marcador: 8px;
   --altura-barra-meta: 8px;
-  --altura-barra-nova: 10px;
   --altura-grafico: 230px;
   --altura-grafico-celular: 200px;
   --largura-camera: 360px;
@@ -123,4 +58,151 @@
   --largura-nome-foto: 220px;
   --coluna-data: 120px;
   --coluna-categoria: 42%;
+}
+
+/* Tema "papel e tinta" (padrão). */
+:root, :root[data-tema="papel"] {
+  --cor-fundo: #F7F4EE;
+  --cor-superficie: #FFFDF8;
+  --cor-texto: #22201C;
+  --cor-texto-secundario: #6A655C;
+  --cor-texto-suave: #4F4A42;
+  --cor-linha: #D8D2C6;
+  --cor-linha-forte: #22201C;
+  --cor-linha-clara: #E4DFD4;
+  --cor-linha-campo: #8C8578;
+  --cor-trilho: #EDE8DE;
+  --cor-destaque: #2B3A67;
+  --cor-destaque-forte: #1B2645;
+  --cor-destaque-fundo: #E6E8F0;
+  --cor-sobre-destaque: #FFFFFF;
+  --cor-barra-anterior: #CFC8B8;
+  --cor-aviso-fundo: #F3E7C9;
+  --cor-aviso-borda: #DCC48E;
+  --cor-aviso-texto: #5E4510;
+  --cor-aviso-contorno: #B8975A;
+  --cor-alerta: #A33A22;
+  --cor-alerta-fundo: #F5E1DA;
+  --cor-alerta-texto: #8A2F1B;
+  --cor-nova-in-natura: #3E5C4A;
+  --cor-nova-ingrediente: #8FA593;
+  --cor-nova-processado: #C9A86A;
+  --cor-nova-ultraprocessado: #B0452B;
+  --cor-status-bom: #3E5C4A;
+  --cor-status-bom-fundo: #E2E9E1;
+  --cor-status-bom-texto: #3E5C4A;
+  --cor-status-atencao: #B8975A;
+  --cor-status-atencao-fundo: #F3E7C9;
+  --cor-status-atencao-texto: #5E4510;
+  --cor-status-alto: #B0452B;
+  --cor-status-alto-fundo: #F5E1DA;
+  --cor-status-alto-texto: #8A2F1B;
+  --cor-status-neutro-fundo: #EDE8DE;
+  --cor-status-neutro-texto: #4F4A42;
+  --cor-dica-fundo: #22201C;
+  --cor-dica-texto: #F7F4EE;
+  --sombra-dica: 0 6px 16px rgba(34, 32, 28, 0.18);
+  --sombra-foco: 0 0 0 3px rgba(43, 58, 103, 0.35);
+
+  /* Serifa só em títulos, no parágrafo de abertura e nos números grandes. */
+  --fonte: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fonte-destaque: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --peso-titulo: 600;
+  --peso-secao: 600;
+  --caixa-secao: none;
+  --espaco-letras-secao: normal;
+  --espaco-letras-titulo: normal;
+  --altura-linha-abertura: 1.45;
+  --altura-linha-titulo: 1.15;
+  --texto-marca: 22px;
+  --texto-marca-celular: 20px;
+  --texto-cartao: 22px;
+  --texto-cartao-celular: 20px;
+  --texto-abertura: 24px;
+  --texto-abertura-celular: 19px;
+  --texto-numero: 32px;
+  --texto-numero-celular: 24px;
+  --texto-titulo: 40px;
+  --texto-titulo-celular: 28px;
+
+  --raio-pequeno: 3px;
+  --raio: 6px;
+  --raio-medio: 8px;
+  --raio-pilula: 999px;
+  --borda-titulo-area: 3px double var(--cor-linha-forte);
+  --altura-barra: 6px;
+  --altura-barra-nova: 10px;
+}
+
+/* Tema "contraste": branco e preto, destaque azul, Archivo em tudo, cantos retos. */
+:root[data-tema="contraste"] {
+  --cor-fundo: #FFFFFF;
+  --cor-superficie: #FFFFFF;
+  --cor-texto: #111111;
+  --cor-texto-secundario: #555555;
+  --cor-texto-suave: #333333;
+  --cor-linha: #111111;
+  --cor-linha-forte: #111111;
+  --cor-linha-clara: #E2E2E2;
+  --cor-linha-campo: #767676;
+  --cor-trilho: #F0F0F0;
+  --cor-destaque: #1D4ED8;
+  --cor-destaque-forte: #1E3A8A;
+  --cor-destaque-fundo: #E8EEFC;
+  --cor-sobre-destaque: #FFFFFF;
+  --cor-barra-anterior: #D6D6D6;
+  --cor-aviso-fundo: #FFF4CC;
+  --cor-aviso-borda: #111111;
+  --cor-aviso-texto: #5C4400;
+  --cor-aviso-contorno: #5C4400;
+  --cor-alerta: #B91C1C;
+  --cor-alerta-fundo: #FEE2E2;
+  --cor-alerta-texto: #991B1B;
+  --cor-nova-in-natura: #15803D;
+  --cor-nova-ingrediente: #65A30D;
+  --cor-nova-processado: #EAB308;
+  --cor-nova-ultraprocessado: #DC2626;
+  --cor-status-bom: #15803D;
+  --cor-status-bom-fundo: #DCFCE7;
+  --cor-status-bom-texto: #14532D;
+  --cor-status-atencao: #EAB308;
+  --cor-status-atencao-fundo: #FEF9C3;
+  --cor-status-atencao-texto: #713F12;
+  --cor-status-alto: #DC2626;
+  --cor-status-alto-fundo: #FEE2E2;
+  --cor-status-alto-texto: #991B1B;
+  --cor-status-neutro-fundo: #F0F0F0;
+  --cor-status-neutro-texto: #333333;
+  --cor-dica-fundo: #111111;
+  --cor-dica-texto: #FFFFFF;
+  --sombra-dica: 0 6px 16px rgba(17, 17, 17, 0.25);
+  --sombra-foco: 0 0 0 3px rgba(29, 78, 216, 0.45);
+
+  --fonte: Archivo, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fonte-destaque: Archivo, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --peso-titulo: 800;
+  --peso-secao: 800;
+  --caixa-secao: uppercase;
+  --espaco-letras-secao: 0.06em;
+  --espaco-letras-titulo: -0.02em;
+  --altura-linha-abertura: 1.5;
+  --altura-linha-titulo: 1.1;
+  --texto-marca: 15px;
+  --texto-marca-celular: 14px;
+  --texto-cartao: 15px;
+  --texto-cartao-celular: 14px;
+  --texto-abertura: 22px;
+  --texto-abertura-celular: 18px;
+  --texto-numero: 34px;
+  --texto-numero-celular: 24px;
+  --texto-titulo: 44px;
+  --texto-titulo-celular: 30px;
+
+  --raio-pequeno: 0;
+  --raio: 0;
+  --raio-medio: 0;
+  --raio-pilula: 0;
+  --borda-titulo-area: 6px solid var(--cor-linha-forte);
+  --altura-barra: 10px;
+  --altura-barra-nova: 10px;
 }
