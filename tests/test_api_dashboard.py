@@ -20,8 +20,22 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     monkeypatch.setenv("DATABASE_PATH", str(db_file))
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setenv("MODO_DEMONSTRACAO", "1")
     init_db(db_file)
     return TestClient(app)
+
+
+def test_scan_html_fora_do_modo_demonstracao_responde_404(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+):
+    html = FIXTURE_HTML.read_text(encoding="utf-8")
+    for valor in (None, "", "0"):
+        if valor is None:
+            monkeypatch.delenv("MODO_DEMONSTRACAO", raising=False)
+        else:
+            monkeypatch.setenv("MODO_DEMONSTRACAO", valor)
+        assert client.post("/api/scan-html", data={"html": html}).status_code == 404
+    assert client.get("/api/analytics").json()["total_notas"] == 0
 
 
 def test_health_e_dashboard(client: TestClient):

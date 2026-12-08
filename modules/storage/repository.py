@@ -174,6 +174,10 @@ def obter_analytics(db_path: str | None = None) -> dict[str, Any]:
             """
         ).fetchall()
 
+        soma_itens = conn.execute(
+            "SELECT COALESCE(SUM(valor_total), 0.0) AS soma FROM itens_nota"
+        ).fetchone()["soma"]
+
         por_nova = conn.execute(
             """
             SELECT classificacao_nutricional AS label, ROUND(SUM(valor_total), 2) AS total
@@ -202,9 +206,16 @@ def obter_analytics(db_path: str | None = None) -> dict[str, Any]:
             """
         ).fetchall()
 
+    gasto_total = round(float(totais["gasto_total"]), 2)
+    soma_itens = round(float(soma_itens), 2)
     return {
         "total_notas": totais["total_notas"],
-        "gasto_total": round(float(totais["gasto_total"]), 2),
+        # Valor pago (total das notas). Fecha com as categorias assim:
+        # gasto_total = soma_itens + descontos_acrescimos.
+        "gasto_total": gasto_total,
+        "soma_itens": soma_itens,
+        # Negativo = descontos; positivo = acréscimos (frete, taxas, arredondamento).
+        "descontos_acrescimos": round(gasto_total - soma_itens, 2),
         "por_categoria_financeira": [dict(r) for r in por_categoria],
         "por_classificacao_nova": [dict(r) for r in por_nova],
         "serie_temporal": [dict(r) for r in serie_temporal],

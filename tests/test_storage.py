@@ -150,3 +150,52 @@ def test_schema_e_criado_uma_vez_por_processo(temp_db: Path, monkeypatch):
     buscar_cache_item("QUALQUER ITEM")
     assert len(chamadas) == 1
     assert temp_db.is_file()
+
+
+def _nota_para_totais(chave: str, valor_pago: float, valores_itens: list[float]):
+    nota = {
+        "chave_acesso": chave,
+        "url_origem": "https://nfce.sefaz.rs.gov.br/teste",
+        "estabelecimento": "MERCADO TESTE",
+        "cnpj": "12.345.678/0001-99",
+        "data_emissao": "2026-12-05T14:32:10",
+        "valor_total": valor_pago,
+    }
+    itens = [
+        {
+            "descricao_original": f"ITEM {i}",
+            "nome_padronizado": f"Item {i}",
+            "quantidade": 1.0,
+            "unidade": "UN",
+            "valor_unitario": valor,
+            "valor_total": valor,
+            "eh_alimento": True,
+            "categoria_financeira": "Alimentação Básica" if i % 2 else "Bebidas",
+            "classificacao_nutricional": "In natura / Minimamente processado",
+        }
+        for i, valor in enumerate(valores_itens)
+    ]
+    salvar_nota_completa(nota, itens, "Teste.")
+
+
+def test_analytics_total_pago_fecha_com_categorias_e_descontos(temp_db: Path):
+    # Nota 1: desconto de 3,10 (itens somam 40,00, pagou 36,90).
+    _nota_para_totais("4" * 44, 36.90, [10.00, 12.50, 17.50])
+    # Nota 2: acréscimo de 2,00 (itens somam 20,00, pagou 22,00).
+    _nota_para_totais("5" * 44, 22.00, [8.00, 12.00])
+
+    analytics = obter_analytics()
+    soma_categorias = round(sum(c["total"] for c in analytics["por_categoria_financeira"]), 2)
+
+    assert analytics["gasto_total"] == 58.90
+    assert soma_categorias == 60.00
+    assert analytics["soma_itens"] == soma_categorias
+    assert analytics["descontos_acrescimos"] == -1.10
+    assert round(soma_categorias + analytics["descontos_acrescimos"], 2) == analytics["gasto_total"]
+
+
+def test_analytics_sem_notas_tem_totais_zerados(temp_db: Path):
+    analytics = obter_analytics()
+    assert analytics["gasto_total"] == 0
+    assert analytics["soma_itens"] == 0
+    assert analytics["descontos_acrescimos"] == 0

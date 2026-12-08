@@ -19,6 +19,7 @@ def app_demo(tmp_path, monkeypatch):
     # O monkeypatch guarda os valores atuais e os devolve no fim do teste.
     monkeypatch.setenv("DATABASE_PATH", "nao-deve-ser-usado.db")
     monkeypatch.setenv("GEMINI_API_KEY", "nao-deve-ser-usada")
+    monkeypatch.delenv("MODO_DEMONSTRACAO", raising=False)
     monkeypatch.setattr(httpx, "AsyncClient", httpx.AsyncClient)
     return servidor_demo.criar_app_demo(tmp_path)
 
@@ -26,6 +27,7 @@ def app_demo(tmp_path, monkeypatch):
 def test_servidor_demo_usa_banco_temporario_e_carrega_exemplos(app_demo, tmp_path):
     assert os.environ["DATABASE_PATH"] == str(tmp_path / "demo.db")
     assert os.environ["GEMINI_API_KEY"] == ""
+    assert os.environ["MODO_DEMONSTRACAO"] == "1"
     assert (tmp_path / "demo.db").is_file()
 
     cliente = TestClient(app_demo)

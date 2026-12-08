@@ -50,7 +50,7 @@ def montar_link_qr(chave: str) -> str:
 
 
 def preparar_ambiente(pasta_dados: Path) -> Path:
-    """Aponta o banco para a pasta de demonstração e desliga a IA externa.
+    """Aponta o banco para a pasta de demonstração, desliga a IA externa e liga o modo de demonstração.
 
     Precisa rodar antes de importar `main`, porque o `load_dotenv()` de lá não
     sobrescreve variáveis que já existem.
@@ -59,6 +59,8 @@ def preparar_ambiente(pasta_dados: Path) -> Path:
     banco = pasta_dados / NOME_BANCO
     os.environ["DATABASE_PATH"] = str(banco)
     os.environ["GEMINI_API_KEY"] = ""
+    # Libera a rota /api/scan-html, que carrega as notas de exemplo.
+    os.environ["MODO_DEMONSTRACAO"] = "1"
     return banco
 
 

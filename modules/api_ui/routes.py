@@ -1,5 +1,6 @@
 """Rotas da API FastAPI para escaneamento de NFC-e e analytics."""
 
+import os
 from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
@@ -22,6 +23,14 @@ from modules.storage import (
 )
 
 router = APIRouter(prefix="/api", tags=["NFC-e"])
+
+VARIAVEL_MODO_DEMONSTRACAO = "MODO_DEMONSTRACAO"
+VALORES_LIGADO = {"1", "true", "sim", "on"}
+
+
+def modo_demonstracao_ligado() -> bool:
+    """Lê a variável de ambiente a cada requisição, para valer sem reiniciar o app."""
+    return os.getenv(VARIAVEL_MODO_DEMONSTRACAO, "").strip().lower() in VALORES_LIGADO
 
 
 def _processar_nota_extraida(nota: NotaFiscalExtraida) -> dict[str, Any]:
@@ -94,7 +103,9 @@ async def escanear_html_local(
     html: str = Form(...),
     url_origem: str = Form(default="https://nfce.sefaz.rs.gov.br/"),
 ) -> dict[str, Any]:
-    """Processa HTML de NFC-e enviado diretamente (útil para testes e demonstração offline)."""
+    """Processa HTML de NFC-e enviado direto. Só existe no modo de demonstração."""
+    if not modo_demonstracao_ligado():
+        raise HTTPException(status_code=404, detail="Not Found")
     try:
         nota = parse_nfce_html(html, url_origem=url_origem)
     except ErroLeituraNota as exc:
