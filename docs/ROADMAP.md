@@ -22,7 +22,8 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 3.6.1 | Automações para quem trabalha no projeto (agentes de IA e pessoas) | Concluída | [008](plans/done/008_2026-12-08_automacoes.md) |
 | 3.7 | Corrigir o viés de marca no grupo NOVA do modelo | Concluída (não entrou no modelo) | [009](plans/done/009_2026-12-08_vies_de_marca_nova.md) |
 | 4 | IA externa opcional e plugável | A fazer | — |
-| 5 | Documentação, skills e entrega | A fazer | — |
+| 5a | Agente de terminal (`agente_cli`), skills e documento de como a IA foi usada | A fazer | — |
+| 5b | Revisão final da documentação e pacote de entrega | A fazer | — |
 
 ---
 
@@ -77,10 +78,14 @@ O modelo classifica cortes frescos como ultraprocessados quando a descrição tr
 Conexão com qualquer serviço de IA que siga o padrão compatível com OpenAI, configurada apenas pelo `.env`. Usada só para enriquecer o texto do feedback.
 **Pronta quando:** com o `.env` preenchido o texto vem da IA externa; com o `.env` vazio tudo funciona igual, pelo modelo próprio.
 
-### Fase 5 — Documentação, skills e entrega
-README, arquitetura e contrato alinhados com o código real; skills em `.agents/skills/`, incluindo uma que permite a um agente de IA de terminal (ex.: Antigravity, Claude Code) operar o programa e analisar as compras pelo chat; documento explicando como a IA foi usada na criação; pacote `.zip` limpo.
+### Fase 5a — Agente de terminal, skills e uso da IA
+Pode correr em paralelo com a Fase 4. Skills em `.agents/skills/`, incluindo uma que permite a um agente de IA de terminal (ex.: Antigravity, Claude Code) operar o programa e analisar as compras pelo chat, e um documento explicando como a IA foi usada na criação do projeto.
 
-Para a camada 3, um módulo próprio, `modules/agente_cli/`, com uma interface de linha de comando de saída em JSON: ler nota, listar itens pendentes, gravar as classificações feitas pelo agente e consultar os agregados. O módulo só orquestra, como o `api_ui`. Quem decide quem classifica (`MODO_IA` no `.env`) é o `ai_categorizer`, e quem grava é o `storage`. As classificações do agente passam pelos mesmos schemas Pydantic de qualquer outra IA.
+Para a camada 3, um módulo próprio, `modules/agente_cli/`, com uma interface de linha de comando de saída em JSON: ler nota, listar itens pendentes, gravar as classificações feitas pelo agente e consultar os agregados. O módulo só orquestra, como o `api_ui`. Quem decide quem classifica é o `ai_categorizer`, e quem grava é o `storage`. As classificações do agente passam pelos mesmos schemas Pydantic de qualquer outra IA.
+**Pronta quando:** um agente de terminal consegue, só com a skill, ler uma nota, classificar os itens pendentes e consultar os agregados, com testes sem internet.
+
+### Fase 5b — Revisão final e entrega
+Depende de todas as outras fases. README, arquitetura e contrato alinhados com o código real e pacote `.zip` limpo.
 **Pronta quando:** uma pessoa que nunca viu o projeto consegue rodá-lo seguindo apenas o README, e o zip não contém arquivos temporários.
 
 ---
@@ -91,7 +96,7 @@ Para a camada 3, um módulo próprio, `modules/agente_cli/`, com uma interface d
 |---|---|---|---|
 | 1. IA própria | Modelo treinado por nós, dentro do projeto | Sim — sempre ligada | 2 |
 | 2. Porta para IA externa | Qualquer serviço no padrão compatível com OpenAI, via `.env` | Não — enriquece o texto | 4 |
-| 3. Agente de terminal | Um agente de IA (ex.: Antigravity, Claude Code) usa o programa pela linha de comando e pode fazer ele mesmo a classificação e o feedback | Não — alternativa às camadas 1 e 2 | 5 |
+| 3. Agente de terminal | Um agente de IA (ex.: Antigravity, Claude Code) usa o programa pela linha de comando e pode fazer ele mesmo a classificação e o feedback | Não — alternativa às camadas 1 e 2 | 5a |
 
 As camadas 1 e 2 rodam **dentro** do programa. A camada 3 fica **fora**: é o agente que opera o programa. Com `MODO_IA=agente`, o programa não classifica sozinho: deixa os itens como pendentes e o agente grava as classificações. Os cálculos continuam no código.
 
