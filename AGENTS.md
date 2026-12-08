@@ -30,6 +30,9 @@ Execute a partir da raiz do repositório (Windows PowerShell):
 | Comparar o treino com e sem a DESCMERC (não grava modelo) | `.\.venv\Scripts\python.exe scripts/treino/experimento_descmerc.py` |
 | Treinar o modelo próprio | `.\.venv\Scripts\python.exe scripts/treino/treinar_modelo.py` |
 | Medir o modelo no conjunto de avaliação | `.\.venv\Scripts\python.exe scripts/treino/avaliar_modelo.py` |
+| Agente de terminal: ler uma nota | `.\.venv\Scripts\python.exe -m modules.agente_cli ler-nota --link "..."` |
+| Agente de terminal: itens para revisar e gravar a revisão | `.\.venv\Scripts\python.exe -m modules.agente_cli revisar`, depois `classificar --arquivo itens.json` (ou pela entrada padrão) |
+| Agente de terminal: indicadores do mês em JSON | `.\.venv\Scripts\python.exe -m modules.agente_cli resumo --mes AAAA-MM` |
 | Incluir uma nota real no conjunto de avaliação | `.\.venv\Scripts\python.exe scripts/treino/adicionar_nota_avaliacao.py --link "..."`, revisar `dados_treino/avaliacao_pendente.csv` e rodar com `--incorporar` |
 
 Em Linux/macOS, troque `.\.venv\Scripts\python.exe` por `.venv/bin/python`.
@@ -45,8 +48,9 @@ Cada módulo tem uma única responsabilidade. Não misture.
 | `modules/indicadores/` | Calcula os indicadores financeiros e nutricionais a partir dos agregados e do perfil da casa (só Python puro) | Não acessa banco, rede nem IA |
 | `modules/storage/` | Grava e consulta no SQLite: notas, itens, cache de classificações, agregados e perfil da casa | Não chama IA nem rede, não calcula indicadores |
 | `modules/api_ui/` | Rotas da API e painel web (`static/`) | Não contém regra de negócio; só orquestra os outros módulos |
+| `modules/agente_cli/` | Comandos de terminal para um agente de IA (`python -m modules.agente_cli`): ler a nota, listar e gravar a revisão dos itens incertos, indicadores do mês; saída sempre em JSON de schemas Pydantic | Não contém regra de negócio; só orquestra, reaproveitando o que o painel usa. Não chama a IA externa; só o `ler-nota` usa a internet (SEFAZ) |
 
-`main.py` apenas monta a aplicação. `scripts/` guarda os gates (`gates.py`), as ferramentas de desenvolvimento (`dev/`) e o treino do modelo próprio (`treino/`), que não fazem parte do programa que roda para o usuário. O mapa completo de arquivos está em `INDEX.md`.
+`main.py` apenas monta a aplicação. `scripts/` guarda os gates (`gates.py`), as ferramentas de desenvolvimento (`dev/`) e o treino do modelo próprio (`treino/`), que não fazem parte do programa que roda para o usuário. As skills para agentes de IA ficam em `.agents/skills/` (operar o app pelo terminal e ajustar a interface). O mapa completo de arquivos está em `INDEX.md`.
 
 ## Regras de arquitetura
 
@@ -58,7 +62,7 @@ Cada módulo tem uma única responsabilidade. Não misture.
 
 ## Regras de IA
 
-1. **Quem classifica os itens:** cache → modelo próprio (`modules/ai_categorizer/modelo_proprio.py`, sem chave e sem internet) → plano B por regras (só quando o modelo não carrega). Abaixo do limite de certeza do modelo, o item vira "Não identificado"; não adivinhe. A IA externa não classifica itens: configurada (`IA_BASE_URL`, `IA_API_KEY`, `IA_MODELO`), ela só redige o texto do diagnóstico.
+1. **Quem classifica os itens:** cache → modelo próprio (`modules/ai_categorizer/modelo_proprio.py`, sem chave e sem internet) → plano B por regras (só quando o modelo não carrega). Abaixo do limite de certeza do modelo, o item vira "Não identificado"; não adivinhe. A IA externa não classifica itens: configurada (`IA_BASE_URL`, `IA_API_KEY`, `IA_MODELO`), ela só redige o texto do diagnóstico. Depois, um agente de terminal pode revisar só os itens "Não identificado" e os de certeza baixa (abaixo de `LIMITE_CERTEZA_BAIXA`, o mesmo limite do selo "baixa" do painel), com `python -m modules.agente_cli revisar` e `classificar`; a classificação dele é gravada com origem `agente` no item e no cache. Skill: `.agents/skills/operar-app-terminal/SKILL.md`.
 2. **Saída estruturada sempre:** a saída de qualquer classificador ou modelo é validada por um schema Pydantic (`schemas.py`). Nunca extraia dados de texto livre do modelo com `split` ou regex. A única exceção é conferir, depois de validar o schema, se o texto reescrito pela IA só cita números que o código calculou; se citar outro, o texto da IA é descartado.
 3. **Funciona sem chave:** sem `IA_BASE_URL`, `IA_API_KEY` ou `IA_MODELO`, ou se a chamada falhar, o diagnóstico usa o texto montado pelo código e tudo segue funcionando. Nenhuma tela pode quebrar por falta de IA.
 4. **Cache com origem e versão:** consulte `cache_classificacao` antes de classificar. A entrada só é reaproveitada se veio de uma origem de prioridade maior (`regras` < `modelo_proprio` < `ia_externa` < `agente`) ou da mesma origem e versão. Ao mudar as regras, troque `VERSAO_REGRAS`; o modelo ganha versão nova a cada treino.
@@ -78,7 +82,7 @@ Cada módulo tem uma única responsabilidade. Não misture.
 
 ## Ajustes na interface
 
-Use as ferramentas de `scripts/dev/`, que não precisam de internet nem tocam no `data/app.db`:
+Use as ferramentas de `scripts/dev/`, que não precisam de internet nem tocam no `data/app.db` (passo a passo em `.agents/skills/ajustar-interface/SKILL.md`):
 
 - `servidor_demo.py` sobe o painel com notas de exemplo e a SEFAZ simulada.
 - Variáveis do servidor de demonstração: `DEMO_PORT`, `DEMO_PASTA_DADOS`, `DEMO_PASTA_FIXTURES` e `DEMO_SEM_NOTAS=1` (banco vazio, para ver a oferta de dados de exemplo).

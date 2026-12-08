@@ -6,7 +6,7 @@ Este documento registra os requisitos obrigatórios do desafio e os vincula aos 
 |---|---|---|---|---|
 | `REQ-01` | Leitura de QR Code de NFC-e (foto, câmera ou link colado) | `modules/qr_sefaz/`, `modules/api_ui/` | `tests/test_qr_sefaz.py`, `tests/test_qr_robustez.py`, `tests/test_api_dashboard.py` | Implementado |
 | `REQ-02` | Extração dos itens, quantidades, valores, total e data na SEFAZ | `modules/qr_sefaz/` | `tests/test_qr_sefaz.py`, `tests/test_api_dashboard.py` | Implementado |
-| `REQ-03` | Categorização automática dos itens com IA (financeiro e nutricional) | `modules/ai_categorizer/`, `scripts/treino/` | `tests/test_ai_categorizer.py`, `tests/test_modelo_proprio.py`, `tests/test_treino.py`, `tests/test_descmerc.py`, `tests/test_storage.py` | Implementado; 94% de acerto da categoria em 421 itens reais |
+| `REQ-03` | Categorização automática dos itens com IA (financeiro e nutricional) | `modules/ai_categorizer/`, `modules/agente_cli/`, `scripts/treino/` | `tests/test_ai_categorizer.py`, `tests/test_modelo_proprio.py`, `tests/test_treino.py`, `tests/test_descmerc.py`, `tests/test_storage.py`, `tests/test_agente_cli.py` | Implementado; 94% de acerto da categoria em 421 itens reais |
 | `REQ-04` | Monitoramento de gastos no mercado ao longo do tempo | `modules/storage/`, `modules/indicadores/`, `modules/api_ui/` | `tests/test_storage.py`, `tests/test_indicadores.py`, `tests/test_api_indicadores.py`, `tests/test_dados_exemplo.py`, `tests/test_api_dashboard.py`, `tests/test_ferramentas_dev.py` | Implementado: indicadores por mês, tendência mensal no painel, perfil da casa com simulação e dados de exemplo em banco separado |
 | `REQ-05` | Feedback de saúde financeira e nutricional (textual e/ou gráfico) | `modules/indicadores/`, `modules/ai_categorizer/`, `modules/api_ui/` | `tests/test_indicadores.py`, `tests/test_feedback.py`, `tests/test_api_indicadores.py`, `tests/test_ai_categorizer.py`, `tests/test_api_dashboard.py`, `tests/test_interface_estilo.py`, `tests/test_ferramentas_dev.py` | Implementado: texto da nota e do período, painel em três áreas (Resumo, Notas, Perfil da casa) com essenciais, faixa de ultraprocessados, categorias, processamento dos alimentos (NOVA) e gasto por mês |
 
@@ -60,6 +60,22 @@ Os itens são classificados por um modelo treinado no projeto (`modules/ai_categ
 | O limite de certeza tem o maior saldo (acertos menos erros) sem cair abaixo de 80% de acerto; os números documentados batem com o modelo versionado | `test_limite_escolhido_tem_o_maior_saldo_sem_cair_do_piso`, `test_regra_do_limite_em_numeros_conhecidos`, `test_acerto_do_modelo_real_no_conjunto_de_avaliacao` (lento) |
 | DESCMERC (experimento do plano 006, fora do modelo versionado): mapa NCM validado, com o prefixo mais longo valendo e as posições ambíguas de fora; exemplos só de categoria, sem grupo NOVA; repetidas e conflitos tratados; amostra limitada por categoria; filtro da avaliação aplicado; configuração escolhida só nos produtos separados; zip tratado como dado | `test_mapa_ncm_versionado_e_valido`, `test_vale_o_prefixo_de_ncm_mais_longo`, `test_mapa_com_erro_e_recusado`, `test_descmerc_vira_exemplos_so_de_categoria`, `test_posicoes_ambiguas_e_ncm_invalido_ficam_de_fora`, `test_descricoes_repetidas_viram_uma_e_conflito_de_categoria_sai`, `test_amostra_limita_por_categoria_e_reparte_entre_as_linhas_do_mapa`, `test_treino_aceita_exemplos_so_de_categoria_sem_mexer_na_nova`, `test_filtro_da_avaliacao_vale_para_a_descmerc`, `test_configuracao_e_escolhida_so_pelos_produtos_separados`, `test_zip_da_descmerc_e_tratado_como_dado` |
 | Notas novas entram no conjunto de avaliação em duas etapas: sugestão do modelo marcada para revisão e incorporação só de rótulos válidos e revisados | `tests/test_adicionar_nota_avaliacao.py` |
+
+## REQ-03, REQ-04 e REQ-05 — agente de terminal (`modules/agente_cli/`)
+
+Sem internet (SEFAZ simulada) e com banco temporário (`tests/test_agente_cli.py`).
+
+| Comportamento | Teste |
+|---|---|
+| `ler-nota` lê e grava a nota como o painel, aponta os itens para revisão e não vai à SEFAZ de novo para uma nota já gravada | `test_ler_nota_grava_como_o_painel_e_aponta_os_itens_para_revisao` |
+| Link inválido ou SEFAZ fora do ar: erro em JSON com mensagem clara, código de saída diferente de zero e nada gravado | `test_ler_nota_com_link_invalido_sai_com_erro_em_json`, `test_ler_nota_com_sefaz_fora_do_ar_sai_com_erro_em_json` |
+| `revisar` lista só os itens "Não identificado" e os de certeza abaixo do limite, um por descrição, sem os já revisados pelo agente, com as categorias e grupos válidos | `test_revisar_lista_so_nao_identificado_e_certeza_baixa`, `test_classificar_grava_origem_agente_no_item_e_no_cache_e_o_painel_mostra` |
+| A certeza baixa usa um limite só, o mesmo do selo "baixa" do painel (a API manda `certeza_baixa`; o JS não guarda o número) | `test_certeza_baixa_usa_o_mesmo_limite_do_selo_do_painel`, `test_detalhe_da_nota_tem_destaques_procedencia_e_certeza` |
+| `classificar` grava com origem `agente` no item e no cache; o painel mostra "agente" na procedência | `test_classificar_grava_origem_agente_no_item_e_no_cache_e_o_painel_mostra` |
+| Uma nova leitura do mesmo item reaproveita a classificação do agente, mesmo com o modelo próprio carregado; a entrada também vale pela entrada padrão | `test_nova_leitura_reaproveita_a_classificacao_do_agente_mesmo_com_modelo` |
+| Categoria ou grupo inválido, "Não identificado", JSON inválido, lista vazia, item repetido ou item que não está em nenhuma nota: recusa com mensagem clara e nada é gravado | `test_classificar_recusa_categoria_invalida_e_nao_grava_nada`, `test_classificar_recusa_entrada_invalida_ou_item_que_nao_foi_lido`, `test_classificar_recusa_item_repetido` |
+| `resumo` traz os mesmos indicadores do painel, com o texto do código e sem chamar a IA externa | `test_resumo_traz_os_mesmos_indicadores_do_painel_sem_ia_externa` |
+| Uso inválido sai em JSON com código 2; o módulo roda com `python -m` e respeita `DATABASE_PATH` | `test_uso_invalido_sai_com_erro_em_json`, `test_executa_com_python_m_e_respeita_database_path` |
 
 **Limite conhecido:** os 421 rótulos do conjunto de avaliação foram feitos e revisados por agentes de IA; o usuário decidiu os casos ambíguos, mas não revisou item por item.
 
