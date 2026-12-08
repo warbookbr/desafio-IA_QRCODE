@@ -3,6 +3,7 @@
 from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from starlette.concurrency import run_in_threadpool
 
 from modules.ai_categorizer import categorizar_itens, gerar_diagnostico_nota
 from modules.qr_sefaz import (
@@ -83,7 +84,9 @@ async def escanear_nfce(
     except ErroLeituraNota as exc:
         raise HTTPException(status_code=exc.status_http, detail=exc.mensagem) from exc
 
-    return _processar_nota_extraida(nota)
+    # Classificação e diagnóstico podem chamar a IA e demorar: rodam fora do
+    # laço de eventos para não travar as outras requisições.
+    return await run_in_threadpool(_processar_nota_extraida, nota)
 
 
 @router.post("/scan-html")
@@ -98,7 +101,9 @@ async def escanear_html_local(
         raise HTTPException(status_code=exc.status_http, detail=exc.mensagem) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    return _processar_nota_extraida(nota)
+    # Classificação e diagnóstico podem chamar a IA e demorar: rodam fora do
+    # laço de eventos para não travar as outras requisições.
+    return await run_in_threadpool(_processar_nota_extraida, nota)
 
 
 @router.get("/analytics")

@@ -14,6 +14,7 @@ Para cada item abreviado de cupom fiscal (NFC-e):
    - Alimento processado: queijo, pão francês, conservas, extrato de tomate.
    - Alimento ultraprocessado: refrigerante, salgadinho, biscoito recheado, embutidos (salsicha/mortadela), macarrão instantâneo, achocolatado.
    - Não aplicável (Não alimento): sempre que `eh_alimento` for False.
+5. Se não for possível identificar o produto com segurança, use "Não identificado" na categoria e na classificação nutricional, em vez de adivinhar.
 Mantenha exatamente a string original em `descricao_original`."""
 
 

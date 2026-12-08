@@ -51,6 +51,8 @@ REGRAS_ULTRAPROCESSADO = (
 )
 REGRAS_PROCESSADO = ("QUEIJO", "PRESUNTO", "PAO FRANCES", "EXTRATO", "CONSERVA", "SARDINHA")
 REGRAS_INGREDIENTE = ("OLEO", "AZEITE", "MANTEIGA", "ACUCAR", "SAL REFINADO")
+REGRAS_PROTEINA = ("CARNE", "FRANGO", "PATINHO", "ALCATRA", "PEIXE", "OVO")
+REGRAS_HORTIFRUTI = ("BANANA", "MACA", "TOMATE", "CEBOLA", "ALFACE", "BATATA")
 
 
 def _api_key_disponivel() -> str | None:
@@ -102,12 +104,20 @@ def _classificar_por_regras(descricao: str) -> ItemCategorizadoIA:
             categoria_financeira=CategoriaFinanceira.ALIMENTACAO_BASICA,
             classificacao_nutricional=ClassificacaoNOVA.INGREDIENTE_CULINARIO,
         )
-    if any(k in upper for k in ("CARNE", "FRANGO", "PATINHO", "ALCATRA", "PEIXE", "OVO")):
+    if any(k in upper for k in REGRAS_PROTEINA):
         cat = CategoriaFinanceira.CARNES_PROTEINAS
-    elif any(k in upper for k in ("BANANA", "MACA", "TOMATE", "CEBOLA", "ALFACE", "BATATA")):
+    elif any(k in upper for k in REGRAS_HORTIFRUTI):
         cat = CategoriaFinanceira.HORTIFRUTI
     else:
-        cat = CategoriaFinanceira.ALIMENTACAO_BASICA
+        # Sem regra que reconheça o item: melhor admitir do que adivinhar "in natura".
+        # Conta como alimento para aparecer, separado, no gráfico da escala NOVA.
+        return ItemCategorizadoIA(
+            descricao_original=descricao,
+            nome_padronizado=nome,
+            eh_alimento=True,
+            categoria_financeira=CategoriaFinanceira.NAO_IDENTIFICADO,
+            classificacao_nutricional=ClassificacaoNOVA.NAO_IDENTIFICADO,
+        )
 
     return ItemCategorizadoIA(
         descricao_original=descricao,
@@ -176,7 +186,10 @@ def categorizar_itens(
                 "categoria_financeira": classif.categoria_financeira.value,
                 "classificacao_nutricional": classif.classificacao_nutricional.value,
             }
-            salvar_cache_item(desc, payload, db_path=db_path)
+            # "Não identificado" não vai para o cache: o item volta a ser
+            # classificado quando houver uma IA disponível.
+            if classif.classificacao_nutricional != ClassificacaoNOVA.NAO_IDENTIFICADO:
+                salvar_cache_item(desc, payload, db_path=db_path)
             resultados[idx] = {**itens[idx], **payload}
 
     return [resultados[i] for i in range(len(itens))]
@@ -215,12 +228,23 @@ def gerar_diagnostico_nota(
         except Exception:
             pass
 
-    maior_cat = max(resumo_fin.items(), key=lambda x: x[1])[0] if resumo_fin else "Geral"
-    total_alim = sum(resumo_nova.values())
+    nao_identificado = ClassificacaoNOVA.NAO_IDENTIFICADO.value
+    identificadas = {c: v for c, v in resumo_fin.items() if c != nao_identificado}
+    maior_cat = max(identificadas.items(), key=lambda x: x[1])[0] if identificadas else "Geral"
+    total_alim = sum(v for c, v in resumo_nova.items() if c != nao_identificado)
     ultra = resumo_nova.get(ClassificacaoNOVA.ULTRAPROCESSADO.value, 0.0)
     pct_ultra = round((ultra / total_alim) * 100, 1) if total_alim > 0 else 0.0
+    total_itens = sum(resumo_fin.values())
+    sem_classificacao = resumo_fin.get(nao_identificado, 0.0)
+    pct_sem = round((sem_classificacao / total_itens) * 100, 1) if total_itens > 0 else 0.0
+    aviso = (
+        f" {pct_sem}% do valor ficou sem classificação e não entrou nesse cálculo."
+        if sem_classificacao > 0
+        else ""
+    )
     return (
         f"Compra total de R$ {valor_total:.2f} em {estabelecimento}, com maior concentração financeira em "
-        f"{maior_cat}. Entre os alimentos, {pct_ultra}% do valor foi destinado a ultraprocessados pela escala NOVA. "
+        f"{maior_cat}. Entre os alimentos identificados, {pct_ultra}% do valor foi destinado a "
+        f"ultraprocessados pela escala NOVA.{aviso} "
         "Priorize itens in natura e minimamente processados na próxima compra para melhorar o equilíbrio nutricional."
     )

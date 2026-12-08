@@ -32,6 +32,18 @@ Nenhum teste usa internet: a SEFAZ é simulada (`sefaz_simulada` em `tests/conft
 
 **Limite conhecido:** a SEFAZ não aceita consulta só pela chave de 44 dígitos (exige o código de segurança que vem no link do QR Code). Por isso a entrada alternativa é colar o link.
 
+## REQ-03 e REQ-05 — comportamentos já garantidos
+
+A categorização e o feedback ainda estão em construção (Fase 2). Estes comportamentos já têm teste:
+
+| Comportamento | Teste |
+|---|---|
+| Sem chave de IA, o plano B por regras classifica os itens reconhecidos e grava no cache | `test_categorizar_itens_fallback_e_cache` |
+| Item que as regras não reconhecem vira "Não identificado" e não vai para o cache | `test_item_desconhecido_vira_nao_identificado_e_nao_vai_para_cache` |
+| O feedback informa quanto do valor ficou sem classificação e calcula os percentuais só sobre o que foi identificado | `test_diagnostico_informa_valor_sem_classificacao`, `test_gerar_diagnostico_nota` |
+| Classificação e diagnóstico não travam o servidor enquanto a IA responde | `test_processamento_da_nota_nao_trava_o_servidor` |
+| O painel mostra os dados da nota como texto, nunca como HTML | `test_painel_nao_monta_html_com_dados_da_nota` |
+
 ## Qualidade e ferramentas de desenvolvimento
 
 Não são requisitos do desafio, mas protegem os requisitos acima.

@@ -14,6 +14,7 @@ class CategoriaFinanceira(str, Enum):
     LANCHES_DOCES = "Lanches e Doces"
     LIMPEZA_HIGIENE = "Limpeza e Higiene"
     UTILIDADES_OUTROS = "Utilidades e Outros"
+    NAO_IDENTIFICADO = "Não identificado"
 
 
 class ClassificacaoNOVA(str, Enum):
@@ -22,6 +23,7 @@ class ClassificacaoNOVA(str, Enum):
     PROCESSADO = "Alimento processado"
     ULTRAPROCESSADO = "Alimento ultraprocessado"
     NAO_APLICAVEL = "Não aplicável (Não alimento)"
+    NAO_IDENTIFICADO = "Não identificado"
 
 
 class ItemCategorizadoIA(BaseModel):

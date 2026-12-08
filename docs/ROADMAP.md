@@ -15,7 +15,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 0 | Base do projeto | Concluída | [001](plans/done/001_2026-12-07_mvp_qrcode_sefaz.md) |
 | 1 | Leitura real da nota (QR Code → SEFAZ) | Concluída | [002](plans/done/002_2026-12-07_leitura_real_nfce.md) |
 | 1.5 | Qualidade: gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code | Concluída | [003](plans/done/003_2026-12-08_qualidade_gates.md) |
-| 2 | Modelo de IA próprio para categorizar itens | A fazer | — |
+| 2 | Modelo de IA próprio para categorizar itens | Em andamento | [004](plans/004_2026-12-08_modelo_ia_proprio.md) |
 | 3 | Feedback financeiro e nutricional + monitoramento | A fazer | — |
 | 4 | IA externa opcional e plugável | A fazer | — |
 | 5 | Documentação, skills e entrega | A fazer | — |

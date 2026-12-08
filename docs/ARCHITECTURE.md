@@ -28,9 +28,11 @@ Em qualquer caso, a pessoa pode colar o link do QR Code. A SEFAZ não aceita con
 
 1. O link do QR Code é validado e a página da SEFAZ é buscada.
 2. Se a chave já existe no banco, a nota não é consultada de novo.
-3. Cada item passa pelo cache de classificações; só os itens novos vão para a classificação.
-4. O código calcula somas e percentuais; o texto de feedback apenas descreve esses números.
+3. Cada item passa pelo cache de classificações; só os itens novos vão para a classificação. Item que nenhum classificador reconhece vira "Não identificado", aparece separado nos gráficos e não vai para o cache, para ser classificado de novo quando houver IA.
+4. O código calcula somas e percentuais; o texto de feedback apenas descreve esses números. Os percentuais da escala NOVA consideram só os alimentos identificados, e o texto informa quanto do valor ficou sem classificação.
 5. Nota, itens e classificações são gravados no SQLite.
+
+A classificação e o diagnóstico podem chamar a IA e demorar. As rotas rodam esse trabalho em uma thread separada (`run_in_threadpool`), para o servidor continuar atendendo outras requisições. O painel monta as tabelas só com `textContent`, para que nenhum texto vindo da nota seja interpretado como HTML.
 
 ## Qualidade e gates
 

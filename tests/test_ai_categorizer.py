@@ -75,3 +75,62 @@ def test_gerar_diagnostico_nota(temp_db: Path):
     assert "MERCADO EXEMPLO" in texto
     assert "R$ 30.00" in texto
     assert "ultraprocessados" in texto.lower()
+
+
+def test_item_desconhecido_vira_nao_identificado_e_nao_vai_para_cache(temp_db: Path):
+    # Itens reais das fixtures que o plano B não reconhece: antes viravam "in natura".
+    descricoes = [
+        "Refri Sprite Limao Original 2 L",
+        "Pizza Sadia Calabresa 460 G",
+        "Goma Dori 150 G",
+    ]
+    itens = [
+        {
+            "descricao_original": d,
+            "quantidade": 1.0,
+            "unidade": "UN",
+            "valor_unitario": 10.0,
+            "valor_total": 10.0,
+        }
+        for d in descricoes
+    ]
+
+    resultado = categorizar_itens(itens)
+
+    for item in resultado:
+        assert item["categoria_financeira"] == "Não identificado"
+        assert item["classificacao_nutricional"] == "Não identificado"
+    for d in descricoes:
+        assert buscar_cache_item(d) is None
+
+
+def test_diagnostico_informa_valor_sem_classificacao(temp_db: Path):
+    itens = [
+        {
+            "valor_total": 30.0,
+            "eh_alimento": True,
+            "categoria_financeira": "Não identificado",
+            "classificacao_nutricional": "Não identificado",
+        },
+        {
+            "valor_total": 10.0,
+            "eh_alimento": True,
+            "categoria_financeira": "Bebidas",
+            "classificacao_nutricional": "Alimento ultraprocessado",
+        },
+        {
+            "valor_total": 10.0,
+            "eh_alimento": True,
+            "categoria_financeira": "Hortifruti",
+            "classificacao_nutricional": "In natura / Minimamente processado",
+        },
+    ]
+    texto = gerar_diagnostico_nota("MERCADO EXEMPLO", 50.0, itens)
+    # A maior categoria é a maior entre as identificadas, não "Não identificado".
+    assert (
+        "concentração financeira em Bebidas" in texto
+        or "concentração financeira em Hortifruti" in texto
+    )
+    # O percentual de ultraprocessados ignora o que não foi identificado: 10 de 20.
+    assert "50.0% do valor foi destinado a ultraprocessados" in texto
+    assert "60.0% do valor ficou sem classificação" in texto

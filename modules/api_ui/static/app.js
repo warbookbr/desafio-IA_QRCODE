@@ -10,34 +10,41 @@ function setStatus(msg) {
   document.getElementById("status-msg").textContent = msg;
 }
 
+// Monta uma linha de tabela só com texto: nada vindo da nota vira HTML.
+function linhaDeTexto(celulas) {
+  const tr = document.createElement("tr");
+  for (const texto of celulas) {
+    const td = document.createElement("td");
+    td.textContent = texto;
+    tr.appendChild(td);
+  }
+  return tr;
+}
+
 function renderTabelaItens(itens) {
   const tbody = document.getElementById("itens-tbody");
-  tbody.innerHTML = "";
+  tbody.replaceChildren();
   for (const item of itens || []) {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${item.nome_padronizado}</td>
-      <td>${item.quantidade} ${item.unidade}</td>
-      <td>${BRL.format(item.valor_total)}</td>
-      <td>${item.categoria_financeira}</td>
-      <td>${item.classificacao_nutricional}</td>
-    `;
-    tbody.appendChild(tr);
+    tbody.appendChild(linhaDeTexto([
+      item.nome_padronizado,
+      `${item.quantidade} ${item.unidade}`,
+      BRL.format(item.valor_total),
+      item.categoria_financeira,
+      item.classificacao_nutricional,
+    ]));
   }
 }
 
 function renderHistorico(notas) {
   const tbody = document.getElementById("historico-tbody");
-  tbody.innerHTML = "";
+  tbody.replaceChildren();
   for (const n of notas || []) {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${(n.data_emissao || "").slice(0, 10)}</td>
-      <td>${n.estabelecimento}</td>
-      <td>${BRL.format(n.valor_total)}</td>
-      <td>${n.diagnostico_ia || ""}</td>
-    `;
-    tbody.appendChild(tr);
+    tbody.appendChild(linhaDeTexto([
+      (n.data_emissao || "").slice(0, 10),
+      n.estabelecimento,
+      BRL.format(n.valor_total),
+      n.diagnostico_ia || "",
+    ]));
   }
 }
 

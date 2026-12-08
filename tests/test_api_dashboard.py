@@ -132,3 +132,37 @@ def test_scan_nota_inexistente_nao_e_salva(client: TestClient, sefaz_simulada):
     assert resp.status_code == 422
     assert "902" in resp.json()["detail"]
     assert client.get("/api/analytics").json()["total_notas"] == 0
+
+
+def test_processamento_da_nota_nao_trava_o_servidor(client: TestClient, monkeypatch):
+    """Classificação e diagnóstico rodam fora do laço de eventos (podem chamar a IA)."""
+    import asyncio
+
+    from modules.api_ui import routes
+
+    original = routes._processar_nota_extraida
+    fora_do_laco: list[bool] = []
+
+    def verificar(nota):
+        try:
+            asyncio.get_running_loop()
+            fora_do_laco.append(False)
+        except RuntimeError:
+            fora_do_laco.append(True)
+        return original(nota)
+
+    monkeypatch.setattr(routes, "_processar_nota_extraida", verificar)
+    resp = client.post("/api/scan-html", data={"html": FIXTURE_HTML.read_text(encoding="utf-8")})
+
+    assert resp.status_code == 200
+    assert fora_do_laco == [True]
+
+
+def test_painel_nao_monta_html_com_dados_da_nota():
+    """Nome do produto, estabelecimento e diagnóstico entram como texto, nunca como HTML."""
+    app_js = (Path(__file__).parents[1] / "modules" / "api_ui" / "static" / "app.js").read_text(
+        encoding="utf-8"
+    )
+    assert "innerHTML" not in app_js
+    assert "insertAdjacentHTML" not in app_js
+    assert "textContent" in app_js
