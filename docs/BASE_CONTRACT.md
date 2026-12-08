@@ -7,8 +7,8 @@ Este documento registra os requisitos obrigatórios do desafio e os vincula aos 
 | `REQ-01` | Leitura de QR Code de NFC-e (foto, câmera ou link colado) | `modules/qr_sefaz/`, `modules/api_ui/` | `tests/test_qr_sefaz.py`, `tests/test_qr_robustez.py`, `tests/test_api_dashboard.py` | Implementado |
 | `REQ-02` | Extração dos itens, quantidades, valores, total e data na SEFAZ | `modules/qr_sefaz/` | `tests/test_qr_sefaz.py`, `tests/test_api_dashboard.py` | Implementado |
 | `REQ-03` | Categorização automática dos itens com IA (financeiro e nutricional) | `modules/ai_categorizer/`, `scripts/treino/` | `tests/test_ai_categorizer.py`, `tests/test_modelo_proprio.py`, `tests/test_treino.py`, `tests/test_storage.py` | Implementado; 94% de acerto da categoria em 421 itens reais |
-| `REQ-04` | Monitoramento de gastos no mercado ao longo do tempo | `modules/storage/`, `modules/api_ui/` | `tests/test_storage.py`, `tests/test_api_dashboard.py` | Planejado |
-| `REQ-05` | Feedback de saúde financeira e nutricional (textual e/ou gráfico) | `modules/ai_categorizer/` | `tests/test_ai_categorizer.py` | Planejado |
+| `REQ-04` | Monitoramento de gastos no mercado ao longo do tempo | `modules/storage/`, `modules/indicadores/`, `modules/api_ui/` | `tests/test_storage.py`, `tests/test_indicadores.py`, `tests/test_api_indicadores.py`, `tests/test_api_dashboard.py` | Em andamento: indicadores por mês, tendência e perfil da casa na API; falta o painel (plano 005, Etapa 6) |
+| `REQ-05` | Feedback de saúde financeira e nutricional (textual e/ou gráfico) | `modules/indicadores/`, `modules/ai_categorizer/` | `tests/test_indicadores.py`, `tests/test_feedback.py`, `tests/test_api_indicadores.py`, `tests/test_ai_categorizer.py` | Em andamento: indicadores e texto da nota e do período na API; faltam os gráficos novos do painel (plano 005, Etapa 6) |
 
 ## REQ-01 e REQ-02 — o que os testes garantem
 
@@ -62,9 +62,31 @@ Os itens são classificados por um modelo treinado no projeto (`modules/ai_categ
 
 **Limite conhecido:** os 421 rótulos do conjunto de avaliação foram feitos e revisados por agentes de IA; o usuário decidiu os casos ambíguos, mas não revisou item por item.
 
-## REQ-05 — comportamentos já garantidos
+## REQ-04 e REQ-05 — indicadores, perfil da casa e feedback
 
-O feedback ainda está em construção (Fase 3). Estes comportamentos já têm teste:
+Regras e constantes em [`ARCHITECTURE.md`](ARCHITECTURE.md#indicadores-e-feedback-fase-3). Testes em `tests/test_indicadores.py` (cálculos com números conhecidos), `tests/test_feedback.py` (texto) e `tests/test_api_indicadores.py` (SQLite e rotas).
+
+| Comportamento | Teste |
+|---|---|
+| Para onde vai o dinheiro: por categoria, essenciais (com bebidas in natura), dispensáveis, à parte e "Não identificado" | `test_para_onde_vai_o_dinheiro` |
+| Maiores gastos do mês | `test_maiores_gastos` |
+| Tendência do gasto: média dos até 3 meses anteriores com notas, maiores altas sem "Não identificado" | `test_tendencia_contra_a_media_dos_meses_anteriores_com_notas` |
+| Sem meses anteriores ou sem notas no mês, não há tendência | `test_sem_meses_anteriores_nao_ha_tendencia`, `test_sem_notas_no_mes_nao_ha_tendencia` |
+| Base NOVA, faixa de ultraprocessados, os que mais pesam, sinal de hortifruti e valor deixado de fora | `test_base_nova_faixa_e_sinal_positivo`, `test_faixas_de_ultraprocessados` |
+| Tendência dos ultraprocessados em pontos | `test_tendencia_de_ultraprocessados` |
+| Só itens "Não identificado" e banco vazio | `test_so_nao_identificado`, `test_banco_vazio`, `test_banco_vazio_nao_quebra` |
+| Sem perfil, os indicadores do perfil não aparecem | `test_sem_perfil_nao_ha_indicadores_do_perfil` |
+| Gasto por pessoa (criança pesa 0,5) | `test_gasto_por_pessoa_com_numero_unico_e_com_criancas` |
+| Uso da meta com projeção pelo ritmo do mês; mês fechado e futuro | `test_uso_da_meta_com_projecao_pelo_ritmo_do_mes`, `test_uso_da_meta_de_mes_fechado_e_de_mes_futuro` |
+| Parte da renda com a classe da POF pela renda em salários mínimos | `test_parte_da_renda_com_referencia_da_pof`, `test_classe_da_pof_pela_renda_em_salarios_minimos`, `test_alimentacao_em_casa_e_o_produto_das_duas_colunas_da_pof` |
+| Perfil validado (valores não negativos, pessoas de um jeito só) | `test_perfil_invalido`, `test_perfil_invalido_e_recusado` |
+| Perfil salvo em uma linha, lido, usado nos indicadores; simular não salva; banco antigo ganha a tabela | `test_perfil_salvar_ler_e_usar`, `test_salvar_de_novo_substitui_o_perfil`, `test_simular_nao_salva`, `test_banco_antigo_ganha_a_tabela_do_perfil` |
+| Agregados no SQLite pela soma dos itens; indicadores do mês atual e de um mês escolhido | `test_agregados_por_mes_e_por_item`, `test_indicadores_do_mes_atual_e_de_um_mes_escolhido`, `test_mes_invalido` |
+| Texto do período e da nota montado pelo código, com os limites | `test_texto_do_periodo_pelo_codigo`, `test_texto_sem_perfil_e_sem_meses_anteriores`, `test_texto_com_banco_vazio_e_so_nao_identificado`, `test_feedback_da_nota_destaca_o_item_de_maior_valor` |
+| Com chave, o Gemini só reescreve; sem chave, com falha, resposta inválida ou número inventado, fica o texto do código | `test_com_chave_o_gemini_reescreve`, `test_sem_chave_o_texto_e_do_codigo`, `test_resposta_invalida_da_ia_volta_para_o_texto_do_codigo`, `test_falha_da_ia_volta_para_o_texto_do_codigo` |
+| A renda em reais nunca vai no prompt da IA externa | `test_renda_em_reais_nunca_vai_no_prompt` |
+
+## REQ-05 — outros comportamentos garantidos
 
 | Comportamento | Teste |
 |---|---|

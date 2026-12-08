@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from modules.api_ui import router as api_router
+from modules.api_ui import router_indicadores
 from modules.storage import init_db
 
 load_dotenv()
@@ -33,6 +34,7 @@ app = FastAPI(
 )
 
 app.include_router(api_router)
+app.include_router(router_indicadores)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 

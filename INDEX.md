@@ -22,9 +22,10 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 | Módulo | Arquivos | Responsabilidade | Status |
 |---|---|---|---|
 | `modules/qr_sefaz/` | `schemas.py`, `decoder.py`, `scraper.py`, `erros.py`, `__init__.py`, `modelos_wechat/` | Decodificação de QR Code (`WeChatQRCode` com modelos, `QRCodeDetector` como segunda tentativa), validação do link (só `.gov.br`), leitura da página da SEFAZ e erros com mensagem clara | Implementado |
-| `modules/storage/` | `database.py`, `repository.py`, `__init__.py` | Banco SQLite automático (schema conferido uma vez por processo, migração de bancos antigos), deduplicação por chave de 44 dígitos, cache de classificações com origem e versão, e analytics | Implementado |
-| `modules/ai_categorizer/` | `schemas.py`, `classifier.py`, `modelo_proprio.py`, `regras.py`, `prompts.py`, `__init__.py`, `modelo/modelo_itens.json`, `modelo/modelo_itens.npz` | Classificação (categoria de gasto e escala NOVA): cache → modelo próprio → plano B por regras; diagnóstico da nota (código ou Gemini). `modelo/` guarda o modelo treinado (392 KB) | Implementado |
-| `modules/api_ui/` | `routes.py`, `__init__.py`, `static/index.html`, `static/styles.css`, `static/app.js`, `static/vendor/` | Rotas REST FastAPI e dashboard web com câmera QR e gráficos `Chart.js`. `static/vendor/` guarda `chart.umd.js` (Chart.js 4.4.3, MIT) e `html5-qrcode.min.js` (2.3.8, Apache 2.0) com as licenças e um `README.md` de origem; nada vem de CDN | Implementado |
+| `modules/storage/` | `database.py`, `repository.py`, `agregados.py`, `perfil.py`, `__init__.py` | Banco SQLite automático (schema conferido uma vez por processo, migração de bancos antigos), deduplicação por chave de 44 dígitos, cache de classificações com origem e versão, analytics, agregados por mês/categoria/NOVA/item (`agregados.py`) e perfil da casa em uma linha (`perfil.py`) | Implementado |
+| `modules/indicadores/` | `schemas.py`, `constantes.py`, `comum.py`, `financeiro.py`, `nutricional.py`, `calculo.py`, `__init__.py` | Indicadores financeiros (para onde vai o dinheiro, tendência, maiores gastos, gasto por pessoa, meta, parte da renda) e nutricionais (escala NOVA, faixa e tendência de ultraprocessados, sinal de hortifruti), só com Python puro; constantes nomeadas em `constantes.py` | Implementado |
+| `modules/ai_categorizer/` | `schemas.py`, `classifier.py`, `modelo_proprio.py`, `regras.py`, `feedback.py`, `prompts.py`, `__init__.py`, `modelo/modelo_itens.json`, `modelo/modelo_itens.npz` | Classificação (categoria de gasto e escala NOVA): cache → modelo próprio → plano B por regras; feedback em texto da nota e do período a partir dos indicadores (`feedback.py`: código, ou reescrito pelo Gemini). `modelo/` guarda o modelo treinado (392 KB) | Implementado |
+| `modules/api_ui/` | `routes.py`, `rotas_indicadores.py`, `__init__.py`, `static/index.html`, `static/styles.css`, `static/app.js`, `static/vendor/` | Rotas REST FastAPI (leitura da nota em `routes.py`; perfil da casa e indicadores em `rotas_indicadores.py`) e dashboard web com câmera QR e gráficos `Chart.js`. `static/vendor/` guarda `chart.umd.js` (Chart.js 4.4.3, MIT) e `html5-qrcode.min.js` (2.3.8, Apache 2.0) com as licenças e um `README.md` de origem; nada vem de CDN | Implementado |
 
 ## Gates, CI e ferramentas de desenvolvimento
 
@@ -68,6 +69,9 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `tests/test_modelo_proprio.py` | Modelo próprio: formato, limite de certeza, conjunto de avaliação; modelo real (lento) (`REQ-03`) | Implementado |
 | `tests/test_adicionar_nota_avaliacao.py` | Inclusão de notas no conjunto de avaliação: sugestões, validação dos rótulos e incorporação (`REQ-03`) | Implementado |
 | `tests/test_treino.py` | Dados de treino: filtro do Brasil, mapa de categorias, variações e listas próprias (`REQ-03`) | Implementado |
+| `tests/test_indicadores.py` | Cada indicador com números conhecidos: sem perfil, sem meses anteriores, só "Não identificado", banco vazio, faixas, pesos e referência da POF (`REQ-04`, `REQ-05`) | Implementado |
+| `tests/test_feedback.py` | Texto do feedback da nota e do período, IA externa simulada, número inventado descartado e renda fora do prompt (`REQ-05`) | Implementado |
+| `tests/test_api_indicadores.py` | Agregados no SQLite, perfil da casa (salvar, ler, simular, validação, migração) e rotas de indicadores (`REQ-04`, `REQ-05`) | Implementado |
 | `tests/test_api_dashboard.py` | Endpoints FastAPI e dashboard (`REQ-04`, `REQ-05`) | Implementado |
 | `tests/test_qr_robustez.py` | Leitura de QR Code em imagens sintéticas degradadas (`REQ-01`) | Implementado |
 | `tests/test_gates.py` | Mapa de testes, verificações de arquivo e hook de pre-commit | Implementado |

@@ -1,0 +1,210 @@
+"""Indicadores financeiros: para onde vai o dinheiro, tendência, maiores gastos e perfil."""
+
+from collections import defaultdict
+from datetime import date
+
+from modules.ai_categorizer.schemas import CategoriaFinanceira
+from modules.indicadores import constantes as c
+from modules.indicadores.comum import dias_no_mes, fatia, pct, reais
+from modules.indicadores.schemas import (
+    DivisaoGasto,
+    GastoPorPessoa,
+    ItemAgregado,
+    ItemValor,
+    ParteRenda,
+    PerfilCasa,
+    TendenciaGasto,
+    UsoMeta,
+    ValorCategoria,
+    ValorClassificado,
+    VariacaoCategoria,
+)
+
+
+def grupo_de_gasto(linha: ValorClassificado) -> str:
+    """ "essenciais", "dispensaveis", "outros" ou "nao_identificado"."""
+    categoria = linha.categoria_financeira
+    if categoria == CategoriaFinanceira.NAO_IDENTIFICADO:
+        return "nao_identificado"
+    if categoria in c.CATEGORIAS_ESSENCIAIS:
+        return "essenciais"
+    if categoria == CategoriaFinanceira.BEBIDAS and (
+        linha.classificacao_nutricional == c.NOVA_BEBIDA_ESSENCIAL
+    ):
+        return "essenciais"
+    if categoria in c.CATEGORIAS_DISPENSAVEIS:
+        return "dispensaveis"
+    return "outros"
+
+
+def soma_por_categoria(linhas: list[ValorClassificado]) -> dict[CategoriaFinanceira, float]:
+    somas: dict[CategoriaFinanceira, float] = defaultdict(float)
+    for linha in linhas:
+        somas[linha.categoria_financeira] += linha.valor
+    return dict(somas)
+
+
+def por_categoria(linhas: list[ValorClassificado]) -> list[ValorCategoria]:
+    """Gasto por categoria, do maior para o menor."""
+    somas = soma_por_categoria(linhas)
+    total = sum(somas.values())
+    ordenado = sorted(somas.items(), key=lambda par: (-par[1], par[0].value))
+    return [
+        ValorCategoria(categoria=cat, valor=reais(valor), percentual=pct(valor, total))
+        for cat, valor in ordenado
+    ]
+
+
+def divisao(linhas: list[ValorClassificado]) -> DivisaoGasto:
+    somas: dict[str, float] = defaultdict(float)
+    for linha in linhas:
+        somas[grupo_de_gasto(linha)] += linha.valor
+    total = sum(somas.values())
+    return DivisaoGasto(
+        essenciais=fatia(somas["essenciais"], total),
+        dispensaveis=fatia(somas["dispensaveis"], total),
+        outros=fatia(somas["outros"], total),
+        nao_identificado=fatia(somas["nao_identificado"], total),
+    )
+
+
+def maiores_itens(itens: list[ItemAgregado], quantidade: int) -> list[ItemValor]:
+    somas: dict[tuple[str, CategoriaFinanceira], float] = defaultdict(float)
+    for item in itens:
+        somas[(item.nome, item.categoria_financeira)] += item.valor
+    ordenado = sorted(somas.items(), key=lambda par: (-par[1], par[0][0]))
+    return [
+        ItemValor(nome=nome, categoria=cat, valor=reais(valor))
+        for (nome, cat), valor in ordenado[:quantidade]
+        if valor > 0
+    ]
+
+
+def _variacao(atual: float, media: float) -> tuple[float, float | None]:
+    variacao_valor = reais(atual - media)
+    variacao_pct = round((atual - media) / media * 100, 1) if media > 0 else None
+    return variacao_valor, variacao_pct
+
+
+def tendencia(
+    linhas_mes: list[ValorClassificado], linhas_anteriores: dict[str, list[ValorClassificado]]
+) -> TendenciaGasto | None:
+    """Mês escolhido contra a média dos meses anteriores (já filtrados, até 3).
+
+    Sem notas no mês escolhido ou sem mês anterior, não há tendência.
+    """
+    if not linhas_mes or len(linhas_anteriores) + 1 < c.MINIMO_MESES_TENDENCIA:
+        return None
+    quantidade = len(linhas_anteriores)
+    atual_cat = soma_por_categoria(linhas_mes)
+    anteriores_cat: dict[CategoriaFinanceira, float] = defaultdict(float)
+    for linhas in linhas_anteriores.values():
+        for cat, valor in soma_por_categoria(linhas).items():
+            anteriores_cat[cat] += valor
+
+    variacoes = []
+    for cat in sorted(set(atual_cat) | set(anteriores_cat), key=lambda x: x.value):
+        atual = atual_cat.get(cat, 0.0)
+        media = anteriores_cat.get(cat, 0.0) / quantidade
+        valor, percentual = _variacao(atual, media)
+        variacoes.append(
+            VariacaoCategoria(
+                categoria=cat,
+                atual=reais(atual),
+                media_anterior=reais(media),
+                variacao_valor=valor,
+                variacao_percentual=percentual,
+            )
+        )
+    variacoes.sort(key=lambda v: (-v.variacao_valor, v.categoria.value))
+    altas = [
+        v
+        for v in variacoes
+        if v.variacao_valor > 0 and v.categoria != CategoriaFinanceira.NAO_IDENTIFICADO
+    ][: c.QUANTIDADE_MAIORES_ALTAS]
+
+    atual_total = sum(atual_cat.values())
+    media_total = sum(anteriores_cat.values()) / quantidade
+    valor, percentual = _variacao(atual_total, media_total)
+    return TendenciaGasto(
+        meses_anteriores=sorted(linhas_anteriores),
+        atual=reais(atual_total),
+        media_anterior=reais(media_total),
+        variacao_valor=valor,
+        variacao_percentual=percentual,
+        por_categoria=variacoes,
+        maiores_altas=altas,
+    )
+
+
+def pessoas_equivalentes(perfil: PerfilCasa) -> tuple[float, bool] | None:
+    """Pessoas na casa com o peso de cada uma; None se o perfil não informa."""
+    if perfil.adultos is not None or perfil.criancas is not None:
+        total = (perfil.adultos or 0) * c.PESO_ADULTO + (perfil.criancas or 0) * c.PESO_CRIANCA
+        return (total, True) if total > 0 else None
+    if perfil.pessoas:
+        return float(perfil.pessoas), False
+    return None
+
+
+def gasto_por_pessoa(total: float, perfil: PerfilCasa) -> GastoPorPessoa | None:
+    pessoas = pessoas_equivalentes(perfil)
+    if pessoas is None:
+        return None
+    quantidade, detalhado = pessoas
+    return GastoPorPessoa(
+        pessoas_equivalentes=quantidade, detalhado=detalhado, valor=reais(total / quantidade)
+    )
+
+
+def uso_meta(total: float, perfil: PerfilCasa, mes: str, hoje: date) -> UsoMeta | None:
+    """Parte da meta já usada e projeção até o fim do mês pelo ritmo dos dias já passados.
+
+    Mês já fechado: a projeção é o próprio gasto. Mês futuro: sem projeção.
+    """
+    if not perfil.meta_mensal:
+        return None
+    meta = perfil.meta_mensal
+    total_dias = dias_no_mes(mes)
+    mes_hoje = f"{hoje.year:04d}-{hoje.month:02d}"
+    em_andamento = mes == mes_hoje
+    if em_andamento:
+        dias_passados = hoje.day
+        projecao: float | None = total / dias_passados * total_dias
+    elif mes < mes_hoje:
+        dias_passados, projecao = total_dias, total
+    else:
+        dias_passados, projecao = 0, None
+    return UsoMeta(
+        meta=reais(meta),
+        gasto=reais(total),
+        percentual_usado=pct(total, meta),
+        mes_em_andamento=em_andamento,
+        dias_passados=dias_passados,
+        dias_no_mes=total_dias,
+        projecao_mes=reais(projecao) if projecao is not None else None,
+        percentual_projetado=pct(projecao, meta) if projecao is not None else None,
+    )
+
+
+def referencia_pof(renda_mensal: float) -> c.ReferenciaPOF:
+    """Classe da POF pela renda em salários mínimos; entre os extremos, a média nacional."""
+    salarios = renda_mensal / c.SALARIO_MINIMO_REFERENCIA
+    if salarios <= c.REFERENCIA_POF_ATE_2_SM.ate_salarios_minimos:
+        return c.REFERENCIA_POF_ATE_2_SM
+    if salarios > c.REFERENCIA_POF_ACIMA_25_SM.acima_de_salarios_minimos:
+        return c.REFERENCIA_POF_ACIMA_25_SM
+    return c.REFERENCIA_POF_MEDIA
+
+
+def parte_renda(total: float, perfil: PerfilCasa) -> ParteRenda | None:
+    if not perfil.renda_mensal:
+        return None
+    referencia = referencia_pof(perfil.renda_mensal)
+    return ParteRenda(
+        percentual=pct(total, perfil.renda_mensal),
+        referencia_percentual=referencia.alimentacao_em_casa_na_despesa_total,
+        referencia_classe=referencia.classe,
+        referencia_fonte=c.FONTE_POF,
+        aviso=c.AVISO_PARTE_RENDA,
+    )

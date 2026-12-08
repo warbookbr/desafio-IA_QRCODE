@@ -37,8 +37,9 @@ Cada módulo tem uma única responsabilidade. Não misture.
 | Módulo | Faz | Não faz |
 |---|---|---|
 | `modules/qr_sefaz/` | Decodifica o QR Code e extrai os dados da nota no site da SEFAZ | Não chama IA, não grava no banco |
-| `modules/ai_categorizer/` | Categoriza os itens (modelo próprio + plano B por regras) e gera o feedback financeiro/nutricional (texto pelo código ou pelo Gemini) | Não acessa a SEFAZ, não monta tela, não baixa nada |
-| `modules/storage/` | Grava e consulta no SQLite: notas, itens, cache de classificações e agregados | Não chama IA nem rede |
+| `modules/ai_categorizer/` | Categoriza os itens (modelo próprio + plano B por regras) e redige o feedback financeiro/nutricional a partir dos indicadores (texto pelo código ou reescrito pelo Gemini) | Não acessa a SEFAZ, não monta tela, não baixa nada, não calcula indicadores |
+| `modules/indicadores/` | Calcula os indicadores financeiros e nutricionais a partir dos agregados e do perfil da casa (só Python puro) | Não acessa banco, rede nem IA |
+| `modules/storage/` | Grava e consulta no SQLite: notas, itens, cache de classificações, agregados e perfil da casa | Não chama IA nem rede, não calcula indicadores |
 | `modules/api_ui/` | Rotas da API e painel web (`static/`) | Não contém regra de negócio; só orquestra os outros módulos |
 
 `main.py` apenas monta a aplicação. `scripts/` guarda os gates (`gates.py`), as ferramentas de desenvolvimento (`dev/`) e o treino do modelo próprio (`treino/`), que não fazem parte do programa que roda para o usuário. O mapa completo de arquivos está em `INDEX.md`.
@@ -58,7 +59,8 @@ Cada módulo tem uma única responsabilidade. Não misture.
 4. **Cache com origem e versão:** consulte `cache_classificacao` antes de classificar. A entrada só é reaproveitada se veio de uma origem de prioridade maior (`regras` < `modelo_proprio` < `ia_externa` < `agente`) ou da mesma origem e versão. Ao mudar as regras, troque `VERSAO_REGRAS`; o modelo ganha versão nova a cada treino.
 5. **O app nunca baixa nada:** o treino roda por `scripts/treino/` (baixa o Open Food Facts, licença ODbL) e grava o modelo em `modules/ai_categorizer/modelo/`. O recorte bruto fica em `dados_treino/`, fora do git. Itens do conjunto de avaliação (`tests/fixtures/avaliacao_itens_reais.csv`) nunca entram no treino. O limite de certeza é o de maior saldo (acertos menos erros) com piso de 80% de acerto da categoria; não afrouxe o piso. Guia completo em `docs/MODELO_IA.md`.
 6. **Prompts ficam em `modules/ai_categorizer/prompts.py`**, nunca espalhados pelo código.
-7. **A IA explica, o código calcula:** somas, percentuais e indicadores são calculados em Python; o modelo só recebe os números prontos para redigir o texto.
+7. **A IA explica, o código calcula:** somas, percentuais e indicadores são calculados em Python (`modules/indicadores/`); o modelo só recebe os números prontos para reescrever o texto do código, e um texto com número que não está no do código é descartado.
+8. **A renda nunca vai para a IA externa:** o prompt recebe só percentuais já calculados. Há teste que confere isso.
 
 ## Testes e contrato
 

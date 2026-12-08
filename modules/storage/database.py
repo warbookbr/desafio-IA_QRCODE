@@ -53,6 +53,18 @@ CREATE TABLE IF NOT EXISTS cache_classificacao (
     atualizado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Perfil da casa (opcional): uma linha só, id sempre 1. Bancos antigos ganham a
+-- tabela na inicialização, pelo CREATE TABLE IF NOT EXISTS.
+CREATE TABLE IF NOT EXISTS perfil_casa (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    renda_mensal REAL,
+    pessoas INTEGER,
+    adultos INTEGER,
+    criancas INTEGER,
+    meta_mensal REAL,
+    atualizado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_notas_data ON notas_fiscais(data_emissao);
 CREATE INDEX IF NOT EXISTS idx_itens_nota_id ON itens_nota(nota_id);
 """

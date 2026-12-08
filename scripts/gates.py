@@ -33,6 +33,17 @@ MAPA_TESTES: dict[str, list[str]] = {
     "modules/ai_categorizer/": ["tests/test_ai_categorizer.py", "tests/test_modelo_proprio.py"],
     "modules/api_ui/": ["tests/test_api_dashboard.py", "tests/test_ferramentas_dev.py"],
     "main.py": ["tests/test_api_dashboard.py"],
+    # Fase 3: indicadores, perfil da casa e feedback em texto.
+    "modules/indicadores/": [
+        "tests/test_indicadores.py",
+        "tests/test_feedback.py",
+        "tests/test_api_indicadores.py",
+    ],
+    "modules/ai_categorizer/feedback.py": ["tests/test_feedback.py"],
+    "modules/ai_categorizer/prompts.py": ["tests/test_feedback.py"],
+    "modules/storage/agregados.py": ["tests/test_api_indicadores.py"],
+    "modules/storage/perfil.py": ["tests/test_api_indicadores.py"],
+    "modules/api_ui/rotas_indicadores.py": ["tests/test_api_indicadores.py"],
     "scripts/gates.py": ["tests/test_gates.py"],
     ".githooks/": ["tests/test_gates.py"],
     "scripts/dev/qr_sintetico.py": ["tests/test_qr_robustez.py"],

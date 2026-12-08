@@ -75,8 +75,8 @@ def test_gerar_diagnostico_nota(temp_db: Path):
     ]
     texto = gerar_diagnostico_nota("MERCADO EXEMPLO", 30.0, itens)
     assert "MERCADO EXEMPLO" in texto
-    assert "R$ 30.00" in texto
-    assert "ultraprocessados" in texto.lower()
+    assert "R$ 30,00" in texto
+    assert "66,7% do valor foi para ultraprocessados: faixa alta" in texto
 
 
 def test_item_desconhecido_vira_nao_identificado_e_nao_vai_para_cache(temp_db: Path):
@@ -129,13 +129,10 @@ def test_diagnostico_informa_valor_sem_classificacao(temp_db: Path):
     ]
     texto = gerar_diagnostico_nota("MERCADO EXEMPLO", 50.0, itens)
     # A maior categoria é a maior entre as identificadas, não "Não identificado".
-    assert (
-        "concentração financeira em Bebidas" in texto
-        or "concentração financeira em Hortifruti" in texto
-    )
+    assert "O maior gasto foi em Bebidas" in texto or "O maior gasto foi em Hortifruti" in texto
     # O percentual de ultraprocessados ignora o que não foi identificado: 10 de 20.
-    assert "50.0% do valor foi destinado a ultraprocessados" in texto
-    assert "60.0% do valor ficou sem classificação" in texto
+    assert "50% do valor foi para ultraprocessados" in texto
+    assert "R$ 30,00 (60%) ficou sem classificação" in texto
 
 
 def _item(descricao: str) -> dict:
@@ -287,14 +284,14 @@ def test_modelo_com_defeito_cai_no_plano_b(
 
 
 def test_com_chave_do_gemini_os_itens_nao_vao_para_o_gemini(temp_db: Path, monkeypatch):
-    from modules.ai_categorizer import classifier
+    from google import genai
 
     monkeypatch.setenv("GEMINI_API_KEY", "chave-de-teste")
 
     def nao_chamar(*args, **kwargs):
         raise AssertionError("o Gemini não classifica itens")
 
-    monkeypatch.setattr(classifier.genai, "Client", nao_chamar)
+    monkeypatch.setattr(genai, "Client", nao_chamar)
     resultado = categorizar_itens([_item("BANANA PRATA KG")])
     assert resultado[0]["categoria_financeira"] == "Hortifruti"
 

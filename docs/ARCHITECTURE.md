@@ -10,8 +10,9 @@ Monólito modular em Python 3.11+ com `FastAPI`, `Pydantic` e `SQLite`. A API e 
 |---|---|---|---|
 | Leitura e SEFAZ | `modules/qr_sefaz/` | `opencv-contrib-python-headless` 4.x (`WeChatQRCode`), `httpx`, `BeautifulSoup4` | Decodifica o QR Code de uma foto, valida o link (só `.gov.br`) e extrai os itens da NFC-e na página da SEFAZ. |
 | Categorização e feedback | `modules/ai_categorizer/` | `scikit-learn`, `NumPy`, `Pydantic`, `google-genai` | Classifica os itens (categoria de gasto e escala NOVA) com o modelo próprio, sem chave e sem internet; plano B por regras se o modelo não carregar. Gera o texto de feedback (pelo código, ou pelo Gemini quando há chave). |
-| Persistência | `modules/storage/` | `SQLite` | Banco local criado automaticamente (`DATABASE_PATH`), deduplicação pela chave de 44 dígitos, cache de classificações (com origem e versão) e agregados para os gráficos. |
-| API e painel | `modules/api_ui/` | `FastAPI`, HTML/CSS/JS, `Chart.js` | Rotas REST (`/api/scan`, `/api/analytics`, `/docs`) e painel com leitura pela câmera, envio de foto ou link colado. `Chart.js` e `html5-qrcode` ficam em `static/vendor/` (sem CDN). `/api/scan-html` só existe com `MODO_DEMONSTRACAO=1`. |
+| Indicadores | `modules/indicadores/` | Python puro, `Pydantic` | Calcula os indicadores financeiros e nutricionais a partir dos agregados do `storage` e do perfil da casa. Sem banco, rede nem IA. |
+| Persistência | `modules/storage/` | `SQLite` | Banco local criado automaticamente (`DATABASE_PATH`), deduplicação pela chave de 44 dígitos, cache de classificações (com origem e versão), agregados por mês, categoria, grupo NOVA e item, e o perfil da casa (uma linha). |
+| API e painel | `modules/api_ui/` | `FastAPI`, HTML/CSS/JS, `Chart.js` | Rotas REST (`/api/scan`, `/api/analytics`, `/api/indicadores`, `/api/perfil`, `/docs`) e painel com leitura pela câmera, envio de foto ou link colado. `Chart.js` e `html5-qrcode` ficam em `static/vendor/` (sem CDN). |
 | Testes | `tests/` | `pytest` | Valida os requisitos de [`BASE_CONTRACT.md`](BASE_CONTRACT.md) sem usar internet (SEFAZ e IA simuladas). |
 | Gates, ferramentas e treino | `scripts/` | `ruff`, `playwright`, `scikit-learn` | Gates de qualidade, ferramentas de desenvolvimento e treino do modelo próprio (`scripts/treino/`). Não fazem parte do programa que roda para o usuário. |
 
@@ -29,7 +30,7 @@ Em qualquer caso, a pessoa pode colar o link do QR Code. A SEFAZ não aceita con
 1. O link do QR Code é validado e a página da SEFAZ é buscada.
 2. Se a chave já existe no banco, a nota não é consultada de novo.
 3. Cada item passa pelo cache de classificações; só os itens novos vão para o modelo próprio (ou para o plano B por regras, se o modelo não carregar). Item com certeza abaixo do limite do modelo vira "Não identificado", aparece separado nos gráficos e não vai para o cache.
-4. O código calcula somas e percentuais; o texto de feedback apenas descreve esses números. Os percentuais da escala NOVA consideram só os alimentos identificados, e o texto informa quanto do valor ficou sem classificação.
+4. O módulo `indicadores` calcula somas e percentuais da nota; o texto de feedback (`ai_categorizer/feedback.py`) apenas descreve esses números. Os percentuais da escala NOVA consideram só os alimentos identificados, e o texto informa quanto do valor ficou sem classificação.
 5. Nota, itens e classificações são gravados no SQLite.
 
 O diagnóstico pode chamar a IA externa e demorar. As rotas rodam esse trabalho em uma thread separada (`run_in_threadpool`), para o servidor continuar atendendo outras requisições. O painel monta as tabelas só com `textContent`, para que nenhum texto vindo da nota seja interpretado como HTML.
@@ -105,6 +106,44 @@ python scripts/treino/adicionar_nota_avaliacao.py --link "..."   # inclui uma no
 
 O treino é reproduzível na mesma máquina (sementes fixas, uma thread). Em outra máquina, os pesos podem diferir no último dígito e gerar outra versão. Depois de retreinar, atualize os números desta seção; o teste `lento` confere que os números gravados no modelo batem com a medição.
 
+## Indicadores e feedback (Fase 3)
+
+Decisões aprovadas pelo usuário em 2026-12-08 ([plano 005](plans/005_2026-12-08_feedback_monitoramento.md)). As referências (Guia Alimentar para a População Brasileira, 2014, e POF 2017-2018 do IBGE), com as tabelas e as fontes, estão em [`pesquisa/002_referencias_feedback.md`](pesquisa/002_referencias_feedback.md). Todas as constantes ficam nomeadas em `modules/indicadores/constantes.py`.
+
+**Camadas:** o `storage` faz as consultas (`agregados.py`: valor por mês, categoria, grupo NOVA e tipo; valor por item no mês); o `indicadores` calcula, só com Python puro; o `ai_categorizer` (`feedback.py`) redige o texto a partir dos indicadores prontos; o `api_ui` (`rotas_indicadores.py`) só orquestra.
+
+**Base dos valores:** a soma dos itens (`itens_nota.valor_total`), não o valor pago da nota. Descontos e acréscimos ficam de fora dos indicadores.
+
+| Decisão | Valor | Constante |
+|---|---|---|
+| Essenciais | Alimentação Básica, Hortifruti, Carnes e Proteínas, Laticínios e Padaria, Limpeza e Higiene; também as bebidas do grupo NOVA in natura (água, café, erva-mate) | `CATEGORIAS_ESSENCIAIS`, `NOVA_BEBIDA_ESSENCIAL` |
+| Dispensáveis | Lanches e Doces e as demais Bebidas | `CATEGORIAS_DISPENSAVEIS` |
+| À parte | Utilidades e Outros; "Não identificado" aparece separado | `CATEGORIAS_A_PARTE` |
+| Base nutricional | Valor dos alimentos com grupo NOVA identificado; o valor "Não identificado" é informado à parte, como parte da base mais o que ficou de fora | `GRUPOS_DA_BASE` (em `nutricional.py`) |
+| Faixas de ultraprocessados (parte do valor da base) | Até 20% bom; acima de 20% até 40% atenção; acima de 40% alto. Escolha do projeto: o Guia Alimentar não fixa percentuais | `LIMITE_ULTRA_BOM`, `LIMITE_ULTRA_ATENCAO` |
+| Sinal positivo | Parte da base em Hortifruti do grupo in natura | — |
+| Peso por pessoa | Adulto 1; criança (até 12 anos) 0,5; com só o número de pessoas, cada uma pesa 1 | `PESO_ADULTO`, `PESO_CRIANCA` |
+| Tendência | Mês escolhido contra a média dos até 3 meses de calendário anteriores **que têm notas**; só aparece com o mês escolhido e pelo menos um anterior. Nos ultraprocessados, a média é das partes de cada mês | `MESES_ANTERIORES_TENDENCIA`, `MINIMO_MESES_TENDENCIA` |
+| Projeção da meta | Mês em andamento: gasto ÷ dias passados × dias do mês. Mês fechado: o próprio gasto. Mês futuro: sem projeção | — |
+| Parte da renda | Gasto do mês ÷ renda, comparado com a coluna "alimentação em casa na despesa total" da POF (calculada pelo projeto, ver pesquisa 002). A classe vem da renda em salários mínimos: até 2 SM, mais de 25 SM ou, entre elas, a média nacional, sem interpolar | `SALARIO_MINIMO_REFERENCIA`, `ANO_SALARIO_MINIMO_REFERENCIA`, `REFERENCIA_POF_*` |
+
+**Limites que o painel e o texto mostram:** o valor gasto não equivale a calorias; a nota mostra as compras da casa, não o que cada pessoa come; não é avaliação de saúde. A referência da POF é contexto, não régua: o denominador dela é a despesa total, não a renda, e inclui refeições fora de casa.
+
+**Perfil da casa:** tabela `perfil_casa` com uma linha só (`id = 1`), criada também em bancos antigos na inicialização. Campos opcionais: renda mensal, pessoas (um número) ou adultos e crianças (não os dois), meta mensal. Renda e meta precisam ser maiores que zero; as rotas recusam valores inválidos com 422.
+
+**Texto de feedback:** montado pelo código, em frases curtas, só com os números dos indicadores. Com `GEMINI_API_KEY`, o Gemini reescreve o texto (prompt em `prompts.py`, saída JSON validada por `TextoReescritoIA`); a reescrita é descartada se trouxer algum número que não está no texto do código. Sem chave ou com falha, fica o texto do código.
+
+**Privacidade:** os schemas dos indicadores não guardam a renda em reais, só o percentual; por isso a renda nunca chega ao prompt (teste `test_renda_em_reais_nunca_vai_no_prompt`).
+
+### Rotas
+
+| Rota | Faz |
+|---|---|
+| `GET /api/perfil` | Perfil salvo (`salvo: false` e campos vazios se nunca foi salvo) |
+| `PUT /api/perfil` | Salva o perfil (substitui o anterior) |
+| `GET /api/indicadores?mes=AAAA-MM` | Indicadores e feedback do mês (sem `mes`, o mês atual), com o perfil salvo |
+| `POST /api/indicadores/simular?mes=AAAA-MM` | O mesmo, com o perfil enviado no corpo, sem salvar |
+
 ## Qualidade e gates
 
 | Nível | Quando roda | O que roda |
@@ -131,6 +170,8 @@ O mapa módulo → testes fica em `scripts/gates.py`. O servidor de demonstraç�
 | `opencv-contrib-python-headless` fixado na versão 4.x | O `WeChatQRCode` só existe no pacote contrib. No OpenCV 4.x ele usa os modelos Caffe oficiais do repositório `WeChatCV/opencv_3rdparty`; no 5.x passou a exigir modelos ONNX, publicados fora da organização do OpenCV. O resultado medido foi o mesmo nas duas versões. |
 | Saída da IA validada por schema Pydantic | Evita interpretar texto livre do modelo. |
 | O código calcula, a IA explica | Evita números inventados no feedback. |
+| Indicadores em um módulo próprio, só com Python puro | Os cálculos ficam fáceis de testar com números conhecidos, sem banco nem rede. |
+| Reescrita da IA com número fora do texto do código é descartada | Garante que a IA só reescreve, sem inventar números. |
 | `scikit-learn` com n-gramas de caracteres e regressão logística | Modelo clássico, pequeno e rápido no CPU, bom para textos curtos e abreviados; escrever um classificador à mão daria mais código para manter. |
 | Modelo salvo em JSON + NPZ, sem `pickle`/`joblib` | O arquivo não depende da versão do scikit-learn e não executa código ao ser lido. |
 | Open Food Facts como fonte de treino, mais listas próprias para granel e não alimentos | É a única base aberta com grupo NOVA de produtos brasileiros; granel e não alimentos quase não existem nela. |
@@ -169,7 +210,7 @@ Os modelos vêm do repositório `WeChatCV/opencv_3rdparty`, branch `wechat_qrcod
 
 As próximas fases do roadmap alteram esta arquitetura. Este documento será atualizado quando cada uma for concluída.
 
-- **Fase 3 (em andamento):** um módulo novo de indicadores, perfil da casa opcional, feedback do período e bibliotecas do painel dentro do projeto ([plano 005](plans/005_2026-12-08_feedback_monitoramento.md)).
+- **Fase 3 (em andamento):** o módulo de indicadores, o perfil da casa e o feedback do período já estão no código (seção "Indicadores e feedback"); faltam o painel, as bibliotecas do painel dentro do projeto e os dados de exemplo ([plano 005](plans/005_2026-12-08_feedback_monitoramento.md)).
 - **Fase 4:** a IA externa passa a ser qualquer serviço compatível com o padrão OpenAI, configurado pelo `.env`, e só enriquece o texto do feedback.
 
 ## Arquitetura anterior (descontinuada)
