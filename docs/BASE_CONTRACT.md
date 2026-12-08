@@ -84,4 +84,4 @@ Não são requisitos do desafio, mas protegem os requisitos acima.
 | CPF nas fixtures é bloqueado | `test_cpf_em_fixture_e_bloqueado` |
 | O hook de pre-commit bloqueia `.env`, arquivo grande demais e teste falhando | `test_hook_bloqueia_*`, `test_hook_permite_commit_limpo` |
 | O servidor de demonstração usa banco temporário, carrega exemplos e simula a SEFAZ sem internet | `test_servidor_demo_*` |
-| A auditoria gera screenshots de desktop e celular e aponta bibliotecas de CDN que não carregaram (lento) | `test_auditoria_gera_screenshots_e_lista_falhas` |
+| A auditoria sem internet gera screenshots de desktop e celular e passa sem erros, com as bibliotecas locais (lento) | `test_auditoria_sem_internet_passa_sem_erros_e_gera_screenshots` |

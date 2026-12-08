@@ -52,7 +52,7 @@ def test_servidor_demo_simula_a_sefaz_sem_internet(app_demo):
 
 
 @pytest.mark.lento
-def test_auditoria_gera_screenshots_e_lista_falhas(tmp_path):
+def test_auditoria_sem_internet_passa_sem_erros_e_gera_screenshots(tmp_path):
     pytest.importorskip("playwright")
     resultado = subprocess.run(
         [
@@ -74,6 +74,7 @@ def test_auditoria_gera_screenshots_e_lista_falhas(tmp_path):
     for nome in ("desktop_painel", "celular_painel"):
         assert (tmp_path / f"{nome}.png").is_file(), saida
     assert (tmp_path / "relatorio.json").is_file(), saida
-    # Sem internet, as bibliotecas de CDN não carregam: a auditoria precisa apontar isso.
-    assert "cdn.jsdelivr.net" in saida
-    assert resultado.returncode == 1
+    # As bibliotecas estão em static/vendor: sem internet, o painel não deve ter nenhum erro.
+    assert "cdn.jsdelivr.net" not in saida and "unpkg.com" not in saida
+    assert "Nenhum problema encontrado" in saida, saida
+    assert resultado.returncode == 0, saida
