@@ -2,7 +2,9 @@
 
 Leia o QR Code da nota fiscal do mercado e veja para onde vai o seu dinheiro e como está a qualidade das suas compras.
 
-O app busca a nota no site da SEFAZ, classifica cada item por categoria de gasto e pela escala NOVA (de alimentos in natura a ultraprocessados) e mostra um resumo do mês com gráficos. Tudo roda no seu computador: não precisa de conta, de chave de API nem de internet para classificar.
+O app busca a nota no site da SEFAZ, classifica cada item por categoria de gasto e pelo grau de processamento e mostra um resumo do mês com gráficos.
+
+O grau de processamento segue a **classificação NOVA**, criada por pesquisadores da USP e usada no Guia Alimentar para a População Brasileira, do Ministério da Saúde. Ela separa os alimentos em quatro grupos: in natura ou minimamente processados (arroz, frutas, carne fresca), ingredientes culinários (óleo, açúcar, sal), processados (queijo, pão francês, conservas) e ultraprocessados (refrigerante, biscoito recheado, salsicha). Tudo roda no seu computador: não precisa de conta, de chave de API nem de internet para classificar.
 
 ## Como rodar
 
