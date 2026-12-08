@@ -44,9 +44,9 @@ Fontes e números de referência: [`docs/pesquisa/002_referencias_feedback.md`](
 
 ## A IA que classifica os itens
 
-Os itens são classificados por um modelo pequeno, treinado neste projeto, que já vem pronto. Em 421 itens reais de notas que ele nunca viu, acerta 94% das categorias e 82% dos grupos NOVA. Quando não tem certeza, o item aparece como "Não identificado", em vez de um palpite.
+Os itens são classificados por um modelo pequeno, treinado neste projeto, que já vem pronto. Ele foi medido em centenas de itens reais de notas que nunca viu no treino. Quando não tem certeza, o item aparece como "Não identificado", em vez de um palpite.
 
-Como ela foi criada, como medir e como melhorar: [`docs/MODELO_IA.md`](docs/MODELO_IA.md).
+Como ela foi criada, quanto acerta e como melhorar: [`docs/MODELO_IA.md`](docs/MODELO_IA.md).
 
 ## Configuração opcional
 

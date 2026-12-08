@@ -80,19 +80,17 @@ As camadas 1 e 2 rodam **dentro** do programa. A camada 3 fica **fora**: é o ag
 
 ## Decisões fechadas
 
+Decisões de escopo e de ordem (o que fazer e quando). As decisões técnicas (como fazer) ficam em [`ARCHITECTURE.md`](ARCHITECTURE.md#decisões).
+
 | Decisão | Motivo |
 |---|---|
-| Manter Python + FastAPI + SQLite + painel web | Roda com um comando a partir do zip |
 | A IA principal roda dentro do projeto | O avaliador não pode precisar de chave ou cadastro |
 | IA externa é opcional | Enriquece o texto, mas nada depende dela |
-| O código calcula, a IA explica | Evita números inventados |
 | Sem Docker, login ou deploy | Fora do escopo; aumentam o risco de não rodar |
 | Fase 1.5 de qualidade antes da Fase 2 | A Fase 2 traz testes lentos; os gates precisam existir antes para não rodar tudo a cada mudança |
 | CI no GitHub Actions, não no GitLab | O repositório está no GitHub |
 | Ferramentas de desenvolvimento em `scripts/dev/`, fora de `modules/` | Ajudam agentes e pessoas a manter o projeto, mas não fazem parte do programa que roda para o usuário |
 | Receitas de manutenção em `.agents/skills/`, escritas quando cada tipo de mudança é feito pela primeira vez | O passo a passo já chega testado e o agente só carrega a receita quando precisa; evita documentar o que ainda não existe |
-| Modelo próprio com `scikit-learn`, treinado com o Open Food Facts (ODbL) e medido em itens reais de notas, anonimizados | Confirmado pelo usuário em 2026-12-08; é a única base aberta com grupo NOVA de produtos brasileiros |
-| Limite de certeza do modelo próprio: o de maior saldo (acertos menos erros), com piso de 80% de acerto da categoria | Só o maior saldo podia derrubar o acerto abaixo de 80%; só o piso deixava 19% dos itens sem classificação com o modelo atual |
 | DESCMERC só como experimento medido, depois da Fase 3 | Pode melhorar a categoria com texto real de nota, mas um mapa NCM errado ensina erros em massa; não mistura mudança no modelo com o trabalho do painel |
 | Perfil da casa opcional (renda, pessoas e meta), salvo só no banco local, sem login | Dá contexto ao gasto sem exigir cadastro; a renda é dado sensível e nunca vai para a IA externa |
 | Agente de terminal pode substituir as camadas 1 e 2, por um módulo próprio (`agente_cli`) | Quem já usa um agente não precisa de modelo local nem de chave de API; o módulo separado segue a regra de uma responsabilidade por módulo |

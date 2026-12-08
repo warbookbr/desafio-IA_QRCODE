@@ -43,7 +43,7 @@ Rota e painel (`tests/test_api_dashboard.py`, `tests/test_storage.py`, `tests/te
 
 ## REQ-03 — categorização pelo modelo próprio
 
-Os itens são classificados por um modelo treinado no projeto (`modules/ai_categorizer/modelo_proprio.py`), sem chave e sem internet. Os testes rápidos usam um modelo pequeno treinado na hora com uma amostra sintética; os testes do modelo real são `lento` (Gate 3). Medição e limites em [`ARCHITECTURE.md`](ARCHITECTURE.md#medição-do-modelo).
+Os itens são classificados por um modelo treinado no projeto (`modules/ai_categorizer/modelo_proprio.py`), sem chave e sem internet. Os testes rápidos usam um modelo pequeno treinado na hora com uma amostra sintética; os testes do modelo real são `lento` (Gate 3). Medição e limites em [`MODELO_IA.md`](MODELO_IA.md#medição-detalhada).
 
 | Comportamento | Teste |
 |---|---|
