@@ -75,7 +75,7 @@ As notas reais ficaram só para medir, como proposto: 421 descrições de oito n
 
 ## Pendências
 
-- [ ] Avaliar a DESCMERC no treino: baixar a base, medir quantos itens são de supermercado, montar o mapa NCM → categoria de gasto e comparar o acerto no conjunto de avaliação com e sem ela.
+- [ ] Avaliar a DESCMERC no treino (registrado como Fase 3.5 no [roadmap](../ROADMAP.md)): baixar a base, medir quantos itens são de supermercado, montar o mapa NCM → categoria de gasto e comparar o acerto no conjunto de avaliação com e sem ela.
 - [x] Confirmar o Open Food Facts filtrando o Brasil, e quantos produtos têm NOVA (feito com o CSV, não com o Parquet).
 - [x] Rotular os itens reais (gabarito do teste): 421 descrições, rotuladas e revisadas por agentes de IA, com os casos ambíguos decididos pelo autor.
 - [x] ~~Montar a tabela NCM → categoria → NOVA~~: só faz sentido junto com a DESCMERC (primeiro item).

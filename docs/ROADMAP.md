@@ -17,6 +17,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 1.5 | Qualidade: gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code | Concluída | [003](plans/done/003_2026-12-08_qualidade_gates.md) |
 | 2 | Modelo de IA próprio para categorizar itens | Concluída | [004](plans/done/004_2026-12-08_modelo_ia_proprio.md) |
 | 3 | Feedback financeiro e nutricional + monitoramento | Em andamento | [005](plans/005_2026-12-08_feedback_monitoramento.md) |
+| 3.5 | Ampliar o treino do modelo com a DESCMERC (experimento medido) | A fazer | — |
 | 4 | IA externa opcional e plugável | A fazer | — |
 | 5 | Documentação, skills e entrega | A fazer | — |
 
@@ -48,6 +49,10 @@ Indicadores calculados pelo código, evolução dos gastos ao longo do tempo, te
 - Pendências herdadas da Fase 2: totais do `/api/analytics`, `/api/scan-html` só em demonstração e validação de cada salto do redirecionamento da SEFAZ.
 
 **Pronta quando:** cada indicador tem teste com números conhecidos, o painel mostra o feedback de uma nota e do período, funciona com o banco vazio (dados de exemplo, sem misturar com as notas reais) e os gráficos e a câmera não dependem de internet (bibliotecas dentro do projeto).
+
+### Fase 3.5 — Ampliar o treino com a DESCMERC
+Testar a DESCMERC (descrições reais de notas fiscais, domínio público) no treino da categoria de gasto, como apontado na [pesquisa 001](pesquisa/001_dados_para_treinar_a_ia.md). Só os itens de supermercado, mapeados pelo NCM apenas nos capítulos sem ambiguidade, com amostra ou peso para não dominar as outras fontes. A DESCMERC não traz a escala NOVA e não é usada para ela. Antes, ampliar o conjunto de avaliação com mais notas reais, para que ganhos pequenos sejam mensuráveis.
+**Pronta quando:** o acerto com e sem a DESCMERC está medido e documentado, e ela só entra no modelo se a categoria melhorar sem piorar a NOVA.
 
 ### Fase 4 — IA externa opcional
 Conexão com qualquer serviço de IA que siga o padrão compatível com OpenAI, configurada apenas pelo `.env`. Usada só para enriquecer o texto do feedback.
@@ -88,6 +93,7 @@ As camadas 1 e 2 rodam **dentro** do programa. A camada 3 fica **fora**: é o ag
 | Receitas de manutenção em `.agents/skills/`, escritas quando cada tipo de mudança é feito pela primeira vez | O passo a passo já chega testado e o agente só carrega a receita quando precisa; evita documentar o que ainda não existe |
 | Modelo próprio com `scikit-learn`, treinado com o Open Food Facts (ODbL) e medido em itens reais de notas, anonimizados | Confirmado pelo usuário em 2026-12-08; é a única base aberta com grupo NOVA de produtos brasileiros |
 | Limite de certeza do modelo próprio: o de maior saldo (acertos menos erros), com piso de 80% de acerto da categoria | Só o maior saldo podia derrubar o acerto abaixo de 80%; só o piso deixava 19% dos itens sem classificação com o modelo atual |
+| DESCMERC só como experimento medido, depois da Fase 3 | Pode melhorar a categoria com texto real de nota, mas um mapa NCM errado ensina erros em massa; não mistura mudança no modelo com o trabalho do painel |
 | Perfil da casa opcional (renda, pessoas e meta), salvo só no banco local, sem login | Dá contexto ao gasto sem exigir cadastro; a renda é dado sensível e nunca vai para a IA externa |
 | Agente de terminal pode substituir as camadas 1 e 2, por um módulo próprio (`agente_cli`) | Quem já usa um agente não precisa de modelo local nem de chave de API; o módulo separado segue a regra de uma responsabilidade por módulo |
 
