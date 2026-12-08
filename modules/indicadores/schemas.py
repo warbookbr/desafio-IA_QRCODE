@@ -194,6 +194,14 @@ class IndicadoresNutricionais(BaseModel):
 # --- Saída: conjunto ------------------------------------------------------------
 
 
+class PontoMensal(BaseModel):
+    """Um mês da série do gráfico de tendência (base: soma dos itens)."""
+
+    mes: str
+    total_itens: float
+    percentual_ultraprocessados: float | None
+
+
 class IndicadoresPeriodo(BaseModel):
     mes: str
     mes_em_andamento: bool
@@ -201,6 +209,8 @@ class IndicadoresPeriodo(BaseModel):
     financeiro: IndicadoresFinanceiros
     nutricional: IndicadoresNutricionais
     limites: list[str]
+    # Meses com notas até o mês escolhido (no máximo 12), do mais antigo ao mais recente.
+    serie_mensal: list[PontoMensal] = Field(default_factory=list)
 
 
 class IndicadoresNota(BaseModel):

@@ -5,9 +5,17 @@ import sqlite3
 import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 
 DEFAULT_DB_PATH = "data/app.db"
+
+# Banco dos dados de exemplo: separado do banco real. Sem `DATABASE_EXEMPLO_PATH`, fica
+# na mesma pasta do banco real, com este nome.
+NOME_BANCO_EXEMPLO = "exemplo.db"
+
+# Ligado só durante uma requisição (ou bloco) que pediu os dados de exemplo.
+_usando_exemplo: ContextVar[bool] = ContextVar("usando_banco_exemplo", default=False)
 
 # Origem atribuída às entradas de cache gravadas antes da Etapa 1 do plano 004.
 # Elas não tinham origem nem versão: contam como plano B por regras, versão
@@ -74,10 +82,56 @@ _inicializados: set[Path] = set()
 _trava = threading.Lock()
 
 
+class BancoExemploInvalido(RuntimeError):
+    """O banco de exemplo apontaria para o banco real."""
+
+
+def caminho_banco_real() -> Path:
+    """Banco das notas reais (`DATABASE_PATH`)."""
+    return Path(os.getenv("DATABASE_PATH", DEFAULT_DB_PATH))
+
+
+def caminho_banco_exemplo() -> Path:
+    """Banco dos dados de exemplo. Nunca é o mesmo arquivo do banco real."""
+    configurado = os.getenv("DATABASE_EXEMPLO_PATH", "").strip()
+    caminho = (
+        Path(configurado) if configurado else caminho_banco_real().with_name(NOME_BANCO_EXEMPLO)
+    )
+    if caminho.resolve() == caminho_banco_real().resolve():
+        raise BancoExemploInvalido(
+            "DATABASE_EXEMPLO_PATH aponta para o banco real; use outro arquivo."
+        )
+    return caminho
+
+
+def banco_exemplo_ativo() -> bool:
+    return _usando_exemplo.get()
+
+
+@contextmanager
+def usar_banco_exemplo(ativo: bool = True) -> Iterator[None]:
+    """Dentro do bloco, toda conexão sem caminho explícito usa o banco de exemplo."""
+    marca = _usando_exemplo.set(ativo)
+    try:
+        yield
+    finally:
+        _usando_exemplo.reset(marca)
+
+
 def get_db_path(db_path: str | None = None) -> Path:
-    """Retorna o caminho configurado para o banco SQLite."""
-    resolved = db_path or os.getenv("DATABASE_PATH", DEFAULT_DB_PATH)
-    return Path(resolved)
+    """Retorna o caminho do banco: o explícito, o de exemplo (se ativo) ou o real."""
+    if db_path:
+        return Path(db_path)
+    if _usando_exemplo.get():
+        return caminho_banco_exemplo()
+    return caminho_banco_real()
+
+
+def recriar_banco_exemplo() -> Path:
+    """Apaga e recria o banco de exemplo, vazio. Nunca toca no banco real."""
+    caminho = caminho_banco_exemplo()
+    caminho.unlink(missing_ok=True)
+    return init_db(str(caminho))
 
 
 def _colunas(conn: sqlite3.Connection, tabela: str) -> set[str]:

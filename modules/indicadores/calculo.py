@@ -15,7 +15,7 @@ from modules.indicadores.financeiro import (
     tendencia,
     uso_meta,
 )
-from modules.indicadores.nutricional import calcular_nutricional
+from modules.indicadores.nutricional import calcular_nutricional, percentual_ultraprocessados
 from modules.indicadores.schemas import (
     IndicadoresFinanceiros,
     IndicadoresNota,
@@ -23,7 +23,10 @@ from modules.indicadores.schemas import (
     ItemAgregado,
     LinhaAgregada,
     PerfilCasa,
+    PontoMensal,
 )
+
+MESES_NA_SERIE = 12
 
 
 def calcular_indicadores_periodo(
@@ -67,7 +70,21 @@ def calcular_indicadores_periodo(
         financeiro=financeiro,
         nutricional=calcular_nutricional(linhas_mes, itens_do_mes, anteriores),
         limites=list(c.LIMITES),
+        serie_mensal=serie_mensal(mes, por_mes),
     )
+
+
+def serie_mensal(mes: str, por_mes: dict[str, list[LinhaAgregada]]) -> list[PontoMensal]:
+    """Total dos itens e parte de ultraprocessados de cada mês com notas, até `mes`."""
+    meses = [m for m in sorted(por_mes) if m <= mes][-MESES_NA_SERIE:]
+    return [
+        PontoMensal(
+            mes=m,
+            total_itens=reais(sum(linha.valor for linha in por_mes[m])),
+            percentual_ultraprocessados=percentual_ultraprocessados(por_mes[m]),
+        )
+        for m in meses
+    ]
 
 
 def calcular_indicadores_nota(itens: list[dict[str, Any]]) -> IndicadoresNota:
