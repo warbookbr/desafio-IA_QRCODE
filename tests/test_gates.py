@@ -19,11 +19,15 @@ from scripts import gates
         ),
         (
             ["modules/storage/repository.py"],
-            ["tests/test_dados_exemplo.py", "tests/test_storage.py"],
+            ["tests/test_agente_cli.py", "tests/test_dados_exemplo.py", "tests/test_storage.py"],
         ),
         (
             ["modules/ai_categorizer/classifier.py"],
-            ["tests/test_ai_categorizer.py", "tests/test_modelo_proprio.py"],
+            [
+                "tests/test_agente_cli.py",
+                "tests/test_ai_categorizer.py",
+                "tests/test_modelo_proprio.py",
+            ],
         ),
         (
             ["scripts/treino/itens_granel.csv"],
