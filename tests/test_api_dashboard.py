@@ -329,3 +329,16 @@ def test_leitura_devolve_o_detalhe_com_procedencia(client: TestClient):
     assert sum(c["quantidade"] for c in nota["procedencia"]) == len(nota["itens"])
     assert nota["destaques"]["quantidade_itens"] == len(nota["itens"])
     assert nota["frase"] == nota["diagnostico_ia"]
+
+
+def test_listas_da_area_notas_em_caixa_e_itens_em_bloco_quando_estreitas():
+    css = (PASTA_STATIC / "notas.css").read_text(encoding="utf-8")
+    assert "container: lista / inline-size" in css
+    assert "@container lista (max-width: 760px)" in css
+    assert '"nome nome valor" "qtd categoria categoria" "nova certeza certeza"' in css
+    assert ".tabela-itens.recolhida tbody tr:nth-child(n+6) { display: none; }" in css
+    html = (PASTA_STATIC / "index.html").read_text(encoding="utf-8")
+    assert 'class="caixa-lista lista-historico"' in html and "nota-lida-bloco" in html
+    codigo = (PASTA_STATIC / "nota_lida.js").read_text(encoding="utf-8")
+    assert "ITENS_NO_CELULAR = 5" in codigo and '"Mostrar menos"' in codigo
+    assert "caixa-lista lista-itens" in codigo

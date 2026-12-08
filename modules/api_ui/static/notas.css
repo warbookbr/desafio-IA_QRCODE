@@ -29,6 +29,23 @@
 .texto-nota { margin: 0 0 var(--esp-2); }
 .procedencia { margin: 0 0 var(--esp-4); }
 
+/* A nota lida é um bloco só (título, destaques, frase, procedência e itens), com mais
+   espaço antes do histórico. */
+.nota-lida-bloco { margin-bottom: var(--esp-8); }
+
+/* Caixa das duas listas (itens da nota e histórico): borda fina, cantos levemente
+   arredondados e fundo um pouco mais claro que a página. É um container: a tabela dos
+   itens vira blocos quando a caixa fica estreita para as 6 colunas. */
+.caixa-lista {
+  container: lista / inline-size;
+  padding: 0 var(--esp-4);
+  border: var(--borda-fina) solid var(--cor-linha);
+  border-radius: var(--raio-medio);
+  background: var(--cor-superficie);
+}
+.lista-itens .tabela th { padding-top: var(--esp-3); }
+.botao-mais-itens { display: none; }
+
 /* Selo da NOVA: marcador na cor do grupo (a mesma do gráfico) e o nome curto. */
 .selo-nova { background: var(--cor-status-neutro-fundo); color: var(--cor-texto); }
 .selo-nova::before {
@@ -58,13 +75,13 @@
 }
 
 .historico-cabeca {
-  padding-bottom: var(--esp-2);
+  padding: var(--esp-3) 0 var(--esp-2);
   font-size: var(--texto-pequeno);
   font-weight: var(--peso-forte);
   color: var(--cor-texto-secundario);
 }
 
-.historico-lista { margin-bottom: var(--esp-3); border-bottom: var(--borda-fina) solid var(--cor-linha-clara); }
+.lista-historico { margin-bottom: var(--esp-3); }
 .historico-lista details { border-top: var(--borda-fina) solid var(--cor-linha-clara); }
 
 .historico-lista summary {
@@ -95,23 +112,40 @@
 .historico-lista .valor { text-align: right; white-space: nowrap; }
 .historico-lista .nota-detalhe { padding: var(--esp-2) 0 var(--esp-6); }
 
+/* Item em bloco, com desenho fixo: nome e valor; quantidade e categoria; selo da NOVA e
+   certeza. Vale quando a caixa não comporta as 6 colunas (celular, tablet, janela
+   estreita). */
+@container lista (max-width: 760px) {
+  .tabela-itens, .tabela-itens tbody { display: block; }
+  .tabela-itens thead { display: none; }
+  .tabela-itens tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "nome nome valor" "qtd categoria categoria" "nova certeza certeza";
+    align-items: center;
+    gap: var(--esp-1-5) var(--esp-3);
+    padding: var(--esp-3) 0;
+    border-top: var(--borda-fina) solid var(--cor-linha-clara);
+  }
+  .tabela-itens tbody tr:first-child { border-top: none; }
+  .tabela-itens td { padding: 0; border-top: none; }
+  .tabela-itens .celula-nome { grid-area: nome; font-weight: var(--peso-forte); }
+  .tabela-itens .celula-valor { grid-area: valor; text-align: right; font-weight: var(--peso-forte); }
+  .tabela-itens .celula-qtd { grid-area: qtd; color: var(--cor-texto-secundario); }
+  .tabela-itens .celula-categoria { grid-area: categoria; }
+  .tabela-itens .celula-nova { grid-area: nova; }
+  .tabela-itens .celula-certeza { grid-area: certeza; }
+  .tabela-itens .nota-explicacao { display: inline; margin-left: var(--esp-1); }
+  .tabela-itens .celula-certeza::before { content: "Certeza "; color: var(--cor-texto-secundario); }
+}
+
 @media (max-width: 720px) {
   .leitura-caixa { padding: var(--esp-4); }
   .historico-cabeca { display: none; }
   .historico-lista summary { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--esp-2); }
   .historico-lista .data { grid-column: 1 / -1; font-size: var(--texto-pequeno); }
-  /* Itens da nota lida em blocos: o nome numa linha, o resto (com os selos) logo abaixo. */
-  .tabela-itens thead { display: none; }
-  .tabela-itens tr {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--esp-1) var(--esp-3);
-    padding: var(--esp-3) 0;
-    border-top: var(--borda-fina) solid var(--cor-linha-clara);
-  }
-  .tabela-itens td { padding: 0; border-top: none; }
-  .tabela-itens td:first-child { flex-basis: 100%; font-weight: var(--peso-forte); }
-  .tabela-itens .nota-explicacao { display: inline; margin-left: var(--esp-1); }
-  .tabela-itens .celula-certeza::before { content: "Certeza "; color: var(--cor-texto-secundario); }
+  .caixa-lista { padding: 0 var(--esp-3); }
+  /* No celular, só os itens de maior valor, até a pessoa pedir todos. */
+  .tabela-itens.recolhida tbody tr:nth-child(n+6) { display: none; }
+  .botao-mais-itens { display: inline-block; margin: var(--esp-1) 0 var(--esp-3); }
 }

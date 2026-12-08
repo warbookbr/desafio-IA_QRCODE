@@ -35,7 +35,7 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 | `.githooks/pre-commit` | Hook versionado que roda o Gate 1 | Implementado |
 | `.github/workflows/testes.yml` | CI: Gate 2 em Windows e Linux a cada push; Gate 3 em PR para `main` ou manual | Implementado |
 | `scripts/dev/servidor_demo.py` | Servidor de demonstração: banco temporário, notas de exemplo, SEFAZ simulada; `DEMO_SEM_NOTAS=1` sobe com o banco vazio | Implementado |
-| `scripts/dev/auditar_interface.py` | Auditoria da interface com Playwright: painel, simulação do perfil, leitura por link, banco vazio e dados de exemplo; screenshots, erros do console e requisições com falha | Implementado |
+| `scripts/dev/auditar_interface.py` | Auditoria da interface com Playwright: painel em desktop, 1024px, 820px e celular, simulação do perfil, leitura por link, banco vazio, dados de exemplo e nota de exemplo; screenshots, erros do console, requisições com falha, sobreposições e conteúdo que transborda | Implementado |
 | `scripts/dev/qr_sintetico.py` | Imagens sintéticas degradadas de QR Code | Implementado |
 | `scripts/dev/comparar_detectores_qr.py` | Comparação dos detectores de QR Code (sintéticas e fotos reais) | Implementado |
 

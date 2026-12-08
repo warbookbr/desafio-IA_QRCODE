@@ -72,6 +72,9 @@ def test_auditoria_sem_internet_passa_sem_erros_e_gera_screenshots(tmp_path):
         timeout=180,
     )
     saida = resultado.stdout + resultado.stderr
+    for tela in ("desktop", "largura_1024", "largura_820", "celular"):
+        for tela_nome in (f"{tela}_painel", f"{tela}_notas", f"{tela}_exemplo_notas_nota_lida"):
+            assert (tmp_path / f"{tela_nome}.png").is_file(), saida
     for nome in ("desktop_painel", "celular_painel"):
         assert (tmp_path / f"{nome}.png").is_file(), saida
     assert (tmp_path / "relatorio.json").is_file(), saida

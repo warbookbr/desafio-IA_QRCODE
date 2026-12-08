@@ -1,7 +1,8 @@
 """Auditoria da interface: abre o painel no navegador e lista o que deu errado.
 
 Sobe o servidor de demonstração (scripts/dev/servidor_demo.py), abre o painel com o
-Playwright no tamanho de desktop e de celular, passa pelas três áreas (Resumo, Notas e
+Playwright no tamanho de desktop, de celular e em duas larguras intermediárias (1024 e
+820 px), passa pelas três áreas (Resumo, Notas e
 Perfil da casa), confere o Resumo em camadas (aberto no computador e recolhido no celular,
 com prévia; abre pelo teclado e pelo "Abrir tudo", o gráfico ganha tamanho ao abrir e o
 estado volta ao recarregar), confere a ajuda "?" (só uma aberta, fecha com Esc e clique
@@ -9,7 +10,8 @@ fora), simula o perfil da casa, lê uma nota pelo link (SEFAZ simulada), confere
 navegador e salva screenshots. Sobe também um segundo servidor de demonstração com o banco
 vazio, para conferir a oferta de dados de exemplo, as áreas com os exemplos, a leitura da
 nota de exemplo (tabela com quem classificou cada item) e a volta aos dados reais, que
-continuam vazios. Lista erros do console, erros de JavaScript, requisições que
+continuam vazios. Confere também que nada se sobrepõe nem transborda (itens da nota,
+números da faixa, linhas do histórico). Lista erros do console, erros de JavaScript, requisições que
 falharam (por exemplo, bibliotecas de CDN que não carregaram), respostas com erro e
 rolagem horizontal no celular. Termina com código 1 se encontrar problemas.
 
@@ -49,6 +51,9 @@ PASTA_PADRAO = RAIZ / "auditoria_interface"
 
 TELAS = {
     "desktop": {"viewport": {"width": 1366, "height": 900}},
+    # Larguras intermediárias: notebook pequeno e tablet (ou janela redimensionada).
+    "largura_1024": {"viewport": {"width": 1024, "height": 768}},
+    "largura_820": {"viewport": {"width": 820, "height": 1180}, "has_touch": True},
     "celular": {
         "viewport": {"width": 390, "height": 844},
         "device_scale_factor": 2,
@@ -217,6 +222,44 @@ def _conferir_largura(pagina, relatorio: Relatorio, prefixo: str) -> None:
         )
 
 
+# Procura, na página, elementos que se sobrepõem (células de um item da nota, partes de um
+# número da faixa, uma linha do histórico) e caixas cujo conteúdo transborda para o lado.
+_SOBREPOSICAO_JS = """
+() => {
+  const problemas = [];
+  const visivel = (e) => e.getClientRects().length > 0;
+  const cruza = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1
+    && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  const grupos = [
+    ...document.querySelectorAll(".tabela-itens tbody tr"),
+    ...document.querySelectorAll(".numero"),
+    ...document.querySelectorAll(".historico-lista summary"),
+  ].filter(visivel);
+  for (const grupo of grupos) {
+    const filhos = [...grupo.children].filter(visivel).map((e) => e.getBoundingClientRect());
+    const par = filhos.some((a, i) => filhos.slice(i + 1).some((b) => cruza(a, b)));
+    if (par) {
+      problemas.push(`sobreposição em ${grupo.className || grupo.tagName}: `
+        + grupo.textContent.trim().slice(0, 40));
+    }
+  }
+  const caixas = ".tabela-rolagem, .caixa-lista, .numero, .camada-cabeca, .cabecalho-interno, .cartao";
+  for (const caixa of [...document.querySelectorAll(caixas)].filter(visivel)) {
+    if (caixa.scrollWidth > caixa.clientWidth + 1) {
+      problemas.push(`conteúdo transborda em ${caixa.className}: `
+        + `${caixa.scrollWidth}px numa caixa de ${caixa.clientWidth}px`);
+    }
+  }
+  return problemas;
+}
+"""
+
+
+def _conferir_sobreposicao(pagina, relatorio: Relatorio, prefixo: str) -> None:
+    for problema in pagina.evaluate(_SOBREPOSICAO_JS):
+        relatorio.problemas_de_layout.append(f"{prefixo} {problema}")
+
+
 def _visivel(pagina, seletor: str) -> None:
     pagina.wait_for_selector(f"{seletor}:not(.hidden)", state="visible", timeout=30_000)
 
@@ -321,6 +364,7 @@ def _conferir_camadas(pagina, pasta, nome_tela, relatorio: Relatorio, prefixo: s
     _conferir_grafico(pagina, relatorio, prefixo)
     relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_painel_aberto"))
     _conferir_largura(pagina, relatorio, f"{prefixo}[resumo aberto]")
+    _conferir_sobreposicao(pagina, relatorio, f"{prefixo}[resumo aberto]")
 
 
 def _conferir_nota_lida(pagina, relatorio: Relatorio, prefixo: str, raiz: str) -> None:
@@ -345,6 +389,29 @@ def _conferir_nota_lida(pagina, relatorio: Relatorio, prefixo: str, raiz: str) -
         problemas.append(f"{prefixo} itens da nota fora da ordem de valor: {totais}")
 
 
+def _conferir_lista_encurtada(pagina, relatorio: Relatorio, nome_tela: str, prefixo: str) -> None:
+    """No celular, a nota lida mostra 5 itens e o botão "Ver os N itens"; fora dele, todos."""
+    linhas = "#nota-lida .tabela-itens tbody tr"
+    total = pagina.locator(linhas).count()
+    visiveis = pagina.locator(f"{linhas}:visible").count()
+    botao = pagina.locator("#nota-lida .botao-mais-itens")
+    problemas = relatorio.problemas_de_layout
+    if nome_tela != "celular":
+        if visiveis != total or (botao.count() and botao.is_visible()):
+            problemas.append(f"{prefixo} {visiveis} de {total} itens visíveis")
+        return
+    if total <= 5:
+        return
+    if visiveis != 5 or not botao.is_visible():
+        problemas.append(f"{prefixo} lista do celular com {visiveis} itens")
+        return
+    botao.click()
+    abertos = pagina.locator(f"{linhas}:visible").count()
+    if abertos != total or botao.inner_text() != "Mostrar menos":
+        problemas.append(f"{prefixo} Ver os itens mostrou {abertos} de {total}")
+    botao.click()
+
+
 def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo) -> None:
     """Resumo, Notas, simulação do perfil, leitura de uma nota pelo link e o voltar."""
     _visivel(pagina, "#resumo-painel")
@@ -364,6 +431,7 @@ def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo) -> N
     )
     relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_notas"))
     _conferir_largura(pagina, relatorio, f"{prefixo}[notas]")
+    _conferir_sobreposicao(pagina, relatorio, f"{prefixo}[notas]")
 
     _ir_para(pagina, "perfil")
     pagina.fill("#perfil-renda", "4500")
@@ -375,6 +443,7 @@ def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo) -> N
     _esperar_rede(pagina)
     relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_simulacao_perfil"))
     _conferir_largura(pagina, relatorio, f"{prefixo}[simulação]")
+    _conferir_sobreposicao(pagina, relatorio, f"{prefixo}[simulação]")
     pagina.click("#btn-fim-simulacao")
     _esperar_rede(pagina)
 
@@ -412,6 +481,7 @@ def _roteiro_banco_vazio(pagina, pasta, nome_tela, relatorio, prefixo) -> None:
         _ir_para(pagina, area)
         relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_exemplo_{area}"))
         _conferir_largura(pagina, relatorio, f"{prefixo}[exemplo {area}]")
+        _conferir_sobreposicao(pagina, relatorio, f"{prefixo}[exemplo {area}]")
 
     # Leitura da nota de exemplo: SEFAZ simulada, sem internet, só no banco de exemplo.
     _ir_para(pagina, "notas")
@@ -427,6 +497,8 @@ def _roteiro_banco_vazio(pagina, pasta, nome_tela, relatorio, prefixo) -> None:
     pagina.locator("#diagnostico-card").scroll_into_view_if_needed()
     relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_exemplo_notas_nota_lida"))
     _conferir_largura(pagina, relatorio, f"{prefixo}[nota de exemplo]")
+    _conferir_sobreposicao(pagina, relatorio, f"{prefixo}[nota de exemplo]")
+    _conferir_lista_encurtada(pagina, relatorio, nome_tela, f"{prefixo}[nota de exemplo]")
 
     pagina.click("#btn-sair-exemplo")
     _visivel(pagina, "#oferta-exemplo")

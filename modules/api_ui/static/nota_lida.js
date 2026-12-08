@@ -75,8 +75,10 @@ function linhaDeProcedencia(procedencia) {
 }
 
 function celulaCategoria(item) {
-  if (item.categoria_financeira !== NAO_IDENTIFICADO) return el("td", { texto: item.categoria_financeira });
-  return el("td", {}, [
+  if (item.categoria_financeira !== NAO_IDENTIFICADO) {
+    return el("td", { classe: "celula-categoria", texto: item.categoria_financeira });
+  }
+  return el("td", { classe: "celula-categoria" }, [
     el("span", { texto: NAO_IDENTIFICADO }),
     el("small", { classe: "nota-explicacao", texto: "O modelo não teve certeza" }),
   ]);
@@ -84,9 +86,10 @@ function celulaCategoria(item) {
 
 function celulaNova(item) {
   const grupo = NOVA[item.classificacao_nutricional];
-  if (grupo) return el("td", {}, [el("span", { classe: `selo selo-nova selo-nova-${grupo[0]}`, texto: grupo[1] })]);
-  const texto = item.eh_alimento ? "Sem certeza" : "Não é alimento";
-  return el("td", {}, [el("span", { classe: "texto-apoio", texto })]);
+  const filho = grupo
+    ? el("span", { classe: `selo selo-nova selo-nova-${grupo[0]}`, texto: grupo[1] })
+    : el("span", { classe: "texto-apoio", texto: item.eh_alimento ? "Sem certeza" : "Não é alimento" });
+  return el("td", { classe: "celula-nova" }, [filho]);
 }
 
 // Só a certeza; a origem aparece apenas no item que foge da maioria.
@@ -106,23 +109,43 @@ function celulaCerteza(item, maioria) {
   return el("td", { classe: "sem-quebra celula-certeza" }, filhos);
 }
 
+// No celular, a lista mostra os itens de maior valor e um botão para ver todos (o CSS
+// esconde o resto enquanto a tabela tem a classe "recolhida").
+const ITENS_NO_CELULAR = 5;
+
+function botaoMaisItens(tabela, total) {
+  const botao = el("button", { classe: "botao-link botao-mais-itens", texto: `Ver os ${total} itens` });
+  botao.type = "button";
+  botao.setAttribute("aria-expanded", "false");
+  botao.addEventListener("click", () => {
+    const recolhida = tabela.classList.toggle("recolhida");
+    botao.textContent = recolhida ? `Ver os ${total} itens` : "Mostrar menos";
+    botao.setAttribute("aria-expanded", String(!recolhida));
+  });
+  return botao;
+}
+
 function tabelaDeItens(nota) {
   const maioria = nota.procedencia.length ? nota.procedencia[0].origem : null;
   const cabeca = ["Produto", "Qtd", "Total", "Categoria", "Processamento", "Certeza"];
   const linhas = nota.itens.map((item) => el("tr", {}, [
-    el("td", { texto: item.nome_padronizado }),
-    el("td", { classe: "sem-quebra", texto: quantidade(item.quantidade, item.unidade) }),
-    el("td", { classe: "sem-quebra", texto: reais(item.valor_total) }),
+    el("td", { classe: "celula-nome", texto: item.nome_padronizado }),
+    el("td", { classe: "sem-quebra celula-qtd", texto: quantidade(item.quantidade, item.unidade) }),
+    el("td", { classe: "sem-quebra celula-valor", texto: reais(item.valor_total) }),
     celulaCategoria(item),
     celulaNova(item),
     celulaCerteza(item, maioria),
   ]));
-  return el("div", { classe: "tabela-rolagem" }, [
-    el("table", { classe: "tabela tabela-itens" }, [
-      el("thead", {}, [el("tr", {}, cabeca.map((texto) => el("th", { texto })))]),
-      el("tbody", {}, linhas),
-    ]),
+  const tabela = el("table", { classe: "tabela tabela-itens" }, [
+    el("thead", {}, [el("tr", {}, cabeca.map((texto) => el("th", { texto })))]),
+    el("tbody", {}, linhas),
   ]);
+  const filhos = [el("div", { classe: "tabela-rolagem" }, [tabela])];
+  if (linhas.length > ITENS_NO_CELULAR) {
+    tabela.classList.add("recolhida");
+    filhos.push(botaoMaisItens(tabela, linhas.length));
+  }
+  return el("div", { classe: "caixa-lista lista-itens" }, filhos);
 }
 
 // Os elementos do detalhe, para pôr no cartão da nota lida ou dentro de uma nota do histórico.
