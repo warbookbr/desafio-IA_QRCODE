@@ -1,0 +1,4 @@
+# Ferramentas de desenvolvimento (testes, gates e auditoria da interface).
+# Instale com: python -m pip install -r requirements-dev.txt
+-r requirements.txt
+pytest>=8.3.3
