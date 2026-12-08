@@ -14,7 +14,8 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 | `.gitattributes` | Fim de linha LF no hook; modelos do QR Code e pesos do modelo próprio como binários | Implementado |
 | `.env.example` | Modelo de variáveis de ambiente (`GEMINI_API_KEY`, `GEMINI_MODEL`, `DATABASE_PATH`, `APP_PORT`, `MODELO_PROPRIO_PASTA`, `PASTA_DADOS_TREINO`) | Implementado |
 | `.gitignore` | Exclusões de ambiente virtual, cache, banco local, saída da auditoria e dados brutos do treino (`dados_treino/`: recorte do Open Food Facts e DESCMERC) | Implementado |
-| `README.md` | Guia rápido de execução, testes e arquitetura | Implementado |
+| `README.md` | Apresentação do projeto, como rodar e como usar, com uma captura do painel | Implementado |
+| `docs/imagens/painel_resumo.png` | Captura do Resumo com dados de exemplo, usada no `README.md` | Implementado |
 | `AGENTS.md` | Diretrizes operacionais e regras de governança | Implementado |
 
 ## Módulos (`modules/`)
