@@ -89,6 +89,7 @@ Use as ferramentas de `scripts/dev/`, que não precisam de internet nem tocam no
 
 - `docs/ROADMAP.md` é a visão macro: fases, ordem, status e decisões fechadas. **Leia antes de começar qualquer trabalho.**
 - `docs/plans/` guarda a visão micro: um plano por fase, um plano ativo por vez (regras em `docs/plans/README.md`).
+- `docs/pesquisa/` guarda o que foi pesquisado antes de decidir: pergunta, fontes (com licença), achados, decisão e pendências (regras em `docs/pesquisa/README.md`). Antes de pesquisar, veja se o tema já existe. Registre só o que foi verificado.
 - Trabalhe apenas no plano ativo. Ao concluí-lo, mova-o para `done/` e atualize o roadmap.
 - Não implemente nada que esteja fora do roadmap sem antes registrar a mudança nele.
 
