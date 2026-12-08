@@ -44,6 +44,15 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 | `scripts/dev/qr_sintetico.py` | Imagens sintéticas degradadas de QR Code | Implementado |
 | `scripts/dev/comparar_detectores_qr.py` | Comparação dos detectores de QR Code (sintéticas e fotos reais) | Implementado |
 
+## Skills para agentes de IA (`.agents/skills/`)
+
+Receitas no formato usual de skills (`SKILL.md` com `name` e `description` no cabeçalho), carregadas pelo agente só quando precisa.
+
+| Caminho | Responsabilidade | Status |
+|---|---|---|
+| `.agents/skills/operar-app-terminal/SKILL.md` | Operar o app pelo terminal com `python -m modules.agente_cli`: ler a nota, revisar só os itens listados com categorias e grupos válidos, analisar as compras citando só os números do `resumo`, sem dados pessoais; com exemplo real de saída | Implementado |
+| `.agents/skills/ajustar-interface/SKILL.md` | Receita para mudar o painel com o servidor de demonstração, a auditoria da interface antes e depois, a captura do README e os gates | Implementado |
+
 ## Treino do modelo próprio (`scripts/treino/`)
 
 Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
