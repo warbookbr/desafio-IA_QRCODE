@@ -49,7 +49,8 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `scripts/treino/itens_granel.csv` | Lista própria de hortifruti, açougue, frios, laticínios, padaria e mercearia básica, com grupo NOVA e complementos | Implementado |
 | `scripts/treino/nao_alimentos.csv` | Lista própria de limpeza, higiene e utilidades (cozinha, casa, jardim, pesca, vestuário e outras) | Implementado |
 | `scripts/treino/treinar_modelo.py` | Treina, mede em produtos separados, escolhe o limite de certeza e grava o modelo | Implementado |
-| `scripts/treino/avaliar_modelo.py` | Acerto de categoria e NOVA e taxa de "Não identificado" no conjunto de avaliação | Implementado |
+| `scripts/treino/avaliar_modelo.py` | Acerto de categoria e NOVA e taxa de "Não identificado" no conjunto de avaliação; regra do limite de certeza (maior saldo com piso de 80%) | Implementado |
+| `scripts/treino/adicionar_nota_avaliacao.py` | Inclui uma nota real no conjunto de avaliação em duas etapas: sugestões do modelo para revisão e incorporação dos rótulos revisados | Implementado |
 
 ## Testes (`tests/`)
 
@@ -59,12 +60,13 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `tests/fixtures/nfce_exemplo.html` | Nota sintética no padrão SEFAZ | Implementado |
 | `tests/fixtures/nfce_rs_6_itens.html`, `nfce_rs_15_itens.html` | Notas reais da SEFAZ-RS, anonimizadas (sem CPF, chave e protocolo fictícios) | Implementado |
 | `tests/fixtures/nfce_erro_sefaz.html` | Resposta de erro da SEFAZ (nota não encontrada) | Implementado |
-| `tests/fixtures/avaliacao_itens_reais.csv` | Conjunto de avaliação do modelo: itens reais das duas notas, rotulados pelo agente de IA (precisam de revisão) | Implementado |
+| `tests/fixtures/avaliacao_itens_reais.csv` | Conjunto de avaliação do modelo: 421 descrições de oito notas reais, sem dados pessoais; rotuladas e revisadas por agentes de IA, casos ambíguos decididos pelo usuário | Implementado |
 | `tests/fixtures/open_food_facts_amostra.csv` | Amostra sintética no formato do Open Food Facts para testar o treino sem internet | Implementado |
 | `tests/test_qr_sefaz.py` | Imagem do QR Code, validação do link, leitura das notas reais e erros (`REQ-01`, `REQ-02`) | Implementado |
 | `tests/test_storage.py` | SQLite, deduplicação de notas e cache de IA (`REQ-04`) | Implementado |
 | `tests/test_ai_categorizer.py` | Categorização (modelo próprio, plano B, cache com origem e versão) e diagnóstico (`REQ-03`, `REQ-05`) | Implementado |
 | `tests/test_modelo_proprio.py` | Modelo próprio: formato, limite de certeza, conjunto de avaliação; modelo real (lento) (`REQ-03`) | Implementado |
+| `tests/test_adicionar_nota_avaliacao.py` | Inclusão de notas no conjunto de avaliação: sugestões, validação dos rótulos e incorporação (`REQ-03`) | Implementado |
 | `tests/test_treino.py` | Dados de treino: filtro do Brasil, mapa de categorias, variações e listas próprias (`REQ-03`) | Implementado |
 | `tests/test_api_dashboard.py` | Endpoints FastAPI e dashboard (`REQ-04`, `REQ-05`) | Implementado |
 | `tests/test_qr_robustez.py` | Leitura de QR Code em imagens sintéticas degradadas (`REQ-01`) | Implementado |
@@ -76,10 +78,11 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | Caminho | Responsabilidade | Status |
 |---|---|---|
 | `docs/ARCHITECTURE.md` | Arquitetura atual, decisões e mudanças previstas | Implementado |
+| `docs/MODELO_IA.md` | Guia do modelo próprio: como foi criado e medido, e como melhorá-lo | Implementado |
 | `docs/BASE_CONTRACT.md` | Requisitos do desafio (`REQ-01` a `REQ-05`) | Implementado |
 | `docs/ROADMAP.md` | Visão macro: fases, status e decisões fechadas | Implementado |
 | `docs/plans/README.md` | Regras de ciclo de vida dos planos | Implementado |
 | `docs/plans/done/001_2026-12-07_mvp_qrcode_sefaz.md` | Plano do MVP inicial (Fase 0) | Concluído |
 | `docs/plans/done/002_2026-12-07_leitura_real_nfce.md` | Plano da leitura real da NFC-e (Fase 1) | Concluído |
 | `docs/plans/done/003_2026-12-08_qualidade_gates.md` | Plano de gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code (Fase 1.5) | Concluído |
-| `docs/plans/004_2026-12-08_modelo_ia_proprio.md` | Plano do modelo de IA próprio, com as correções da revisão de 2026-12-08 (Fase 2) | Em andamento |
+| `docs/plans/done/004_2026-12-08_modelo_ia_proprio.md` | Plano do modelo de IA próprio, com as correções da revisão de 2026-12-08 (Fase 2) | Concluído |

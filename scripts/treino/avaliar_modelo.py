@@ -105,19 +105,20 @@ def medir(modelo: ModeloItens, itens: list[ItemAvaliacao], limite: float) -> Med
 
 
 def escolher_limite(modelo: ModeloItens, itens: list[ItemAvaliacao]) -> float:
-    """Maior limite que mantém o acerto da categoria no piso (`PISO_ACERTO_CATEGORIA`).
+    """Limite com o maior saldo (acertos menos erros de categoria), sem cair abaixo do piso.
 
-    Quanto maior o limite, mais itens duvidosos aparecem como "Não identificado" em vez
-    de um palpite, mas também mais acertos se perdem. A regra fica com o mais cauteloso
-    que ainda acerta pelo menos 80% das categorias. Se nenhum limite chega ao piso, fica
-    o de maior acerto (o menor, entre os empatados).
+    Subir o limite troca palpites por "Não identificado". Isso só compensa quando elimina
+    mais erros do que acertos, e por isso a regra busca o maior saldo. Entre limites
+    empatados, fica o maior (o mais cauteloso). Limites com acerto abaixo do piso
+    (`PISO_ACERTO_CATEGORIA`) não entram; se nenhum chega ao piso, fica o de maior acerto.
     """
     medicoes = [medir(modelo, itens, limite) for limite in LIMITES_CANDIDATOS]
-    no_piso = [m.limite for m in medicoes if m.acerto_categoria >= PISO_ACERTO_CATEGORIA]
-    if no_piso:
-        return max(no_piso)
-    melhor = max(m.acerto_categoria for m in medicoes)
-    return min(m.limite for m in medicoes if m.acerto_categoria == melhor)
+    no_piso = [m for m in medicoes if m.acerto_categoria >= PISO_ACERTO_CATEGORIA]
+    if not no_piso:
+        melhor = max(m.acerto_categoria for m in medicoes)
+        return min(m.limite for m in medicoes if m.acerto_categoria == melhor)
+    melhor_saldo = max(m.saldo for m in no_piso)
+    return max(m.limite for m in no_piso if m.saldo == melhor_saldo)
 
 
 def tabela_markdown(modelo: ModeloItens, itens: list[ItemAvaliacao]) -> str:

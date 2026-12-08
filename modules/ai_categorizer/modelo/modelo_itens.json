@@ -1,6 +1,6 @@
 {
-  "versao": "2026-12-08-1050bcbc",
-  "limite_certeza": 0.75,
+  "versao": "2026-12-08-69ed9bef",
+  "limite_certeza": 0.4,
   "atributos": [
     {
       "analyzer": "char_wb",
@@ -47,29 +47,29 @@
       "scripts/treino/nao_alimentos.csv"
     ]
   },
-  "exemplos_de_treino": 121077,
+  "exemplos_de_treino": 120510,
   "medicao_produtos_separados": [
     {
       "limite": 0.0,
-      "acerto_categoria": 0.8838,
+      "acerto_categoria": 0.8824,
       "taxa_nao_identificado": 0.0,
-      "exemplos_categoria": 16810,
-      "acerto_nova": 0.7838,
+      "exemplos_categoria": 16737,
+      "acerto_nova": 0.783,
       "exemplos_nova": 10670
     },
     {
-      "limite": 0.75,
-      "acerto_categoria": 0.7614,
-      "taxa_nao_identificado": 0.1995,
-      "exemplos_categoria": 16810,
-      "acerto_nova": 0.5069,
+      "limite": 0.4,
+      "acerto_categoria": 0.8748,
+      "taxa_nao_identificado": 0.0206,
+      "exemplos_categoria": 16737,
+      "acerto_nova": 0.7649,
       "exemplos_nova": 10670
     }
   ],
   "medicao_conjunto_avaliacao": {
     "itens": 421,
-    "acerto_categoria": 0.8171,
-    "acerto_nova": 0.6616,
-    "taxa_nao_identificado": 0.1734
+    "acerto_categoria": 0.9382,
+    "acerto_nova": 0.8187,
+    "taxa_nao_identificado": 0.0143
   }
 }

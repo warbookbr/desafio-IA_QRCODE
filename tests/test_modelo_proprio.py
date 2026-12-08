@@ -122,21 +122,37 @@ def test_pesos_das_classes_compensam_as_classes_pequenas():
     assert total["ultra"] < parcial["ultra"] < nenhum["ultra"]
 
 
-def test_limite_escolhido_e_o_mais_cauteloso_que_mantem_o_piso(modelo_pequeno: ModeloItens):
+def test_limite_escolhido_tem_o_maior_saldo_sem_cair_do_piso(modelo_pequeno: ModeloItens):
     itens = ler_conjunto_avaliacao()
     limite = escolher_limite(modelo_pequeno, itens)
     escolhida = medir(modelo_pequeno, itens, limite)
-    acima = [candidato for candidato in LIMITES_CANDIDATOS if candidato > limite]
-    if escolhida.acerto_categoria >= PISO_ACERTO_CATEGORIA:
-        # Nenhum limite maior mantém o piso.
-        for outro in acima:
-            assert medir(modelo_pequeno, itens, outro).acerto_categoria < PISO_ACERTO_CATEGORIA
+    medicoes = [medir(modelo_pequeno, itens, candidato) for candidato in LIMITES_CANDIDATOS]
+    no_piso = [m for m in medicoes if m.acerto_categoria >= PISO_ACERTO_CATEGORIA]
+    if no_piso:
+        assert escolhida.acerto_categoria >= PISO_ACERTO_CATEGORIA
+        assert escolhida.saldo == max(m.saldo for m in no_piso)
+        # Entre os empatados, o mais cauteloso.
+        assert all(m.limite <= limite for m in no_piso if m.saldo == escolhida.saldo)
     else:
-        # Nenhum limite chega ao piso: fica o de maior acerto.
-        for outro in LIMITES_CANDIDATOS:
-            assert (
-                medir(modelo_pequeno, itens, outro).acerto_categoria <= escolhida.acerto_categoria
-            )
+        assert escolhida.acerto_categoria == max(m.acerto_categoria for m in medicoes)
+
+
+def test_regra_do_limite_em_numeros_conhecidos(monkeypatch):
+    """Saldo manda; o piso exclui limites que acertam pouco, mesmo com saldo alto."""
+    from scripts.treino import avaliar_modelo
+    from scripts.treino.avaliar_modelo import Medicao
+
+    # limite: (acertos, erros, não identificados) em 10 itens
+    tabela = {0.0: (8, 2, 0), 0.4: (8, 1, 1), 0.5: (8, 1, 1), 0.6: (7, 0, 3)}
+    monkeypatch.setattr(avaliar_modelo, "LIMITES_CANDIDATOS", list(tabela))
+
+    def medir_falso(_modelo, _itens, limite):
+        acertos, erros, nao = tabela[limite]
+        return Medicao(limite, 10, acertos, erros, nao, 10, acertos)
+
+    monkeypatch.setattr(avaliar_modelo, "medir", medir_falso)
+    # Saldo 7 em 0,4, 0,5 e 0,6; 0,6 tem só 70% de acerto e fica fora pelo piso.
+    assert avaliar_modelo.escolher_limite(None, []) == 0.5
 
 
 def test_conjunto_de_avaliacao_tem_os_itens_reais_das_fixtures():
@@ -157,7 +173,7 @@ def test_conjunto_de_avaliacao_tem_os_itens_reais_das_fixtures():
         }
         assert nao_alimento == (item.nova == ClassificacaoNOVA.NAO_APLICAVEL)
     cabecalho = Path(PASTA_FIXTURES / "avaliacao_itens_reais.csv").read_text(encoding="utf-8")
-    assert "PRECISAM DE REVISÃO DO USUÁRIO" in cabecalho
+    assert "agente de IA" in cabecalho  # o cabeçalho diz quem fez os rótulos
 
 
 def test_itens_de_avaliacao_nunca_entram_no_treino():

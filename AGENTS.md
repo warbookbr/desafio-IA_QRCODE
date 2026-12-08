@@ -26,6 +26,7 @@ Execute a partir da raiz do repositório (Windows PowerShell):
 | Baixar o recorte do Open Food Facts (só para treinar) | `.\.venv\Scripts\python.exe scripts/treino/baixar_open_food_facts.py` |
 | Treinar o modelo próprio | `.\.venv\Scripts\python.exe scripts/treino/treinar_modelo.py` |
 | Medir o modelo no conjunto de avaliação | `.\.venv\Scripts\python.exe scripts/treino/avaliar_modelo.py` |
+| Incluir uma nota real no conjunto de avaliação | `.\.venv\Scripts\python.exe scripts/treino/adicionar_nota_avaliacao.py --link "..."`, revisar `dados_treino/avaliacao_pendente.csv` e rodar com `--incorporar` |
 
 Em Linux/macOS, troque `.\.venv\Scripts\python.exe` por `.venv/bin/python`.
 
@@ -55,7 +56,7 @@ Cada módulo tem uma única responsabilidade. Não misture.
 2. **Saída estruturada sempre:** a saída de qualquer classificador ou modelo é validada por um schema Pydantic (`schemas.py`). Nunca interprete texto livre do modelo com `split` ou regex.
 3. **Funciona sem chave:** sem `GEMINI_API_KEY`, ou se a chamada falhar, o diagnóstico usa o texto montado pelo código e tudo segue funcionando. Nenhuma tela pode quebrar por falta de IA.
 4. **Cache com origem e versão:** consulte `cache_classificacao` antes de classificar. A entrada só é reaproveitada se veio de uma origem de prioridade maior (`regras` < `modelo_proprio` < `ia_externa` < `agente`) ou da mesma origem e versão. Ao mudar as regras, troque `VERSAO_REGRAS`; o modelo ganha versão nova a cada treino.
-5. **O app nunca baixa nada:** o treino roda por `scripts/treino/` (baixa o Open Food Facts, licença ODbL) e grava o modelo em `modules/ai_categorizer/modelo/`. O recorte bruto fica em `dados_treino/`, fora do git. Itens do conjunto de avaliação (`tests/fixtures/avaliacao_itens_reais.csv`) nunca entram no treino.
+5. **O app nunca baixa nada:** o treino roda por `scripts/treino/` (baixa o Open Food Facts, licença ODbL) e grava o modelo em `modules/ai_categorizer/modelo/`. O recorte bruto fica em `dados_treino/`, fora do git. Itens do conjunto de avaliação (`tests/fixtures/avaliacao_itens_reais.csv`) nunca entram no treino. O limite de certeza é o de maior saldo (acertos menos erros) com piso de 80% de acerto da categoria; não afrouxe o piso. Guia completo em `docs/MODELO_IA.md`.
 6. **Prompts ficam em `modules/ai_categorizer/prompts.py`**, nunca espalhados pelo código.
 7. **A IA explica, o código calcula:** somas, percentuais e indicadores são calculados em Python; o modelo só recebe os números prontos para redigir o texto.
 

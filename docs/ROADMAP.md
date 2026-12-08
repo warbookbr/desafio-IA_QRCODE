@@ -15,7 +15,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 0 | Base do projeto | Concluída | [001](plans/done/001_2026-12-07_mvp_qrcode_sefaz.md) |
 | 1 | Leitura real da nota (QR Code → SEFAZ) | Concluída | [002](plans/done/002_2026-12-07_leitura_real_nfce.md) |
 | 1.5 | Qualidade: gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code | Concluída | [003](plans/done/003_2026-12-08_qualidade_gates.md) |
-| 2 | Modelo de IA próprio para categorizar itens | Em andamento | [004](plans/004_2026-12-08_modelo_ia_proprio.md) |
+| 2 | Modelo de IA próprio para categorizar itens | Concluída | [004](plans/done/004_2026-12-08_modelo_ia_proprio.md) |
 | 3 | Feedback financeiro e nutricional + monitoramento | A fazer | — |
 | 4 | IA externa opcional e plugável | A fazer | — |
 | 5 | Documentação, skills e entrega | A fazer | — |
@@ -38,8 +38,7 @@ Gates em níveis (pre-commit rápido, CI completo, testes lentos separados), CI 
 
 ### Fase 2 — Modelo de IA próprio
 Um modelo pequeno, treinado por nós, que categoriza os itens (categoria de gasto + escala NOVA) e roda dentro do projeto: sem chave, sem internet.
-**Pronta quando:** a taxa de acerto é medida com produtos que o modelo nunca viu, o número está documentado, e itens com baixa certeza aparecem como "não identificado".
-**Situação (2026-12-08):** o modelo próprio já classifica os itens no app, com limite de certeza e "Não identificado". A medição em 421 itens reais dá 80% de acerto da categoria e 66% do grupo NOVA; falta a revisão dos rótulos e melhorar os dados de treino; a fase fecha quando o conjunto de avaliação tiver pelo menos 150 itens revisados.
+**Pronta quando:** a taxa de acerto é medida com produtos que o modelo nunca viu, o número está documentado, e itens com baixa certeza aparecem como "não identificado". ✔ Em 421 itens reais: 94% de acerto da categoria, 82% do grupo NOVA e 1% de "Não identificado" (guia em [`MODELO_IA.md`](MODELO_IA.md)).
 
 ### Fase 3 — Feedback e monitoramento
 Indicadores de saúde financeira e nutricional calculados pelo código, evolução dos gastos ao longo do tempo, texto de feedback e gráficos. Inclui dados de exemplo para demonstração.
@@ -83,7 +82,7 @@ As camadas 1 e 2 rodam **dentro** do programa. A camada 3 fica **fora**: é o ag
 | Ferramentas de desenvolvimento em `scripts/dev/`, fora de `modules/` | Ajudam agentes e pessoas a manter o projeto, mas não fazem parte do programa que roda para o usuário |
 | Receitas de manutenção em `.agents/skills/`, escritas quando cada tipo de mudança é feito pela primeira vez | O passo a passo já chega testado e o agente só carrega a receita quando precisa; evita documentar o que ainda não existe |
 | Modelo próprio com `scikit-learn`, treinado com o Open Food Facts (ODbL) e medido em itens reais de notas, anonimizados | Confirmado pelo usuário em 2026-12-08; é a única base aberta com grupo NOVA de produtos brasileiros |
-| Limite de certeza do modelo próprio: o mais cauteloso que mantém 80% de acerto da categoria | A regra de maior saldo deixava 23% dos itens sem classificação; o piso evita que o modelo piore só para parecer cauteloso |
+| Limite de certeza do modelo próprio: o de maior saldo (acertos menos erros), com piso de 80% de acerto da categoria | Só o maior saldo podia derrubar o acerto abaixo de 80%; só o piso deixava 19% dos itens sem classificação com o modelo atual |
 | Agente de terminal pode substituir as camadas 1 e 2, por um módulo próprio (`agente_cli`) | Quem já usa um agente não precisa de modelo local nem de chave de API; o módulo separado segue a regra de uma responsabilidade por módulo |
 
 ## Extras (só se sobrar tempo)

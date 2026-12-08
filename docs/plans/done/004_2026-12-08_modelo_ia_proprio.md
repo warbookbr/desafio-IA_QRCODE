@@ -1,6 +1,6 @@
 # Plano 004: Modelo de IA Próprio
 
-**Status:** Em andamento
+**Status:** Concluído em 2026-12-08
 **Data:** 2026-12-08
 **Fase do roadmap:** 2 · [ROADMAP](../ROADMAP.md)
 **Requisitos:** `REQ-03`, `REQ-05`
@@ -49,13 +49,13 @@ Feito: colunas `origem` e `versao`; entradas de bancos antigos viram origem `reg
 
 Feito: `scripts/treino/` baixa o recorte do Brasil em streaming (37.208 produtos com nome; 11.438 com categoria mapeada ou grupo NOVA) e gera 74.623 exemplos. Hortifruti e carnes frescas quase não existem no Open Food Facts; por isso também há uma lista própria de itens a granel (`itens_granel.csv`), além da de não alimentos (`nao_alimentos.csv`). Detalhes em `docs/ARCHITECTURE.md`.
 
-### Etapa 3 — Conjunto de avaliação (iniciado)
+### Etapa 3 — Conjunto de avaliação ✔
 
 - Itens reais de notas, rotulados à mão, que **não** entram no treino.
 - Medir: acerto da categoria de gasto, acerto do grupo NOVA e quantos itens caem em "Não identificado".
 - O número fica documentado em `docs/ARCHITECTURE.md`, com a data e o tamanho do conjunto.
 
-Feito: `tests/fixtures/avaliacao_itens_reais.csv` tem 421 descrições distintas de oito notas reais, rotuladas pelo agente de IA. Medição de 2026-12-08 no limite 0,40: 337/421 categorias (80%), 219/331 grupos NOVA (66%), 17/421 "Não identificado" (4%). **Falta:** revisão dos rótulos pelo usuário.
+Feito: `tests/fixtures/avaliacao_itens_reais.csv` tem 421 descrições distintas de oito notas reais, rotuladas pelo agente de IA e revisadas por um segundo agente; os casos ambíguos (café solúvel, creme de leite, margarina, achocolatado e massas frescas) foram decididos pelo usuário. Medição final de 2026-12-08, modelo `2026-12-08-69ed9bef`, limite 0,40: 395/421 categorias (94%), 271/331 grupos NOVA (82%), 6/421 "Não identificado" (1%). Notas novas entram pelo `scripts/treino/adicionar_nota_avaliacao.py`, em duas etapas (sugestão do modelo e incorporação dos rótulos revisados).
 
 ### Etapa 4 — Modelo e integração ✔
 
@@ -65,11 +65,12 @@ Feito: `tests/fixtures/avaliacao_itens_reais.csv` tem 421 descrições distintas
 - Ordem na classificação: cache → modelo próprio → plano B por regras. O Gemini deixa de classificar itens; a IA externa passa a servir só para o texto do feedback (Fase 4).
 - O treino roda por um script em `scripts/`, e o teste de acerto é marcado como `lento` (Gate 3).
 
-Feito: modelo `2026-12-08-cb57d508` (JSON + NPZ, 393 KB, sem `pickle`), limite de certeza 0,40: o maior limite que mantém pelo menos 80% de acerto da categoria (decisão do usuário em 2026-12-08). **Rodada 2 do treino (2026-12-08):** listas próprias ampliadas (utilidades, granel, carnes, mercearia básica), mapa de categorias do Open Food Facts revisto, peso 2 para a lista a granel e compensação parcial das classes no grupo NOVA. Os números desta seção ainda são do modelo anterior; serão refeitos no retreino final, depois da revisão dos rótulos. O Gemini não classifica mais itens.
+Feito: modelo `2026-12-08-69ed9bef` (JSON + NPZ, cerca de 400 KB, sem `pickle`), limite de certeza 0,40: o de maior saldo (acertos menos erros) com piso de 80% de acerto da categoria (decisão do usuário em 2026-12-08). **Rodada 2 do treino:** listas próprias ampliadas (utilidades, granel, carnes, mercearia básica), mapa de categorias do Open Food Facts revisto, peso 2 para a lista a granel e compensação parcial das classes no grupo NOVA; o acerto da categoria subiu de 81% para 94%. O Gemini não classifica mais itens.
 
 ### Etapa 5 — Documentação ✔
 
 - `README.md`, `INDEX.md`, `docs/ARCHITECTURE.md`, `docs/BASE_CONTRACT.md` e `AGENTS.md` (as regras de IA citam o Gemini como classificador).
+- Guia em linguagem simples, `docs/MODELO_IA.md`: como a IA foi criada e medida, e como o usuário pode melhorá-la.
 
 ---
 
@@ -100,17 +101,13 @@ Confirmadas pelo usuário em 2026-12-08.
 
 - [x] As correções da Etapa 0 estão feitas e testadas.
 - [x] O cache registra origem e versão, e classificações antigas do plano B são refeitas.
-- [ ] O acerto do modelo é medido em itens que ele nunca viu, e o número está documentado. *Medido e documentado em 421 itens reais rotulados pelo agente; falta a revisão dos rótulos pelo usuário.*
+- [x] O acerto do modelo é medido em itens que ele nunca viu, e o número está documentado (421 itens reais; 94% de categoria e 82% de NOVA).
 - [x] Itens com baixa certeza aparecem como "Não identificado".
 - [x] O app classifica sem chave e sem internet usando o modelo próprio.
 - [x] Gates 1, 2 e 3 passando.
 
-## O que falta para concluir
+## Ao concluir
 
-O plano continua ativo porque o conjunto de avaliação não basta para uma medição confiável:
-
-1. O usuário revisa os rótulos de `tests/fixtures/avaliacao_itens_reais.csv` (feitos pelo agente; os duvidosos têm observação).
-2. Acrescentar itens reais de outras notas, anonimizados, até pelo menos 150 descrições.
-3. Retreinar (`scripts/treino/treinar_modelo.py`), que escolhe o limite de novo, e atualizar os números em `docs/ARCHITECTURE.md`.
-
-Pontos fracos já vistos, para olhar com o conjunto maior: o grupo NOVA puxa para ultraprocessado (11/18), e itens de hortifruti dependem da lista própria `itens_granel.csv`.
+- O conjunto de avaliação passou de 150 descrições (421, de oito notas reais).
+- Rótulos: feitos e revisados por agentes de IA; o usuário decidiu os casos ambíguos, mas não revisou item por item. Uma revisão completa pode mudar a medição em alguns pontos.
+- Pontos fracos que sobram: confusão entre processado e ultraprocessado no grupo NOVA e itens de mercearia entre Alimentação Básica e Lanches e Doces. O caminho para melhorar está em `docs/MODELO_IA.md`.

@@ -53,7 +53,7 @@ Requer Python 3.11 ou mais novo. Os comandos abaixo são para o Windows PowerShe
 
 ## Modelo próprio de classificação (`scripts/treino/`)
 
-Os itens da nota são classificados (categoria de gasto e escala NOVA) por um modelo pequeno treinado no projeto: n-gramas de caracteres com regressão logística (`scikit-learn`), 392 KB em `modules/ai_categorizer/modelo/`. Item com pouca certeza aparece como "Não identificado". O app nunca baixa nada; só o treino usa a internet.
+Os itens da nota são classificados (categoria de gasto e escala NOVA) por um modelo pequeno treinado no projeto: n-gramas de caracteres com regressão logística (`scikit-learn`), cerca de 400 KB em `modules/ai_categorizer/modelo/`. Item com pouca certeza aparece como "Não identificado". O app nunca baixa nada; só o treino usa a internet.
 
 Para treinar de novo (opcional; o modelo treinado já está no repositório):
 
@@ -61,9 +61,10 @@ Para treinar de novo (opcional; o modelo treinado já está no repositório):
 .\.venv\Scripts\python.exe scripts/treino/baixar_open_food_facts.py   # recorte do Brasil em dados_treino/ (fora do git)
 .\.venv\Scripts\python.exe scripts/treino/treinar_modelo.py           # treina, mede e grava o modelo
 .\.venv\Scripts\python.exe scripts/treino/avaliar_modelo.py           # acerto no conjunto de avaliação
+.\.venv\Scripts\python.exe scripts/treino/adicionar_nota_avaliacao.py --link "..."   # inclui uma nota real no conjunto de avaliação
 ```
 
-Medição atual (2026-12-08), em 421 itens reais de NFC-e que o modelo nunca viu: 80% das categorias certas, 66% dos grupos NOVA certos e 4% como "Não identificado". Os rótulos ainda precisam de revisão. Detalhes em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#modelo-próprio-de-classificação).
+Medição atual (2026-12-08), em 421 itens reais de NFC-e que o modelo nunca viu: 94% das categorias certas, 82% dos grupos NOVA certos e 1% como "Não identificado". Detalhes em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#modelo-próprio-de-classificação). Como a IA foi criada e como melhorá-la (listas de treino, notas novas no conjunto de avaliação, retreino): [`docs/MODELO_IA.md`](docs/MODELO_IA.md).
 
 **Dados de treino e licença:** os dados de produtos vêm do [Open Food Facts](https://world.openfoodfacts.org), sob a [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). O modelo e os exemplos gerados a partir desses dados são obras derivadas sob a mesma licença. Itens a granel e não alimentos vêm de listas próprias (`scripts/treino/itens_granel.csv` e `nao_alimentos.csv`).
 

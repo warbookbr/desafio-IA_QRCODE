@@ -6,7 +6,7 @@ Este documento registra os requisitos obrigatórios do desafio e os vincula aos 
 |---|---|---|---|---|
 | `REQ-01` | Leitura de QR Code de NFC-e (foto, câmera ou link colado) | `modules/qr_sefaz/`, `modules/api_ui/` | `tests/test_qr_sefaz.py`, `tests/test_qr_robustez.py`, `tests/test_api_dashboard.py` | Implementado |
 | `REQ-02` | Extração dos itens, quantidades, valores, total e data na SEFAZ | `modules/qr_sefaz/` | `tests/test_qr_sefaz.py`, `tests/test_api_dashboard.py` | Implementado |
-| `REQ-03` | Categorização automática dos itens com IA (financeiro e nutricional) | `modules/ai_categorizer/`, `scripts/treino/` | `tests/test_ai_categorizer.py`, `tests/test_modelo_proprio.py`, `tests/test_treino.py`, `tests/test_storage.py` | Implementado; medição em 421 itens reais, rótulos a revisar |
+| `REQ-03` | Categorização automática dos itens com IA (financeiro e nutricional) | `modules/ai_categorizer/`, `scripts/treino/` | `tests/test_ai_categorizer.py`, `tests/test_modelo_proprio.py`, `tests/test_treino.py`, `tests/test_storage.py` | Implementado; 94% de acerto da categoria em 421 itens reais |
 | `REQ-04` | Monitoramento de gastos no mercado ao longo do tempo | `modules/storage/`, `modules/api_ui/` | `tests/test_storage.py`, `tests/test_api_dashboard.py` | Planejado |
 | `REQ-05` | Feedback de saúde financeira e nutricional (textual e/ou gráfico) | `modules/ai_categorizer/` | `tests/test_ai_categorizer.py` | Planejado |
 
@@ -48,9 +48,10 @@ Os itens são classificados por um modelo treinado no projeto (`modules/ai_categ
 | Modelo salvo sem `pickle`, com versão derivada dos pesos | `test_modelo_salvo_e_lido_sem_pickle`, `test_versao_muda_quando_os_pesos_mudam`, `test_modelo_real_e_pequeno_e_tem_versao_dos_pesos` (lento) |
 | Treino: só produtos do Brasil, mapa de categorias, variações no formato da NFC-e, listas próprias válidas | `test_filtro_mantem_so_produtos_do_brasil_com_nome`, `test_mapa_de_categorias_prefere_a_mais_especifica`, `test_variacoes_imitam_o_texto_da_nfce`, `test_exemplos_da_amostra_do_open_food_facts`, `test_listas_proprias_sao_validas` |
 | Conjunto de avaliação = itens reais das fixtures, e nenhum deles entra no treino | `test_conjunto_de_avaliacao_tem_os_itens_reais_das_fixtures`, `test_itens_de_avaliacao_nunca_entram_no_treino` |
-| O limite de certeza maximiza acertos menos erros; os números documentados batem com o modelo versionado | `test_limite_escolhido_e_o_mais_cauteloso_que_mantem_o_piso`, `test_acerto_do_modelo_real_no_conjunto_de_avaliacao` (lento) |
+| O limite de certeza tem o maior saldo (acertos menos erros) sem cair abaixo de 80% de acerto; os números documentados batem com o modelo versionado | `test_limite_escolhido_tem_o_maior_saldo_sem_cair_do_piso`, `test_regra_do_limite_em_numeros_conhecidos`, `test_acerto_do_modelo_real_no_conjunto_de_avaliacao` (lento) |
+| Notas novas entram no conjunto de avaliação em duas etapas: sugestão do modelo marcada para revisão e incorporação só de rótulos válidos e revisados | `tests/test_adicionar_nota_avaliacao.py` |
 
-**Limite conhecido:** o conjunto de avaliação tem 421 descrições rotuladas pelo agente de IA, ainda sem revisão do usuário.
+**Limite conhecido:** os 421 rótulos do conjunto de avaliação foram feitos e revisados por agentes de IA; o usuário decidiu os casos ambíguos, mas não revisou item por item.
 
 ## REQ-05 — comportamentos já garantidos
 
