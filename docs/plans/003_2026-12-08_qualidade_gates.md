@@ -1,4 +1,4 @@
-# Plano 003: Qualidade, Gates e Leitura Robusta do QR Code
+# Plano 003: Qualidade, Gates, Ferramentas de Desenvolvimento e Leitura Robusta do QR Code
 
 **Status:** Em andamento
 **Data:** 2026-12-08
@@ -11,7 +11,9 @@
 
 Criar a infraestrutura de qualidade antes da Fase 2, que vai trazer testes lentos (treino e medição de acerto do modelo). A ideia é rodar só o necessário em cada momento: verificações rápidas a cada commit, a suíte completa no CI e os testes lentos apenas quando fizer sentido.
 
-Também aproveitar a fase para medir se a leitura de fotos reais do QR Code é boa o suficiente e, se não for, trocar para o detector `WeChatQRCode`.
+Criar também as primeiras ferramentas de desenvolvimento, que permitem a um agente de IA rodar o fluxo completo sem internet e auditar a interface ao fazer ajustes.
+
+Por fim, aproveitar a fase para medir se a leitura de fotos reais do QR Code é boa o suficiente e, se não for, trocar para o detector `WeChatQRCode`.
 
 ## Depende de
 
@@ -75,9 +77,26 @@ Teste feito em 2026-12-08 com `opencv-contrib-python-headless` 5.1.0: o `WeChatQ
 - Trocar só se o ganho for claro. A troca é substituir `opencv-python-headless` por `opencv-contrib-python-headless` (os dois não podem ficar instalados juntos) e manter o detector atual como segunda tentativa.
 - Registrar o resultado e a decisão em `docs/ARCHITECTURE.md`.
 
-### Etapa 6 — Documentação
+### Etapa 6 — Ferramentas de desenvolvimento
 
-- `AGENTS.md`: trocar "rode todos os testes" pela regra dos gates (Gate 1 durante o trabalho, Gate 2 antes de concluir).
+Ficam em `scripts/dev/`, fora de `modules/`, porque não fazem parte do programa que roda para o usuário. As dependências entram no `requirements-dev.txt`.
+
+- **Servidor de demonstração** (`scripts/dev/servidor_demo.py`):
+  - Sobe o app com um banco temporário, nunca o `data/app.db`.
+  - Carrega as notas das fixtures como dados de exemplo.
+  - Simula a SEFAZ com as mesmas fixtures dos testes, sem internet.
+  - Porta e caminhos por variável de ambiente, como no resto do projeto.
+- **Auditoria da interface** (`scripts/dev/auditar_interface.py`):
+  - Usa o servidor de demonstração e o Playwright.
+  - Abre o painel no tamanho de desktop e de celular e salva screenshots em uma pasta ignorada pelo git.
+  - Lista erros do console e requisições que falharam (por exemplo, bibliotecas de CDN que não carregaram).
+  - Termina com código de erro se encontrar problemas, para poder virar gate no futuro.
+- **Teste:** a auditoria roda como teste `lento` (Gate 3), porque depende de navegador.
+- Receitas de manutenção em `.agents/skills/` não entram nesta fase: são escritas ao longo das fases, como registrado no roadmap.
+
+### Etapa 7 — Documentação
+
+- `AGENTS.md`: trocar "rode todos os testes" pela regra dos gates (Gate 1 durante o trabalho, Gate 2 antes de concluir) e indicar as ferramentas de `scripts/dev/` para ajustes na interface.
 - `README.md`: comandos dos gates e ativação do hook. Corrigir as menções a `OPENAI_API_KEY`, que não existe no código.
 - `INDEX.md` e `docs/BASE_CONTRACT.md`: novos arquivos e testes.
 
@@ -88,6 +107,8 @@ Teste feito em 2026-12-08 com `opencv-contrib-python-headless` 5.1.0: o `WeChatQ
 - [ ] `python scripts/gates.py rapido` roda só os testes dos módulos alterados, em menos de 10 s.
 - [ ] O hook de pre-commit bloqueia um commit com `.env`, com arquivo acima do limite de linhas ou com teste falhando.
 - [ ] O CI roda no GitHub Actions em Windows e Linux e fica verde.
+- [ ] O servidor de demonstração mostra o painel com dados de exemplo, sem internet e sem tocar no `data/app.db`.
+- [ ] A auditoria gera screenshots de desktop e celular e lista erros do console e requisições com falha.
 - [ ] A comparação dos detectores de QR Code está documentada, com a decisão tomada.
 - [ ] `AGENTS.md`, `README.md`, `INDEX.md` e `BASE_CONTRACT.md` atualizados.
 - [ ] Todos os testes passam sem usar internet.

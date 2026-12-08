@@ -14,7 +14,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 |---|---|---|---|
 | 0 | Base do projeto | Concluída | [001](plans/done/001_2026-12-07_mvp_qrcode_sefaz.md) |
 | 1 | Leitura real da nota (QR Code → SEFAZ) | Concluída | [002](plans/done/002_2026-12-07_leitura_real_nfce.md) |
-| 1.5 | Qualidade: gates, pre-commit, CI e leitura robusta do QR Code | Em andamento | [003](plans/003_2026-12-08_qualidade_gates.md) |
+| 1.5 | Qualidade: gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code | Em andamento | [003](plans/003_2026-12-08_qualidade_gates.md) |
 | 2 | Modelo de IA próprio para categorizar itens | A fazer | — |
 | 3 | Feedback financeiro e nutricional + monitoramento | A fazer | — |
 | 4 | IA externa opcional e plugável | A fazer | — |
@@ -33,8 +33,8 @@ Ler o QR Code (foto, câmera ou link), buscar a nota no site da SEFAZ e extrair 
 **Pronta quando:** duas notas reais são lidas com itens e total corretos, e os erros (QR ilegível, SEFAZ fora do ar) aparecem com mensagem clara e alternativa de entrada. ✔
 
 ### Fase 1.5 — Qualidade e gates
-Gates em níveis (pre-commit rápido, CI completo, testes lentos separados), CI no GitHub Actions em Windows e Linux, e medição da leitura de fotos reais do QR Code comparando o detector atual com o `WeChatQRCode`.
-**Pronta quando:** o pre-commit roda em menos de 10 s só com os testes dos módulos alterados, o CI fica verde nos dois sistemas e a decisão sobre o detector de QR Code está documentada.
+Gates em níveis (pre-commit rápido, CI completo, testes lentos separados), CI no GitHub Actions em Windows e Linux, ferramentas de desenvolvimento em `scripts/dev/` (servidor de demonstração sem internet e auditoria da interface com screenshots) e medição da leitura de fotos reais do QR Code comparando o detector atual com o `WeChatQRCode`.
+**Pronta quando:** o pre-commit roda em menos de 10 s só com os testes dos módulos alterados, o CI fica verde nos dois sistemas a auditoria da interface roda sobre o servidor de demonstração e a decisão sobre o detector de QR Code está documentada.
 
 ### Fase 2 — Modelo de IA próprio
 Um modelo pequeno, treinado por nós, que categoriza os itens (categoria de gasto + escala NOVA) e roda dentro do projeto: sem chave, sem internet.
@@ -79,6 +79,8 @@ As camadas 1 e 2 rodam **dentro** do programa. A camada 3 fica **fora**: é o ag
 | Sem Docker, login ou deploy | Fora do escopo; aumentam o risco de não rodar |
 | Fase 1.5 de qualidade antes da Fase 2 | A Fase 2 traz testes lentos; os gates precisam existir antes para não rodar tudo a cada mudança |
 | CI no GitHub Actions, não no GitLab | O repositório está no GitHub |
+| Ferramentas de desenvolvimento em `scripts/dev/`, fora de `modules/` | Ajudam agentes e pessoas a manter o projeto, mas não fazem parte do programa que roda para o usuário |
+| Receitas de manutenção em `.agents/skills/`, escritas quando cada tipo de mudança é feito pela primeira vez | O passo a passo já chega testado e o agente só carrega a receita quando precisa; evita documentar o que ainda não existe |
 | Agente de terminal pode substituir as camadas 1 e 2, por um módulo próprio (`agente_cli`) | Quem já usa um agente não precisa de modelo local nem de chave de API; o módulo separado segue a regra de uma responsabilidade por módulo |
 
 ## Extras (só se sobrar tempo)
