@@ -10,7 +10,7 @@ from typing import Any
 
 # Troque ao mudar o prompt: a versão entra na chave do cache dos textos reescritos, e os
 # textos guardados com a versão antiga deixam de ser usados.
-VERSAO_PROMPT_REESCRITA = "reescrita-2026-12-08b"
+VERSAO_PROMPT_REESCRITA = "reescrita-2026-12-08c"
 
 
 def montar_prompt_reescrita(
@@ -26,7 +26,9 @@ def montar_prompt_reescrita(
         f"em no máximo {maximo_frases} frases curtas e tom neutro, sem travessões. "
         "Regras: use só os números que aparecem no texto original, escritos do mesmo jeito; "
         "não acrescente números, fatos, diagnósticos de saúde, julgamentos nem avisos; "
-        "não repita o que os indicadores já mostram e o texto original não diz. "
+        "não repita o que os indicadores já mostram e o texto original não diz; "
+        "mantenha o foco do original (o que mudou e o que puxou a diferença) e não troque "
+        "acima por abaixo, a mais por a menos, nem um mês em andamento por um mês fechado. "
         'Responda só com JSON no formato {"texto": "..."}.\n'
         f"Texto original: {texto_codigo}\n"
         f"Indicadores: {json.dumps(indicadores, ensure_ascii=False, sort_keys=True)}"

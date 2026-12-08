@@ -70,6 +70,14 @@
 @font-face {
   font-family: Archivo;
   font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/static/vendor/fontes/archivo-latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: Archivo;
+  font-style: normal;
   font-weight: 800;
   font-display: swap;
   src: url("/static/vendor/fontes/archivo-latin-800-normal.woff2") format("woff2");

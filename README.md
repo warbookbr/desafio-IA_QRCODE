@@ -27,10 +27,10 @@ Sem nenhuma nota lida, o painel oferece **Ver com dados de exemplo**, para conhe
 
 O painel tem três áreas, no menu do topo:
 
-- **Resumo:** escolha o mês e veja o texto do resumo, quanto foi para itens essenciais, a parte de ultraprocessados, frutas e verduras, para onde vai o dinheiro, o processamento dos alimentos, o gasto por mês e os maiores gastos. O "?" ao lado de alguns termos explica o que eles querem dizer.
+- **Resumo:** escolha o mês no seletor ao lado do título. No topo ficam o texto do resumo, que diz o que mudou em relação aos meses anteriores e o que puxou a diferença, e quatro números: o gasto no mês, quanto foi para itens essenciais, a parte de ultraprocessados e frutas e verduras. Abaixo, as seções "Para onde vai o dinheiro", "Processamento dos alimentos", "Gasto por mês" e "Maiores gastos do mês" vêm recolhidas, cada uma com uma linha que diz o que ela mostra e uma prévia dos números; clique (ou toque, ou Enter) no título para abrir e fechar, ou use **Abrir tudo**/**Recolher tudo**. As seções que você deixar abertas continuam abertas na próxima visita, neste navegador. O "?" ao lado de alguns termos explica o que eles querem dizer.
 - **Notas:** leia uma nota (botão **Ler nota** no topo) colando o link do QR Code, enviando uma foto dele ou usando a câmera. O histórico mostra uma nota por linha; clique nela para ver o resumo.
 - **Perfil da casa (opcional):** informe a renda, quem mora na casa (adultos e crianças ou só o total) e uma meta de gasto no mercado. Com isso aparecem o gasto por pessoa, quanto da meta já foi usado e quanto da renda vai para o mercado. **Simular sem salvar** testa valores sem gravar nada.
-- **Tema:** o padrão é "papel e tinta". O botão **Contraste** no topo troca para o tema de contraste (fundo branco, texto preto, letras maiores nos títulos) e volta; a escolha fica guardada neste navegador.
+- **Tema:** o padrão é "papel e tinta". O botão com o ícone de meio círculo no topo ("Tema de contraste") troca para o tema de contraste (fundo branco, texto preto, títulos mais fortes e fundo cinza claro nas faixas de apoio) e volta; a escolha fica guardada neste navegador.
 - **Dados de exemplo:** ficam num banco separado e nunca se misturam com as suas notas. O botão **Voltar aos meus dados** sai do modo de exemplo.
 
 ## Privacidade

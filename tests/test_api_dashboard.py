@@ -211,3 +211,37 @@ def test_painel_usa_bibliotecas_locais_sem_cdn(client: TestClient):
         assert resposta.status_code == 200 and len(resposta.content) > 10_000
     assert client.get("/static/vendor/chart.js.LICENSE.md").status_code == 200
     assert client.get("/static/vendor/html5-qrcode.LICENSE").status_code == 200
+
+
+def test_resumo_em_camadas_tem_botoes_acessiveis():
+    """Cada seção do Resumo é um <h2> com um botão (aria-expanded, aria-controls) que abre o
+    conteúdo, mais a linha do escopo; começa recolhida, e o "?" da NOVA fica fora do botão
+    (botão dentro de botão não vale)."""
+    html = (PASTA_STATIC / "index.html").read_text(encoding="utf-8")
+    botoes = re.findall(
+        r'<h2 class="camada-titulo"><button type="button" class="camada-botao" '
+        r'aria-expanded="false" aria-controls="camada-(\w+)">([^<]+)</button></h2>',
+        html,
+    )
+    assert [chave for chave, _ in botoes] == ["categorias", "nova", "mes", "maiores"]
+    for chave, _ in botoes:
+        assert f'<div id="camada-{chave}" class="camada-conteudo" hidden>' in html
+    assert html.count('<p class="camada-escopo">') == 4
+    assert 'id="btn-camadas"' in html
+    cabeca_nova = html[html.index('id="secao-nova"') : html.index('id="camada-nova"')]
+    escopo = cabeca_nova[cabeca_nova.index("</button></h2>") :]
+    assert 'aria-controls="ajuda-nova"' in escopo
+    # O gráfico é redesenhado quando a seção dele abre (canvas oculto tem tamanho zero).
+    app = (PASTA_STATIC / "app.js").read_text(encoding="utf-8")
+    assert 'chave === "mes"' in app and "redesenharGrafico" in app
+    camadas = (PASTA_STATIC / "camadas.css").read_text(encoding="utf-8")
+    assert "prefers-reduced-motion" in camadas
+    assert ":focus-visible" in camadas and ":focus " not in camadas
+
+
+def test_botao_de_tema_e_so_icone_com_rotulo_acessivel():
+    html = (PASTA_STATIC / "index.html").read_text(encoding="utf-8")
+    botao = re.search(r'<button[^>]*id="btn-tema"[^>]*>(.*?)</button>', html, re.S)
+    assert botao and 'aria-label="Tema de contraste"' in botao.group(0)
+    assert 'aria-pressed="false"' in botao.group(0)
+    assert re.sub(r"<[^>]+>", "", botao.group(1)).strip() == ""

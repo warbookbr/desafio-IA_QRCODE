@@ -16,7 +16,19 @@ from modules.ai_categorizer.feedback import (
     texto_periodo_pelo_codigo,
 )
 from modules.indicadores import PerfilCasa, calcular_indicadores_periodo
-from tests.test_indicadores import ANTERIORES, ATE_DIA_10, DEZEMBRO, HOJE, ITENS_DEZEMBRO, ate
+from tests.test_indicadores import (
+    ANTERIORES,
+    ATE_DIA_10,
+    DEZEMBRO,
+    HOJE,
+    IN_NATURA,
+    ITENS_DEZEMBRO,
+    NAO_ALIMENTO,
+    ULTRA,
+    ate,
+    item,
+    linha,
+)
 
 RENDA = 7654.32
 
@@ -67,39 +79,61 @@ def test_formatacao_brasileira():
 
 
 TEXTO_ANDAMENTO = (
-    "Em dezembro de 2026, até o dia 10, as compras somam R$ 400,00; nos 2 meses anteriores, "
-    "até o dia 10, a média foi R$ 170,00. "
-    "Nos alimentos identificados, 40% do valor foi para ultraprocessados (faixa de atenção), "
-    "e o que mais pesou foi Biscoito. "
-    "Você já usou 40% da meta do mês (124% se o ritmo continuar), e as compras foram 5% da "
-    "renda da casa."
+    "Até o dia 10, você gastou 135% a mais que nos meses anteriores no mesmo período, "
+    "principalmente em Bebidas (R$ 60,00, sem gasto antes). "
+    "No ritmo atual, o mês passaria da meta, e a parte da renda no mercado está abaixo da "
+    "referência do IBGE."
 )
+
+# Gasto dos meses anteriores do dia 1 até o dia 10 (média 170), sem dezembro.
+ANTERIORES_ATE_DIA_10 = [g for g in ATE_DIA_10 if g.mes != "2026-12"]
 
 
 def _frases(texto: str) -> int:
     return texto.count(". ") + 1
 
 
+def _sem_numeros_dos_cartoes(texto: str) -> None:
+    """Os cartões já mostram o gasto do mês, a meta usada e a parte da renda; o texto cita
+    categorias, nunca a descrição dos itens da nota."""
+    for numero in ("R$ 400,00", "40% da meta", "124%", "5% da renda", "9,5%", "57,5%"):
+        assert numero not in texto
+    for do_mes in ITENS_DEZEMBRO:
+        assert do_mes.nome not in texto
+    assert _frases(texto) <= feedback.MAXIMO_FRASES_PERIODO == 2
+
+
 def test_texto_do_periodo_pelo_codigo():
     perfil = PerfilCasa(adultos=2, criancas=2, meta_mensal=1000, renda_mensal=8000)
     texto = texto_periodo_pelo_codigo(_indicadores(perfil))
     assert texto == TEXTO_ANDAMENTO
-    # Curto (até 4 frases), sem travessões e sem repetir os avisos de `limites`.
+    # Curto (até duas frases: o que mudou e o perfil), sem travessões e sem repetir os
+    # avisos de `limites` nem os números dos cartões.
     assert _frases(texto) <= feedback.MAXIMO_FRASES_PERIODO
     assert "—" not in texto and "–" not in texto
     assert "calorias" not in texto and "saúde" not in texto
+    _sem_numeros_dos_cartoes(texto)
     # A renda em reais não aparece nem no texto do código.
     assert "8.000" not in texto
 
 
 def test_texto_de_mes_fechado_compara_o_gasto_real():
     ind = _indicadores(PerfilCasa(meta_mensal=1000), hoje=date(2027, 1, 5))
+    # A categoria citada é a de maior variação em reais (carnes: 100 contra 185), mesmo
+    # quando vai na direção contrária do total.
     assert texto_periodo_pelo_codigo(ind) == (
-        "Em dezembro de 2026, as compras somaram R$ 400,00, 60% acima da média dos 2 meses "
-        "anteriores (R$ 250,00). Nos alimentos identificados, 40% do valor foi para "
-        "ultraprocessados (faixa de atenção), e o que mais pesou foi Biscoito. "
-        "O mês usou 40% da meta."
+        "Dezembro de 2026 fechou 60% acima da média dos meses anteriores; a maior mudança foi "
+        "em Carnes e Proteínas (R$ 100,00, contra R$ 185,00 em média). "
+        "O mês ficou dentro da meta."
     )
+    acima_da_meta = _indicadores(PerfilCasa(meta_mensal=300), hoje=date(2027, 1, 5))
+    assert texto_periodo_pelo_codigo(acima_da_meta).endswith("O mês passou da meta.")
+    # Sem perfil, a segunda frase é a dos ultraprocessados.
+    sem_perfil = texto_periodo_pelo_codigo(_indicadores(hoje=date(2027, 1, 5)))
+    assert sem_perfil.endswith(
+        "Os ultraprocessados subiram de 30% para 40% do valor dos alimentos."
+    )
+    _sem_numeros_dos_cartoes(sem_perfil)
 
 
 def test_texto_do_mes_em_andamento_so_descreve():
@@ -113,37 +147,97 @@ def test_texto_do_mes_em_andamento_so_descreve():
     ind = _indicadores(perfil, hoje=date(2026, 12, 3), ate_o_dia=ate_dia_3)
     texto = texto_periodo_pelo_codigo(ind)
     assert texto.startswith(
-        "Em dezembro de 2026, até o dia 3, as compras somam R$ 400,00; nos 2 meses "
-        "anteriores, até o dia 3, a média foi R$ 370,00."
+        "Até o dia 3, você gastou 8% a mais que nos meses anteriores no mesmo período, "
+        "principalmente em Carnes e Proteínas (R$ 400,00, contra R$ 370,00 em média)."
     )
-    # Sem veredito: nada de acima, abaixo, percentual de variação, altas ou projeção.
+    # Sem veredito: nada de acima, abaixo, altas ou projeção.
     frase_do_gasto = texto.split(". ")[0]
-    for palavra in ("acima", "abaixo", "igual", "%", "alta", "ritmo", "fecharia"):
+    for palavra in ("acima", "abaixo", "alta", "ritmo", "fecharia"):
         assert palavra not in frase_do_gasto
-    # A meta não muda: com poucos dias, sem a projeção (estimativa) no texto.
-    assert "Você já usou 40% da meta do mês, e as compras foram 5% da renda da casa." in texto
+    # Com poucos dias, sem a projeção (estimativa) da meta no texto.
+    assert "Você ainda está dentro da meta do mês" in texto
+    assert "ritmo" not in texto
 
 
 def test_texto_do_mes_em_andamento_com_um_mes_anterior():
     linhas = DEZEMBRO + [ln for ln in ANTERIORES if ln.mes == "2026-11"]
     texto = texto_periodo_pelo_codigo(_indicadores(linhas=linhas))
+    assert texto == (
+        "Até o dia 10, você gastou 208% a mais que no mês anterior no mesmo período, "
+        "principalmente em Bebidas (R$ 60,00, sem gasto antes). "
+        "Os ultraprocessados caíram de 50% para 40% do valor dos alimentos."
+    )
+
+
+def test_texto_com_variacao_pequena_nao_cita_categoria():
+    # Dezembro até o dia 10: 170, igual à média; carnes e lanches mudam só R$ 5,00.
+    ate_o_dia = [
+        ate("2026-12", "Carnes e Proteínas", 145.0),
+        ate("2026-12", "Lanches e Doces", 25.0),
+        *ANTERIORES_ATE_DIA_10,
+    ]
+    texto = texto_periodo_pelo_codigo(_indicadores(ate_o_dia=ate_o_dia))
     assert texto.startswith(
-        "Em dezembro de 2026, até o dia 10, as compras somam R$ 400,00; no mês anterior, "
-        "até o dia 10, foram R$ 130,00."
+        "Até o dia 10, você gastou quase o mesmo que nos meses anteriores no mesmo período."
+    )
+    assert "principalmente" not in texto and "R$" not in texto
+
+
+def test_texto_com_ultraprocessados_estaveis():
+    # Dezembro: 30 de 100 em ultraprocessados (30%), igual à média de setembro e novembro.
+    linhas = [
+        linha("2026-12", "Carnes e Proteínas", IN_NATURA, 70.0),
+        linha("2026-12", "Lanches e Doces", ULTRA, 30.0),
+        *ANTERIORES,
+    ]
+    ate_o_dia = [
+        ate("2026-12", "Carnes e Proteínas", 70.0),
+        ate("2026-12", "Lanches e Doces", 30.0),
+        *ANTERIORES_ATE_DIA_10,
+    ]
+    texto = texto_periodo_pelo_codigo(_indicadores(linhas=linhas, itens=[], ate_o_dia=ate_o_dia))
+    assert texto == (
+        "Até o dia 10, você gastou 41% a menos que nos meses anteriores no mesmo período, "
+        "principalmente em Carnes e Proteínas (R$ 70,00, contra R$ 140,00 em média). "
+        "A parte de ultraprocessados nos alimentos ficou estável."
+    )
+
+
+def test_texto_sem_alimentos_identificados_nao_fala_de_ultraprocessados():
+    linhas = [
+        linha("2026-12", "Limpeza e Higiene", NAO_ALIMENTO, 50.0, eh_alimento=False),
+        linha("2026-12", "Utilidades e Outros", NAO_ALIMENTO, 30.0, eh_alimento=False),
+        *ANTERIORES,
+    ]
+    ate_o_dia = [
+        ate("2026-12", "Limpeza e Higiene", 50.0),
+        ate("2026-12", "Utilidades e Outros", 30.0),
+        *ANTERIORES_ATE_DIA_10,
+    ]
+    texto = texto_periodo_pelo_codigo(_indicadores(linhas=linhas, itens=[], ate_o_dia=ate_o_dia))
+    assert texto == (
+        "Até o dia 10, você gastou 53% a menos que nos meses anteriores no mesmo período, "
+        "principalmente em Carnes e Proteínas (nenhum gasto, contra R$ 140,00 em média)."
     )
 
 
 def test_texto_so_com_a_renda_cita_a_referencia_do_ibge():
     texto = texto_periodo_pelo_codigo(_indicadores(PerfilCasa(renda_mensal=8000)))
-    assert texto.endswith("As compras foram 5% da renda da casa (referência do IBGE: 9,5%).")
+    assert texto.endswith("A parte da renda no mercado está abaixo da referência do IBGE.")
+    _sem_numeros_dos_cartoes(texto)
 
 
 def test_texto_sem_perfil_e_sem_meses_anteriores():
     texto = texto_periodo_pelo_codigo(_indicadores(linhas=DEZEMBRO))
-    assert "média" not in texto
-    assert "meta" not in texto
-    assert "renda" not in texto
-    assert _frases(texto) == 2
+    # Sem comparação: vai direto ao que mais pesou, por categoria (nunca "Biscoito").
+    assert texto == (
+        "O que mais pesou foi Carnes e Proteínas, com 25% do gasto. "
+        "Entre os ultraprocessados, pesou mais Lanches e Doces."
+    )
+    assert "comparar" not in texto
+    for palavra in ("média", "meta", "renda"):
+        assert palavra not in texto
+    _sem_numeros_dos_cartoes(texto)
 
 
 def test_texto_com_banco_vazio_e_so_nao_identificado():
@@ -153,7 +247,7 @@ def test_texto_com_banco_vazio_e_so_nao_identificado():
 
     so_nao_id = [ln for ln in DEZEMBRO if ln.categoria_financeira.value == "Não identificado"]
     texto = texto_periodo_pelo_codigo(_indicadores(linhas=so_nao_id, itens=[]))
-    assert texto == "Em dezembro de 2026, as compras somam R$ 20,00 até agora."
+    assert texto == "Os itens do mês ainda não foram identificados."
 
 
 def test_sem_chave_o_texto_e_do_codigo():
@@ -177,13 +271,15 @@ def test_renda_em_reais_nunca_vai_no_prompt(monkeypatch):
     assert "renda_mensal" not in prompt
 
 
-REESCRITO = "Até o dia 10 de dezembro de 2026 você gastou R$ 400,00; a média foi R$ 170,00."
+REESCRITO = (
+    "Até o dia 10, o gasto foi 135% maior que nos meses anteriores, puxado por Bebidas (R$ 60,00)."
+)
 
 
 def test_com_chave_o_gemini_reescreve(monkeypatch):
     base = texto_periodo_pelo_codigo(_indicadores())
     GeminiFalso(monkeypatch, resposta=json.dumps({"texto": REESCRITO}))
-    assert "R$ 400,00" in base and "R$ 170,00" in base
+    assert "135%" in base and "R$ 60,00" in base
 
     resultado = feedback_periodo(_indicadores(), usar_ia=True)
     assert resultado.origem.value == "ia_externa"
@@ -291,5 +387,22 @@ def test_prompt_pede_o_mesmo_tamanho_do_texto(monkeypatch):
     feedback_periodo(_indicadores(), usar_ia=True)
     feedback_nota("MERCADO X", 50.0, [_item_nota()])
     periodo, nota = gemini.prompts
-    assert "no máximo 4 frases" in periodo and "no máximo 3 frases" in nota
+    assert "no máximo 2 frases" in periodo and "no máximo 3 frases" in nota
     assert "sem travessões" in periodo
+
+
+def test_texto_sem_comparacao_nao_repete_a_categoria():
+    # Dezembro sem meses anteriores: Lanches e Doces lidera e também é o ultraprocessado.
+    linhas = [
+        linha("2026-12", "Lanches e Doces", ULTRA, 80.0),
+        linha("2026-12", "Hortifruti", IN_NATURA, 20.0),
+    ]
+    itens = [
+        item("Biscoito", "Lanches e Doces", ULTRA, 80.0),
+        item("Banana", "Hortifruti", IN_NATURA, 20.0),
+    ]
+    texto = texto_periodo_pelo_codigo(_indicadores(linhas=linhas, itens=itens))
+    assert texto == (
+        "O que mais pesou foi Lanches e Doces, com 80% do gasto. "
+        "Entre os ultraprocessados, essa categoria também foi a que mais pesou."
+    )
