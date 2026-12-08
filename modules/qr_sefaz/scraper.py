@@ -139,7 +139,9 @@ def _extrair_itens_tabela(soup: BeautifulSoup) -> list[ItemNota]:
     return itens
 
 
-def parse_nfce_html(html: str, url_origem: str, chave_hint: str | None = None) -> NotaFiscalExtraida:
+def parse_nfce_html(
+    html: str, url_origem: str, chave_hint: str | None = None
+) -> NotaFiscalExtraida:
     """Faz o parsing de um HTML de NFC-e da SEFAZ para NotaFiscalExtraida."""
     if not html or not html.strip():
         raise ValueError("Conteúdo HTML da NFC-e está vazio.")
@@ -154,7 +156,11 @@ def parse_nfce_html(html: str, url_origem: str, chave_hint: str | None = None) -
     chave = chave_hint
     if not chave:
         chave_el = soup.select_one("span.chave")
-        fonte_chave = chave_el.get_text(" ", strip=True).replace(" ", "") if chave_el else texto_completo.replace(" ", "")
+        fonte_chave = (
+            chave_el.get_text(" ", strip=True).replace(" ", "")
+            if chave_el
+            else texto_completo.replace(" ", "")
+        )
         try:
             chave = extrair_chave_acesso(fonte_chave)
         except LinkInvalido:

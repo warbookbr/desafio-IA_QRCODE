@@ -22,12 +22,32 @@ from modules.storage.repository import buscar_cache_item, salvar_cache_item
 DEFAULT_MODEL = "gemini-2.5-flash"
 
 REGRAS_NAO_ALIMENTO = (
-    "DETERG", "SABAO", "SABONETE", "SHAMPOO", "PAPEL HIG", "DESINFET",
-    "AGUA SANIT", "ESPONJA", "CREME DENTAL", "SACOLA", "PILHA", "LAMPADA",
+    "DETERG",
+    "SABAO",
+    "SABONETE",
+    "SHAMPOO",
+    "PAPEL HIG",
+    "DESINFET",
+    "AGUA SANIT",
+    "ESPONJA",
+    "CREME DENTAL",
+    "SACOLA",
+    "PILHA",
+    "LAMPADA",
 )
 REGRAS_ULTRAPROCESSADO = (
-    "REFRIG", "COCA", "GUARANA", "SALGADINHO", "BISCOITO RECH", "SALSICHA",
-    "MORTADELA", "LINGUICA", "NUGGET", "MIOJO", "INSTANTANEO", "ACHOCOLAT",
+    "REFRIG",
+    "COCA",
+    "GUARANA",
+    "SALGADINHO",
+    "BISCOITO RECH",
+    "SALSICHA",
+    "MORTADELA",
+    "LINGUICA",
+    "NUGGET",
+    "MIOJO",
+    "INSTANTANEO",
+    "ACHOCOLAT",
 )
 REGRAS_PROCESSADO = ("QUEIJO", "PRESUNTO", "PAO FRANCES", "EXTRATO", "CONSERVA", "SARDINHA")
 REGRAS_INGREDIENTE = ("OLEO", "AZEITE", "MANTEIGA", "ACUCAR", "SAL REFINADO")
@@ -54,7 +74,11 @@ def _classificar_por_regras(descricao: str) -> ItemCategorizadoIA:
             classificacao_nutricional=ClassificacaoNOVA.NAO_APLICAVEL,
         )
     if any(k in upper for k in REGRAS_ULTRAPROCESSADO):
-        cat = CategoriaFinanceira.BEBIDAS if any(b in upper for b in ("REFRIG", "COCA", "GUARANA")) else CategoriaFinanceira.LANCHES_DOCES
+        cat = (
+            CategoriaFinanceira.BEBIDAS
+            if any(b in upper for b in ("REFRIG", "COCA", "GUARANA"))
+            else CategoriaFinanceira.LANCHES_DOCES
+        )
         return ItemCategorizadoIA(
             descricao_original=descricao,
             nome_padronizado=nome,
@@ -181,7 +205,9 @@ def gerar_diagnostico_nota(
             modelo = os.getenv("GEMINI_MODEL", DEFAULT_MODEL)
             resp = client.models.generate_content(
                 model=modelo,
-                contents=montar_prompt_diagnostico(estabelecimento, valor_total, resumo_fin, resumo_nova),
+                contents=montar_prompt_diagnostico(
+                    estabelecimento, valor_total, resumo_fin, resumo_nova
+                ),
                 config=types.GenerateContentConfig(temperature=0.3),
             )
             if resp.text and resp.text.strip():

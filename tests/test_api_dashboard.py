@@ -80,8 +80,9 @@ def test_scan_por_foto_do_qr_code(client: TestClient, sefaz_simulada):
         "43261188587357008909650520000000011000000014",
         "43261288587357008909650510000000021000000027",
     )
-    qr = cv2.resize(cv2.QRCodeEncoder.create().encode(url), None, fx=8, fy=8,
-                    interpolation=cv2.INTER_NEAREST)
+    qr = cv2.resize(
+        cv2.QRCodeEncoder.create().encode(url), None, fx=8, fy=8, interpolation=cv2.INTER_NEAREST
+    )
     qr = cv2.copyMakeBorder(qr, 40, 40, 40, 40, cv2.BORDER_CONSTANT, value=255)
     png = cv2.imencode(".png", qr)[1].tobytes()
 
@@ -95,7 +96,11 @@ def test_scan_por_foto_do_qr_code(client: TestClient, sefaz_simulada):
     [
         ({}, 400, "Cole o link"),
         ({"url": "4326 1188 5873 5700 8909 6505 2000 0000 0110 0000 0014"}, 422, "link completo"),
-        ({"url": "https://site-qualquer.com/?p=43261188587357008909650520000000011000000014"}, 422, "site oficial"),
+        (
+            {"url": "https://site-qualquer.com/?p=43261188587357008909650520000000011000000014"},
+            422,
+            "site oficial",
+        ),
     ],
     ids=["sem-entrada", "so-a-chave", "site-falso"],
 )

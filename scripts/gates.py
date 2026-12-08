@@ -125,7 +125,9 @@ def problemas_do_arquivo(arquivo: str, raiz: Path = RAIZ) -> list[str]:
         return problemas
     linhas = _contar_linhas(caminho)
     if linhas > limite:
-        problemas.append(f"{relativo}: {linhas} linhas, acima do limite de {limite}. Divida o arquivo.")
+        problemas.append(
+            f"{relativo}: {linhas} linhas, acima do limite de {limite}. Divida o arquivo."
+        )
     return problemas
 
 
@@ -217,9 +219,7 @@ def gate_rapido() -> int:
     if _mostrar_problemas(verificar_arquivos(arquivos)):
         return 1
 
-    arquivos_python = [
-        a for a in arquivos if a.endswith(".py") and (RAIZ / a).is_file()
-    ]
+    arquivos_python = [a for a in arquivos if a.endswith(".py") and (RAIZ / a).is_file()]
     if rodar_ruff(arquivos_python):
         return 1
 

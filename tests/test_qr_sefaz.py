@@ -27,17 +27,26 @@ URL_RS = "https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx"
 # Valores conferidos com as notas impressas (fixtures anonimizadas de notas reais).
 NOTAS_REAIS = [
     pytest.param(
-        "nfce_rs_6_itens.html", 6, 51.10, datetime(2026, 11, 24, 17, 17, 23),
-        "43261188587357008909650520000000011000000014", id="nota-6-itens",
+        "nfce_rs_6_itens.html",
+        6,
+        51.10,
+        datetime(2026, 11, 24, 17, 17, 23),
+        "43261188587357008909650520000000011000000014",
+        id="nota-6-itens",
     ),
     pytest.param(
-        "nfce_rs_15_itens.html", 15, 385.80, datetime(2026, 12, 3, 18, 33, 59),
-        "43261288587357008909650510000000021000000027", id="nota-15-itens",
+        "nfce_rs_15_itens.html",
+        15,
+        385.80,
+        datetime(2026, 12, 3, 18, 33, 59),
+        "43261288587357008909650510000000021000000027",
+        id="nota-15-itens",
     ),
 ]
 
 
 # --- Chave e link ---------------------------------------------------------
+
 
 def test_extrair_chave_acesso_da_url():
     url = f"{URL_RS}?p=43261212345678000199650010000012341000012345|2|1|1|ABC"
@@ -77,6 +86,7 @@ def test_validar_url_sefaz_rejeita_link_sem_chave():
 
 # --- Imagem do QR Code ----------------------------------------------------
 
+
 def _imagem_qr_png(texto: str) -> bytes:
     """Gera um PNG de QR Code como o de uma nota (borda branca, ampliado)."""
     qr = cv2.QRCodeEncoder.create().encode(texto)
@@ -110,6 +120,7 @@ def test_decodificar_imagem_sem_qr_code():
 
 # --- Leitura da página da SEFAZ -------------------------------------------
 
+
 @pytest.mark.parametrize("arquivo, qtd_itens, total, emissao, chave", NOTAS_REAIS)
 def test_parse_notas_reais(arquivo, qtd_itens, total, emissao, chave):
     nota = parse_nfce_html(ler_fixture(arquivo), url_origem=URL_RS)
@@ -136,7 +147,9 @@ def test_parse_nota_real_le_item_pesado():
 
 def test_fixtures_nao_tem_dados_pessoais():
     for arquivo in PASTA_FIXTURES.glob("*.html"):
-        assert not re.search(r"\d{3}\.\d{3}\.\d{3}-\d{2}", arquivo.read_text(encoding="utf-8")), arquivo
+        assert not re.search(r"\d{3}\.\d{3}\.\d{3}-\d{2}", arquivo.read_text(encoding="utf-8")), (
+            arquivo
+        )
 
 
 def test_parse_nfce_html_fixture_sintetica():
@@ -163,8 +176,11 @@ def test_nota_sem_data_de_emissao_nao_inventa_data():
 
 # --- Consulta à SEFAZ (rede simulada) -------------------------------------
 
+
 def test_buscar_nota_na_sefaz(sefaz_simulada):
-    chamadas = sefaz_simulada(lambda req: httpx.Response(200, text=ler_fixture("nfce_rs_6_itens.html")))
+    chamadas = sefaz_simulada(
+        lambda req: httpx.Response(200, text=ler_fixture("nfce_rs_6_itens.html"))
+    )
     nota = asyncio.run(buscar_e_extrair_nfce(URL_NOTA_6_ITENS))
     assert len(chamadas) == 1 and "43261188587357008909650520000000011000000014" in chamadas[0]
     assert nota.valor_total == 51.10
