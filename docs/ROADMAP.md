@@ -18,6 +18,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 2 | Modelo de IA próprio para categorizar itens | Concluída | [004](plans/done/004_2026-12-08_modelo_ia_proprio.md) |
 | 3 | Feedback financeiro e nutricional + monitoramento | Concluída | [005](plans/done/005_2026-12-08_feedback_monitoramento.md) |
 | 3.5 | Ampliar o treino do modelo com a DESCMERC (experimento medido) | Em andamento | [006](plans/006_2026-12-08_descmerc_no_treino.md) |
+| 3.6 | Interface limpa, intuitiva e profissional | A fazer (protótipo em andamento) | [007](plans/drafts/007_2026-12-08_interface.md) |
 | 4 | IA externa opcional e plugável | A fazer | — |
 | 5 | Documentação, skills e entrega | A fazer | — |
 
@@ -53,6 +54,10 @@ Indicadores calculados pelo código, evolução dos gastos ao longo do tempo, te
 ### Fase 3.5 — Ampliar o treino com a DESCMERC
 Testar a DESCMERC (descrições reais de notas fiscais, domínio público) no treino da categoria de gasto, como apontado na [pesquisa 001](pesquisa/001_dados_para_treinar_a_ia.md). Só os itens de supermercado, mapeados pelo NCM apenas nos capítulos sem ambiguidade, com amostra ou peso para não dominar as outras fontes. A DESCMERC não traz a escala NOVA e não é usada para ela. Antes, ampliar o conjunto de avaliação com mais notas reais, para que ganhos pequenos sejam mensuráveis.
 **Pronta quando:** o acerto com e sem a DESCMERC está medido e documentado, e ela só entra no modelo se a categoria melhorar sem piorar a NOVA.
+
+### Fase 3.6 — Interface limpa, intuitiva e profissional
+Nova organização do painel em três áreas (Resumo, Notas e Perfil da casa), sem informação repetida, e uma base visual única (cores, fontes e espaçamentos num só arquivo, CSS organizado por função). Começa por um protótipo aprovado pelo usuário. Sem framework e sem build.
+**Pronta quando:** o protótipo foi aprovado, o painel novo passa na auditoria sem internet no computador e no celular, e nenhuma cor ou tamanho fica fora da base visual.
 
 ### Fase 4 — IA externa opcional
 Conexão com qualquer serviço de IA que siga o padrão compatível com OpenAI, configurada apenas pelo `.env`. Usada só para enriquecer o texto do feedback.
@@ -92,6 +97,7 @@ Decisões de escopo e de ordem (o que fazer e quando). As decisões técnicas (c
 | Ferramentas de desenvolvimento em `scripts/dev/`, fora de `modules/` | Ajudam agentes e pessoas a manter o projeto, mas não fazem parte do programa que roda para o usuário |
 | Receitas de manutenção em `.agents/skills/`, escritas quando cada tipo de mudança é feito pela primeira vez | O passo a passo já chega testado e o agente só carrega a receita quando precisa; evita documentar o que ainda não existe |
 | DESCMERC só como experimento medido, depois da Fase 3 | Pode melhorar a categoria com texto real de nota, mas um mapa NCM errado ensina erros em massa; não mistura mudança no modelo com o trabalho do painel |
+| Interface refeita antes da Fase 4, começando por protótipo | É a primeira coisa que o avaliador vê; aprovar o desenho antes evita refazer código |
 | Perfil da casa opcional (renda, pessoas e meta), salvo só no banco local, sem login | Dá contexto ao gasto sem exigir cadastro; a renda é dado sensível e nunca vai para a IA externa |
 | Agente de terminal pode substituir as camadas 1 e 2, por um módulo próprio (`agente_cli`) | Quem já usa um agente não precisa de modelo local nem de chave de API; o módulo separado segue a regra de uma responsabilidade por módulo |
 
