@@ -50,7 +50,7 @@ def _mes_ou_atual(mes: str | None) -> str:
     return f"{hoje.year:04d}-{hoje.month:02d}"
 
 
-def _perfil_salvo() -> PerfilCasa | None:
+def perfil_salvo() -> PerfilCasa | None:
     dados = ler_perfil()
     return PerfilCasa.model_validate(dados) if dados else None
 
@@ -59,7 +59,10 @@ def _tem_algum_campo(perfil: PerfilCasa | None) -> bool:
     return perfil is not None and any(v is not None for v in perfil.model_dump().values())
 
 
-def _indicadores(mes: str | None, perfil: PerfilCasa | None, usar_ia: bool) -> RespostaIndicadores:
+def montar_indicadores(
+    mes: str | None, perfil: PerfilCasa | None, usar_ia: bool
+) -> RespostaIndicadores:
+    """Indicadores e feedback do mês. Usada pelas rotas e pelo agente de terminal."""
     mes_escolhido = _mes_ou_atual(mes)
     hoje = _hoje()
     linhas = [LinhaAgregada.model_validate(linha) for linha in consultar_agregados_mensais()]
@@ -88,7 +91,7 @@ _PARAM_MES = Query(
 @router_indicadores.get("/perfil")
 def consultar_perfil() -> RespostaPerfil:
     """Perfil da casa salvo (campos vazios se nunca foi salvo)."""
-    perfil = _perfil_salvo()
+    perfil = perfil_salvo()
     return RespostaPerfil(salvo=perfil is not None, perfil=perfil or PerfilCasa())
 
 
@@ -105,10 +108,10 @@ def consultar_indicadores(mes: str | None = _PARAM_MES) -> RespostaIndicadores:
 
     Só aqui o texto pode ser reescrito pela IA externa (com cache); nos dados de exemplo, não.
     """
-    return _indicadores(mes, _perfil_salvo(), usar_ia=not banco_exemplo_ativo())
+    return montar_indicadores(mes, perfil_salvo(), usar_ia=not banco_exemplo_ativo())
 
 
 @router_indicadores.post("/indicadores/simular")
 def simular_indicadores(perfil: PerfilCasa, mes: str | None = _PARAM_MES) -> RespostaIndicadores:
     """Indicadores e feedback com o perfil enviado, sem salvar nada (texto do código)."""
-    return _indicadores(mes, perfil, usar_ia=False)
+    return montar_indicadores(mes, perfil, usar_ia=False)
