@@ -2,7 +2,7 @@
 
 **Status:** Concluído em 2026-12-08
 **Data:** 2026-12-08
-**Fase do roadmap:** 2 · [ROADMAP](../ROADMAP.md)
+**Fase do roadmap:** 2 · [ROADMAP](../../ROADMAP.md)
 **Requisitos:** `REQ-03`, `REQ-05`
 
 ---
