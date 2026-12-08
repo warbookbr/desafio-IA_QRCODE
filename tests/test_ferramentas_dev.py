@@ -18,7 +18,9 @@ RAIZ = Path(__file__).resolve().parent.parent
 def app_demo(tmp_path, monkeypatch):
     # O monkeypatch guarda os valores atuais e os devolve no fim do teste.
     monkeypatch.setenv("DATABASE_PATH", "nao-deve-ser-usado.db")
-    monkeypatch.setenv("GEMINI_API_KEY", "nao-deve-ser-usada")
+    monkeypatch.setenv("IA_BASE_URL", "https://ia.exemplo.test/v1")
+    monkeypatch.setenv("IA_MODELO", "modelo-de-teste")
+    monkeypatch.setenv("IA_API_KEY", "nao-deve-ser-usada")
     monkeypatch.delenv("MODO_DEMONSTRACAO", raising=False)
     monkeypatch.delenv("DATABASE_EXEMPLO_PATH", raising=False)
     monkeypatch.setattr(httpx, "AsyncClient", httpx.AsyncClient)
@@ -27,7 +29,7 @@ def app_demo(tmp_path, monkeypatch):
 
 def test_servidor_demo_usa_banco_temporario_e_carrega_exemplos(app_demo, tmp_path):
     assert os.environ["DATABASE_PATH"] == str(tmp_path / "demo.db")
-    assert os.environ["GEMINI_API_KEY"] == ""
+    assert os.environ["IA_API_KEY"] == ""
     assert os.environ["MODO_DEMONSTRACAO"] == "1"
     assert (tmp_path / "demo.db").is_file()
 
@@ -86,7 +88,9 @@ def test_auditoria_sem_internet_passa_sem_erros_e_gera_screenshots(tmp_path):
 
 def test_servidor_demo_sem_notas_e_exemplos_na_pasta_de_demonstracao(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_PATH", "nao-deve-ser-usado.db")
-    monkeypatch.setenv("GEMINI_API_KEY", "nao-deve-ser-usada")
+    monkeypatch.setenv("IA_BASE_URL", "https://ia.exemplo.test/v1")
+    monkeypatch.setenv("IA_MODELO", "modelo-de-teste")
+    monkeypatch.setenv("IA_API_KEY", "nao-deve-ser-usada")
     monkeypatch.delenv("MODO_DEMONSTRACAO", raising=False)
     monkeypatch.delenv("DATABASE_EXEMPLO_PATH", raising=False)
     monkeypatch.setattr(httpx, "AsyncClient", httpx.AsyncClient)

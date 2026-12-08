@@ -20,7 +20,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     db_file = tmp_path / "test_api.db"
     monkeypatch.setenv("DATABASE_PATH", str(db_file))
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("IA_API_KEY", raising=False)
     monkeypatch.setenv("MODO_DEMONSTRACAO", "1")
     init_db(db_file)
     return TestClient(app)

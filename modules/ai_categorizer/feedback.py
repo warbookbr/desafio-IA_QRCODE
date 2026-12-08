@@ -1,11 +1,12 @@
 """Feedback em texto da nota e do período, montado pelo código a partir dos indicadores.
 
 Textos curtos: os cartões do painel já mostram os números, e os avisos de limite ficam em
-`limites`. A frase da nota é sempre do código. Com `GEMINI_API_KEY`, o Gemini só reescreve
+`limites`. A frase da nota é sempre do código. Com a IA externa configurada (`IA_BASE_URL`,
+`IA_API_KEY` e `IA_MODELO`, qualquer serviço compatível com a OpenAI), ela só reescreve
 o texto do período montado pelo código, a partir dos
 mesmos indicadores (prompt em `prompts.py`); a saída é validada por schema e recusada se
-trouxer algum número que não está no texto do código. Sem chave ou com falha, fica o
-texto do código. No período, só o texto do período salvo usa o Gemini (nunca a simulação
+trouxer algum número que não está no texto do código. Sem configuração ou com falha, fica o
+texto do código. No período, só o texto do período salvo usa a IA externa (nunca a simulação
 nem os dados de exemplo), e o texto reescrito fica no cache do SQLite. A renda em reais
 nunca vai para o prompt: os indicadores só guardam percentuais.
 """
@@ -14,13 +15,17 @@ import hashlib
 import json
 import os
 import re
-from typing import Any
+from typing import Any, NamedTuple
 
-from google import genai
-from google.genai import types
+import httpx
 
 from modules.ai_categorizer.prompts import VERSAO_PROMPT_REESCRITA, montar_prompt_reescrita
-from modules.ai_categorizer.schemas import FeedbackTexto, OrigemTexto, TextoReescritoIA
+from modules.ai_categorizer.schemas import (
+    FeedbackTexto,
+    OrigemTexto,
+    RespostaChatIA,
+    TextoReescritoIA,
+)
 from modules.indicadores import (
     DestaquesNota,
     IndicadoresPeriodo,
@@ -37,7 +42,9 @@ from modules.indicadores.schemas import (
 )
 from modules.storage.textos_ia import buscar_texto_reescrito, salvar_texto_reescrito
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+# Tempo limite da chamada à IA externa, em segundos: passou disso, fica o texto do código.
+TEMPO_LIMITE_IA = 20.0
+VALOR_EXEMPLO_CHAVE = "sua_chave_aqui"
 
 NOMES_MESES = (
     "janeiro",
@@ -352,15 +359,60 @@ def texto_periodo_pelo_codigo(ind: IndicadoresPeriodo) -> str:
 # --- IA externa (opcional) ------------------------------------------------------------
 
 
-def _api_key_disponivel() -> str | None:
-    chave = os.getenv("GEMINI_API_KEY", "").strip()
-    if not chave or chave == "sua_chave_aqui":
+class ConfigIA(NamedTuple):
+    """Serviço de IA externa no padrão compatível com a OpenAI, lido do `.env`."""
+
+    base_url: str
+    api_key: str
+    modelo: str
+
+
+def config_ia() -> ConfigIA | None:
+    """Configuração da IA externa, ou None se faltar a URL, a chave ou o modelo.
+
+    Não há serviço padrão: sem as três variáveis (ou com a chave de exemplo), nada é chamado.
+    """
+    base_url = os.getenv("IA_BASE_URL", "").strip().rstrip("/")
+    api_key = os.getenv("IA_API_KEY", "").strip()
+    modelo = os.getenv("IA_MODELO", "").strip()
+    if not base_url or not modelo or not api_key or api_key == VALOR_EXEMPLO_CHAVE:
         return None
-    return chave
+    return ConfigIA(base_url, api_key, modelo)
 
 
-def _modelo() -> str:
-    return os.getenv("GEMINI_MODEL", DEFAULT_MODEL)
+def _abrir_cliente() -> httpx.Client:
+    """Cliente HTTP da IA externa (os testes trocam por um com `httpx.MockTransport`)."""
+    return httpx.Client(timeout=TEMPO_LIMITE_IA)
+
+
+def _corpo_requisicao(modelo: str, prompt: str) -> dict[str, Any]:
+    """Corpo de `/chat/completions` pedindo saída estruturada no schema `TextoReescritoIA`."""
+    schema = TextoReescritoIA.model_json_schema()
+    schema["additionalProperties"] = False
+    return {
+        "model": modelo,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.3,
+        "response_format": {
+            "type": "json_schema",
+            # Sem `strict`: nem todo serviço aceita os limites de tamanho do schema no modo
+            # estrito. A resposta é validada pelo Pydantic de qualquer forma.
+            "json_schema": {"name": "texto_reescrito", "schema": schema, "strict": False},
+        },
+    }
+
+
+def _chamar_ia(config: ConfigIA, prompt: str) -> TextoReescritoIA:
+    """Chama `POST {base}/chat/completions` e valida a resposta. Levanta exceção em falha."""
+    with _abrir_cliente() as cliente:
+        resp = cliente.post(
+            f"{config.base_url}/chat/completions",
+            headers={"Authorization": f"Bearer {config.api_key}"},
+            json=_corpo_requisicao(config.modelo, prompt),
+        )
+        resp.raise_for_status()
+    envelope = RespostaChatIA.model_validate_json(resp.content)
+    return TextoReescritoIA.model_validate_json(envelope.choices[0].message.content or "")
 
 
 def numeros_do_texto(texto: str) -> set[str]:
@@ -370,22 +422,16 @@ def numeros_do_texto(texto: str) -> set[str]:
 def reescrever_com_ia(
     texto_codigo: str, indicadores: dict[str, Any], assunto: str, maximo_frases: int
 ) -> str | None:
-    """Pede ao Gemini para reescrever o texto. None sem chave, com falha ou com número novo."""
-    api_key = _api_key_disponivel()
-    if not api_key:
+    """Pede à IA externa para reescrever o texto.
+
+    None sem configuração, com falha (rede, status, JSON fora do schema) ou com número novo.
+    """
+    config = config_ia()
+    if not config:
         return None
     try:
-        client = genai.Client(api_key=api_key)
-        resp = client.models.generate_content(
-            model=_modelo(),
-            contents=montar_prompt_reescrita(texto_codigo, indicadores, assunto, maximo_frases),
-            config=types.GenerateContentConfig(
-                temperature=0.3,
-                response_mime_type="application/json",
-                response_schema=TextoReescritoIA,
-            ),
-        )
-        saida = TextoReescritoIA.model_validate_json(resp.text or "")
+        prompt = montar_prompt_reescrita(texto_codigo, indicadores, assunto, maximo_frases)
+        saida = _chamar_ia(config, prompt)
     except Exception:
         return None
     texto = saida.texto.strip()
@@ -396,11 +442,14 @@ def reescrever_com_ia(
 
 
 def chave_reescrita(texto_codigo: str, indicadores: dict[str, Any], assunto: str) -> str:
-    """Hash estável do que vai no prompt, da versão do prompt e do modelo configurado."""
+    """Hash estável do que vai no prompt, da versão do prompt e do serviço configurado
+    (URL base e modelo): trocar de serviço gera um texto novo."""
+    config = config_ia()
     conteudo = json.dumps(
         {
             "versao_prompt": VERSAO_PROMPT_REESCRITA,
-            "modelo": _modelo(),
+            "base_url": config.base_url if config else "",
+            "modelo": config.modelo if config else "",
             "assunto": assunto,
             "texto_codigo": texto_codigo,
             "indicadores": indicadores,
@@ -420,13 +469,13 @@ def _da_ia(texto: str) -> FeedbackTexto:
 
 
 def feedback_periodo(indicadores: IndicadoresPeriodo, usar_ia: bool = False) -> FeedbackTexto:
-    """Texto do período. Do código, a não ser que `usar_ia` e haja chave do Gemini.
+    """Texto do período. Do código, a não ser que `usar_ia` e a IA externa esteja configurada.
 
     Com IA, o texto reescrito fica no cache (`cache_texto_ia`): os mesmos números não
-    chamam o Gemini de novo. Falha da IA não é guardada.
+    chamam a IA externa de novo. Falha da IA não é guardada.
     """
     texto = texto_periodo_pelo_codigo(indicadores)
-    if not usar_ia or indicadores.financeiro.total_itens <= 0 or not _api_key_disponivel():
+    if not usar_ia or indicadores.financeiro.total_itens <= 0 or not config_ia():
         return _do_codigo(texto)
     dados = indicadores.model_dump(mode="json")
     assunto = "um mês"

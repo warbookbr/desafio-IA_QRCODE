@@ -21,7 +21,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 3.6 | Interface limpa, intuitiva e profissional | Concluída | [007](plans/done/007_2026-12-08_interface.md) |
 | 3.6.1 | Automações para quem trabalha no projeto (agentes de IA e pessoas) | Concluída | [008](plans/done/008_2026-12-08_automacoes.md) |
 | 3.7 | Corrigir o viés de marca no grupo NOVA do modelo | Concluída (não entrou no modelo) | [009](plans/done/009_2026-12-08_vies_de_marca_nova.md) |
-| 4 | IA externa opcional e plugável | A fazer | — |
+| 4 | IA externa opcional e plugável | Em andamento | [010](plans/010_2026-12-08_ia_externa.md) |
 | 5a | Agente de terminal (`agente_cli`), skills e documento de como a IA foi usada | A fazer | — |
 | 5b | Revisão final da documentação e pacote de entrega | A fazer | — |
 
@@ -75,7 +75,7 @@ O modelo classifica cortes frescos como ultraprocessados quando a descrição tr
 **Resultado:** não entrou. O grupo NOVA ganhou 3 acertos (81,9% para 82,8%), mas a categoria perdeu 2 (93,8% para 93,3%), por itens fora das carnes que caíram abaixo do limite. "Frango Sadia Supreme" continuou ultraprocessado. O experimento fica documentado para repetir ([MODELO_IA](MODELO_IA.md)).
 
 ### Fase 4 — IA externa opcional
-Conexão com qualquer serviço de IA que siga o padrão compatível com OpenAI, configurada apenas pelo `.env`. Usada só para enriquecer o texto do feedback.
+Conexão com qualquer serviço de IA que siga o padrão compatível com OpenAI, configurada apenas pelo `.env`. Usada só para enriquecer o texto do feedback. Decisão de 2026-12-08: um cliente só, no padrão OpenAI; o Gemini vira uma configuração e a `google-genai` sai das dependências.
 **Pronta quando:** com o `.env` preenchido o texto vem da IA externa; com o `.env` vazio tudo funciona igual, pelo modelo próprio.
 
 ### Fase 5a — Agente de terminal, skills e uso da IA

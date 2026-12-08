@@ -112,6 +112,22 @@ class TextoReescritoIA(BaseModel):
     texto: str = Field(..., min_length=1, max_length=2000)
 
 
+class MensagemChatIA(BaseModel):
+    """Mensagem da resposta de um serviço compatível com a OpenAI (`/chat/completions`)."""
+
+    content: str | None = None
+
+
+class EscolhaChatIA(BaseModel):
+    message: MensagemChatIA
+
+
+class RespostaChatIA(BaseModel):
+    """Envelope da resposta de `/chat/completions`; só o que o app lê."""
+
+    choices: list[EscolhaChatIA] = Field(..., min_length=1)
+
+
 class FeedbackTexto(BaseModel):
     """Texto de feedback e quem o redigiu."""
 

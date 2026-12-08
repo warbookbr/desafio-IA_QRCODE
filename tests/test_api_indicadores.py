@@ -17,7 +17,7 @@ from modules.storage.agregados import (
     consultar_itens_do_mes,
 )
 from modules.storage.perfil import ler_perfil, salvar_perfil
-from tests.test_feedback import GeminiFalso
+from tests.test_feedback import IAExternaFalsa
 
 IN_NATURA = "In natura / Minimamente processado"
 ULTRA = "Alimento ultraprocessado"
@@ -27,7 +27,7 @@ ULTRA = "Alimento ultraprocessado"
 def banco(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     db_file = tmp_path / "indicadores.db"
     monkeypatch.setenv("DATABASE_PATH", str(db_file))
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("IA_API_KEY", raising=False)
     init_db(db_file)
     return db_file
 
@@ -309,44 +309,44 @@ def test_banco_antigo_ganha_a_tabela_do_perfil(tmp_path: Path):
     assert ler_perfil(str(antigo))["pessoas"] == 2
 
 
-# --- Gemini só no texto do período salvo, com cache --------------------------------
+# --- IA externa só no texto do período salvo, com cache----------------------------
 
 
-def test_get_usa_o_gemini_uma_vez_por_conjunto_de_numeros(client, monkeypatch):
+def test_get_usa_a_ia_externa_uma_vez_por_conjunto_de_numeros(client, monkeypatch):
     _popular()
     reescrito = "Hortifruti foi o que mais pesou, com 50% do gasto."
-    gemini = GeminiFalso(monkeypatch, resposta=json.dumps({"texto": reescrito}))
+    ia = IAExternaFalsa(monkeypatch, resposta=json.dumps({"texto": reescrito}))
 
     primeira = client.get("/api/indicadores").json()["feedback"]
     segunda = client.get("/api/indicadores").json()["feedback"]
     assert primeira == segunda == {"texto": reescrito, "origem": "ia_externa"}
-    assert len(gemini.prompts) == 1
+    assert len(ia.prompts) == 1
 
     # Perfil alterado muda os números: nova reescrita, e a renda continua fora do prompt.
     client.put("/api/perfil", json={"renda_mensal": 7654.32})
     client.get("/api/indicadores")
-    assert len(gemini.prompts) == 2
-    assert "7654" not in gemini.prompts[1] and "7.654" not in gemini.prompts[1]
+    assert len(ia.prompts) == 2
+    assert "7654" not in ia.prompts[1] and "7.654" not in ia.prompts[1]
     # Nova nota também.
     _nota(9, "2026-12-08T10:00:00", [_item("Pera", 5.0)])
     client.get("/api/indicadores")
-    assert len(gemini.prompts) == 3
+    assert len(ia.prompts) == 3
 
 
-def test_simulacao_nunca_chama_o_gemini(client, monkeypatch):
+def test_simulacao_nunca_chama_a_ia_externa(client, monkeypatch):
     _popular()
-    gemini = GeminiFalso(monkeypatch, resposta=json.dumps({"texto": "R$ 200,00."}))
+    ia = IAExternaFalsa(monkeypatch, resposta=json.dumps({"texto": "R$ 200,00."}))
     corpo = client.post("/api/indicadores/simular", json={"renda_mensal": 3000.0}).json()
     assert corpo["feedback"]["origem"] == "codigo"
-    assert gemini.prompts == []
+    assert ia.prompts == []
 
 
-def test_dados_de_exemplo_nunca_chamam_o_gemini(client, monkeypatch, tmp_path):
+def test_dados_de_exemplo_nunca_chamam_a_ia_externa(client, monkeypatch, tmp_path):
     monkeypatch.setenv("DATABASE_EXEMPLO_PATH", str(tmp_path / "exemplo.db"))
     monkeypatch.setattr(dados_exemplo, "_hoje", lambda: date(2026, 12, 10))
     assert client.post("/api/exemplos").status_code == 200
-    gemini = GeminiFalso(monkeypatch, resposta=json.dumps({"texto": "Texto."}))
+    ia = IAExternaFalsa(monkeypatch, resposta=json.dumps({"texto": "Texto."}))
     corpo = client.get("/api/indicadores", headers={"X-Dados-Exemplo": "1"}).json()
     assert corpo["indicadores"]["financeiro"]["total_itens"] > 0
     assert corpo["feedback"]["origem"] == "codigo"
-    assert gemini.prompts == []
+    assert ia.prompts == []

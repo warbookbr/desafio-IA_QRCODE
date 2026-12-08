@@ -64,7 +64,7 @@ def preparar_ambiente(pasta_dados: Path) -> Path:
     os.environ["DATABASE_PATH"] = str(banco)
     # Os dados de exemplo também ficam na pasta de demonstração, nunca em data/.
     os.environ["DATABASE_EXEMPLO_PATH"] = str(pasta_dados / "exemplo.db")
-    os.environ["GEMINI_API_KEY"] = ""
+    os.environ["IA_API_KEY"] = ""
     # Libera a rota /api/scan-html, que carrega as notas de exemplo.
     os.environ["MODO_DEMONSTRACAO"] = "1"
     return banco
@@ -148,8 +148,7 @@ def criar_app_demo(
 ):
     """Prepara o ambiente, simula a SEFAZ, carrega os exemplos e devolve o app FastAPI."""
     preparar_ambiente(pasta_dados)
-    # Importa o app antes de trocar o httpx: o google-genai cria uma subclasse do
-    # httpx.AsyncClient ao ser importado.
+    # Importa o app antes de trocar o httpx, para nenhum módulo guardar o cliente simulado.
     from main import app
 
     instalar_sefaz_simulada(pasta_fixtures)

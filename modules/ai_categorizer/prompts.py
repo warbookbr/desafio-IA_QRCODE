@@ -1,4 +1,6 @@
-"""Prompts da IA externa. Hoje só o texto de feedback usa IA externa (Gemini).
+"""Prompts da IA externa (qualquer serviço compatível com a OpenAI, configurado no `.env`).
+
+Hoje só o texto de feedback usa a IA externa.
 
 Os itens são classificados pelo modelo próprio (`modelo_proprio.py`), sem prompt.
 A IA só reescreve o texto montado pelo código, a partir dos mesmos indicadores.
