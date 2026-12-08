@@ -16,6 +16,7 @@ Execute a partir da raiz do repositório (Windows PowerShell):
 |---|---|
 | Criar ambiente virtual | `python -m venv .venv` |
 | Instalar dependências (com as de desenvolvimento) | `.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt` |
+| Instalar o navegador do Gate 3 (uma vez) | `.\.venv\Scripts\python.exe -m playwright install chromium` |
 | Ativar o hook de pre-commit (uma vez por clone) | `git config core.hooksPath .githooks` |
 | Gate 1: só o que foi alterado | `.\.venv\Scripts\python.exe scripts/gates.py rapido` |
 | Gate 2: todos os testes rápidos, ruff e verificações | `.\.venv\Scripts\python.exe scripts/gates.py completo` |
@@ -54,7 +55,7 @@ Cada módulo tem uma única responsabilidade. Não misture.
 ## Regras de IA
 
 1. **Quem classifica os itens:** cache → modelo próprio (`modules/ai_categorizer/modelo_proprio.py`, sem chave e sem internet) → plano B por regras (só quando o modelo não carrega). Abaixo do limite de certeza do modelo, o item vira "Não identificado"; não adivinhe. O Gemini não classifica itens: com `GEMINI_API_KEY`, ele só redige o texto do diagnóstico.
-2. **Saída estruturada sempre:** a saída de qualquer classificador ou modelo é validada por um schema Pydantic (`schemas.py`). Nunca interprete texto livre do modelo com `split` ou regex.
+2. **Saída estruturada sempre:** a saída de qualquer classificador ou modelo é validada por um schema Pydantic (`schemas.py`). Nunca extraia dados de texto livre do modelo com `split` ou regex. A única exceção é conferir, depois de validar o schema, se o texto reescrito pela IA só cita números que o código calculou; se citar outro, o texto da IA é descartado.
 3. **Funciona sem chave:** sem `GEMINI_API_KEY`, ou se a chamada falhar, o diagnóstico usa o texto montado pelo código e tudo segue funcionando. Nenhuma tela pode quebrar por falta de IA.
 4. **Cache com origem e versão:** consulte `cache_classificacao` antes de classificar. A entrada só é reaproveitada se veio de uma origem de prioridade maior (`regras` < `modelo_proprio` < `ia_externa` < `agente`) ou da mesma origem e versão. Ao mudar as regras, troque `VERSAO_REGRAS`; o modelo ganha versão nova a cada treino.
 5. **O app nunca baixa nada:** o treino roda por `scripts/treino/` (baixa o Open Food Facts, licença ODbL) e grava o modelo em `modules/ai_categorizer/modelo/`. O recorte bruto fica em `dados_treino/`, fora do git. Itens do conjunto de avaliação (`tests/fixtures/avaliacao_itens_reais.csv`) nunca entram no treino. O limite de certeza é o de maior saldo (acertos menos erros) com piso de 80% de acerto da categoria; não afrouxe o piso. Guia completo em `docs/MODELO_IA.md`.
@@ -75,6 +76,7 @@ Cada módulo tem uma única responsabilidade. Não misture.
 Use as ferramentas de `scripts/dev/`, que não precisam de internet nem tocam no `data/app.db`:
 
 - `servidor_demo.py` sobe o painel com notas de exemplo e a SEFAZ simulada.
+- Variáveis do servidor de demonstração: `DEMO_PORT`, `DEMO_PASTA_DADOS`, `DEMO_PASTA_FIXTURES` e `DEMO_SEM_NOTAS=1` (banco vazio, para ver a oferta de dados de exemplo).
 - `auditar_interface.py` abre o painel no tamanho de desktop e de celular, salva screenshots em `auditoria_interface/` e lista erros do console e requisições com falha. Rode antes e depois do ajuste e compare.
 
 ## Nunca faça
