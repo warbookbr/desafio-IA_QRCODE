@@ -100,3 +100,41 @@ def test_servidor_demo_sem_notas_e_exemplos_na_pasta_de_demonstracao(tmp_path, m
     exemplos = cliente.get("/api/analytics", headers={"X-Dados-Exemplo": "1"}).json()
     assert exemplos["total_notas"] > 0
     assert cliente.get("/api/analytics").json()["total_notas"] == 0
+
+
+@pytest.mark.lento
+def test_captura_do_readme_grava_o_resumo_sem_a_faixa(tmp_path):
+    pytest.importorskip("playwright")
+    saida = tmp_path / "painel.png"
+    resultado = subprocess.run(
+        [sys.executable, str(RAIZ / "scripts" / "dev" / "capturar_readme.py"), "--saida", saida],
+        cwd=RAIZ,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        timeout=180,
+    )
+    saida_texto = resultado.stdout + resultado.stderr
+    assert resultado.returncode == 0, saida_texto
+    cabecalho = saida.read_bytes()[:24]
+    assert cabecalho[:8] == b"\x89PNG\r\n\x1a\n"
+    largura = int.from_bytes(cabecalho[16:20], "big")
+    altura = int.from_bytes(cabecalho[20:24], "big")
+    # Largura de desktop e recorte até "Para onde vai o dinheiro", não a página inteira.
+    assert largura == 1366
+    assert 600 < altura < 2000, altura
+
+
+def test_captura_do_readme_esconde_a_faixa_e_mede_a_secao_de_categorias():
+    from scripts.dev import capturar_readme
+
+    assert "#faixa-exemplo" in capturar_readme.CSS_SEM_FAIXA
+    assert "display: none !important" in capturar_readme.CSS_SEM_FAIXA
+    assert "#secao-categorias" in capturar_readme.MEDIR_FIM
+    assert capturar_readme.SAIDA_PADRAO == RAIZ / "docs" / "imagens" / "painel_resumo.png"
+    # Os seletores usados existem no painel.
+    html = (RAIZ / "modules" / "api_ui" / "static" / "index.html").read_text(encoding="utf-8")
+    for seletor in ("btn-exemplos", "resumo-painel", "faixa-exemplo", "secao-categorias"):
+        assert f'id="{seletor}"' in html, seletor

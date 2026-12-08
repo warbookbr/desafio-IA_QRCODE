@@ -24,6 +24,7 @@ Execute a partir da raiz do repositório (Windows PowerShell):
 | Subir a aplicação | `.\.venv\Scripts\python.exe main.py` → `http://localhost:8000` |
 | Servidor de demonstração (sem internet) | `.\.venv\Scripts\python.exe scripts/dev/servidor_demo.py` → `http://127.0.0.1:8001` |
 | Auditoria da interface | `.\.venv\Scripts\python.exe scripts/dev/auditar_interface.py` |
+| Atualizar a captura do README | `.\.venv\Scripts\python.exe scripts/dev/capturar_readme.py` → `docs/imagens/painel_resumo.png` |
 | Baixar o recorte do Open Food Facts (só para treinar) | `.\.venv\Scripts\python.exe scripts/treino/baixar_open_food_facts.py` |
 | Baixar a DESCMERC (só para o experimento do plano 006) | `.\.venv\Scripts\python.exe scripts/treino/baixar_descmerc.py` |
 | Comparar o treino com e sem a DESCMERC (não grava modelo) | `.\.venv\Scripts\python.exe scripts/treino/experimento_descmerc.py` |
@@ -81,6 +82,7 @@ Use as ferramentas de `scripts/dev/`, que não precisam de internet nem tocam no
 - `servidor_demo.py` sobe o painel com notas de exemplo e a SEFAZ simulada.
 - Variáveis do servidor de demonstração: `DEMO_PORT`, `DEMO_PASTA_DADOS`, `DEMO_PASTA_FIXTURES` e `DEMO_SEM_NOTAS=1` (banco vazio, para ver a oferta de dados de exemplo).
 - `auditar_interface.py` abre o painel no computador, no celular e em duas larguras intermediárias (1024 e 820 px), salva screenshots em `auditoria_interface/` e lista erros do console e requisições com falha. Rode antes e depois do ajuste e compare.
+- `capturar_readme.py` regrava `docs/imagens/painel_resumo.png` (Resumo com dados de exemplo, sem a faixa amarela). Rode quando o Resumo mudar de aparência; o Gate 1 lembra quando `static/` muda e a imagem não.
 
 ## Nunca faça
 
