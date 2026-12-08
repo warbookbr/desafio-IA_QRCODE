@@ -57,23 +57,38 @@ function barraDeUso(percentual) {
   return barra;
 }
 
+function valorLadoALado(valor, legenda) {
+  return el("div", {}, [
+    el("strong", { texto: valor }),
+    el("span", { classe: "detalhe", texto: legenda }),
+  ]);
+}
+
+// Mês em andamento: o mesmo período nos dois lados, só descrito (cor neutra, sem seta).
+// Mês fechado: o gasto real contra a média, com o veredito.
 function numeroDaTendencia(tend) {
   const qtd = tend.meses_anteriores.length;
-  const rotulo = `${tend.projetado ? "Projeção contra" : "Contra"} a média de ${qtd} ${qtd === 1 ? "mês anterior" : "meses anteriores"}`;
-  if (tend.poucos_dias) {
-    return numeroDoResumo(rotulo, "cedo demais", `só ${tend.dias_passados} dias passados`);
+  if (tend.em_andamento) {
+    return el("div", { classe: "numero neutro" }, [
+      el("span", { classe: "rotulo", texto: `Do dia 1 ao dia ${tend.ate_o_dia}` }),
+      el("div", { classe: "lado-a-lado" }, [
+        valorLadoALado(reais(tend.atual), "este mês"),
+        valorLadoALado(
+          reais(tend.media_anterior),
+          qtd === 1 ? "mês anterior" : `média de ${qtd} meses anteriores`,
+        ),
+      ]),
+    ]);
   }
+  const rotulo = `Contra a média de ${qtd} ${qtd === 1 ? "mês anterior" : "meses anteriores"}`;
   const subiu = tend.variacao_valor > 0;
   const variacao = tend.variacao_percentual === null
     ? reais(Math.abs(tend.variacao_valor))
     : pct(Math.abs(tend.variacao_percentual));
-  const detalhe = tend.projetado
-    ? `no ritmo atual, ${reais(tend.projecao_mes)}; média ${reais(tend.media_anterior)}`
-    : `média ${reais(tend.media_anterior)}`;
   return numeroDoResumo(
     rotulo,
     tend.variacao_valor === 0 ? "igual" : `${subiu ? "▲" : "▼"} ${variacao} ${subiu ? "acima" : "abaixo"}`,
-    detalhe,
+    `média ${reais(tend.media_anterior)}`,
     subiu ? "alta" : "baixa",
   );
 }

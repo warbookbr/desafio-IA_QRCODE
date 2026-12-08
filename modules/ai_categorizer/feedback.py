@@ -147,33 +147,35 @@ def _comparacao(variacao_percentual: float | None, media: float, meses: str) -> 
 
 
 def _frases_gasto(ind: IndicadoresPeriodo) -> list[str]:
-    """Gasto do mês e comparação: real (mês fechado) ou pela projeção (mês em andamento)."""
+    """Gasto do mês e comparação com os meses anteriores.
+
+    Mês fechado: gasto real contra a média, com veredito (acima, abaixo ou igual).
+    Mês em andamento: o mesmo período (do dia 1 até hoje) nos dois lados, só descrito,
+    sem veredito nem percentual.
+    """
     fin = ind.financeiro
     mes = nome_do_mes(ind.mes)
     total = formatar_reais(fin.total_itens)
     tend = fin.tendencia
+    quantidade = len(tend.meses_anteriores) if tend else 0
+    if tend is not None and tend.em_andamento:
+        dia = tend.ate_o_dia
+        anterior = (
+            f"no mês anterior, até o dia {dia}, foram {formatar_reais(tend.media_anterior)}"
+            if quantidade == 1
+            else f"nos {quantidade} meses anteriores, até o dia {dia}, a média foi "
+            f"{formatar_reais(tend.media_anterior)}"
+        )
+        return [
+            f"Em {mes}, até o dia {dia}, as compras somam {formatar_reais(tend.atual)}; {anterior}."
+        ]
     if ind.mes_em_andamento:
-        frases = [f"Em {mes}, as compras somam {total} até agora."]
-    else:
-        frases = [f"Em {mes}, as compras somaram {total}."]
+        return [f"Em {mes}, as compras somam {total} até agora."]
     if tend is None:
-        return frases
-    quantidade = len(tend.meses_anteriores)
+        return [f"Em {mes}, as compras somaram {total}."]
     meses = "do mês anterior" if quantidade == 1 else f"dos {quantidade} meses anteriores"
-    if tend.poucos_dias:
-        frases.append(
-            f"Com só {tend.dias_passados} dias passados, ainda é cedo para comparar com a "
-            f"média {meses}."
-        )
-    elif tend.projetado:
-        frases.append(
-            f"No ritmo atual, o mês fecharia em {formatar_reais(tend.projecao_mes or 0)}, "
-            f"{_comparacao(tend.variacao_percentual, tend.media_anterior, meses)}."
-        )
-    else:
-        comparacao = _comparacao(tend.variacao_percentual, tend.media_anterior, meses)
-        frases = [f"Em {mes}, as compras somaram {total}, {comparacao}."]
-    return frases
+    comparacao = _comparacao(tend.variacao_percentual, tend.media_anterior, meses)
+    return [f"Em {mes}, as compras somaram {total}, {comparacao}."]
 
 
 def _frase_perfil(ind: IndicadoresPeriodo) -> str | None:
@@ -183,7 +185,7 @@ def _frase_perfil(ind: IndicadoresPeriodo) -> str | None:
     meta = fin.uso_meta
     if meta is not None:
         # Com poucos dias passados, a projeção é instável: o texto não a cita.
-        projecao_estavel = meta.dias_passados >= c.MINIMO_DIAS_TENDENCIA_PROJETADA
+        projecao_estavel = meta.dias_passados >= c.MINIMO_DIAS_PROJECAO_META
         if meta.mes_em_andamento and meta.percentual_projetado is not None and projecao_estavel:
             partes.append(
                 f"você já usou {formatar_pct(meta.percentual_usado)} da meta do mês "

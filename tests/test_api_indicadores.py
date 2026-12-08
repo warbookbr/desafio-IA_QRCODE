@@ -11,7 +11,11 @@ from fastapi.testclient import TestClient
 from main import app
 from modules.api_ui import dados_exemplo, rotas_indicadores
 from modules.storage import init_db, salvar_nota_completa
-from modules.storage.agregados import consultar_agregados_mensais, consultar_itens_do_mes
+from modules.storage.agregados import (
+    consultar_agregados_mensais,
+    consultar_gastos_ate_o_dia,
+    consultar_itens_do_mes,
+)
 from modules.storage.perfil import ler_perfil, salvar_perfil
 from tests.test_feedback import GeminiFalso
 
@@ -126,20 +130,98 @@ def test_indicadores_do_mes_atual_e_de_um_mes_escolhido(client):
     ind = corpo["indicadores"]
     assert ind["mes_em_andamento"] is True
     assert ind["financeiro"]["total_itens"] == 200.0  # soma dos itens, não o valor pago
-    # Mês em andamento (10 de 31 dias): projeção 200 / 10 x 31 = 620 contra a média de 100.
+    # Mês em andamento: do dia 1 ao dia 10. Novembro só tem nota no dia 20: até o dia 10, zero.
     tend = ind["financeiro"]["tendencia"]
-    assert tend["projetado"] is True
-    assert (tend["atual"], tend["projecao_mes"]) == (200.0, 620.0)
-    assert tend["media_anterior"] == 100.0
-    assert tend["variacao_percentual"] == 520.0
+    assert (tend["em_andamento"], tend["ate_o_dia"]) == (True, 10)
+    assert (tend["atual"], tend["media_anterior"]) == (200.0, 0.0)
+    assert tend["variacao_valor"] is None and tend["variacao_percentual"] is None
+    assert tend["maiores_altas"] == []
+    assert "projecao_mes" not in tend and "projetado" not in tend
     assert ind["nutricional"]["percentual_ultraprocessados"] == 28.6  # 40 de 140
     assert ind["nutricional"]["nao_identificado"]["valor"] == 10.0
-    assert "R$ 200,00 até agora" in corpo["feedback"]["texto"]
-    assert "o mês fecharia em R$ 620,00" in corpo["feedback"]["texto"]
+    assert corpo["feedback"]["texto"].startswith(
+        "Em dezembro de 2026, até o dia 10, as compras somam R$ 200,00; no mês anterior, "
+        "até o dia 10, foram R$ 0,00."
+    )
 
     novembro = client.get("/api/indicadores", params={"mes": "2026-11"}).json()["indicadores"]
     assert novembro["financeiro"]["total_itens"] == 100.0
     assert novembro["financeiro"]["tendencia"] is None
+
+
+def _compra(numero: int, data: str, valor: float, categoria="Carnes e Proteínas"):
+    _nota(numero, f"{data}T10:00:00", [_item(f"Item {numero}", valor, categoria)])
+
+
+def test_gastos_ate_o_dia_por_mes_e_categoria(banco):
+    _compra(1, "2026-11-08", 30.0)
+    _compra(2, "2026-11-09", 70.0)
+    _compra(3, "2026-11-02", 5.0, "Hortifruti")
+    _compra(4, "2026-12-08", 40.0)
+    # O dia 8 entra (inclusive); o dia 9 não.
+    assert consultar_gastos_ate_o_dia(8) == [
+        {"mes": "2026-11", "categoria_financeira": "Carnes e Proteínas", "valor": 30.0},
+        {"mes": "2026-11", "categoria_financeira": "Hortifruti", "valor": 5.0},
+        {"mes": "2026-12", "categoria_financeira": "Carnes e Proteínas", "valor": 40.0},
+    ]
+    assert consultar_gastos_ate_o_dia(1) == []
+
+
+def test_mes_em_andamento_com_rancho_no_comeco_compara_o_mesmo_periodo(client, monkeypatch):
+    # Rancho grande no começo do mês e compras menores depois, em todos os meses.
+    _compra(1, "2026-10-03", 500.0)
+    _compra(2, "2026-10-20", 60.0)
+    _compra(3, "2026-11-02", 520.0)
+    _compra(4, "2026-11-15", 40.0)
+    _compra(5, "2026-12-04", 540.0)
+    _compra(6, "2026-12-05", 61.9)
+    monkeypatch.setattr(rotas_indicadores, "_hoje", lambda: date(2026, 12, 8))
+    corpo = client.get("/api/indicadores").json()
+    tend = corpo["indicadores"]["financeiro"]["tendencia"]
+    # Até o dia 8: 601,90 contra (500 + 520) / 2 = 510. A projeção linear diria
+    # 601,90 / 8 x 31 = 2.332,36, muito acima dos 560 que os meses fecharam.
+    assert (tend["ate_o_dia"], tend["atual"], tend["media_anterior"]) == (8, 601.9, 510.0)
+    assert tend["variacao_percentual"] is None
+    texto = corpo["feedback"]["texto"]
+    assert texto.startswith(
+        "Em dezembro de 2026, até o dia 8, as compras somam R$ 601,90; nos 2 meses "
+        "anteriores, até o dia 8, a média foi R$ 510,00."
+    )
+    assert "acima" not in texto and "abaixo" not in texto
+
+    # Mês fechado: o mês inteiro, com veredito (560 contra 560 em outubro).
+    novembro = client.get("/api/indicadores", params={"mes": "2026-11"}).json()
+    fechado = novembro["indicadores"]["financeiro"]["tendencia"]
+    assert (fechado["em_andamento"], fechado["atual"], fechado["media_anterior"]) == (
+        False,
+        560.0,
+        560.0,
+    )
+    assert fechado["variacao_valor"] == 0.0
+    assert "igual à média do mês anterior" in novembro["feedback"]["texto"]
+
+
+@pytest.mark.parametrize(
+    ("hoje", "atual", "media"),
+    [
+        # Dia 31 contra fevereiro (28 dias): fevereiro entra inteiro; janeiro até o dia 31.
+        (date(2027, 3, 31), 100.0, (150.0 + 100.0) / 2),
+        # Dia 30: fevereiro ainda inteiro; a nota de 31 de janeiro fica de fora.
+        (date(2027, 3, 30), 10.0, (150.0 + 30.0) / 2),
+    ],
+)
+def test_dia_de_hoje_maior_que_o_mes_anterior(client, monkeypatch, hoje, atual, media):
+    _compra(1, "2027-01-05", 30.0)
+    _compra(2, "2027-01-31", 70.0)
+    _compra(3, "2027-02-10", 50.0)
+    _compra(4, "2027-02-28", 100.0)
+    _compra(5, "2027-03-01", 10.0)
+    if hoje.day == 31:
+        _compra(6, "2027-03-31", 90.0)
+    monkeypatch.setattr(rotas_indicadores, "_hoje", lambda: hoje)
+    tend = client.get("/api/indicadores").json()["indicadores"]["financeiro"]["tendencia"]
+    assert tend["meses_anteriores"] == ["2027-01", "2027-02"]
+    assert (tend["ate_o_dia"], tend["atual"], tend["media_anterior"]) == (hoje.day, atual, media)
 
 
 @pytest.mark.parametrize("mes", ["2026-13", "2026-1", "dezembro", "2026-12-01"])

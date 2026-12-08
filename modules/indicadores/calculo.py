@@ -17,6 +17,7 @@ from modules.indicadores.financeiro import (
 )
 from modules.indicadores.nutricional import calcular_nutricional, percentual_ultraprocessados
 from modules.indicadores.schemas import (
+    GastoAteODia,
     IndicadoresFinanceiros,
     IndicadoresNota,
     IndicadoresPeriodo,
@@ -35,11 +36,14 @@ def calcular_indicadores_periodo(
     itens_do_mes: list[ItemAgregado],
     perfil: PerfilCasa | None,
     hoje: date,
+    gastos_ate_o_dia: list[GastoAteODia],
 ) -> IndicadoresPeriodo:
     """Indicadores do mês `mes` (AAAA-MM).
 
     `linhas`: agregados de todos os meses (o cálculo separa o mês e os anteriores).
     `itens_do_mes`: valor por item no mês. `hoje` define se o mês está em andamento.
+    `gastos_ate_o_dia`: gasto por mês e categoria do dia 1 até `hoje.day`, usado só na
+    tendência do mês em andamento (num mês fechado, pode ser vazio).
     Base dos valores: soma dos itens (`itens_nota.valor_total`).
     """
     perfil = perfil or PerfilCasa()
@@ -58,7 +62,7 @@ def calcular_indicadores_periodo(
         por_categoria=por_categoria(linhas_mes),
         divisao=divisao(linhas_mes),
         maiores_itens=maiores_itens(itens_do_mes, c.QUANTIDADE_MAIORES_ITENS),
-        tendencia=tendencia(linhas_mes, anteriores, mes, hoje),
+        tendencia=tendencia(linhas_mes, anteriores, mes, hoje, gastos_ate_o_dia),
         gasto_por_pessoa=gasto_por_pessoa(total, perfil) if total > 0 else None,
         uso_meta=uso_meta(total, perfil, mes, hoje),
         parte_renda=parte_renda(total, perfil),

@@ -52,6 +52,21 @@ class ItemAgregado(ValorClassificado):
     nome: str
 
 
+class GastoAteODia(BaseModel):
+    """Soma do valor dos itens de uma categoria num mês, do dia 1 até um dia do mês.
+
+    Base da tendência do mês em andamento (comparação do mesmo período).
+    """
+
+    mes: str = Field(..., pattern=PADRAO_MES)
+    categoria_financeira: CategoriaFinanceira
+    valor: float = Field(..., ge=0)
+
+    _categoria = field_validator("categoria_financeira", mode="before")(
+        _categoria_ou_nao_identificado
+    )
+
+
 class PerfilCasa(BaseModel):
     """Perfil opcional da casa. Pessoas: um número só OU adultos e crianças."""
 
@@ -95,38 +110,40 @@ class DivisaoGasto(BaseModel):
 
 
 class VariacaoCategoria(BaseModel):
-    """Categoria no mês contra a média dos anteriores.
+    """Categoria no mês contra a média dos anteriores, no mesmo critério da tendência.
 
-    `atual` é o gasto real até agora. Com o mês em andamento, `projecao` é o valor do mês
-    inteiro no ritmo atual, e a variação compara a projeção (não o gasto parcial).
+    Mês fechado: `atual` é o gasto do mês e há variação. Mês em andamento: `atual` e
+    `media_anterior` vão do dia 1 até `TendenciaGasto.ate_o_dia`, e a variação fica nula
+    (só descreve, sem veredito).
     """
 
     categoria: CategoriaFinanceira
     atual: float
-    projecao: float | None = None
     media_anterior: float
-    variacao_valor: float
-    variacao_percentual: float | None
+    variacao_valor: float | None = None
+    variacao_percentual: float | None = None
 
 
 class TendenciaGasto(BaseModel):
     """Gasto do mês contra a média de até 3 meses anteriores com notas.
 
-    Mês fechado: compara o gasto real (`projetado` falso). Mês em andamento: compara a
-    projeção do mês (`projetado` verdadeiro, valor em `projecao_mes`). Com poucos dias
-    passados (`poucos_dias`), a projeção é instável: sem variação e sem categorias.
+    Mês fechado (`em_andamento` falso): compara o gasto real do mês com a média dos meses
+    inteiros e dá o veredito (`variacao_valor`, `variacao_percentual`, `maiores_altas`).
+
+    Mês em andamento (`em_andamento` verdadeiro): compara o mesmo período. `atual` é o
+    gasto do dia 1 até `ate_o_dia` (hoje, inclusive) e `media_anterior` é a média do gasto
+    do dia 1 até o mesmo dia nos meses anteriores (mês mais curto que `ate_o_dia`: o mês
+    inteiro). Só descreve: variação nula e `maiores_altas` vazia. Não há projeção: compras
+    em blocos (um rancho grande e compras menores) tornam a projeção linear enganosa.
     """
 
     meses_anteriores: list[str]
+    em_andamento: bool = False
+    ate_o_dia: int | None = None
     atual: float
-    projetado: bool = False
-    projecao_mes: float | None = None
-    dias_passados: int | None = None
-    dias_no_mes: int
-    poucos_dias: bool = False
     media_anterior: float
-    variacao_valor: float | None
-    variacao_percentual: float | None
+    variacao_valor: float | None = None
+    variacao_percentual: float | None = None
     por_categoria: list[VariacaoCategoria]
     maiores_altas: list[VariacaoCategoria]
 

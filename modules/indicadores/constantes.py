@@ -54,10 +54,13 @@ IDADE_MAXIMA_CRIANCA = 12
 MESES_ANTERIORES_TENDENCIA = 3
 MINIMO_MESES_TENDENCIA = 2
 
-# Mês em andamento: a tendência compara a projeção do mês (gasto até hoje dividido pelos
-# dias passados, vezes os dias do mês, a mesma conta da meta) com a média dos anteriores.
-# Com menos dias que isto, a projeção fica instável e a tendência do gasto não é mostrada.
-MINIMO_DIAS_TENDENCIA_PROJETADA = 7
+# Mês em andamento: a tendência compara o mesmo período (do dia 1 até hoje contra o dia 1
+# até o mesmo dia dos meses anteriores) e só descreve, sem veredito. Não há projeção:
+# compras em blocos (um rancho grande e compras menores) tornam a projeção enganosa.
+
+# Uso da meta: a projeção do mês (marcada como estimativa) só entra no texto com pelo
+# menos estes dias passados; antes disso, é instável demais.
+MINIMO_DIAS_PROJECAO_META = 7
 
 # Quantas linhas mostrar nas listas de destaque.
 QUANTIDADE_MAIORES_ITENS = 5

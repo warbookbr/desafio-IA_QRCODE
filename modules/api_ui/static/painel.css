@@ -79,6 +79,8 @@ button.link {
 .numero .detalhe { display: block; font-size: 0.8rem; color: var(--muted); }
 .numero.alta strong { color: #b91c1c; }
 .numero.baixa strong { color: #2e7d32; }
+.numero.neutro strong { color: var(--text); }
+.lado-a-lado { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
 
 .barra-uso { height: 6px; margin-top: 0.4rem; background: var(--border); border-radius: 3px; overflow: hidden; }
 .barra-uso .cheio { height: 100%; background: var(--accent); }

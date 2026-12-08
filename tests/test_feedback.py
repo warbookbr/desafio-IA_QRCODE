@@ -16,7 +16,7 @@ from modules.ai_categorizer.feedback import (
     texto_periodo_pelo_codigo,
 )
 from modules.indicadores import PerfilCasa, calcular_indicadores_periodo
-from tests.test_indicadores import ANTERIORES, DEZEMBRO, HOJE, ITENS_DEZEMBRO
+from tests.test_indicadores import ANTERIORES, ATE_DIA_10, DEZEMBRO, HOJE, ITENS_DEZEMBRO, ate
 
 RENDA = 7654.32
 
@@ -29,13 +29,14 @@ def sem_chave(monkeypatch: pytest.MonkeyPatch, tmp_path):
     monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "feedback.db"))
 
 
-def _indicadores(perfil=None, linhas=None, itens=None, hoje=HOJE):
+def _indicadores(perfil=None, linhas=None, itens=None, hoje=HOJE, ate_o_dia=None):
     return calcular_indicadores_periodo(
         "2026-12",
         DEZEMBRO + ANTERIORES if linhas is None else linhas,
         ITENS_DEZEMBRO if itens is None else itens,
         perfil,
         hoje,
+        ATE_DIA_10 if ate_o_dia is None else ate_o_dia,
     )
 
 
@@ -66,9 +67,8 @@ def test_formatacao_brasileira():
 
 
 TEXTO_ANDAMENTO = (
-    "Em dezembro de 2026, as compras somam R$ 400,00 até agora. "
-    "No ritmo atual, o mês fecharia em R$ 1.240,00, 396% acima da média dos 2 meses "
-    "anteriores (R$ 250,00). "
+    "Em dezembro de 2026, até o dia 10, as compras somam R$ 400,00; nos 2 meses anteriores, "
+    "até o dia 10, a média foi R$ 170,00. "
     "Nos alimentos identificados, 40% do valor foi para ultraprocessados (faixa de atenção), "
     "e o que mais pesou foi Biscoito. "
     "Você já usou 40% da meta do mês (124% se o ritmo continuar), e as compras foram 5% da "
@@ -102,12 +102,35 @@ def test_texto_de_mes_fechado_compara_o_gasto_real():
     )
 
 
-def test_texto_com_poucos_dias_nao_compara_nem_projeta():
+def test_texto_do_mes_em_andamento_so_descreve():
+    # Rancho grande no começo, aqui e nos meses anteriores: até o dia 3, comparação justa.
+    ate_dia_3 = [
+        ate("2026-12", "Carnes e Proteínas", 400.0),
+        ate("2026-11", "Carnes e Proteínas", 380.0),
+        ate("2026-09", "Carnes e Proteínas", 360.0),
+    ]
     perfil = PerfilCasa(meta_mensal=1000, renda_mensal=8000)
-    texto = texto_periodo_pelo_codigo(_indicadores(perfil, hoje=date(2026, 12, 3)))
-    assert "Com só 3 dias passados, ainda é cedo para comparar com a média dos 2 meses" in texto
-    assert "ritmo" not in texto
+    ind = _indicadores(perfil, hoje=date(2026, 12, 3), ate_o_dia=ate_dia_3)
+    texto = texto_periodo_pelo_codigo(ind)
+    assert texto.startswith(
+        "Em dezembro de 2026, até o dia 3, as compras somam R$ 400,00; nos 2 meses "
+        "anteriores, até o dia 3, a média foi R$ 370,00."
+    )
+    # Sem veredito: nada de acima, abaixo, percentual de variação, altas ou projeção.
+    frase_do_gasto = texto.split(". ")[0]
+    for palavra in ("acima", "abaixo", "igual", "%", "alta", "ritmo", "fecharia"):
+        assert palavra not in frase_do_gasto
+    # A meta não muda: com poucos dias, sem a projeção (estimativa) no texto.
     assert "Você já usou 40% da meta do mês, e as compras foram 5% da renda da casa." in texto
+
+
+def test_texto_do_mes_em_andamento_com_um_mes_anterior():
+    linhas = DEZEMBRO + [ln for ln in ANTERIORES if ln.mes == "2026-11"]
+    texto = texto_periodo_pelo_codigo(_indicadores(linhas=linhas))
+    assert texto.startswith(
+        "Em dezembro de 2026, até o dia 10, as compras somam R$ 400,00; no mês anterior, "
+        "até o dia 10, foram R$ 130,00."
+    )
 
 
 def test_texto_so_com_a_renda_cita_a_referencia_do_ibge():
@@ -154,13 +177,13 @@ def test_renda_em_reais_nunca_vai_no_prompt(monkeypatch):
     assert "renda_mensal" not in prompt
 
 
-REESCRITO = "Em dezembro de 2026 você gastou R$ 400,00 até agora; o mês fecharia em R$ 1.240,00."
+REESCRITO = "Até o dia 10 de dezembro de 2026 você gastou R$ 400,00; a média foi R$ 170,00."
 
 
 def test_com_chave_o_gemini_reescreve(monkeypatch):
     base = texto_periodo_pelo_codigo(_indicadores())
     GeminiFalso(monkeypatch, resposta=json.dumps({"texto": REESCRITO}))
-    assert "R$ 400,00" in base and "R$ 1.240,00" in base
+    assert "R$ 400,00" in base and "R$ 170,00" in base
 
     resultado = feedback_periodo(_indicadores(), usar_ia=True)
     assert resultado.origem.value == "ia_externa"

@@ -6,6 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from modules.indicadores import (
+    GastoAteODia,
     ItemAgregado,
     LinhaAgregada,
     PerfilCasa,
@@ -82,13 +83,38 @@ ANTERIORES = [
 ]
 
 
-def periodo(perfil=None, linhas=None, itens=None, mes="2026-12", hoje=HOJE):
+def ate(mes, categoria, valor):
+    return GastoAteODia(mes=mes, categoria_financeira=categoria, valor=valor)
+
+
+# Gasto do dia 1 até o dia 10 (HOJE), como a consulta do `storage` devolve.
+# Dezembro: todas as notas até agora (400). Setembro: rancho grande no começo, 200 de
+# carnes e 10 de lanches (210). Novembro: 80 de carnes e 50 de lanches (130).
+# Média até o dia 10: (210 + 130) / 2 = 170. Agosto fica fora da janela.
+ATE_DIA_10 = [
+    ate("2026-12", "Hortifruti", 60.0),
+    ate("2026-12", "Carnes e Proteínas", 100.0),
+    ate("2026-12", "Lanches e Doces", 80.0),
+    ate("2026-12", "Bebidas", 60.0),
+    ate("2026-12", "Limpeza e Higiene", 50.0),
+    ate("2026-12", "Utilidades e Outros", 30.0),
+    ate("2026-12", NAO_ID, 20.0),
+    ate("2026-09", "Carnes e Proteínas", 200.0),
+    ate("2026-09", "Lanches e Doces", 10.0),
+    ate("2026-11", "Carnes e Proteínas", 80.0),
+    ate("2026-11", "Lanches e Doces", 50.0),
+    ate("2026-08", "Hortifruti", 9999.0),
+]
+
+
+def periodo(perfil=None, linhas=None, itens=None, mes="2026-12", hoje=HOJE, ate_o_dia=None):
     return calcular_indicadores_periodo(
         mes,
         DEZEMBRO + ANTERIORES if linhas is None else linhas,
         ITENS_DEZEMBRO if itens is None else itens,
         perfil,
         hoje,
+        ATE_DIA_10 if ate_o_dia is None else ate_o_dia,
     )
 
 
@@ -125,19 +151,19 @@ FECHADO = date(2027, 1, 5)  # dezembro já fechado
 
 
 def test_tendencia_de_mes_fechado_compara_o_gasto_real():
+    # Mês fechado: o gasto do mês inteiro (as linhas de "até o dia" não entram).
     tend = periodo(hoje=FECHADO).financeiro.tendencia
     assert tend is not None
     assert tend.meses_anteriores == ["2026-09", "2026-11"]
-    assert tend.projetado is False
-    assert tend.projecao_mes is None
-    assert tend.poucos_dias is False
+    assert (tend.em_andamento, tend.ate_o_dia) == (False, None)
     assert tend.atual == 400.0
     assert tend.media_anterior == 250.0
     assert tend.variacao_valor == 150.0
     assert tend.variacao_percentual == 60.0
     # Lanches: 80 contra (30 + 100) / 2 = 65 -> +15. Carnes: 100 contra 185 -> -85.
     lanches = next(v for v in tend.por_categoria if v.categoria.value == "Lanches e Doces")
-    assert (lanches.media_anterior, lanches.variacao_valor, lanches.projecao) == (65.0, 15.0, None)
+    assert (lanches.atual, lanches.media_anterior) == (80.0, 65.0)
+    assert (lanches.variacao_valor, lanches.variacao_percentual) == (15.0, 23.1)
     # Maiores altas: Hortifruti +60, Limpeza +50, Bebidas +60 -> ordenadas pelo valor.
     assert [a.categoria.value for a in tend.maiores_altas] == [
         "Bebidas",
@@ -146,50 +172,42 @@ def test_tendencia_de_mes_fechado_compara_o_gasto_real():
     ]
 
 
-def test_tendencia_de_mes_em_andamento_compara_a_projecao():
-    # 10 de 31 dias: projeção = 400 / 10 x 31 = 1240, contra a média de 250.
+def test_tendencia_de_mes_em_andamento_compara_o_mesmo_periodo():
+    # Dia 10: 400 até hoje contra a média até o dia 10 dos anteriores, (210 + 130) / 2.
     tend = periodo().financeiro.tendencia
     assert tend is not None
-    assert tend.projetado is True
-    assert (tend.dias_passados, tend.dias_no_mes) == (10, 31)
-    assert tend.atual == 400.0
-    assert tend.projecao_mes == 1240.0
-    assert tend.variacao_valor == 990.0
-    assert tend.variacao_percentual == 396.0
-    # Lanches: 80 / 10 x 31 = 248 contra 65 -> +183 (281,5%).
-    lanches = next(v for v in tend.por_categoria if v.categoria.value == "Lanches e Doces")
-    assert (lanches.atual, lanches.projecao) == (80.0, 248.0)
-    assert (lanches.variacao_valor, lanches.variacao_percentual) == (183.0, 281.5)
-    # Bebidas e Hortifruti: 60 -> 186 (média 0); Lanches +183 passa Limpeza (50 -> 155).
-    assert [(a.categoria.value, a.variacao_valor) for a in tend.maiores_altas] == [
-        ("Bebidas", 186.0),
-        ("Hortifruti", 186.0),
-        ("Lanches e Doces", 183.0),
+    assert (tend.em_andamento, tend.ate_o_dia) == (True, 10)
+    assert tend.meses_anteriores == ["2026-09", "2026-11"]
+    assert (tend.atual, tend.media_anterior) == (400.0, 170.0)
+    # Só descreve: sem variação, sem percentual e sem maiores altas.
+    assert tend.variacao_valor is None and tend.variacao_percentual is None
+    assert tend.maiores_altas == []
+
+
+def test_categorias_do_mes_em_andamento_sem_veredito():
+    tend = periodo().financeiro.tendencia
+    # Do maior gasto até hoje para o menor; a média é do mesmo período.
+    assert [(v.categoria.value, v.atual, v.media_anterior) for v in tend.por_categoria][:3] == [
+        ("Carnes e Proteínas", 100.0, 140.0),
+        ("Lanches e Doces", 80.0, 30.0),
+        ("Bebidas", 60.0, 0.0),
+    ]
+    assert all(
+        v.variacao_valor is None and v.variacao_percentual is None for v in tend.por_categoria
+    )
+    assert "Hortifruti" not in [
+        v.categoria.value for v in tend.por_categoria if v.media_anterior > 0
     ]
 
 
-@pytest.mark.parametrize(
-    ("dia", "poucos"),
-    [
-        (1, True),
-        (c.MINIMO_DIAS_TENDENCIA_PROJETADA - 1, True),
-        (c.MINIMO_DIAS_TENDENCIA_PROJETADA, False),
-    ],
-)
-def test_tendencia_com_poucos_dias_nao_mostra_variacao(dia, poucos):
-    tend = periodo(hoje=date(2026, 12, dia)).financeiro.tendencia
+def test_tendencia_de_mes_em_andamento_ja_aparece_no_primeiro_dia():
+    # Sem projeção, não há por que esconder a tendência nos primeiros dias.
+    ate_dia_1 = [ate("2026-12", "Hortifruti", 30.0), ate("2026-11", "Hortifruti", 45.0)]
+    tend = periodo(hoje=date(2026, 12, 1), ate_o_dia=ate_dia_1).financeiro.tendencia
     assert tend is not None
-    assert tend.projetado is True
-    assert tend.poucos_dias is poucos
-    if poucos:
-        assert tend.variacao_valor is None and tend.variacao_percentual is None
-        assert tend.projecao_mes is None
-        assert tend.por_categoria == [] and tend.maiores_altas == []
-        assert (tend.atual, tend.media_anterior) == (400.0, 250.0)
-    else:
-        # 7 de 31 dias: 400 / 7 x 31 = 1771,43.
-        assert tend.projecao_mes == 1771.43
-        assert tend.variacao_valor == 1521.43
+    assert (tend.ate_o_dia, tend.atual) == (1, 30.0)
+    # Setembro tem notas, mas nenhuma até o dia 1: entra com zero na média.
+    assert tend.media_anterior == 22.5
 
 
 def test_tendencia_de_ultraprocessados_nao_e_projetada():

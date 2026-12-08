@@ -118,7 +118,7 @@ Base: valor gasto em alimentos, sem os itens "Não identificado" (o painel infor
 
 **Feito (2026-12-08, branch `fase3-ajustes`), aprovados pelo usuário:**
 
-1. **Tendência do mês em andamento pelo ritmo:** compara a projeção do mês (mesma conta da meta) com a média dos anteriores, no total e por categoria (`projetado`, `projecao_mes`, `projecao`). Mês fechado compara o valor real. Com menos de 7 dias (`MINIMO_DIAS_TENDENCIA_PROJETADA`), não há variação (`poucos_dias`) e o texto diz que é cedo. Ultraprocessados não são projetados.
+1. **Tendência do mês em andamento pelo mesmo período, sem veredito** (substitui a projeção, que foi a primeira versão deste ajuste): o gasto do dia 1 até hoje contra a média do dia 1 até o mesmo dia nos meses anteriores com notas (mês anterior mais curto entra inteiro), no total e por categoria, com a consulta no `storage` (`consultar_gastos_ate_o_dia`). No mês em andamento a tendência só descreve (`em_andamento`, `ate_o_dia`; sem variação, percentual nem maiores altas) e o cartão mostra os dois valores em cor neutra; o veredito fica para o mês fechado, pelo gasto real. Saíram `projetado`, `projecao_mes`, `poucos_dias`, `projecao` por categoria e `MINIMO_DIAS_TENDENCIA_PROJETADA`. **Motivo:** compras de mercado vêm em blocos (um rancho grande e compras menores), e a projeção linear superestimava muito (R$ 61,90 no dia 5 virava "R$ 239,86, 369% acima" no dia 8). A projeção fica só no uso da meta, marcada como estimativa. Ultraprocessados não mudam.
 2. **Gemini só no texto do período salvo, com cache:** simulação e dados de exemplo usam o texto do código; o `GET /api/indicadores` reaproveita o texto guardado em `cache_texto_ia` (hash dos indicadores do prompt + versão do prompt + modelo). Falha não é guardada.
 3. **Textos curtos:** período em 3 ou 4 frases, nota em 2 ou 3, sem travessões e sem repetir os avisos de `limites`; o prompt pede o mesmo tamanho.
 
@@ -133,7 +133,7 @@ Base: valor gasto em alimentos, sem os itens "Não identificado" (o painel infor
 | Itens dispensáveis | Lanches e Doces e Bebidas (exceto água, café e erva-mate, que o grupo NOVA in natura já identifica); Utilidades e Outros fica à parte | Confirmado em 2026-12-08 |
 | Faixas de ultraprocessados (parte do valor em alimentos) | Até 20% bom, 20% a 40% atenção, acima de 40% alto | Confirmado em 2026-12-08 |
 | Peso das crianças no gasto por pessoa | Adulto 1; criança (até 12 anos) 0,5 | Confirmado em 2026-12-08 |
-| Comparação de tendência | Mês atual contra a média de até 3 meses anteriores; só aparece com pelo menos 2 meses. Mês em andamento: pela projeção do mês | Confirmado em 2026-12-08; projeção aprovada na revisão |
+| Comparação de tendência | Mês atual contra a média de até 3 meses anteriores; só aparece com pelo menos 2 meses. Mês em andamento: mesmo período (dia 1 até hoje), sem veredito; veredito só em mês fechado | Confirmado em 2026-12-08; projeção aprovada na revisão e trocada pelo mesmo período (2026-12-08) |
 | IA externa no texto do período | Só no texto do período salvo, com cache no SQLite; nunca na simulação nem nos exemplos | Aprovado na revisão (2026-12-08) |
 | Perfil da casa | Opcional, uma linha no SQLite, com simulação sem salvar; renda nunca vai para IA externa | Confirmado em 2026-12-08 |
 | Dados de exemplo | Banco separado, ativado por botão, com aviso visível | Confirmado em 2026-12-08 |

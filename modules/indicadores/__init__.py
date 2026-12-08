@@ -4,7 +4,9 @@ Recebe os agregados do `storage` e o perfil da casa; devolve schemas Pydantic.
 """
 
 from modules.indicadores.calculo import calcular_indicadores_nota, calcular_indicadores_periodo
+from modules.indicadores.comum import dias_passados_se_em_andamento
 from modules.indicadores.schemas import (
+    GastoAteODia,
     IndicadoresNota,
     IndicadoresPeriodo,
     ItemAgregado,
@@ -13,6 +15,7 @@ from modules.indicadores.schemas import (
 )
 
 __all__ = [
+    "GastoAteODia",
     "IndicadoresNota",
     "IndicadoresPeriodo",
     "ItemAgregado",
@@ -20,4 +23,5 @@ __all__ = [
     "PerfilCasa",
     "calcular_indicadores_nota",
     "calcular_indicadores_periodo",
+    "dias_passados_se_em_andamento",
 ]
