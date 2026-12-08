@@ -17,7 +17,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 1.5 | Qualidade: gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code | Concluída | [003](plans/done/003_2026-12-08_qualidade_gates.md) |
 | 2 | Modelo de IA próprio para categorizar itens | Concluída | [004](plans/done/004_2026-12-08_modelo_ia_proprio.md) |
 | 3 | Feedback financeiro e nutricional + monitoramento | Concluída | [005](plans/done/005_2026-12-08_feedback_monitoramento.md) |
-| 3.5 | Ampliar o treino do modelo com a DESCMERC (experimento medido) | A fazer | — |
+| 3.5 | Ampliar o treino do modelo com a DESCMERC (experimento medido) | Em andamento | [006](plans/006_2026-12-08_descmerc_no_treino.md) |
 | 4 | IA externa opcional e plugável | A fazer | — |
 | 5 | Documentação, skills e entrega | A fazer | — |
 
