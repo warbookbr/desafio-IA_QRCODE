@@ -6,7 +6,7 @@ from datetime import datetime
 import httpx
 from bs4 import BeautifulSoup
 
-from modules.qr_sefaz.decoder import extrair_chave_acesso, validar_url_sefaz
+from modules.qr_sefaz.decoder import DOMINIO_OFICIAL, extrair_chave_acesso, validar_url_sefaz
 from modules.qr_sefaz.erros import LinkInvalido, NotaNaoEncontrada, SefazIndisponivel
 from modules.qr_sefaz.schemas import ItemNota, NotaFiscalExtraida
 
@@ -195,6 +195,15 @@ def parse_nfce_html(
     )
 
 
+async def _validar_salto(request: httpx.Request) -> None:
+    """Confere cada requisição, inclusive as de redirecionamento, contra os domínios aceitos."""
+    host = (request.url.host or "").lower()
+    if request.url.scheme not in ("http", "https") or not host.endswith(DOMINIO_OFICIAL):
+        raise LinkInvalido(
+            f"A SEFAZ redirecionou para '{host}', que não é um site oficial da SEFAZ (.gov.br)."
+        )
+
+
 async def buscar_e_extrair_nfce(url: str, timeout: float = 15.0) -> NotaFiscalExtraida:
     """Consulta a URL da SEFAZ e retorna os dados estruturados da NFC-e."""
     url_valida = validar_url_sefaz(url)
@@ -202,7 +211,10 @@ async def buscar_e_extrair_nfce(url: str, timeout: float = 15.0) -> NotaFiscalEx
 
     try:
         async with httpx.AsyncClient(
-            headers=BROWSER_HEADERS, follow_redirects=True, timeout=timeout
+            headers=BROWSER_HEADERS,
+            follow_redirects=True,
+            timeout=timeout,
+            event_hooks={"request": [_validar_salto]},
         ) as client:
             response = await client.get(url_valida)
     except httpx.TimeoutException as exc:
@@ -223,7 +235,4 @@ async def buscar_e_extrair_nfce(url: str, timeout: float = 15.0) -> NotaFiscalEx
         raise SefazIndisponivel(
             f"A SEFAZ está com problemas (código {response.status_code}). Tente de novo mais tarde."
         )
-    # Redirecionamentos não podem levar para fora dos portais oficiais.
-    validar_url_sefaz(str(response.url))
-
     return parse_nfce_html(response.text, url_origem=url_valida, chave_hint=chave)

@@ -223,3 +223,30 @@ def test_buscar_nao_segue_redirecionamento_para_fora_da_sefaz(sefaz_simulada):
     sefaz_simulada(handler)
     with pytest.raises(LinkInvalido, match="site-falso.com"):
         asyncio.run(buscar_e_extrair_nfce(URL_NOTA_6_ITENS))
+
+
+def test_buscar_valida_salto_intermediario_mesmo_voltando_para_a_sefaz(sefaz_simulada):
+    def handler(req):
+        if req.url.host == "www.sefaz.rs.gov.br":
+            return httpx.Response(302, headers={"Location": "https://rastreador.exemplo.com/x"})
+        if req.url.host == "rastreador.exemplo.com":
+            return httpx.Response(302, headers={"Location": URL_NOTA_6_ITENS})
+        return httpx.Response(200, text=ler_fixture("nfce_rs_6_itens.html"))
+
+    chamadas = sefaz_simulada(handler)
+    with pytest.raises(LinkInvalido, match="rastreador.exemplo.com"):
+        asyncio.run(buscar_e_extrair_nfce(URL_NOTA_6_ITENS))
+    assert len(chamadas) == 1  # o salto proibido nem chega a ser enviado
+
+
+def test_buscar_segue_redirecionamento_entre_portais_oficiais(sefaz_simulada):
+    def handler(req):
+        if req.url.host == "www.sefaz.rs.gov.br":
+            return httpx.Response(
+                302, headers={"Location": "https://nfce.sefaz.rs.gov.br/consulta"}
+            )
+        return httpx.Response(200, text=ler_fixture("nfce_rs_6_itens.html"))
+
+    sefaz_simulada(handler)
+    nota = asyncio.run(buscar_e_extrair_nfce(URL_NOTA_6_ITENS))
+    assert len(nota.itens) == 6
