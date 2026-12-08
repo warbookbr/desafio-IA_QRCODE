@@ -18,7 +18,6 @@ const ORIGENS = {
   agente: ["por um agente", "Agente"],
 };
 const NAO_IDENTIFICADO = "Não identificado";
-const CERTEZA_BAIXA = 0.6;
 
 const porcento = (certeza) => `${Math.round(certeza * 100)}%`;
 const itens = (n) => `${n} ${n === 1 ? "item" : "itens"}`;
@@ -98,7 +97,8 @@ function celulaCerteza(item, maioria) {
   const certeza = item.certeza_categoria;
   if (certeza === null || certeza === undefined) {
     filhos.push(el("span", { classe: "texto-apoio", texto: "—" }));
-  } else if (certeza < CERTEZA_BAIXA) {
+  } else if (item.certeza_baixa) {
+    // O limite vem da API (`certeza_baixa`), o mesmo que manda o item para a revisão do agente.
     filhos.push(el("span", { classe: "selo selo-atencao", texto: `${porcento(certeza)} · baixa` }));
   } else {
     filhos.push(el("span", { texto: porcento(certeza) }));

@@ -2,7 +2,7 @@
 
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class CategoriaFinanceira(str, Enum):
@@ -144,3 +144,46 @@ class ContagemProcedencia(BaseModel):
     origem: OrigemClassificacao | None
     quantidade: int = Field(..., ge=1)
     do_cache: int = Field(..., ge=0)
+
+
+# Abaixo deste valor, a certeza do modelo na categoria é "baixa": o painel mostra o selo
+# "baixa" e o agente de terminal recebe o item para revisar. Fonte única do número.
+LIMITE_CERTEZA_BAIXA = 0.6
+
+
+class MotivoRevisao(str, Enum):
+    """Por que um item foi listado para o agente revisar."""
+
+    NAO_IDENTIFICADO = "nao_identificado"
+    CERTEZA_BAIXA = "certeza_baixa"
+
+
+class ClassificacaoAgente(BaseModel):
+    """Classificação de um item gravada por um agente de terminal.
+
+    Só aceita categorias e grupos NOVA válidos: "Não identificado" é recusado (o agente
+    deixa o item de fora se não souber). `eh_alimento` sai do grupo NOVA.
+    """
+
+    descricao_original: str = Field(..., min_length=1)
+    categoria_financeira: CategoriaFinanceira
+    classificacao_nutricional: ClassificacaoNOVA
+    nome_padronizado: str | None = Field(default=None, min_length=1)
+
+    @field_validator("categoria_financeira")
+    @classmethod
+    def _categoria_identificada(cls, valor: CategoriaFinanceira) -> CategoriaFinanceira:
+        if valor == CategoriaFinanceira.NAO_IDENTIFICADO:
+            raise ValueError("use uma categoria; deixe o item de fora se não souber")
+        return valor
+
+    @field_validator("classificacao_nutricional")
+    @classmethod
+    def _grupo_identificado(cls, valor: ClassificacaoNOVA) -> ClassificacaoNOVA:
+        if valor == ClassificacaoNOVA.NAO_IDENTIFICADO:
+            raise ValueError("use um grupo NOVA; deixe o item de fora se não souber")
+        return valor
+
+    @property
+    def eh_alimento(self) -> bool:
+        return self.classificacao_nutricional != ClassificacaoNOVA.NAO_APLICAVEL

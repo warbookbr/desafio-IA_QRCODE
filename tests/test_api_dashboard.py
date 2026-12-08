@@ -257,7 +257,7 @@ def test_detalhe_da_nota_tem_destaques_procedencia_e_certeza():
     for origem in ("modelo_proprio", "regras", "ia_externa", "agente"):
         assert f"{origem}:" in codigo
     assert "numeros-nota" in codigo and "procedencia" in codigo
-    assert '"Certeza"' in codigo and "CERTEZA_BAIXA = 0.6" in codigo and "· baixa" in codigo
+    assert '"Certeza"' in codigo and "item.certeza_baixa" in codigo and "· baixa" in codigo
     assert "O modelo não teve certeza" in codigo
     # O histórico abre o mesmo detalhe, buscado na API.
     notas = (PASTA_STATIC / "notas.js").read_text(encoding="utf-8")

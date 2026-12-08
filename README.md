@@ -60,7 +60,7 @@ O painel tem três áreas, no menu do topo.
 **Notas:** leia uma nota pelo botão **Ler nota**, colando o link do QR Code, enviando uma foto ou usando a câmera. A nota lida mostra:
 
 - os destaques da compra e uma frase que a interpreta;
-- quem classificou os itens (modelo próprio, regras ou cache);
+- quem classificou os itens (modelo próprio, regras, um agente de terminal ou cache);
 - a tabela dos itens com a categoria, o grupo NOVA e a certeza do modelo. "Não identificado" quer dizer que o modelo não teve certeza.
 
 **Perfil da casa (opcional):** com a renda, quem mora na casa e uma meta de gasto, aparecem o gasto por pessoa, quanto da meta já foi usado e quanto da renda vai para o mercado.
@@ -86,6 +86,19 @@ Os itens são classificados por um modelo pequeno, treinado neste projeto, que j
 A IA externa (opcional) hoje só redige o texto do resumo; ela não classifica itens. Para usá-la também nos itens que ficam como "Não identificado", veja [Como usar a IA externa também nos itens incertos](docs/MODELO_IA.md#como-usar-a-ia-externa-também-nos-itens-incertos).
 
 Como o modelo foi criado, quanto acerta e como melhorar: [`docs/MODELO_IA.md`](docs/MODELO_IA.md).
+
+## Usar com um agente de terminal
+
+Um agente de IA de terminal (por exemplo, Claude Code ou Antigravity) pode operar o app pela linha de comando. Ele lê a nota, revisa só os itens que o modelo deixou como "Não identificado" ou com certeza baixa e conversa com você sobre as compras a partir dos números do resumo.
+
+```powershell
+.\.venv\Scripts\python.exe -m modules.agente_cli ler-nota --link "link do QR Code"
+.\.venv\Scripts\python.exe -m modules.agente_cli revisar
+.\.venv\Scripts\python.exe -m modules.agente_cli classificar --arquivo itens.json
+.\.venv\Scripts\python.exe -m modules.agente_cli resumo --mes 2026-12
+```
+
+A saída é sempre JSON. A classificação do agente aparece no painel como "Agente" e vale para as próximas notas com o mesmo item. Peça ao agente para seguir a skill [`.agents/skills/operar-app-terminal/SKILL.md`](.agents/skills/operar-app-terminal/SKILL.md).
 
 ## Configuração opcional
 
@@ -113,6 +126,7 @@ Comece pelo [`AGENTS.md`](AGENTS.md): ele tem os comandos, as regras do projeto 
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Como o app é montado e por quê |
 | [`docs/BASE_CONTRACT.md`](docs/BASE_CONTRACT.md) | Requisitos e os testes de cada um |
 | [`docs/plans/`](docs/plans/README.md) | Plano de cada fase |
+| [`docs/USO_DA_IA.md`](docs/USO_DA_IA.md) | Como a IA foi usada na criação do projeto |
 | [`docs/pesquisa/`](docs/pesquisa/README.md) | Pesquisas que embasaram as decisões |
 
 ## Licenças de terceiros

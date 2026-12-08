@@ -57,6 +57,23 @@ def _processar_nota_extraida(nota: NotaFiscalExtraida) -> dict[str, Any]:
     return resposta_de_leitura(False, salva)
 
 
+async def ler_nota_pelo_link(link: str) -> dict[str, Any]:
+    """Lê a nota do link do QR Code: devolve a já gravada ou busca na SEFAZ e grava.
+
+    Usada pela rota `/api/scan` e pelo agente de terminal (`agente_cli`). Erros de leitura
+    saem como `ErroLeituraNota`, com mensagem clara.
+    """
+    url_valida = validar_url_sefaz(link)
+    existente = buscar_nota_por_chave(extrair_chave_acesso(url_valida))
+    if existente:
+        return resposta_de_leitura(True, existente)
+
+    nota = await buscar_e_extrair_nfce(url_valida)
+    # A classificação pode demorar (modelo próprio): roda fora do laço de eventos para
+    # não travar as outras requisições.
+    return await run_in_threadpool(_processar_nota_extraida, nota)
+
+
 @router.get("/health")
 def health_check() -> dict[str, str]:
     """Verifica a disponibilidade da API."""
@@ -80,19 +97,9 @@ async def escanear_nfce(
             target_url = decodificar_qr_bytes(await file.read())
         else:
             target_url = (url or "").strip()
-
-        url_valida = validar_url_sefaz(target_url)
-        existente = buscar_nota_por_chave(extrair_chave_acesso(url_valida))
-        if existente:
-            return resposta_de_leitura(True, existente)
-
-        nota = await buscar_e_extrair_nfce(url_valida)
+        return await ler_nota_pelo_link(target_url)
     except ErroLeituraNota as exc:
         raise HTTPException(status_code=exc.status_http, detail=exc.mensagem) from exc
-
-    # A classificação pode demorar (modelo próprio): roda fora do laço de eventos para
-    # não travar as outras requisições.
-    return await run_in_threadpool(_processar_nota_extraida, nota)
 
 
 @router.post("/scan-html")

@@ -1,6 +1,7 @@
 """Repositório SQLite para notas fiscais, itens, cache de IA e analytics."""
 
 import re
+import sqlite3
 from typing import Any
 
 from modules.storage.database import get_connection
@@ -129,6 +130,45 @@ def buscar_cache_item(descricao_original: str, db_path: str | None = None) -> di
         return data
 
 
+def gravar_cache_na_conexao(
+    conn: sqlite3.Connection, descricao_original: str, classificacao: dict[str, Any]
+) -> None:
+    """Grava a entrada do cache numa conexão já aberta (para gravar junto com outras mudanças)."""
+    chave = normalizar_descricao(descricao_original)
+    if not chave:
+        return
+    conn.execute(
+        """
+        INSERT INTO cache_classificacao (
+            descricao_normalizada, nome_padronizado, eh_alimento,
+            categoria_financeira, classificacao_nutricional, origem, versao,
+            certeza_categoria, certeza_nova
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(descricao_normalizada) DO UPDATE SET
+            nome_padronizado = excluded.nome_padronizado,
+            eh_alimento = excluded.eh_alimento,
+            categoria_financeira = excluded.categoria_financeira,
+            classificacao_nutricional = excluded.classificacao_nutricional,
+            origem = excluded.origem,
+            versao = excluded.versao,
+            certeza_categoria = excluded.certeza_categoria,
+            certeza_nova = excluded.certeza_nova,
+            atualizado_em = CURRENT_TIMESTAMP
+        """,
+        (
+            chave,
+            classificacao["nome_padronizado"],
+            1 if classificacao["eh_alimento"] else 0,
+            classificacao["categoria_financeira"],
+            classificacao["classificacao_nutricional"],
+            classificacao["origem"],
+            classificacao.get("versao"),
+            classificacao.get("certeza_categoria"),
+            classificacao.get("certeza_nova"),
+        ),
+    )
+
+
 def salvar_cache_item(
     descricao_original: str,
     classificacao: dict[str, Any],
@@ -138,40 +178,10 @@ def salvar_cache_item(
 
     `classificacao` precisa trazer `origem` e `versao`, além dos campos do item.
     """
-    chave = normalizar_descricao(descricao_original)
-    if not chave:
+    if not normalizar_descricao(descricao_original):
         return
     with get_connection(db_path) as conn:
-        conn.execute(
-            """
-            INSERT INTO cache_classificacao (
-                descricao_normalizada, nome_padronizado, eh_alimento,
-                categoria_financeira, classificacao_nutricional, origem, versao,
-                certeza_categoria, certeza_nova
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(descricao_normalizada) DO UPDATE SET
-                nome_padronizado = excluded.nome_padronizado,
-                eh_alimento = excluded.eh_alimento,
-                categoria_financeira = excluded.categoria_financeira,
-                classificacao_nutricional = excluded.classificacao_nutricional,
-                origem = excluded.origem,
-                versao = excluded.versao,
-                certeza_categoria = excluded.certeza_categoria,
-                certeza_nova = excluded.certeza_nova,
-                atualizado_em = CURRENT_TIMESTAMP
-            """,
-            (
-                chave,
-                classificacao["nome_padronizado"],
-                1 if classificacao["eh_alimento"] else 0,
-                classificacao["categoria_financeira"],
-                classificacao["classificacao_nutricional"],
-                classificacao["origem"],
-                classificacao.get("versao"),
-                classificacao.get("certeza_categoria"),
-                classificacao.get("certeza_nova"),
-            ),
-        )
+        gravar_cache_na_conexao(conn, descricao_original, classificacao)
 
 
 def obter_analytics(db_path: str | None = None) -> dict[str, Any]:

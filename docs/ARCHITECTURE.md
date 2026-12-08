@@ -13,6 +13,7 @@ Monólito modular em Python 3.11+ com `FastAPI`, `Pydantic` e `SQLite`. A API e 
 | Indicadores | `modules/indicadores/` | Python puro, `Pydantic` | Calcula os indicadores financeiros e nutricionais a partir dos agregados do `storage` e do perfil da casa. Sem banco, rede nem IA. |
 | Persistência | `modules/storage/` | `SQLite` | Banco local criado automaticamente (`DATABASE_PATH`), deduplicação pela chave de 44 dígitos, cache de classificações (com origem e versão), agregados por mês, categoria, grupo NOVA e item, o perfil da casa (uma linha) e o cache dos textos reescritos pela IA externa. |
 | API e painel | `modules/api_ui/` | `FastAPI`, HTML/CSS/JS, `Chart.js` | Rotas REST (`/api/scan`, `/api/analytics`, `/api/indicadores`, `/api/perfil`, `/docs`) e painel com leitura pela câmera, envio de foto ou link colado. `Chart.js` e `html5-qrcode` ficam em `static/vendor/` (sem CDN). |
+| Agente de terminal | `modules/agente_cli/` | `argparse`, `Pydantic` | `python -m modules.agente_cli` com `ler-nota`, `revisar`, `classificar` e `resumo`, saída em JSON. Só orquestra, como o `api_ui`: reaproveita a leitura da nota e os indicadores do painel e a revisão do `ai_categorizer`. |
 | Testes | `tests/` | `pytest` | Valida os requisitos de [`BASE_CONTRACT.md`](BASE_CONTRACT.md) sem usar internet (SEFAZ e IA simuladas). |
 | Gates, ferramentas e treino | `scripts/` | `ruff`, `playwright`, `scikit-learn` | Gates de qualidade, ferramentas de desenvolvimento e treino do modelo próprio (`scripts/treino/`). Não fazem parte do programa que roda para o usuário. |
 
@@ -40,6 +41,18 @@ O diagnóstico pode chamar a IA externa e demorar. As rotas rodam esse trabalho 
 Os itens são classificados por um modelo pequeno, treinado no projeto (`modules/ai_categorizer/modelo_proprio.py`), que roda sem chave e sem internet. A ordem é cache → modelo próprio → plano B por regras, e abaixo do limite de certeza o item vira "Não identificado". A IA externa não classifica itens.
 
 Dados de treino, formato do arquivo, regra do limite de certeza, medição e como retreinar: [`MODELO_IA.md`](MODELO_IA.md). As decisões técnicas do modelo estão na tabela de "Decisões" abaixo.
+
+## Agente de terminal (Fase 5a)
+
+Um agente de IA de terminal (por exemplo, Claude Code ou Antigravity) opera o app pela linha de comando, seguindo a skill `.agents/skills/operar-app-terminal/SKILL.md`. O modelo próprio continua classificando tudo; o agente só revisa o que ficou incerto.
+
+1. `ler-nota --link` faz o mesmo que a leitura por link do painel (`ler_nota_pelo_link` em `api_ui/routes.py`).
+2. `revisar` lista os itens "Não identificado" e os de certeza da categoria abaixo de `LIMITE_CERTEZA_BAIXA` (`ai_categorizer/schemas.py`, 0,6), um por descrição. É o mesmo critério do selo "baixa" do painel: a API manda `certeza_baixa` em cada item e o JS não guarda o número.
+3. `classificar` valida a entrada pelo schema `ClassificacaoAgente` (só categorias e grupos NOVA válidos, sem "Não identificado") e grava, numa transação só, em todos os itens com a mesma descrição e no cache, com origem `agente`. A certeza do modelo é apagada nesses itens, porque deixou de valer. O painel mostra "por um agente" na linha de quem classificou e "Agente" na coluna Certeza.
+4. `agente` é a origem de maior prioridade no cache: numa nova leitura do mesmo item, a classificação do agente é reaproveitada, mesmo com um modelo novo.
+5. `resumo --mes` devolve os indicadores do painel (`montar_indicadores` em `api_ui/rotas_indicadores.py`) com o texto do código, sem IA externa. O agente conversa com a pessoa a partir desses números e não grava texto no painel.
+
+Toda saída é um schema Pydantic (`agente_cli/schemas.py`) em JSON. Os erros também, com `tipo` e código de saída diferente de zero. Só o `ler-nota` usa a internet.
 
 ## Indicadores e feedback (Fase 3)
 
@@ -154,6 +167,9 @@ O mapa módulo → testes fica em `scripts/gates.py`. O servidor de demonstraç�
 | Abaixo do limite de certeza, "Não identificado" sem cair nas regras | Melhor admitir a dúvida do que um palpite das regras. |
 | A IA externa não classifica itens | O modelo próprio é a IA principal; a IA externa fica opcional, só para o texto (Fase 4). |
 | Cache com origem e versão | Classificações antigas ou de um classificador mais fraco não escondem um modelo novo. |
+| Agente de terminal revisa só os itens incertos, por um módulo próprio (`agente_cli`), sem `MODO_IA` | O painel nunca fica com itens pendentes e o app funciona igual sem agente (decisão do usuário, 2026-12-08). |
+| O limite da certeza baixa fica no Python e a API manda `certeza_baixa` ao painel | Um número só para o selo do painel e para a lista do agente. |
+| A classificação do agente é recusada inteira se um item estiver errado | O agente corrige e reenvia; nunca fica uma revisão gravada pela metade. |
 | Testes rápidos com um modelo pequeno treinado na hora | Não dependem do modelo versionado nem de internet; o modelo real é testado no Gate 3. |
 | Mapa manual módulo → testes em vez de `pytest-testmon` | Não acrescenta dependência enquanto o projeto é pequeno. |
 | Hook próprio em `.githooks/` em vez do framework `pre-commit` | Não acrescenta dependência e funciona igual no Windows (o Git for Windows traz o `sh`). |
