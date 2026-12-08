@@ -249,9 +249,143 @@ def test_problemas_do_index_le_o_arquivo_da_raiz(tmp_path):
     assert len(problemas) == 1 and "sobrando.py" in problemas[0]
 
 
+# --- Links da documentação ---------------------------------------------------
+
+
+def test_links_relativos_quebrados_sao_apontados(tmp_path):
+    _criar(tmp_path, "docs/ROADMAP.md")
+    _criar(tmp_path, "docs/imagens/a.png")
+    _criar(
+        tmp_path,
+        "docs/plans/done/plano.md",
+        "[ok](../../ROADMAP.md#fases) [quebrado](../ROADMAP.md)\n"
+        "![img](../../imagens/a.png) [pasta](../../imagens/) [site](https://exemplo.com)\n"
+        "[mail](mailto:a@b.c) [ancora](#topo) `[exemplo](em/codigo.md)`\n"
+        "```\n[em codigo](nao/existe.md)\n```\n",
+    )
+    problemas = gates.links_quebrados(["docs/plans/done/plano.md", "outro.py"], tmp_path)
+    assert problemas == ["docs/plans/done/plano.md:1: link para ../ROADMAP.md, que não existe."]
+
+
+# --- Contrato e testes -------------------------------------------------------
+
+
+def test_contrato_cita_so_testes_que_existem(tmp_path):
+    _criar(
+        tmp_path,
+        "tests/test_a.py",
+        "def test_um():\n    pass\n\n\nasync def test_dois_x():\n    pass\n",
+    )
+    _criar(
+        tmp_path,
+        "docs/BASE_CONTRACT.md",
+        "| `tests/test_a.py` | `test_um`, `test_dois_*` |\n",
+    )
+    assert gates.problemas_do_contrato(tmp_path) == []
+    _criar(
+        tmp_path,
+        "docs/BASE_CONTRACT.md",
+        "| `tests/test_b.py` | `test_tres`, `test_quatro_*`, `test_um` |\n",
+    )
+    problemas = gates.problemas_do_contrato(tmp_path)
+    assert len(problemas) == 3
+    assert any("tests/test_b.py" in p for p in problemas)
+    assert any("test_tres" in p for p in problemas)
+    assert any("test_quatro_*" in p for p in problemas)
+
+
+# --- Variáveis de ambiente ---------------------------------------------------
+
+
+def test_variaveis_lidas_pelo_app_estao_no_env_exemplo(tmp_path):
+    _criar(tmp_path, ".env.example", "APP_PORT=8000\n# DATABASE_PATH=data/app.db\n")
+    _criar(
+        tmp_path,
+        "modules/a/config.py",
+        'import os\nVARIAVEL = "MODO_X"\n'
+        'a = os.getenv("APP_PORT")\nb = os.environ.get("DATABASE_PATH")\n'
+        "c = os.getenv(VARIAVEL)\nd = os.environ['CHAVE_NOVA']\n",
+    )
+    _criar(tmp_path, "scripts/treino/x.py", 'import os\nos.getenv("SO_DO_TREINO")\n')
+    problemas = gates.variaveis_fora_do_env_exemplo(tmp_path)
+    assert len(problemas) == 2
+    assert any("MODO_X" in p for p in problemas)
+    assert any("CHAVE_NOVA" in p for p in problemas)
+
+
+# --- Mapa de testes ----------------------------------------------------------
+
+
+def test_mapa_cobre_todos_os_testes_e_pastas_de_modulos(tmp_path):
+    _criar(tmp_path, "tests/test_a.py")
+    _criar(tmp_path, "tests/test_b.py")
+    _criar(tmp_path, "tests/conftest.py")
+    _criar(tmp_path, "modules/a/x.py")
+    _criar(tmp_path, "modules/b/y.py")
+    _criar(tmp_path, "modules/sem_python/leia.md")
+    mapa = {"modules/a/": ["tests/test_a.py"]}
+    problemas = gates.problemas_do_mapa(tmp_path, mapa)
+    assert problemas == [
+        "modules/b/: pasta sem prefixo no MAPA_TESTES (scripts/gates.py).",
+        "tests/test_b.py: não está em nenhum valor do MAPA_TESTES (scripts/gates.py).",
+    ]
+    assert gates.problemas_do_mapa(tmp_path, {**mapa, "modules/b/": ["tests/test_b.py"]}) == []
+
+
+def test_aviso_do_mapa_so_para_arquivos_alterados(tmp_path, monkeypatch):
+    _criar(tmp_path, "tests/test_novo.py")
+    _criar(tmp_path, "modules/novo/x.py")
+    monkeypatch.setattr(gates, "MAPA_TESTES", {})
+    assert gates.avisos_do_mapa(["README.md"], tmp_path) == []
+    avisos = gates.avisos_do_mapa(["modules/novo/x.py"], tmp_path)
+    assert len(avisos) == 1 and avisos[0].startswith("modules/novo/")
+    avisos = gates.avisos_do_mapa(["tests\\test_novo.py"], tmp_path)
+    assert len(avisos) == 1 and avisos[0].startswith("tests/test_novo.py")
+
+
+# --- Planos e roadmap --------------------------------------------------------
+
+ROADMAP_EXEMPLO = """# Roadmap
+
+| Fase | Entrega | Status | Plano |
+|---|---|---|---|
+| 1 | Base | {s1} | [001](plans/done/001_base.md) |
+| 2 | Atual | {s2} | [002](plans/002_atual.md) |
+| 3 | Futura | A fazer | — |
+"""
+
+
+def _planos(raiz, s1="Concluída", s2="Em andamento", ativos=("002_atual.md",)):
+    _criar(raiz, "docs/plans/README.md")
+    _criar(raiz, "docs/plans/done/001_base.md")
+    for nome in ativos:
+        _criar(raiz, f"docs/plans/{nome}")
+    _criar(raiz, "docs/ROADMAP.md", ROADMAP_EXEMPLO.format(s1=s1, s2=s2))
+
+
+def test_planos_e_roadmap_coerentes(tmp_path):
+    _planos(tmp_path, s1="Concluída (não entrou no modelo)")
+    assert gates.problemas_dos_planos(tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    "opcoes, trecho",
+    [
+        ({"ativos": ("002_atual.md", "003_outro.md")}, "2 planos ativos"),
+        ({"s1": "Em andamento"}, "plans/done/001_base.md está em done/"),
+        ({"s2": "Concluída"}, "plans/002_atual.md está ativo"),
+    ],
+    ids=["dois-ativos", "done-sem-concluida", "ativo-concluido"],
+)
+def test_planos_e_roadmap_incoerentes(tmp_path, opcoes, trecho):
+    _planos(tmp_path, **opcoes)
+    problemas = gates.problemas_dos_planos(tmp_path)
+    assert len(problemas) == 1 and trecho in problemas[0], problemas
+
+
 @pytest.mark.skipif(not (gates.RAIZ / ".git").exists(), reason="fora de um repositório git")
-def test_repositorio_atual_esta_todo_no_index():
-    assert gates.problemas_do_index(gates._git("ls-files")) == []
+def test_documentacao_do_repositorio_atual_passa():
+    assert gates.problemas_da_documentacao(gates._git("ls-files")) == []
 
 
 # --- Hook de pre-commit em um repositório temporário ------------------------

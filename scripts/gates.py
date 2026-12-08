@@ -18,10 +18,13 @@ com o mesmo interpretador.
 
 from __future__ import annotations
 
+import ast
+import fnmatch
 import os
 import re
 import subprocess
 import sys
+import urllib.parse
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -268,6 +271,215 @@ def problemas_do_index(arquivos: list[str], raiz: Path = RAIZ) -> list[str]:
     ]
 
 
+# --- Verificações da documentação (Gate 2; links e mapa também avisam no Gate 1) ---
+
+PADRAO_LINK = re.compile(r"!?\[[^\]]*\]\(\s*([^)\s]+)(?:\s+\"[^\"]*\")?\s*\)")
+ESQUEMAS_EXTERNOS = ("http://", "https://", "mailto:")
+
+
+def links_quebrados(arquivos: list[str], raiz: Path = RAIZ) -> list[str]:
+    """Links relativos `[texto](caminho)` dos .md que apontam para algo que não existe."""
+    problemas = []
+    for bruto in arquivos:
+        relativo = _normalizar(bruto)
+        caminho_md = raiz / relativo
+        if not relativo.endswith(".md") or not caminho_md.is_file():
+            continue
+        dentro_de_codigo = False
+        for numero, linha in enumerate(caminho_md.read_text(encoding="utf-8").splitlines(), 1):
+            if linha.lstrip().startswith("```"):
+                dentro_de_codigo = not dentro_de_codigo
+                continue
+            if dentro_de_codigo:
+                continue
+            # Trechos em código (`[texto](caminho)`) são exemplos, não links.
+            for destino in PADRAO_LINK.findall(re.sub(r"`[^`]*`", "", linha)):
+                if destino.startswith(ESQUEMAS_EXTERNOS) or destino.startswith("#"):
+                    continue
+                alvo = urllib.parse.unquote(destino.split("#", 1)[0])
+                base = raiz if alvo.startswith("/") else caminho_md.parent
+                if not (base / alvo.lstrip("/")).exists():
+                    problemas.append(f"{relativo}:{numero}: link para {destino}, que não existe.")
+    return problemas
+
+
+ARQUIVO_CONTRATO = "docs/BASE_CONTRACT.md"
+PADRAO_CAMINHO_TESTE = re.compile(r"\btests/[\w/.-]+\.py\b")
+PADRAO_NOME_TESTE = re.compile(r"`(test_[\w*]+)`")
+PADRAO_DEF_TESTE = re.compile(r"^\s*(?:async\s+)?def\s+(test_\w+)\s*\(", re.MULTILINE)
+
+
+def nomes_de_testes(raiz: Path = RAIZ) -> set[str]:
+    nomes: set[str] = set()
+    for caminho in sorted((raiz / "tests").rglob("test_*.py")):
+        nomes.update(PADRAO_DEF_TESTE.findall(caminho.read_text(encoding="utf-8")))
+    return nomes
+
+
+def problemas_do_contrato(raiz: Path = RAIZ) -> list[str]:
+    """Caminhos `tests/*.py` e nomes `test_*` citados no contrato precisam existir."""
+    caminho = raiz / ARQUIVO_CONTRATO
+    if not caminho.is_file():
+        return [f"{ARQUIVO_CONTRATO} não encontrado."]
+    texto = caminho.read_text(encoding="utf-8")
+    problemas = [
+        f"{ARQUIVO_CONTRATO}: cita {arquivo}, que não existe."
+        for arquivo in sorted(set(PADRAO_CAMINHO_TESTE.findall(texto)))
+        if not (raiz / arquivo).is_file()
+    ]
+    existentes = nomes_de_testes(raiz)
+    for nome in sorted(set(PADRAO_NOME_TESTE.findall(texto))):
+        casou = fnmatch.filter(existentes, nome) if "*" in nome else nome in existentes
+        if not casou:
+            problemas.append(f"{ARQUIVO_CONTRATO}: cita o teste {nome}, que não existe em tests/.")
+    return problemas
+
+
+ARQUIVO_ENV_EXEMPLO = ".env.example"
+PADRAO_VARIAVEL_ENV = re.compile(r"^\s*#?\s*([A-Z][A-Z0-9_]*)\s*=", re.MULTILINE)
+
+
+def _nome_lido(no: ast.AST, constantes: dict[str, str]) -> str | None:
+    if isinstance(no, ast.Constant) and isinstance(no.value, str):
+        return no.value
+    if isinstance(no, ast.Name):
+        return constantes.get(no.id)
+    return None
+
+
+def _e_os_environ(no: ast.AST) -> bool:
+    return (
+        isinstance(no, ast.Attribute)
+        and no.attr == "environ"
+        and isinstance(no.value, ast.Name)
+        and no.value.id == "os"
+    )
+
+
+def variaveis_lidas(codigo: str) -> set[str]:
+    """Nomes lidos com os.getenv, os.environ.get ou os.environ[...] (aceita constante)."""
+    arvore = ast.parse(codigo)
+    constantes = {
+        alvo.id: no.value.value
+        for no in arvore.body
+        if isinstance(no, ast.Assign)
+        and isinstance(no.value, ast.Constant)
+        and isinstance(no.value.value, str)
+        for alvo in no.targets
+        if isinstance(alvo, ast.Name)
+    }
+    nomes: set[str] = set()
+    for no in ast.walk(arvore):
+        argumento = None
+        if isinstance(no, ast.Call) and no.args and isinstance(no.func, ast.Attribute):
+            funcao = no.func
+            getenv = funcao.attr == "getenv" and isinstance(funcao.value, ast.Name)
+            if (getenv and funcao.value.id == "os") or (
+                funcao.attr == "get" and _e_os_environ(funcao.value)
+            ):
+                argumento = no.args[0]
+        elif isinstance(no, ast.Subscript) and _e_os_environ(no.value):
+            argumento = no.slice
+        nome = _nome_lido(argumento, constantes) if argumento is not None else None
+        if nome:
+            nomes.add(nome)
+    return nomes
+
+
+def variaveis_fora_do_env_exemplo(raiz: Path = RAIZ) -> list[str]:
+    """Variáveis lidas pelo app (modules/ e main.py) que faltam no .env.example."""
+    caminho = raiz / ARQUIVO_ENV_EXEMPLO
+    documentadas = (
+        set(PADRAO_VARIAVEL_ENV.findall(caminho.read_text(encoding="utf-8")))
+        if caminho.is_file()
+        else set()
+    )
+    arquivos = sorted((raiz / "modules").rglob("*.py")) if (raiz / "modules").is_dir() else []
+    if (raiz / "main.py").is_file():
+        arquivos.append(raiz / "main.py")
+    problemas = []
+    for arquivo in arquivos:
+        for nome in sorted(variaveis_lidas(arquivo.read_text(encoding="utf-8")) - documentadas):
+            relativo = arquivo.relative_to(raiz).as_posix()
+            problemas.append(f"{relativo}: lê {nome}, que não está no {ARQUIVO_ENV_EXEMPLO}.")
+    return problemas
+
+
+def problemas_do_mapa(raiz: Path = RAIZ, mapa: dict[str, list[str]] | None = None) -> list[str]:
+    """Todo tests/test_*.py está no mapa e toda pasta de modules/ com Python tem prefixo."""
+    mapa = MAPA_TESTES if mapa is None else mapa
+    mapeados = {teste for testes in mapa.values() for teste in testes}
+    problemas = [
+        f"{relativo}: não está em nenhum valor do MAPA_TESTES (scripts/gates.py)."
+        for relativo in (c.relative_to(raiz).as_posix() for c in (raiz / "tests").glob("test_*.py"))
+        if relativo not in mapeados
+    ]
+    pastas = (raiz / "modules").iterdir() if (raiz / "modules").is_dir() else []
+    for pasta in sorted(pastas):
+        prefixo = f"modules/{pasta.name}/"
+        if pasta.is_dir() and any(pasta.rglob("*.py")) and prefixo not in mapa:
+            problemas.append(f"{prefixo}: pasta sem prefixo no MAPA_TESTES (scripts/gates.py).")
+    return sorted(problemas)
+
+
+def avisos_do_mapa(arquivos: list[str], raiz: Path = RAIZ) -> list[str]:
+    """Os problemas do mapa que tocam os arquivos alterados (Gate 1, só aviso)."""
+    alterados = [_normalizar(a) for a in arquivos]
+    avisos = []
+    for problema in problemas_do_mapa(raiz):
+        caminho = problema.split(":", 1)[0]
+        if any(a.startswith(caminho) for a in alterados):
+            avisos.append(problema)
+    return avisos
+
+
+PASTA_PLANOS = "docs/plans"
+ARQUIVO_ROADMAP = "docs/ROADMAP.md"
+PADRAO_LINK_PLANO = re.compile(r"\]\((plans/[^)#\s]+)")
+
+
+def problemas_dos_planos(raiz: Path = RAIZ) -> list[str]:
+    """Um plano ativo no máximo; status do roadmap combina com a pasta do plano."""
+    problemas = []
+    pasta = raiz / PASTA_PLANOS
+    ativos = sorted(c.name for c in pasta.glob("*.md") if c.name != "README.md")
+    if len(ativos) > 1:
+        problemas.append(f"{PASTA_PLANOS}/: {len(ativos)} planos ativos ({', '.join(ativos)}).")
+    roadmap = raiz / ARQUIVO_ROADMAP
+    if not roadmap.is_file():
+        return problemas + [f"{ARQUIVO_ROADMAP} não encontrado."]
+    coluna = None
+    for linha in roadmap.read_text(encoding="utf-8").splitlines():
+        if not linha.lstrip().startswith("|"):
+            coluna = None
+            continue
+        celulas = [c.strip() for c in linha.strip().strip("|").split("|")]
+        if coluna is None:
+            coluna = celulas.index("Status") if "Status" in celulas else -1
+            continue
+        link = PADRAO_LINK_PLANO.search(linha)
+        if coluna < 0 or not link or coluna >= len(celulas):
+            continue
+        status, plano = celulas[coluna], link.group(1)
+        concluida = status.startswith("Concluída")
+        if plano.startswith("plans/done/") and not concluida:
+            problemas.append(f"{ARQUIVO_ROADMAP}: {plano} está em done/ e o status é {status!r}.")
+        elif plano.count("/") == 1 and concluida:
+            problemas.append(f"{ARQUIVO_ROADMAP}: {plano} está ativo e o status é {status!r}.")
+    return problemas
+
+
+def problemas_da_documentacao(versionados: list[str], raiz: Path = RAIZ) -> list[str]:
+    return (
+        problemas_do_index(versionados, raiz)
+        + links_quebrados(versionados, raiz)
+        + problemas_do_contrato(raiz)
+        + variaveis_fora_do_env_exemplo(raiz)
+        + problemas_do_mapa(raiz)
+        + problemas_dos_planos(raiz)
+    )
+
+
 def _git(*argumentos: str) -> list[str]:
     resultado = subprocess.run(
         ["git", *argumentos],
@@ -346,6 +558,8 @@ def gate_rapido() -> int:
     lembrete = lembrete_captura(arquivos)
     if lembrete:
         print(lembrete)
+    for aviso in links_quebrados(arquivos) + avisos_do_mapa(arquivos):
+        print(f"Aviso: {aviso}")
 
     arquivos_python = [a for a in arquivos if a.endswith(".py") and (RAIZ / a).is_file()]
     if rodar_ruff(arquivos_python):
@@ -363,7 +577,7 @@ def gate_rapido() -> int:
 
 def gate_completo() -> int:
     versionados = _git("ls-files")
-    if _mostrar_problemas(verificar_arquivos(versionados) + problemas_do_index(versionados)):
+    if _mostrar_problemas(verificar_arquivos(versionados) + problemas_da_documentacao(versionados)):
         return 1
     if rodar_ruff(None):
         return 1

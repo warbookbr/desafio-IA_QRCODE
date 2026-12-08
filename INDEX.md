@@ -34,7 +34,7 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 
 | Caminho | Responsabilidade | Status |
 |---|---|---|
-| `scripts/gates.py` | Gates `rapido`, `completo` e `lento`; mapa módulo → testes; verificações de arquivo; `ruff`; lembrete da captura do README (Gate 1, não bloqueia) e verificação do `INDEX.md` (Gate 2) | Implementado |
+| `scripts/gates.py` | Gates `rapido`, `completo` e `lento`; mapa módulo → testes; verificações de arquivo; `ruff`; lembrete da captura do README e avisos de links e mapa (Gate 1, não bloqueiam); verificações da documentação no Gate 2: `INDEX.md` completo, links relativos dos `.md`, testes citados no contrato, variáveis no `.env.example`, `MAPA_TESTES` completo e planos coerentes com o roadmap | Implementado |
 | `.githooks/pre-commit` | Hook versionado que roda o Gate 1 | Implementado |
 | `.github/workflows/testes.yml` | CI: Gate 2 em Windows e Linux a cada push; Gate 3 em PR para `main` ou manual | Implementado |
 | `scripts/dev/servidor_demo.py` | Servidor de demonstração: banco temporário, notas de exemplo, SEFAZ simulada; `DEMO_SEM_NOTAS=1` sobe com o banco vazio | Implementado |
@@ -86,7 +86,7 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `tests/test_api_dashboard.py` | Endpoints FastAPI e dashboard (`REQ-04`, `REQ-05`) | Implementado |
 | `tests/test_interface_estilo.py` | Base visual do painel: nenhuma cor fora de `static/tokens.css`, fontes, espaços e raios só por variáveis, variáveis usadas existem, gráfico lê as cores do CSS, fontes locais com licença, um tema só, cores NOVA com luminosidades separadas e o selo de atenção diferente da faixa de exemplo (`REQ-05`) | Implementado |
 | `tests/test_qr_robustez.py` | Leitura de QR Code em imagens sintéticas degradadas (`REQ-01`) | Implementado |
-| `tests/test_gates.py` | Mapa de testes, verificações de arquivo, lembrete da captura do README, verificação do `INDEX.md` e hook de pre-commit | Implementado |
+| `tests/test_gates.py` | Mapa de testes, verificações de arquivo, lembrete da captura do README, verificações da documentação (INDEX, links, contrato, `.env.example`, mapa, planos) e hook de pre-commit | Implementado |
 | `tests/test_ferramentas_dev.py` | Servidor de demonstração, auditoria da interface e captura do README (lentos) | Implementado |
 
 ## Documentação e Planos (`docs/`)
