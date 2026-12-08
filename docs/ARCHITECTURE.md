@@ -125,6 +125,7 @@ O mapa módulo → testes fica em `scripts/gates.py`. O servidor de demonstraç�
 | `scikit-learn` com n-gramas de caracteres e regressão logística | Modelo clássico, pequeno e rápido no CPU, bom para textos curtos e abreviados; escrever um classificador à mão daria mais código para manter. |
 | Modelo salvo em JSON + NPZ, sem `pickle`/`joblib` | O arquivo não depende da versão do scikit-learn e não executa código ao ser lido. |
 | Open Food Facts como fonte de treino, mais listas próprias para granel e não alimentos | É a única base aberta com grupo NOVA de produtos brasileiros; granel e não alimentos quase não existem nela. |
+| DESCMERC testada e fora do treino (2026-12-08) | Diminuiu os erros de categoria, mas o ganho de acertos no conjunto de avaliação ficou abaixo de 1 ponto e o grupo NOVA piorou um pouco. O script, o mapa NCM e o experimento ficam em `scripts/treino/` para repetir com mais notas reais. |
 | Itens reais de notas, anonimizados, como conjunto de avaliação | Mede o modelo no texto real da NFC-e, não no texto gerado para o treino. |
 | Limite de certeza: o de maior saldo (acertos menos erros), com piso de 80% de acerto da categoria | Só o maior saldo podia derrubar o acerto abaixo de 80%; só o piso deixava 19% dos itens sem classificação (decisão do usuário, 2026-12-08). |
 | Abaixo do limite de certeza, "Não identificado" sem cair nas regras | Melhor admitir a dúvida do que um palpite das regras. |

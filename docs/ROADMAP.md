@@ -17,8 +17,8 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 1.5 | Qualidade: gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code | Concluída | [003](plans/done/003_2026-12-08_qualidade_gates.md) |
 | 2 | Modelo de IA próprio para categorizar itens | Concluída | [004](plans/done/004_2026-12-08_modelo_ia_proprio.md) |
 | 3 | Feedback financeiro e nutricional + monitoramento | Concluída | [005](plans/done/005_2026-12-08_feedback_monitoramento.md) |
-| 3.5 | Ampliar o treino do modelo com a DESCMERC (experimento medido) | Em andamento | [006](plans/006_2026-12-08_descmerc_no_treino.md) |
-| 3.6 | Interface limpa, intuitiva e profissional | A fazer (protótipo em andamento) | [007](plans/drafts/007_2026-12-08_interface.md) |
+| 3.5 | Ampliar o treino do modelo com a DESCMERC (experimento medido) | Concluída (não entrou no modelo) | [006](plans/done/006_2026-12-08_descmerc_no_treino.md) |
+| 3.6 | Interface limpa, intuitiva e profissional | Em andamento | [007](plans/007_2026-12-08_interface.md) |
 | 4 | IA externa opcional e plugável | A fazer | — |
 | 5 | Documentação, skills e entrega | A fazer | — |
 
@@ -53,7 +53,8 @@ Indicadores calculados pelo código, evolução dos gastos ao longo do tempo, te
 
 ### Fase 3.5 — Ampliar o treino com a DESCMERC
 Testar a DESCMERC (descrições reais de notas fiscais, domínio público) no treino da categoria de gasto, como apontado na [pesquisa 001](pesquisa/001_dados_para_treinar_a_ia.md). Só os itens de supermercado, mapeados pelo NCM apenas nos capítulos sem ambiguidade, com amostra ou peso para não dominar as outras fontes. A DESCMERC não traz a escala NOVA e não é usada para ela. Antes, ampliar o conjunto de avaliação com mais notas reais, para que ganhos pequenos sejam mensuráveis.
-**Pronta quando:** o acerto com e sem a DESCMERC está medido e documentado, e ela só entra no modelo se a categoria melhorar sem piorar a NOVA.
+**Pronta quando:** o acerto com e sem a DESCMERC está medido e documentado, e ela só entra no modelo se a categoria melhorar sem piorar a NOVA. ✔
+**Resultado:** não entrou. Com o limite escolhido pela regra, a categoria ganhou 3 itens (0,7 ponto, abaixo do mínimo de 1 ponto) e a NOVA perdeu 2. O experimento fica no repositório para repetir quando o conjunto de avaliação crescer ([MODELO_IA](MODELO_IA.md)).
 
 ### Fase 3.6 — Interface limpa, intuitiva e profissional
 Nova organização do painel em três áreas (Resumo, Notas e Perfil da casa), sem informação repetida, e uma base visual única (cores, fontes e espaçamentos num só arquivo, CSS organizado por função). Começa por um protótipo aprovado pelo usuário. Sem framework e sem build.

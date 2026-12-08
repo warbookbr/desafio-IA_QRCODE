@@ -1,7 +1,7 @@
 # 001 — Dados para treinar a IA de categorização
 
 **Fase do roadmap:** 2 — Modelo de IA próprio
-**Status:** Concluída (2026-12-08); a DESCMERC ficou como oportunidade, ver "Resultado"
+**Status:** Concluída (2026-12-08); a DESCMERC foi avaliada no plano 006 e não entrou no modelo, ver "Avaliação da DESCMERC"
 
 ## Pergunta
 
@@ -67,15 +67,48 @@ Combinar as fontes, cada uma no que faz melhor:
 
 O que foi feito difere da proposta em três pontos:
 
-- **DESCMERC não foi usada.** O jeito abreviado da nota foi ensinado gerando variações dos nomes do Open Food Facts e das listas próprias (maiúsculas, sem acento, abreviações, peso e código). A DESCMERC continua sendo a fonte mais próxima do texto real da nota e pode melhorar o modelo, principalmente em não alimentos e marcas.
+- **DESCMERC não foi usada.** O jeito abreviado da nota foi ensinado gerando variações dos nomes do Open Food Facts e das listas próprias (maiúsculas, sem acento, abreviações, peso e código). A DESCMERC continua sendo a fonte mais próxima do texto real da nota; ela foi medida depois, no plano 006 (ver "Avaliação da DESCMERC").
 - **Open Food Facts pelo CSV completo, não pelo Parquet:** o script lê o CSV em streaming e grava só o recorte do Brasil (37.208 produtos com nome; 7.733 com grupo NOVA).
 - **Listas próprias maiores que o previsto:** itens a granel e não alimentos viraram as listas `scripts/treino/itens_granel.csv` e `nao_alimentos.csv`, porque o Open Food Facts quase não tem hortifruti, carne fresca nem não alimentos.
 
 As notas reais ficaram só para medir, como proposto: 421 descrições de oito notas. Números atuais e como melhorar em [`MODELO_IA.md`](../MODELO_IA.md).
 
+## Avaliação da DESCMERC (Fase 3.5, plano [006](../plans/done/006_2026-12-08_descmerc_no_treino.md))
+
+Feita em 2026-12-08, com a base completa (`BaseDESC_NCM.zip`, CC0 1.0).
+
+**O que a base tem:**
+
+| Medida | Número |
+|---|---|
+| Linhas | 1.117.623 |
+| Descrições distintas | 1.071.512 (46.111 repetidas); 771.252 depois da normalização do modelo |
+| Rótulo 41, material de construção | 325.301 |
+| Rótulo 40, alimentos | 296.539 |
+| Rótulo 38, perfumaria, higiene pessoal e cosméticos | 260.359 |
+| Rótulo 42, material elétrico | 89.637 |
+| Rótulo 39, limpeza | 84.110 |
+| Rótulo 31, vinhos e outras bebidas alcoólicas | 58.422 |
+| Rótulo 30, cachaças | 3.255 |
+| Linhas de produtos que um supermercado vende (rótulos 30, 31, 38, 39 e 40) | 702.685 (63%) |
+| Linhas iguais a itens do conjunto de avaliação (depois da normalização) | 33, de 14 itens distintos; saem pelo filtro do treino |
+| Linhas com NCM inválido | 158 |
+
+- Capítulos NCM mais comuns nos alimentos: 19 (biscoitos, massas, pães) 71.333; 20 (conservas, doces, sucos) 49.913; 21 (molhos, refresco em pó, café solúvel) 42.916; 04 (laticínios) 31.296; 18 (chocolates) 26.348; 17 (balas) 23.971; 16 (embutidos e conservas de carne) 14.849; 22 (bebidas) 14.848.
+- **Os alimentos são só industrializados.** A base vem da fiscalização da substituição tributária e não tem hortifruti nem carne fresca; arroz, feijão e farinhas quase não aparecem (capítulos 07, 08, 10 e 11 somam menos de 5 mil linhas).
+- O rótulo dos especialistas é confiável, mas o NCM declarado na nota tem erros (ração com rótulo de água de coco, alimentos com NCM de mídia gravada), e os NCM que começam com zero vêm com 7 dígitos.
+- O capítulo do NCM não basta para os alimentos: a posição 1905 mistura biscoito (Lanches e Doces) com pão de forma (Laticínios e Padaria), e a 2106 mistura refresco em pó, chá, suplemento e adoçante. O mapa precisou descer até 4, 6 ou 8 dígitos.
+
+**O mapa** (`scripts/treino/mapa_ncm.csv`): rótulos 30 e 31 → Bebidas; 38 e 39 → Limpeza e Higiene; 41 e 42 → Utilidades e Outros; alimentos por 44 posições NCM sem ambiguidade. Ficam de fora 87.860 linhas (8%): 24% dos alimentos (margarina, achocolatado, cereais e barras, bolos, alimentação infantil, frutas em calda, caldos, suplementos, bebidas lácteas prontas) e, na limpeza, vassouras, rodos e sacos plásticos. Sobram 709.604 exemplos distintos, sem grupo NOVA.
+
+**Resultado:** com uma amostra de 10 mil exemplos por categoria (escolhida nos produtos separados do treino), o modelo acertou 398 dos 421 itens do conjunto de avaliação, contra 395 do modelo atual, com 13 erros de categoria em vez de 20. O grupo NOVA caiu de 271 para 269 acertos e os "Não identificado" subiram de 6 para 10. **A DESCMERC não entrou no modelo:** o ganho de 3 itens fica abaixo do mínimo de 1 ponto percentual (4 itens) fixado no plano, e a NOVA piorou. As tabelas completas estão em [`MODELO_IA.md`](../MODELO_IA.md#experimento-com-a-descmerc).
+
+**O que fica:** o script de download, o mapa, a conversão em exemplos e o experimento estão em `scripts/treino/`, com testes. Vale repetir quando o conjunto de avaliação crescer: a queda nos erros de Utilidades e Outros (de 7 para 2) e de Limpeza e Higiene (de 2 para 0) é consistente com o que a base tem de melhor, mas 421 itens são poucos para confirmar um ganho de poucos itens.
+
 ## Pendências
 
-- [ ] Avaliar a DESCMERC no treino (registrado como Fase 3.5 no [roadmap](../ROADMAP.md)): baixar a base, medir quantos itens são de supermercado, montar o mapa NCM → categoria de gasto e comparar o acerto no conjunto de avaliação com e sem ela.
+- [x] Avaliar a DESCMERC no treino (Fase 3.5 do [roadmap](../ROADMAP.md)): base baixada e medida, mapa NCM → categoria de gasto montado e acerto comparado com e sem ela. Não entrou (ver "Avaliação da DESCMERC").
+- [ ] Repetir o experimento da DESCMERC quando o conjunto de avaliação tiver mais notas reais (`scripts/treino/experimento_descmerc.py`).
 - [x] Confirmar o Open Food Facts filtrando o Brasil, e quantos produtos têm NOVA (feito com o CSV, não com o Parquet).
 - [x] Rotular os itens reais (gabarito do teste): 421 descrições, rotuladas e revisadas por agentes de IA, com os casos ambíguos decididos pelo autor.
-- [x] ~~Montar a tabela NCM → categoria → NOVA~~: só faz sentido junto com a DESCMERC (primeiro item).
+- [x] Montar a tabela NCM → categoria: feita em `scripts/treino/mapa_ncm.csv`, só para a categoria de gasto. O NCM não define o grupo NOVA.

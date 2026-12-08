@@ -13,7 +13,7 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 | `ruff.toml` | Regras de verificação e formatação do `ruff` | Implementado |
 | `.gitattributes` | Fim de linha LF no hook; modelos do QR Code e pesos do modelo próprio como binários | Implementado |
 | `.env.example` | Modelo de variáveis de ambiente (`GEMINI_API_KEY`, `GEMINI_MODEL`, `DATABASE_PATH`, `APP_PORT`, `MODELO_PROPRIO_PASTA`, `PASTA_DADOS_TREINO`) | Implementado |
-| `.gitignore` | Exclusões de ambiente virtual, cache, banco local, saída da auditoria e recorte bruto do Open Food Facts (`dados_treino/`) | Implementado |
+| `.gitignore` | Exclusões de ambiente virtual, cache, banco local, saída da auditoria e dados brutos do treino (`dados_treino/`: recorte do Open Food Facts e DESCMERC) | Implementado |
 | `README.md` | Guia rápido de execução, testes e arquitetura | Implementado |
 | `AGENTS.md` | Diretrizes operacionais e regras de governança | Implementado |
 
@@ -49,6 +49,10 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `scripts/treino/dados_treino.py` | Mapa de categorias do Open Food Facts, rótulo NOVA e variações no formato da NFC-e | Implementado |
 | `scripts/treino/itens_granel.csv` | Lista própria de hortifruti, açougue, frios, laticínios, padaria e mercearia básica, com grupo NOVA e complementos | Implementado |
 | `scripts/treino/nao_alimentos.csv` | Lista própria de limpeza, higiene e utilidades (cozinha, casa, jardim, pesca, vestuário e outras) | Implementado |
+| `scripts/treino/baixar_descmerc.py` | Baixa e descompacta a DESCMERC (descrições de NF-e com NCM, CC0) em `dados_treino/descmerc/`, tratando o zip como dado | Implementado |
+| `scripts/treino/mapa_ncm.csv` | Mapa revisável da DESCMERC (rótulo e prefixo de NCM) para a categoria de gasto, com o motivo de cada linha e as posições deixadas de fora | Implementado |
+| `scripts/treino/dados_descmerc.py` | Lê o mapa NCM, converte a DESCMERC em exemplos só de categoria (sem grupo NOVA) e tira a amostra por categoria | Implementado |
+| `scripts/treino/experimento_descmerc.py` | Experimento do plano 006: compara o treino com e sem a DESCMERC, sem gravar modelo; também mostra os números da base e amostras de cada linha do mapa | Implementado |
 | `scripts/treino/treinar_modelo.py` | Treina, mede em produtos separados, escolhe o limite de certeza e grava o modelo | Implementado |
 | `scripts/treino/avaliar_modelo.py` | Acerto de categoria e NOVA e taxa de "Não identificado" no conjunto de avaliação; regra do limite de certeza (maior saldo com piso de 80%) | Implementado |
 | `scripts/treino/adicionar_nota_avaliacao.py` | Inclui uma nota real no conjunto de avaliação em duas etapas: sugestões do modelo para revisão e incorporação dos rótulos revisados | Implementado |
@@ -68,6 +72,8 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `tests/test_ai_categorizer.py` | Categorização (modelo próprio, plano B, cache com origem e versão) e diagnóstico (`REQ-03`, `REQ-05`) | Implementado |
 | `tests/test_modelo_proprio.py` | Modelo próprio: formato, limite de certeza, conjunto de avaliação; modelo real (lento) (`REQ-03`) | Implementado |
 | `tests/test_adicionar_nota_avaliacao.py` | Inclusão de notas no conjunto de avaliação: sugestões, validação dos rótulos e incorporação (`REQ-03`) | Implementado |
+| `tests/fixtures/descmerc_amostra.csv` | Amostra sintética no formato da DESCMERC para testar o mapa NCM e a conversão sem internet | Implementado |
+| `tests/test_descmerc.py` | DESCMERC no treino: mapa NCM, conversão em exemplos só de categoria, amostragem, escolha da configuração e descompactação segura (`REQ-03`) | Implementado |
 | `tests/test_treino.py` | Dados de treino: filtro do Brasil, mapa de categorias, variações e listas próprias (`REQ-03`) | Implementado |
 | `tests/test_indicadores.py` | Cada indicador com números conhecidos: sem perfil, sem meses anteriores, só "Não identificado", banco vazio, faixas, pesos e referência da POF (`REQ-04`, `REQ-05`) | Implementado |
 | `tests/test_feedback.py` | Texto do feedback da nota e do período, IA externa simulada, número inventado descartado e renda fora do prompt (`REQ-05`) | Implementado |
@@ -95,5 +101,5 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `docs/plans/done/003_2026-12-08_qualidade_gates.md` | Plano de gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code (Fase 1.5) | Concluído |
 | `docs/plans/done/004_2026-12-08_modelo_ia_proprio.md` | Plano do modelo de IA próprio, com as correções da revisão de 2026-12-08 (Fase 2) | Concluído |
 | `docs/plans/done/005_2026-12-08_feedback_monitoramento.md` | Plano do feedback financeiro e nutricional, perfil da casa e monitoramento (Fase 3) | Concluído |
-| `docs/plans/006_2026-12-08_descmerc_no_treino.md` | Plano do experimento com a DESCMERC no treino do modelo (Fase 3.5) | Em andamento |
-| `docs/plans/drafts/007_2026-12-08_interface.md` | Rascunho do plano da interface (Fase 3.6) | Rascunho |
+| `docs/plans/done/006_2026-12-08_descmerc_no_treino.md` | Plano do experimento com a DESCMERC no treino do modelo (Fase 3.5); a DESCMERC não entrou | Concluído |
+| `docs/plans/007_2026-12-08_interface.md` | Plano da interface limpa, intuitiva e profissional (Fase 3.6) | Em andamento |
