@@ -30,7 +30,7 @@ TODOS = "__todos__"
 MAPA_TESTES: dict[str, list[str]] = {
     "modules/qr_sefaz/": ["tests/test_qr_sefaz.py", "tests/test_qr_robustez.py"],
     "modules/storage/": ["tests/test_storage.py"],
-    "modules/ai_categorizer/": ["tests/test_ai_categorizer.py"],
+    "modules/ai_categorizer/": ["tests/test_ai_categorizer.py", "tests/test_modelo_proprio.py"],
     "modules/api_ui/": ["tests/test_api_dashboard.py", "tests/test_ferramentas_dev.py"],
     "main.py": ["tests/test_api_dashboard.py"],
     "scripts/gates.py": ["tests/test_gates.py"],
@@ -39,6 +39,7 @@ MAPA_TESTES: dict[str, list[str]] = {
     "scripts/dev/comparar_detectores_qr.py": ["tests/test_qr_robustez.py"],
     "scripts/dev/servidor_demo.py": ["tests/test_ferramentas_dev.py"],
     "scripts/dev/auditar_interface.py": ["tests/test_ferramentas_dev.py"],
+    "scripts/treino/": ["tests/test_treino.py", "tests/test_modelo_proprio.py"],
 }
 
 # Arquivos que afetam todos os testes.

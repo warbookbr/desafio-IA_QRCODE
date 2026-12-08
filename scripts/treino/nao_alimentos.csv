@@ -1,0 +1,37 @@
+# Não alimentos (limpeza, higiene e utilidades) para o treino do modelo próprio.
+# Lista própria do projeto: o Open Food Facts só tem alimentos.
+# Escrita pelo agente de IA em 2026-12-08; revisar antes de usar como referência.
+# Colunas: tipos (separados por |); categoria; marcas (separadas por |, vazio = sem marca); tamanhos (separados por |).
+# Cada tipo é combinado com cada marca da linha e um tamanho sorteado.
+# Nenhuma linha copia um item do conjunto de avaliação (tests/fixtures/avaliacao_itens_reais.csv).
+tipos;categoria;marcas;tamanhos
+Detergente Liquido|Detergente Neutro|Detergente Limao|Lava Loucas;Limpeza e Higiene;Ype|Limpol|Minuano|Brilhante|Ola;500ml|500 ml|5L
+Sabao em Po|Sabao Liquido|Lava Roupas Liquido|Sabao em Barra|Sabao de Coco;Limpeza e Higiene;Omo|Tixan|Brilhante|Ariel|Ype|Minuano|Ace;800g|1kg|1,6kg|3L|5 un
+Amaciante de Roupas|Amaciante Concentrado;Limpeza e Higiene;Comfort|Downy|Mon Bijou|Ype|Fofo;500ml|2L|5L
+Agua Sanitaria|Alvejante|Alvejante sem Cloro|Cloro Ativo|Tira Manchas;Limpeza e Higiene;Candura|Super Globo|Ype|Vanish|Brilux;1L|2L|5L|450g
+Desinfetante|Desinfetante Pinho|Desinfetante Lavanda|Limpador Perfumado;Limpeza e Higiene;Pinho Sol|Ype|Veja|Kalipto|Pinho Bril;500ml|1L|2L
+Limpador Multiuso|Limpa Vidros|Limpador de Banheiro|Limpador de Cozinha|Desengordurante|Saponaceo Cremoso|Lustra Moveis|Cera Liquida;Limpeza e Higiene;Veja|Ajax|Cif|Mr Musculo|Sapolio|Poliflor|Brilho Facil;500ml|300ml|200ml|750ml
+Esponja Dupla Face|Palha de Aco|La de Aco|Pano Multiuso|Pano de Chao|Flanela|Luva de Borracha;Limpeza e Higiene;Scotch Brite|Bombril|Assolan|Esfrebom|Mr Musculo;3 un|4 un|8 un|1 un
+Saco de Lixo|Saco para Lixo Reforcado;Limpeza e Higiene;Dover Roll|Embalixo|Sanit;30L|50L|100L|15 un
+Papel Higienico|Papel Higienico Folha Dupla|Papel Higienico Folha Simples;Limpeza e Higiene;Neve|Personal|Sublime|Primavera|Mili|Fofinho;4 un|12 un|16 un|30m
+Papel Toalha|Guardanapo de Papel|Lenco de Papel;Limpeza e Higiene;Snob|Kitchen|Scott|Kleenex|Mili;2 un|50 un|60 folhas
+Lenco Umedecido|Fralda Descartavel|Fralda Geriatrica;Limpeza e Higiene;Pampers|Huggies|Turma da Monica|Personal|Bigfral;48 un|P|M|G|XG
+Absorvente|Absorvente Noturno|Protetor Diario;Limpeza e Higiene;Always|Intimus|Carefree|Sempre Livre;8 un|16 un|40 un
+Sabonete em Barra|Sabonete Liquido|Sabonete Antibacteriano;Limpeza e Higiene;Dove|Lux|Protex|Palmolive|Nivea|Francis|Rexona;85g|90g|250ml
+Shampoo|Condicionador|Creme para Pentear|Shampoo Anticaspa;Limpeza e Higiene;Seda|Pantene|Elseve|Dove|Tresemme|Head Shoulders|Clear;200ml|325ml|400ml
+Creme Dental|Escova Dental|Fio Dental|Enxaguante Bucal;Limpeza e Higiene;Colgate|Sorriso|Oral B|Close Up|Listerine|Sensodyne;90g|180g|50m|500ml|1 un
+Desodorante Aerosol|Desodorante Roll On|Antitranspirante;Limpeza e Higiene;Rexona|Dove|Nivea|Axe|Above|Monange;150ml|50ml|90g
+Aparelho de Barbear|Lamina de Barbear|Espuma de Barbear;Limpeza e Higiene;Gillette|Bic|Prestobarba;2 un|3 un|200ml
+Hidratante Corporal|Protetor Solar|Repelente|Algodao|Hastes Flexiveis|Alcool 70|Alcool Gel;Limpeza e Higiene;Nivea|Monange|Sundown|Off|Cotonetes|Cremer|Asseptgel;200ml|400ml|100 un|1L|500g
+Inseticida Aerosol|Inseticida Multi|Raticida|Naftalina;Limpeza e Higiene;SBP|Raid|Baygon|Mortein;300ml|450ml|50g
+Sacola Plastica|Sacola Reciclavel|Sacola Retornavel;Utilidades e Outros;;1 un|UN
+Pilha Alcalina|Pilha Recarregavel|Bateria;Utilidades e Outros;Duracell|Rayovac|Panasonic|Elgin;AA|AAA|9V|2 un|4 un
+Lampada Led|Lampada Fluorescente;Utilidades e Outros;Philips|Osram|Elgin|Avant;9W|12W|15W
+Fosforo|Isqueiro|Vela Comum|Vela de Aniversario|Carvao Vegetal|Acendedor;Utilidades e Outros;Fiat Lux|Gina|Bic|Paraty;10 un|3kg|5kg|1 un
+Papel Aluminio|Filme Plastico|Saco para Freezer|Forma de Aluminio|Papel Manteiga;Utilidades e Outros;Wyda|Royal Pack|Dover Roll|Freezer;30cm|45cm|7,5m|30m
+Copo Descartavel|Prato Descartavel|Talher Descartavel|Guardanapo de Festa|Canudo|Palito de Dente;Utilidades e Outros;Copobras|Totalplast|Gina;100 un|50 un|200ml
+Racao para Caes|Racao para Gatos|Petisco para Caes|Areia Sanitaria para Gatos;Utilidades e Outros;Pedigree|Whiskas|Golden|Dog Chow|Premier|Pipicat;1kg|3kg|10kg|85g
+Vassoura|Rodo|Pa de Lixo|Balde|Prendedor de Roupa|Varal;Utilidades e Outros;Bettanin|Noviça|Sanremo;1 un|12 un
+Caderno|Caneta Esferografica|Fita Adesiva|Cola Branca|Envelope;Utilidades e Outros;Tilibra|Bic|Durex|Tenaz;1 un|10 un
+Filtro de Papel para Cafe|Coador de Cafe;Utilidades e Outros;Melitta|3 Coracoes|Brigitta;103|102|30 un
+Recarga de Gas|Revista|Cartao Presente;Utilidades e Outros;;1 un|5kg

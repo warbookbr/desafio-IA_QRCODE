@@ -18,7 +18,14 @@ from scripts import gates
             ["tests/test_qr_robustez.py", "tests/test_qr_sefaz.py"],
         ),
         (["modules/storage/repository.py"], ["tests/test_storage.py"]),
-        (["modules/ai_categorizer/classifier.py"], ["tests/test_ai_categorizer.py"]),
+        (
+            ["modules/ai_categorizer/classifier.py"],
+            ["tests/test_ai_categorizer.py", "tests/test_modelo_proprio.py"],
+        ),
+        (
+            ["scripts/treino/itens_granel.csv"],
+            ["tests/test_modelo_proprio.py", "tests/test_treino.py"],
+        ),
         (
             ["modules/api_ui/static/app.js"],
             ["tests/test_api_dashboard.py", "tests/test_ferramentas_dev.py"],
@@ -36,6 +43,7 @@ from scripts import gates
         "qr_sefaz",
         "storage",
         "ai_categorizer",
+        "treino",
         "api_ui",
         "main",
         "teste-alterado",

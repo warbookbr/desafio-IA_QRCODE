@@ -1,0 +1,65 @@
+# Itens de balcão e a granel (hortifruti, açougue, frios, padaria) para o treino do modelo próprio.
+# Lista própria do projeto: o Open Food Facts quase não tem esses itens, porque não têm código de barras.
+# Rótulos escritos pelo agente de IA em 2026-12-08; revisar antes de usar como referência.
+# Colunas: nomes (alternativos, separados por |); categoria (categoria de gasto); nova (1 in natura, 2 ingrediente culinário, 3 processado, 4 ultraprocessado).
+# Nenhuma linha copia um item do conjunto de avaliação (tests/fixtures/avaliacao_itens_reais.csv).
+nomes;categoria;nova
+Banana Prata|Banana Nanica|Banana Caturra|Banana Maca|Banana da Terra;Hortifruti;1
+Maca Gala|Maca Fuji|Maca Verde|Maca Argentina;Hortifruti;1
+Laranja Pera|Laranja Umbigo|Laranja Lima|Laranja Bahia|Laranja de Umbigo;Hortifruti;1
+Limao Taiti|Limao Siciliano|Lima da Persia;Hortifruti;1
+Bergamota Pokan|Bergamota Montenegrina|Tangerina Ponkan|Mexerica;Hortifruti;1
+Mamao Formosa|Mamao Papaya;Hortifruti;1
+Melancia|Melao Amarelo|Melao Cantaloupe;Hortifruti;1
+Abacaxi Perola|Abacaxi Havai;Hortifruti;1
+Uva Itália|Uva Niagara|Uva Rubi|Uva sem Semente;Hortifruti;1
+Pera Williams|Pera Danjou|Pessego|Ameixa Nacional|Nectarina|Kiwi;Hortifruti;1
+Manga Tommy|Manga Palmer|Manga Rosa|Manga Haden;Hortifruti;1
+Morango|Morango Bandeja 250g|Mirtilo Bandeja|Framboesa Bandeja;Hortifruti;1
+Abacate|Goiaba Vermelha|Maracuja Azedo|Caqui Fuyu|Coco Verde|Figo Roxo|Caju;Hortifruti;1
+Tomate Longa Vida|Tomate Italiano|Tomate Cereja|Tomate Salada;Hortifruti;1
+Cebola Branca|Cebola Roxa|Alho Nacional|Alho Roxo|Alho Cabeca;Hortifruti;1
+Batata Inglesa|Batata Lavada|Batata Doce|Batata Baroa|Mandioca|Aipim|Inhame;Hortifruti;1
+Cenoura|Beterraba|Rabanete|Nabo|Gengibre;Hortifruti;1
+Abobora Cabotia|Abobora Moranga|Abobrinha Italiana|Chuchu|Pepino Japones|Pepino Salada|Berinjela;Hortifruti;1
+Pimentao Verde|Pimentao Vermelho|Pimentao Amarelo|Vagem|Quiabo|Jilo|Milho Verde Espiga;Hortifruti;1
+Alface Crespa|Alface Americana|Alface Lisa|Rucula|Agriao|Espinafre|Couve Manteiga|Repolho Verde|Repolho Roxo;Hortifruti;1
+Brocolis Ramoso|Brocolis Ninja|Couve Flor|Cheiro Verde|Salsa Maco|Cebolinha Maco|Manjericao;Hortifruti;1
+Cogumelo Champignon Bandeja|Cogumelo Shimeji|Cogumelo Paris;Hortifruti;1
+Alcatra|Patinho|Coxao Mole|Coxao Duro|Acem|Paleta Bovina|Musculo Bovino|Maminha|Picanha|Fraldinha|Contra File|File Mignon|Cupim|Costela Bovina|Peito Bovino|Carne Moida;Carnes e Proteínas;1
+Bife de Alcatra|Carne Bovina Moida Patinho|Costela Gaucha|Matambre|Vazio Bovino|Entrecot|Ossobuco;Carnes e Proteínas;1
+Bisteca Suina|Lombo Suino|Pernil Suino|Costela Suina|Paleta Suina|Copa Lombo|Panceta|Toucinho;Carnes e Proteínas;1
+Peito de Frango|File de Peito de Frango|Coxa de Frango|Asa de Frango|Coxinha da Asa|Frango Inteiro|Frango Resfriado|Coracao de Frango|Moela de Frango|Fígado de Frango;Carnes e Proteínas;1
+Frango a Passarinho|Sobrecoxa de Frango Congelada|Peito de Frango Congelado|Meio da Asa;Carnes e Proteínas;1
+Peru Inteiro|Chester|Pato;Carnes e Proteínas;1
+File de Tilapia|Merluza File|Salmao File|Pescada Amarela|Sardinha Fresca|Camarao Limpo|Bacalhau Saithe;Carnes e Proteínas;1
+Ovos Brancos Duzia|Ovos Vermelhos Duzia|Ovos Caipira|Ovo de Codorna|Ovos Tipo Grande 30 Unidades;Carnes e Proteínas;1
+Linguica Toscana|Linguica Calabresa|Linguica de Frango|Linguica Suina Fina|Salsichao;Carnes e Proteínas;4
+Salsicha Hot Dog|Salsicha de Frango|Salsicha Viena;Carnes e Proteínas;4
+Mortadela Fatiada|Mortadela Defumada|Mortadela com Azeitona|Salame Italiano Fatiado|Copa Fatiada;Carnes e Proteínas;4
+Presunto Fatiado|Presunto Cozido|Apresuntado Fatiado|Peito de Peru Fatiado|Bacon em Cubos|Bacon Fatiado;Carnes e Proteínas;4
+Hamburguer Bovino|Almondega Congelada|Nuggets de Frango|Empanado de Frango;Carnes e Proteínas;4
+Queijo Mussarela Fatiado|Queijo Prato Fatiado|Queijo Colonial|Queijo Lanche|Queijo Parmesao Ralado|Queijo Minas Frescal|Queijo Provolone;Laticínios e Padaria;3
+Requeijao Cremoso|Cream Cheese|Queijo Cremoso Pote;Laticínios e Padaria;4
+Leite Integral|Leite Desnatado|Leite Semidesnatado|Leite Longa Vida;Laticínios e Padaria;1
+Manteiga com Sal|Manteiga sem Sal|Nata;Laticínios e Padaria;2
+Pao Frances|Pao Cacetinho|Pao Caseiro|Pao Colonial|Pao Italiano|Pao de Centeio|Baguete|Pao Sovado;Laticínios e Padaria;3
+Pao de Forma|Pao de Forma Integral|Pao de Hot Dog|Pao de Hamburguer|Pao Bisnaguinha|Pao de Leite;Laticínios e Padaria;4
+Cuca de Uva|Cuca Alema|Bolo de Chocolate|Bolo de Cenoura|Sonho de Padaria|Rosca Doce|Torta Doce Fatia;Lanches e Doces;4
+Pastel de Carne|Coxinha de Frango|Esfiha|Empada de Frango|Pao de Queijo|Salgado Assado;Lanches e Doces;4
+Arroz Branco Tipo 1|Arroz Parboilizado|Arroz Integral|Feijao Preto|Feijao Carioca|Lentilha|Grao de Bico|Ervilha Seca;Alimentação Básica;1
+Farinha de Trigo|Farinha de Mandioca|Fuba|Polvilho Doce|Amido de Milho|Aveia em Flocos;Alimentação Básica;1
+Macarrao Espaguete|Macarrao Parafuso|Macarrao Penne|Massa Fresca|Capeletti|Nhoque;Alimentação Básica;1
+Acucar Refinado|Acucar Cristal|Sal Refinado|Sal Grosso|Oleo de Soja|Azeite de Oliva|Vinagre de Alcool;Alimentação Básica;2
+Cafe Torrado e Moido|Cafe em Po|Cafe em Graos|Cha Mate|Cha de Camomila;Bebidas;1
+Erva Mate Tradicional|Erva Mate Nativa|Erva Mate Pura Folha|Erva Mate Moida Fina|Erva para Chimarrao|Erva Mate Composta;Bebidas;1
+Agua Mineral sem Gas|Agua Mineral com Gas|Agua com Gas;Bebidas;1
+Suco de Laranja Natural|Suco de Uva Integral;Bebidas;1
+Cerveja Pilsen Lata|Cerveja Long Neck|Chope Claro|Vinho Tinto Seco|Vinho Branco Suave|Espumante Brut;Bebidas;3
+Cachaca|Vodka|Whisky|Conhaque|Licor;Bebidas;4
+Refrigerante Cola|Refrigerante Guarana|Refrigerante Laranja|Refrigerante Limao|Refrigerante Uva|Agua Tonica|Bebida Energetica|Refresco em Po|Suco de Caixinha Nectar;Bebidas;4
+Pipoca Doce|Bala de Goma|Bala Mastigavel|Pirulito|Chiclete|Jujuba|Marshmallow|Pacoca|Pe de Moleque;Lanches e Doces;4
+Doce de Leite Pastoso|Goiabada Casca|Geleia de Morango|Chimia de Uva|Schmier|Brigadeiro;Lanches e Doces;4
+Pizza Congelada Mussarela|Lasanha Congelada Bolonhesa|Pao de Alho Congelado|Batata Frita Congelada|Hamburguer Pronto;Lanches e Doces;4
+Sorvete Pote|Picole|Acai na Tigela|Pudim de Leite|Gelatina Pronta;Lanches e Doces;4
+Amendoim Torrado sem Sal|Castanha de Caju|Castanha do Para|Nozes;Lanches e Doces;1
