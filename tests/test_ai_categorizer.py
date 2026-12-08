@@ -73,12 +73,9 @@ def test_gerar_diagnostico_nota(temp_db: Path):
             "classificacao_nutricional": "In natura / Minimamente processado",
         },
     ]
-    texto = gerar_diagnostico_nota("MERCADO EXEMPLO", 30.0, itens)
-    assert "MERCADO EXEMPLO" in texto
-    assert "R$ 30,00" in texto
-    assert "66,7% do valor foi para ultraprocessados (faixa alta)" in texto
-    # Texto curto: 2 ou 3 frases.
-    assert texto.count(". ") + 1 <= 3
+    texto = gerar_diagnostico_nota(itens)
+    # Uma frase que interpreta, sem repetir o mercado, o total nem o percentual.
+    assert texto == "A parte de ultraprocessados ficou alta, puxada por Bebidas."
 
 
 def test_item_desconhecido_vira_nao_identificado_e_nao_vai_para_cache(temp_db: Path):
@@ -129,13 +126,12 @@ def test_diagnostico_informa_valor_sem_classificacao(temp_db: Path):
             "classificacao_nutricional": "In natura / Minimamente processado",
         },
     ]
-    texto = gerar_diagnostico_nota("MERCADO EXEMPLO", 50.0, itens)
-    # A maior categoria é a maior entre as identificadas, não "Não identificado".
-    assert "O maior gasto foi em Bebidas" in texto or "O maior gasto foi em Hortifruti" in texto
-    # O percentual de ultraprocessados ignora o que não foi identificado: 10 de 20.
-    assert "50% do valor foi para ultraprocessados" in texto
-    assert texto.startswith(
-        "Compra de R$ 50,00 em MERCADO EXEMPLO, com R$ 30,00 sem classificação."
+    texto = gerar_diagnostico_nota(itens)
+    # O percentual de ultraprocessados ignora o que não foi identificado: 10 de 20 (alta),
+    # e a frase avisa que o item sem identificação ficou fora da conta.
+    assert texto == (
+        "A parte de ultraprocessados ficou alta, puxada por Bebidas. "
+        "Um item ficou sem identificação e está fora dessa conta."
     )
 
 

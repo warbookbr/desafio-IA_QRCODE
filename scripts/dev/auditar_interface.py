@@ -323,19 +323,26 @@ def _conferir_camadas(pagina, pasta, nome_tela, relatorio: Relatorio, prefixo: s
     _conferir_largura(pagina, relatorio, f"{prefixo}[resumo aberto]")
 
 
-def _conferir_nota_lida(pagina, relatorio: Relatorio, prefixo: str) -> None:
-    """A nota lida tem texto, itens e, por item, o selo da NOVA e quem classificou."""
+def _conferir_nota_lida(pagina, relatorio: Relatorio, prefixo: str, raiz: str) -> None:
+    """O detalhe da nota tem a faixa de destaques, a frase, a linha de quem classificou e
+    a tabela, com o selo da NOVA, a certeza e os itens do maior para o menor valor."""
     problemas = relatorio.problemas_de_layout
-    linhas = pagina.locator("#itens-tbody tr").count()
-    origens = pagina.locator("#itens-tbody .selo-origem").count()
-    if not pagina.inner_text("#diagnostico-texto").strip():
-        problemas.append(f"{prefixo} nota lida sem texto")
-    if not linhas or origens != linhas:
-        problemas.append(
-            f"{prefixo} nota lida: {linhas} itens e {origens} selos de quem classificou"
-        )
-    if not pagina.locator("#itens-tbody .selo-nova").count():
-        problemas.append(f"{prefixo} nota lida sem selo da NOVA")
+    numeros = pagina.locator(f"{raiz} .numeros-nota .numero").count()
+    if numeros != 4:
+        problemas.append(f"{prefixo} detalhe da nota com {numeros} destaques, e não 4")
+    if not pagina.inner_text(f"{raiz} .texto-nota").strip():
+        problemas.append(f"{prefixo} detalhe da nota sem a frase")
+    if not pagina.inner_text(f"{raiz} .procedencia").strip():
+        problemas.append(f"{prefixo} detalhe da nota sem a linha de quem classificou")
+    linhas = pagina.locator(f"{raiz} .tabela-itens tbody tr")
+    if not linhas.count() or not pagina.locator(f"{raiz} .tabela-itens .selo-nova").count():
+        problemas.append(f"{prefixo} detalhe da nota sem itens ou sem selo da NOVA")
+    totais = linhas.evaluate_all(
+        "linhas => linhas.map(l => Number(l.cells[2].textContent"
+        ".replace(/[^0-9,]/g, '').replace(',', '.')))"
+    )
+    if totais != sorted(totais, reverse=True):
+        problemas.append(f"{prefixo} itens da nota fora da ordem de valor: {totais}")
 
 
 def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo) -> None:
@@ -351,6 +358,10 @@ def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo) -> N
     if pagina.is_visible("#btn-ler-nota"):
         relatorio.problemas_de_layout.append(f'{prefixo} "Ler nota" no cabeçalho da área Notas')
     pagina.click("#historico-lista summary")
+    _visivel(pagina, "#historico-lista details[open] .numeros-nota")
+    _conferir_nota_lida(
+        pagina, relatorio, f"{prefixo}[histórico]", "#historico-lista details[open]"
+    )
     relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_notas"))
     _conferir_largura(pagina, relatorio, f"{prefixo}[notas]")
 
@@ -375,7 +386,7 @@ def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo) -> N
         pagina.wait_for_function("!document.getElementById('btn-submit').disabled", timeout=30_000)
         _esperar_rede(pagina)
         relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_apos_leitura_por_link"))
-        _conferir_nota_lida(pagina, relatorio, f"{prefixo}[leitura por link]")
+        _conferir_nota_lida(pagina, relatorio, f"{prefixo}[leitura por link]", "#nota-lida")
 
     # O voltar do navegador leva à área anterior, sem recarregar a página.
     pagina.go_back()
@@ -412,7 +423,7 @@ def _roteiro_banco_vazio(pagina, pasta, nome_tela, relatorio, prefixo) -> None:
     pagina.click("#btn-ler-exemplo")
     _visivel(pagina, "#diagnostico-card")
     _esperar_rede(pagina)
-    _conferir_nota_lida(pagina, relatorio, f"{prefixo}[nota de exemplo]")
+    _conferir_nota_lida(pagina, relatorio, f"{prefixo}[nota de exemplo]", "#nota-lida")
     pagina.locator("#diagnostico-card").scroll_into_view_if_needed()
     relatorio.screenshots.append(_foto(pagina, pasta, f"{nome_tela}_exemplo_notas_nota_lida"))
     _conferir_largura(pagina, relatorio, f"{prefixo}[nota de exemplo]")

@@ -1,6 +1,6 @@
 // Leitura da nota (área Notas): abas "Colar link", "Enviar foto" e "Usar a câmera". Nos dados
 // de exemplo, um botão lê uma nota da SEFAZ simulada (sem internet) e grava só no banco de exemplo.
-import { renderizarNotaLida } from "./nota_lida.js";
+import { montarNotaLida } from "./nota_lida.js";
 import { api, estado, mensagemDeErro, mostrar, porId, setStatus } from "./util.js";
 
 const ABAS = ["link", "foto", "camera"];
@@ -20,7 +20,10 @@ async function lerNota(caminho, opcoes) {
     setStatus(`Erro: ${mensagemDeErro(resposta.dados, "Falha ao processar a nota.")}`);
     return;
   }
-  renderizarNotaLida(resposta.dados.nota);
+  const nota = resposta.dados.nota;
+  porId("diagnostico-titulo").textContent = `Nota lida: ${nota.estabelecimento || "mercado"}`;
+  porId("nota-lida").replaceChildren(...montarNotaLida(nota));
+  mostrar(porId("diagnostico-card"), true);
   setStatus(resposta.dados.duplicada
     ? "Esta nota já estava registrada (carregada do histórico)."
     : "Nota lida e salva.");

@@ -248,17 +248,20 @@ def test_secoes_abertas_no_computador_e_recolhidas_no_celular():
     assert "silhueta" not in camadas and "silhueta" not in css
 
 
-def test_nota_lida_mostra_selo_nova_e_quem_classificou():
+def test_detalhe_da_nota_tem_destaques_procedencia_e_certeza():
     html = (PASTA_STATIC / "index.html").read_text(encoding="utf-8")
-    assert "<th>Quem classificou</th>" in html
-    assert 'class="resumo-texto texto-nota"' in html
+    assert 'id="nota-lida"' in html
     codigo = (PASTA_STATIC / "nota_lida.js").read_text(encoding="utf-8")
     for nome in ("In natura", "Ingrediente", "Processado", "Ultraprocessado"):
         assert f'"{nome}"]' in codigo
     for origem in ("modelo_proprio", "regras", "ia_externa", "agente"):
         assert f"{origem}:" in codigo
-    assert "classificacao_do_cache" in codigo and "certeza_categoria" in codigo
+    assert "numeros-nota" in codigo and "procedencia" in codigo
+    assert '"Certeza"' in codigo and "CERTEZA_BAIXA = 0.6" in codigo and "· baixa" in codigo
     assert "O modelo não teve certeza" in codigo
+    # O histórico abre o mesmo detalhe, buscado na API.
+    notas = (PASTA_STATIC / "notas.js").read_text(encoding="utf-8")
+    assert "montarNotaLida" in notas and "/api/receipts/" in notas
 
 
 def test_modo_de_exemplo_le_a_nota_de_exemplo_sem_a_leitura_real():
@@ -270,3 +273,59 @@ def test_modo_de_exemplo_le_a_nota_de_exemplo_sem_a_leitura_real():
     resumo = (PASTA_STATIC / "resumo.js").read_text(encoding="utf-8")
     assert "Texto montado pelo app a partir dos números." in resumo
     assert "Texto reescrito pela IA externa a partir dos números do app." in resumo
+
+
+def test_detalhe_da_nota_recalcula_destaques_e_frase_tambem_para_nota_antiga(client: TestClient):
+    """Nota gravada antes desta versão: texto antigo e itens sem procedência. O detalhe
+    recalcula a faixa e a frase dos itens guardados e ordena os itens pelo valor."""
+    from modules.storage import salvar_nota_completa
+
+    chave = "43" + "1" * 42
+    cabecalho = {
+        "chave_acesso": chave,
+        "url_origem": "https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx",
+        "estabelecimento": "MERCADO ANTIGO",
+        "cnpj": None,
+        "data_emissao": "2026-11-03T10:00:00",
+        "valor_total": 40.0,
+    }
+    itens = [
+        {
+            "descricao_original": nome,
+            "nome_padronizado": nome.title(),
+            "quantidade": 1.0,
+            "unidade": "UN",
+            "valor_unitario": valor,
+            "valor_total": valor,
+            "eh_alimento": True,
+            "categoria_financeira": categoria,
+            "classificacao_nutricional": nova,
+        }
+        for nome, valor, categoria, nova in (
+            ("BANANA", 10.0, "Hortifruti", "In natura / Minimamente processado"),
+            ("REFRIGERANTE", 30.0, "Bebidas", "Alimento ultraprocessado"),
+        )
+    ]
+    salvar_nota_completa(cabecalho, itens, "Compra de R$ 40,00 em MERCADO ANTIGO. Texto antigo.")
+
+    nota = client.get(f"/api/receipts/{chave}").json()
+    assert [item["valor_total"] for item in nota["itens"]] == [30.0, 10.0]
+    destaques = nota["destaques"]
+    assert destaques["quantidade_itens"] == 2
+    assert destaques["categoria_principal"]["categoria"] == "Bebidas"
+    assert destaques["categoria_principal"]["percentual"] == 75.0
+    assert destaques["percentual_ultraprocessados"] == 75.0
+    assert destaques["faixa_ultraprocessados"] == "alto"
+    assert destaques["maior_item"]["nome"] == "Refrigerante"
+    assert nota["frase"] == "A parte de ultraprocessados ficou alta, puxada por Bebidas."
+    assert nota["procedencia"] == [{"origem": None, "quantidade": 2, "do_cache": 0}]
+
+
+def test_leitura_devolve_o_detalhe_com_procedencia(client: TestClient):
+    resp = client.post("/api/scan-html", data={"html": FIXTURE_HTML.read_text(encoding="utf-8")})
+    nota = resp.json()["nota"]
+    valores = [item["valor_total"] for item in nota["itens"]]
+    assert valores == sorted(valores, reverse=True)
+    assert sum(c["quantidade"] for c in nota["procedencia"]) == len(nota["itens"])
+    assert nota["destaques"]["quantidade_itens"] == len(nota["itens"])
+    assert nota["frase"] == nota["diagnostico_ia"]

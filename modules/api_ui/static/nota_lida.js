@@ -1,7 +1,7 @@
-// Nota lida (área Notas): o texto da nota em destaque e a tabela dos itens, com o selo da
-// classificação NOVA e quem classificou cada item (modelo próprio, regras, IA externa ou
-// agente, do cache ou não) e a certeza do modelo, quando houver.
-import { el, mostrar, porId, quantidade, reais } from "./util.js";
+// Detalhe de uma nota lida (área Notas e histórico): faixa de destaques, a frase da nota,
+// quem classificou os itens (numa linha) e a tabela dos itens, do maior para o menor valor,
+// com o selo da NOVA e a certeza do modelo. Os números vêm prontos da API.
+import { el, FAIXAS, pct, quantidade, reais } from "./util.js";
 
 // Grupo NOVA (como vem da API) -> classe da cor e nome curto do selo.
 const NOVA = {
@@ -10,15 +10,69 @@ const NOVA = {
   "Alimento processado": ["processado", "Processado"],
   "Alimento ultraprocessado": ["ultraprocessado", "Ultraprocessado"],
 };
+// Origem -> [nome na linha de procedência, nome curto na tabela].
 const ORIGENS = {
-  modelo_proprio: "Modelo próprio",
-  regras: "Regras",
-  ia_externa: "IA externa",
-  agente: "Agente",
+  modelo_proprio: ["pelo modelo próprio", "Modelo próprio"],
+  regras: ["pelo plano B por regras", "Regras"],
+  ia_externa: ["pela IA externa", "IA externa"],
+  agente: ["por um agente", "Agente"],
 };
 const NAO_IDENTIFICADO = "Não identificado";
+const CERTEZA_BAIXA = 0.6;
 
 const porcento = (certeza) => `${Math.round(certeza * 100)}%`;
+const itens = (n) => `${n} ${n === 1 ? "item" : "itens"}`;
+
+function numero(rotulo, valor, detalhe, selo) {
+  const cabeca = selo
+    ? el("div", { classe: "numero-rotulo numero-rotulo-separado" }, [el("span", { texto: rotulo }), selo])
+    : el("div", { classe: "numero-rotulo", texto: rotulo });
+  return el("div", { classe: "numero" }, [
+    cabeca,
+    el("div", { classe: "numero-valor", texto: valor }),
+    el("div", { classe: "numero-detalhe", texto: detalhe }),
+  ]);
+}
+
+function faixaDeDestaques(nota) {
+  const d = nota.destaques;
+  const cat = d.categoria_principal;
+  const faixa = d.faixa_ultraprocessados;
+  const maior = d.maior_item;
+  const semAlimentos = d.tem_alimentos ? "Sem alimentos identificados" : "Sem alimentos na nota";
+  return el("div", { classe: "numeros numeros-nota" }, [
+    numero("Total", reais(nota.valor_total), itens(d.quantidade_itens)),
+    cat
+      ? numero("Maior categoria", pct(cat.percentual), `do valor, em ${cat.categoria}`)
+      : numero("Maior categoria", "—", "Nenhuma categoria identificada"),
+    d.percentual_ultraprocessados === null
+      ? numero("Ultraprocessados", "—", semAlimentos)
+      : numero("Ultraprocessados", pct(d.percentual_ultraprocessados), "do valor dos alimentos",
+        el("span", { classe: `selo selo-${faixa}`, texto: FAIXAS[faixa] })),
+    maior ? numero("Item de maior valor", reais(maior.valor), maior.nome) : numero("Item de maior valor", "—", ""),
+  ]);
+}
+
+// "15 itens classificados pelo modelo próprio, todos já vistos antes (cache)" ou
+// "12 pelo modelo próprio, 3 pelo plano B por regras".
+function linhaDeProcedencia(procedencia) {
+  const cache = procedencia.reduce((soma, c) => soma + c.do_cache, 0);
+  const total = procedencia.reduce((soma, c) => soma + c.quantidade, 0);
+  const nome = (c) => (ORIGENS[c.origem] ? ORIGENS[c.origem][0] : "sem registro de quem classificou");
+  let texto;
+  if (procedencia.length === 1) {
+    const unica = procedencia[0];
+    texto = unica.origem
+      ? `${itens(total)} ${total === 1 ? "classificado" : "classificados"} ${nome(unica)}`
+      : `${itens(total)} lidos antes do registro de quem classifica`;
+  } else {
+    texto = procedencia.map((c) => `${c.quantidade} ${nome(c)}`).join(", ");
+  }
+  if (cache === total && total > 1) texto += ", todos já vistos antes (cache)";
+  else if (cache === total) texto += ", já visto antes (cache)";
+  else if (cache > 0) texto += `; ${cache} deles já vistos antes (cache)`;
+  return el("p", { classe: "texto-apoio procedencia", texto: `${texto}.` });
+}
 
 function celulaCategoria(item) {
   if (item.categoria_financeira !== NAO_IDENTIFICADO) return el("td", { texto: item.categoria_financeira });
@@ -35,42 +89,48 @@ function celulaNova(item) {
   return el("td", {}, [el("span", { classe: "texto-apoio", texto })]);
 }
 
-// "Modelo próprio · 92%", "Modelo próprio · cache · 92%", "Regras". O title explica tudo.
-function celulaOrigem(item) {
-  const origem = ORIGENS[item.origem_classificacao];
-  if (!origem) return el("td", {}, [el("span", { classe: "texto-apoio", texto: "Sem registro" })]);
-  const partes = [origem];
-  if (item.classificacao_do_cache) partes.push("cache");
-  if (item.certeza_categoria !== null && item.certeza_categoria !== undefined) {
-    partes.push(porcento(item.certeza_categoria));
+// Só a certeza; a origem aparece apenas no item que foge da maioria.
+function celulaCerteza(item, maioria) {
+  const filhos = [];
+  const certeza = item.certeza_categoria;
+  if (certeza === null || certeza === undefined) {
+    filhos.push(el("span", { classe: "texto-apoio", texto: "—" }));
+  } else if (certeza < CERTEZA_BAIXA) {
+    filhos.push(el("span", { classe: "selo selo-atencao", texto: `${porcento(certeza)} · baixa` }));
+  } else {
+    filhos.push(el("span", { texto: porcento(certeza) }));
   }
-  const selo = el("span", { classe: "selo selo-origem", texto: partes.join(" · ") });
-  const detalhes = [`Classificado por: ${origem.toLowerCase()}`];
-  if (item.classificacao_do_cache) detalhes.push("reaproveitado do cache, sem classificar de novo");
-  if (item.certeza_categoria !== null && item.certeza_categoria !== undefined) {
-    detalhes.push(`certeza da categoria: ${porcento(item.certeza_categoria)}`);
+  if (item.origem_classificacao !== maioria && ORIGENS[item.origem_classificacao]) {
+    filhos.push(el("small", { classe: "nota-origem", texto: ORIGENS[item.origem_classificacao][1] }));
   }
-  if (item.certeza_nova !== null && item.certeza_nova !== undefined && item.eh_alimento) {
-    detalhes.push(`certeza da classificação NOVA: ${porcento(item.certeza_nova)}`);
-  }
-  selo.title = `${detalhes.join("; ")}.`;
-  return el("td", {}, [selo]);
+  return el("td", { classe: "sem-quebra celula-certeza" }, filhos);
 }
 
-function linhaDoItem(item) {
-  return el("tr", {}, [
+function tabelaDeItens(nota) {
+  const maioria = nota.procedencia.length ? nota.procedencia[0].origem : null;
+  const cabeca = ["Produto", "Qtd", "Total", "Categoria", "Processamento", "Certeza"];
+  const linhas = nota.itens.map((item) => el("tr", {}, [
     el("td", { texto: item.nome_padronizado }),
     el("td", { classe: "sem-quebra", texto: quantidade(item.quantidade, item.unidade) }),
     el("td", { classe: "sem-quebra", texto: reais(item.valor_total) }),
     celulaCategoria(item),
     celulaNova(item),
-    celulaOrigem(item),
+    celulaCerteza(item, maioria),
+  ]));
+  return el("div", { classe: "tabela-rolagem" }, [
+    el("table", { classe: "tabela tabela-itens" }, [
+      el("thead", {}, [el("tr", {}, cabeca.map((texto) => el("th", { texto })))]),
+      el("tbody", {}, linhas),
+    ]),
   ]);
 }
 
-export function renderizarNotaLida(nota) {
-  mostrar(porId("diagnostico-card"), true);
-  porId("diagnostico-titulo").textContent = `Nota lida: ${nota.estabelecimento || "mercado"}`;
-  porId("diagnostico-texto").textContent = nota.diagnostico_ia || "";
-  porId("itens-tbody").replaceChildren(...(nota.itens || []).map(linhaDoItem));
+// Os elementos do detalhe, para pôr no cartão da nota lida ou dentro de uma nota do histórico.
+export function montarNotaLida(nota) {
+  return [
+    faixaDeDestaques(nota),
+    el("p", { classe: "resumo-texto texto-nota", texto: nota.frase || "" }),
+    linhaDeProcedencia(nota.procedencia || []),
+    tabelaDeItens(nota),
+  ];
 }

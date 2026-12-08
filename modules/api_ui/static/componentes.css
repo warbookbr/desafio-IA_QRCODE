@@ -33,12 +33,6 @@
 .cabeca-cartao .titulo-cartao { margin: 0; }
 
 .texto-apoio { font-size: var(--texto-medio); color: var(--cor-texto-secundario); }
-.caixa-texto {
-  padding: var(--esp-3) var(--esp-4);
-  border-left: var(--borda-grossa) solid var(--cor-linha);
-  font-size: var(--texto-medio);
-  color: var(--cor-texto-suave);
-}
 .vazio { color: var(--cor-texto-secundario); }
 .alinhar-direita { text-align: right; }
 

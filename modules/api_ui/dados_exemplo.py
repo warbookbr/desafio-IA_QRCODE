@@ -22,8 +22,8 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from modules.ai_categorizer import categorizar_itens
-from modules.ai_categorizer.feedback import texto_nota_pelo_codigo
-from modules.indicadores import calcular_indicadores_nota
+from modules.ai_categorizer.feedback import gerar_diagnostico_nota
+from modules.api_ui.detalhe_nota import resposta_de_leitura
 from modules.qr_sefaz import ErroLeituraNota, NotaFiscalExtraida, parse_nfce_html
 from modules.storage import (
     BancoExemploInvalido,
@@ -99,9 +99,7 @@ def preparar_dados_exemplo(hoje: date, notas: list[NotaExemplo] | None = None) -
             itens = categorizar_itens(_itens_da_nota(nota))
             soma = sum(item["valor_total"] for item in itens)
             valor_pago = round(soma - nota.desconto, 2)
-            texto = texto_nota_pelo_codigo(
-                nota.estabelecimento, valor_pago, calcular_indicadores_nota(itens)
-            )
+            texto = gerar_diagnostico_nota(itens)
             cabecalho = {
                 "chave_acesso": f"99{numero:042d}",
                 "url_origem": URL_ORIGEM_EXEMPLO,
@@ -140,16 +138,14 @@ def ler_nota_sefaz_exemplo(hoje: date, arquivo: Path = ARQUIVO_NOTA_SEFAZ) -> di
     )
     existente = buscar_nota_por_chave(nota.chave_acesso)
     if existente:
-        return {"duplicada": True, "nota": existente}
+        return resposta_de_leitura(True, existente)
     _gravar_nota_lida(nota)
-    return {"duplicada": False, "nota": buscar_nota_por_chave(nota.chave_acesso)}
+    return resposta_de_leitura(False, buscar_nota_por_chave(nota.chave_acesso))
 
 
 def _gravar_nota_lida(nota: NotaFiscalExtraida) -> None:
     itens = categorizar_itens([item.model_dump() for item in nota.itens])
-    texto = texto_nota_pelo_codigo(
-        nota.estabelecimento, nota.valor_total, calcular_indicadores_nota(itens)
-    )
+    texto = gerar_diagnostico_nota(itens)
     cabecalho = {
         "chave_acesso": nota.chave_acesso,
         "url_origem": nota.url_origem,

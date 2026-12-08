@@ -1,7 +1,8 @@
 """Feedback em texto da nota e do período, montado pelo código a partir dos indicadores.
 
 Textos curtos: os cartões do painel já mostram os números, e os avisos de limite ficam em
-`limites`. Com `GEMINI_API_KEY`, o Gemini só reescreve o texto do código, a partir dos
+`limites`. A frase da nota é sempre do código. Com `GEMINI_API_KEY`, o Gemini só reescreve
+o texto do período montado pelo código, a partir dos
 mesmos indicadores (prompt em `prompts.py`); a saída é validada por schema e recusada se
 trouxer algum número que não está no texto do código. Sem chave ou com falha, fica o
 texto do código. No período, só o texto do período salvo usa o Gemini (nunca a simulação
@@ -21,9 +22,9 @@ from google.genai import types
 from modules.ai_categorizer.prompts import VERSAO_PROMPT_REESCRITA, montar_prompt_reescrita
 from modules.ai_categorizer.schemas import FeedbackTexto, OrigemTexto, TextoReescritoIA
 from modules.indicadores import (
-    IndicadoresNota,
+    DestaquesNota,
     IndicadoresPeriodo,
-    calcular_indicadores_nota,
+    calcular_destaques_nota,
 )
 from modules.indicadores import constantes as c
 from modules.indicadores.schemas import (
@@ -53,17 +54,10 @@ NOMES_MESES = (
     "dezembro",
 )
 
-NOMES_FAIXAS = {
-    FaixaUltraprocessados.BOM: "faixa boa",
-    FaixaUltraprocessados.ATENCAO: "faixa de atenção",
-    FaixaUltraprocessados.ALTO: "faixa alta",
-}
-
 # Tamanho do texto: os cartões do painel já mostram os números; o texto só destaca.
 # Período: o que mudou e, na segunda frase, a meta e a renda (com perfil) ou os
 # ultraprocessados.
 MAXIMO_FRASES_PERIODO = 2
-MAXIMO_FRASES_NOTA = 3
 
 # Abaixo destes limites, a mudança é pequena: o texto diz "quase o mesmo", "estável" ou
 # não cita a categoria.
@@ -102,52 +96,75 @@ def _juntar(partes: list[str]) -> str:
 # --- Frases comuns -----------------------------------------------------------------
 
 
-def _frase_nutricional(nut: IndicadoresNutricionais) -> str | None:
-    """Faixa de ultraprocessados e o item que mais pesa (base: alimentos identificados)."""
-    if nut.percentual_ultraprocessados is None or nut.faixa_ultraprocessados is None:
-        return None
-    frase = (
-        f"Nos alimentos identificados, {formatar_pct(nut.percentual_ultraprocessados)} do "
-        f"valor foi para ultraprocessados ({NOMES_FAIXAS[nut.faixa_ultraprocessados]})"
-    )
-    if nut.ultraprocessados_que_mais_pesam:
-        frase += f", e o que mais pesou foi {nut.ultraprocessados_que_mais_pesam[0].nome}"
-    return f"{frase}."
-
-
 # --- Textos pelo código -------------------------------------------------------------
 
 
-def texto_nota_pelo_codigo(
-    estabelecimento: str, valor_total: float, indicadores: IndicadoresNota
-) -> str:
-    """Feedback de uma nota, em 2 ou 3 frases: valor, maior gasto e ultraprocessados."""
-    fin = indicadores.financeiro
-    sem_classificacao = indicadores.nutricional.nao_identificado.valor
-    # O painel mostra o valor sem classificação do mês; o da nota só aparece aqui.
-    detalhe = (
-        f", com {formatar_reais(sem_classificacao)} sem classificação"
-        if sem_classificacao > 0
-        else ""
-    )
-    frases = [f"Compra de {formatar_reais(valor_total)} em {estabelecimento}{detalhe}."]
-    partes = []
-    identificadas = [c for c in fin.por_categoria if c.categoria.value != "Não identificado"]
-    if fin.total_itens > 0 and identificadas:
-        maior = identificadas[0]
-        partes.append(
-            f"o maior gasto foi em {maior.categoria.value} "
-            f"({formatar_pct(maior.percentual)} dos itens)"
-        )
-    if fin.total_itens > 0 and fin.maiores_itens:
-        item = fin.maiores_itens[0]
-        partes.append(f"o item de maior valor foi {item.nome} ({formatar_reais(item.valor)})")
-    if partes:
-        frases.append(_juntar(partes))
-    nutricional = _frase_nutricional(indicadores.nutricional)
-    if nutricional:
-        frases.append(nutricional)
-    return " ".join(frases)
+# Na frase da nota, uma categoria "puxa" os ultraprocessados se tiver ao menos esta parte
+# do valor deles; no máximo duas categorias.
+MINIMO_PARTE_QUE_PUXA = 25.0
+
+
+def _categorias_que_puxam(destaques: DestaquesNota) -> str:
+    nomes = [
+        cat.categoria.value
+        for cat in destaques.ultraprocessados_por_categoria
+        if cat.percentual >= MINIMO_PARTE_QUE_PUXA
+    ][:2]
+    # "e por" separa nomes que já têm "e" (Carnes e Proteínas e por Lanches e Doces).
+    return " e por ".join(nomes)
+
+
+def _frase_item_unico(destaques: DestaquesNota) -> str:
+    principal = destaques.categoria_principal
+    if principal is None:
+        return "Nota de um item só, que o modelo não identificou com certeza."
+    inicio = f"Nota de um item só, de {principal.categoria.value}"
+    if destaques.percentual_ultraprocessados is None:
+        sufixo = "" if destaques.tem_alimentos else ", que não é alimento"
+        return f"{inicio}{sufixo}."
+    if destaques.percentual_ultraprocessados > 0:
+        return f"{inicio}, e ele é ultraprocessado."
+    return f"{inicio}, e ele não é ultraprocessado."
+
+
+def _frase_ultra_da_nota(destaques: DestaquesNota) -> str:
+    faixa = destaques.faixa_ultraprocessados
+    puxam = _categorias_que_puxam(destaques)
+    if faixa == FaixaUltraprocessados.ALTO:
+        return f"A parte de ultraprocessados ficou alta, puxada por {puxam}."
+    if faixa == FaixaUltraprocessados.ATENCAO:
+        return f"A parte de ultraprocessados pede atenção, puxada por {puxam}."
+    if not destaques.ultraprocessados_por_categoria:
+        return "Nenhum alimento desta nota é ultraprocessado."
+    return f"A parte de ultraprocessados ficou baixa, e o pouco que houve veio de {puxam}."
+
+
+def texto_nota_pelo_codigo(destaques: DestaquesNota) -> str:
+    """Uma frase curta que interpreta a nota, sem repetir os números da faixa de destaques
+    (total, itens, categoria principal, percentual, item de maior valor). Cita categorias,
+    nunca a descrição dos itens. Se há itens "Não identificado", uma segunda frase curta
+    diz que ficaram fora da conta."""
+    n = destaques.quantidade_itens
+    sem_id = destaques.itens_nao_identificados
+    if n == 0:
+        return "Esta nota não tem itens."
+    if n == 1:
+        return _frase_item_unico(destaques)
+    if sem_id == n:
+        return "O modelo não teve certeza sobre nenhum item desta nota."
+    if destaques.percentual_ultraprocessados is None:
+        if sem_id:
+            return (
+                "Nenhum alimento foi identificado com certeza, então a parte de "
+                "ultraprocessados fica sem cálculo."
+            )
+        return "Nota sem alimentos, então não há parte de ultraprocessados."
+    frase = _frase_ultra_da_nota(destaques)
+    if sem_id == 1:
+        frase += " Um item ficou sem identificação e está fora dessa conta."
+    elif sem_id > 1:
+        frase += f" {sem_id} itens ficaram sem identificação e estão fora dessa conta."
+    return frase
 
 
 def _diferenca_pct(atual: float, media: float) -> int:
@@ -424,21 +441,12 @@ def feedback_periodo(indicadores: IndicadoresPeriodo, usar_ia: bool = False) -> 
     return _da_ia(texto_ia)
 
 
-def feedback_nota(
-    estabelecimento: str, valor_total: float, itens_categorizados: list[dict[str, Any]]
-) -> FeedbackTexto:
-    """Texto da nota (gerado uma vez, ao ler a nota): do código ou reescrito pelo Gemini."""
-    indicadores = calcular_indicadores_nota(itens_categorizados)
-    texto = texto_nota_pelo_codigo(estabelecimento, valor_total, indicadores)
-    dados = {"valor_total_nota": round(valor_total, 2), **indicadores.model_dump(mode="json")}
-    texto_ia = reescrever_com_ia(texto, dados, "uma nota fiscal", MAXIMO_FRASES_NOTA)
-    return _da_ia(texto_ia) if texto_ia else _do_codigo(texto)
+def feedback_nota(itens_categorizados: list[dict[str, Any]]) -> FeedbackTexto:
+    """Frase da nota, sempre do código: é curta, sem números, e o detalhe da nota a
+    recalcula dos itens guardados ao exibir. A IA externa não reescreve a frase da nota."""
+    return _do_codigo(texto_nota_pelo_codigo(calcular_destaques_nota(itens_categorizados)))
 
 
-def gerar_diagnostico_nota(
-    estabelecimento: str,
-    valor_total: float,
-    itens_categorizados: list[dict[str, Any]],
-) -> str:
-    """Feedback em texto da nota (o que fica gravado em `diagnostico_ia`)."""
-    return feedback_nota(estabelecimento, valor_total, itens_categorizados).texto
+def gerar_diagnostico_nota(itens_categorizados: list[dict[str, Any]]) -> str:
+    """Frase da nota (o que fica gravado em `diagnostico_ia`)."""
+    return feedback_nota(itens_categorizados).texto

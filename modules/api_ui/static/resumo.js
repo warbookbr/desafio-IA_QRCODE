@@ -5,10 +5,8 @@ import { renderizarPrevias } from "./previas.js";
 import { diaDoMes, renderizarDetalhes, renderizarGraficoMensal } from "./resumo_detalhes.js";
 import { renderizarNumerosPerfil } from "./perfil_numeros.js";
 import {
-  api, capitalizar, el, estado, mostrar, nomeDoMes, nomeMes, pct, porId, reais,
+  api, capitalizar, el, estado, FAIXAS, mostrar, nomeDoMes, nomeMes, pct, porId, reais,
 } from "./util.js";
-
-const FAIXAS = { bom: "Faixa boa", atencao: "Faixa de atenção", alto: "Faixa alta" };
 
 // Notas de /api/analytics, para contar as notas do mês no subtítulo.
 let notasRecentes = [];

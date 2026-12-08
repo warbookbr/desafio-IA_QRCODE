@@ -1,16 +1,36 @@
-// Histórico de notas (área Notas): cada nota é uma linha; o texto dela só abre ao clicar.
-import { dataCurta, el, mostrar, porId, reais } from "./util.js";
+// Histórico de notas (área Notas): cada nota é uma linha; ao abrir, o detalhe da nota
+// (o mesmo da nota lida) é buscado na API uma vez.
+import { montarNotaLida } from "./nota_lida.js";
+import { api, dataCurta, el, mensagemDeErro, mostrar, porId, reais } from "./util.js";
+
+async function abrirDetalhe(detalhe, chave) {
+  if (detalhe.dataset.carregado) return;
+  detalhe.dataset.carregado = "1";
+  detalhe.replaceChildren(el("p", { classe: "texto-apoio", texto: "Carregando a nota..." }));
+  const resposta = await api(`/api/receipts/${encodeURIComponent(chave)}`);
+  if (!resposta.ok) {
+    delete detalhe.dataset.carregado;
+    const erro = mensagemDeErro(resposta.dados, "Não foi possível abrir a nota.");
+    detalhe.replaceChildren(el("p", { classe: "texto-apoio", texto: erro }));
+    return;
+  }
+  detalhe.replaceChildren(...montarNotaLida(resposta.dados));
+}
 
 function linhaDaNota(nota) {
-  const resumo = nota.diagnostico_ia || "Esta nota não tem resumo.";
-  return el("details", {}, [
+  const detalhe = el("div", { classe: "nota-detalhe" });
+  const linha = el("details", {}, [
     el("summary", {}, [
       el("span", { classe: "data", texto: dataCurta(nota.data_emissao) }),
       el("span", { classe: "local" }, [el("span", { classe: "nome-local", texto: nota.estabelecimento })]),
       el("span", { classe: "valor", texto: reais(nota.valor_total) }),
     ]),
-    el("p", { classe: "caixa-texto", texto: resumo }),
+    detalhe,
   ]);
+  linha.addEventListener("toggle", () => {
+    if (linha.open) abrirDetalhe(detalhe, nota.chave_acesso);
+  });
+  return linha;
 }
 
 // Recebe a resposta de /api/analytics. O total de todas as notas aparece só aqui,

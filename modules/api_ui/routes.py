@@ -7,6 +7,7 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from starlette.concurrency import run_in_threadpool
 
 from modules.ai_categorizer import categorizar_itens, gerar_diagnostico_nota
+from modules.api_ui.detalhe_nota import detalhar_nota, resposta_de_leitura
 from modules.qr_sefaz import (
     ErroLeituraNota,
     NotaFiscalExtraida,
@@ -34,18 +35,14 @@ def modo_demonstracao_ligado() -> bool:
 
 
 def _processar_nota_extraida(nota: NotaFiscalExtraida) -> dict[str, Any]:
-    """Categoriza, gera diagnóstico e persiste uma nota fiscal extraída."""
+    """Categoriza, monta a frase da nota e persiste uma nota fiscal extraída."""
     existente = buscar_nota_por_chave(nota.chave_acesso)
     if existente:
-        return {"duplicada": True, "nota": existente}
+        return resposta_de_leitura(True, existente)
 
     itens_dict = [item.model_dump() for item in nota.itens]
     itens_categorizados = categorizar_itens(itens_dict)
-    diagnostico = gerar_diagnostico_nota(
-        estabelecimento=nota.estabelecimento,
-        valor_total=nota.valor_total,
-        itens_categorizados=itens_categorizados,
-    )
+    diagnostico = gerar_diagnostico_nota(itens_categorizados)
 
     nota_payload = {
         "chave_acesso": nota.chave_acesso,
@@ -57,7 +54,7 @@ def _processar_nota_extraida(nota: NotaFiscalExtraida) -> dict[str, Any]:
     }
     salvar_nota_completa(nota_payload, itens_categorizados, diagnostico)
     salva = buscar_nota_por_chave(nota.chave_acesso)
-    return {"duplicada": False, "nota": salva}
+    return resposta_de_leitura(False, salva)
 
 
 @router.get("/health")
@@ -87,14 +84,14 @@ async def escanear_nfce(
         url_valida = validar_url_sefaz(target_url)
         existente = buscar_nota_por_chave(extrair_chave_acesso(url_valida))
         if existente:
-            return {"duplicada": True, "nota": existente}
+            return resposta_de_leitura(True, existente)
 
         nota = await buscar_e_extrair_nfce(url_valida)
     except ErroLeituraNota as exc:
         raise HTTPException(status_code=exc.status_http, detail=exc.mensagem) from exc
 
-    # Classificação e diagnóstico podem chamar a IA e demorar: rodam fora do
-    # laço de eventos para não travar as outras requisições.
+    # A classificação pode demorar (modelo próprio): roda fora do laço de eventos para
+    # não travar as outras requisições.
     return await run_in_threadpool(_processar_nota_extraida, nota)
 
 
@@ -129,4 +126,4 @@ def consultar_nota(chave_acesso: str) -> dict[str, Any]:
     nota = buscar_nota_por_chave(chave_acesso)
     if not nota:
         raise HTTPException(status_code=404, detail="Nota fiscal não encontrada.")
-    return nota
+    return detalhar_nota(nota)

@@ -4,6 +4,7 @@ from collections import defaultdict
 from datetime import date
 from typing import Any
 
+from modules.ai_categorizer.schemas import CategoriaFinanceira, ClassificacaoNOVA
 from modules.indicadores import constantes as c
 from modules.indicadores.comum import meses_anteriores_com_dados, reais
 from modules.indicadores.financeiro import (
@@ -15,8 +16,14 @@ from modules.indicadores.financeiro import (
     tendencia,
     uso_meta,
 )
-from modules.indicadores.nutricional import calcular_nutricional, percentual_ultraprocessados
+from modules.indicadores.nutricional import (
+    calcular_nutricional,
+    eh_nao_identificado,
+    entra_na_base,
+    percentual_ultraprocessados,
+)
 from modules.indicadores.schemas import (
+    DestaquesNota,
     GastoAteODia,
     IndicadoresFinanceiros,
     IndicadoresNota,
@@ -91,9 +98,8 @@ def serie_mensal(mes: str, por_mes: dict[str, list[LinhaAgregada]]) -> list[Pont
     ]
 
 
-def calcular_indicadores_nota(itens: list[dict[str, Any]]) -> IndicadoresNota:
-    """Indicadores de uma nota a partir dos itens já classificados (sem perfil nem tendência)."""
-    agregados = [
+def _agregados_da_nota(itens: list[dict[str, Any]]) -> list[ItemAgregado]:
+    return [
         ItemAgregado(
             nome=item.get("nome_padronizado") or item.get("descricao_original") or "Item",
             categoria_financeira=item["categoria_financeira"],
@@ -103,6 +109,11 @@ def calcular_indicadores_nota(itens: list[dict[str, Any]]) -> IndicadoresNota:
         )
         for item in itens
     ]
+
+
+def calcular_indicadores_nota(itens: list[dict[str, Any]]) -> IndicadoresNota:
+    """Indicadores de uma nota a partir dos itens já classificados (sem perfil nem tendência)."""
+    agregados = _agregados_da_nota(itens)
     total = sum(item.valor for item in agregados)
     financeiro = IndicadoresFinanceiros(
         total_itens=reais(total),
@@ -112,4 +123,33 @@ def calcular_indicadores_nota(itens: list[dict[str, Any]]) -> IndicadoresNota:
     )
     return IndicadoresNota(
         financeiro=financeiro, nutricional=calcular_nutricional(agregados, agregados)
+    )
+
+
+def calcular_destaques_nota(itens: list[dict[str, Any]]) -> DestaquesNota:
+    """Destaques de uma nota (faixa do detalhe da nota lida), a partir dos itens guardados."""
+    agregados = _agregados_da_nota(itens)
+    indicadores = calcular_indicadores_nota(itens)
+    identificadas = [
+        cat
+        for cat in indicadores.financeiro.por_categoria
+        if cat.categoria != CategoriaFinanceira.NAO_IDENTIFICADO
+    ]
+    ultra = [
+        item
+        for item in agregados
+        if entra_na_base(item)
+        and item.classificacao_nutricional == ClassificacaoNOVA.ULTRAPROCESSADO
+    ]
+    maiores = indicadores.financeiro.maiores_itens
+    return DestaquesNota(
+        quantidade_itens=len(agregados),
+        total_itens=indicadores.financeiro.total_itens,
+        categoria_principal=identificadas[0] if identificadas else None,
+        percentual_ultraprocessados=indicadores.nutricional.percentual_ultraprocessados,
+        faixa_ultraprocessados=indicadores.nutricional.faixa_ultraprocessados,
+        maior_item=maiores[0] if maiores else None,
+        ultraprocessados_por_categoria=por_categoria(ultra),
+        itens_nao_identificados=sum(1 for item in agregados if eh_nao_identificado(item)),
+        tem_alimentos=any(item.eh_alimento and not eh_nao_identificado(item) for item in agregados),
     )

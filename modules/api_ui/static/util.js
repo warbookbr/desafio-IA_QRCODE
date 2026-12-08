@@ -25,6 +25,9 @@ export function definirModoExemplo(ativo) {
   else sessionStorage.removeItem(CHAVE_EXEMPLO);
 }
 
+// Nome de cada faixa dos ultraprocessados, no selo ao lado do percentual.
+export const FAIXAS = { bom: "Faixa boa", atencao: "Faixa de atenção", alto: "Faixa alta" };
+
 export const reais = (valor) => BRL.format(valor || 0);
 export const pct = (valor) => `${NUMERO.format(valor || 0)}%`;
 export const numero = (valor) => NUMERO.format(valor || 0);

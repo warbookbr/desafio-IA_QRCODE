@@ -352,29 +352,122 @@ def test_resposta_invalida_da_ia_volta_para_o_texto_do_codigo(monkeypatch, respo
 
 def test_falha_da_ia_volta_para_o_texto_do_codigo(monkeypatch):
     GeminiFalso(monkeypatch, erro=TimeoutError())
-    resultado = feedback_nota("MERCADO X", 50.0, [_item_nota()])
+    resultado = feedback_periodo(_indicadores(), usar_ia=True)
     assert resultado.origem.value == "codigo"
-    assert resultado.texto.startswith("Compra de R$ 50,00 em MERCADO X.")
+    assert resultado.texto == texto_periodo_pelo_codigo(_indicadores())
 
 
-def _item_nota():
-    return {
-        "nome_padronizado": "Banana Prata",
-        "valor_total": 50.0,
-        "eh_alimento": True,
-        "categoria_financeira": "Hortifruti",
-        "classificacao_nutricional": "In natura / Minimamente processado",
-    }
+def _nota(*itens):
+    return [
+        {
+            "nome_padronizado": f"Item {i}",
+            "valor_total": valor,
+            "eh_alimento": alimento,
+            "categoria_financeira": categoria,
+            "classificacao_nutricional": nova,
+        }
+        for i, (valor, alimento, categoria, nova) in enumerate(itens)
+    ]
 
 
-def test_feedback_da_nota_destaca_o_item_de_maior_valor():
-    texto = feedback_nota("MERCADO X", 50.0, [_item_nota()]).texto
-    assert texto == (
-        "Compra de R$ 50,00 em MERCADO X. O maior gasto foi em Hortifruti (100% dos itens), "
-        "e o item de maior valor foi Banana Prata (R$ 50,00). Nos alimentos identificados, "
-        "0% do valor foi para ultraprocessados (faixa boa)."
+NI = "Não identificado"
+NA = "Não aplicável (Não alimento)"
+
+
+@pytest.mark.parametrize(
+    ("itens", "esperado"),
+    [
+        (
+            _nota(
+                (40.0, True, "Carnes e Proteínas", ULTRA),
+                (30.0, True, "Lanches e Doces", ULTRA),
+                (5.0, True, "Bebidas", ULTRA),
+                (25.0, True, "Hortifruti", IN_NATURA),
+            ),
+            "A parte de ultraprocessados ficou alta, puxada por Carnes e Proteínas e por "
+            "Lanches e Doces.",
+        ),
+        (
+            _nota((30.0, True, "Bebidas", ULTRA), (70.0, True, "Hortifruti", IN_NATURA)),
+            "A parte de ultraprocessados pede atenção, puxada por Bebidas.",
+        ),
+        (
+            _nota((10.0, True, "Bebidas", ULTRA), (90.0, True, "Hortifruti", IN_NATURA)),
+            "A parte de ultraprocessados ficou baixa, e o pouco que houve veio de Bebidas.",
+        ),
+        (
+            _nota((10.0, True, "Hortifruti", IN_NATURA), (5.0, False, "Limpeza e Higiene", NA)),
+            "Nenhum alimento desta nota é ultraprocessado.",
+        ),
+        (
+            _nota((10.0, False, "Limpeza e Higiene", NA), (5.0, False, "Limpeza e Higiene", NA)),
+            "Nota sem alimentos, então não há parte de ultraprocessados.",
+        ),
+        (
+            _nota((10.0, True, NI, NI), (5.0, False, "Limpeza e Higiene", NA)),
+            "Nenhum alimento foi identificado com certeza, então a parte de ultraprocessados "
+            "fica sem cálculo.",
+        ),
+        (
+            _nota((10.0, True, NI, NI), (5.0, True, NI, NI)),
+            "O modelo não teve certeza sobre nenhum item desta nota.",
+        ),
+        (
+            _nota(
+                (30.0, True, "Bebidas", ULTRA),
+                (70.0, True, "Hortifruti", IN_NATURA),
+                (8.0, True, NI, NI),
+                (4.0, True, NI, NI),
+            ),
+            "A parte de ultraprocessados pede atenção, puxada por Bebidas. "
+            "2 itens ficaram sem identificação e estão fora dessa conta.",
+        ),
+        (
+            _nota((9.0, True, "Bebidas", ULTRA)),
+            "Nota de um item só, de Bebidas, e ele é ultraprocessado.",
+        ),
+        (
+            _nota((9.0, True, "Hortifruti", IN_NATURA)),
+            "Nota de um item só, de Hortifruti, e ele não é ultraprocessado.",
+        ),
+        (
+            _nota((9.0, False, "Limpeza e Higiene", NA)),
+            "Nota de um item só, de Limpeza e Higiene, que não é alimento.",
+        ),
+        (
+            _nota((9.0, True, NI, NI)),
+            "Nota de um item só, que o modelo não identificou com certeza.",
+        ),
+    ],
+    ids=[
+        "alta-duas-categorias",
+        "atencao",
+        "boa",
+        "sem-ultra",
+        "sem-alimentos",
+        "alimentos-nao-identificados",
+        "tudo-nao-identificado",
+        "com-nao-identificados",
+        "um-item-ultra",
+        "um-item-in-natura",
+        "um-item-nao-alimento",
+        "um-item-nao-identificado",
+    ],
+)
+def test_frase_da_nota_interpreta_sem_repetir_numeros(itens, esperado):
+    texto = feedback_nota(itens).texto
+    assert texto == esperado
+    # Não repete o total, o percentual nem a descrição dos itens (que ficam na faixa).
+    assert "R$" not in texto and "%" not in texto and "Item " not in texto
+
+
+def test_frase_da_nota_nunca_usa_o_gemini(monkeypatch):
+    gemini = GeminiFalso(monkeypatch, resposta=json.dumps({"texto": "Outra frase."}))
+    resultado = feedback_nota(
+        _nota((9.0, True, "Bebidas", ULTRA), (1.0, True, "Hortifruti", IN_NATURA))
     )
-    assert _frases(texto) <= feedback.MAXIMO_FRASES_NOTA
+    assert resultado.origem.value == "codigo"
+    assert gemini.prompts == []
 
 
 def test_prompt_esta_em_prompts_py():
@@ -385,9 +478,8 @@ def test_prompt_esta_em_prompts_py():
 def test_prompt_pede_o_mesmo_tamanho_do_texto(monkeypatch):
     gemini = GeminiFalso(monkeypatch, erro=RuntimeError())
     feedback_periodo(_indicadores(), usar_ia=True)
-    feedback_nota("MERCADO X", 50.0, [_item_nota()])
-    periodo, nota = gemini.prompts
-    assert "no máximo 2 frases" in periodo and "no máximo 3 frases" in nota
+    (periodo,) = gemini.prompts
+    assert "no máximo 2 frases" in periodo
     assert "sem travessões" in periodo
 
 

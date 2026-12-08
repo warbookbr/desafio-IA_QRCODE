@@ -117,3 +117,14 @@ class FeedbackTexto(BaseModel):
 
     texto: str
     origem: OrigemTexto
+
+
+class ContagemProcedencia(BaseModel):
+    """Quantos itens de uma nota cada origem classificou, e quantos deles vieram do cache.
+
+    `origem` vazia: itens gravados antes de a procedência ser guardada.
+    """
+
+    origem: OrigemClassificacao | None
+    quantidade: int = Field(..., ge=1)
+    do_cache: int = Field(..., ge=0)

@@ -252,3 +252,22 @@ class IndicadoresPeriodo(BaseModel):
 class IndicadoresNota(BaseModel):
     financeiro: IndicadoresFinanceiros
     nutricional: IndicadoresNutricionais
+
+
+class DestaquesNota(BaseModel):
+    """Faixa de destaques de uma nota lida, calculada dos itens guardados.
+
+    `categoria_principal` ignora "Não identificado". `ultraprocessados_por_categoria` divide
+    o valor dos ultraprocessados (base: alimentos identificados) por categoria, do maior
+    para o menor; o percentual é sobre o valor dos ultraprocessados.
+    """
+
+    quantidade_itens: int = Field(..., ge=0)
+    total_itens: float
+    categoria_principal: ValorCategoria | None
+    percentual_ultraprocessados: float | None
+    faixa_ultraprocessados: FaixaUltraprocessados | None
+    maior_item: ItemValor | None
+    ultraprocessados_por_categoria: list[ValorCategoria]
+    itens_nao_identificados: int = Field(..., ge=0)
+    tem_alimentos: bool
