@@ -1,7 +1,7 @@
 """Utilidades compartilhadas pelos testes: fixtures de notas e SEFAZ simulada."""
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import httpx
 import pytest

@@ -1,0 +1,13 @@
+# Configuração do ruff (verificação e formatação do código Python).
+target-version = "py311"
+line-length = 100
+
+[lint]
+# E/W: estilo (pycodestyle), F: erros (pyflakes), I: ordem dos imports,
+# B: armadilhas comuns (bugbear), UP: sintaxe moderna do Python 3.11.
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+    "E501",   # linhas longas: o `ruff format` cuida do que dá; textos longos ficam como estão
+    "B008",   # File()/Form() como valor padrão é o padrão do FastAPI
+    "UP042",  # (str, Enum) mantém o comportamento atual dos enums nos schemas Pydantic
+]

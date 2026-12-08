@@ -1,6 +1,7 @@
 """Testes do módulo ai_categorizer (REQ-03 e REQ-05)."""
 
 from pathlib import Path
+
 import pytest
 
 from modules.ai_categorizer import categorizar_itens, gerar_diagnostico_nota

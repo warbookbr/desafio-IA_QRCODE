@@ -1,7 +1,8 @@
 """Testes do módulo storage (REQ-04 e cache de IA)."""
 
-from pathlib import Path
 import sqlite3
+from pathlib import Path
+
 import pytest
 
 from modules.storage import (

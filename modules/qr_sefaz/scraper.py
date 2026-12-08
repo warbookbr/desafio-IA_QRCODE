@@ -2,7 +2,6 @@
 
 import re
 from datetime import datetime
-from typing import Optional
 
 import httpx
 from bs4 import BeautifulSoup
@@ -62,7 +61,7 @@ def _parse_data_emissao(texto_pagina: str) -> datetime:
     raise NotaNaoEncontrada("A página da SEFAZ não informa a data de emissão da nota.")
 
 
-def _extrair_valor_total(soup: BeautifulSoup) -> Optional[float]:
+def _extrair_valor_total(soup: BeautifulSoup) -> float | None:
     """Lê o valor pago no bloco de totais, pelo rótulo (não pela posição)."""
     linhas = soup.select("#totalNota > div")
     for rotulo_alvo in ROTULOS_TOTAL:
@@ -140,7 +139,7 @@ def _extrair_itens_tabela(soup: BeautifulSoup) -> list[ItemNota]:
     return itens
 
 
-def parse_nfce_html(html: str, url_origem: str, chave_hint: Optional[str] = None) -> NotaFiscalExtraida:
+def parse_nfce_html(html: str, url_origem: str, chave_hint: str | None = None) -> NotaFiscalExtraida:
     """Faz o parsing de um HTML de NFC-e da SEFAZ para NotaFiscalExtraida."""
     if not html or not html.strip():
         raise ValueError("Conteúdo HTML da NFC-e está vazio.")

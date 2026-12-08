@@ -1,6 +1,6 @@
 """Rotas da API FastAPI para escaneamento de NFC-e e analytics."""
 
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
@@ -58,8 +58,8 @@ def health_check() -> dict[str, str]:
 
 @router.post("/scan")
 async def escanear_nfce(
-    url: Optional[str] = Form(default=None),
-    file: Optional[UploadFile] = File(default=None),
+    url: str | None = Form(default=None),
+    file: UploadFile | None = File(default=None),
 ) -> dict[str, Any]:
     """Recebe uma URL da SEFAZ ou imagem com QR Code, extrai, categoriza e salva."""
     if not url and not file:

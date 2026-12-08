@@ -50,3 +50,69 @@ def test_mapa_modulo_para_testes(arquivos, esperado):
 )
 def test_arquivos_globais_rodam_todos_os_testes(arquivo):
     assert gates.testes_para_arquivos([arquivo]) == gates.TODOS
+
+
+# --- Verificações de arquivo ----------------------------------------------
+
+
+def _criar(raiz, relativo, conteudo="x\n"):
+    caminho = raiz / relativo
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    caminho.write_text(conteudo, encoding="utf-8")
+    return relativo
+
+
+@pytest.mark.parametrize(
+    "relativo, trecho",
+    [
+        (".env", ".env"),
+        ("config/.env.local", ".env"),
+        ("dados.db", "banco de dados"),
+        ("data/app.sqlite3", "banco de dados"),
+        ("data/notas.json", "pasta local"),
+        (".venv/lib/x.py", "pasta local"),
+    ],
+)
+def test_arquivos_proibidos_sao_bloqueados(tmp_path, relativo, trecho):
+    _criar(tmp_path, relativo)
+    problemas = gates.problemas_do_arquivo(relativo, tmp_path)
+    assert any(trecho in p for p in problemas), problemas
+
+
+def test_env_example_e_permitido(tmp_path):
+    assert gates.problemas_do_arquivo(_criar(tmp_path, ".env.example"), tmp_path) == []
+
+
+def test_limite_de_linhas_python_e_interface(tmp_path):
+    ok_py = _criar(tmp_path, "modules/a/ok.py", "x = 1\n" * 800)
+    grande_py = _criar(tmp_path, "modules/a/grande.py", "x = 1\n" * 801)
+    ok_js = _criar(tmp_path, "modules/api_ui/static/ok.js", "//\n" * 300)
+    grande_js = _criar(tmp_path, "modules/api_ui/static/grande.js", "//\n" * 301)
+    texto_longo = _criar(tmp_path, "docs/longo.md", "linha\n" * 2000)
+
+    assert gates.problemas_do_arquivo(ok_py, tmp_path) == []
+    assert "801 linhas" in gates.problemas_do_arquivo(grande_py, tmp_path)[0]
+    assert gates.problemas_do_arquivo(ok_js, tmp_path) == []
+    assert "301 linhas" in gates.problemas_do_arquivo(grande_js, tmp_path)[0]
+    assert gates.problemas_do_arquivo(texto_longo, tmp_path) == []
+
+
+def test_arquivo_acima_de_1_mb_e_bloqueado(tmp_path):
+    relativo = "imagens/foto.png"
+    (tmp_path / "imagens").mkdir()
+    (tmp_path / relativo).write_bytes(b"0" * (1024 * 1024 + 1))
+    assert "acima do limite de 1 MB" in gates.problemas_do_arquivo(relativo, tmp_path)[0]
+
+
+def test_cpf_em_fixture_e_bloqueado(tmp_path):
+    _criar(tmp_path, "tests/fixtures/limpa.html", "<p>CONSUMIDOR NÃO IDENTIFICADO</p>")
+    assert gates.problemas_de_cpf(tmp_path) == []
+    _criar(tmp_path, "tests/fixtures/suja.html", "<p>CPF: 123.456.789-09</p>")
+    problemas = gates.problemas_de_cpf(tmp_path)
+    assert len(problemas) == 1 and "suja.html" in problemas[0]
+
+
+@pytest.mark.skipif(not (gates.RAIZ / ".git").exists(), reason="fora de um repositório git")
+def test_repositorio_atual_passa_nas_verificacoes():
+    arquivos = gates._git("ls-files")
+    assert gates.verificar_arquivos(arquivos) == []

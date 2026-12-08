@@ -4,11 +4,11 @@ import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+import uvicorn
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-import uvicorn
 
 from modules.api_ui import router as api_router
 from modules.storage import init_db

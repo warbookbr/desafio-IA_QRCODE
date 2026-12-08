@@ -6,13 +6,17 @@ Uso (a partir da raiz do repositório):
     python scripts/gates.py completo   # Gate 2: todos os testes rápidos (CI a cada push)
     python scripts/gates.py lento      # Gate 3: testes marcados como `lento`
 
+O Gate 1 e o Gate 2 também fazem verificações de arquivo (itens proibidos,
+tamanho, limite de linhas, CPF nas fixtures) e rodam o ruff.
+
 Este arquivo usa só a biblioteca padrão no topo, para o hook de pre-commit
-funcionar mesmo fora do ambiente virtual. O pytest é chamado como subprocesso
+funcionar mesmo fora do ambiente virtual. O pytest e o ruff são chamados como subprocesso
 com o mesmo interpretador.
 """
 
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -32,7 +36,16 @@ MAPA_TESTES: dict[str, list[str]] = {
 }
 
 # Arquivos que afetam todos os testes.
-ARQUIVOS_GLOBAIS = {"tests/conftest.py", "conftest.py", "pytest.ini"}
+ARQUIVOS_GLOBAIS = {"tests/conftest.py", "conftest.py", "pytest.ini", "ruff.toml"}
+
+# Verificações de arquivo (Gate 1 e Gate 2).
+LIMITE_LINHAS_PYTHON = 800
+LIMITE_LINHAS_INTERFACE = 300
+LIMITE_BYTES = 1024 * 1024
+EXTENSOES_BLOQUEADAS = {".db", ".sqlite", ".sqlite3"}
+PASTAS_BLOQUEADAS = {"data", ".venv", "venv"}
+PADRAO_CPF = re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")
+PASTA_FIXTURES = "tests/fixtures"
 
 
 def _normalizar(caminho: str) -> str:
@@ -76,6 +89,70 @@ def testes_para_arquivos(arquivos: list[str]) -> list[str] | str:
     return sorted(selecionados)
 
 
+def _contar_linhas(caminho: Path) -> int:
+    with caminho.open("rb") as arquivo:
+        return sum(1 for _ in arquivo)
+
+
+def problemas_do_arquivo(arquivo: str, raiz: Path = RAIZ) -> list[str]:
+    """Verifica um arquivo do repositório: itens proibidos, tamanho e limite de linhas."""
+    relativo = _normalizar(arquivo)
+    partes = relativo.split("/")
+    nome = partes[-1]
+    problemas: list[str] = []
+
+    if nome == ".env" or (nome.startswith(".env.") and nome != ".env.example"):
+        problemas.append(f"{relativo}: arquivo .env não pode ser commitado (use o .env.example).")
+    if Path(nome).suffix.lower() in EXTENSOES_BLOQUEADAS:
+        problemas.append(f"{relativo}: banco de dados não pode ser commitado.")
+    if PASTAS_BLOQUEADAS.intersection(partes[:-1]):
+        problemas.append(f"{relativo}: pasta local (data/, .venv/) não pode ser commitada.")
+
+    caminho = raiz / relativo
+    if not caminho.is_file():
+        return problemas
+
+    tamanho = caminho.stat().st_size
+    if tamanho > LIMITE_BYTES:
+        problemas.append(f"{relativo}: {tamanho / 1024 / 1024:.1f} MB, acima do limite de 1 MB.")
+        return problemas
+
+    if nome.endswith(".py"):
+        limite = LIMITE_LINHAS_PYTHON
+    elif "static" in partes[:-1]:
+        limite = LIMITE_LINHAS_INTERFACE
+    else:
+        return problemas
+    linhas = _contar_linhas(caminho)
+    if linhas > limite:
+        problemas.append(f"{relativo}: {linhas} linhas, acima do limite de {limite}. Divida o arquivo.")
+    return problemas
+
+
+def problemas_de_cpf(raiz: Path = RAIZ) -> list[str]:
+    """Procura padrão de CPF nas fixtures (dados pessoais reais não podem entrar)."""
+    problemas = []
+    pasta = raiz / PASTA_FIXTURES
+    if not pasta.is_dir():
+        return problemas
+    for caminho in sorted(pasta.rglob("*")):
+        if not caminho.is_file():
+            continue
+        texto = caminho.read_text(encoding="utf-8", errors="ignore")
+        if PADRAO_CPF.search(texto):
+            relativo = caminho.relative_to(raiz).as_posix()
+            problemas.append(f"{relativo}: contém um número no formato de CPF. Anonimize.")
+    return problemas
+
+
+def verificar_arquivos(arquivos: list[str], raiz: Path = RAIZ) -> list[str]:
+    problemas: list[str] = []
+    for arquivo in arquivos:
+        problemas.extend(problemas_do_arquivo(arquivo, raiz))
+    problemas.extend(problemas_de_cpf(raiz))
+    return problemas
+
+
 def _git(*argumentos: str) -> list[str]:
     resultado = subprocess.run(
         ["git", *argumentos],
@@ -107,11 +184,44 @@ def rodar_pytest(argumentos: list[str]) -> int:
     return subprocess.run(comando, cwd=RAIZ).returncode
 
 
+def rodar_ruff(arquivos_python: list[str] | None) -> int:
+    """Roda `ruff check` e `ruff format --check`. None significa o repositório inteiro."""
+    alvos = ["."] if arquivos_python is None else arquivos_python
+    if not alvos:
+        return 0
+    codigo = 0
+    for subcomando in (["check"], ["format", "--check"]):
+        comando = [sys.executable, "-m", "ruff", *subcomando, *alvos]
+        print("$", " ".join(comando[2:]), flush=True)
+        codigo |= subprocess.run(comando, cwd=RAIZ).returncode
+    if codigo:
+        print("Para corrigir: python -m ruff check --fix . e python -m ruff format .")
+    return codigo
+
+
+def _mostrar_problemas(problemas: list[str]) -> int:
+    if not problemas:
+        return 0
+    print("Verificações de arquivo falharam:")
+    for problema in problemas:
+        print(f"  - {problema}")
+    return 1
+
+
 def gate_rapido() -> int:
     arquivos = arquivos_alterados()
     if not arquivos:
         print("Nenhum arquivo alterado.")
         return 0
+
+    if _mostrar_problemas(verificar_arquivos(arquivos)):
+        return 1
+
+    arquivos_python = [
+        a for a in arquivos if a.endswith(".py") and (RAIZ / a).is_file()
+    ]
+    if rodar_ruff(arquivos_python):
+        return 1
 
     testes = testes_para_arquivos(arquivos)
     if testes == TODOS:
@@ -124,6 +234,10 @@ def gate_rapido() -> int:
 
 
 def gate_completo() -> int:
+    if _mostrar_problemas(verificar_arquivos(_git("ls-files"))):
+        return 1
+    if rodar_ruff(None):
+        return 1
     return rodar_pytest([])
 
 

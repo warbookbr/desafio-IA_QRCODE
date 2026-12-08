@@ -1,6 +1,7 @@
 """Esquemas Pydantic para classificação financeira e nutricional (escala NOVA)."""
 
 from enum import Enum
+
 from pydantic import BaseModel, Field
 
 
