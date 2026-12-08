@@ -13,6 +13,7 @@ Monólito modular em Python 3.11+ com `FastAPI`, `Pydantic` e `SQLite`. A API e 
 | Persistência | `modules/storage/` | `SQLite` | Banco local criado automaticamente (`DATABASE_PATH`), deduplicação pela chave de 44 dígitos, cache de classificações e agregados para os gráficos. |
 | API e painel | `modules/api_ui/` | `FastAPI`, HTML/CSS/JS, `Chart.js` | Rotas REST (`/api/scan`, `/api/analytics`, `/docs`) e painel com leitura pela câmera, envio de foto ou link colado. |
 | Testes | `tests/` | `pytest` | Valida os requisitos de [`BASE_CONTRACT.md`](BASE_CONTRACT.md) sem usar internet (SEFAZ e IA simuladas). |
+| Gates e ferramentas | `scripts/` | `ruff`, `playwright` | Gates de qualidade e ferramentas de desenvolvimento. Não fazem parte do programa que roda para o usuário. |
 
 ### Leitura do QR Code
 
@@ -31,6 +32,16 @@ Em qualquer caso, a pessoa pode colar o link do QR Code. A SEFAZ não aceita con
 4. O código calcula somas e percentuais; o texto de feedback apenas descreve esses números.
 5. Nota, itens e classificações são gravados no SQLite.
 
+## Qualidade e gates
+
+| Nível | Quando roda | O que roda |
+|---|---|---|
+| Gate 1 | pre-commit (`.githooks/pre-commit`) | Verificações de arquivo, `ruff` e testes rápidos dos módulos alterados |
+| Gate 2 | CI a cada push, em `windows-latest` e `ubuntu-latest` | O mesmo no repositório inteiro, com todos os testes rápidos |
+| Gate 3 | CI em PR para `main`, ou manual | Testes marcados como `lento` (auditoria da interface, comparação de detectores) |
+
+O mapa módulo → testes fica em `scripts/gates.py`. O servidor de demonstração e a auditoria da interface ficam em `scripts/dev/` e simulam a SEFAZ com as fixtures, sem internet.
+
 ## Decisões
 
 | Decisão | Motivo |
@@ -43,6 +54,9 @@ Em qualquer caso, a pessoa pode colar o link do QR Code. A SEFAZ não aceita con
 | `opencv-contrib-python-headless` fixado na versão 4.x | O `WeChatQRCode` só existe no pacote contrib. No OpenCV 4.x ele usa os modelos Caffe oficiais do repositório `WeChatCV/opencv_3rdparty`; no 5.x passou a exigir modelos ONNX, publicados fora da organização do OpenCV. O resultado medido foi o mesmo nas duas versões. |
 | Saída da IA validada por schema Pydantic | Evita interpretar texto livre do modelo. |
 | O código calcula, a IA explica | Evita números inventados no feedback. |
+| Mapa manual módulo → testes em vez de `pytest-testmon` | Não acrescenta dependência enquanto o projeto é pequeno. |
+| Hook próprio em `.githooks/` em vez do framework `pre-commit` | Não acrescenta dependência e funciona igual no Windows (o Git for Windows traz o `sh`). |
+| `ruff` com as regras E, F, W, I, B e UP, linha de 100 | Pega erros e imports fora de ordem sem exigir reescrita do código existente. |
 
 ## Medição dos detectores de QR Code
 
@@ -68,7 +82,7 @@ Os modelos vêm do repositório `WeChatCV/opencv_3rdparty`, branch `wechat_qrcod
 
 As próximas fases do roadmap alteram esta arquitetura. Este documento será atualizado quando cada uma for concluída.
 
-- **Fase 1.5:** gates de qualidade, pre-commit, CI no GitHub Actions e avaliação do detector `WeChatQRCode`.
+- **Fase 1.5:** falta medir a leitura com fotos reais de QR Code de notas (ver a medição dos detectores acima).
 - **Fase 2:** um modelo próprio, treinado no projeto, passa a ser o classificador principal. O Gemini deixa de classificar itens.
 - **Fase 4:** a IA externa passa a ser qualquer serviço compatível com o padrão OpenAI, configurado pelo `.env`, e só enriquece o texto do feedback.
 

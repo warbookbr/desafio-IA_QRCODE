@@ -7,9 +7,13 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 | Caminho | Responsabilidade | Status |
 |---|---|---|
 | `main.py` | Ponto de entrada FastAPI, inicialização do SQLite e servidor web | Implementado |
-| `requirements.txt` | Dependências Python do projeto | Implementado |
-| `.env.example` | Modelo de variáveis de ambiente (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `DATABASE_PATH`, `APP_PORT`) | Implementado |
-| `.gitignore` | Exclusões de ambiente virtual, cache e banco local | Implementado |
+| `requirements.txt` | Dependências de execução | Implementado |
+| `requirements-dev.txt` | Dependências de desenvolvimento: `pytest`, `ruff`, `playwright` | Implementado |
+| `pytest.ini` | Marcador `lento` e seleção padrão dos testes rápidos | Implementado |
+| `ruff.toml` | Regras de verificação e formatação do `ruff` | Implementado |
+| `.gitattributes` | Fim de linha LF no hook e modelos do QR Code como binários | Implementado |
+| `.env.example` | Modelo de variáveis de ambiente (`GEMINI_API_KEY`, `GEMINI_MODEL`, `DATABASE_PATH`, `APP_PORT`) | Implementado |
+| `.gitignore` | Exclusões de ambiente virtual, cache, banco local e saída da auditoria | Implementado |
 | `README.md` | Guia rápido de execução, testes e arquitetura | Implementado |
 | `AGENTS.md` | Diretrizes operacionais e regras de governança | Implementado |
 
@@ -17,10 +21,22 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 
 | Módulo | Arquivos | Responsabilidade | Status |
 |---|---|---|---|
-| `modules/qr_sefaz/` | `schemas.py`, `decoder.py`, `scraper.py`, `erros.py`, `__init__.py` | Decodificação de QR Code (`opencv-python-headless`), validação do link (só `.gov.br`), leitura da página da SEFAZ e erros com mensagem clara | Implementado |
+| `modules/qr_sefaz/` | `schemas.py`, `decoder.py`, `scraper.py`, `erros.py`, `__init__.py`, `modelos_wechat/` | Decodificação de QR Code (`WeChatQRCode` com modelos, `QRCodeDetector` como segunda tentativa), validação do link (só `.gov.br`), leitura da página da SEFAZ e erros com mensagem clara | Implementado |
 | `modules/storage/` | `database.py`, `repository.py`, `__init__.py` | Banco SQLite automático, deduplicação por chave de 44 dígitos, cache de produtos e analytics | Implementado |
 | `modules/ai_categorizer/` | `schemas.py`, `prompts.py`, `classifier.py`, `__init__.py` | Padronização, categorização financeira e escala NOVA via Pydantic + cache + fallback heurístico | Implementado |
 | `modules/api_ui/` | `routes.py`, `__init__.py`, `static/index.html`, `static/styles.css`, `static/app.js` | Rotas REST FastAPI e dashboard web com câmera QR e gráficos `Chart.js` | Implementado |
+
+## Gates, CI e ferramentas de desenvolvimento
+
+| Caminho | Responsabilidade | Status |
+|---|---|---|
+| `scripts/gates.py` | Gates `rapido`, `completo` e `lento`; mapa módulo → testes; verificações de arquivo; `ruff` | Implementado |
+| `.githooks/pre-commit` | Hook versionado que roda o Gate 1 | Implementado |
+| `.github/workflows/testes.yml` | CI: Gate 2 em Windows e Linux a cada push; Gate 3 em PR para `main` ou manual | Implementado |
+| `scripts/dev/servidor_demo.py` | Servidor de demonstração: banco temporário, notas de exemplo, SEFAZ simulada | Implementado |
+| `scripts/dev/auditar_interface.py` | Auditoria da interface com Playwright: screenshots, erros do console e requisições com falha | Implementado |
+| `scripts/dev/qr_sintetico.py` | Imagens sintéticas degradadas de QR Code | Implementado |
+| `scripts/dev/comparar_detectores_qr.py` | Comparação dos detectores de QR Code (sintéticas e fotos reais) | Implementado |
 
 ## Testes (`tests/`)
 
@@ -34,6 +50,9 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 | `tests/test_storage.py` | SQLite, deduplicação de notas e cache de IA (`REQ-04`) | Implementado |
 | `tests/test_ai_categorizer.py` | Categorização, escala NOVA, cache e diagnóstico (`REQ-03`, `REQ-05`) | Implementado |
 | `tests/test_api_dashboard.py` | Endpoints FastAPI e dashboard (`REQ-04`, `REQ-05`) | Implementado |
+| `tests/test_qr_robustez.py` | Leitura de QR Code em imagens sintéticas degradadas (`REQ-01`) | Implementado |
+| `tests/test_gates.py` | Mapa de testes, verificações de arquivo e hook de pre-commit | Implementado |
+| `tests/test_ferramentas_dev.py` | Servidor de demonstração e auditoria da interface (lento) | Implementado |
 
 ## Documentação e Planos (`docs/`)
 

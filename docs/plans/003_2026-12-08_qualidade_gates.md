@@ -104,11 +104,15 @@ Ficam em `scripts/dev/`, fora de `modules/`, porque não fazem parte do programa
 
 ## Pronto quando
 
-- [ ] `python scripts/gates.py rapido` roda só os testes dos módulos alterados, em menos de 10 s.
-- [ ] O hook de pre-commit bloqueia um commit com `.env`, com arquivo acima do limite de linhas ou com teste falhando.
-- [ ] O CI roda no GitHub Actions em Windows e Linux e fica verde.
-- [ ] O servidor de demonstração mostra o painel com dados de exemplo, sem internet e sem tocar no `data/app.db`.
-- [ ] A auditoria gera screenshots de desktop e celular e lista erros do console e requisições com falha.
-- [ ] A comparação dos detectores de QR Code está documentada, com a decisão tomada.
-- [ ] `AGENTS.md`, `README.md`, `INDEX.md` e `BASE_CONTRACT.md` atualizados.
-- [ ] Todos os testes passam sem usar internet.
+- [x] `python scripts/gates.py rapido` roda só os testes dos módulos alterados, em menos de 10 s (cerca de 2 s medidos com uma mudança em `modules/qr_sefaz/` ou em `modules/api_ui/`).
+- [x] O hook de pre-commit bloqueia um commit com `.env`, com arquivo acima do limite de linhas ou com teste falhando (`tests/test_gates.py`).
+- [x] O CI roda no GitHub Actions em Windows e Linux e fica verde.
+- [x] O servidor de demonstração mostra o painel com dados de exemplo, sem internet e sem tocar no `data/app.db`.
+- [x] A auditoria gera screenshots de desktop e celular e lista erros do console e requisições com falha.
+- [ ] A comparação dos detectores de QR Code está documentada, com a decisão tomada. **Em aberto:** a comparação com imagens sintéticas está feita e documentada em `docs/ARCHITECTURE.md` (QRCodeDetector 15 de 25, WeChatQRCode sem modelos 20, com modelos 23), e o projeto já passou a usar o WeChatQRCode com modelos. Falta a medição com fotos reais tiradas com celular, que não estão no repositório. Ela roda com `python scripts/dev/comparar_detectores_qr.py --fotos PASTA`, e o resultado confirma ou revê a decisão.
+- [x] `AGENTS.md`, `README.md`, `INDEX.md` e `BASE_CONTRACT.md` atualizados.
+- [x] Todos os testes passam sem usar internet.
+
+## Achados da auditoria da interface
+
+Com `--sem-internet`, a auditoria mostra que o painel depende de CDN: o `Chart.js` e o `html5-qrcode` não carregam, os gráficos ficam vazios e o histórico não aparece (`Chart is not defined`). Colocar essas bibliotecas dentro do projeto já está previsto na Fase 3 do roadmap.

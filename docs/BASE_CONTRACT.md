@@ -4,7 +4,7 @@ Este documento registra os requisitos obrigatórios do desafio e os vincula aos 
 
 | ID | Requisito | Módulo | Teste Vinculado | Status |
 |---|---|---|---|---|
-| `REQ-01` | Leitura de QR Code de NFC-e (foto, câmera ou link colado) | `modules/qr_sefaz/`, `modules/api_ui/` | `tests/test_qr_sefaz.py`, `tests/test_api_dashboard.py` | Implementado |
+| `REQ-01` | Leitura de QR Code de NFC-e (foto, câmera ou link colado) | `modules/qr_sefaz/`, `modules/api_ui/` | `tests/test_qr_sefaz.py`, `tests/test_qr_robustez.py`, `tests/test_api_dashboard.py` | Implementado |
 | `REQ-02` | Extração dos itens, quantidades, valores, total e data na SEFAZ | `modules/qr_sefaz/` | `tests/test_qr_sefaz.py`, `tests/test_api_dashboard.py` | Implementado |
 | `REQ-03` | Categorização automática dos itens com IA (financeiro e nutricional) | `modules/ai_categorizer/` | `tests/test_ai_categorizer.py` | Planejado |
 | `REQ-04` | Monitoramento de gastos no mercado ao longo do tempo | `modules/storage/`, `modules/api_ui/` | `tests/test_storage.py`, `tests/test_api_dashboard.py` | Planejado |
@@ -24,8 +24,23 @@ Nenhum teste usa internet: a SEFAZ é simulada (`sefaz_simulada` em `tests/conft
 | Página da SEFAZ sem nota: erro claro e nada é salvo | `test_pagina_de_erro_da_sefaz_vira_erro_claro`, `test_scan_nota_inexistente_nao_e_salva` |
 | Sem data de emissão: recusa em vez de inventar | `test_nota_sem_data_de_emissao_nao_inventa_data` |
 | SEFAZ fora do ar, lenta ou bloqueando: mensagem própria | `test_buscar_sefaz_*`, `test_scan_sefaz_fora_do_ar` |
-| Imagem ilegível ou sem QR Code: mensagem própria | `test_decodificar_*`, `test_scan_imagem_sem_qr_code` |
+| Imagem ilegível ou sem QR Code: mensagem própria | `test_decodificar_*`, `test_scan_imagem_sem_qr_code`, `test_imagem_degradada_demais_da_erro_claro` |
+| Lê QR Code borrado, inclinado, girado, em baixa resolução, com pouco contraste ou com sombra (23 de 25 imagens sintéticas) | `test_le_imagens_degradadas` |
+| Sem o `WeChatQRCode`, o `QRCodeDetector` continua lendo | `test_sem_wechat_usa_o_qrcodedetector` |
 | Nota repetida não consulta a SEFAZ de novo | `test_scan_por_link_com_sefaz_simulada` |
 | Fixtures sem CPF | `test_fixtures_nao_tem_dados_pessoais` |
 
 **Limite conhecido:** a SEFAZ não aceita consulta só pela chave de 44 dígitos (exige o código de segurança que vem no link do QR Code). Por isso a entrada alternativa é colar o link.
+
+## Qualidade e ferramentas de desenvolvimento
+
+Não são requisitos do desafio, mas protegem os requisitos acima.
+
+| Comportamento | Teste |
+|---|---|
+| Cada módulo alterado roda só os seus testes; arquivos globais rodam todos; documentação não roda nenhum | `test_mapa_modulo_para_testes`, `test_arquivos_globais_rodam_todos_os_testes` |
+| `.env`, bancos, `data/`, `.venv/`, arquivos acima de 1 MB e acima do limite de linhas são bloqueados | `test_arquivos_proibidos_sao_bloqueados`, `test_limite_de_linhas_python_e_interface`, `test_arquivo_acima_de_1_mb_e_bloqueado` |
+| CPF nas fixtures é bloqueado | `test_cpf_em_fixture_e_bloqueado` |
+| O hook de pre-commit bloqueia `.env`, arquivo grande demais e teste falhando | `test_hook_bloqueia_*`, `test_hook_permite_commit_limpo` |
+| O servidor de demonstração usa banco temporário, carrega exemplos e simula a SEFAZ sem internet | `test_servidor_demo_*` |
+| A auditoria gera screenshots de desktop e celular e aponta bibliotecas de CDN que não carregaram (lento) | `test_auditoria_gera_screenshots_e_lista_falhas` |

@@ -15,9 +15,14 @@ Execute a partir da raiz do repositório (Windows PowerShell):
 | Ação | Comando |
 |---|---|
 | Criar ambiente virtual | `python -m venv .venv` |
-| Instalar dependências | `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` |
-| Rodar os testes | `.\.venv\Scripts\python.exe -m pytest -q` |
+| Instalar dependências (com as de desenvolvimento) | `.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt` |
+| Ativar o hook de pre-commit (uma vez por clone) | `git config core.hooksPath .githooks` |
+| Gate 1: só o que foi alterado | `.\.venv\Scripts\python.exe scripts/gates.py rapido` |
+| Gate 2: todos os testes rápidos, ruff e verificações | `.\.venv\Scripts\python.exe scripts/gates.py completo` |
+| Gate 3: testes lentos | `.\.venv\Scripts\python.exe scripts/gates.py lento` |
 | Subir a aplicação | `.\.venv\Scripts\python.exe main.py` → `http://localhost:8000` |
+| Servidor de demonstração (sem internet) | `.\.venv\Scripts\python.exe scripts/dev/servidor_demo.py` → `http://127.0.0.1:8001` |
+| Auditoria da interface | `.\.venv\Scripts\python.exe scripts/dev/auditar_interface.py` |
 
 Em Linux/macOS, troque `.\.venv\Scripts\python.exe` por `.venv/bin/python`.
 
@@ -32,7 +37,7 @@ Cada módulo tem uma única responsabilidade. Não misture.
 | `modules/storage/` | Grava e consulta no SQLite: notas, itens, cache de classificações e agregados | Não chama IA nem rede |
 | `modules/api_ui/` | Rotas da API e painel web (`static/`) | Não contém regra de negócio; só orquestra os outros módulos |
 
-`main.py` apenas monta a aplicação. O mapa completo de arquivos está em `INDEX.md`.
+`main.py` apenas monta a aplicação. `scripts/` guarda os gates (`gates.py`) e as ferramentas de desenvolvimento (`dev/`), que não fazem parte do programa que roda para o usuário. O mapa completo de arquivos está em `INDEX.md`.
 
 ## Regras de arquitetura
 
@@ -54,14 +59,23 @@ Cada módulo tem uma única responsabilidade. Não misture.
 1. Toda funcionalidade tem uma linha em `docs/BASE_CONTRACT.md` vinculada a um teste em `tests/`.
 2. **Os testes não usam internet:** nada de chamar a SEFAZ ou o Gemini de verdade. Use `tests/fixtures/` e remova a chave do ambiente com `monkeypatch`.
 3. Cada teste usa um banco temporário (`tmp_path` + `DATABASE_PATH`), nunca `data/app.db`.
-4. Rode todos os testes antes de concluir qualquer tarefa. Só diga que está pronto com os testes passando.
+4. **Gates:** durante o trabalho, rode o Gate 1 (`scripts/gates.py rapido`, o mesmo do pre-commit). Antes de concluir, rode o Gate 2 (`scripts/gates.py completo`). Se mexeu em algo coberto por teste `lento` (navegador, ferramentas de `scripts/dev/`), rode também o Gate 3. Só diga que está pronto com os gates passando.
+5. Teste demorado ou que depende de navegador leva `@pytest.mark.lento`. Ao criar um arquivo de teste ou módulo novo, inclua-o no mapa de `scripts/gates.py`.
+
+## Ajustes na interface
+
+Use as ferramentas de `scripts/dev/`, que não precisam de internet nem tocam no `data/app.db`:
+
+- `servidor_demo.py` sobe o painel com notas de exemplo e a SEFAZ simulada.
+- `auditar_interface.py` abre o painel no tamanho de desktop e de celular, salva screenshots em `auditoria_interface/` e lista erros do console e requisições com falha. Rode antes e depois do ajuste e compare.
 
 ## Nunca faça
 
-- Commitar `.env`, chaves de API, `data/`, `*.db`, `.venv/` ou caches.
+- Commitar `.env`, chaves de API, `data/`, `*.db`, `.venv/`, caches ou screenshots da auditoria (`auditoria_interface/`).
+- Pular o pre-commit com `--no-verify` para esconder um gate falhando.
 - Colocar dados pessoais reais (CPF, nome de consumidor) em fixtures — anonimize antes.
 - Inventar dados quando a SEFAZ falhar: retorne o erro com mensagem clara.
-- Adicionar dependência nova sem necessidade real e sem registrá-la em `requirements.txt`.
+- Adicionar dependência nova sem necessidade real e sem registrá-la em `requirements.txt` (execução) ou `requirements-dev.txt` (testes e ferramentas).
 - Documentar como pronto algo que não existe no código.
 
 ## Roadmap e planos
