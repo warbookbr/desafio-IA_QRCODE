@@ -139,6 +139,7 @@ def repo_com_hook(tmp_path):
     ambiente = {
         **os.environ,
         "PYTHON_GATES": sys.executable,
+        "PYTHONIOENCODING": "utf-8",
         "GIT_AUTHOR_NAME": "Teste",
         "GIT_AUTHOR_EMAIL": "teste@exemplo.com",
         "GIT_COMMITTER_NAME": "Teste",
@@ -153,6 +154,7 @@ def repo_com_hook(tmp_path):
             capture_output=True,
             text=True,
             encoding="utf-8",
+            errors="replace",
         )
 
     git("init", "-q")

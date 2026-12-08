@@ -16,6 +16,7 @@ com o mesmo interpretador.
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -183,10 +184,21 @@ def arquivos_alterados() -> list[str]:
     return sorted(set(modificados) | set(novos))
 
 
+def _ambiente_filhos() -> dict[str, str]:
+    # Saída em UTF-8 também quando redirecionada (no Windows o padrão seria cp1252).
+    return {**os.environ, "PYTHONIOENCODING": "utf-8"}
+
+
+def _usar_utf8_na_saida() -> None:
+    for fluxo in (sys.stdout, sys.stderr):
+        if hasattr(fluxo, "reconfigure") and not fluxo.isatty():
+            fluxo.reconfigure(encoding="utf-8", errors="replace")
+
+
 def rodar_pytest(argumentos: list[str]) -> int:
     comando = [sys.executable, "-m", "pytest", "-q", *argumentos]
     print("$", " ".join(comando), flush=True)
-    return subprocess.run(comando, cwd=RAIZ).returncode
+    return subprocess.run(comando, cwd=RAIZ, env=_ambiente_filhos()).returncode
 
 
 def rodar_ruff(arquivos_python: list[str] | None) -> int:
@@ -198,7 +210,7 @@ def rodar_ruff(arquivos_python: list[str] | None) -> int:
     for subcomando in (["check"], ["format", "--check"]):
         comando = [sys.executable, "-m", "ruff", *subcomando, *alvos]
         print("$", " ".join(comando[2:]), flush=True)
-        codigo |= subprocess.run(comando, cwd=RAIZ).returncode
+        codigo |= subprocess.run(comando, cwd=RAIZ, env=_ambiente_filhos()).returncode
     if codigo:
         print("Para corrigir: python -m ruff check --fix . e python -m ruff format .")
     return codigo
@@ -254,6 +266,7 @@ GATES = {"rapido": gate_rapido, "completo": gate_completo, "lento": gate_lento}
 
 
 def main(argv: list[str] | None = None) -> int:
+    _usar_utf8_na_saida()
     argumentos = sys.argv[1:] if argv is None else argv
     if len(argumentos) != 1 or argumentos[0] not in GATES:
         print(f"Uso: python scripts/gates.py [{'|'.join(GATES)}]")
