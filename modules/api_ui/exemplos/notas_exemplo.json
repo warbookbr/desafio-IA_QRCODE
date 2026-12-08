@@ -1,0 +1,69 @@
+{
+  "_sobre": "Notas sintéticas para o modo 'Ver com dados de exemplo'. Os itens vêm das fixtures de teste (tests/fixtures/*.html); mercados e chaves são fictícios, sem dados pessoais. 'meses_atras' e 'dia' são relativos à data de hoje, para o exemplo sempre cobrir o mês atual e os 3 anteriores. 'desconto' (opcional) é subtraído do valor pago.",
+  "notas": [
+    {"meses_atras": 3, "dia": 4, "estabelecimento": "MERCADO EXEMPLO CENTRO", "itens": [
+      ["ARROZ TIPO 1 5KG", 1, "PC", 28.90],
+      ["BANANA PRATA KG", 2.1, "KG", 6.00],
+      ["Laranja Valencia Kg", 2.0, "Kg", 5.14],
+      ["Galinha Bom Frango C/Muidos Cong Kg 1003", 2.5, "Kg", 9.70],
+      ["Ovos Naturovos Grande Branco C/12 51211", 1, "Un", 11.29],
+      ["Erva Mate Ponche Verde Moida Grossa 1 Kg", 1, "Un", 15.74],
+      ["Agua Sanitaria QBoa 1 L 0101001", 1, "Un", 5.35],
+      ["REFRIGERANTE COLA 2L", 1, "UN", 9.50]
+    ]},
+    {"meses_atras": 3, "dia": 19, "estabelecimento": "FEIRA EXEMPLO DO BAIRRO", "itens": [
+      ["Manga Kg", 1.2, "Kg", 8.23],
+      ["Moranguinho Bandeja", 1, "Un", 11.99],
+      ["Pao Gula Caseirinho Milho Kg 983301", 0.5, "Kg", 16.38],
+      ["Doce De Leite Santa Clara Pote 400G", 1, "Un", 13.80]
+    ]},
+    {"meses_atras": 2, "dia": 6, "estabelecimento": "MERCADO EXEMPLO CENTRO", "desconto": 2.00, "itens": [
+      ["ARROZ TIPO 1 5KG", 1, "PC", 29.50],
+      ["Coxa S.Coxa Frango Cong Kg 3000037", 2.0, "Kg", 11.85],
+      ["Ovos Naturovos Grande Branco C/12 51211", 1, "Un", 11.49],
+      ["BANANA PRATA KG", 1.5, "KG", 6.20],
+      ["Mortadela Mini S/Toucinho Santa Clara 400G", 1, "Un", 7.10],
+      ["Pizza Sadia Calabresa 460 G 277770", 1, "Un", 22.89],
+      ["REFRIGERANTE COLA 2L", 2, "UN", 9.50],
+      ["DETERGENTE LIQUIDO 500ML", 2, "UN", 2.50]
+    ]},
+    {"meses_atras": 2, "dia": 22, "estabelecimento": "FEIRA EXEMPLO DO BAIRRO", "itens": [
+      ["Laranja Valencia Kg", 1.5, "Kg", 5.14],
+      ["Manga Kg", 1.0, "Kg", 8.40],
+      ["Erva Mate Sabadin Grossa 500 G", 1, "Un", 8.69],
+      ["Goma Dori Coracao 150 G 9012159", 1, "Un", 6.74]
+    ]},
+    {"meses_atras": 1, "dia": 3, "estabelecimento": "MERCADO EXEMPLO CENTRO", "itens": [
+      ["ARROZ TIPO 1 5KG", 1, "PC", 29.90],
+      ["Frango Sadia Supreme Kg Fgts 371751", 1.8, "Kg", 32.53],
+      ["Linguica Werner Mista Kg", 0.7, "Kg", 46.69],
+      ["Pizza Sadia Calabresa 460 G 277770", 2, "Un", 22.89],
+      ["Refri Sprite Limao Original 2 L 56274", 2, "Un", 9.88],
+      ["Chopp Senhor Do Malte Pilsen Pet 1 L 107", 2, "Un", 15.65],
+      ["Comp Coblens Cereja 100 G 00000053", 1, "Un", 9.99],
+      ["Agua Sanitaria QBoa 1 L 0101001", 1, "Un", 5.35]
+    ]},
+    {"meses_atras": 1, "dia": 20, "estabelecimento": "FEIRA EXEMPLO DO BAIRRO", "itens": [
+      ["BANANA PRATA KG", 1.2, "KG", 6.20],
+      ["Moranguinho Bandeja", 1, "Un", 11.99],
+      ["Doce De Leite Santa Clara Pote 400G", 1, "Un", 13.80],
+      ["Goma Dori Coracao 150 G 9012159", 2, "Un", 6.74]
+    ]},
+    {"meses_atras": 0, "dia": 2, "estabelecimento": "MERCADO EXEMPLO CENTRO", "desconto": 1.50, "itens": [
+      ["ARROZ TIPO 1 5KG", 1, "PC", 28.90],
+      ["Galinha Bom Frango C/Muidos Cong Kg 1003", 3.0, "Kg", 9.70],
+      ["Ovos Naturovos Grande Branco C/12 51211", 2, "Un", 11.29],
+      ["BANANA PRATA KG", 2.0, "KG", 6.00],
+      ["Laranja Valencia Kg", 1.8, "Kg", 5.14],
+      ["Pao Gula Caseirinho Milho Kg 983301", 0.6, "Kg", 16.38],
+      ["REFRIGERANTE COLA 2L", 1, "UN", 9.50],
+      ["DETERGENTE LIQUIDO 500ML", 2, "UN", 2.50]
+    ]},
+    {"meses_atras": 0, "dia": 6, "estabelecimento": "FEIRA EXEMPLO DO BAIRRO", "itens": [
+      ["Manga Kg", 1.5, "Kg", 8.23],
+      ["Moranguinho Bandeja", 2, "Un", 11.99],
+      ["Erva Mate Sabadin Grossa 500 G", 1, "Un", 8.69],
+      ["Mortadela Mini S/Toucinho Santa Clara 400G", 1, "Un", 7.10]
+    ]}
+  ]
+}

@@ -10,8 +10,8 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from modules.api_ui import MiddlewareDadosExemplo, router_exemplos, router_indicadores
 from modules.api_ui import router as api_router
-from modules.api_ui import router_indicadores
 from modules.storage import init_db
 
 load_dotenv()
@@ -35,6 +35,9 @@ app = FastAPI(
 
 app.include_router(api_router)
 app.include_router(router_indicadores)
+app.include_router(router_exemplos)
+# Requisições com `X-Dados-Exemplo: 1` usam o banco de exemplo, nunca o real.
+app.add_middleware(MiddlewareDadosExemplo)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 

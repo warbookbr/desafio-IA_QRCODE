@@ -1,0 +1,231 @@
+/* Áreas do painel do período, do perfil da casa e dos dados de exemplo. */
+
+.muted { color: var(--muted); font-size: 0.9rem; }
+.area-painel { display: grid; gap: 1.25rem; min-width: 0; }
+.card h4 { margin: 1rem 0 0.4rem; color: var(--muted); font-size: 0.9rem; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: 0.9rem; }
+
+/* Faixa do modo de exemplo */
+.faixa-exemplo {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 1rem;
+  background: #fff4d6;
+  color: #5c4100;
+  border-bottom: 2px solid #f59e0b;
+  font-size: 0.95rem;
+  text-align: center;
+}
+.faixa-exemplo button { padding: 0.45rem 0.9rem; }
+
+.oferta { border: 2px dashed #90b4e0; }
+.oferta p { margin-top: 0; }
+
+.aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.8rem;
+  background: #fff4d6;
+  border-left: 4px solid #f59e0b;
+  border-radius: 6px;
+  color: #5c4100;
+  font-size: 0.9rem;
+}
+
+button.link {
+  background: none;
+  color: var(--primary);
+  padding: 0;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+/* Resumo do mês */
+.resumo-topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+.resumo-topo h2 { margin: 0; }
+.seletor-mes { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.seletor-mes select { width: auto; min-width: 12rem; margin-top: 0.2rem; color: var(--text); }
+.resumo-texto { margin: 0 0 1rem; }
+
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 0.75rem;
+}
+.numero {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  min-width: 0;
+}
+.numero .rotulo { display: block; font-size: 0.78rem; color: var(--muted); }
+.numero strong { display: block; font-size: 1.2rem; color: var(--primary); }
+.numero .detalhe { display: block; font-size: 0.8rem; color: var(--muted); }
+.numero.alta strong { color: #b91c1c; }
+.numero.baixa strong { color: #2e7d32; }
+
+.barra-uso { height: 6px; margin-top: 0.4rem; background: var(--border); border-radius: 3px; overflow: hidden; }
+.barra-uso .cheio { height: 100%; background: var(--accent); }
+.barra-uso .cheio.passou { background: #d32f2f; }
+
+.convite { margin: 0.9rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.convite a { color: var(--primary); font-weight: 600; }
+
+/* Para onde vai o dinheiro */
+.barra-divisao {
+  display: flex;
+  height: 18px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--border);
+  margin-bottom: 0.8rem;
+}
+.fatia-essenciais { background: #0f3d7a; }
+.fatia-dispensaveis { background: #f59e0b; }
+.fatia-outros { background: #64748b; }
+.fatia-nao_identificado { background: #c7cdd6; }
+
+.lista-legenda, .lista-simples { list-style: none; margin: 0; padding: 0; }
+.lista-legenda li, .lista-simples li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  column-gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.lista-simples li { grid-template-columns: 1fr auto; }
+.lista-legenda li small, .lista-simples li small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.lista-legenda li small { padding-left: 1.2rem; }
+.lista-simples .nome, .lista-legenda .nome { min-width: 0; overflow-wrap: anywhere; }
+.marca { width: 0.75rem; height: 0.75rem; border-radius: 3px; display: inline-block; }
+ol.lista-simples { counter-reset: posicao; }
+.lista-simples li.positivo { color: #1b5e20; }
+
+/* Faixa de ultraprocessados */
+.faixa-ultra {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.2rem 0.75rem;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  background: var(--bg);
+  margin-bottom: 0.6rem;
+}
+.faixa-ultra .valor { font-size: 2rem; line-height: 1.1; }
+.faixa-ultra .selo {
+  justify-self: start;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+.faixa-ultra small { grid-column: 1 / -1; color: var(--muted); }
+.faixa-bom { background: #e8f5e9; }
+.faixa-bom .valor { color: #1b5e20; }
+.faixa-bom .selo { background: #2e7d32; }
+.faixa-atencao { background: #fff4d6; }
+.faixa-atencao .valor { color: #8a5a00; }
+.faixa-atencao .selo { background: #b45309; }
+.faixa-alto { background: #fdecea; }
+.faixa-alto .valor { color: #b71c1c; }
+.faixa-alto .selo { background: #c62828; }
+
+/* Régua 0-100%: verde até 20, amarelo até 40, vermelho depois. */
+.regua {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 8px;
+  margin: 0.4rem 0 0.2rem;
+  border-radius: 4px;
+  background: linear-gradient(to right, #2e7d32 0 20%, #f59e0b 20% 40%, #d32f2f 40% 100%);
+}
+.regua .ponteiro {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 16px;
+  margin-left: -2px;
+  background: var(--text);
+  border-radius: 2px;
+}
+
+/* Gráficos */
+.grafico { position: relative; height: 280px; }
+.grafico.largo { height: 300px; }
+
+.vazio { color: var(--muted); text-align: center; margin: 0; }
+
+.limites {
+  list-style: none;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.limites li::before { content: "ⓘ "; }
+
+/* Perfil da casa */
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 0 1rem;
+}
+.campos label { font-size: 0.85rem; }
+.campos input { margin-top: 0.25rem; font-weight: 400; }
+label.marcar { display: flex; align-items: center; gap: 0.5rem; font-weight: 500; }
+label.marcar input { width: auto; margin: 0; }
+.erros { margin: 0.75rem 0 0; padding-left: 1.2rem; color: #b71c1c; font-size: 0.9rem; }
+.erros:empty { display: none; }
+
+@media (max-width: 600px) {
+  .topbar { padding: 1rem; }
+  .topbar h1 { font-size: 1.15rem; }
+  .kpi-card { flex: 1; min-width: 0; }
+  .card { padding: 1rem; }
+  .seletor-mes, .seletor-mes select { width: 100%; }
+  .grafico { height: 300px; }
+}
+
+/* Histórico no celular: cada nota vira um bloco (data, mercado e valor; resumo embaixo). */
+@media (max-width: 600px) {
+  #historico-card thead { display: none; }
+  #historico-card tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0 0.6rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  #historico-card td { padding: 0; border: none; }
+  #historico-card td:nth-child(2) { font-weight: 600; }
+  #historico-card td:last-child { grid-column: 1 / -1; margin-top: 0.3rem; font-size: 0.85rem; color: var(--muted); }
+}

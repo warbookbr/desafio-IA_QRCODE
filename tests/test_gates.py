@@ -17,7 +17,10 @@ from scripts import gates
             ["modules/qr_sefaz/decoder.py"],
             ["tests/test_qr_robustez.py", "tests/test_qr_sefaz.py"],
         ),
-        (["modules/storage/repository.py"], ["tests/test_storage.py"]),
+        (
+            ["modules/storage/repository.py"],
+            ["tests/test_dados_exemplo.py", "tests/test_storage.py"],
+        ),
         (
             ["modules/ai_categorizer/classifier.py"],
             ["tests/test_ai_categorizer.py", "tests/test_modelo_proprio.py"],
@@ -32,16 +35,28 @@ from scripts import gates
         ),
         (
             ["modules/api_ui/static/app.js"],
-            ["tests/test_api_dashboard.py", "tests/test_ferramentas_dev.py"],
+            [
+                "tests/test_api_dashboard.py",
+                "tests/test_dados_exemplo.py",
+                "tests/test_ferramentas_dev.py",
+            ],
         ),
         (["main.py"], ["tests/test_api_dashboard.py"]),
         (["tests/test_storage.py"], ["tests/test_storage.py"]),
         (
             ["modules/storage/database.py", "modules/qr_sefaz/scraper.py"],
-            ["tests/test_qr_robustez.py", "tests/test_qr_sefaz.py", "tests/test_storage.py"],
+            [
+                "tests/test_dados_exemplo.py",
+                "tests/test_qr_robustez.py",
+                "tests/test_qr_sefaz.py",
+                "tests/test_storage.py",
+            ],
         ),
         (["README.md", "docs/ROADMAP.md"], []),
-        (["modules\\storage\\database.py"], ["tests/test_storage.py"]),
+        (
+            ["modules\\storage\\database.py"],
+            ["tests/test_dados_exemplo.py", "tests/test_storage.py"],
+        ),
         (
             ["modules/indicadores/financeiro.py"],
             [
@@ -52,7 +67,11 @@ from scripts import gates
         ),
         (
             ["modules/storage/perfil.py"],
-            ["tests/test_api_indicadores.py", "tests/test_storage.py"],
+            [
+                "tests/test_api_indicadores.py",
+                "tests/test_dados_exemplo.py",
+                "tests/test_storage.py",
+            ],
         ),
     ],
     ids=[

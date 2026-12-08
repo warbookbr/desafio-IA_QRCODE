@@ -7,8 +7,8 @@ Este documento registra os requisitos obrigatórios do desafio e os vincula aos 
 | `REQ-01` | Leitura de QR Code de NFC-e (foto, câmera ou link colado) | `modules/qr_sefaz/`, `modules/api_ui/` | `tests/test_qr_sefaz.py`, `tests/test_qr_robustez.py`, `tests/test_api_dashboard.py` | Implementado |
 | `REQ-02` | Extração dos itens, quantidades, valores, total e data na SEFAZ | `modules/qr_sefaz/` | `tests/test_qr_sefaz.py`, `tests/test_api_dashboard.py` | Implementado |
 | `REQ-03` | Categorização automática dos itens com IA (financeiro e nutricional) | `modules/ai_categorizer/`, `scripts/treino/` | `tests/test_ai_categorizer.py`, `tests/test_modelo_proprio.py`, `tests/test_treino.py`, `tests/test_storage.py` | Implementado; 94% de acerto da categoria em 421 itens reais |
-| `REQ-04` | Monitoramento de gastos no mercado ao longo do tempo | `modules/storage/`, `modules/indicadores/`, `modules/api_ui/` | `tests/test_storage.py`, `tests/test_indicadores.py`, `tests/test_api_indicadores.py`, `tests/test_api_dashboard.py` | Em andamento: indicadores por mês, tendência e perfil da casa na API; falta o painel (plano 005, Etapa 6) |
-| `REQ-05` | Feedback de saúde financeira e nutricional (textual e/ou gráfico) | `modules/indicadores/`, `modules/ai_categorizer/` | `tests/test_indicadores.py`, `tests/test_feedback.py`, `tests/test_api_indicadores.py`, `tests/test_ai_categorizer.py` | Em andamento: indicadores e texto da nota e do período na API; faltam os gráficos novos do painel (plano 005, Etapa 6) |
+| `REQ-04` | Monitoramento de gastos no mercado ao longo do tempo | `modules/storage/`, `modules/indicadores/`, `modules/api_ui/` | `tests/test_storage.py`, `tests/test_indicadores.py`, `tests/test_api_indicadores.py`, `tests/test_dados_exemplo.py`, `tests/test_api_dashboard.py`, `tests/test_ferramentas_dev.py` | Implementado: indicadores por mês, tendência mensal no painel, perfil da casa com simulação e dados de exemplo em banco separado |
+| `REQ-05` | Feedback de saúde financeira e nutricional (textual e/ou gráfico) | `modules/indicadores/`, `modules/ai_categorizer/`, `modules/api_ui/` | `tests/test_indicadores.py`, `tests/test_feedback.py`, `tests/test_api_indicadores.py`, `tests/test_ai_categorizer.py`, `tests/test_api_dashboard.py`, `tests/test_ferramentas_dev.py` | Implementado: texto da nota e do período, painel com divisão do gasto, faixa de ultraprocessados, composição por categoria e NOVA e tendência mensal |
 
 ## REQ-01 e REQ-02 — o que os testes garantem
 
@@ -85,6 +85,10 @@ Regras e constantes em [`ARCHITECTURE.md`](ARCHITECTURE.md#indicadores-e-feedbac
 | Texto do período e da nota montado pelo código, com os limites | `test_texto_do_periodo_pelo_codigo`, `test_texto_sem_perfil_e_sem_meses_anteriores`, `test_texto_com_banco_vazio_e_so_nao_identificado`, `test_feedback_da_nota_destaca_o_item_de_maior_valor` |
 | Com chave, o Gemini só reescreve; sem chave, com falha, resposta inválida ou número inventado, fica o texto do código | `test_com_chave_o_gemini_reescreve`, `test_sem_chave_o_texto_e_do_codigo`, `test_resposta_invalida_da_ia_volta_para_o_texto_do_codigo`, `test_falha_da_ia_volta_para_o_texto_do_codigo` |
 | A renda em reais nunca vai no prompt da IA externa | `test_renda_em_reais_nunca_vai_no_prompt` |
+| Série mensal para o gráfico de tendência: total e parte de ultraprocessados por mês com notas, até o mês escolhido | `test_serie_mensal_para_o_grafico_de_tendencia` |
+| Dados de exemplo num banco separado, escolhido pelo cabeçalho `X-Dados-Exemplo: 1`, cobrindo 4 meses até hoje; nada é gravado no banco real (nem o perfil) | `test_exemplos_cobrem_tres_meses_e_nao_gravam_no_banco_real`, `test_caminho_do_banco_de_exemplo`, `test_cabecalho_diferente_de_1_usa_o_banco_real`, `test_exemplos_recriados_do_zero_e_datas_relativas_a_hoje`, `test_data_da_nota_nao_passa_de_hoje_nem_do_fim_do_mes` |
+| Os exemplos não chamam a IA externa e não têm dados pessoais | `test_exemplos_nao_usam_ia_externa`, `test_arquivo_de_exemplos_nao_tem_dados_pessoais` |
+| O painel (resumo do mês, perfil com simulação, dados de exemplo e volta aos dados reais) funciona sem internet em desktop e celular, sem erros no console (lento) | `test_auditoria_sem_internet_passa_sem_erros_e_gera_screenshots` |
 
 ## REQ-05 — outros comportamentos garantidos
 
@@ -93,7 +97,8 @@ Regras e constantes em [`ARCHITECTURE.md`](ARCHITECTURE.md#indicadores-e-feedbac
 | Item que as regras não reconhecem vira "Não identificado" e não vai para o cache | `test_item_desconhecido_vira_nao_identificado_e_nao_vai_para_cache` |
 | O feedback informa quanto do valor ficou sem classificação e calcula os percentuais só sobre o que foi identificado | `test_diagnostico_informa_valor_sem_classificacao`, `test_gerar_diagnostico_nota` |
 | Classificação e diagnóstico não travam o servidor enquanto a IA responde | `test_processamento_da_nota_nao_trava_o_servidor` |
-| O painel mostra os dados da nota como texto, nunca como HTML | `test_painel_nao_monta_html_com_dados_da_nota` |
+| O painel mostra os dados da nota como texto, nunca como HTML (todos os arquivos JS) | `test_painel_nao_monta_html_com_dados_da_nota` |
+| O painel carrega os módulos JS e CSS locais que importa | `test_painel_carrega_os_modulos_js_e_css_locais` |
 
 ## Qualidade e ferramentas de desenvolvimento
 
@@ -105,5 +110,5 @@ Não são requisitos do desafio, mas protegem os requisitos acima.
 | `.env`, bancos, `data/`, `.venv/`, arquivos acima de 1 MB e acima do limite de linhas são bloqueados | `test_arquivos_proibidos_sao_bloqueados`, `test_limite_de_linhas_python_e_interface`, `test_arquivo_acima_de_1_mb_e_bloqueado` |
 | CPF nas fixtures é bloqueado | `test_cpf_em_fixture_e_bloqueado` |
 | O hook de pre-commit bloqueia `.env`, arquivo grande demais e teste falhando | `test_hook_bloqueia_*`, `test_hook_permite_commit_limpo` |
-| O servidor de demonstração usa banco temporário, carrega exemplos e simula a SEFAZ sem internet | `test_servidor_demo_*` |
+| O servidor de demonstração usa banco temporário, carrega exemplos (ou sobe vazio), guarda os dados de exemplo na sua pasta e simula a SEFAZ sem internet | `test_servidor_demo_*` |
 | A auditoria sem internet gera screenshots de desktop e celular e passa sem erros, com as bibliotecas locais (lento) | `test_auditoria_sem_internet_passa_sem_erros_e_gera_screenshots` |

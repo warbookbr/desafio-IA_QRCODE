@@ -28,6 +28,13 @@ Requer Python 3.11 ou mais novo. Os comandos abaixo são para o Windows PowerShe
    ```
    Acesse no navegador: `http://localhost:8000`
 
+### Usando o painel
+
+- **Ler uma nota:** cole o link do QR Code, envie uma foto do QR Code ou use a câmera. A nota é classificada e entra no painel.
+- **Resumo do mês:** escolha o mês no seletor. O painel mostra o texto do feedback, para onde vai o dinheiro (essenciais, dispensáveis, outros e não identificado), a faixa de ultraprocessados (bom até 20%, atenção até 40%, alto acima disso), a composição por categoria e por grupo NOVA, a tendência por mês, os maiores gastos, os ultraprocessados que mais pesam e a parte de frutas, verduras e legumes in natura.
+- **Perfil da casa (opcional):** informe a renda mensal, as pessoas da casa (um número ou, marcando "Detalhar adultos e crianças", adultos e crianças) e a meta de gasto no mercado. **Simular** recalcula o painel com os valores digitados sem salvar nada; **Salvar** grava o perfil. Com o perfil, aparecem o gasto por pessoa, o uso da meta (com a projeção do mês) e a parte da renda. Os dados ficam só no banco local deste computador, e a renda nunca é enviada para IA externa.
+- **Dados de exemplo:** com o banco vazio, o painel oferece **Ver com dados de exemplo**. As notas de exemplo (quatro meses, até o mês atual) ficam num banco separado (`exemplo.db`, na mesma pasta do `DATABASE_PATH`, ou em `DATABASE_EXEMPLO_PATH`) e nunca se misturam com as suas. Uma faixa no topo avisa que são exemplos, com o botão **Voltar aos meus dados**. No modo de exemplo não é possível ler notas.
+
 ## Testes e gates de qualidade
 
 | Gate | Quando roda | Comando |
@@ -47,7 +54,7 @@ Requer Python 3.11 ou mais novo. Os comandos abaixo são para o Windows PowerShe
 
 ## Ferramentas de desenvolvimento (`scripts/dev/`)
 
-- **Servidor de demonstração:** `.\.venv\Scripts\python.exe scripts/dev/servidor_demo.py` sobe o painel em `http://127.0.0.1:8001` com notas de exemplo, banco temporário e SEFAZ simulada, sem internet e sem tocar no `data/app.db`. Porta e pastas pelas variáveis `DEMO_PORT`, `DEMO_PASTA_DADOS` e `DEMO_PASTA_FIXTURES`.
+- **Servidor de demonstração:** `.\.venv\Scripts\python.exe scripts/dev/servidor_demo.py` sobe o painel em `http://127.0.0.1:8001` com notas de exemplo, banco temporário e SEFAZ simulada, sem internet e sem tocar no `data/app.db`. Porta e pastas pelas variáveis `DEMO_PORT`, `DEMO_PASTA_DADOS` e `DEMO_PASTA_FIXTURES`; com `DEMO_SEM_NOTAS=1`, sobe com o banco vazio (para ver a oferta de dados de exemplo).
 - **Auditoria da interface:** `.\.venv\Scripts\python.exe scripts/dev/auditar_interface.py` sobe o servidor de demonstração, abre o painel no tamanho de desktop e de celular, salva screenshots em `auditoria_interface/` e lista erros do console e requisições com falha. Com `--sem-internet`, bloqueia no navegador tudo que não for o servidor local.
 - **Comparação de detectores de QR Code:** `.\.venv\Scripts\python.exe scripts/dev/comparar_detectores_qr.py --fotos PASTA` mede a leitura em imagens sintéticas degradadas e, se informada, em uma pasta de fotos reais. Resultado em `docs/ARCHITECTURE.md`.
 

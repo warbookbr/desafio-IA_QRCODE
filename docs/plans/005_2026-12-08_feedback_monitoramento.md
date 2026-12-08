@@ -93,7 +93,9 @@ Base: valor gasto em alimentos, sem os itens "Não identificado" (o painel infor
 - Com `GEMINI_API_KEY`, o Gemini só reescreve o texto a partir dos mesmos indicadores (prompt em `prompts.py`). Sem chave ou com falha, fica o texto do código.
 - Feedback de uma nota (o que ela trouxe de destaque) e do período (mês atual e tendência).
 
-### Etapa 6 — Painel e monitoramento
+### Etapa 6 — Painel e monitoramento ✔
+
+**Feito (2026-12-08):** `app.js` dividido em módulos ES por área (`leitura.js`, `painel.js`, `painel_detalhes.js`, `perfil.js`, `exemplos.js`, `graficos.js`, `util.js`; CSS novo em `painel.css`), todos abaixo de 300 linhas. Resumo do mês com o texto do feedback e seletor de mês; para onde vai o dinheiro; faixa de ultraprocessados com régua de 20%/40%; composição por categoria e por grupo NOVA; tendência mensal (barras do gasto e linha da parte de ultraprocessados, pela nova `serie_mensal` dos indicadores); maiores gastos e maiores altas; ultraprocessados que mais pesam; sinal de hortifruti; limites discretos; "Descontos e acréscimos" no histórico quando diferente de zero. Indicadores `null` não aparecem; sem perfil, um convite discreto. Tela do perfil da casa com Simular (aviso de simulação) e Salvar, erros 422 por campo. Auditoria antes e depois em desktop e celular, com e sem internet, sem erros.
 
 - Novas áreas: resumo do mês, tendência mensal (gráfico), composição por categoria e por grupo NOVA, maiores gastos, perfil da casa com simulação.
 - Série temporal por mês, não por dia.
@@ -101,7 +103,9 @@ Base: valor gasto em alimentos, sem os itens "Não identificado" (o painel infor
 - **Limite de 300 linhas:** o `app.js` será dividido por área (leitura da nota, painel, perfil).
 - Antes e depois: rodar `scripts/dev/auditar_interface.py` em desktop e celular e comparar.
 
-### Etapa 7 — Dados de exemplo
+### Etapa 7 — Dados de exemplo ✔
+
+**Feito (2026-12-08):** `POST /api/exemplos` recria um banco separado (`DATABASE_EXEMPLO_PATH` ou `exemplo.db` ao lado do banco real) com 8 notas sintéticas em 4 meses até hoje (`modules/api_ui/exemplos/notas_exemplo.json`, itens das fixtures, mercados fictícios). As requisições com `X-Dados-Exemplo: 1` usam esse banco (middleware no `api_ui`, `ContextVar` no `storage`). O painel guarda o modo só na aba e mostra a faixa com "Voltar aos meus dados"; no modo de exemplo a leitura de notas fica bloqueada. Testes em `tests/test_dados_exemplo.py`, inclusive que o banco real não muda.
 
 - Com o banco vazio, o painel oferece "Ver com dados de exemplo": carrega notas de demonstração (as mesmas do servidor de demonstração, cobrindo pelo menos 3 meses) em um banco separado, sem misturar com as notas reais.
 - Uma faixa no topo deixa claro que são dados de exemplo, com o botão para voltar.
@@ -140,11 +144,11 @@ Base: valor gasto em alimentos, sem os itens "Não identificado" (o painel infor
 - [x] `/api/scan-html` só existe no modo de demonstração, e o redirecionamento da SEFAZ é validado em cada salto.
 - [x] Cada indicador das Etapas 2 e 3 tem teste com números conhecidos, inclusive os casos sem perfil, sem meses anteriores e só com itens "Não identificado".
 - [x] O perfil da casa pode ser simulado e salvo (pela API; a tela é da Etapa 6); a renda nunca aparece no prompt da IA externa (teste).
-- [ ] O painel mostra o feedback de uma nota e do período, com tendência mensal e composição por categoria e por grupo NOVA.
-- [ ] Com o banco vazio, os dados de exemplo funcionam sem se misturar com as notas reais.
-- [ ] A auditoria da interface passa sem internet, em desktop e celular, sem erros no console.
+- [x] O painel mostra o feedback de uma nota e do período, com tendência mensal e composição por categoria e por grupo NOVA.
+- [x] Com o banco vazio, os dados de exemplo funcionam sem se misturar com as notas reais.
+- [x] A auditoria da interface passa sem internet, em desktop e celular, sem erros no console.
 - [x] As referências (Guia Alimentar e POF) estão citadas com fonte em `docs/pesquisa/002_referencias_feedback.md`, e o `ARCHITECTURE.md` aponta para lá.
-- [ ] Gates 1, 2 e 3 passando.
+- [x] Gates 1, 2 e 3 passando (2026-12-08, branch `fase3-painel`).
 
 ## Fontes
 

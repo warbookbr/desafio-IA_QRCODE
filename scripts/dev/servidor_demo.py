@@ -16,6 +16,10 @@ Variáveis de ambiente (todas opcionais):
 - `DEMO_PASTA_DADOS`: pasta do banco de demonstração (padrão: `nfce_demo` na pasta
   temporária do sistema). O `demo.db` dessa pasta é recriado a cada subida.
 - `DEMO_PASTA_FIXTURES`: pasta das notas em HTML (padrão: `tests/fixtures`).
+- `DEMO_SEM_NOTAS`: com `1`, sobe com o banco vazio (para ver a oferta de dados de exemplo).
+
+O banco dos dados de exemplo (botão "Ver com dados de exemplo") fica na mesma pasta,
+como `exemplo.db`.
 """
 
 from __future__ import annotations
@@ -58,6 +62,8 @@ def preparar_ambiente(pasta_dados: Path) -> Path:
     pasta_dados.mkdir(parents=True, exist_ok=True)
     banco = pasta_dados / NOME_BANCO
     os.environ["DATABASE_PATH"] = str(banco)
+    # Os dados de exemplo também ficam na pasta de demonstração, nunca em data/.
+    os.environ["DATABASE_EXEMPLO_PATH"] = str(pasta_dados / "exemplo.db")
     os.environ["GEMINI_API_KEY"] = ""
     # Libera a rota /api/scan-html, que carrega as notas de exemplo.
     os.environ["MODO_DEMONSTRACAO"] = "1"
@@ -137,7 +143,9 @@ def links_para_testar(pasta_fixtures: Path) -> list[str]:
     ]
 
 
-def criar_app_demo(pasta_dados: Path, pasta_fixtures: Path = PASTA_FIXTURES_PADRAO):
+def criar_app_demo(
+    pasta_dados: Path, pasta_fixtures: Path = PASTA_FIXTURES_PADRAO, com_notas: bool = True
+):
     """Prepara o ambiente, simula a SEFAZ, carrega os exemplos e devolve o app FastAPI."""
     preparar_ambiente(pasta_dados)
     # Importa o app antes de trocar o httpx: o google-genai cria uma subclasse do
@@ -146,7 +154,8 @@ def criar_app_demo(pasta_dados: Path, pasta_fixtures: Path = PASTA_FIXTURES_PADR
 
     instalar_sefaz_simulada(pasta_fixtures)
 
-    carregar_exemplos(app, pasta_fixtures)
+    if com_notas:
+        carregar_exemplos(app, pasta_fixtures)
     return app
 
 
@@ -159,7 +168,8 @@ def main() -> int:
 
     # Cada subida começa do zero: só os exemplos, nada das sessões anteriores.
     (pasta_dados / NOME_BANCO).unlink(missing_ok=True)
-    app = criar_app_demo(pasta_dados, pasta_fixtures)
+    com_notas = os.getenv("DEMO_SEM_NOTAS", "").strip() != "1"
+    app = criar_app_demo(pasta_dados, pasta_fixtures, com_notas=com_notas)
     print(f"Servidor de demonstração em http://127.0.0.1:{porta}")
     print(f"Banco de demonstração: {pasta_dados / NOME_BANCO}")
     for link in links_para_testar(pasta_fixtures):

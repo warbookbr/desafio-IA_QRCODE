@@ -154,6 +154,20 @@ def test_sem_notas_no_mes_nao_ha_tendencia():
     assert ind.meses_disponiveis == ["2026-08", "2026-09", "2026-11"]
 
 
+def test_serie_mensal_para_o_grafico_de_tendencia():
+    serie = periodo().serie_mensal
+    # Só meses com notas, até o mês escolhido; agosto entra (a série não é a janela de 3).
+    assert [p.mes for p in serie] == ["2026-08", "2026-09", "2026-11", "2026-12"]
+    assert [p.total_itens for p in serie] == [9999.0, 300.0, 200.0, 400.0]
+    assert [p.percentual_ultraprocessados for p in serie] == [0.0, 10.0, 50.0, 40.0]
+    # Meses depois do escolhido ficam de fora.
+    assert [p.mes for p in periodo(mes="2026-09").serie_mensal] == ["2026-08", "2026-09"]
+    # Mês só com "Não identificado": sem base, sem percentual.
+    so_nao_id = periodo(linhas=[linha("2026-12", NAO_ID, NAO_ID, 5.0)], itens=[])
+    assert so_nao_id.serie_mensal[0].percentual_ultraprocessados is None
+    assert periodo(linhas=[], itens=[]).serie_mensal == []
+
+
 def test_base_nova_faixa_e_sinal_positivo():
     nut = periodo().nutricional
     assert nut.base_valor == 300.0

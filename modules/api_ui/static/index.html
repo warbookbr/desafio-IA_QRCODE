@@ -4,11 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Monitor NFC-e SEFAZ + IA</title>
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/painel.css" />
   <script src="/static/vendor/chart.umd.js"></script>
   <script src="/static/vendor/html5-qrcode.min.js"></script>
 </head>
 <body>
+  <div id="faixa-exemplo" class="faixa-exemplo hidden" role="status">
+    <span>Você está vendo <strong>dados de exemplo</strong>. Nada aqui é seu, e suas notas não foram alteradas.</span>
+    <button type="button" id="btn-sair-exemplo" class="secondary">Voltar aos meus dados</button>
+  </div>
+
   <header class="topbar">
     <div>
       <h1>Monitor Inteligente de NFC-e (SEFAZ)</h1>
@@ -16,21 +23,29 @@
     </div>
     <div class="kpis">
       <div class="kpi-card">
-        <span>Total Gasto</span>
+        <span>Total pago (todas as notas)</span>
         <strong id="kpi-total">R$ 0,00</strong>
       </div>
       <div class="kpi-card">
-        <span>Notas Lidas</span>
+        <span>Notas lidas</span>
         <strong id="kpi-notas">0</strong>
       </div>
     </div>
   </header>
 
   <main class="container">
+    <section id="oferta-exemplo" class="card oferta hidden">
+      <h2>Ainda não há notas</h2>
+      <p>Leia a primeira nota abaixo ou veja como o painel fica com algumas compras de exemplo. Os exemplos ficam num banco separado e não se misturam com as suas notas.</p>
+      <button type="button" id="btn-exemplos">Ver com dados de exemplo</button>
+      <p id="oferta-status" class="status"></p>
+    </section>
+
     <section class="card scan-panel">
       <h2>Importar Cupom Fiscal</h2>
-      <div class="scan-grid">
-        <form id="scan-form">
+      <p id="scan-bloqueado" class="aviso hidden">No modo de exemplo não dá para ler notas. Volte aos seus dados para ler uma nota de verdade.</p>
+      <form id="scan-form">
+        <fieldset id="scan-campos">
           <label for="url-input">Link do QR Code da nota (copie de um leitor de QR Code)</label>
           <input id="url-input" type="text" inputmode="url" autocomplete="off"
                  placeholder="https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=..." />
@@ -42,13 +57,13 @@
             <button type="submit" id="btn-submit">Analisar Nota</button>
             <button type="button" id="btn-camera" class="secondary">Ler pela Câmera</button>
           </div>
-        </form>
-        <div id="camera-box" class="camera-box hidden">
-          <div id="qr-reader"></div>
-          <button type="button" id="btn-stop-camera" class="secondary">Fechar Câmera</button>
-        </div>
+        </fieldset>
+      </form>
+      <div id="camera-box" class="camera-box hidden">
+        <div id="qr-reader"></div>
+        <button type="button" id="btn-stop-camera" class="secondary">Fechar Câmera</button>
       </div>
-      <p id="status-msg" class="status"></p>
+      <p id="status-msg" class="status" role="status"></p>
     </section>
 
     <section id="diagnostico-card" class="card hidden">
@@ -57,45 +72,100 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th>Produto Padronizado</th>
-              <th>Qtd</th>
-              <th>Total</th>
-              <th>Categoria Financeira</th>
-              <th>Escala NOVA</th>
-            </tr>
+            <tr><th>Produto</th><th>Qtd</th><th>Total</th><th>Categoria</th><th>Escala NOVA</th></tr>
           </thead>
           <tbody id="itens-tbody"></tbody>
         </table>
       </div>
     </section>
 
-    <section class="charts-grid">
-      <article class="card">
-        <h3>Gastos por Categoria Financeira</h3>
-        <canvas id="chart-financeiro"></canvas>
-      </article>
-      <article class="card">
-        <h3>Perfil Nutricional (Escala NOVA)</h3>
-        <canvas id="chart-nova"></canvas>
-      </article>
-      <article class="card wide">
-        <h3>Evolução dos Gastos ao Longo do Tempo</h3>
-        <canvas id="chart-temporal"></canvas>
-      </article>
+    <div id="area-painel" class="area-painel hidden">
+      <section class="card resumo">
+        <div class="resumo-topo">
+          <h2 id="resumo-titulo">Resumo do mês</h2>
+          <label class="seletor-mes">Mês
+            <select id="seletor-mes"></select>
+          </label>
+        </div>
+        <p id="aviso-simulacao" class="aviso hidden">
+          <span>Simulação com o perfil digitado: nada foi salvo.</span>
+          <button type="button" id="btn-fim-simulacao" class="link">Voltar ao perfil salvo</button>
+        </p>
+        <p id="resumo-texto" class="resumo-texto"></p>
+        <div id="resumo-numeros" class="numeros"></div>
+        <p id="convite-perfil" class="convite hidden">
+          Quer ver o gasto por pessoa, o uso da meta e a parte da renda?
+          <a href="#perfil-card">Preencha o perfil da casa</a> (opcional).
+        </p>
+      </section>
+
+      <div id="detalhes-mes" class="charts-grid">
+        <article class="card">
+          <h3>Para onde vai o dinheiro</h3>
+          <div id="divisao-barra" class="barra-divisao" aria-hidden="true"></div>
+          <ul id="divisao-lista" class="lista-legenda"></ul>
+        </article>
+        <article class="card">
+          <h3>Ultraprocessados</h3>
+          <div id="ultra-faixa" class="faixa-ultra"></div>
+          <ul id="ultra-detalhes" class="lista-simples"></ul>
+        </article>
+        <article class="card">
+          <h3>Composição por categoria</h3>
+          <div class="grafico"><canvas id="chart-categorias"></canvas></div>
+        </article>
+        <article class="card">
+          <h3>Base das compras (escala NOVA)</h3>
+          <div class="grafico"><canvas id="chart-nova"></canvas></div>
+        </article>
+        <article class="card">
+          <h3>Maiores gastos do mês</h3>
+          <ol id="maiores-itens" class="lista-simples"></ol>
+          <h4 id="altas-titulo" class="hidden">Maiores altas contra a média</h4>
+          <ul id="maiores-altas" class="lista-simples"></ul>
+        </article>
+        <article class="card">
+          <h3>Ultraprocessados que mais pesam</h3>
+          <ol id="ultra-itens" class="lista-simples"></ol>
+        </article>
+      </div>
+      <p id="sem-notas-mes" class="card vazio hidden"></p>
+
+      <section class="card">
+        <h3>Tendência mensal</h3>
+        <div class="grafico largo"><canvas id="chart-mensal"></canvas></div>
+        <ul id="limites" class="limites"></ul>
+      </section>
+    </div>
+
+    <section id="perfil-card" class="card">
+      <h2>Perfil da casa <small>(opcional)</small></h2>
+      <p class="muted">Os dados ficam só neste computador, no banco local do app. A renda nunca é enviada para IA externa.</p>
+      <form id="perfil-form" novalidate>
+        <div class="campos">
+          <label>Renda mensal da casa (R$)<input id="perfil-renda" name="renda_mensal" type="number" min="0" step="0.01" inputmode="decimal" /></label>
+          <label>Meta de gasto no mercado por mês (R$)<input id="perfil-meta" name="meta_mensal" type="number" min="0" step="0.01" inputmode="decimal" /></label>
+          <label id="campo-pessoas">Pessoas na casa<input id="perfil-pessoas" name="pessoas" type="number" min="1" step="1" inputmode="numeric" /></label>
+          <label class="hidden campo-detalhe">Adultos<input id="perfil-adultos" name="adultos" type="number" min="0" step="1" inputmode="numeric" /></label>
+          <label class="hidden campo-detalhe">Crianças (até 12 anos)<input id="perfil-criancas" name="criancas" type="number" min="0" step="1" inputmode="numeric" /></label>
+        </div>
+        <label class="marcar"><input id="perfil-detalhar" type="checkbox" /> Detalhar adultos e crianças</label>
+        <div class="actions">
+          <button type="button" id="btn-simular" class="secondary">Simular</button>
+          <button type="submit" id="btn-salvar">Salvar</button>
+        </div>
+        <ul id="perfil-erros" class="erros" role="alert"></ul>
+        <p id="perfil-status" class="status" role="status"></p>
+      </form>
     </section>
 
-    <section class="card">
+    <section id="historico-card" class="card hidden">
       <h2>Histórico de Notas Fiscais</h2>
+      <p id="descontos" class="muted hidden"></p>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th>Data</th>
-              <th>Estabelecimento</th>
-              <th>Valor Total</th>
-              <th>Resumo IA</th>
-            </tr>
+            <tr><th>Data</th><th>Estabelecimento</th><th>Valor pago</th><th>Resumo</th></tr>
           </thead>
           <tbody id="historico-tbody"></tbody>
         </table>
@@ -103,6 +173,6 @@
     </section>
   </main>
 
-  <script src="/static/app.js"></script>
+  <script type="module" src="/static/app.js"></script>
 </body>
 </html>
