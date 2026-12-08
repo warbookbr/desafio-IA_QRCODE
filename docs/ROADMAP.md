@@ -16,7 +16,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 1 | Leitura real da nota (QR Code → SEFAZ) | Concluída | [002](plans/done/002_2026-12-07_leitura_real_nfce.md) |
 | 1.5 | Qualidade: gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code | Concluída | [003](plans/done/003_2026-12-08_qualidade_gates.md) |
 | 2 | Modelo de IA próprio para categorizar itens | Concluída | [004](plans/done/004_2026-12-08_modelo_ia_proprio.md) |
-| 3 | Feedback financeiro e nutricional + monitoramento | Em andamento | [005](plans/005_2026-12-08_feedback_monitoramento.md) |
+| 3 | Feedback financeiro e nutricional + monitoramento | Concluída | [005](plans/done/005_2026-12-08_feedback_monitoramento.md) |
 | 3.5 | Ampliar o treino do modelo com a DESCMERC (experimento medido) | A fazer | — |
 | 4 | IA externa opcional e plugável | A fazer | — |
 | 5 | Documentação, skills e entrega | A fazer | — |
@@ -48,7 +48,7 @@ Indicadores calculados pelo código, evolução dos gastos ao longo do tempo, te
 - **Perfil da casa (opcional):** renda, pessoas e meta mensal, com simulação sem salvar; libera gasto por pessoa, uso da meta e parte da renda (referência: POF 2017-2018 do IBGE).
 - Pendências herdadas da Fase 2: totais do `/api/analytics`, `/api/scan-html` só em demonstração e validação de cada salto do redirecionamento da SEFAZ.
 
-**Pronta quando:** cada indicador tem teste com números conhecidos, o painel mostra o feedback de uma nota e do período, funciona com o banco vazio (dados de exemplo, sem misturar com as notas reais) e os gráficos e a câmera não dependem de internet (bibliotecas dentro do projeto).
+**Pronta quando:** cada indicador tem teste com números conhecidos, o painel mostra o feedback de uma nota e do período, funciona com o banco vazio (dados de exemplo, sem misturar com as notas reais) e os gráficos e a câmera não dependem de internet (bibliotecas dentro do projeto). ✔
 
 ### Fase 3.5 — Ampliar o treino com a DESCMERC
 Testar a DESCMERC (descrições reais de notas fiscais, domínio público) no treino da categoria de gasto, como apontado na [pesquisa 001](pesquisa/001_dados_para_treinar_a_ia.md). Só os itens de supermercado, mapeados pelo NCM apenas nos capítulos sem ambiguidade, com amostra ou peso para não dominar as outras fontes. A DESCMERC não traz a escala NOVA e não é usada para ela. Antes, ampliar o conjunto de avaliação com mais notas reais, para que ganhos pequenos sejam mensuráveis.

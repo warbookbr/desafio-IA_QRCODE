@@ -43,7 +43,7 @@ Dados de treino, formato do arquivo, regra do limite de certeza, medição e com
 
 ## Indicadores e feedback (Fase 3)
 
-Decisões aprovadas pelo usuário em 2026-12-08 ([plano 005](plans/005_2026-12-08_feedback_monitoramento.md)). As referências (Guia Alimentar para a População Brasileira, 2014, e POF 2017-2018 do IBGE), com as tabelas e as fontes, estão em [`pesquisa/002_referencias_feedback.md`](pesquisa/002_referencias_feedback.md). Todas as constantes ficam nomeadas em `modules/indicadores/constantes.py`.
+Decisões aprovadas pelo usuário em 2026-12-08 ([plano 005](plans/done/005_2026-12-08_feedback_monitoramento.md)). As referências (Guia Alimentar para a População Brasileira, 2014, e POF 2017-2018 do IBGE), com as tabelas e as fontes, estão em [`pesquisa/002_referencias_feedback.md`](pesquisa/002_referencias_feedback.md). Todas as constantes ficam nomeadas em `modules/indicadores/constantes.py`.
 
 **Camadas:** o `storage` faz as consultas (`agregados.py`: valor por mês, categoria, grupo NOVA e tipo; valor por item no mês; valor por mês e categoria do dia 1 até um dia do mês, para a tendência do mês em andamento); o `indicadores` calcula, só com Python puro; o `ai_categorizer` (`feedback.py`) redige o texto a partir dos indicadores prontos; o `api_ui` (`rotas_indicadores.py`) só orquestra.
 

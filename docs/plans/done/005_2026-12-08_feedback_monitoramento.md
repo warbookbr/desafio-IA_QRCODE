@@ -1,10 +1,10 @@
 # Plano 005: Feedback Financeiro e Nutricional e Monitoramento
 
-**Status:** Em andamento
+**Status:** Concluído em 2026-12-08
 **Data:** 2026-12-08
-**Fase do roadmap:** 3 · [ROADMAP](../ROADMAP.md)
+**Fase do roadmap:** 3 · [ROADMAP](../../ROADMAP.md)
 **Requisitos:** `REQ-04`, `REQ-05`
-**Pesquisa:** [002 — Referências para o feedback](../pesquisa/002_referencias_feedback.md)
+**Pesquisa:** [002 — Referências para o feedback](../../pesquisa/002_referencias_feedback.md)
 
 ---
 
