@@ -72,3 +72,23 @@ class PrevisaoModelo(BaseModel):
     eh_alimento: bool
     certeza_categoria: float = Field(..., ge=0.0, le=1.0)
     certeza_nova: float = Field(..., ge=0.0, le=1.0)
+
+
+class OrigemTexto(str, Enum):
+    """Quem redigiu o texto de feedback."""
+
+    CODIGO = "codigo"
+    IA_EXTERNA = "ia_externa"
+
+
+class TextoReescritoIA(BaseModel):
+    """Saída estruturada da IA externa ao reescrever o feedback."""
+
+    texto: str = Field(..., min_length=1, max_length=2000)
+
+
+class FeedbackTexto(BaseModel):
+    """Texto de feedback e quem o redigiu."""
+
+    texto: str
+    origem: OrigemTexto
