@@ -177,6 +177,8 @@ def test_pacote_limpo_passa_na_conferencia():
         "projeto/dados_treino/off_recorte.csv",
         "projeto/auditoria_interface/desktop.png",
         "projeto/dist/projeto.zip",
+        "projeto/.coverage",
+        "projeto/htmlcov/index.html",
         "outra_pasta/README.md",
     ],
 )
@@ -212,3 +214,50 @@ def test_pacote_real_tem_so_os_arquivos_versionados(tmp_path):
     assert arquivos == len(versionados)
     with zipfile.ZipFile(caminho) as pacote:
         assert "projeto/README.md" in pacote.namelist()
+
+
+# --- Instalação limpa (scripts/dev/instalacao_limpa.py) ---
+
+
+def test_instalacao_limpa_acha_o_python_do_venv_e_isola_o_servidor(tmp_path, monkeypatch):
+    from scripts.dev import instalacao_limpa
+
+    monkeypatch.setenv("IA_API_KEY", "nao-deve-ir-para-o-servidor")
+    monkeypatch.setenv("DATABASE_PATH", "data/app.db")
+    python = instalacao_limpa.python_do_venv(tmp_path)
+    esperado = ("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")
+    assert python.parts[-2:] == esperado
+
+    ambiente = instalacao_limpa.ambiente_do_servidor(tmp_path, 8123)
+    assert ambiente["APP_PORT"] == "8123"
+    assert ambiente["IA_API_KEY"] == ""
+    assert Path(ambiente["DATABASE_PATH"]).parent == tmp_path / "dados"
+    assert ambiente["DATABASE_EXEMPLO_PATH"] != ambiente["DATABASE_PATH"]
+
+
+@pytest.mark.lento
+def test_instalacao_limpa_instala_o_pacote_e_o_app_responde():
+    """Roda o script de verdade: zip, venv novo só com o requirements.txt, app e HTTP.
+
+    O pip usa o próprio cache (se houver), mas a instalação sempre acontece.
+    """
+    resultado = subprocess.run(
+        [sys.executable, str(RAIZ / "scripts" / "dev" / "instalacao_limpa.py")],
+        cwd=RAIZ,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        timeout=1200,
+    )
+    saida = resultado.stdout + resultado.stderr
+    assert resultado.returncode == 0, saida
+    for trecho in (
+        "Instalando só o requirements.txt",
+        "OK: o painel respondeu 200.",
+        "OK: o banco real continua vazio.",
+        "itens.",
+        "Instalação limpa: tudo certo.",
+    ):
+        assert trecho in saida, saida

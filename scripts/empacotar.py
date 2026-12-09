@@ -9,7 +9,8 @@ Usa `git archive --format=zip HEAD`, com tudo dentro de uma pasta com o nome do 
 (o nome da pasta do repositório). Só entra o último commit: alterações não commitadas
 geram um aviso, porque ficam de fora. Depois confere o conteúdo do zip e falha (apagando o
 zip) se encontrar `.env`, banco de dados, `.venv/`, caches, `dados_treino/`,
-`auditoria_interface/`, `dist/` ou arquivo acima do limite de tamanho dos gates.
+`auditoria_interface/`, `dist/`, dados de cobertura (`.coverage`, `htmlcov/`) ou arquivo
+acima do limite de tamanho dos gates.
 
 Usa só a biblioteca padrão e os limites de `scripts/gates.py`.
 """
@@ -43,6 +44,7 @@ PASTAS_FORA_DO_PACOTE = PASTAS_BLOQUEADAS | {
     "dados_treino",
     "auditoria_interface",
     "dist",
+    "htmlcov",
 }
 # Sem estes, quem recebe o pacote não consegue seguir o README.
 ARQUIVOS_ESSENCIAIS = ("README.md", "main.py", "requirements.txt", ".env.example")
@@ -76,6 +78,8 @@ def conferir_conteudo(
             problemas.append(f"{relativo}: banco de dados não pode ir no pacote.")
         if arquivo.endswith((".pyc", ".pyo")):
             problemas.append(f"{relativo}: cache do Python não pode ir no pacote.")
+        if arquivo == ".coverage" or arquivo.startswith(".coverage."):
+            problemas.append(f"{relativo}: dados de cobertura não podem ir no pacote.")
         pastas = sorted(PASTAS_FORA_DO_PACOTE.intersection(partes[:-1]))
         if pastas:
             problemas.append(f"{relativo}: a pasta {pastas[0]}/ não pode ir no pacote.")

@@ -3,7 +3,7 @@
 Uso (a partir da raiz do repositório):
 
     python scripts/gates.py rapido     # Gate 1: só o que foi alterado (pre-commit)
-    python scripts/gates.py completo   # Gate 2: todos os testes rápidos (CI a cada push)
+    python scripts/gates.py completo   # Gate 2: todos os testes rápidos, com cobertura (CI)
     python scripts/gates.py lento      # Gate 3: testes marcados como `lento`
 
 O Gate 1 e o Gate 2 também fazem verificações de arquivo (itens proibidos,
@@ -83,6 +83,7 @@ MAPA_TESTES: dict[str, list[str]] = {
     "scripts/dev/servidor_demo.py": ["tests/test_ferramentas_dev.py"],
     "scripts/dev/auditar_interface.py": ["tests/test_ferramentas_dev.py"],
     "scripts/dev/capturar_readme.py": ["tests/test_ferramentas_dev.py"],
+    "scripts/dev/instalacao_limpa.py": ["tests/test_ferramentas_dev.py"],
     "scripts/empacotar.py": ["tests/test_ferramentas_dev.py"],
     "scripts/treino/": [
         "tests/test_treino.py",
@@ -594,13 +595,22 @@ def gate_rapido() -> int:
     return rodar_pytest(testes_existentes)
 
 
+# Gate 2: relatório de cobertura só informativo (sem meta mínima). A ordem, dos arquivos
+# menos cobertos para os mais cobertos, fica no .coveragerc.
+ARGUMENTOS_COBERTURA = [
+    "--cov=modules",
+    "--cov=scripts",
+    "--cov-report=term-missing:skip-covered",
+]
+
+
 def gate_completo() -> int:
     versionados = _git("ls-files")
     if _mostrar_problemas(verificar_arquivos(versionados) + problemas_da_documentacao(versionados)):
         return 1
     if rodar_ruff(None):
         return 1
-    return rodar_pytest([])
+    return rodar_pytest(ARGUMENTOS_COBERTURA)
 
 
 def gate_lento() -> int:
