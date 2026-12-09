@@ -29,6 +29,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 5d | Uso real: painel só no próprio computador, notas de outros estados e dependências com faixa testada | Concluída | [014](plans/done/014_2026-12-09_uso_real.md) |
 | 5e | Processo: fluxo ideal comparado com o fluxo do projeto, e verificações que antecipam problemas | Concluída | [015](plans/done/015_2026-12-09_processo.md) |
 | 5f | Pendências de prioridade alta: nota cancelada recusada, critérios de aceite nos planos e checagem de tipos | Concluída | [016](plans/done/016_2026-12-09_prioridade_alta.md) |
+| 5g | Ajustes da revisão independente: README mais claro para o avaliador, nota de exemplo sem o erro conhecido, documentação enxuta e remoção do que sobrou | Em andamento | [017](plans/017_2026-12-09_ajustes_revisao.md) |
 
 ---
 
@@ -120,6 +121,10 @@ Três pendências que mais pesam no uso e na avaliação: o leitor recusa nota c
 A verificação de SP, PR e MG com notas reais não entra nesta fase: depende de notas reais do autor e fica nos extras.
 **Pronta quando:** os critérios de aceite do plano 016 têm teste, a checagem de tipos passa no Gate 2 e os gates 2 e 3 passam. ✔
 **Resultado:** nota cancelada ou denegada recusada com erro claro (marcadores do manual da ENCAT, ainda não conferidos numa página real), critérios de aceite obrigatórios nos planos ativos e `mypy` no Gate 2.
+
+### Fase 5g — Ajustes da revisão independente
+Uma revisão independente comparou o sistema com o desafio (os cinco requisitos estão atendidos) e apontou exageros e sobras. Entram: o README diz logo no começo quais estados foram verificados e que gates, planos e `INDEX.md` servem a quem mantém o projeto; a nota de exemplo deixa de mostrar o erro conhecido do grupo NOVA; o `MODELO_IA.md` assume que o limite de certeza foi escolhido no próprio conjunto de avaliação; o `ARCHITECTURE.md` fica só com visão geral e decisões; o código do experimento DESCMERC e o comparador de detectores de QR Code saem (o resultado continua documentado). Ao final, a `main` e o zip são atualizados.
+**Pronta quando:** os critérios de aceite do plano 017 têm teste ou verificação, os gates 2 e 3 passam e o zip novo é gerado.
 
 ---
 
