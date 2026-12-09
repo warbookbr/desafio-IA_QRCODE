@@ -19,8 +19,9 @@ Execute a partir da raiz do repositório (Windows PowerShell):
 | Instalar o navegador do Gate 3 (uma vez) | `.\.venv\Scripts\python.exe -m playwright install chromium` |
 | Ativar o hook de pre-commit (uma vez por clone) | `git config core.hooksPath .githooks` |
 | Gate 1: só o que foi alterado | `.\.venv\Scripts\python.exe scripts/gates.py rapido` |
-| Gate 2: todos os testes rápidos, ruff e verificações | `.\.venv\Scripts\python.exe scripts/gates.py completo` |
+| Gate 2: todos os testes rápidos, ruff, verificações e relatório de cobertura | `.\.venv\Scripts\python.exe scripts/gates.py completo` |
 | Gate 3: testes lentos | `.\.venv\Scripts\python.exe scripts/gates.py lento` |
+| Instalação limpa (zip do HEAD, venv novo só com o `requirements.txt`, app e HTTP) | `.\.venv\Scripts\python.exe scripts/dev/instalacao_limpa.py` (`--manter-pasta` para depurar) |
 | Subir a aplicação | `.\.venv\Scripts\python.exe main.py` → `http://localhost:8000` |
 | Servidor de demonstração (sem internet) | `.\.venv\Scripts\python.exe scripts/dev/servidor_demo.py` → `http://127.0.0.1:8001` |
 | Auditoria da interface | `.\.venv\Scripts\python.exe scripts/dev/auditar_interface.py` |
@@ -79,7 +80,7 @@ Cada módulo tem uma única responsabilidade. Não misture.
 1. Toda funcionalidade tem uma linha em `docs/BASE_CONTRACT.md` vinculada a um teste em `tests/`.
 2. **Os testes não usam internet:** nada de chamar a SEFAZ ou a IA externa de verdade. Use `tests/fixtures/` e `httpx.MockTransport`, e remova a chave do ambiente com `monkeypatch`.
 3. Cada teste usa um banco temporário (`tmp_path` + `DATABASE_PATH`), nunca `data/app.db`.
-4. **Gates:** durante o trabalho, rode o Gate 1 (`scripts/gates.py rapido`, o mesmo do pre-commit). Antes de concluir, rode o Gate 2 (`scripts/gates.py completo`). Se mexeu em algo coberto por teste `lento` (navegador, ferramentas de `scripts/dev/`), rode também o Gate 3. Só diga que está pronto com os gates passando.
+4. **Gates:** durante o trabalho, rode o Gate 1 (`scripts/gates.py rapido`, o mesmo do pre-commit). Antes de concluir, rode o Gate 2 (`scripts/gates.py completo`), que termina com o relatório de cobertura de `modules/` e `scripts/` (os arquivos menos cobertos primeiro; só informativo, sem meta mínima). Se mexeu em algo coberto por teste `lento` (navegador, ferramentas de `scripts/dev/`), rode também o Gate 3. Só diga que está pronto com os gates passando. No CI, o Gate 2 roda a cada push; o Gate 3 em PR para a `main`, a cada push para a `main` e quando disparado à mão; a instalação limpa (`scripts/dev/instalacao_limpa.py`, Windows e Linux) a cada push para a `main` e quando disparada à mão.
 5. Teste demorado ou que depende de navegador leva `@pytest.mark.lento`. Ao criar um arquivo de teste ou módulo novo, inclua-o no mapa de `scripts/gates.py`.
 6. **O que o Gate 2 confere na documentação (bloqueia):** todo arquivo versionado aparece no `INDEX.md`; todo link relativo dos `.md` aponta para algo que existe; todo `tests/....py` e `test_...` citado no `docs/BASE_CONTRACT.md` existe; toda variável de ambiente lida em `modules/` e `main.py` está no `.env.example`; todo `tests/test_*.py` e toda pasta de `modules/` estão no `MAPA_TESTES`; no máximo dois planos ativos em `docs/plans/` e o status do roadmap combina com a pasta do plano. O Gate 1 só avisa (sem bloquear) sobre links quebrados e mapa nos arquivos alterados, e lembra de rodar `scripts/dev/capturar_readme.py` quando `static/` muda e a captura do README não.
 
