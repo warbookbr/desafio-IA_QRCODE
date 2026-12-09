@@ -67,6 +67,36 @@ Perguntas e pedidos do autor que mudaram o rumo do projeto:
 - Boas práticas de teste ainda não usadas: testes lentos e instalação limpa no CI, relatório de cobertura.
 - Perguntas de uma revisão experiente: Fase 5d, com o painel só no próprio computador, notas de outros estados e dependências com faixa testada.
 
+## Retrospectiva: fluxo ideal comparado com o do projeto
+
+Depois da entrega inicial, o autor pediu esta comparação: como seria um fluxo ideal de desenvolvimento, em que pontos o projeto seguiu outra ordem e o que fazer para antecipar esses pontos da próxima vez. As lições viraram regras e verificações automáticas.
+
+**Fluxo ideal, em resumo:**
+
+1. Descoberta: o problema, quem usa e o que conta como sucesso.
+2. Requisitos e critérios de aceite.
+3. Desenho: arquitetura e protótipo da interface, validados antes do código.
+4. Padrões de qualidade definidos antes de começar: testes, gates, checklist de segurança e de recursos, definição de pronto.
+5. Implementação em ciclos curtos, cada um com teste e documentação.
+6. Validação: revisão independente, segurança, instalação limpa e uso real.
+7. Entrega, seguida de retrospectiva e iteração.
+
+**O que veio depois do ideal no projeto, e por quê:**
+
+| Ponto | Ideal | No projeto |
+|---|---|---|
+| Gates e CI | Antes do primeiro código | Fase 1.5, depois da leitura da nota funcionar |
+| Protótipo da interface | Antes das telas | Fase 3.6, depois do painel da Fase 3 já existir |
+| Revisão pelo objetivo do desafio | No desenho | Pedida pelo autor durante a Fase 3.6 |
+| Verificações da documentação | Junto com a documentação | Fase 3.6.1 |
+| Testes lentos e instalação limpa no CI | Junto com os gates | Fase 5c, depois da entrega |
+| Recurso não fechado como erro | No checklist inicial | Fase 5e, depois que a cobertura mostrou conexões abertas nos testes |
+| Segurança e uso real (painel aberto na rede, notas de outros estados, versões das dependências) | Na validação, antes da entrega | Fase 5d, depois da entrega |
+
+A ordem mudou porque o projeto começou pelo risco técnico maior (ler a nota da SEFAZ de verdade) e porque várias práticas só apareceram quando o autor perguntou por elas. Nenhum desses pontos chegou a quebrar o app, mas cada um teria custado menos se viesse antes.
+
+**O que ficou como regra para os próximos ciclos:** o checklist para código e teste novo no [`AGENTS.md`](../AGENTS.md); o `pytest.ini`, que falha o teste com recurso aberto; os gates de documentação; a instalação limpa e os testes lentos no CI; e esta retrospectiva ao fim de cada entrega.
+
 ## Outras mudanças de rumo
 
 - O primeiro desenho era serverless, com Google Apps Script e Google Sheets. Foi abandonado porque a SEFAZ bloqueava as requisições vindas da nuvem do Google e porque o projeto dependeria de serviços fora do `.zip` ([`ARCHITECTURE.md`](ARCHITECTURE.md#arquitetura-anterior-descontinuada)).

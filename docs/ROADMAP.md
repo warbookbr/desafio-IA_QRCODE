@@ -109,7 +109,7 @@ Perguntas de uma revisão experiente que afetam o uso pelo avaliador: (1) o pain
 **Pronta quando:** os três pontos estão resolvidos ou, no caso dos estados, documentados com o que foi verificado, e os gates passam.
 
 ### Fase 5e — Processo
-Um documento compara o fluxo ideal de desenvolvimento (descoberta, requisitos, desenho, protótipo, padrões de qualidade definidos antes, implementação, validação, entrega e iteração) com o fluxo que o projeto seguiu, e aponta o que teria sido antecipado. Junto, as verificações que transformam essas lições em regra automática (por exemplo, recurso aberto em teste passa a falhar o gate).
+Uma seção do `docs/USO_DA_IA.md`, pedida pelo autor, compara o fluxo ideal de desenvolvimento (descoberta, requisitos, desenho, protótipo, padrões de qualidade definidos antes, implementação, validação, entrega e iteração) com o fluxo que o projeto seguiu, e aponta o que teria sido antecipado. Junto, as verificações que transformam essas lições em regra automática (por exemplo, recurso aberto em teste passa a falhar o gate).
 **Pronta quando:** o documento existe, as verificações novas estão nos gates e no `AGENTS.md`, e os gates passam.
 
 ---
