@@ -19,7 +19,7 @@ Execute a partir da raiz do repositório (Windows PowerShell):
 | Instalar o navegador do Gate 3 (uma vez) | `.\.venv\Scripts\python.exe -m playwright install chromium` |
 | Ativar o hook de pre-commit (uma vez por clone) | `git config core.hooksPath .githooks` |
 | Gate 1: só o que foi alterado | `.\.venv\Scripts\python.exe scripts/gates.py rapido` |
-| Gate 2: todos os testes rápidos, ruff, verificações e relatório de cobertura | `.\.venv\Scripts\python.exe scripts/gates.py completo` |
+| Gate 2: todos os testes rápidos, ruff, mypy, verificações e relatório de cobertura | `.\.venv\Scripts\python.exe scripts/gates.py completo` |
 | Gate 3: testes lentos | `.\.venv\Scripts\python.exe scripts/gates.py lento` |
 | Instalação limpa (zip do HEAD, venv novo só com o `requirements.txt`, app e HTTP) | `.\.venv\Scripts\python.exe scripts/dev/instalacao_limpa.py` (`--manter-pasta` para depurar) |
 | Subir a aplicação | `.\.venv\Scripts\python.exe main.py` → `http://localhost:8000` |
@@ -86,7 +86,7 @@ Cada módulo tem uma única responsabilidade. Não misture.
 5. Teste demorado ou que depende de navegador leva `@pytest.mark.lento`. Ao criar um arquivo de teste ou módulo novo, inclua-o no mapa de `scripts/gates.py`.
 6. **O que o Gate 2 confere na documentação (bloqueia):** todo arquivo versionado aparece no `INDEX.md`; todo link relativo dos `.md` aponta para algo que existe; todo `tests/....py` e `test_...` citado no `docs/BASE_CONTRACT.md` existe; toda variável de ambiente lida em `modules/` e `main.py` está no `.env.example`; todo `tests/test_*.py` e toda pasta de `modules/` estão no `MAPA_TESTES`; no máximo dois planos ativos em `docs/plans/`, cada um com a seção "Critérios de aceite" no formato "dado, quando, então", e o status do roadmap combina com a pasta do plano. O Gate 1 só avisa (sem bloquear) sobre links quebrados e mapa nos arquivos alterados, e lembra de rodar `scripts/dev/capturar_readme.py` quando `static/` muda e a captura do README não.
 7. **Recurso aberto falha o teste:** o `pytest.ini` transforma em erro o aviso de conexão ou arquivo não fechado. Abra com `with` que fecha (`closing(sqlite3.connect(...))`, `open(...)`) ou feche no `finally`. Atenção: `with sqlite3.connect(...)` só confirma a transação, não fecha a conexão.
-8. **Checklist para código ou teste novo:** recursos fechados; sem internet nem `data/app.db` nos testes; entrada validada por Pydantic e mensagens de erro claras; nenhum dado pessoal em fixture; variável nova no `.env.example`; arquivo novo no `INDEX.md` e no `MAPA_TESTES`; comportamento novo no `docs/BASE_CONTRACT.md`.
+8. **Checklist para código ou teste novo:** tipos que passam no `mypy` (Gate 2; `type: ignore` só pontual, com o código do erro e o motivo); recursos fechados; sem internet nem `data/app.db` nos testes; entrada validada por Pydantic e mensagens de erro claras; nenhum dado pessoal em fixture; variável nova no `.env.example`; arquivo novo no `INDEX.md` e no `MAPA_TESTES`; comportamento novo no `docs/BASE_CONTRACT.md`.
 
 ## Ajustes na interface
 

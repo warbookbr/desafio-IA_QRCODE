@@ -7,12 +7,12 @@ Uso (a partir da raiz do repositório):
     python scripts/gates.py lento      # Gate 3: testes marcados como `lento`
 
 O Gate 1 e o Gate 2 também fazem verificações de arquivo (itens proibidos,
-tamanho, limite de linhas, CPF nas fixtures) e rodam o ruff. O Gate 1 lembra (sem
+tamanho, limite de linhas, CPF nas fixtures) e rodam o ruff; o Gate 2 roda também o mypy. O Gate 1 lembra (sem
 bloquear) de atualizar a captura do README quando a interface muda; o Gate 2 confere
 que todo arquivo versionado aparece no INDEX.md.
 
 Este arquivo usa só a biblioteca padrão no topo, para o hook de pre-commit
-funcionar mesmo fora do ambiente virtual. O pytest e o ruff são chamados como subprocesso
+funcionar mesmo fora do ambiente virtual. O pytest, o ruff e o mypy são chamados como subprocesso
 com o mesmo interpretador.
 """
 
@@ -78,6 +78,7 @@ MAPA_TESTES: dict[str, list[str]] = {
     ],
     "scripts/gates.py": ["tests/test_gates.py"],
     ".githooks/": ["tests/test_gates.py"],
+    "mypy.ini": ["tests/test_gates.py"],
     "scripts/dev/qr_sintetico.py": ["tests/test_qr_robustez.py"],
     "scripts/dev/comparar_detectores_qr.py": ["tests/test_qr_robustez.py"],
     "scripts/dev/servidor_demo.py": ["tests/test_ferramentas_dev.py"],
@@ -204,7 +205,7 @@ def problemas_do_arquivo(arquivo: str, raiz: Path = RAIZ) -> list[str]:
 
 def problemas_de_cpf(raiz: Path = RAIZ) -> list[str]:
     """Procura padrão de CPF nas fixtures (dados pessoais reais não podem entrar)."""
-    problemas = []
+    problemas: list[str] = []
     pasta = raiz / PASTA_FIXTURES
     if not pasta.is_dir():
         return problemas
@@ -392,8 +393,8 @@ def variaveis_lidas(codigo: str) -> set[str]:
         argumento = None
         if isinstance(no, ast.Call) and no.args and isinstance(no.func, ast.Attribute):
             funcao = no.func
-            getenv = funcao.attr == "getenv" and isinstance(funcao.value, ast.Name)
-            if (getenv and funcao.value.id == "os") or (
+            getenv = isinstance(funcao.value, ast.Name) and funcao.value.id == "os"
+            if (funcao.attr == "getenv" and getenv) or (
                 funcao.attr == "get" and _e_os_environ(funcao.value)
             ):
                 argumento = no.args[0]
@@ -514,9 +515,9 @@ def problemas_dos_criterios_de_aceite(raiz: Path = RAIZ) -> list[str]:
                 if linha.strip().lower() == TITULO_CRITERIOS.lower():
                     secao = []
             elif secao is not None:
-                item = PADRAO_ITEM_LISTA.match(linha)
-                if item:
-                    secao.append(item.group(1))
+                encontrado = PADRAO_ITEM_LISTA.match(linha)
+                if encontrado:
+                    secao.append(encontrado.group(1))
         if secao is None:
             problemas.append(
                 f'{relativo}: falta a seção "{TITULO_CRITERIOS}" (itens no formato dado, '
@@ -603,6 +604,14 @@ def rodar_ruff(arquivos_python: list[str] | None) -> int:
     return codigo
 
 
+def rodar_mypy(arquivos: list[str] | None = None) -> int:
+    """Roda o mypy com a configuração do mypy.ini. None confere os alvos do mypy.ini
+    (modules/, scripts/ e main.py)."""
+    comando = [sys.executable, "-m", "mypy", *(arquivos or [])]
+    print("$", " ".join(comando[2:]), flush=True)
+    return subprocess.run(comando, cwd=RAIZ, env=_ambiente_filhos()).returncode
+
+
 def _mostrar_problemas(problemas: list[str]) -> int:
     if not problemas:
         return 0
@@ -655,6 +664,8 @@ def gate_completo() -> int:
     if _mostrar_problemas(verificar_arquivos(versionados) + problemas_da_documentacao(versionados)):
         return 1
     if rodar_ruff(None):
+        return 1
+    if rodar_mypy():
         return 1
     return rodar_pytest(ARGUMENTOS_COBERTURA)
 

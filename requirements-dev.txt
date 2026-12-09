@@ -6,3 +6,5 @@ ruff>=0.8.0,<1
 playwright>=1.48.0,<2
 # Relatório de cobertura do Gate 2 (só informativo).
 pytest-cov>=5.0.0,<8
+# Checagem de tipos de modules/, scripts/ e main.py no Gate 2 (configuração em mypy.ini).
+mypy>=1.20,<2

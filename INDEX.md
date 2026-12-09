@@ -8,10 +8,11 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 |---|---|---|
 | `main.py` | Ponto de entrada FastAPI, inicialização do SQLite e servidor web | Implementado |
 | `requirements.txt` | Dependências de execução (inclui `scikit-learn`, usado pelo modelo próprio) | Implementado |
-| `requirements-dev.txt` | Dependências de desenvolvimento: `pytest`, `ruff`, `playwright`, `pytest-cov` | Implementado |
+| `requirements-dev.txt` | Dependências de desenvolvimento: `pytest`, `ruff`, `playwright`, `pytest-cov`, `mypy` | Implementado |
 | `.coveragerc` | Relatório de cobertura do Gate 2: arquivos menos cobertos primeiro, sem meta mínima | Implementado |
 | `pytest.ini` | Marcador `lento`, seleção padrão dos testes rápidos e conexão ou arquivo não fechado como erro | Implementado |
 | `ruff.toml` | Regras de verificação e formatação do `ruff` | Implementado |
+| `mypy.ini` | Configuração do `mypy` (Gate 2): confere os tipos de `modules/`, `scripts/` e `main.py` | Implementado |
 | `.gitattributes` | Fim de linha LF no hook; modelos do QR Code e pesos do modelo próprio como binários | Implementado |
 | `.env.example` | Modelo de variáveis de ambiente (`IA_BASE_URL`, `IA_API_KEY`, `IA_MODELO`, `DATABASE_PATH`, `DATABASE_EXEMPLO_PATH`, `APP_PORT`, `MODO_DEMONSTRACAO`, `MODELO_PROPRIO_PASTA`, `PASTA_DADOS_TREINO`) | Implementado |
 | `.gitignore` | Exclusões de ambiente virtual, cache, banco local, saída da auditoria, dados brutos do treino (`dados_treino/`: recorte do Open Food Facts e DESCMERC) pacote de entrega (`dist/`) e saída da cobertura (`.coverage`, `htmlcov/`) | Implementado |
@@ -37,7 +38,7 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 
 | Caminho | Responsabilidade | Status |
 |---|---|---|
-| `scripts/gates.py` | Gates `rapido`, `completo` e `lento`; mapa módulo → testes; verificações de arquivo; `ruff`; lembrete da captura do README e avisos de links e mapa (Gate 1, não bloqueiam); verificações da documentação no Gate 2: `INDEX.md` completo, links relativos dos `.md`, testes citados no contrato, variáveis no `.env.example`, `MAPA_TESTES` completo e planos coerentes com o roadmap; relatório de cobertura no fim do Gate 2 | Implementado |
+| `scripts/gates.py` | Gates `rapido`, `completo` e `lento`; mapa módulo → testes; verificações de arquivo; `ruff`; `mypy` (Gate 2); lembrete da captura do README e avisos de links e mapa (Gate 1, não bloqueiam); verificações da documentação no Gate 2: `INDEX.md` completo, links relativos dos `.md`, testes citados no contrato, variáveis no `.env.example`, `MAPA_TESTES` completo, planos coerentes com o roadmap e com a seção "Critérios de aceite"; relatório de cobertura no fim do Gate 2 | Implementado |
 | `.githooks/pre-commit` | Hook versionado que roda o Gate 1 | Implementado |
 | `scripts/empacotar.py` | Pacote de entrega: `dist/<nome-da-pasta>.zip` pelo `git archive` do HEAD (avisa das alterações não commitadas), dentro de uma pasta com o nome do projeto; confere o conteúdo com os limites dos gates e falha com `.env`, banco, `.venv/`, caches, `dados_treino/`, `auditoria_interface/`, `dist/` ou arquivo acima de 1 MB; imprime caminho, tamanho e número de arquivos | Implementado |
 | `.github/workflows/testes.yml` | CI: Gate 2 em Windows e Linux a cada push; Gate 3 em PR para `main`, a cada push para `main` ou manual; instalação limpa em Windows e Linux a cada push para `main` ou manual | Implementado |
@@ -104,7 +105,7 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `tests/test_interface_estilo.py` | Base visual do painel: nenhuma cor fora de `static/tokens.css`, fontes, espaços e raios só por variáveis, variáveis usadas existem, gráfico lê as cores do CSS, fontes locais com licença, um tema só, cores NOVA com luminosidades separadas e o selo de atenção diferente da faixa de exemplo (`REQ-05`) | Implementado |
 | `tests/test_qr_robustez.py` | Leitura de QR Code em imagens sintéticas degradadas (`REQ-01`) | Implementado |
 | `tests/test_agente_cli.py` | Agente de terminal com SEFAZ simulada e banco temporário: leitura da nota (pelo link e, sem internet, a nota de exemplo com `--exemplo`, no fluxo `revisar` -> `classificar` -> `resumo`), lista para revisão (mesmo limite do selo "baixa"), gravação com origem `agente` vista no painel e reaproveitada pelo cache, recusa de categoria inválida sem gravar nada, resumo igual ao do painel sem IA externa e erros de uso em JSON (`REQ-03`, `REQ-04`, `REQ-05`) | Implementado |
-| `tests/test_gates.py` | Mapa de testes, verificações de arquivo, lembrete da captura do README, verificações da documentação (INDEX, links, contrato, `.env.example`, mapa, planos), argumentos de cobertura do Gate 2 e hook de pre-commit | Implementado |
+| `tests/test_gates.py` | Mapa de testes, verificações de arquivo, lembrete da captura do README, verificações da documentação (INDEX, links, contrato, `.env.example`, mapa, planos e critérios de aceite), `mypy` no Gate 2, argumentos de cobertura do Gate 2 e hook de pre-commit | Implementado |
 | `tests/test_ferramentas_dev.py` | Servidor de demonstração, auditoria da interface e captura do README e instalação limpa (lentos) e conferência do pacote de entrega | Implementado |
 
 ## Documentação e Planos (`docs/`)

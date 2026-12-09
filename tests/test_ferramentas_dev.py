@@ -174,6 +174,7 @@ def test_pacote_limpo_passa_na_conferencia():
         "projeto/modules/__pycache__/routes.cpython-313.pyc",
         "projeto/.pytest_cache/v/cache/lastfailed",
         "projeto/.ruff_cache/CACHEDIR.TAG",
+        "projeto/.mypy_cache/CACHEDIR.TAG",
         "projeto/dados_treino/off_recorte.csv",
         "projeto/auditoria_interface/desktop.png",
         "projeto/dist/projeto.zip",

@@ -41,6 +41,7 @@ PASTAS_FORA_DO_PACOTE = PASTAS_BLOQUEADAS | {
     "__pycache__",
     ".pytest_cache",
     ".ruff_cache",
+    ".mypy_cache",
     "dados_treino",
     "auditoria_interface",
     "dist",

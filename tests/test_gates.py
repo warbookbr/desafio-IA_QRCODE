@@ -1,6 +1,7 @@
 """Testes dos gates de qualidade (scripts/gates.py)."""
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -533,6 +534,7 @@ def test_gate_completo_roda_o_pytest_com_relatorio_de_cobertura(monkeypatch):
     monkeypatch.setattr(gates, "verificar_arquivos", lambda arquivos: [])
     monkeypatch.setattr(gates, "problemas_da_documentacao", lambda arquivos: [])
     monkeypatch.setattr(gates, "rodar_ruff", lambda arquivos: 0)
+    monkeypatch.setattr(gates, "rodar_mypy", lambda arquivos=None: 0)
     monkeypatch.setattr(gates, "rodar_pytest", lambda argumentos: chamadas.append(argumentos) or 0)
 
     assert gates.gate_completo() == 0
@@ -544,6 +546,36 @@ def test_gate_completo_roda_o_pytest_com_relatorio_de_cobertura(monkeypatch):
     # Ordem dos menos cobertos primeiro, pelo arquivo de configuração da cobertura.
     configuracao = (gates.RAIZ / ".coveragerc").read_text(encoding="utf-8")
     assert "sort = Cover" in configuracao
+
+
+def test_gate_completo_para_quando_o_mypy_falha(monkeypatch):
+    chamadas = []
+    monkeypatch.setattr(gates, "_git", lambda *argumentos: [])
+    monkeypatch.setattr(gates, "verificar_arquivos", lambda arquivos: [])
+    monkeypatch.setattr(gates, "problemas_da_documentacao", lambda arquivos: [])
+    monkeypatch.setattr(gates, "rodar_ruff", lambda arquivos: 0)
+    monkeypatch.setattr(gates, "rodar_mypy", lambda arquivos=None: 1)
+    monkeypatch.setattr(gates, "rodar_pytest", lambda argumentos: chamadas.append(argumentos) or 0)
+
+    assert gates.gate_completo() == 1
+    assert chamadas == []
+
+
+def test_erro_de_tipo_faz_o_mypy_falhar(tmp_path):
+    """O mypy de verdade, com o mypy.ini do projeto, num arquivo pequeno (rápido)."""
+    certo = tmp_path / "certo.py"
+    certo.write_text("def dobro(x: int) -> int:\n    return x * 2\n", encoding="utf-8")
+    errado = tmp_path / "errado.py"
+    errado.write_text('def dobro(x: int) -> int:\n    return "dois"\n', encoding="utf-8")
+    assert gates.rodar_mypy([str(certo)]) == 0
+    assert gates.rodar_mypy([str(errado)]) != 0
+
+
+def test_mypy_esta_configurado_para_o_app_e_os_scripts():
+    configuracao = (gates.RAIZ / "mypy.ini").read_text(encoding="utf-8")
+    assert "files = modules, scripts, main.py" in configuracao
+    requisitos = (gates.RAIZ / "requirements-dev.txt").read_text(encoding="utf-8")
+    assert re.search(r"^mypy>=[\d.]+,<\d+$", requisitos, re.MULTILINE)
 
 
 def test_gate_rapido_e_gate_lento_nao_medem_cobertura(monkeypatch):

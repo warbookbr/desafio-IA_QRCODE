@@ -16,7 +16,7 @@ Monólito modular em Python 3.11+ com `FastAPI`, `Pydantic` e `SQLite`. A API e 
 | Agente de terminal | `modules/agente_cli/` | `argparse`, `Pydantic` | `python -m modules.agente_cli` com `ler-nota`, `revisar`, `classificar` e `resumo`, saída em JSON. Só orquestra, como o `api_ui`: reaproveita a leitura da nota e os indicadores do painel (por `servicos`) e a revisão do `ai_categorizer`. |
 | Serviços compartilhados | `modules/servicos/` | Python, `Pydantic` | Orquestração que o painel e o agente de terminal fazem igual: ler a nota pelo link, detalhar a nota lida, perfil salvo e indicadores do mês. Sem regra de negócio nova e sem HTTP. |
 | Testes | `tests/` | `pytest` | Valida os requisitos de [`BASE_CONTRACT.md`](BASE_CONTRACT.md) sem usar internet (SEFAZ e IA simuladas). |
-| Gates, ferramentas e treino | `scripts/` | `ruff`, `playwright`, `scikit-learn` | Gates de qualidade, pacote de entrega (`scripts/empacotar.py`), ferramentas de desenvolvimento e treino do modelo próprio (`scripts/treino/`). Não fazem parte do programa que roda para o usuário. |
+| Gates, ferramentas e treino | `scripts/` | `ruff`, `mypy`, `playwright`, `scikit-learn` | Gates de qualidade, pacote de entrega (`scripts/empacotar.py`), ferramentas de desenvolvimento e treino do modelo próprio (`scripts/treino/`). Não fazem parte do programa que roda para o usuário. |
 
 ### Leitura do QR Code
 
@@ -132,7 +132,7 @@ Banco separado (`DATABASE_EXEMPLO_PATH`, ou `exemplo.db` ao lado do banco real),
 | Nível | Quando roda | O que roda |
 |---|---|---|
 | Gate 1 | pre-commit (`.githooks/pre-commit`) | Verificações de arquivo, `ruff` e testes rápidos dos módulos alterados; avisos que não bloqueiam: rodar `scripts/dev/capturar_readme.py` quando `static/` muda e a captura do README não, links quebrados nos `.md` alterados e arquivo alterado fora do `MAPA_TESTES` |
-| Gate 2 | CI a cada push, em `windows-latest` e `ubuntu-latest` | O mesmo no repositório inteiro, com todos os testes rápidos, e as verificações da documentação: `INDEX.md` completo, links relativos dos `.md`, testes citados no contrato, variáveis no `.env.example`, `MAPA_TESTES` completo e planos coerentes com o roadmap; no fim, o relatório de cobertura (`pytest-cov`) de `modules/` e `scripts/`, com os arquivos menos cobertos primeiro (`.coveragerc`), só informativo e sem meta mínima |
+| Gate 2 | CI a cada push, em `windows-latest` e `ubuntu-latest` | O mesmo no repositório inteiro, com todos os testes rápidos, o `mypy` (tipos de `modules/`, `scripts/` e `main.py`, configuração em `mypy.ini`) e as verificações da documentação: `INDEX.md` completo, links relativos dos `.md`, testes citados no contrato, variáveis no `.env.example`, `MAPA_TESTES` completo, planos coerentes com o roadmap e todo plano ativo com a seção "Critérios de aceite" no formato "dado, quando, então"; no fim, o relatório de cobertura (`pytest-cov`) de `modules/` e `scripts/`, com os arquivos menos cobertos primeiro (`.coveragerc`), só informativo e sem meta mínima |
 | Gate 3 | CI em PR para `main`, a cada push para `main`, ou manual | Testes marcados como `lento` (auditoria da interface, captura do README, comparação de detectores, medição do modelo próprio real, instalação limpa) |
 | Instalação limpa | CI a cada push para `main`, ou manual, em `windows-latest` e `ubuntu-latest` | `scripts/dev/instalacao_limpa.py`: gera o zip do HEAD (`scripts/empacotar.py`), descompacta numa pasta nova, cria um ambiente virtual só com o `requirements.txt`, sobe o `main.py` com bancos temporários e confere por HTTP o painel, os dados de exemplo e a leitura da nota de exemplo. Só biblioteca padrão; pega dependência que só existe no `requirements-dev.txt` e arquivo que falta no pacote |
 
@@ -178,6 +178,9 @@ O mapa módulo → testes fica em `scripts/gates.py`. O servidor de demonstraç�
 | Mapa manual módulo → testes em vez de `pytest-testmon` | Não acrescenta dependência enquanto o projeto é pequeno. |
 | Hook próprio em `.githooks/` em vez do framework `pre-commit` | Não acrescenta dependência e funciona igual no Windows (o Git for Windows traz o `sh`). |
 | `ruff` com as regras E, F, W, I, B e UP, linha de 100 | Pega erros e imports fora de ordem sem exigir reescrita do código existente. |
+| `mypy` no Gate 2 (não no Gate 1), com `check_untyped_defs` e sem `python_version` fixo; `ignore_missing_imports` só para bibliotecas sem stubs (`sklearn`, `scipy`, `threadpoolctl`); `type: ignore` só pontual, com o código do erro e o motivo | Pega erros de tipo (valor que pode ser `None`, lista de tipo errado) sem deixar o pre-commit lento. A versão do Python é a que roda o gate (3.11 no CI): fixar 3.11 quebra com os stubs do numpy novo, que usam sintaxe do 3.12 (plano 016). |
+| Critérios de aceite ("dado, quando, então") obrigatórios nos planos ativos, conferidos pelo Gate 2 | Cada fase diz antes do código o que vai ser testado; os planos concluídos não mudam (plano 016). |
+| Nota cancelada ou denegada é recusada só pelas frases do manual da ENCAT (mensagens 229, 240 e 241 e avisos das figuras 13 e 14), antes de ler os itens | A consulta mostra a nota completa com o aviso, então sem essa conferência ela seria salva como gasto. Palavras soltas não bastam, para nunca recusar nota válida; o marcador não foi verificado ao vivo (pesquisa 003). |
 
 ## Medição dos detectores de QR Code
 
