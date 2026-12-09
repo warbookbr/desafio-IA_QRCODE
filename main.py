@@ -47,6 +47,13 @@ def serve_dashboard() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+def endereco_servidor() -> tuple[str, int]:
+    """Host e porta do servidor. Por padrão só o próprio computador acessa (127.0.0.1)."""
+    host = os.getenv("APP_HOST", "").strip() or "127.0.0.1"
+    porta = int(os.getenv("APP_PORT", "8000"))
+    return host, porta
+
+
 if __name__ == "__main__":
-    port = int(os.getenv("APP_PORT", "8000"))
-    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=False)
+    host, porta = endereco_servidor()
+    uvicorn.run("main:app", host=host, port=porta, reload=False)

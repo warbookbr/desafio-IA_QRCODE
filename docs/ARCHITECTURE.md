@@ -143,6 +143,7 @@ O mapa módulo → testes fica em `scripts/gates.py`. O servidor de demonstraç�
 | Decisão | Motivo |
 |---|---|
 | Python + FastAPI + SQLite em um único processo | O avaliador roda o projeto a partir do `.zip` com um comando, sem contas nem serviços externos. |
+| Servidor escuta em `127.0.0.1` por padrão; `APP_HOST` abre na rede (`main.endereco_servidor`) | Não há login: escutando em `0.0.0.0`, quem estivesse na mesma rede veria as notas e a renda. Abrir na rede é uma escolha explícita, com aviso no `.env.example` (Fase 5d). |
 | `gasto_total` do `/api/analytics` é o valor pago; a diferença para a soma dos itens aparece em `descontos_acrescimos` | O valor pago (total da nota) inclui descontos e acréscimos que os itens não mostram; assim total pago = soma das categorias + `descontos_acrescimos` e os números fecham. |
 | Cada salto de redirecionamento da SEFAZ é validado (`httpx` com gancho de requisição) | Validar só o destino final deixaria uma requisição sair para um domínio fora de `.gov.br` no meio do caminho. |
 | `/api/scan-html` só com `MODO_DEMONSTRACAO=1` | A rota grava qualquer HTML no banco; fica restrita à demonstração e aos testes. |

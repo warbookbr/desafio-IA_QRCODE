@@ -139,6 +139,7 @@ Copie `.env.example` para `.env` se quiser mudar algo.
 | `IA_MODELO` | Modelo que reescreve o texto do resumo (ex.: `gemini-2.5-flash`) |
 | `DATABASE_PATH` | Onde fica o banco |
 | `APP_PORT` | Porta do app |
+| `APP_HOST` | Endereço em que o app escuta. Padrão `127.0.0.1`: só o seu computador abre o painel. O app não tem login; com `0.0.0.0`, quem estiver na mesma rede vê suas notas e sua renda |
 
 A IA externa só é usada com as três `IA_*` preenchidas; sem alguma delas, ou se a chamada falhar, o resumo usa o texto do próprio app. As demais estão descritas no próprio `.env.example`.
 
