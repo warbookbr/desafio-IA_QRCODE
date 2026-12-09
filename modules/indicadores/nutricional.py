@@ -5,6 +5,7 @@ fora é informado à parte.
 """
 
 from collections import defaultdict
+from collections.abc import Mapping, Sequence
 
 from modules.ai_categorizer.schemas import CategoriaFinanceira, ClassificacaoNOVA
 from modules.indicadores import constantes as c
@@ -45,7 +46,7 @@ def faixa_ultraprocessados(percentual: float) -> FaixaUltraprocessados:
     return FaixaUltraprocessados.ALTO
 
 
-def percentual_ultraprocessados(linhas: list[ValorClassificado]) -> float | None:
+def percentual_ultraprocessados(linhas: Sequence[ValorClassificado]) -> float | None:
     base = sum(linha.valor for linha in linhas if entra_na_base(linha))
     if base <= 0:
         return None
@@ -59,7 +60,8 @@ def percentual_ultraprocessados(linhas: list[ValorClassificado]) -> float | None
 
 
 def tendencia_ultraprocessados(
-    linhas_mes: list[ValorClassificado], linhas_anteriores: dict[str, list[ValorClassificado]]
+    linhas_mes: Sequence[ValorClassificado],
+    linhas_anteriores: Mapping[str, Sequence[ValorClassificado]],
 ) -> TendenciaUltraprocessados | None:
     """Parte de ultraprocessados no mês contra a média das partes dos meses anteriores.
 
@@ -83,9 +85,9 @@ def tendencia_ultraprocessados(
 
 
 def calcular_nutricional(
-    linhas: list[ValorClassificado],
+    linhas: Sequence[ValorClassificado],
     itens: list[ItemAgregado],
-    linhas_anteriores: dict[str, list[ValorClassificado]] | None = None,
+    linhas_anteriores: Mapping[str, Sequence[ValorClassificado]] | None = None,
 ) -> IndicadoresNutricionais:
     somas: dict[ClassificacaoNOVA, float] = defaultdict(float)
     hortifruti = 0.0

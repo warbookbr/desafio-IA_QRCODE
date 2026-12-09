@@ -38,6 +38,8 @@ def processar_nota_extraida(nota: NotaFiscalExtraida) -> dict[str, Any]:
     }
     salvar_nota_completa(nota_payload, itens_categorizados, diagnostico)
     salva = buscar_nota_por_chave(nota.chave_acesso)
+    if salva is None:
+        raise RuntimeError("A nota não foi encontrada no banco logo depois de gravada.")
     return resposta_de_leitura(False, salva)
 
 

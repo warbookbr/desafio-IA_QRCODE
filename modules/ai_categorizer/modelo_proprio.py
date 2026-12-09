@@ -149,7 +149,8 @@ def pasta_modelo() -> Path:
 def salvar_modelo(pasta: Path, metadados: dict, pesos: dict[str, np.ndarray]) -> None:
     """Grava os dois arquivos do modelo (usado pelo script de treino)."""
     pasta.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(pasta / NOME_PESOS, **pesos)
+    # Os stubs do numpy casam **pesos com o parâmetro allow_pickle (bool) e acusam erro.
+    np.savez_compressed(pasta / NOME_PESOS, **pesos)  # type: ignore[arg-type]
     texto = json.dumps(metadados, ensure_ascii=False, indent=2) + "\n"
     (pasta / NOME_METADADOS).write_text(texto, encoding="utf-8")
 

@@ -173,6 +173,8 @@ def amostrar_por_categoria(
     rng = random.Random(semente)
     por_estrato: dict[CategoriaFinanceira, dict[str, list[Exemplo]]] = defaultdict(dict)
     for exemplo in exemplos:
+        if exemplo.categoria is None:
+            raise ValueError(f"Exemplo sem categoria na amostra: {exemplo.texto!r}.")
         por_estrato[exemplo.categoria].setdefault(exemplo.estrato, []).append(exemplo)
     amostra: list[Exemplo] = []
     for categoria in sorted(por_estrato, key=lambda c: c.value):

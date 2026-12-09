@@ -30,6 +30,7 @@ import sys
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
+from typing import Any
 
 RAIZ = Path(__file__).resolve().parents[2]
 if str(RAIZ) not in sys.path:
@@ -159,7 +160,10 @@ def descrever_base() -> None:
         print(f"  {item} {nome}: {por_item[item]} linhas; capítulos NCM -> {capitulos}")
     exemplos, contagem = exemplos_descmerc(linhas, regras)
     print("Depois do mapa:", dict(contagem))
-    print("  por categoria:", dict(Counter(e.categoria.value for e in exemplos)))
+    print(
+        "  por categoria:",
+        dict(Counter(e.categoria.value for e in exemplos if e.categoria is not None)),
+    )
 
 
 def mostrar_amostras(quantas: int) -> None:
@@ -213,7 +217,7 @@ def experimento() -> None:
     for por_categoria in AMOSTRAS_POR_CATEGORIA:
         amostra = amostrar_por_categoria(treino_descmerc, por_categoria, SEMENTE)
         modelo = ModeloItens(*treinar(treino_atuais + amostra))
-        resultado = {
+        resultado: dict[str, Any] = {
             "por_categoria": por_categoria,
             "exemplos": len(amostra),
             "atuais": acerto_em_exemplos(modelo, teste_atuais, 0.0),

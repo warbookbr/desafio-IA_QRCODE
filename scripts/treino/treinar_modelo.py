@@ -129,13 +129,13 @@ def treinar(exemplos: list[Exemplo], atributos: list[dict] | None = None) -> tup
     ]
     reg_cat = _ajustar(
         com_categoria,
-        [e.categoria.value for e in com_categoria],
+        [e.categoria.value for e in com_categoria if e.categoria is not None],
         vetorizadores,
         EQUILIBRIO_CATEGORIA,
     )
     reg_nova = _ajustar(
         alimentos_com_nova,
-        [e.nova.value for e in alimentos_com_nova],
+        [e.nova.value for e in alimentos_com_nova if e.nova is not None],
         vetorizadores,
         EQUILIBRIO_NOVA,
     )

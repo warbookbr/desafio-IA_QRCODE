@@ -78,9 +78,10 @@ def inclinar(img: np.ndarray, intensidade: float) -> np.ndarray:
     """Perspectiva: o topo da imagem fica mais estreito, como foto tirada de lado."""
     altura, largura = img.shape[:2]
     recuo = intensidade * largura
-    origem = np.float32([[0, 0], [largura, 0], [largura, altura], [0, altura]])
-    destino = np.float32(
-        [[recuo, recuo * 0.5], [largura - recuo, 0], [largura, altura], [0, altura - recuo * 0.3]]
+    origem = np.array([[0, 0], [largura, 0], [largura, altura], [0, altura]], dtype=np.float32)
+    destino = np.array(
+        [[recuo, recuo * 0.5], [largura - recuo, 0], [largura, altura], [0, altura - recuo * 0.3]],
+        dtype=np.float32,
     )
     matriz = cv2.getPerspectiveTransform(origem, destino)
     return cv2.warpPerspective(img, matriz, (largura, altura), borderValue=235)
@@ -113,7 +114,10 @@ def ruido(img: np.ndarray, desvio: float, rng: np.random.Generator) -> np.ndarra
 
 def jpeg(img: np.ndarray, qualidade: int) -> np.ndarray:
     _, dados = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, qualidade])
-    return cv2.imdecode(dados, cv2.IMREAD_GRAYSCALE)
+    imagem = cv2.imdecode(dados, cv2.IMREAD_GRAYSCALE)
+    if imagem is None:
+        raise ValueError("O OpenCV não conseguiu reabrir a imagem em JPEG.")
+    return imagem
 
 
 def _foto_de_celular(intensidade: float, rng: np.random.Generator) -> Callable:

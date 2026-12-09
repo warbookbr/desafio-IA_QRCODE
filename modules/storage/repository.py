@@ -76,6 +76,8 @@ def salvar_nota_completa(
                 diagnostico_ia,
             ),
         )
+        if cursor.lastrowid is None:
+            raise RuntimeError("O SQLite não devolveu o id da nota gravada.")
         nota_id = int(cursor.lastrowid)
 
         for item in itens:

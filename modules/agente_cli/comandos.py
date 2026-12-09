@@ -57,8 +57,12 @@ from modules.servicos import (
 from modules.storage.repository import normalizar_descricao
 
 # O que o agente pode gravar: tudo, menos "Não identificado".
-CATEGORIAS_VALIDAS = [c for c in CategoriaFinanceira if c != CategoriaFinanceira.NAO_IDENTIFICADO]
-GRUPOS_NOVA_VALIDOS = [g for g in ClassificacaoNOVA if g != ClassificacaoNOVA.NAO_IDENTIFICADO]
+CATEGORIAS_VALIDAS: list[CategoriaFinanceira] = [
+    c for c in CategoriaFinanceira if c != CategoriaFinanceira.NAO_IDENTIFICADO
+]
+GRUPOS_NOVA_VALIDOS: list[ClassificacaoNOVA] = [
+    g for g in ClassificacaoNOVA if g != ClassificacaoNOVA.NAO_IDENTIFICADO
+]
 
 SAIDA_OK = 0
 SAIDA_ERRO = 1

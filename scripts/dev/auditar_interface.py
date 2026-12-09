@@ -45,13 +45,14 @@ import time
 import urllib.request
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlparse
 
 RAIZ = Path(__file__).resolve().parents[2]
 SERVIDOR_DEMO = RAIZ / "scripts" / "dev" / "servidor_demo.py"
 PASTA_PADRAO = RAIZ / "auditoria_interface"
 
-TELAS = {
+TELAS: dict[str, dict[str, Any]] = {
     "desktop": {"viewport": {"width": 1366, "height": 900}},
     # Larguras intermediárias: notebook pequeno e tablet (ou janela redimensionada).
     "largura_1024": {"viewport": {"width": 1024, "height": 768}},

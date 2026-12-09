@@ -82,6 +82,8 @@ def detector_projeto(dados: bytes) -> str:
 
 
 def _criar_wechat(pasta_modelos: Path | None) -> Detector:
+    if not hasattr(cv2, "wechat_qrcode_WeChatQRCode"):
+        raise RuntimeError("O OpenCV instalado não tem o WeChatQRCode (opencv-contrib).")
     if pasta_modelos is None:
         wechat = cv2.wechat_qrcode_WeChatQRCode()
     elif cv2.__version__.startswith("4."):

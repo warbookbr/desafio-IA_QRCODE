@@ -110,7 +110,8 @@ def instalar_sefaz_simulada(pasta_fixtures: Path) -> list[str]:
         kwargs["transport"] = httpx.MockTransport(responder)
         return cliente_original(*args, **kwargs)
 
-    httpx.AsyncClient = cliente_simulado
+    # Troca proposital da classe por uma função que monta o cliente com a SEFAZ simulada.
+    httpx.AsyncClient = cliente_simulado  # type: ignore[misc, assignment]
     return chamadas
 
 

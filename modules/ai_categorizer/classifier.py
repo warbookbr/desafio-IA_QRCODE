@@ -174,9 +174,11 @@ def categorizar_itens(
 
 def resumir_procedencia(itens: list[dict[str, Any]]) -> list[ContagemProcedencia]:
     """Contagem de itens por origem da classificação, da origem mais frequente para a menos."""
-    contagem: dict[str | None, list[int]] = {}
+    contagem: dict[OrigemClassificacao | None, list[int]] = {}
     for item in itens:
-        par = contagem.setdefault(item.get("origem_classificacao"), [0, 0])
+        origem = item.get("origem_classificacao")
+        chave = OrigemClassificacao(origem) if origem is not None else None
+        par = contagem.setdefault(chave, [0, 0])
         par[0] += 1
         par[1] += 1 if item.get("classificacao_do_cache") else 0
     ordenado = sorted(contagem.items(), key=lambda par: -par[1][0])

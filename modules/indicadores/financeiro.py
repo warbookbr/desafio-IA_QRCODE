@@ -1,6 +1,7 @@
 """Indicadores financeiros: para onde vai o dinheiro, tendência, maiores gastos e perfil."""
 
 from collections import defaultdict
+from collections.abc import Mapping, Sequence
 from datetime import date
 
 from modules.ai_categorizer.schemas import CategoriaFinanceira
@@ -45,14 +46,14 @@ def grupo_de_gasto(linha: ValorClassificado) -> str:
     return "outros"
 
 
-def soma_por_categoria(linhas: list[ValorClassificado]) -> dict[CategoriaFinanceira, float]:
+def soma_por_categoria(linhas: Sequence[ValorClassificado]) -> dict[CategoriaFinanceira, float]:
     somas: dict[CategoriaFinanceira, float] = defaultdict(float)
     for linha in linhas:
         somas[linha.categoria_financeira] += linha.valor
     return dict(somas)
 
 
-def por_categoria(linhas: list[ValorClassificado]) -> list[ValorCategoria]:
+def por_categoria(linhas: Sequence[ValorClassificado]) -> list[ValorCategoria]:
     """Gasto por categoria, do maior para o menor."""
     somas = soma_por_categoria(linhas)
     total = sum(somas.values())
@@ -63,7 +64,7 @@ def por_categoria(linhas: list[ValorClassificado]) -> list[ValorCategoria]:
     ]
 
 
-def divisao(linhas: list[ValorClassificado]) -> DivisaoGasto:
+def divisao(linhas: Sequence[ValorClassificado]) -> DivisaoGasto:
     somas: dict[str, float] = defaultdict(float)
     for linha in linhas:
         somas[grupo_de_gasto(linha)] += linha.valor
@@ -106,8 +107,8 @@ def _somas_ate_o_dia(
 
 
 def tendencia(
-    linhas_mes: list[ValorClassificado],
-    linhas_anteriores: dict[str, list[ValorClassificado]],
+    linhas_mes: Sequence[ValorClassificado],
+    linhas_anteriores: Mapping[str, Sequence[ValorClassificado]],
     mes: str,
     hoje: date,
     gastos_ate_o_dia: list[GastoAteODia],
@@ -136,8 +137,8 @@ def tendencia(
         anteriores_por_mes = [soma_por_categoria(ln) for ln in linhas_anteriores.values()]
     anteriores_cat: dict[CategoriaFinanceira, float] = defaultdict(float)
     for somas_mes in anteriores_por_mes:
-        for cat, valor in somas_mes.items():
-            anteriores_cat[cat] += valor
+        for cat, soma in somas_mes.items():
+            anteriores_cat[cat] += soma
     atual_total = sum(atual_cat.values())
     media_total = sum(anteriores_cat.values()) / quantidade
 
@@ -145,7 +146,10 @@ def tendencia(
     for cat in sorted(set(atual_cat) | set(anteriores_cat), key=lambda x: x.value):
         atual = atual_cat.get(cat, 0.0)
         media = anteriores_cat.get(cat, 0.0) / quantidade
-        valor, percentual = (None, None) if em_andamento else _variacao(atual, media)
+        valor: float | None = None
+        percentual: float | None = None
+        if not em_andamento:
+            valor, percentual = _variacao(atual, media)
         categorias.append(
             VariacaoCategoria(
                 categoria=cat,
@@ -240,9 +244,11 @@ def uso_meta(total: float, perfil: PerfilCasa, mes: str, hoje: date) -> UsoMeta 
 def referencia_pof(renda_mensal: float) -> c.ReferenciaPOF:
     """Classe da POF pela renda em salários mínimos; entre os extremos, a média nacional."""
     salarios = renda_mensal / c.SALARIO_MINIMO_REFERENCIA
-    if salarios <= c.REFERENCIA_POF_ATE_2_SM.ate_salarios_minimos:
+    ate = c.REFERENCIA_POF_ATE_2_SM.ate_salarios_minimos
+    acima = c.REFERENCIA_POF_ACIMA_25_SM.acima_de_salarios_minimos
+    if ate is not None and salarios <= ate:
         return c.REFERENCIA_POF_ATE_2_SM
-    if salarios > c.REFERENCIA_POF_ACIMA_25_SM.acima_de_salarios_minimos:
+    if acima is not None and salarios > acima:
         return c.REFERENCIA_POF_ACIMA_25_SM
     return c.REFERENCIA_POF_MEDIA
 
