@@ -24,6 +24,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 4 | IA externa opcional e plugável | Concluída | [010](plans/done/010_2026-12-08_ia_externa.md) |
 | 5a | Agente de terminal (`agente_cli`), skills e documento de como a IA foi usada | Concluída | [011](plans/done/011_2026-12-08_agente_terminal.md) |
 | 5b | Revisão final da documentação e pacote de entrega | Concluída | [012](plans/done/012_2026-12-09_revisao_final_entrega.md) |
+| 5c | Ajustes nos testes: testes lentos e instalação limpa no CI, relatório de cobertura | Em andamento | [013](plans/013_2026-12-09_ajustes_testes.md) |
 
 ---
 
@@ -90,6 +91,10 @@ Para a camada 3, um módulo próprio, `modules/agente_cli/`, com uma interface d
 Depende de todas as outras fases. README, arquitetura e contrato alinhados com o código real e pacote `.zip` limpo.
 **Pronta quando:** uma pessoa que nunca viu o projeto consegue rodá-lo seguindo apenas o README, e o zip não contém arquivos temporários. ✔
 **Resultado:** `modules/servicos/` separa a orquestração do painel e do agente de terminal; documentação conferida contra o código; `scripts/empacotar.py` gera o zip só com os arquivos versionados. Um agente sem contexto rodou o projeto a partir do zip seguindo só o README, e os pontos que ele apontou foram corrigidos (inclusive o `ler-nota --exemplo`, para usar o agente de terminal sem internet).
+
+### Fase 5c — Ajustes nos testes
+Os testes lentos passam a rodar no GitHub a cada envio para a main; um teste de instalação limpa, a partir do zip, roda no Windows e no Linux; o Gate 2 mostra um relatório de cobertura, só informativo.
+**Pronta quando:** as duas verificações novas passam no GitHub Actions e o relatório aparece no Gate 2.
 
 ---
 
