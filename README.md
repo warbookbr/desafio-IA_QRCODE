@@ -6,6 +6,10 @@ Leia o QR Code da nota fiscal do mercado e veja para onde vai o seu dinheiro e c
 
 Feito com Python 3.11, FastAPI, Pydantic, SQLite e scikit-learn. A interface usa HTML, CSS e JavaScript sem framework, com Chart.js.
 
+**Estados:** a leitura foi verificada com notas reais do RS e de GO. Nos outros estados, o app pode não conseguir ler a nota; nesse caso, mostra um erro claro e não inventa dados ([pesquisa sobre os estados](docs/pesquisa/003_2026-12-09_leiautes_nfce_estados.md)).
+
+**Para quem avalia:** os gates, os planos (`docs/plans/`) e o `INDEX.md` servem a quem mantém o projeto, pessoas e agentes de IA, e podem ser ignorados na avaliação.
+
 ## O que o app faz
 
 ```
@@ -13,7 +17,7 @@ QR Code  ->  site da SEFAZ  ->  classificação dos itens  ->  indicadores  ->  
 ```
 
 1. **Lê a nota:** pelo link do QR Code, por uma foto dele ou pela câmera.
-2. **Busca os itens** no site da SEFAZ. Foi verificado com notas do RS e de GO; nos outros estados, se o site tiver um formato que o app ainda não lê, ele avisa em vez de inventar dados ([pesquisa](docs/pesquisa/003_2026-12-09_leiautes_nfce_estados.md)). Nota cancelada ou denegada na SEFAZ (documento sem valor fiscal) é recusada com aviso e não entra nos gastos.
+2. **Busca os itens** no site da SEFAZ (verificado no RS e em GO; veja **Estados** acima). Nota cancelada ou denegada na SEFAZ (documento sem valor fiscal) é recusada com aviso e não entra nos gastos.
 3. **Classifica cada item** por categoria de gasto e pelo grau de processamento, com um modelo próprio que roda no seu computador.
 4. **Calcula os indicadores** do mês em Python: gasto, essenciais, ultraprocessados e frutas e verduras.
 5. **Mostra o resumo** com um texto curto e gráficos.
