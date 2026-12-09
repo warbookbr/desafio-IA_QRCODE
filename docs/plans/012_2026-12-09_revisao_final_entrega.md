@@ -23,5 +23,5 @@ Fechar o projeto: código sem acoplamento entre as duas interfaces, documentaç�
 - [x] `agente_cli` e `api_ui` não importam um ao outro, com teste.
 - [x] Documentação conferida contra o código.
 - [x] `scripts/empacotar.py` gera o zip limpo, com teste.
-- [ ] O teste de quem nunca viu o projeto passou, e o que ele apontou foi corrigido.
+- [x] O teste de quem nunca viu o projeto passou, e o que ele apontou foi corrigido.
 - [x] Gates 2 e 3 passando.
