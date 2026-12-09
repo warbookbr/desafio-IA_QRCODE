@@ -31,5 +31,10 @@ Aplicar os achados aceitos da revisão independente: deixar o README claro para 
 
 ## Pronto quando
 
-- [ ] Cada critério de aceite tem teste ou verificação.
-- [ ] Gates 2 e 3 passando.
+- [x] Cada critério de aceite tem teste ou verificação: 1 e 2, leitura do começo do `README.md`; 3, `test_nota_de_exemplo_sem_erro_conhecido_do_modelo_real` (lento) e os testes da nota de exemplo; 4, frase em "A medição" do `MODELO_IA.md`; 5, leitura do `ARCHITECTURE.md` (de 45 KB para 15 KB, sem CSS nem "Arquitetura anterior"); 6, Gate 2 (`INDEX.md` completo, links, contrato e mapa de testes) com os arquivos removidos.
+- [x] Gates 2 e 3 passando.
+
+## Resultado
+
+- Nota de exemplo: o "Frango Sadia Supreme Kg" (R$ 121,79) deu lugar à "Manga Kg" da nota real de 6 itens do RS (1,492 kg a R$ 8,23, R$ 12,28), que o modelo classifica como Hortifruti, in natura (certeza 0,99 e 0,95). O total passou de R$ 385,80 para R$ 276,29. Nas notas sintéticas, o frango virou a "Coxa S.Coxa Frango Cong Kg".
+- Dois itens da nota de exemplo ainda divergem do conjunto de avaliação, ambos com certeza da categoria abaixo de 60% (o painel mostra o selo "baixa" e o agente os revisa): "Chopp Senhor Do Malte" sai ultraprocessado (rótulo: processado) e "Doce De Leite Santa Clara" sai em Laticínios e Padaria (rótulo: Lanches e Doces). O doce de leite é o exemplo do README para o agente de terminal.

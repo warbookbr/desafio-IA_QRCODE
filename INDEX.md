@@ -105,7 +105,7 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 
 | Caminho | Responsabilidade | Status |
 |---|---|---|
-| `docs/ARCHITECTURE.md` | Arquitetura atual, decisões e mudanças previstas | Implementado |
+| `docs/ARCHITECTURE.md` | Visão geral da arquitetura e decisões com o motivo | Implementado |
 | `docs/USO_DA_IA.md` | Como a IA foi usada na criação do projeto: Claude Code, agentes em paralelo e worktrees, o que o autor decidiu e o que a IA fez, gates e revisões, experimentos que não entraram | Implementado |
 | `docs/MODELO_IA.md` | Guia do modelo próprio: como foi criado e medido, e como melhorá-lo | Implementado |
 | `docs/BASE_CONTRACT.md` | Requisitos do desafio (`REQ-01` a `REQ-05`) | Implementado |
