@@ -215,3 +215,40 @@ def test_nota_sefaz_de_exemplo_nao_tem_dados_pessoais():
     assert "CPF" not in texto
     assert "CONSUMIDOR NÃO IDENTIFICADO" in texto
     assert "MERCADO EXEMPLO LTDA" in texto
+
+
+@pytest.mark.lento
+def test_nota_de_exemplo_sem_erro_conhecido_do_modelo_real(monkeypatch):
+    """Nos dados de exemplo, nenhum item que o painel mostra com certeza alta contradiz o
+    rótulo do conjunto de avaliação. O "Frango Sadia Supreme", erro conhecido do grupo
+    NOVA (saía ultraprocessado), saiu da nota de exemplo e das notas sintéticas."""
+    from modules.ai_categorizer import modelo_proprio
+    from modules.ai_categorizer.revisao import certeza_baixa
+    from modules.qr_sefaz import parse_nfce_html
+    from scripts.treino.avaliar_modelo import ler_conjunto_avaliacao
+
+    monkeypatch.delenv("MODELO_PROPRIO_PASTA", raising=False)
+    modelo = modelo_proprio.ler_modelo(modelo_proprio.PASTA_MODELO_PADRAO)
+    assert modelo is not None
+
+    nota = parse_nfce_html(
+        ARQUIVO_NOTA_SEFAZ_EXEMPLO.read_text(encoding="utf-8"), url_origem="https://x.invalid"
+    )
+    descricoes = {item.descricao_original for item in nota.itens} | {
+        item[0]
+        for nota_sintetica in dados_exemplo.ler_notas_exemplo()
+        for item in nota_sintetica.itens
+    }
+    assert not any("SADIA SUPREME" in descricao.upper() for descricao in descricoes)
+
+    rotulos = {item.descricao: item for item in ler_conjunto_avaliacao()}
+    conferidos = 0
+    for descricao in sorted(descricoes & set(rotulos)):
+        previsao = modelo.prever([descricao])[0]
+        if certeza_baixa(previsao.certeza_categoria):
+            continue  # o painel marca como certeza baixa e o agente revisa
+        rotulo = rotulos[descricao]
+        assert previsao.categoria_financeira == rotulo.categoria, descricao
+        assert previsao.classificacao_nutricional == rotulo.nova, descricao
+        conferidos += 1
+    assert conferidos >= 10

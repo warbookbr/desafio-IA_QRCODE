@@ -120,6 +120,7 @@ Regras em [`ARCHITECTURE.md`](ARCHITECTURE.md#indicadores-e-feedback).
 | Cada item diz quem o classificou, se veio do cache e a certeza | `test_procedencia_do_modelo_e_do_cache_com_certeza`, `test_procedencia_abaixo_do_limite_guarda_a_certeza_baixa`, `test_procedencia_das_regras_sem_certeza`, `test_migracao_acrescenta_procedencia_aos_itens_e_ao_cache`, `test_detalhe_da_nota_tem_destaques_procedencia_e_certeza` |
 | Nota de exemplo lida pelo mesmo parser e gravada só no banco de exemplo | `test_ler_nota_de_exemplo_grava_so_no_banco_de_exemplo`, `test_ler_nota_de_exemplo_sem_o_cabecalho_nao_existe`, `test_nota_sefaz_de_exemplo_nao_tem_dados_pessoais` |
 | Itens da nota de exemplo já vêm do cache das notas sintéticas | `test_nota_de_exemplo_vem_do_cache_porque_repete_itens_das_notas_sinteticas` |
+| Nos dados de exemplo, nenhum item com certeza alta contradiz o conjunto de avaliação (lento) | `test_nota_de_exemplo_sem_erro_conhecido_do_modelo_real` |
 | O painel funciona sem internet em desktop e celular, sem erros no console (lento) | `test_auditoria_sem_internet_passa_sem_erros_e_gera_screenshots` |
 
 ## REQ-05 — outros comportamentos
