@@ -116,6 +116,7 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `docs/BASE_CONTRACT.md` | Requisitos do desafio (`REQ-01` a `REQ-05`) | Implementado |
 | `docs/ROADMAP.md` | Visão macro: fases, status e decisões fechadas | Implementado |
 | `docs/plans/README.md` | Regras de ciclo de vida dos planos | Implementado |
+| `docs/plans/016_2026-12-09_prioridade_alta.md` | Plano das pendências de prioridade alta: nota cancelada, critérios de aceite e checagem de tipos (Fase 5f) | Em andamento |
 | `docs/pesquisa/README.md` | Regras e modelo das pesquisas (fontes, achados, decisão) | Implementado |
 | `docs/pesquisa/001_dados_para_treinar_a_ia.md` | Fontes de dados para treinar a IA e escala NOVA (Fase 2) | Concluída |
 | `docs/pesquisa/002_referencias_feedback.md` | Guia Alimentar e POF 2017-2018 como referências do feedback (Fase 3) | Concluída |
