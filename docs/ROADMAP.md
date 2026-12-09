@@ -23,7 +23,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 3.7 | Corrigir o viés de marca no grupo NOVA do modelo | Concluída (não entrou no modelo) | [009](plans/done/009_2026-12-08_vies_de_marca_nova.md) |
 | 4 | IA externa opcional e plugável | Concluída | [010](plans/done/010_2026-12-08_ia_externa.md) |
 | 5a | Agente de terminal (`agente_cli`), skills e documento de como a IA foi usada | Concluída | [011](plans/done/011_2026-12-08_agente_terminal.md) |
-| 5b | Revisão final da documentação e pacote de entrega | A fazer | — |
+| 5b | Revisão final da documentação e pacote de entrega | Em andamento | [012](plans/012_2026-12-09_revisao_final_entrega.md) |
 
 ---
 

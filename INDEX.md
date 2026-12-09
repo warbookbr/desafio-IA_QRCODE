@@ -124,3 +124,4 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `docs/plans/done/009_2026-12-08_vies_de_marca_nova.md` | Plano da correção do viés de marca no grupo NOVA (Fase 3.7) | Concluído |
 | `docs/plans/done/010_2026-12-08_ia_externa.md` | Plano da IA externa opcional no padrão compatível com a OpenAI (Fase 4) | Concluído |
 | `docs/plans/done/011_2026-12-08_agente_terminal.md` | Plano do agente de terminal, das skills e do documento de uso da IA (Fase 5a) | Concluído |
+| `docs/plans/012_2026-12-09_revisao_final_entrega.md` | Plano da revisão final e do pacote de entrega (Fase 5b) | Em andamento |
