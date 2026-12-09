@@ -13,7 +13,7 @@ QR Code  ->  site da SEFAZ  ->  classificação dos itens  ->  indicadores  ->  
 ```
 
 1. **Lê a nota:** pelo link do QR Code, por uma foto dele ou pela câmera.
-2. **Busca os itens** no site da SEFAZ.
+2. **Busca os itens** no site da SEFAZ. Foi verificado com notas do RS e de GO; nos outros estados, se o site tiver um formato que o app ainda não lê, ele avisa em vez de inventar dados ([pesquisa](docs/pesquisa/003_2026-12-09_leiautes_nfce_estados.md)).
 3. **Classifica cada item** por categoria de gasto e pelo grau de processamento, com um modelo próprio que roda no seu computador.
 4. **Calcula os indicadores** do mês em Python: gasto, essenciais, ultraprocessados e frutas e verduras.
 5. **Mostra o resumo** com um texto curto e gráficos.

@@ -2,6 +2,7 @@
 
 import re
 from datetime import datetime
+from urllib.parse import urljoin
 
 import httpx
 from bs4 import BeautifulSoup
@@ -30,6 +31,16 @@ MOTIVO_SEFAZ_REGEXES = (
 ROTULOS_TOTAL = ("valor a pagar", "valor total")
 CNPJ_REGEX = re.compile(r"(\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2})")
 FLOAT_REGEX = re.compile(r"[\d.]+,\d+|\d+(?:\.\d+)?")
+# SEFAZ-GO: a página do QR Code é só uma casca; a nota vem desta rota, num XML <Map> com o
+# HTML do DANFE escapado (o mesmo leiaute nacional das outras SEFAZ). Pesquisa 003.
+ROTA_NOTA_GO_REGEX = re.compile(r"/nfeweb/sites/nfce/render/html/danfeNFCe\?chNFe=\d{44}")
+# Código IBGE da UF (dois primeiros dígitos da chave de acesso), para a mensagem de erro.
+UF_POR_CODIGO = {
+    "11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "17": "TO",
+    "21": "MA", "22": "PI", "23": "CE", "24": "RN", "25": "PB", "26": "PE", "27": "AL",
+    "28": "SE", "29": "BA", "31": "MG", "32": "ES", "33": "RJ", "35": "SP", "41": "PR",
+    "42": "SC", "43": "RS", "50": "MS", "51": "MT", "52": "GO", "53": "DF",
+}  # fmt: skip
 
 
 def _parse_br_float(texto: str, default: float = 0.0) -> float:
@@ -73,17 +84,35 @@ def _extrair_valor_total(soup: BeautifulSoup) -> float | None:
     return None
 
 
-def _mensagem_erro_sefaz(texto_pagina: str) -> str:
-    """Monta a mensagem para uma página da SEFAZ que não trouxe a nota."""
-    base = (
-        "A SEFAZ não retornou os itens desta nota. "
-        "Confira se o QR Code é de uma NFC-e e tente novamente."
-    )
+def _uf_da_nota(chave: str | None, url_origem: str) -> str | None:
+    """Sigla da UF pela chave de acesso (ou pelo link), se der para saber."""
+    if not chave:
+        try:
+            chave = extrair_chave_acesso(url_origem)
+        except LinkInvalido:
+            return None
+    return UF_POR_CODIGO.get(chave[:2])
+
+
+def _mensagem_erro_sefaz(texto_pagina: str, uf: str | None = None) -> str:
+    """Monta a mensagem para uma página da SEFAZ que não trouxe a nota.
+
+    Com um código e motivo da SEFAZ, é uma resposta de erro (nota inexistente, QR Code
+    inválido...). Sem eles, a página veio num formato que o leitor não conhece.
+    """
     for regex in MOTIVO_SEFAZ_REGEXES:
         motivo = regex.search(texto_pagina)
         if motivo:
-            return f"{base} Resposta da SEFAZ: {motivo.group(1).strip()}."
-    return base
+            return (
+                "A SEFAZ não retornou os itens desta nota. "
+                "Confira se o QR Code é de uma NFC-e e tente novamente. "
+                f"Resposta da SEFAZ: {motivo.group(1).strip()}."
+            )
+    estado = f"do seu estado ({uf})" if uf else "do seu estado"
+    return (
+        "Não consegui ler os itens desta nota. "
+        f"O site da SEFAZ {estado} pode ter um formato que o app ainda não lê."
+    )
 
 
 def _extrair_itens_tabela(soup: BeautifulSoup) -> list[ItemNota]:
@@ -151,7 +180,8 @@ def parse_nfce_html(
 
     itens = _extrair_itens_tabela(soup)
     if not itens:
-        raise NotaNaoEncontrada(_mensagem_erro_sefaz(texto_completo))
+        uf = _uf_da_nota(chave_hint, url_origem)
+        raise NotaNaoEncontrada(_mensagem_erro_sefaz(texto_completo, uf))
 
     chave = chave_hint
     if not chave:
@@ -204,28 +234,7 @@ async def _validar_salto(request: httpx.Request) -> None:
         )
 
 
-async def buscar_e_extrair_nfce(url: str, timeout: float = 15.0) -> NotaFiscalExtraida:
-    """Consulta a URL da SEFAZ e retorna os dados estruturados da NFC-e."""
-    url_valida = validar_url_sefaz(url)
-    chave = extrair_chave_acesso(url_valida)
-
-    try:
-        async with httpx.AsyncClient(
-            headers=BROWSER_HEADERS,
-            follow_redirects=True,
-            timeout=timeout,
-            event_hooks={"request": [_validar_salto]},
-        ) as client:
-            response = await client.get(url_valida)
-    except httpx.TimeoutException as exc:
-        raise SefazIndisponivel(
-            "A SEFAZ demorou demais para responder. Tente de novo em alguns minutos."
-        ) from exc
-    except httpx.HTTPError as exc:
-        raise SefazIndisponivel(
-            "Não foi possível conectar à SEFAZ. Verifique a internet e tente de novo."
-        ) from exc
-
+def _conferir_status(response: httpx.Response) -> None:
     if response.status_code in (401, 403, 429):
         raise SefazIndisponivel(
             "A SEFAZ recusou a consulta (acesso bloqueado ou muitas tentativas). "
@@ -235,4 +244,69 @@ async def buscar_e_extrair_nfce(url: str, timeout: float = 15.0) -> NotaFiscalEx
         raise SefazIndisponivel(
             f"A SEFAZ está com problemas (código {response.status_code}). Tente de novo mais tarde."
         )
-    return parse_nfce_html(response.text, url_origem=url_valida, chave_hint=chave)
+
+
+def _rota_da_nota_na_casca(html: str, url_pagina: str) -> str | None:
+    """Endereço da nota quando a página é só uma casca (SEFAZ-GO); None nos demais casos."""
+    if "tabResult" in html:
+        return None
+    rota = ROTA_NOTA_GO_REGEX.search(html)
+    return urljoin(url_pagina, rota.group(0)) if rota else None
+
+
+def html_da_resposta_go(conteudo: str) -> str:
+    """Tira o HTML do DANFE do XML `<Map>` da SEFAZ-GO.
+
+    Formato: `<Map><MESSAGE/><STATUS>SUCCESS</STATUS><PARAMS><DANFE_NFCE_HTML>` com o HTML
+    escapado. Com STATUS de erro, a mensagem da SEFAZ vai para o usuário.
+    """
+    if "<map" not in conteudo[:2000].lower():
+        return conteudo
+    xml = BeautifulSoup(conteudo, "html.parser")
+    status = xml.find("status")
+    bloco = xml.find("danfe_nfce_html")
+    if status and status.get_text(strip=True).upper() == "SUCCESS" and bloco:
+        return bloco.get_text()
+    mensagem = xml.find("message")
+    detalhe = mensagem.get_text(" ", strip=True) if mensagem else ""
+    raise NotaNaoEncontrada(
+        "A SEFAZ não retornou os itens desta nota. "
+        "Confira se o QR Code é de uma NFC-e e tente novamente."
+        + (f" Resposta da SEFAZ: {detalhe}." if detalhe else "")
+    )
+
+
+async def buscar_e_extrair_nfce(url: str, timeout: float = 15.0) -> NotaFiscalExtraida:
+    """Consulta a URL da SEFAZ e retorna os dados estruturados da NFC-e."""
+    url_valida = validar_url_sefaz(url)
+    chave = extrair_chave_acesso(url_valida)
+    # O "|" do parâmetro p vai codificado (%7C), como manda a RFC 3986; o firewall da
+    # SEFAZ-SP recusa o caractere cru (pesquisa 003). O servidor decodifica igual.
+    url_requisicao = url_valida.replace("|", "%7C")
+
+    try:
+        async with httpx.AsyncClient(
+            headers=BROWSER_HEADERS,
+            follow_redirects=True,
+            timeout=timeout,
+            event_hooks={"request": [_validar_salto]},
+        ) as client:
+            response = await client.get(url_requisicao)
+            _conferir_status(response)
+            html = response.text
+            rota_nota = _rota_da_nota_na_casca(html, str(response.url))
+            if rota_nota:
+                # Mesmo cliente: a SEFAZ-GO exige o cookie de sessão da primeira página.
+                response = await client.get(rota_nota)
+                _conferir_status(response)
+                html = html_da_resposta_go(response.text)
+    except httpx.TimeoutException as exc:
+        raise SefazIndisponivel(
+            "A SEFAZ demorou demais para responder. Tente de novo em alguns minutos."
+        ) from exc
+    except httpx.HTTPError as exc:
+        raise SefazIndisponivel(
+            "Não foi possível conectar à SEFAZ. Verifique a internet e tente de novo."
+        ) from exc
+
+    return parse_nfce_html(html, url_origem=url_valida, chave_hint=chave)
