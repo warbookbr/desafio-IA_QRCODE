@@ -27,7 +27,7 @@ Fechar as três pendências de maior peso: recusar nota cancelada ou denegada, e
 
 ## Pronto quando
 
-- [ ] Cada critério de aceite tem teste.
-- [ ] Pesquisa 003 atualizada sobre nota cancelada.
-- [ ] `mypy` no Gate 2 e passando.
-- [ ] Gates 2 e 3 passando.
+- [x] Cada critério de aceite tem teste.
+- [x] Pesquisa 003 atualizada sobre nota cancelada.
+- [x] `mypy` no Gate 2 e passando.
+- [x] Gates 2 e 3 passando.
