@@ -6,7 +6,7 @@ Leia este arquivo antes de alterar qualquer coisa. Ele é a fonte de verdade par
 
 Aplicação web que lê o QR Code de uma nota fiscal de mercado (NFC-e / SEFAZ), categoriza os itens com IA, acompanha os gastos ao longo do tempo e dá um feedback financeiro e nutricional (escala NOVA) em texto e gráficos.
 
-Stack: Python 3.11+, FastAPI, Pydantic, SQLite, IA externa opcional em qualquer serviço compatível com a OpenAI (via `httpx`; ex.: Gemini), HTML/CSS/JS com Chart.js.
+Stack: Python 3.11+, FastAPI, Pydantic, SQLite, scikit-learn (modelo próprio que classifica os itens), OpenCV (leitura do QR Code), IA externa opcional em qualquer serviço compatível com a OpenAI (via `httpx`; ex.: Gemini), HTML/CSS/JS com Chart.js.
 
 ## Comandos
 

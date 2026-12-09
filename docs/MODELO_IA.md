@@ -109,17 +109,17 @@ python scripts/treino/avaliar_modelo.py           # tabela por limite e o result
 
 O `avaliar_modelo.py` mostra cada item com `ok` ou o erro, o que ajuda a descobrir o que falta nas listas. Depois de retreinar:
 
+1. Compare os números com os da tabela acima. Se caíram, desfaça a mudança nas listas.
+2. Atualize os números neste guia ("A medição" e "Medição detalhada") e o resumo do `REQ-03` em `docs/BASE_CONTRACT.md`. A Fase 2 do `docs/ROADMAP.md` também cita os números, como registro da fase.
+3. Rode os gates (`scripts/gates.py completo` e `lento`); o teste lento confere que os números gravados no modelo batem com a medição.
+4. Faça o commit dos dois arquivos do modelo (`modules/ai_categorizer/modelo/`) junto com as listas.
+
 Para repetir o experimento com a DESCMERC (por exemplo, depois de acrescentar notas ao conjunto de avaliação):
 
 ```
 python scripts/treino/baixar_descmerc.py          # só na primeira vez (9 MB)
 python scripts/treino/experimento_descmerc.py     # ~3 min: compara com e sem; não grava modelo
 ```
-
-1. Compare os números com os da tabela acima. Se caíram, desfaça a mudança nas listas.
-2. Atualize os números neste guia ("A medição" e "Medição detalhada"); eles não aparecem em nenhum outro documento.
-3. Rode os gates (`scripts/gates.py completo` e `lento`); o teste lento confere que os números gravados no modelo batem com a medição.
-4. Faça o commit dos dois arquivos do modelo (`modules/ai_categorizer/modelo/`) junto com as listas.
 
 ## Detalhes técnicos
 

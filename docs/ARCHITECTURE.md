@@ -133,7 +133,7 @@ Banco separado (`DATABASE_EXEMPLO_PATH`, ou `exemplo.db` ao lado do banco real),
 |---|---|---|
 | Gate 1 | pre-commit (`.githooks/pre-commit`) | Verificações de arquivo, `ruff` e testes rápidos dos módulos alterados; avisos que não bloqueiam: rodar `scripts/dev/capturar_readme.py` quando `static/` muda e a captura do README não, links quebrados nos `.md` alterados e arquivo alterado fora do `MAPA_TESTES` |
 | Gate 2 | CI a cada push, em `windows-latest` e `ubuntu-latest` | O mesmo no repositório inteiro, com todos os testes rápidos, e as verificações da documentação: `INDEX.md` completo, links relativos dos `.md`, testes citados no contrato, variáveis no `.env.example`, `MAPA_TESTES` completo e planos coerentes com o roadmap |
-| Gate 3 | CI em PR para `main`, ou manual | Testes marcados como `lento` (auditoria da interface, comparação de detectores, medição do modelo próprio real) |
+| Gate 3 | CI em PR para `main`, ou manual | Testes marcados como `lento` (auditoria da interface, captura do README, comparação de detectores, medição do modelo próprio real) |
 
 O mapa módulo → testes fica em `scripts/gates.py`. O servidor de demonstração, a auditoria da interface e a captura do README (`capturar_readme.py`, sob demanda, nunca no pre-commit) ficam em `scripts/dev/` e simulam a SEFAZ com as fixtures, sem internet.
 
