@@ -9,6 +9,7 @@ from modules.qr_sefaz.erros import (
     ErroLeituraNota,
     LinkInvalido,
     NotaNaoEncontrada,
+    NotaSemValorFiscal,
     QrCodeIlegivel,
     SefazIndisponivel,
 )
@@ -21,6 +22,7 @@ __all__ = [
     "LinkInvalido",
     "NotaFiscalExtraida",
     "NotaNaoEncontrada",
+    "NotaSemValorFiscal",
     "QrCodeIlegivel",
     "SefazIndisponivel",
     "buscar_e_extrair_nfce",

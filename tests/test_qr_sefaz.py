@@ -12,6 +12,7 @@ import pytest
 from modules.qr_sefaz import (
     LinkInvalido,
     NotaNaoEncontrada,
+    NotaSemValorFiscal,
     QrCodeIlegivel,
     SefazIndisponivel,
     buscar_e_extrair_nfce,
@@ -20,7 +21,7 @@ from modules.qr_sefaz import (
     parse_nfce_html,
     validar_url_sefaz,
 )
-from modules.qr_sefaz.scraper import html_da_resposta_go
+from modules.qr_sefaz.scraper import html_da_resposta_go, situacao_sem_valor_fiscal
 from tests.conftest import PASTA_FIXTURES, URL_NOTA_6_ITENS, ler_fixture
 
 URL_RS = "https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx"
@@ -226,6 +227,58 @@ def test_nota_sem_data_de_emissao_nao_inventa_data():
         parse_nfce_html(html, url_origem=URL_RS)
 
 
+# --- Nota cancelada ou denegada (marcadores do manual da ENCAT; pesquisa 003) ---
+
+
+def test_nota_cancelada_vira_erro_claro():
+    with pytest.raises(NotaSemValorFiscal) as erro:
+        parse_nfce_html(ler_fixture("nfce_rs_6_itens_cancelada.html"), url_origem=URL_RS)
+    assert erro.value.mensagem.startswith("Nota cancelada na SEFAZ")
+    assert "não foi salva" in erro.value.mensagem
+
+
+def test_nota_denegada_vira_erro_claro():
+    aviso = (
+        "<p>Documento inválido - Sem valor fiscal - NFC-e DENEGADA - "
+        "Emitente não autorizado pelo fisco.</p>"
+    )
+    html = ler_fixture("nfce_rs_6_itens.html").replace(
+        '<div data-role="header"', aviso + '<div data-role="header"', 1
+    )
+    with pytest.raises(NotaSemValorFiscal, match="^Nota denegada na SEFAZ"):
+        parse_nfce_html(html, url_origem=URL_RS)
+
+
+@pytest.mark.parametrize(
+    "texto, situacao",
+    [
+        ("240 NFC-e CANCELADA - Documento cancelado pelo emitente.", "cancelada"),
+        ("229 Nota Fiscal do Consumidor CANCELADA.", "cancelada"),
+        ("A NFC-e está CANCELADA", "cancelada"),
+        ("Documento fiscal eletrônico cancelado em 23/06/2015 13:16:17.", "cancelada"),
+        ("241 NFC-e DENEGADA – Emitente não autorizado pelo fisco.", "denegada"),
+        ("DOCUMENTO INVÁLIDO – SEM VALOR FISCAL", "sem valor"),
+        # Textos que podem aparecer em nota válida não bastam.
+        ("EMITIDA EM AMBIENTE DE HOMOLOGAÇÃO – SEM VALOR FISCAL", None),
+        ("Troca de mercadoria; pedido cancelado 123", None),
+        ("SABÃO EM PÓ DENEGADA", None),
+    ],
+)
+def test_marcadores_de_nota_sem_valor_fiscal(texto, situacao):
+    assert situacao_sem_valor_fiscal(texto) == situacao
+
+
+@pytest.mark.parametrize(
+    "arquivo",
+    ["nfce_rs_6_itens.html", "nfce_rs_15_itens.html", "nfce_exemplo.html", "nfce_go_render.xml"],
+)
+def test_notas_validas_nao_tem_marcador_de_nota_cancelada(arquivo):
+    html = ler_fixture(arquivo)
+    if arquivo.endswith(".xml"):
+        html = html_da_resposta_go(html)
+    assert situacao_sem_valor_fiscal(html) is None
+
+
 # --- Consulta à SEFAZ (rede simulada) -------------------------------------
 
 
@@ -303,6 +356,14 @@ def test_buscar_sefaz_com_erro_interno(sefaz_simulada):
 def test_buscar_nota_inexistente(sefaz_simulada):
     sefaz_simulada(lambda req: httpx.Response(200, text=ler_fixture("nfce_erro_sefaz.html")))
     with pytest.raises(NotaNaoEncontrada):
+        asyncio.run(buscar_e_extrair_nfce(URL_NOTA_6_ITENS))
+
+
+def test_buscar_nota_cancelada(sefaz_simulada):
+    sefaz_simulada(
+        lambda req: httpx.Response(200, text=ler_fixture("nfce_rs_6_itens_cancelada.html"))
+    )
+    with pytest.raises(NotaSemValorFiscal, match="Nota cancelada na SEFAZ"):
         asyncio.run(buscar_e_extrair_nfce(URL_NOTA_6_ITENS))
 
 

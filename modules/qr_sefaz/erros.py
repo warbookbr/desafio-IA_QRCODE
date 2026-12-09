@@ -23,6 +23,10 @@ class NotaNaoEncontrada(ErroLeituraNota, ValueError):
     """A SEFAZ respondeu, mas a página não traz uma nota com itens."""
 
 
+class NotaSemValorFiscal(ErroLeituraNota, ValueError):
+    """A SEFAZ mostra a nota, mas como cancelada ou denegada (documento sem valor fiscal)."""
+
+
 class SefazIndisponivel(ErroLeituraNota):
     """A SEFAZ não respondeu, demorou demais ou recusou o acesso."""
 

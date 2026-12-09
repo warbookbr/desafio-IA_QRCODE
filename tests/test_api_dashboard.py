@@ -149,6 +149,19 @@ def test_scan_nota_inexistente_nao_e_salva(client: TestClient, sefaz_simulada):
     assert client.get("/api/analytics").json()["total_notas"] == 0
 
 
+def test_scan_nota_cancelada_nao_e_salva(client: TestClient, sefaz_simulada):
+    sefaz_simulada(
+        lambda req: httpx.Response(200, text=ler_fixture("nfce_rs_6_itens_cancelada.html"))
+    )
+    resp = client.post("/api/scan", data={"url": URL_NOTA_6_ITENS})
+    assert resp.status_code == 422
+    assert resp.json()["detail"].startswith("Nota cancelada na SEFAZ")
+    assert client.get("/api/analytics").json()["total_notas"] == 0
+    assert (
+        client.get("/api/receipts/43261188587357008909650520000000011000000014").status_code == 404
+    )
+
+
 def test_processamento_da_nota_nao_trava_o_servidor(client: TestClient, monkeypatch):
     """Classificação e diagnóstico rodam fora do laço de eventos (podem chamar a IA)."""
     import asyncio

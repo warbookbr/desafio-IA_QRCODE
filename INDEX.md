@@ -84,6 +84,7 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `tests/fixtures/nfce_rs_6_itens.html`, `nfce_rs_15_itens.html` | Notas reais da SEFAZ-RS, anonimizadas (sem CPF, chave e protocolo fictícios) | Implementado |
 | `tests/fixtures/nfce_go_qr.html`, `nfce_go_render.xml` | Nota real da SEFAZ-GO (casca do QR Code e XML com o DANFE), já anonimizada, copiada do projeto `smartmercado` (MIT) | Implementado |
 | `tests/fixtures/LICENCA_nfce_go.txt` | Licença MIT e origem das fixtures de GO | Implementado |
+| `tests/fixtures/nfce_rs_6_itens_cancelada.html` | Nota real de 6 itens do RS (anonimizada) com o aviso de nota cancelada da figura 13 do manual da ENCAT inserido à mão (marcação não verificada ao vivo) | Implementado |
 | `tests/fixtures/nfce_erro_sefaz.html` | Resposta de erro da SEFAZ (nota não encontrada) | Implementado |
 | `tests/fixtures/avaliacao_itens_reais.csv` | Conjunto de avaliação do modelo: 421 descrições de oito notas reais, sem dados pessoais; rotuladas e revisadas por agentes de IA, casos ambíguos decididos pelo usuário | Implementado |
 | `tests/fixtures/open_food_facts_amostra.csv` | Amostra sintética no formato do Open Food Facts para testar o treino sem internet | Implementado |

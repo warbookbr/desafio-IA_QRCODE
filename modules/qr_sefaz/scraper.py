@@ -1,6 +1,7 @@
 """Extrator e parser resiliente de HTML de NFC-e da SEFAZ."""
 
 import re
+import unicodedata
 from datetime import datetime
 from urllib.parse import urljoin, urlparse
 
@@ -8,7 +9,12 @@ import httpx
 from bs4 import BeautifulSoup
 
 from modules.qr_sefaz.decoder import DOMINIO_OFICIAL, extrair_chave_acesso, validar_url_sefaz
-from modules.qr_sefaz.erros import LinkInvalido, NotaNaoEncontrada, SefazIndisponivel
+from modules.qr_sefaz.erros import (
+    LinkInvalido,
+    NotaNaoEncontrada,
+    NotaSemValorFiscal,
+    SefazIndisponivel,
+)
 from modules.qr_sefaz.schemas import ItemNota, NotaFiscalExtraida
 
 BROWSER_HEADERS = {
@@ -34,6 +40,24 @@ FLOAT_REGEX = re.compile(r"[\d.]+,\d+|\d+(?:\.\d+)?")
 # SEFAZ-GO: a página do QR Code é só uma casca; a nota vem desta rota, num XML <Map> com o
 # HTML do DANFE escapado (o mesmo leiaute nacional das outras SEFAZ). Pesquisa 003.
 ROTA_NOTA_GO_REGEX = re.compile(r"/nfeweb/sites/nfce/render/html/danfeNFCe\?chNFe=\d{44}")
+# Nota cancelada ou denegada: a consulta pública mostra a nota com um aviso de documento
+# inválido. Só frases do Manual de Padrões Técnicos do DANFE NFC-e e QR Code 5.1 (ENCAT):
+# tabela 6 (códigos 229, 240 e 241) e figuras 13 e 14. Comparadas sem acento, em minúsculas
+# e com o travessão trocado por hífen. Nada genérico, como "cancelada" ou "sem valor fiscal"
+# sozinhos (a nota de homologação traz "sem valor fiscal"), para não recusar nota válida.
+# Não verificado ao vivo: falta uma página real de nota cancelada (pesquisa 003).
+MARCADORES_CANCELADA = (
+    "nfc-e cancelada - documento cancelado pelo emitente",  # tabela 6, código 240
+    "nota fiscal do consumidor cancelada",  # tabela 6, código 229
+    "a nfc-e esta cancelada",  # tabela 6, código 229 (texto para o consumidor)
+    "documento fiscal eletronico cancelado em",  # figura 13
+    "nota cancelada pelo emitente",  # figura 13
+)
+MARCADORES_DENEGADA = (
+    "nfc-e denegada - emitente nao autorizado pelo fisco",  # tabela 6 (241) e figura 14
+    "emitente nao autorizado pelo fisco",  # figura 14
+)
+MARCADORES_SEM_VALOR = ("documento invalido - sem valor fiscal",)  # tabela 6 e figura 14
 # Código IBGE da UF (dois primeiros dígitos da chave de acesso), para a mensagem de erro.
 UF_POR_CODIGO = {
     "11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "17": "TO",
@@ -115,6 +139,40 @@ def _mensagem_erro_sefaz(texto_pagina: str, uf: str | None = None) -> str:
     )
 
 
+def _texto_comparavel(texto: str) -> str:
+    """Minúsculas, sem acento, com travessões como hífen e espaços simples."""
+    sem_acento = unicodedata.normalize("NFKD", texto)
+    sem_acento = "".join(c for c in sem_acento if not unicodedata.combining(c))
+    sem_acento = re.sub(r"[\u2010-\u2015\u2212]", "-", sem_acento.lower())
+    return " ".join(sem_acento.split())
+
+
+def situacao_sem_valor_fiscal(texto_pagina: str) -> str | None:
+    """'cancelada', 'denegada' ou 'sem valor' quando a página traz o aviso da SEFAZ; senão None."""
+    texto = _texto_comparavel(texto_pagina)
+    if any(marcador in texto for marcador in MARCADORES_CANCELADA):
+        return "cancelada"
+    if any(marcador in texto for marcador in MARCADORES_DENEGADA):
+        return "denegada"
+    if any(marcador in texto for marcador in MARCADORES_SEM_VALOR):
+        return "sem valor"
+    return None
+
+
+def _recusar_nota_sem_valor_fiscal(texto_pagina: str) -> None:
+    situacao = situacao_sem_valor_fiscal(texto_pagina)
+    if situacao is None:
+        return
+    inicio = {
+        "cancelada": "Nota cancelada na SEFAZ",
+        "denegada": "Nota denegada na SEFAZ",
+    }.get(situacao, "Nota cancelada ou denegada na SEFAZ")
+    raise NotaSemValorFiscal(
+        f"{inicio}: a consulta mostra que ela é um documento inválido, sem valor fiscal. "
+        "Ela não foi salva e não entra nos gastos."
+    )
+
+
 def _extrair_itens_tabela(soup: BeautifulSoup) -> list[ItemNota]:
     """Extrai os itens da tabela padrão 'tabResult' utilizada pelas SEFAZs."""
     itens: list[ItemNota] = []
@@ -177,6 +235,8 @@ def parse_nfce_html(
 
     soup = BeautifulSoup(html, "html.parser")
     texto_completo = soup.get_text(" ", strip=True)
+    # Antes dos itens: a nota cancelada ou denegada aparece completa, com o aviso.
+    _recusar_nota_sem_valor_fiscal(texto_completo)
 
     itens = _extrair_itens_tabela(soup)
     if not itens:
