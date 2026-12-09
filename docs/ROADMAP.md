@@ -29,7 +29,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 5d | Uso real: painel só no próprio computador, notas de outros estados e dependências com faixa testada | Concluída | [014](plans/done/014_2026-12-09_uso_real.md) |
 | 5e | Processo: fluxo ideal comparado com o fluxo do projeto, e verificações que antecipam problemas | Concluída | [015](plans/done/015_2026-12-09_processo.md) |
 | 5f | Pendências de prioridade alta: nota cancelada recusada, critérios de aceite nos planos e checagem de tipos | Concluída | [016](plans/done/016_2026-12-09_prioridade_alta.md) |
-| 5g | Ajustes da revisão independente: README mais claro para o avaliador, nota de exemplo sem o erro conhecido, documentação enxuta e remoção do que sobrou | Em andamento | [017](plans/017_2026-12-09_ajustes_revisao.md) |
+| 5g | Ajustes da revisão independente: README mais claro para o avaliador, nota de exemplo sem o erro conhecido, documentação enxuta e remoção do que sobrou | Concluída | [017](plans/done/017_2026-12-09_ajustes_revisao.md) |
 
 ---
 
@@ -124,7 +124,8 @@ A verificação de SP, PR e MG com notas reais não entra nesta fase: depende de
 
 ### Fase 5g — Ajustes da revisão independente
 Uma revisão independente comparou o sistema com o desafio (os cinco requisitos estão atendidos) e apontou exageros e sobras. Entram: o README diz logo no começo quais estados foram verificados e que gates, planos e `INDEX.md` servem a quem mantém o projeto; a nota de exemplo deixa de mostrar o erro conhecido do grupo NOVA; o `MODELO_IA.md` assume que o limite de certeza foi escolhido no próprio conjunto de avaliação; o `ARCHITECTURE.md` fica só com visão geral e decisões; o código do experimento DESCMERC e o comparador de detectores de QR Code saem (o resultado continua documentado). Ao final, a `main` e o zip são atualizados.
-**Pronta quando:** os critérios de aceite do plano 017 têm teste ou verificação, os gates 2 e 3 passam e o zip novo é gerado.
+**Pronta quando:** os critérios de aceite do plano 017 têm teste ou verificação, os gates 2 e 3 passam e o zip novo é gerado. ✔
+**Resultado:** README com os estados verificados e o aviso sobre o andaime; "Manga Kg" no lugar do frango na nota de exemplo; `ARCHITECTURE.md` de 45 KB para 15 KB e `BASE_CONTRACT.md` de 33 KB para 22 KB; código da DESCMERC e comparador de detectores removidos (resultados seguem documentados).
 
 ---
 
