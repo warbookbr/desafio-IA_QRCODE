@@ -1,7 +1,7 @@
 // Detalhe de uma nota lida (área Notas e histórico): faixa de destaques, a frase da nota,
 // quem classificou os itens (numa linha) e a tabela dos itens, do maior para o menor valor,
 // com o selo da NOVA e a certeza do modelo. Os números vêm prontos da API.
-import { el, FAIXAS, pct, quantidade, reais } from "./util.js";
+import { el, estado, FAIXAS, pct, quantidade, reais } from "./util.js";
 
 // Grupo NOVA (como vem da API) -> classe da cor e nome curto do selo.
 const NOVA = {
@@ -53,7 +53,8 @@ function faixaDeDestaques(nota) {
 }
 
 // "15 itens classificados pelo modelo próprio, todos já vistos antes (cache)" ou
-// "12 pelo modelo próprio, 3 pelo plano B por regras".
+// "12 pelo modelo próprio, 3 pelo plano B por regras". Nos dados de exemplo, a nota de
+// exemplo repete itens das notas sintéticas, então o cache já os tem na primeira leitura.
 function linhaDeProcedencia(procedencia) {
   const cache = procedencia.reduce((soma, c) => soma + c.do_cache, 0);
   const total = procedencia.reduce((soma, c) => soma + c.quantidade, 0);
@@ -67,9 +68,10 @@ function linhaDeProcedencia(procedencia) {
   } else {
     texto = procedencia.map((c) => `${c.quantidade} ${nome(c)}`).join(", ");
   }
-  if (cache === total && total > 1) texto += ", todos já vistos antes (cache)";
-  else if (cache === total) texto += ", já visto antes (cache)";
-  else if (cache > 0) texto += `; ${cache} deles já vistos antes (cache)`;
+  const onde = estado.exemplo ? "nas outras notas de exemplo" : "antes";
+  if (cache === total && total > 1) texto += `, todos já vistos ${onde} (cache)`;
+  else if (cache === total) texto += `, já visto ${onde} (cache)`;
+  else if (cache > 0) texto += `; ${cache} deles já vistos ${onde} (cache)`;
   return el("p", { classe: "texto-apoio procedencia", texto: `${texto}.` });
 }
 

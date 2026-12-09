@@ -20,6 +20,7 @@ from modules.storage import (
 )
 
 HOJE = date(2026, 12, 8)
+RAIZ_STATIC = Path(__file__).resolve().parents[1] / "modules" / "api_ui" / "static"
 EXEMPLO = {"X-Dados-Exemplo": "1"}
 
 
@@ -170,6 +171,32 @@ def test_ler_nota_de_exemplo_grava_so_no_banco_de_exemplo(client, bancos, monkey
 
     # De novo: a nota já está no banco de exemplo.
     assert client.post("/api/exemplos/ler-nota", headers=EXEMPLO).json()["duplicada"] is True
+
+
+def test_nota_de_exemplo_vem_do_cache_porque_repete_itens_das_notas_sinteticas(client, bancos):
+    """Na primeira leitura da nota de exemplo, os itens identificados já estão no cache do
+    `exemplo.db`: as notas sintéticas usam as mesmas descrições e são classificadas antes,
+    ao preparar os dados de exemplo. O painel diz isso ("já vistos nas outras notas de
+    exemplo"), em vez de esconder o cache."""
+    from modules.qr_sefaz import parse_nfce_html
+
+    nota_sefaz = parse_nfce_html(
+        ARQUIVO_NOTA_SEFAZ_EXEMPLO.read_text(encoding="utf-8"), url_origem="https://x.invalid"
+    )
+    descricoes = {item.descricao_original for item in nota_sefaz.itens}
+    sinteticas = {item[0] for nota in dados_exemplo.ler_notas_exemplo() for item in nota.itens}
+    assert descricoes <= sinteticas
+
+    client.post("/api/exemplos")
+    nota = client.post("/api/exemplos/ler-nota", headers=EXEMPLO).json()["nota"]
+    # Todo item que o classificador identificou já estava no cache ("Não identificado" não
+    # vai para o cache; com o modelo real, são todos os 15).
+    identificados = [i for i in nota["itens"] if i["categoria_financeira"] != "Não identificado"]
+    assert identificados and all(i["classificacao_do_cache"] for i in identificados)
+    assert sum(c["do_cache"] for c in nota["procedencia"]) == len(identificados)
+
+    linha = (RAIZ_STATIC / "nota_lida.js").read_text(encoding="utf-8")
+    assert "estado.exemplo" in linha and "nas outras notas de exemplo" in linha
 
 
 def test_ler_nota_de_exemplo_sem_o_cabecalho_nao_existe(client, bancos):
