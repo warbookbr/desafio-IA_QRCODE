@@ -1,12 +1,14 @@
 """Comandos do agente de terminal. Saída sempre em JSON validado pelos schemas de `schemas.py`.
 
     python -m modules.agente_cli ler-nota --link "https://...sefaz..."
+    python -m modules.agente_cli ler-nota --exemplo   (a nota de exemplo, sem internet)
     python -m modules.agente_cli revisar
     python -m modules.agente_cli classificar --arquivo itens.json   (ou pela entrada padrão)
     python -m modules.agente_cli resumo --mes AAAA-MM
 
-Respeita `DATABASE_PATH` (e o `.env`). Só o `ler-nota` usa a internet, para buscar a nota
-na SEFAZ. Erros saem também em JSON (`Erro`), com código de saída diferente de zero.
+Respeita `DATABASE_PATH` (e o `.env`). Só o `ler-nota --link` usa a internet, para buscar a
+nota na SEFAZ; o `ler-nota --exemplo` lê a página da SEFAZ simulada do painel e grava no
+mesmo banco. Erros saem também em JSON (`Erro`), com código de saída diferente de zero.
 Só orquestra: a leitura, a classificação e os indicadores são os mesmos do painel.
 """
 
@@ -15,6 +17,7 @@ import asyncio
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -45,7 +48,12 @@ from modules.ai_categorizer.schemas import (
 )
 from modules.indicadores.schemas import PADRAO_MES
 from modules.qr_sefaz import ErroLeituraNota
-from modules.servicos import ler_nota_pelo_link, montar_indicadores, perfil_salvo
+from modules.servicos import (
+    ler_nota_de_exemplo,
+    ler_nota_pelo_link,
+    montar_indicadores,
+    perfil_salvo,
+)
 from modules.storage.repository import normalizar_descricao
 
 # O que o agente pode gravar: tudo, menos "Não identificado".
@@ -78,7 +86,10 @@ class _Parser(argparse.ArgumentParser):
 
 def _ler_nota(args: argparse.Namespace) -> RespostaLerNota:
     try:
-        resposta = asyncio.run(ler_nota_pelo_link(args.link.strip()))
+        if args.exemplo:
+            resposta = ler_nota_de_exemplo(date.today())
+        else:
+            resposta = asyncio.run(ler_nota_pelo_link(args.link.strip()))
     except ErroLeituraNota as exc:
         raise ErroComando(Erro(erro=exc.mensagem, tipo="leitura_nota")) from exc
     nota = resposta["nota"]
@@ -230,7 +241,13 @@ def montar_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="comando", required=True, parser_class=_Parser)
 
     ler = sub.add_parser("ler-nota", help="Lê a nota pelo link do QR Code e grava, como o painel.")
-    ler.add_argument("--link", required=True, help="Link do QR Code da nota (SEFAZ).")
+    fonte = ler.add_mutually_exclusive_group(required=True)
+    fonte.add_argument("--link", help="Link do QR Code da nota (SEFAZ).")
+    fonte.add_argument(
+        "--exemplo",
+        action="store_true",
+        help="Lê a nota de exemplo do painel, sem internet, e grava no DATABASE_PATH.",
+    )
     ler.set_defaults(funcao=_ler_nota)
 
     revisar = sub.add_parser(

@@ -4,9 +4,9 @@
   notas sintéticas de `exemplos/notas_exemplo.json`, cobrindo o mês atual e os 3 anteriores.
 - Toda requisição com o cabeçalho `X-Dados-Exemplo: 1` usa o banco de exemplo no lugar do
   real (`MiddlewareDadosExemplo`). Sem o cabeçalho, nada muda.
-- `POST /api/exemplos/ler-nota` (só com o cabeçalho) lê uma nota de exemplo sem internet:
-  a página da SEFAZ simulada (`exemplos/nota_sefaz_exemplo.html`, anonimizada) passa pelo
-  mesmo parser (`qr_sefaz`) e classificador e é gravada só no banco de exemplo.
+- `POST /api/exemplos/ler-nota` (só com o cabeçalho) lê uma nota de exemplo sem internet
+  (`servicos.ler_nota_de_exemplo`: a página da SEFAZ simulada, anonimizada, passa pelo
+  mesmo parser e classificador) e grava só no banco de exemplo.
 
 Este módulo só orquestra: a classificação é do `ai_categorizer`, o texto da nota é o do
 código (sem IA externa) e quem grava é o `storage`.
@@ -14,7 +14,7 @@ código (sem IA externa) e quem grava é o `storage`.
 
 import calendar
 import json
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -23,12 +23,11 @@ from pydantic import BaseModel, Field
 
 from modules.ai_categorizer import categorizar_itens
 from modules.ai_categorizer.feedback import gerar_diagnostico_nota
-from modules.qr_sefaz import ErroLeituraNota, NotaFiscalExtraida, parse_nfce_html
-from modules.servicos import resposta_de_leitura
+from modules.qr_sefaz import ErroLeituraNota
+from modules.servicos import ler_nota_de_exemplo
 from modules.storage import (
     BancoExemploInvalido,
     banco_exemplo_ativo,
-    buscar_nota_por_chave,
     recriar_banco_exemplo,
     salvar_nota_completa,
     usar_banco_exemplo,
@@ -37,8 +36,6 @@ from modules.storage import (
 CABECALHO_EXEMPLO = "x-dados-exemplo"
 ARQUIVO_NOTAS = Path(__file__).resolve().parent / "exemplos" / "notas_exemplo.json"
 URL_ORIGEM_EXEMPLO = "https://exemplo.invalid/nfce"
-ARQUIVO_NOTA_SEFAZ = Path(__file__).resolve().parent / "exemplos" / "nota_sefaz_exemplo.html"
-URL_SEFAZ_SIMULADA = "https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx"
 
 router_exemplos = APIRouter(prefix="/api", tags=["Dados de exemplo"])
 
@@ -126,45 +123,14 @@ def criar_dados_exemplo() -> RespostaExemplos:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
-def ler_nota_sefaz_exemplo(hoje: date, arquivo: Path = ARQUIVO_NOTA_SEFAZ) -> dict[str, Any]:
-    """Lê a nota da SEFAZ simulada e grava no banco de exemplo (já ativo na requisição).
-
-    A data da nota vira a de hoje, para a nota aparecer no mês atual do Resumo. O texto é o
-    do código, sem IA externa, como nas outras notas de exemplo.
-    """
-    nota = parse_nfce_html(arquivo.read_text(encoding="utf-8"), url_origem=URL_SEFAZ_SIMULADA)
-    nota = nota.model_copy(
-        update={"data_emissao": datetime.combine(hoje, nota.data_emissao.time())}
-    )
-    existente = buscar_nota_por_chave(nota.chave_acesso)
-    if existente:
-        return resposta_de_leitura(True, existente)
-    _gravar_nota_lida(nota)
-    return resposta_de_leitura(False, buscar_nota_por_chave(nota.chave_acesso))
-
-
-def _gravar_nota_lida(nota: NotaFiscalExtraida) -> None:
-    itens = categorizar_itens([item.model_dump() for item in nota.itens])
-    texto = gerar_diagnostico_nota(itens)
-    cabecalho = {
-        "chave_acesso": nota.chave_acesso,
-        "url_origem": nota.url_origem,
-        "estabelecimento": nota.estabelecimento,
-        "cnpj": nota.cnpj,
-        "data_emissao": nota.data_emissao.isoformat(),
-        "valor_total": nota.valor_total,
-    }
-    salvar_nota_completa(cabecalho, itens, texto)
-
-
 @router_exemplos.post("/exemplos/ler-nota")
-def ler_nota_de_exemplo() -> dict[str, Any]:
+def rota_ler_nota_de_exemplo() -> dict[str, Any]:
     """Lê a nota de exemplo. Só existe no modo de exemplo (cabeçalho `X-Dados-Exemplo: 1`):
     sem ele, responde 404 e nada é gravado no banco real."""
     if not banco_exemplo_ativo():
         raise HTTPException(status_code=404, detail="Not Found")
     try:
-        return ler_nota_sefaz_exemplo(_hoje())
+        return ler_nota_de_exemplo(_hoje())
     except ErroLeituraNota as exc:
         raise HTTPException(status_code=exc.status_http, detail=exc.mensagem) from exc
     except BancoExemploInvalido as exc:

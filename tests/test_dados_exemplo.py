@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from main import app
 from modules.api_ui import dados_exemplo
-from modules.servicos import periodo
+from modules.servicos import ARQUIVO_NOTA_SEFAZ_EXEMPLO, periodo
 from modules.storage import (
     BancoExemploInvalido,
     caminho_banco_exemplo,
@@ -183,7 +183,7 @@ def test_ler_nota_de_exemplo_sem_o_cabecalho_nao_existe(client, bancos):
 
 
 def test_nota_sefaz_de_exemplo_nao_tem_dados_pessoais():
-    texto = dados_exemplo.ARQUIVO_NOTA_SEFAZ.read_text(encoding="utf-8").upper()
+    texto = ARQUIVO_NOTA_SEFAZ_EXEMPLO.read_text(encoding="utf-8").upper()
     assert "CPF" not in texto
     assert "CONSUMIDOR NÃO IDENTIFICADO" in texto
     assert "MERCADO EXEMPLO LTDA" in texto

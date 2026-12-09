@@ -1,6 +1,6 @@
 ---
 name: operar-app-terminal
-description: Opera o Monitor de NFC-e pelo terminal com `python -m modules.agente_cli`. Lê uma nota pelo link do QR Code, revisa os itens que o modelo próprio não classificou com segurança e analisa as compras no chat a partir do resumo do mês. Use quando a pessoa pedir para ler uma nota, revisar categorias ou perguntar sobre os gastos e a escala NOVA.
+description: Opera o Monitor de NFC-e pelo terminal com `python -m modules.agente_cli`. Lê uma nota pelo link do QR Code (ou a nota de exemplo, sem internet), revisa os itens que o modelo próprio não classificou com segurança e analisa as compras no chat a partir do resumo do mês. Use quando a pessoa pedir para ler uma nota, revisar categorias ou perguntar sobre os gastos e a escala NOVA.
 ---
 
 # Operar o app pelo terminal
@@ -13,13 +13,15 @@ O app tem um módulo para agentes de terminal: `modules/agente_cli/`. Toda saíd
   - Windows: `.\.venv\Scripts\python.exe -m modules.agente_cli <comando>`
   - Linux/macOS: `.venv/bin/python -m modules.agente_cli <comando>`
 - O banco é o mesmo do painel (`DATABASE_PATH`, lido também do `.env`). Para testar sem mexer nas notas reais, aponte `DATABASE_PATH` para um arquivo temporário.
-- Só o `ler-nota` usa a internet, para buscar a nota no site da SEFAZ. Os outros comandos funcionam offline.
+- Só o `ler-nota --link` usa a internet, para buscar a nota no site da SEFAZ. O `ler-nota --exemplo` e os outros comandos funcionam offline.
+- `revisar` e `classificar` só têm o que fazer depois de uma nota lida no mesmo banco. Sem link real, use `ler-nota --exemplo`.
 
 ## Comandos
 
 | Comando | O que faz |
 |---|---|
 | `ler-nota --link "<link do QR Code>"` | Lê a nota na SEFAZ, classifica os itens e grava, como o painel. Se a nota já foi lida, devolve a gravada (`duplicada: true`). Cada item traz `motivo_revisao` |
+| `ler-nota --exemplo` | Lê a nota de exemplo do painel (página da SEFAZ simulada, anonimizada), sem internet, e grava no `DATABASE_PATH`, como uma nota lida. Não use junto com `--link` |
 | `revisar` | Lista os itens a revisar, um por descrição, do maior valor para o menor, com `categorias_validas` e `grupos_nova_validos` |
 | `classificar --arquivo itens.json` | Grava a sua classificação, com origem `agente`. Sem `--arquivo`, lê o JSON da entrada padrão |
 | `resumo --mes AAAA-MM` | Indicadores do mês, os mesmos do painel. Sem `--mes`, o mês atual |
@@ -30,6 +32,20 @@ O app tem um módulo para agentes de terminal: `modules/agente_cli/`. Toda saíd
 2. Se `itens_para_revisao` for maior que zero, rode `revisar`.
 3. Classifique os itens listados e grave com `classificar`. Confira na resposta `itens_atualizados` e `restantes_para_revisao`.
 4. Para conversar sobre as compras, rode `resumo --mes AAAA-MM` e responda a partir dele.
+
+### Fluxo offline (para testar sem uma nota real)
+
+Aponte `DATABASE_PATH` para um banco de teste, para não misturar a nota de exemplo com as notas reais, e rode o mesmo fluxo começando pela nota de exemplo:
+
+```bash
+export DATABASE_PATH=/tmp/teste_agente.db     # PowerShell: $env:DATABASE_PATH = "$env:TEMP\teste_agente.db"
+.venv/bin/python -m modules.agente_cli ler-nota --exemplo
+.venv/bin/python -m modules.agente_cli revisar
+.venv/bin/python -m modules.agente_cli classificar --arquivo itens.json
+.venv/bin/python -m modules.agente_cli resumo
+```
+
+A nota de exemplo é gravada com a data de hoje, então aparece no `resumo` do mês atual. Lida de novo no mesmo banco, volta com `duplicada: true`. Com o modelo próprio versionado, o `revisar` lista os mesmos dois itens do exemplo real abaixo.
 
 ## Critérios para revisar
 

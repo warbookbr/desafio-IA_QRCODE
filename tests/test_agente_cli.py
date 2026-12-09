@@ -344,12 +344,72 @@ def test_resumo_traz_os_mesmos_indicadores_do_painel_sem_ia_externa(
 
 @pytest.mark.parametrize(
     "argumentos",
-    [("resumo", "--mes", "2026-13"), ("comando-que-nao-existe",), ("ler-nota",)],
+    [
+        ("resumo", "--mes", "2026-13"),
+        ("comando-que-nao-existe",),
+        ("ler-nota",),
+        ("ler-nota", "--exemplo", "--link", URL_NOTA_6_ITENS),
+    ],
 )
 def test_uso_invalido_sai_com_erro_em_json(banco: Path, capsys, argumentos):
     codigo, saida = rodar(capsys, *argumentos)
     assert codigo == 2
     assert saida["tipo"] == "uso" and saida["erro"]
+
+
+def test_ler_nota_exemplo_funciona_sem_internet_e_grava_no_database_path(
+    banco: Path, monkeypatch, capsys
+):
+    """`ler-nota --exemplo` lê a mesma nota do botão do painel, sem rede, no banco do terminal."""
+
+    def sem_rede(*args, **kwargs):
+        raise AssertionError("o ler-nota --exemplo não pode usar a internet")
+
+    monkeypatch.setattr("httpx.AsyncClient", sem_rede)
+    monkeypatch.setattr(periodo, "_hoje", lambda: date.today())
+
+    codigo, saida = rodar(capsys, "ler-nota", "--exemplo")
+    assert codigo == 0, saida
+    assert saida["duplicada"] is False
+    assert saida["estabelecimento"] == "MERCADO EXEMPLO LTDA"
+    assert len(saida["itens"]) == 15
+    assert saida["data_emissao"].startswith(date.today().isoformat())
+    gravada = buscar_nota_por_chave(saida["chave_acesso"], db_path=str(banco))
+    assert gravada is not None and len(gravada["itens"]) == 15
+
+    # O fluxo do README: revisar -> classificar -> resumo, tudo no mesmo banco.
+    codigo, revisao = rodar(capsys, "revisar")
+    assert codigo == 0 and revisao["total"] == saida["itens_para_revisao"] > 0
+    item = revisao["itens"][0]["descricao_original"]
+    entrada = [
+        {
+            "descricao_original": item,
+            "categoria_financeira": "Bebidas",
+            "classificacao_nutricional": "Alimento ultraprocessado",
+        }
+    ]
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(entrada)))
+    codigo, classificado = rodar(capsys, "classificar")
+    assert codigo == 0, classificado
+    assert classificado["restantes_para_revisao"] == revisao["total"] - 1
+    codigo, resumo = rodar(capsys, "resumo")
+    assert codigo == 0
+    assert resumo["indicadores"]["financeiro"]["total_itens"] == pytest.approx(
+        sum(i["valor_total"] for i in saida["itens"])
+    )
+
+    # De novo: a nota já está gravada.
+    codigo, saida = rodar(capsys, "ler-nota", "--exemplo")
+    assert codigo == 0 and saida["duplicada"] is True
+
+
+def test_ler_nota_exemplo_le_o_mesmo_arquivo_do_botao_do_painel():
+    from modules.api_ui import dados_exemplo
+    from modules.servicos import ARQUIVO_NOTA_SEFAZ_EXEMPLO, nota_exemplo
+
+    assert dados_exemplo.ler_nota_de_exemplo is nota_exemplo.ler_nota_de_exemplo
+    assert ARQUIVO_NOTA_SEFAZ_EXEMPLO.is_file()
+    assert ARQUIVO_NOTA_SEFAZ_EXEMPLO.parent.parent == RAIZ / "modules" / "servicos"
 
 
 def test_executa_com_python_m_e_respeita_database_path(tmp_path: Path):

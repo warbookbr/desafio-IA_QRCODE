@@ -31,6 +31,7 @@ Execute a partir da raiz do repositório (Windows PowerShell):
 | Treinar o modelo próprio | `.\.venv\Scripts\python.exe scripts/treino/treinar_modelo.py` |
 | Medir o modelo no conjunto de avaliação | `.\.venv\Scripts\python.exe scripts/treino/avaliar_modelo.py` |
 | Agente de terminal: ler uma nota | `.\.venv\Scripts\python.exe -m modules.agente_cli ler-nota --link "..."` |
+| Agente de terminal: ler a nota de exemplo (sem internet) | `.\.venv\Scripts\python.exe -m modules.agente_cli ler-nota --exemplo` |
 | Agente de terminal: itens para revisar e gravar a revisão | `.\.venv\Scripts\python.exe -m modules.agente_cli revisar`, depois `classificar --arquivo itens.json` (ou pela entrada padrão) |
 | Agente de terminal: indicadores do mês em JSON | `.\.venv\Scripts\python.exe -m modules.agente_cli resumo --mes AAAA-MM` |
 | Gerar o pacote de entrega (`dist/<pasta>.zip`, só o que está commitado) | `.\.venv\Scripts\python.exe scripts/empacotar.py` |
