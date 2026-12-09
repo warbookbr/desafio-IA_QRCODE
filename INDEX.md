@@ -130,3 +130,5 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `docs/plans/done/011_2026-12-08_agente_terminal.md` | Plano do agente de terminal, das skills e do documento de uso da IA (Fase 5a) | Concluído |
 | `docs/plans/done/012_2026-12-09_revisao_final_entrega.md` | Plano da revisão final e do pacote de entrega (Fase 5b) | Concluído |
 | `docs/plans/done/013_2026-12-09_ajustes_testes.md` | Plano dos ajustes nos testes (Fase 5c) | Concluído |
+| `docs/plans/014_2026-12-09_uso_real.md` | Plano do uso real: painel local, notas de outros estados e dependências (Fase 5d) | Em andamento |
+| `docs/plans/015_2026-12-09_processo.md` | Plano do processo: fluxo ideal comparado com o do projeto e verificações (Fase 5e) | Em andamento |

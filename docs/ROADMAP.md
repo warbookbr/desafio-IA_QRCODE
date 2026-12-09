@@ -24,8 +24,10 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 4 | IA externa opcional e plugável | Concluída | [010](plans/done/010_2026-12-08_ia_externa.md) |
 | 5a | Agente de terminal (`agente_cli`), skills e documento de como a IA foi usada | Concluída | [011](plans/done/011_2026-12-08_agente_terminal.md) |
 | 5b | Revisão final da documentação e pacote de entrega | Concluída | [012](plans/done/012_2026-12-09_revisao_final_entrega.md) |
+| **Marco** | **Entrega inicial concluída em 2026-12-09 (pacote `.zip`). Daqui em diante: iteração e revisão** | — | — |
 | 5c | Ajustes nos testes: testes lentos e instalação limpa no CI, relatório de cobertura | Concluída | [013](plans/done/013_2026-12-09_ajustes_testes.md) |
-| 5d | Uso real: painel só no próprio computador, notas de outros estados e dependências com faixa testada | A fazer | — |
+| 5d | Uso real: painel só no próprio computador, notas de outros estados e dependências com faixa testada | Em andamento | [014](plans/014_2026-12-09_uso_real.md) |
+| 5e | Processo: fluxo ideal comparado com o fluxo do projeto, e verificações que antecipam problemas | Em andamento | [015](plans/015_2026-12-09_processo.md) |
 
 ---
 
@@ -93,6 +95,10 @@ Depende de todas as outras fases. README, arquitetura e contrato alinhados com o
 **Pronta quando:** uma pessoa que nunca viu o projeto consegue rodá-lo seguindo apenas o README, e o zip não contém arquivos temporários. ✔
 **Resultado:** `modules/servicos/` separa a orquestração do painel e do agente de terminal; documentação conferida contra o código; `scripts/empacotar.py` gera o zip só com os arquivos versionados. Um agente sem contexto rodou o projeto a partir do zip seguindo só o README, e os pontos que ele apontou foram corrigidos (inclusive o `ler-nota --exemplo`, para usar o agente de terminal sem internet).
 
+## Marco: entrega inicial (2026-12-09)
+
+Com a Fase 5b, o projeto chegou à primeira versão entregável: todas as fases planejadas no início estavam concluídas e o pacote `.zip` passou no teste de quem nunca viu o projeto. As fases seguintes vieram de **iteração e revisão**: perguntas sobre boas práticas, revisão de quem tem experiência e ajustes de processo.
+
 ### Fase 5c — Ajustes nos testes
 Os testes lentos passam a rodar no GitHub a cada envio para a main; um teste de instalação limpa, a partir do zip, roda no Windows e no Linux; o Gate 2 mostra um relatório de cobertura, só informativo.
 **Pronta quando:** as duas verificações novas passam no GitHub Actions e o relatório aparece no Gate 2. ✔
@@ -101,6 +107,10 @@ Os testes lentos passam a rodar no GitHub a cada envio para a main; um teste de 
 ### Fase 5d — Uso real
 Perguntas de uma revisão experiente que afetam o uso pelo avaliador: (1) o painel escuta em todas as interfaces de rede e não tem login, então quem está na mesma rede vê as notas e a renda; passa a escutar só no próprio computador por padrão, com variável para mudar; (2) todas as notas reais de teste são do RS; pesquisar o formato da página da SEFAZ dos principais estados e testar com páginas anonimizadas; (3) dependências só com versão mínima; fixar uma faixa testada.
 **Pronta quando:** os três pontos estão resolvidos ou, no caso dos estados, documentados com o que foi verificado, e os gates passam.
+
+### Fase 5e — Processo
+Um documento compara o fluxo ideal de desenvolvimento (descoberta, requisitos, desenho, protótipo, padrões de qualidade definidos antes, implementação, validação, entrega e iteração) com o fluxo que o projeto seguiu, e aponta o que teria sido antecipado. Junto, as verificações que transformam essas lições em regra automática (por exemplo, recurso aberto em teste passa a falhar o gate).
+**Pronta quando:** o documento existe, as verificações novas estão nos gates e no `AGENTS.md`, e os gates passam.
 
 ---
 
