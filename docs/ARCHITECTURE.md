@@ -16,7 +16,7 @@ Monólito modular em Python 3.11+ com `FastAPI`, `Pydantic` e `SQLite`. A API e 
 | Agente de terminal | `modules/agente_cli/` | `argparse`, `Pydantic` | `python -m modules.agente_cli` com `ler-nota`, `revisar`, `classificar` e `resumo`, saída em JSON. Só orquestra, como o `api_ui`: reaproveita a leitura da nota e os indicadores do painel (por `servicos`) e a revisão do `ai_categorizer`. |
 | Serviços compartilhados | `modules/servicos/` | Python, `Pydantic` | Orquestração que o painel e o agente de terminal fazem igual: ler a nota pelo link, detalhar a nota lida, perfil salvo e indicadores do mês. Sem regra de negócio nova e sem HTTP. |
 | Testes | `tests/` | `pytest` | Valida os requisitos de [`BASE_CONTRACT.md`](BASE_CONTRACT.md) sem usar internet (SEFAZ e IA simuladas). |
-| Gates, ferramentas e treino | `scripts/` | `ruff`, `playwright`, `scikit-learn` | Gates de qualidade, ferramentas de desenvolvimento e treino do modelo próprio (`scripts/treino/`). Não fazem parte do programa que roda para o usuário. |
+| Gates, ferramentas e treino | `scripts/` | `ruff`, `playwright`, `scikit-learn` | Gates de qualidade, pacote de entrega (`scripts/empacotar.py`), ferramentas de desenvolvimento e treino do modelo próprio (`scripts/treino/`). Não fazem parte do programa que roda para o usuário. |
 
 ### Leitura do QR Code
 

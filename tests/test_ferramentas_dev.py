@@ -3,12 +3,14 @@
 import os
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from scripts import empacotar
 from scripts.dev import servidor_demo
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -142,3 +144,71 @@ def test_captura_do_readme_esconde_a_faixa_e_mede_a_secao_de_categorias():
     html = (RAIZ / "modules" / "api_ui" / "static" / "index.html").read_text(encoding="utf-8")
     for seletor in ("btn-exemplos", "resumo-painel", "faixa-exemplo", "secao-categorias"):
         assert f'id="{seletor}"' in html, seletor
+
+
+# --- Pacote de entrega (scripts/empacotar.py) ---
+
+PACOTE_LIMPO = [
+    "projeto/",
+    "projeto/README.md",
+    "projeto/main.py",
+    "projeto/requirements.txt",
+    "projeto/.env.example",
+    "projeto/modules/",
+    "projeto/modules/api_ui/routes.py",
+]
+
+
+def test_pacote_limpo_passa_na_conferencia():
+    assert empacotar.conferir_conteudo(PACOTE_LIMPO, "projeto") == []
+
+
+@pytest.mark.parametrize(
+    "intruso",
+    [
+        "projeto/.env",
+        "projeto/.env.local",
+        "projeto/data/app.db",
+        "projeto/exemplo.sqlite3",
+        "projeto/.venv/lib/site.py",
+        "projeto/modules/__pycache__/routes.cpython-313.pyc",
+        "projeto/.pytest_cache/v/cache/lastfailed",
+        "projeto/.ruff_cache/CACHEDIR.TAG",
+        "projeto/dados_treino/off_recorte.csv",
+        "projeto/auditoria_interface/desktop.png",
+        "projeto/dist/projeto.zip",
+        "outra_pasta/README.md",
+    ],
+)
+def test_conferencia_do_pacote_recusa_o_que_nao_pode_ir(intruso):
+    problemas = empacotar.conferir_conteudo([*PACOTE_LIMPO, intruso], "projeto")
+    assert problemas, intruso
+    assert all(p.startswith(intruso.removeprefix("projeto/")) for p in problemas), problemas
+
+
+def test_conferencia_do_pacote_recusa_arquivo_grande_e_falta_de_essencial():
+    grande = "projeto/docs/video.mp4"
+    tamanhos = {grande: empacotar.LIMITE_BYTES + 1}
+    problemas = empacotar.conferir_conteudo([*PACOTE_LIMPO, grande], "projeto", tamanhos)
+    assert len(problemas) == 1 and "1 MB" in problemas[0]
+
+    sem_readme = [n for n in PACOTE_LIMPO if not n.endswith("README.md")]
+    assert empacotar.conferir_conteudo(sem_readme, "projeto") == ["README.md: falta no pacote."]
+
+
+def test_pacote_real_tem_so_os_arquivos_versionados(tmp_path):
+    """O git archive do HEAD sai limpo, dentro da pasta com o nome do projeto."""
+    caminho = empacotar.gerar_pacote(tmp_path, "projeto")
+    problemas, arquivos = empacotar.conferir_zip(caminho, "projeto")
+    assert problemas == []
+    versionados = subprocess.run(
+        ["git", "ls-tree", "-r", "--name-only", "HEAD"],
+        cwd=RAIZ,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    ).stdout.splitlines()
+    assert arquivos == len(versionados)
+    with zipfile.ZipFile(caminho) as pacote:
+        assert "projeto/README.md" in pacote.namelist()

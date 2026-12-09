@@ -24,3 +24,6 @@ auditoria_interface/
 
 # Dados brutos do treino do modelo próprio (Open Food Facts, ODbL; DESCMERC, CC0; não versionar)
 dados_treino/
+
+# Pacote de entrega gerado por scripts/empacotar.py
+dist/

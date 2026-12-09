@@ -83,6 +83,7 @@ MAPA_TESTES: dict[str, list[str]] = {
     "scripts/dev/servidor_demo.py": ["tests/test_ferramentas_dev.py"],
     "scripts/dev/auditar_interface.py": ["tests/test_ferramentas_dev.py"],
     "scripts/dev/capturar_readme.py": ["tests/test_ferramentas_dev.py"],
+    "scripts/empacotar.py": ["tests/test_ferramentas_dev.py"],
     "scripts/treino/": [
         "tests/test_treino.py",
         "tests/test_modelo_proprio.py",

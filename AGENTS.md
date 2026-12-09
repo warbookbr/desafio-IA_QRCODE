@@ -33,6 +33,7 @@ Execute a partir da raiz do repositório (Windows PowerShell):
 | Agente de terminal: ler uma nota | `.\.venv\Scripts\python.exe -m modules.agente_cli ler-nota --link "..."` |
 | Agente de terminal: itens para revisar e gravar a revisão | `.\.venv\Scripts\python.exe -m modules.agente_cli revisar`, depois `classificar --arquivo itens.json` (ou pela entrada padrão) |
 | Agente de terminal: indicadores do mês em JSON | `.\.venv\Scripts\python.exe -m modules.agente_cli resumo --mes AAAA-MM` |
+| Gerar o pacote de entrega (`dist/<pasta>.zip`, só o que está commitado) | `.\.venv\Scripts\python.exe scripts/empacotar.py` |
 | Incluir uma nota real no conjunto de avaliação | `.\.venv\Scripts\python.exe scripts/treino/adicionar_nota_avaliacao.py --link "..."`, revisar `dados_treino/avaliacao_pendente.csv` e rodar com `--incorporar` |
 
 Em Linux/macOS, troque `.\.venv\Scripts\python.exe` por `.venv/bin/python`.
@@ -92,7 +93,7 @@ Use as ferramentas de `scripts/dev/`, que não precisam de internet nem tocam no
 
 ## Nunca faça
 
-- Commitar `.env`, chaves de API, `data/`, `*.db`, `.venv/`, caches, screenshots da auditoria (`auditoria_interface/`) ou os dados brutos do treino (`dados_treino/`: recorte do Open Food Facts e DESCMERC).
+- Commitar `.env`, chaves de API, `data/`, `*.db`, `.venv/`, caches, o pacote de entrega (`dist/`), screenshots da auditoria (`auditoria_interface/`) ou os dados brutos do treino (`dados_treino/`: recorte do Open Food Facts e DESCMERC).
 - Colocar itens do conjunto de avaliação no treino do modelo.
 - Pular o pre-commit com `--no-verify` para esconder um gate falhando.
 - Colocar dados pessoais reais (CPF, nome de consumidor) em fixtures — anonimize antes.

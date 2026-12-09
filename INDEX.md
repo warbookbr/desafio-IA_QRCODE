@@ -13,7 +13,7 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 | `ruff.toml` | Regras de verificação e formatação do `ruff` | Implementado |
 | `.gitattributes` | Fim de linha LF no hook; modelos do QR Code e pesos do modelo próprio como binários | Implementado |
 | `.env.example` | Modelo de variáveis de ambiente (`IA_BASE_URL`, `IA_API_KEY`, `IA_MODELO`, `DATABASE_PATH`, `APP_PORT`, `MODELO_PROPRIO_PASTA`, `PASTA_DADOS_TREINO`) | Implementado |
-| `.gitignore` | Exclusões de ambiente virtual, cache, banco local, saída da auditoria e dados brutos do treino (`dados_treino/`: recorte do Open Food Facts e DESCMERC) | Implementado |
+| `.gitignore` | Exclusões de ambiente virtual, cache, banco local, saída da auditoria, dados brutos do treino (`dados_treino/`: recorte do Open Food Facts e DESCMERC) e pacote de entrega (`dist/`) | Implementado |
 | `README.md` | Apresentação do projeto, como rodar e como usar, com uma captura do painel | Implementado |
 | `docs/imagens/painel_resumo.png` | Captura do Resumo com dados de exemplo, usada no `README.md` | Implementado |
 | `AGENTS.md` | Diretrizes operacionais e regras de governança | Implementado |
@@ -38,6 +38,7 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 |---|---|---|
 | `scripts/gates.py` | Gates `rapido`, `completo` e `lento`; mapa módulo → testes; verificações de arquivo; `ruff`; lembrete da captura do README e avisos de links e mapa (Gate 1, não bloqueiam); verificações da documentação no Gate 2: `INDEX.md` completo, links relativos dos `.md`, testes citados no contrato, variáveis no `.env.example`, `MAPA_TESTES` completo e planos coerentes com o roadmap | Implementado |
 | `.githooks/pre-commit` | Hook versionado que roda o Gate 1 | Implementado |
+| `scripts/empacotar.py` | Pacote de entrega: `dist/<nome-da-pasta>.zip` pelo `git archive` do HEAD (avisa das alterações não commitadas), dentro de uma pasta com o nome do projeto; confere o conteúdo com os limites dos gates e falha com `.env`, banco, `.venv/`, caches, `dados_treino/`, `auditoria_interface/`, `dist/` ou arquivo acima de 1 MB; imprime caminho, tamanho e número de arquivos | Implementado |
 | `.github/workflows/testes.yml` | CI: Gate 2 em Windows e Linux a cada push; Gate 3 em PR para `main` ou manual | Implementado |
 | `scripts/dev/servidor_demo.py` | Servidor de demonstração: banco temporário, notas de exemplo, SEFAZ simulada; `DEMO_SEM_NOTAS=1` sobe com o banco vazio | Implementado |
 | `scripts/dev/auditar_interface.py` | Auditoria da interface com Playwright: painel em desktop, 1024px, 820px e celular, simulação do perfil, leitura por link, banco vazio, dados de exemplo e nota de exemplo; screenshots, erros do console, requisições com falha, sobreposições e conteúdo que transborda | Implementado |
@@ -99,7 +100,7 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `tests/test_qr_robustez.py` | Leitura de QR Code em imagens sintéticas degradadas (`REQ-01`) | Implementado |
 | `tests/test_agente_cli.py` | Agente de terminal com SEFAZ simulada e banco temporário: leitura da nota, lista para revisão (mesmo limite do selo "baixa"), gravação com origem `agente` vista no painel e reaproveitada pelo cache, recusa de categoria inválida sem gravar nada, resumo igual ao do painel sem IA externa e erros de uso em JSON (`REQ-03`, `REQ-04`, `REQ-05`) | Implementado |
 | `tests/test_gates.py` | Mapa de testes, verificações de arquivo, lembrete da captura do README, verificações da documentação (INDEX, links, contrato, `.env.example`, mapa, planos) e hook de pre-commit | Implementado |
-| `tests/test_ferramentas_dev.py` | Servidor de demonstração, auditoria da interface e captura do README (lentos) | Implementado |
+| `tests/test_ferramentas_dev.py` | Servidor de demonstração, auditoria da interface e captura do README (lentos) e conferência do pacote de entrega | Implementado |
 
 ## Documentação e Planos (`docs/`)
 

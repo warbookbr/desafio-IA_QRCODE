@@ -116,7 +116,7 @@ A IA externa só é usada com as três `IA_*` preenchidas; sem alguma delas, ou 
 
 ## Para quem vai desenvolver
 
-Comece pelo [`AGENTS.md`](AGENTS.md): ele tem os comandos, as regras do projeto e os testes.
+Comece pelo [`AGENTS.md`](AGENTS.md): ele tem os comandos, as regras do projeto e os testes. Para gerar o `.zip` de entrega (só o que está commitado), rode `scripts/empacotar.py`.
 
 | Documento | O que tem |
 |---|---|
