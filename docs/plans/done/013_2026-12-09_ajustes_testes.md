@@ -1,8 +1,8 @@
 # Plano 013: Ajustes nos Testes
 
-**Status:** Em andamento
+**Status:** Concluído em 2026-12-09
 **Data:** 2026-12-09
-**Fase do roadmap:** 5c · [ROADMAP](../ROADMAP.md)
+**Fase do roadmap:** 5c · [ROADMAP](../../ROADMAP.md)
 **Requisitos:** apoio a todos (`REQ-01` a `REQ-05`)
 
 ---

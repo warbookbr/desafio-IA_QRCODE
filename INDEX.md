@@ -129,4 +129,4 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `docs/plans/done/010_2026-12-08_ia_externa.md` | Plano da IA externa opcional no padrão compatível com a OpenAI (Fase 4) | Concluído |
 | `docs/plans/done/011_2026-12-08_agente_terminal.md` | Plano do agente de terminal, das skills e do documento de uso da IA (Fase 5a) | Concluído |
 | `docs/plans/done/012_2026-12-09_revisao_final_entrega.md` | Plano da revisão final e do pacote de entrega (Fase 5b) | Concluído |
-| `docs/plans/013_2026-12-09_ajustes_testes.md` | Plano dos ajustes nos testes (Fase 5c) | Em andamento |
+| `docs/plans/done/013_2026-12-09_ajustes_testes.md` | Plano dos ajustes nos testes (Fase 5c) | Concluído |

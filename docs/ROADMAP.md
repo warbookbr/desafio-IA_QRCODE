@@ -24,7 +24,8 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 4 | IA externa opcional e plugável | Concluída | [010](plans/done/010_2026-12-08_ia_externa.md) |
 | 5a | Agente de terminal (`agente_cli`), skills e documento de como a IA foi usada | Concluída | [011](plans/done/011_2026-12-08_agente_terminal.md) |
 | 5b | Revisão final da documentação e pacote de entrega | Concluída | [012](plans/done/012_2026-12-09_revisao_final_entrega.md) |
-| 5c | Ajustes nos testes: testes lentos e instalação limpa no CI, relatório de cobertura | Em andamento | [013](plans/013_2026-12-09_ajustes_testes.md) |
+| 5c | Ajustes nos testes: testes lentos e instalação limpa no CI, relatório de cobertura | Concluída | [013](plans/done/013_2026-12-09_ajustes_testes.md) |
+| 5d | Uso real: painel só no próprio computador, notas de outros estados e dependências com faixa testada | A fazer | — |
 
 ---
 
@@ -94,7 +95,12 @@ Depende de todas as outras fases. README, arquitetura e contrato alinhados com o
 
 ### Fase 5c — Ajustes nos testes
 Os testes lentos passam a rodar no GitHub a cada envio para a main; um teste de instalação limpa, a partir do zip, roda no Windows e no Linux; o Gate 2 mostra um relatório de cobertura, só informativo.
-**Pronta quando:** as duas verificações novas passam no GitHub Actions e o relatório aparece no Gate 2.
+**Pronta quando:** as duas verificações novas passam no GitHub Actions e o relatório aparece no Gate 2. ✔
+**Resultado:** Gate 3 e instalação limpa (Windows e Linux) passaram no GitHub Actions; cobertura de 74% no relatório do Gate 2. A cobertura revelou testes que não fechavam conexões com o banco, já corrigidos.
+
+### Fase 5d — Uso real
+Perguntas de uma revisão experiente que afetam o uso pelo avaliador: (1) o painel escuta em todas as interfaces de rede e não tem login, então quem está na mesma rede vê as notas e a renda; passa a escutar só no próprio computador por padrão, com variável para mudar; (2) todas as notas reais de teste são do RS; pesquisar o formato da página da SEFAZ dos principais estados e testar com páginas anonimizadas; (3) dependências só com versão mínima; fixar uma faixa testada.
+**Pronta quando:** os três pontos estão resolvidos ou, no caso dos estados, documentados com o que foi verificado, e os gates passam.
 
 ---
 
@@ -132,6 +138,10 @@ Decisões de escopo e de ordem (o que fazer e quando). As decisões técnicas (c
 
 - Correção manual de categorias na tela.
 - Servidor MCP para consultar as compras por um assistente de IA.
+- Revisar à mão uma amostra do conjunto de avaliação (cerca de 50 itens), que foi rotulado e revisado por agentes.
+- Verificação automática de acessibilidade (contraste, teclado, leitor de tela) na auditoria da interface.
+- Exportar as notas e apagar todos os dados pela interface.
+- Limite de tamanho no envio da foto do QR Code e CI também no Python 3.13.
 
 ---
 
