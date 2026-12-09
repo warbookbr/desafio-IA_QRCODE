@@ -22,24 +22,30 @@ Nenhum teste usa internet: a SEFAZ é simulada (`sefaz_simulada` em `tests/conft
 | Aceita só links oficiais da SEFAZ (`.gov.br`); cada salto do redirecionamento é validado, não só o destino final | `test_validar_url_sefaz_rejeita_*`, `test_buscar_nao_segue_redirecionamento_para_fora_da_sefaz`, `test_buscar_valida_salto_intermediario_mesmo_voltando_para_a_sefaz`, `test_buscar_segue_redirecionamento_entre_portais_oficiais` |
 | Só a chave de 44 dígitos: explica que a SEFAZ exige o link completo | `test_validar_url_sefaz_explica_que_so_a_chave_nao_basta` |
 | Página da SEFAZ sem nota: erro claro e nada é salvo | `test_pagina_de_erro_da_sefaz_vira_erro_claro`, `test_scan_nota_inexistente_nao_e_salva` |
+| Lê a nota real de GO (anonimizada): a página do QR Code é uma casca, e a nota vem de uma segunda rota, na mesma sessão, em XML com o HTML do leiaute nacional | `test_parse_nota_real_de_goias`, `test_buscar_nota_de_goias_segue_a_casca_com_a_mesma_sessao`, `test_casca_da_sefaz_go_sozinha_nao_vira_nota`, `test_resposta_de_erro_da_sefaz_go_vira_erro_claro` |
+| Página de leiaute desconhecido (outro estado): avisa que o formato ainda não é lido, com a UF da chave, sem inventar dados | `test_leiaute_desconhecido_diz_que_o_formato_nao_e_lido` |
+| Só em SP (UF 35 ou host da SEFAZ-SP) o `\|` do link vai codificado (`%7C`); RS e os demais recebem o link exatamente como veio; o link guardado é o original | `test_buscar_codifica_a_barra_vertical_so_em_sp` |
 | Sem data de emissão: recusa em vez de inventar | `test_nota_sem_data_de_emissao_nao_inventa_data` |
 | SEFAZ fora do ar, lenta ou bloqueando: mensagem própria | `test_buscar_sefaz_*`, `test_scan_sefaz_fora_do_ar` |
 | Imagem ilegível ou sem QR Code: mensagem própria | `test_decodificar_*`, `test_scan_imagem_sem_qr_code`, `test_imagem_degradada_demais_da_erro_claro` |
 | Lê QR Code borrado, inclinado, girado, em baixa resolução, com pouco contraste ou com sombra (23 de 25 imagens sintéticas) | `test_le_imagens_degradadas` |
 | Sem o `WeChatQRCode`, o `QRCodeDetector` continua lendo | `test_sem_wechat_usa_o_qrcodedetector` |
 | Nota repetida não consulta a SEFAZ de novo | `test_scan_por_link_com_sefaz_simulada` |
-| Fixtures sem CPF | `test_fixtures_nao_tem_dados_pessoais` |
+| Fixtures (HTML e XML) sem CPF | `test_fixtures_nao_tem_dados_pessoais` |
 
 Rota e painel (`tests/test_api_dashboard.py`, `tests/test_storage.py`, `tests/test_ferramentas_dev.py`):
 
 | Comportamento | Teste |
 |---|---|
 | `/api/scan-html` só existe com `MODO_DEMONSTRACAO` ligado; sem ele responde 404 e nada é gravado | `test_scan_html_fora_do_modo_demonstracao_responde_404` |
+| O app escuta só em `127.0.0.1` por padrão; `APP_HOST` abre na rede | `test_servidor_escuta_so_no_proprio_computador_por_padrao`, `test_app_host_abre_o_servidor_na_rede` |
 | O servidor de demonstração liga o modo de demonstração | `test_servidor_demo_usa_banco_temporario_e_carrega_exemplos` |
 | Total pago = soma das categorias + descontos e acréscimos | `test_analytics_total_pago_fecha_com_categorias_e_descontos`, `test_analytics_sem_notas_tem_totais_zerados` |
 | O painel não depende de CDN: Chart.js e html5-qrcode são servidos de `static/vendor/` | `test_painel_usa_bibliotecas_locais_sem_cdn` |
 
 **Limite conhecido:** a SEFAZ não aceita consulta só pela chave de 44 dígitos (exige o código de segurança que vem no link do QR Code). Por isso a entrada alternativa é colar o link.
+
+**Limite conhecido:** só as páginas do RS e de GO foram verificadas com notas reais. Os outros estados estão na [pesquisa 003](pesquisa/003_2026-12-09_leiautes_nfce_estados.md); quando o formato não é lido, a leitura falha com mensagem clara.
 
 ## REQ-03 — categorização pelo modelo próprio
 

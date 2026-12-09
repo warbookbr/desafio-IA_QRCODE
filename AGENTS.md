@@ -40,6 +40,8 @@ Execute a partir da raiz do repositório (Windows PowerShell):
 
 Em Linux/macOS, troque `.\.venv\Scripts\python.exe` por `.venv/bin/python`.
 
+**Faixa das dependências:** cada linha de `requirements.txt` e `requirements-dev.txt` é `>=mínimo,<próxima versão maior`. Para aceitar uma versão maior nova, suba o limite, rode `scripts/dev/instalacao_limpa.py` (instala do zero a partir do commit) e os Gates 2 e 3; só então commite.
+
 ## Mapa dos módulos
 
 Cada módulo tem uma única responsabilidade. Não misture.

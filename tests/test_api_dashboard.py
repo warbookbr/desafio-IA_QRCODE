@@ -423,3 +423,21 @@ def test_ajuda_aberta_cabe_na_janela():
     css = (PASTA_STATIC / "componentes.css").read_text(encoding="utf-8")
     assert "max-width: calc(100vw - 2 * var(--esp-4));" in css
     assert "80vw" not in css
+
+
+def test_servidor_escuta_so_no_proprio_computador_por_padrao(monkeypatch: pytest.MonkeyPatch):
+    from main import endereco_servidor
+
+    monkeypatch.delenv("APP_HOST", raising=False)
+    monkeypatch.delenv("APP_PORT", raising=False)
+    assert endereco_servidor() == ("127.0.0.1", 8000)
+    monkeypatch.setenv("APP_HOST", "  ")
+    assert endereco_servidor()[0] == "127.0.0.1"
+
+
+def test_app_host_abre_o_servidor_na_rede(monkeypatch: pytest.MonkeyPatch):
+    from main import endereco_servidor
+
+    monkeypatch.setenv("APP_HOST", "0.0.0.0")
+    monkeypatch.setenv("APP_PORT", "8123")
+    assert endereco_servidor() == ("0.0.0.0", 8123)

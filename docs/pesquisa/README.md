@@ -46,3 +46,4 @@ O que ainda falta confirmar.
 |---|---|---|---|
 | [001](001_dados_para_treinar_a_ia.md) | Dados para treinar a IA de categorização | 2 | Concluída (DESCMERC pendente) |
 | [002](002_referencias_feedback.md) | Referências para o feedback financeiro e nutricional | 3 | Concluída |
+| [003](003_2026-12-09_leiautes_nfce_estados.md) | Leiautes da página da NFC-e nos estados | 5d | Concluída (só RS e GO verificados) |

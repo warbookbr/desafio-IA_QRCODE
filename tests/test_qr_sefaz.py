@@ -20,9 +20,23 @@ from modules.qr_sefaz import (
     parse_nfce_html,
     validar_url_sefaz,
 )
+from modules.qr_sefaz.scraper import html_da_resposta_go
 from tests.conftest import PASTA_FIXTURES, URL_NOTA_6_ITENS, ler_fixture
 
 URL_RS = "https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx"
+
+# Nota real da SEFAZ-GO (fixture com licença MIT, dados fictícios; pesquisa 003).
+CHAVE_GO = "52260112345678000195651100000400899000857068"
+URL_GO = (
+    f"https://nfeweb.sefaz.go.gov.br/nfeweb/sites/nfce/danfeNFCe?p={CHAVE_GO}|2|1|09|210.63|"
+    "0123456789abcdef0123456789abcdef|1|0123456789abcdef0123456789abcdef01234567"
+)
+# Link no formato do QR Code da SEFAZ-MG, com chave fictícia (UF 31), para o leiaute desconhecido.
+URL_MG = (
+    "https://portalsped.fazenda.mg.gov.br/portalnfce/sistema/qrcode.xhtml?"
+    "p=31261212345678000199650010000012341000012345|2|1|1|"
+    "0000000000000000000000000000000000000000"
+)
 
 # Valores conferidos com as notas impressas (fixtures anonimizadas de notas reais).
 NOTAS_REAIS = [
@@ -146,7 +160,7 @@ def test_parse_nota_real_le_item_pesado():
 
 
 def test_fixtures_nao_tem_dados_pessoais():
-    for arquivo in PASTA_FIXTURES.glob("*.html"):
+    for arquivo in [*PASTA_FIXTURES.glob("*.html"), *PASTA_FIXTURES.glob("*.xml")]:
         assert not re.search(r"\d{3}\.\d{3}\.\d{3}-\d{2}", arquivo.read_text(encoding="utf-8")), (
             arquivo
         )
@@ -168,6 +182,44 @@ def test_pagina_de_erro_da_sefaz_vira_erro_claro():
         parse_nfce_html(ler_fixture("nfce_erro_sefaz.html"), url_origem=URL_NOTA_6_ITENS)
 
 
+def test_parse_nota_real_de_goias():
+    nota = parse_nfce_html(
+        html_da_resposta_go(ler_fixture("nfce_go_render.xml")), url_origem=URL_GO
+    )
+    assert nota.estabelecimento == "SUPERMERCADO EXEMPLO LTDA"
+    assert nota.cnpj == "12.345.678/0001-95"
+    assert nota.chave_acesso == CHAVE_GO
+    assert nota.data_emissao == datetime(2026, 1, 15, 10, 20, 30)
+    assert len(nota.itens) == 29
+    assert nota.valor_total == 210.63
+    assert round(sum(i.valor_total for i in nota.itens), 2) == 210.63
+    tomate = next(i for i in nota.itens if i.descricao_original == "TOMATE KG")
+    assert (tomate.quantidade, tomate.unidade, tomate.valor_unitario) == (0.57, "KG", 9.99)
+    assert tomate.valor_total == 5.69
+
+
+def test_casca_da_sefaz_go_sozinha_nao_vira_nota():
+    with pytest.raises(NotaNaoEncontrada, match=r"formato que o app ainda não lê"):
+        parse_nfce_html(ler_fixture("nfce_go_qr.html"), url_origem=URL_GO)
+
+
+def test_resposta_de_erro_da_sefaz_go_vira_erro_claro():
+    xml = "<Map><MESSAGE>Nota nao encontrada</MESSAGE><STATUS>ERROR</STATUS><PARAMS/></Map>"
+    with pytest.raises(NotaNaoEncontrada, match="Resposta da SEFAZ: Nota nao encontrada"):
+        html_da_resposta_go(xml)
+
+
+def test_leiaute_desconhecido_diz_que_o_formato_nao_e_lido():
+    html = "<html><body><h1>Consulta NFC-e</h1><table><tr><td>ARROZ 5KG</td>"
+    html += "<td>28,90</td></tr></table></body></html>"
+    with pytest.raises(NotaNaoEncontrada) as erro:
+        parse_nfce_html(html, url_origem=URL_MG)
+    assert erro.value.mensagem == (
+        "Não consegui ler os itens desta nota. O site da SEFAZ do seu estado (MG) "
+        "pode ter um formato que o app ainda não lê."
+    )
+
+
 def test_nota_sem_data_de_emissao_nao_inventa_data():
     html = re.sub(r"\d{2}/\d{2}/\d{4}", "", ler_fixture("nfce_rs_6_itens.html"))
     with pytest.raises(NotaNaoEncontrada, match="data de emissão"):
@@ -185,6 +237,46 @@ def test_buscar_nota_na_sefaz(sefaz_simulada):
     assert len(chamadas) == 1 and "43261188587357008909650520000000011000000014" in chamadas[0]
     assert nota.valor_total == 51.10
     assert len(nota.itens) == 6
+
+
+def test_buscar_codifica_a_barra_vertical_so_em_sp(sefaz_simulada):
+    chamadas = sefaz_simulada(
+        lambda req: httpx.Response(200, text=ler_fixture("nfce_rs_6_itens.html"))
+    )
+    # RS: o link vai exatamente como veio no QR Code.
+    asyncio.run(buscar_e_extrair_nfce(URL_NOTA_6_ITENS))
+    assert chamadas[0] == URL_NOTA_6_ITENS
+    # SP (UF 35 na chave, host da SEFAZ-SP): o "|" vai como %7C; o link guardado é o original.
+    url_sp = (
+        "https://www.nfce.fazenda.sp.gov.br/qrcode?"
+        "p=35261212345678000199650010000012341000012345|2|1|1|"
+        "0000000000000000000000000000000000000000"
+    )
+    nota = asyncio.run(buscar_e_extrair_nfce(url_sp))
+    assert "|" not in chamadas[1] and "%7C2%7C1%7C1%7C" in chamadas[1]
+    assert nota.url_origem == url_sp
+
+
+def test_buscar_nota_de_goias_segue_a_casca_com_a_mesma_sessao(sefaz_simulada):
+    def handler(req):
+        if req.url.path == "/nfeweb/sites/nfce/danfeNFCe":
+            return httpx.Response(
+                200,
+                text=ler_fixture("nfce_go_qr.html"),
+                headers={"set-cookie": "JSESSIONID=abc; Path=/nfeweb"},
+            )
+        if req.url.path == "/nfeweb/sites/nfce/render/html/danfeNFCe":
+            if req.headers.get("cookie") != "JSESSIONID=abc":
+                return httpx.Response(200, text="<html>Sessão expirada</html>")
+            return httpx.Response(200, text=ler_fixture("nfce_go_render.xml"))
+        return httpx.Response(404)
+
+    chamadas = sefaz_simulada(handler)
+    nota = asyncio.run(buscar_e_extrair_nfce(URL_GO))
+    assert len(chamadas) == 2
+    assert chamadas[1].endswith(f"/nfeweb/sites/nfce/render/html/danfeNFCe?chNFe={CHAVE_GO}")
+    assert len(nota.itens) == 29 and nota.valor_total == 210.63
+    assert nota.url_origem == URL_GO
 
 
 def test_buscar_sefaz_fora_do_ar(sefaz_simulada):

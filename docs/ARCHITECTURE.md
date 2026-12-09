@@ -29,7 +29,7 @@ Em qualquer caso, a pessoa pode colar o link do QR Code. A SEFAZ não aceita con
 
 ### Fluxo de uma nota
 
-1. O link do QR Code é validado e a página da SEFAZ é buscada.
+1. O link do QR Code é validado e a página da SEFAZ é buscada (só para SP, o `|` do parâmetro vai como `%7C`; nos demais estados o link vai como veio). O leitor entende o leiaute nacional do DANFE em HTML (`table#tabResult`, `span.txtTit`...), verificado no RS e em GO. Em GO a página do QR Code é só uma casca: o leitor busca, na mesma sessão, a rota que devolve o DANFE dentro de um XML. Página sem itens e sem código de erro da SEFAZ vira a mensagem de leiaute desconhecido, com a UF da chave ([pesquisa 003](pesquisa/003_2026-12-09_leiautes_nfce_estados.md)).
 2. Se a chave já existe no banco, a nota não é consultada de novo.
 3. Cada item passa pelo cache de classificações; só os itens novos vão para o modelo próprio (ou para o plano B por regras, se o modelo não carregar). Item com certeza abaixo do limite do modelo vira "Não identificado", aparece separado nos gráficos e não vai para o cache.
 4. O módulo `indicadores` calcula somas e percentuais da nota; o texto de feedback (`ai_categorizer/feedback.py`) apenas descreve esses números. Os percentuais da escala NOVA consideram só os alimentos identificados, e o texto informa quanto do valor ficou sem classificação.
@@ -143,6 +143,7 @@ O mapa módulo → testes fica em `scripts/gates.py`. O servidor de demonstraç�
 | Decisão | Motivo |
 |---|---|
 | Python + FastAPI + SQLite em um único processo | O avaliador roda o projeto a partir do `.zip` com um comando, sem contas nem serviços externos. |
+| Servidor escuta em `127.0.0.1` por padrão; `APP_HOST` abre na rede (`main.endereco_servidor`) | Não há login: escutando em `0.0.0.0`, quem estivesse na mesma rede veria as notas e a renda. Abrir na rede é uma escolha explícita, com aviso no `.env.example` (Fase 5d). |
 | `gasto_total` do `/api/analytics` é o valor pago; a diferença para a soma dos itens aparece em `descontos_acrescimos` | O valor pago (total da nota) inclui descontos e acréscimos que os itens não mostram; assim total pago = soma das categorias + `descontos_acrescimos` e os números fecham. |
 | Cada salto de redirecionamento da SEFAZ é validado (`httpx` com gancho de requisição) | Validar só o destino final deixaria uma requisição sair para um domínio fora de `.gov.br` no meio do caminho. |
 | `/api/scan-html` só com `MODO_DEMONSTRACAO=1` | A rota grava qualquer HTML no banco; fica restrita à demonstração e aos testes. |
