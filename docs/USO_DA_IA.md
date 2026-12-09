@@ -51,6 +51,22 @@ Nos dois casos, a regra de decisão foi fixada antes de rodar, e o modelo versio
 - **Fase 3.5, DESCMERC no treino** (plano 006). A base de descrições de notas fiscais entraria se a categoria melhorasse pelo menos 1 ponto percentual sem piorar o grupo NOVA. A categoria foi de 395 para 398 acertos em 421 (0,7 ponto), o grupo NOVA caiu de 271 para 269 em 331 e os "Não identificado" foram de 6 para 10. Não entrou. O script e o mapa ficaram no repositório para repetir com mais notas reais.
 - **Fase 3.7, viés de marca no grupo NOVA** (plano 009). Cortes frescos de marcas que também vendem ultraprocessados saíam como ultraprocessados. Linhas novas no treino deram 3 acertos a mais no grupo NOVA (271 para 274 de 331), mas a categoria perdeu 2 (395 para 393 de 421), e a regra pedia que ela não perdesse acertos. Não entrou.
 
+## Como foi a colaboração
+
+Perguntas e pedidos do autor que mudaram o rumo do projeto:
+
+- Revisar a interface pelo objetivo do desafio, não pelo gosto pessoal: revisão independente do painel.
+- Resumo difícil de ler no celular e escopo de cada campo pouco claro: seções em camadas, com uma linha dizendo o que cada uma mostra.
+- Listas sem contorno no celular e janela redimensionada: caixas nas listas e auditoria em duas larguras intermediárias.
+- Se o aviso "não é avaliação de saúde" estava dentro do que o desafio pede: texto do rodapé alinhado ao objetivo.
+- Frango de marca classificado como ultraprocessado: Fase 3.7, com a regra de decisão fixada antes de medir.
+- IA externa como caminho para os itens que o modelo não classifica: guia em `MODELO_IA.md`.
+- README aberto como texto cru no computador: Markdown puro, sem HTML.
+- Captura do README desatualizada e outras automações para agentes: script de captura e verificações da documentação nos gates.
+- Limite de um plano ativo restritivo demais: dois planos em paralelo, cada um na sua worktree.
+- Boas práticas de teste ainda não usadas: testes lentos e instalação limpa no CI, relatório de cobertura.
+- Perguntas de uma revisão experiente: Fase 5d, com o painel só no próprio computador, notas de outros estados e dependências com faixa testada.
+
 ## Outras mudanças de rumo
 
 - O primeiro desenho era serverless, com Google Apps Script e Google Sheets. Foi abandonado porque a SEFAZ bloqueava as requisições vindas da nuvem do Google e porque o projeto dependeria de serviços fora do `.zip` ([`ARCHITECTURE.md`](ARCHITECTURE.md#arquitetura-anterior-descontinuada)).
