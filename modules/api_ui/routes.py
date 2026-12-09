@@ -6,22 +6,9 @@ from typing import Any
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from starlette.concurrency import run_in_threadpool
 
-from modules.ai_categorizer import categorizar_itens, gerar_diagnostico_nota
-from modules.api_ui.detalhe_nota import detalhar_nota, resposta_de_leitura
-from modules.qr_sefaz import (
-    ErroLeituraNota,
-    NotaFiscalExtraida,
-    buscar_e_extrair_nfce,
-    decodificar_qr_bytes,
-    extrair_chave_acesso,
-    parse_nfce_html,
-    validar_url_sefaz,
-)
-from modules.storage import (
-    buscar_nota_por_chave,
-    obter_analytics,
-    salvar_nota_completa,
-)
+from modules.qr_sefaz import ErroLeituraNota, decodificar_qr_bytes, parse_nfce_html
+from modules.servicos import detalhar_nota, ler_nota_pelo_link, processar_nota_extraida
+from modules.storage import buscar_nota_por_chave, obter_analytics
 
 router = APIRouter(prefix="/api", tags=["NFC-e"])
 
@@ -32,46 +19,6 @@ VALORES_LIGADO = {"1", "true", "sim", "on"}
 def modo_demonstracao_ligado() -> bool:
     """Lê a variável de ambiente a cada requisição, para valer sem reiniciar o app."""
     return os.getenv(VARIAVEL_MODO_DEMONSTRACAO, "").strip().lower() in VALORES_LIGADO
-
-
-def _processar_nota_extraida(nota: NotaFiscalExtraida) -> dict[str, Any]:
-    """Categoriza, monta a frase da nota e persiste uma nota fiscal extraída."""
-    existente = buscar_nota_por_chave(nota.chave_acesso)
-    if existente:
-        return resposta_de_leitura(True, existente)
-
-    itens_dict = [item.model_dump() for item in nota.itens]
-    itens_categorizados = categorizar_itens(itens_dict)
-    diagnostico = gerar_diagnostico_nota(itens_categorizados)
-
-    nota_payload = {
-        "chave_acesso": nota.chave_acesso,
-        "url_origem": nota.url_origem,
-        "estabelecimento": nota.estabelecimento,
-        "cnpj": nota.cnpj,
-        "data_emissao": nota.data_emissao.isoformat(),
-        "valor_total": nota.valor_total,
-    }
-    salvar_nota_completa(nota_payload, itens_categorizados, diagnostico)
-    salva = buscar_nota_por_chave(nota.chave_acesso)
-    return resposta_de_leitura(False, salva)
-
-
-async def ler_nota_pelo_link(link: str) -> dict[str, Any]:
-    """Lê a nota do link do QR Code: devolve a já gravada ou busca na SEFAZ e grava.
-
-    Usada pela rota `/api/scan` e pelo agente de terminal (`agente_cli`). Erros de leitura
-    saem como `ErroLeituraNota`, com mensagem clara.
-    """
-    url_valida = validar_url_sefaz(link)
-    existente = buscar_nota_por_chave(extrair_chave_acesso(url_valida))
-    if existente:
-        return resposta_de_leitura(True, existente)
-
-    nota = await buscar_e_extrair_nfce(url_valida)
-    # A classificação pode demorar (modelo próprio): roda fora do laço de eventos para
-    # não travar as outras requisições.
-    return await run_in_threadpool(_processar_nota_extraida, nota)
 
 
 @router.get("/health")
@@ -118,7 +65,7 @@ async def escanear_html_local(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     # Classificação e diagnóstico podem chamar a IA e demorar: rodam fora do
     # laço de eventos para não travar as outras requisições.
-    return await run_in_threadpool(_processar_nota_extraida, nota)
+    return await run_in_threadpool(processar_nota_extraida, nota)
 
 
 @router.get("/analytics")

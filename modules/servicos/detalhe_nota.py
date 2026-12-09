@@ -1,4 +1,4 @@
-"""Detalhe de uma nota lida, para o painel: itens do maior para o menor valor, a faixa de
+"""Detalhe de uma nota lida, para o painel e o agente de terminal: itens do maior para o menor valor, a faixa de
 destaques, a frase da nota, quantos itens cada origem classificou e quais têm certeza baixa.
 
 Tudo é recalculado dos itens guardados a cada leitura, então vale também para as notas

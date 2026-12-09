@@ -69,7 +69,13 @@ MAPA_TESTES: dict[str, list[str]] = {
     "modules/storage/revisao.py": ["tests/test_agente_cli.py"],
     "modules/storage/repository.py": ["tests/test_agente_cli.py"],
     "modules/api_ui/routes.py": ["tests/test_agente_cli.py"],
-    "modules/api_ui/detalhe_nota.py": ["tests/test_agente_cli.py"],
+    # Fase 5b: orquestração compartilhada pelo painel e pelo agente de terminal.
+    "modules/servicos/": [
+        "tests/test_agente_cli.py",
+        "tests/test_api_dashboard.py",
+        "tests/test_api_indicadores.py",
+        "tests/test_dados_exemplo.py",
+    ],
     "scripts/gates.py": ["tests/test_gates.py"],
     ".githooks/": ["tests/test_gates.py"],
     "scripts/dev/qr_sintetico.py": ["tests/test_qr_robustez.py"],

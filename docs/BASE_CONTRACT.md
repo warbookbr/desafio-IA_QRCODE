@@ -4,7 +4,7 @@ Este documento registra os requisitos obrigatórios do desafio e os vincula aos 
 
 | ID | Requisito | Módulo | Teste Vinculado | Status |
 |---|---|---|---|---|
-| `REQ-01` | Leitura de QR Code de NFC-e (foto, câmera ou link colado) | `modules/qr_sefaz/`, `modules/api_ui/` | `tests/test_qr_sefaz.py`, `tests/test_qr_robustez.py`, `tests/test_api_dashboard.py` | Implementado |
+| `REQ-01` | Leitura de QR Code de NFC-e (foto, câmera ou link colado) | `modules/qr_sefaz/`, `modules/servicos/`, `modules/api_ui/` | `tests/test_qr_sefaz.py`, `tests/test_qr_robustez.py`, `tests/test_api_dashboard.py` | Implementado |
 | `REQ-02` | Extração dos itens, quantidades, valores, total e data na SEFAZ | `modules/qr_sefaz/` | `tests/test_qr_sefaz.py`, `tests/test_api_dashboard.py` | Implementado |
 | `REQ-03` | Categorização automática dos itens com IA (financeiro e nutricional) | `modules/ai_categorizer/`, `modules/agente_cli/`, `scripts/treino/` | `tests/test_ai_categorizer.py`, `tests/test_modelo_proprio.py`, `tests/test_treino.py`, `tests/test_descmerc.py`, `tests/test_storage.py`, `tests/test_agente_cli.py` | Implementado; 94% de acerto da categoria em 421 itens reais |
 | `REQ-04` | Monitoramento de gastos no mercado ao longo do tempo | `modules/storage/`, `modules/indicadores/`, `modules/api_ui/` | `tests/test_storage.py`, `tests/test_indicadores.py`, `tests/test_api_indicadores.py`, `tests/test_dados_exemplo.py`, `tests/test_api_dashboard.py`, `tests/test_ferramentas_dev.py` | Implementado: indicadores por mês, tendência mensal no painel, perfil da casa com simulação e dados de exemplo em banco separado |
@@ -76,6 +76,7 @@ Sem internet (SEFAZ simulada) e com banco temporário (`tests/test_agente_cli.py
 | Categoria ou grupo inválido, "Não identificado", JSON inválido, lista vazia, item repetido ou item que não está em nenhuma nota: recusa com mensagem clara e nada é gravado | `test_classificar_recusa_categoria_invalida_e_nao_grava_nada`, `test_classificar_recusa_entrada_invalida_ou_item_que_nao_foi_lido`, `test_classificar_recusa_item_repetido` |
 | `resumo` traz os mesmos indicadores do painel, com o texto do código e sem chamar a IA externa | `test_resumo_traz_os_mesmos_indicadores_do_painel_sem_ia_externa` |
 | Uso inválido sai em JSON com código 2; o módulo roda com `python -m` e respeita `DATABASE_PATH` | `test_uso_invalido_sai_com_erro_em_json`, `test_executa_com_python_m_e_respeita_database_path` |
+| O painel (`api_ui`) e o agente de terminal (`agente_cli`) não importam um ao outro: o que fazem igual fica em `modules/servicos/`, que não importa nenhum dos dois nem o FastAPI | `test_interfaces_nao_importam_uma_a_outra` |
 
 **Limite conhecido:** os 421 rótulos do conjunto de avaliação foram feitos e revisados por agentes de IA; o usuário decidiu os casos ambíguos, mas não revisou item por item.
 

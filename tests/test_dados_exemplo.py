@@ -9,7 +9,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from main import app
-from modules.api_ui import dados_exemplo, rotas_indicadores
+from modules.api_ui import dados_exemplo
+from modules.servicos import periodo
 from modules.storage import (
     BancoExemploInvalido,
     caminho_banco_exemplo,
@@ -29,7 +30,7 @@ def bancos(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]
     monkeypatch.delenv("DATABASE_EXEMPLO_PATH", raising=False)
     monkeypatch.delenv("IA_API_KEY", raising=False)
     monkeypatch.setattr(dados_exemplo, "_hoje", lambda: HOJE)
-    monkeypatch.setattr(rotas_indicadores, "_hoje", lambda: HOJE)
+    monkeypatch.setattr(periodo, "_hoje", lambda: HOJE)
     init_db(str(real))
     return real, tmp_path / "real" / "exemplo.db"
 

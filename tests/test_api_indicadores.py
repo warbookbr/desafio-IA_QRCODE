@@ -9,7 +9,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from main import app
-from modules.api_ui import dados_exemplo, rotas_indicadores
+from modules.api_ui import dados_exemplo
+from modules.servicos import periodo
 from modules.storage import init_db, salvar_nota_completa
 from modules.storage.agregados import (
     consultar_agregados_mensais,
@@ -34,7 +35,7 @@ def banco(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 @pytest.fixture
 def client(banco: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
-    monkeypatch.setattr(rotas_indicadores, "_hoje", lambda: date(2026, 12, 10))
+    monkeypatch.setattr(periodo, "_hoje", lambda: date(2026, 12, 10))
     return TestClient(app)
 
 
@@ -177,7 +178,7 @@ def test_mes_em_andamento_com_rancho_no_comeco_compara_o_mesmo_periodo(client, m
     _compra(4, "2026-11-15", 40.0)
     _compra(5, "2026-12-04", 540.0)
     _compra(6, "2026-12-05", 61.9)
-    monkeypatch.setattr(rotas_indicadores, "_hoje", lambda: date(2026, 12, 8))
+    monkeypatch.setattr(periodo, "_hoje", lambda: date(2026, 12, 8))
     corpo = client.get("/api/indicadores").json()
     tend = corpo["indicadores"]["financeiro"]["tendencia"]
     # Até o dia 8: 601,90 contra (500 + 520) / 2 = 510. A projeção linear diria
@@ -222,7 +223,7 @@ def test_dia_de_hoje_maior_que_o_mes_anterior(client, monkeypatch, hoje, atual, 
     _compra(5, "2027-03-01", 10.0)
     if hoje.day == 31:
         _compra(6, "2027-03-31", 90.0)
-    monkeypatch.setattr(rotas_indicadores, "_hoje", lambda: hoje)
+    monkeypatch.setattr(periodo, "_hoje", lambda: hoje)
     tend = client.get("/api/indicadores").json()["indicadores"]["financeiro"]["tendencia"]
     assert tend["meses_anteriores"] == ["2027-01", "2027-02"]
     assert (tend["ate_o_dia"], tend["atual"], tend["media_anterior"]) == (hoje.day, atual, media)

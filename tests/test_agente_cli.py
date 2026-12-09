@@ -4,6 +4,7 @@ Sem internet (SEFAZ simulada) e com banco temporário. Sem modelo, o plano B por
 deixa vários itens da nota real como "Não identificado", que vão para a revisão.
 """
 
+import ast
 import io
 import json
 import os
@@ -21,8 +22,7 @@ from modules.agente_cli import main
 from modules.ai_categorizer import classifier, feedback
 from modules.ai_categorizer.revisao import certeza_baixa
 from modules.ai_categorizer.schemas import LIMITE_CERTEZA_BAIXA
-from modules.api_ui import rotas_indicadores
-from modules.api_ui.detalhe_nota import detalhar_nota
+from modules.servicos import detalhar_nota, periodo
 from modules.storage import buscar_cache_item, buscar_nota_por_chave, init_db, salvar_nota_completa
 from tests.conftest import URL_NOTA_6_ITENS, ler_fixture
 
@@ -322,7 +322,7 @@ def test_classificar_recusa_item_repetido(nota_lida: dict, monkeypatch, capsys):
 def test_resumo_traz_os_mesmos_indicadores_do_painel_sem_ia_externa(
     nota_lida: dict, monkeypatch, capsys
 ):
-    monkeypatch.setattr(rotas_indicadores, "_hoje", lambda: date(2026, 12, 10))
+    monkeypatch.setattr(periodo, "_hoje", lambda: date(2026, 12, 10))
     monkeypatch.setenv("IA_BASE_URL", "https://ia.exemplo.test/v1")
     monkeypatch.setenv("IA_API_KEY", "chave-de-teste")
     monkeypatch.setenv("IA_MODELO", "modelo-de-teste")
@@ -369,3 +369,35 @@ def test_executa_com_python_m_e_respeita_database_path(tmp_path: Path):
     assert processo.returncode == 0, processo.stdout + processo.stderr
     assert json.loads(processo.stdout)["total"] == 0
     assert caminho.is_file()
+
+
+def _modulos_importados(pasta: Path) -> set[str]:
+    """Todos os módulos importados pelos arquivos .py da pasta (import e from ... import)."""
+    importados: set[str] = set()
+    for arquivo in pasta.rglob("*.py"):
+        for no in ast.walk(ast.parse(arquivo.read_text(encoding="utf-8"))):
+            if isinstance(no, ast.Import):
+                importados.update(alias.name for alias in no.names)
+            elif isinstance(no, ast.ImportFrom) and no.module:
+                importados.add(no.module)
+    return importados
+
+
+def _importa(importados: set[str], modulo: str) -> bool:
+    return any(nome == modulo or nome.startswith(modulo + ".") for nome in importados)
+
+
+@pytest.mark.parametrize(
+    ("pasta", "proibidos"),
+    [
+        ("agente_cli", ["modules.api_ui", "fastapi", "starlette"]),
+        ("api_ui", ["modules.agente_cli"]),
+        ("servicos", ["modules.api_ui", "modules.agente_cli", "fastapi", "starlette"]),
+    ],
+)
+def test_interfaces_nao_importam_uma_a_outra(pasta: str, proibidos: list[str]):
+    """O painel e o agente de terminal só se encontram em `modules.servicos`, sem HTTP."""
+    importados = _modulos_importados(RAIZ / "modules" / pasta)
+    # As duas interfaces usam o serviço compartilhado (sanidade da varredura).
+    assert pasta == "servicos" or _importa(importados, "modules.servicos")
+    assert [m for m in proibidos if _importa(importados, m)] == []

@@ -23,8 +23,8 @@ from pydantic import BaseModel, Field
 
 from modules.ai_categorizer import categorizar_itens
 from modules.ai_categorizer.feedback import gerar_diagnostico_nota
-from modules.api_ui.detalhe_nota import resposta_de_leitura
 from modules.qr_sefaz import ErroLeituraNota, NotaFiscalExtraida, parse_nfce_html
+from modules.servicos import resposta_de_leitura
 from modules.storage import (
     BancoExemploInvalido,
     banco_exemplo_ativo,

@@ -155,7 +155,7 @@ def test_processamento_da_nota_nao_trava_o_servidor(client: TestClient, monkeypa
 
     from modules.api_ui import routes
 
-    original = routes._processar_nota_extraida
+    original = routes.processar_nota_extraida
     fora_do_laco: list[bool] = []
 
     def verificar(nota):
@@ -166,7 +166,7 @@ def test_processamento_da_nota_nao_trava_o_servidor(client: TestClient, monkeypa
             fora_do_laco.append(True)
         return original(nota)
 
-    monkeypatch.setattr(routes, "_processar_nota_extraida", verificar)
+    monkeypatch.setattr(routes, "processar_nota_extraida", verificar)
     resp = client.post("/api/scan-html", data={"html": FIXTURE_HTML.read_text(encoding="utf-8")})
 
     assert resp.status_code == 200

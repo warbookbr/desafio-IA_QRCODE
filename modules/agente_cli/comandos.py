@@ -43,10 +43,9 @@ from modules.ai_categorizer.schemas import (
     CategoriaFinanceira,
     ClassificacaoNOVA,
 )
-from modules.api_ui.rotas_indicadores import montar_indicadores, perfil_salvo
-from modules.api_ui.routes import ler_nota_pelo_link
 from modules.indicadores.schemas import PADRAO_MES
 from modules.qr_sefaz import ErroLeituraNota
+from modules.servicos import ler_nota_pelo_link, montar_indicadores, perfil_salvo
 from modules.storage.repository import normalizar_descricao
 
 # O que o agente pode gravar: tudo, menos "Não identificado".

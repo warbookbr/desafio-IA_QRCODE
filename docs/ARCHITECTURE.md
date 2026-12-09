@@ -13,7 +13,8 @@ Monólito modular em Python 3.11+ com `FastAPI`, `Pydantic` e `SQLite`. A API e 
 | Indicadores | `modules/indicadores/` | Python puro, `Pydantic` | Calcula os indicadores financeiros e nutricionais a partir dos agregados do `storage` e do perfil da casa. Sem banco, rede nem IA. |
 | Persistência | `modules/storage/` | `SQLite` | Banco local criado automaticamente (`DATABASE_PATH`), deduplicação pela chave de 44 dígitos, cache de classificações (com origem e versão), agregados por mês, categoria, grupo NOVA e item, o perfil da casa (uma linha) e o cache dos textos reescritos pela IA externa. |
 | API e painel | `modules/api_ui/` | `FastAPI`, HTML/CSS/JS, `Chart.js` | Rotas REST (`/api/scan`, `/api/analytics`, `/api/indicadores`, `/api/perfil`, `/docs`) e painel com leitura pela câmera, envio de foto ou link colado. `Chart.js` e `html5-qrcode` ficam em `static/vendor/` (sem CDN). |
-| Agente de terminal | `modules/agente_cli/` | `argparse`, `Pydantic` | `python -m modules.agente_cli` com `ler-nota`, `revisar`, `classificar` e `resumo`, saída em JSON. Só orquestra, como o `api_ui`: reaproveita a leitura da nota e os indicadores do painel e a revisão do `ai_categorizer`. |
+| Agente de terminal | `modules/agente_cli/` | `argparse`, `Pydantic` | `python -m modules.agente_cli` com `ler-nota`, `revisar`, `classificar` e `resumo`, saída em JSON. Só orquestra, como o `api_ui`: reaproveita a leitura da nota e os indicadores do painel (por `servicos`) e a revisão do `ai_categorizer`. |
+| Serviços compartilhados | `modules/servicos/` | Python, `Pydantic` | Orquestração que o painel e o agente de terminal fazem igual: ler a nota pelo link, detalhar a nota lida, perfil salvo e indicadores do mês. Sem regra de negócio nova e sem HTTP. |
 | Testes | `tests/` | `pytest` | Valida os requisitos de [`BASE_CONTRACT.md`](BASE_CONTRACT.md) sem usar internet (SEFAZ e IA simuladas). |
 | Gates, ferramentas e treino | `scripts/` | `ruff`, `playwright`, `scikit-learn` | Gates de qualidade, ferramentas de desenvolvimento e treino do modelo próprio (`scripts/treino/`). Não fazem parte do programa que roda para o usuário. |
 
@@ -34,7 +35,7 @@ Em qualquer caso, a pessoa pode colar o link do QR Code. A SEFAZ não aceita con
 4. O módulo `indicadores` calcula somas e percentuais da nota; o texto de feedback (`ai_categorizer/feedback.py`) apenas descreve esses números. Os percentuais da escala NOVA consideram só os alimentos identificados, e o texto informa quanto do valor ficou sem classificação.
 5. Nota, itens e classificações são gravados no SQLite.
 
-O diagnóstico pode chamar a IA externa e demorar. As rotas rodam esse trabalho em uma thread separada (`run_in_threadpool`), para o servidor continuar atendendo outras requisições. O painel monta as tabelas só com `textContent`, para que nenhum texto vindo da nota seja interpretado como HTML.
+O diagnóstico pode chamar a IA externa e demorar. Esse trabalho roda em uma thread separada (`asyncio.to_thread` em `servicos/leitura.py`; `run_in_threadpool` na rota `/api/scan-html`), para o servidor continuar atendendo outras requisições. O painel monta as tabelas só com `textContent`, para que nenhum texto vindo da nota seja interpretado como HTML.
 
 ## Modelo próprio de classificação
 
@@ -46,11 +47,11 @@ Dados de treino, formato do arquivo, regra do limite de certeza, medição e com
 
 Um agente de IA de terminal (por exemplo, Claude Code ou Antigravity) opera o app pela linha de comando, seguindo a skill `.agents/skills/operar-app-terminal/SKILL.md`. O modelo próprio continua classificando tudo; o agente só revisa o que ficou incerto.
 
-1. `ler-nota --link` faz o mesmo que a leitura por link do painel (`ler_nota_pelo_link` em `api_ui/routes.py`).
+1. `ler-nota --link` faz o mesmo que a leitura por link do painel (`ler_nota_pelo_link` em `servicos/leitura.py`).
 2. `revisar` lista os itens "Não identificado" e os de certeza da categoria abaixo de `LIMITE_CERTEZA_BAIXA` (`ai_categorizer/schemas.py`, 0,6), um por descrição. É o mesmo critério do selo "baixa" do painel: a API manda `certeza_baixa` em cada item e o JS não guarda o número.
 3. `classificar` valida a entrada pelo schema `ClassificacaoAgente` (só categorias e grupos NOVA válidos, sem "Não identificado") e grava, numa transação só, em todos os itens com a mesma descrição e no cache, com origem `agente`. A certeza do modelo é apagada nesses itens, porque deixou de valer. O painel mostra "por um agente" na linha de quem classificou e "Agente" na coluna Certeza.
 4. `agente` é a origem de maior prioridade no cache: numa nova leitura do mesmo item, a classificação do agente é reaproveitada, mesmo com um modelo novo.
-5. `resumo --mes` devolve os indicadores do painel (`montar_indicadores` em `api_ui/rotas_indicadores.py`) com o texto do código, sem IA externa. O agente conversa com a pessoa a partir desses números e não grava texto no painel.
+5. `resumo --mes` devolve os indicadores do painel (`montar_indicadores` em `servicos/periodo.py`) com o texto do código, sem IA externa. O agente conversa com a pessoa a partir desses números e não grava texto no painel.
 
 Toda saída é um schema Pydantic (`agente_cli/schemas.py`) em JSON. Os erros também, com `tipo` e código de saída diferente de zero. Só o `ler-nota` usa a internet.
 
@@ -58,7 +59,7 @@ Toda saída é um schema Pydantic (`agente_cli/schemas.py`) em JSON. Os erros ta
 
 Decisões aprovadas pelo usuário em 2026-12-08 ([plano 005](plans/done/005_2026-12-08_feedback_monitoramento.md)). As referências (Guia Alimentar para a População Brasileira, 2014, e POF 2017-2018 do IBGE), com as tabelas e as fontes, estão em [`pesquisa/002_referencias_feedback.md`](pesquisa/002_referencias_feedback.md). Todas as constantes ficam nomeadas em `modules/indicadores/constantes.py`.
 
-**Camadas:** o `storage` faz as consultas (`agregados.py`: valor por mês, categoria, grupo NOVA e tipo; valor por item no mês; valor por mês e categoria do dia 1 até um dia do mês, para a tendência do mês em andamento); o `indicadores` calcula, só com Python puro; o `ai_categorizer` (`feedback.py`) redige o texto a partir dos indicadores prontos; o `api_ui` (`rotas_indicadores.py`) só orquestra.
+**Camadas:** o `storage` faz as consultas (`agregados.py`: valor por mês, categoria, grupo NOVA e tipo; valor por item no mês; valor por mês e categoria do dia 1 até um dia do mês, para a tendência do mês em andamento); o `indicadores` calcula, só com Python puro; o `ai_categorizer` (`feedback.py`) redige o texto a partir dos indicadores prontos; o `servicos` (`periodo.py`) junta as três partes e o `api_ui` (`rotas_indicadores.py`) só expõe as rotas.
 
 **Base dos valores:** a soma dos itens (`itens_nota.valor_total`), não o valor pago da nota. Descontos e acréscimos ficam de fora dos indicadores.
 
@@ -84,7 +85,7 @@ Decisões aprovadas pelo usuário em 2026-12-08 ([plano 005](plans/done/005_2026
 
 **IA externa (cliente único, padrão compatível com a OpenAI):** `feedback.py` chama `POST {IA_BASE_URL}/chat/completions` com `httpx` (sem biblioteca do fornecedor), `Authorization: Bearer {IA_API_KEY}` e `model = IA_MODELO`. Qualquer serviço desse padrão funciona só pelo `.env`; o Gemini, pelo endpoint compatível do Google (`https://generativelanguage.googleapis.com/v1beta/openai`), é um exemplo do `.env.example`. Não há serviço padrão: sem uma das três variáveis (ou com a chave de exemplo `sua_chave_aqui`), nada é chamado. O pedido usa `response_format` do tipo `json_schema` com o schema de `TextoReescritoIA` (`strict: false`, porque nem todo serviço aceita os limites de tamanho do schema no modo estrito); a resposta é validada pelo Pydantic em duas etapas: o envelope (`RespostaChatIA`, `choices[0].message.content`) e o conteúdo (`TextoReescritoIA.model_validate_json`). Tempo limite de 20 s (`TEMPO_LIMITE_IA`). Qualquer falha (rede, status de erro, JSON fora do schema, número inventado) devolve `None` e fica o texto do código.
 
-**Quando a IA externa é chamada:** no período, só no `GET /api/indicadores` do banco real. A simulação (`POST /api/indicadores/simular`) e os dados de exemplo usam sempre o texto do código. O texto reescrito fica na tabela `cache_texto_ia` (`modules/storage/textos_ia.py`), com chave = SHA-256 do que vai no prompt (texto do código e indicadores, em JSON com chaves ordenadas), da versão do prompt (`VERSAO_PROMPT_REESCRITA`), da URL base (`IA_BASE_URL`) e do modelo (`IA_MODELO`): trocar de serviço gera um texto novo. Os mesmos números não chamam a IA externa de novo; nota nova ou perfil alterado mudam o hash e a reescrita é refeita. Falha ou resposta recusada não é guardada. A tabela guarda no máximo 200 textos (os mais antigos saem). A frase da nota não passa pela IA externa. Ela é gravada em `diagnostico_ia` ao ler a nota, mas o painel não usa esse campo: o detalhe da nota (`modules/api_ui/detalhe_nota.py`) recalcula a faixa de destaques e a frase dos itens guardados a cada leitura, então as notas antigas, com o texto longo de antes, também mostram a frase nova, sem migração e sem inventar nada.
+**Quando a IA externa é chamada:** no período, só no `GET /api/indicadores` do banco real. A simulação (`POST /api/indicadores/simular`) e os dados de exemplo usam sempre o texto do código. O texto reescrito fica na tabela `cache_texto_ia` (`modules/storage/textos_ia.py`), com chave = SHA-256 do que vai no prompt (texto do código e indicadores, em JSON com chaves ordenadas), da versão do prompt (`VERSAO_PROMPT_REESCRITA`), da URL base (`IA_BASE_URL`) e do modelo (`IA_MODELO`): trocar de serviço gera um texto novo. Os mesmos números não chamam a IA externa de novo; nota nova ou perfil alterado mudam o hash e a reescrita é refeita. Falha ou resposta recusada não é guardada. A tabela guarda no máximo 200 textos (os mais antigos saem). A frase da nota não passa pela IA externa. Ela é gravada em `diagnostico_ia` ao ler a nota, mas o painel não usa esse campo: o detalhe da nota (`modules/servicos/detalhe_nota.py`) recalcula a faixa de destaques e a frase dos itens guardados a cada leitura, então as notas antigas, com o texto longo de antes, também mostram a frase nova, sem migração e sem inventar nada.
 
 **Privacidade:** os schemas dos indicadores não guardam a renda em reais, só o percentual; por isso a renda nunca chega ao prompt (teste `test_renda_em_reais_nunca_vai_no_prompt`).
 
@@ -168,6 +169,7 @@ O mapa módulo → testes fica em `scripts/gates.py`. O servidor de demonstraç�
 | A IA externa não classifica itens | O modelo próprio é a IA principal; a IA externa fica opcional, só para o texto (Fase 4). |
 | Cache com origem e versão | Classificações antigas ou de um classificador mais fraco não escondem um modelo novo. |
 | Agente de terminal revisa só os itens incertos, por um módulo próprio (`agente_cli`), sem `MODO_IA` | O painel nunca fica com itens pendentes e o app funciona igual sem agente (decisão do usuário, 2026-12-08). |
+| Orquestração comum do painel e do agente em `modules/servicos/`; as interfaces não importam uma à outra | Cada interface muda sem quebrar a outra; o serviço não fala HTTP e cada interface traduz os erros de domínio (Fase 5b; `test_interfaces_nao_importam_uma_a_outra`). |
 | O limite da certeza baixa fica no Python e a API manda `certeza_baixa` ao painel | Um número só para o selo do painel e para a lista do agente. |
 | A classificação do agente é recusada inteira se um item estiver errado | O agente corrige e reenvia; nunca fica uma revisão gravada pela metade. |
 | Testes rápidos com um modelo pequeno treinado na hora | Não dependem do modelo versionado nem de internet; o modelo real é testado no Gate 3. |
