@@ -7,7 +7,6 @@ import numpy as np
 import pytest
 
 from modules.qr_sefaz import QrCodeIlegivel, decoder, decodificar_qr_bytes
-from scripts.dev import comparar_detectores_qr
 from scripts.dev.qr_sintetico import TEXTO_PADRAO, gerar_casos, para_png
 
 CASOS = {caso.nome: caso for caso in gerar_casos()}
@@ -51,11 +50,3 @@ def test_imagem_degradada_demais_da_erro_claro(nome):
 def test_sem_wechat_usa_o_qrcodedetector(monkeypatch, nome):
     monkeypatch.setattr(decoder, "_criar_wechat", lambda: None)
     assert decodificar_qr_bytes(para_png(CASOS[nome].imagem)) == TEXTO_PADRAO
-
-
-@pytest.mark.lento
-def test_comparacao_de_detectores_roda(capsys):
-    assert comparar_detectores_qr.main([]) == 0
-    saida = capsys.readouterr().out
-    assert "WeChatQRCode com modelos" in saida
-    assert "| **Total** |" in saida

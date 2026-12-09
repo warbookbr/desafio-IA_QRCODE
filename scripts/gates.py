@@ -80,7 +80,6 @@ MAPA_TESTES: dict[str, list[str]] = {
     ".githooks/": ["tests/test_gates.py"],
     "mypy.ini": ["tests/test_gates.py"],
     "scripts/dev/qr_sintetico.py": ["tests/test_qr_robustez.py"],
-    "scripts/dev/comparar_detectores_qr.py": ["tests/test_qr_robustez.py"],
     "scripts/dev/servidor_demo.py": ["tests/test_ferramentas_dev.py"],
     "scripts/dev/auditar_interface.py": ["tests/test_ferramentas_dev.py"],
     "scripts/dev/capturar_readme.py": ["tests/test_ferramentas_dev.py"],
@@ -90,7 +89,6 @@ MAPA_TESTES: dict[str, list[str]] = {
         "tests/test_treino.py",
         "tests/test_modelo_proprio.py",
         "tests/test_adicionar_nota_avaliacao.py",
-        "tests/test_descmerc.py",
     ],
 }
 

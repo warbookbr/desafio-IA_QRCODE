@@ -24,7 +24,7 @@ Thumbs.db
 # Saída da auditoria da interface (screenshots e relatório)
 auditoria_interface/
 
-# Dados brutos do treino do modelo próprio (Open Food Facts, ODbL; DESCMERC, CC0; não versionar)
+# Dados brutos do treino do modelo próprio (Open Food Facts, ODbL; não versionar)
 dados_treino/
 
 # Pacote de entrega gerado por scripts/empacotar.py

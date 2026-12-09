@@ -48,7 +48,7 @@ A IA propôs e implementou; as escolhas abaixo foram do autor, como registrado n
 
 Nos dois casos, a regra de decisão foi fixada antes de rodar, e o modelo versionado ficou como estava.
 
-- **Fase 3.5, DESCMERC no treino** (plano 006). A base de descrições de notas fiscais entraria se a categoria melhorasse pelo menos 1 ponto percentual sem piorar o grupo NOVA. A categoria foi de 395 para 398 acertos em 421 (0,7 ponto), o grupo NOVA caiu de 271 para 269 em 331 e os "Não identificado" foram de 6 para 10. Não entrou. O script e o mapa ficaram no repositório para repetir com mais notas reais.
+- **Fase 3.5, DESCMERC no treino** (plano 006). A base de descrições de notas fiscais entraria se a categoria melhorasse pelo menos 1 ponto percentual sem piorar o grupo NOVA. A categoria foi de 395 para 398 acertos em 421 (0,7 ponto), o grupo NOVA caiu de 271 para 269 em 331 e os "Não identificado" foram de 6 para 10. Não entrou. O script e o mapa ficaram no repositório até a Fase 5g, quando saíram para enxugar o projeto; os números continuam no `MODELO_IA.md`.
 - **Fase 3.7, viés de marca no grupo NOVA** (plano 009). Cortes frescos de marcas que também vendem ultraprocessados saíam como ultraprocessados. Linhas novas no treino deram 3 acertos a mais no grupo NOVA (271 para 274 de 331), mas a categoria perdeu 2 (395 para 393 de 421), e a regra pedia que ela não perdesse acertos. Não entrou.
 
 ## Como foi a colaboração

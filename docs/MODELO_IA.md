@@ -53,6 +53,8 @@ Resultado do modelo atual (`2026-12-08-69ed9bef`), com limite de certeza 0,40:
 | Grupo NOVA certo (331 alimentos) | 271 de 331 (82%) |
 | "Não identificado" | 6 de 421 (1%) |
 
+O limite de certeza (0,40, ver abaixo) foi escolhido nesse mesmo conjunto de avaliação que gera estes números, por isso eles ficam um pouco otimistas: num conjunto de notas novas, que o treino nunca usou para nada, o acerto tende a ser um pouco menor.
+
 ### 4. O limite de certeza
 
 O limite é escolhido automaticamente no treino, olhando o conjunto de avaliação. A regra é:
@@ -113,13 +115,6 @@ O `avaliar_modelo.py` mostra cada item com `ok` ou o erro, o que ajuda a descobr
 2. Atualize os números neste guia ("A medição" e "Medição detalhada") e o resumo do `REQ-03` em `docs/BASE_CONTRACT.md`. A Fase 2 do `docs/ROADMAP.md` também cita os números, como registro da fase.
 3. Rode os gates (`scripts/gates.py completo` e `lento`); o teste lento confere que os números gravados no modelo batem com a medição.
 4. Faça o commit dos dois arquivos do modelo (`modules/ai_categorizer/modelo/`) junto com as listas.
-
-Para repetir o experimento com a DESCMERC (por exemplo, depois de acrescentar notas ao conjunto de avaliação):
-
-```
-python scripts/treino/baixar_descmerc.py          # só na primeira vez (9 MB)
-python scripts/treino/experimento_descmerc.py     # ~3 min: compara com e sem; não grava modelo
-```
 
 ## Detalhes técnicos
 
@@ -184,9 +179,9 @@ Medido em 2026-12-08, modelo `2026-12-08-69ed9bef`, com `scripts/treino/avaliar_
 
 ### Experimento com a DESCMERC
 
-Feito em 2026-12-08 (plano 006). Pergunta: as descrições reais de notas fiscais da [DESCMERC](https://github.com/vinidiol/descmerc) melhoram a categoria de gasto? **Resultado: não entrou no modelo.** O modelo versionado continua o `2026-12-08-69ed9bef`.
+Feito em 2026-12-08 (plano 006). Pergunta: as descrições reais de notas fiscais da [DESCMERC](https://github.com/vinidiol/descmerc) melhoram a categoria de gasto? **Resultado: não entrou no modelo.** O modelo versionado continua o `2026-12-08-69ed9bef`. O código do experimento (`baixar_descmerc.py`, `dados_descmerc.py`, `experimento_descmerc.py` e `mapa_ncm.csv`, em `scripts/treino/`) foi removido na Fase 5g; ele continua no histórico do git, e os números ficam registrados aqui.
 
-**A base** (`scripts/treino/baixar_descmerc.py`, licença CC0 1.0, baixada em 2026-12-08):
+**A base** (licença CC0 1.0, baixada em 2026-12-08):
 
 - 1.117.623 linhas, com descrição (`XPROD`), código NCM e um rótulo de especialistas (`Item`). São 1.071.512 descrições distintas (46.111 repetidas) e 771.252 depois da normalização do modelo.
 - Linhas por rótulo: material de construção 325.301; alimentos 296.539; perfumaria e higiene 260.359; material elétrico 89.637; limpeza 84.110; vinhos e outras bebidas alcoólicas 58.422; cachaças 3.255.
@@ -195,7 +190,7 @@ Feito em 2026-12-08 (plano 006). Pergunta: as descrições reais de notas fiscai
 - 158 linhas têm NCM inválido, e os NCM que começam com zero vêm com 7 dígitos.
 - 33 linhas são iguais (depois da normalização) a 14 itens do conjunto de avaliação. O filtro de sempre as tira do treino.
 
-**O mapa** (`scripts/treino/mapa_ncm.csv`, uma linha por rótulo e prefixo de NCM, com o motivo):
+**O mapa** (uma linha por rótulo e prefixo de NCM, com o motivo):
 
 | Rótulo da DESCMERC | Categoria de gasto | Fica de fora |
 |---|---|---|
@@ -207,7 +202,7 @@ Feito em 2026-12-08 (plano 006). Pergunta: as descrições reais de notas fiscai
 
 Depois do mapa sobram 709.604 exemplos distintos: Utilidades e Outros 259.719; Limpeza e Higiene 236.113; Bebidas 72.998; Lanches e Doces 62.931; Alimentação Básica 46.576; Laticínios e Padaria 21.399; Carnes e Proteínas 9.868; Hortifruti, nenhum. Esses exemplos **não têm grupo NOVA** e só entram no ajuste da categoria (`nova=None`; a regressão do grupo NOVA recebe os mesmos exemplos com ou sem a DESCMERC).
 
-**Como foi medido** (`scripts/treino/experimento_descmerc.py`): mesma semente e mesmas fontes atuais, mais uma amostra da DESCMERC com um teto de exemplos por categoria. Dentro da categoria, a cota de cada linha do mapa é proporcional à raiz quadrada do seu tamanho, para os 50 mil vinhos não tomarem o lugar dos sucos em Bebidas. Três tamanhos foram testados, e o tamanho foi escolhido **só nos produtos separados do treino**, por uma regra fixada antes de rodar: entre os tamanhos que não perdem mais de 0,5 ponto nos produtos separados das fontes atuais, o de maior acerto nos exemplos separados da DESCMERC (15% dos grupos de produtos, 13.384 exemplos).
+**Como foi medido:** mesma semente e mesmas fontes atuais, mais uma amostra da DESCMERC com um teto de exemplos por categoria. Dentro da categoria, a cota de cada linha do mapa é proporcional à raiz quadrada do seu tamanho, para os 50 mil vinhos não tomarem o lugar dos sucos em Bebidas. Três tamanhos foram testados, e o tamanho foi escolhido **só nos produtos separados do treino**, por uma regra fixada antes de rodar: entre os tamanhos que não perdem mais de 0,5 ponto nos produtos separados das fontes atuais, o de maior acerto nos exemplos separados da DESCMERC (15% dos grupos de produtos, 13.384 exemplos).
 
 | Exemplos da DESCMERC por categoria | Total da DESCMERC no treino | Categoria, fontes atuais (16.737) | NOVA, fontes atuais (10.670) | Categoria, DESCMERC separada (13.384) |
 |---|---|---|---|---|
@@ -234,7 +229,7 @@ O que o experimento mostra, para a próxima rodada:
 
 - A DESCMERC **diminui os erros** de categoria (de 20 para 13), principalmente em Utilidades e Outros (de 7 para 2) e Limpeza e Higiene (de 2 para 0). Com ela o modelo erra menos e deixa mais itens sem resposta.
 - Sem limite de certeza o ganho seria de 6 itens (1,4 ponto) sem piorar a NOVA. Escolher o limite que mais favorece a DESCMERC seria ajustar o modelo ao conjunto de avaliação, e por isso não foi feito.
-- As diferenças são de poucos itens. Com mais notas reais no conjunto de avaliação o experimento pode dar outro resultado; ele se repete com dois comandos (ver "Retreinar e medir"). Para a DESCMERC entrar, o `treinar_modelo.py` precisa passar a somar a amostra (`amostrar_por_categoria` em `scripts/treino/dados_descmerc.py`) aos exemplos atuais.
+- As diferenças são de poucos itens. Com mais notas reais no conjunto de avaliação o experimento pode dar outro resultado; para repeti-lo, recupere o código do histórico do git (plano 006) e faça o `treinar_modelo.py` somar a amostra aos exemplos atuais.
 
 ### Experimento do viés de marca no grupo NOVA
 

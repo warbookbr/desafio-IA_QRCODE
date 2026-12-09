@@ -108,7 +108,7 @@ Feita em 2026-12-08, com a base completa (`BaseDESC_NCM.zip`, CC0 1.0).
 ## Pendências
 
 - [x] Avaliar a DESCMERC no treino (Fase 3.5 do [roadmap](../ROADMAP.md)): base baixada e medida, mapa NCM → categoria de gasto montado e acerto comparado com e sem ela. Não entrou (ver "Avaliação da DESCMERC").
-- [ ] Repetir o experimento da DESCMERC quando o conjunto de avaliação tiver mais notas reais (`scripts/treino/experimento_descmerc.py`).
+- [ ] Repetir o experimento da DESCMERC quando o conjunto de avaliação tiver mais notas reais (`scripts/treino/experimento_descmerc.py`, removido na Fase 5g; recuperar do histórico do git).
 - [x] Confirmar o Open Food Facts filtrando o Brasil, e quantos produtos têm NOVA (feito com o CSV, não com o Parquet).
 - [x] Rotular os itens reais (gabarito do teste): 421 descrições, rotuladas e revisadas por agentes de IA, com os casos ambíguos decididos pelo autor.
 - [x] Montar a tabela NCM → categoria: feita em `scripts/treino/mapa_ncm.csv`, só para a categoria de gasto. O NCM não define o grupo NOVA.

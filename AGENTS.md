@@ -27,8 +27,6 @@ Execute a partir da raiz do repositório (Windows PowerShell):
 | Auditoria da interface | `.\.venv\Scripts\python.exe scripts/dev/auditar_interface.py` |
 | Atualizar a captura do README | `.\.venv\Scripts\python.exe scripts/dev/capturar_readme.py` → `docs/imagens/painel_resumo.png` |
 | Baixar o recorte do Open Food Facts (só para treinar) | `.\.venv\Scripts\python.exe scripts/treino/baixar_open_food_facts.py` |
-| Baixar a DESCMERC (só para o experimento do plano 006) | `.\.venv\Scripts\python.exe scripts/treino/baixar_descmerc.py` |
-| Comparar o treino com e sem a DESCMERC (não grava modelo) | `.\.venv\Scripts\python.exe scripts/treino/experimento_descmerc.py` |
 | Treinar o modelo próprio | `.\.venv\Scripts\python.exe scripts/treino/treinar_modelo.py` |
 | Medir o modelo no conjunto de avaliação | `.\.venv\Scripts\python.exe scripts/treino/avaliar_modelo.py` |
 | Agente de terminal: ler uma nota | `.\.venv\Scripts\python.exe -m modules.agente_cli ler-nota --link "..."` |
@@ -72,7 +70,7 @@ Cada módulo tem uma única responsabilidade. Não misture.
 2. **Saída estruturada sempre:** a saída de qualquer classificador ou modelo é validada por um schema Pydantic (`schemas.py`). Nunca extraia dados de texto livre do modelo com `split` ou regex. A única exceção é conferir, depois de validar o schema, se o texto reescrito pela IA só cita números que o código calculou; se citar outro, o texto da IA é descartado.
 3. **Funciona sem chave:** sem `IA_BASE_URL`, `IA_API_KEY` ou `IA_MODELO`, ou se a chamada falhar, o diagnóstico usa o texto montado pelo código e tudo segue funcionando. Nenhuma tela pode quebrar por falta de IA.
 4. **Cache com origem e versão:** consulte `cache_classificacao` antes de classificar. A entrada só é reaproveitada se veio de uma origem de prioridade maior (`regras` < `modelo_proprio` < `ia_externa` < `agente`) ou da mesma origem e versão. Ao mudar as regras, troque `VERSAO_REGRAS`; o modelo ganha versão nova a cada treino.
-5. **O app nunca baixa nada:** o treino roda por `scripts/treino/` (baixa o Open Food Facts, licença ODbL) e grava o modelo em `modules/ai_categorizer/modelo/`. Os dados brutos (o recorte e a DESCMERC, que hoje só é usada no experimento do plano 006) ficam em `dados_treino/`, fora do git. Itens do conjunto de avaliação (`tests/fixtures/avaliacao_itens_reais.csv`) nunca entram no treino. O limite de certeza é o de maior saldo (acertos menos erros) com piso de 80% de acerto da categoria; não afrouxe o piso. Guia completo em `docs/MODELO_IA.md`.
+5. **O app nunca baixa nada:** o treino roda por `scripts/treino/` (baixa o Open Food Facts, licença ODbL) e grava o modelo em `modules/ai_categorizer/modelo/`. O recorte bruto fica em `dados_treino/`, fora do git. Itens do conjunto de avaliação (`tests/fixtures/avaliacao_itens_reais.csv`) nunca entram no treino. O limite de certeza é o de maior saldo (acertos menos erros) com piso de 80% de acerto da categoria; não afrouxe o piso. Guia completo em `docs/MODELO_IA.md`.
 6. **Prompts ficam em `modules/ai_categorizer/prompts.py`**, nunca espalhados pelo código.
 7. **A IA explica, o código calcula:** somas, percentuais e indicadores são calculados em Python (`modules/indicadores/`); o modelo só recebe os números prontos para reescrever o texto do código, e um texto com número que não está no do código é descartado.
 8. **A renda nunca vai para a IA externa:** o prompt recebe só percentuais já calculados. Há teste que confere isso.
@@ -99,7 +97,7 @@ Use as ferramentas de `scripts/dev/`, que não precisam de internet nem tocam no
 
 ## Nunca faça
 
-- Commitar `.env`, chaves de API, `data/`, `*.db`, `.venv/`, caches, o pacote de entrega (`dist/`), screenshots da auditoria (`auditoria_interface/`) ou os dados brutos do treino (`dados_treino/`: recorte do Open Food Facts e DESCMERC).
+- Commitar `.env`, chaves de API, `data/`, `*.db`, `.venv/`, caches, o pacote de entrega (`dist/`), screenshots da auditoria (`auditoria_interface/`) ou o recorte bruto do Open Food Facts (`dados_treino/`).
 - Colocar itens do conjunto de avaliação no treino do modelo.
 - Pular o pre-commit com `--no-verify` para esconder um gate falhando.
 - Colocar dados pessoais reais (CPF, nome de consumidor) em fixtures — anonimize antes.

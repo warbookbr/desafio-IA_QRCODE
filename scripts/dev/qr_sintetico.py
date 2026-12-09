@@ -1,9 +1,8 @@
 """Imagens sintéticas de QR Code com degradações típicas de foto de celular.
 
-Usado pelos testes de robustez (`tests/test_qr_robustez.py`) e pela comparação de
-detectores (`scripts/dev/comparar_detectores_qr.py`). Tudo é gerado em memória,
-de forma determinística (mesma semente, mesma imagem), sem fotos reais: a chave
-da nota daria acesso a ela.
+Usado pelos testes de robustez (`tests/test_qr_robustez.py`). Tudo é gerado em
+memória, de forma determinística (mesma semente, mesma imagem), sem fotos reais: a
+chave da nota daria acesso a ela.
 """
 
 from __future__ import annotations
