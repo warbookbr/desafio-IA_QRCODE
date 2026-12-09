@@ -10,7 +10,7 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 | `requirements.txt` | Dependências de execução (inclui `scikit-learn`, usado pelo modelo próprio) | Implementado |
 | `requirements-dev.txt` | Dependências de desenvolvimento: `pytest`, `ruff`, `playwright`, `pytest-cov` | Implementado |
 | `.coveragerc` | Relatório de cobertura do Gate 2: arquivos menos cobertos primeiro, sem meta mínima | Implementado |
-| `pytest.ini` | Marcador `lento` e seleção padrão dos testes rápidos | Implementado |
+| `pytest.ini` | Marcador `lento`, seleção padrão dos testes rápidos e conexão ou arquivo não fechado como erro | Implementado |
 | `ruff.toml` | Regras de verificação e formatação do `ruff` | Implementado |
 | `.gitattributes` | Fim de linha LF no hook; modelos do QR Code e pesos do modelo próprio como binários | Implementado |
 | `.env.example` | Modelo de variáveis de ambiente (`IA_BASE_URL`, `IA_API_KEY`, `IA_MODELO`, `DATABASE_PATH`, `DATABASE_EXEMPLO_PATH`, `APP_PORT`, `MODO_DEMONSTRACAO`, `MODELO_PROPRIO_PASTA`, `PASTA_DADOS_TREINO`) | Implementado |

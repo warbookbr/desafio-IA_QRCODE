@@ -504,3 +504,53 @@ def test_gate_rapido_e_gate_lento_nao_medem_cobertura(monkeypatch):
     assert gates.gate_rapido() == 0
     assert gates.gate_lento() == 0
     assert chamadas == [["tests/test_gates.py"], ["-m", "lento"]]
+
+
+# --- Recurso aberto em teste falha o gate (pytest.ini) -------------------------------
+
+TESTE_CONEXAO = """
+import sqlite3
+
+
+def test_conexao(tmp_path):
+    conn = sqlite3.connect(tmp_path / "x.db")
+    conn.execute("SELECT 1")
+{fim}
+"""
+
+
+def _rodar_teste_isolado(tmp_path, fim: str) -> subprocess.CompletedProcess:
+    pasta = tmp_path / "isolado"
+    pasta.mkdir()
+    (pasta / "test_conexao.py").write_text(TESTE_CONEXAO.format(fim=fim), encoding="utf-8")
+    return subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "-c",
+            str(gates.RAIZ / "pytest.ini"),
+            "--rootdir",
+            str(pasta),
+            str(pasta),
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+
+
+def test_conexao_aberta_em_teste_falha_o_pytest(tmp_path):
+    resultado = _rodar_teste_isolado(tmp_path, "    del conn")
+    assert resultado.returncode != 0
+    assert "unclosed database" in resultado.stdout + resultado.stderr
+
+
+def test_conexao_fechada_em_teste_passa(tmp_path):
+    resultado = _rodar_teste_isolado(tmp_path, "    conn.close()")
+    assert resultado.returncode == 0, resultado.stdout + resultado.stderr
