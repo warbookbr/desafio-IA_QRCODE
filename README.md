@@ -44,7 +44,7 @@ Você precisa do Python 3.11 ou mais novo. Os comandos são para o PowerShell do
    ```
 3. Abra `http://localhost:8000` no navegador.
 
-Para conhecer o app sem ler uma nota de verdade, use **Ver com dados de exemplo**. Nesse modo, **Ler uma nota de exemplo** (área Notas) faz a leitura completa sem internet, com uma página da SEFAZ simulada. Os dados de exemplo ficam num banco separado e nunca se misturam com as suas notas.
+Para conhecer o app sem ler uma nota de verdade, use **Ver com dados de exemplo**. Nesse modo, **Ler uma nota de exemplo** (área Notas) faz a leitura completa sem internet, com uma página da SEFAZ simulada. Os dados de exemplo ficam num banco separado e nunca se misturam com as suas notas. Esse banco é recriado a cada vez que você entra nos dados de exemplo (e ao recarregar a página nesse modo), então a nota de exemplo lida não fica guardada, e o modo vale só na aba do navegador em que foi ligado.
 
 ## Como usar
 
@@ -67,7 +67,7 @@ O painel tem três áreas, no menu do topo.
 
 ## Privacidade
 
-- As notas e o perfil da casa ficam só no banco local, no seu computador.
+- As notas e o perfil da casa ficam só no banco local, no seu computador: o arquivo `data/app.db`, na pasta do app (os dados de exemplo ficam em `data/exemplo.db`). Para usar outro arquivo, defina `DATABASE_PATH`.
 - O app guarda os itens e os valores da nota, não o seu CPF.
 - Com uma IA externa configurada (opcional, qualquer serviço compatível com a OpenAI, como o Gemini), ela só reescreve o texto do resumo do mês salvo, a partir de números já calculados. São enviados só esse texto e os indicadores em percentuais; a renda em reais e os itens das notas nunca são enviados. A simulação do perfil e os dados de exemplo usam sempre o texto do próprio app.
 
@@ -91,11 +91,39 @@ Como o modelo foi criado, quanto acerta e como melhorar: [`docs/MODELO_IA.md`](d
 
 Um agente de IA de terminal (por exemplo, Claude Code ou Antigravity) pode operar o app pela linha de comando. Ele lê a nota, revisa só os itens que o modelo deixou como "Não identificado" ou com certeza baixa e conversa com você sobre as compras a partir dos números do resumo.
 
+Antes dos comandos, aponte `DATABASE_PATH` para um banco de teste, para não misturar os testes com as suas notas. No PowerShell:
+
 ```powershell
-.\.venv\Scripts\python.exe -m modules.agente_cli ler-nota --link "link do QR Code"
+$env:DATABASE_PATH = "$env:TEMP\teste_agente.db"
+```
+
+No Linux ou no macOS:
+
+```bash
+export DATABASE_PATH=/tmp/teste_agente.db
+```
+
+O `revisar` e o `classificar` só têm o que fazer depois de uma nota lida no mesmo banco. Para testar sem internet, comece pela nota de exemplo, a mesma do painel:
+
+```powershell
+.\.venv\Scripts\python.exe -m modules.agente_cli ler-nota --exemplo
 .\.venv\Scripts\python.exe -m modules.agente_cli revisar
 .\.venv\Scripts\python.exe -m modules.agente_cli classificar --arquivo itens.json
-.\.venv\Scripts\python.exe -m modules.agente_cli resumo --mes 2026-12
+.\.venv\Scripts\python.exe -m modules.agente_cli resumo
+```
+
+Com uma nota real, troque `--exemplo` por `--link "link do QR Code"`. O `resumo` aceita `--mes 2026-12`; sem ele, usa o mês atual.
+
+O `itens.json` é uma lista com os itens que o `revisar` mostrou. Use a `descricao_original` exatamente como ele mostra e uma categoria e um grupo NOVA das listas `categorias_validas` e `grupos_nova_validos` que ele devolve:
+
+```json
+[
+  {
+    "descricao_original": "Doce De Leite Santa Clara Pote 400G",
+    "categoria_financeira": "Lanches e Doces",
+    "classificacao_nutricional": "Alimento processado"
+  }
+]
 ```
 
 A saída é sempre JSON. A classificação do agente aparece no painel como "Agente" e vale para as próximas notas com o mesmo item. Peça ao agente para seguir a skill [`.agents/skills/operar-app-terminal/SKILL.md`](.agents/skills/operar-app-terminal/SKILL.md).
