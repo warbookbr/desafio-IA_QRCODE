@@ -2,6 +2,7 @@
 
 import hashlib
 import sqlite3
+from contextlib import closing
 from datetime import date
 from pathlib import Path
 
@@ -43,7 +44,7 @@ def client(bancos) -> TestClient:
 
 def _assinatura(banco: Path) -> str:
     """Conteúdo de todas as tabelas, para provar que o banco real não mudou."""
-    with sqlite3.connect(banco) as conn:
+    with closing(sqlite3.connect(banco)) as conn, conn:
         tabelas = [
             linha[0] for linha in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
         ]
@@ -165,7 +166,7 @@ def test_ler_nota_de_exemplo_grava_so_no_banco_de_exemplo(client, bancos, monkey
     # A data vira a de hoje, para a nota aparecer no mês atual.
     assert nota["data_emissao"].startswith(HOJE.isoformat())
     assert _assinatura(real) == antes
-    with sqlite3.connect(exemplo) as conn:
+    with closing(sqlite3.connect(exemplo)) as conn, conn:
         chaves = [c for (c,) in conn.execute("SELECT chave_acesso FROM notas_fiscais")]
     assert nota["chave_acesso"] in chaves
 

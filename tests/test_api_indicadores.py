@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+from contextlib import closing
 from datetime import date
 from pathlib import Path
 
@@ -273,7 +274,7 @@ def test_salvar_de_novo_substitui_o_perfil(banco):
         "criancas": None,
         "meta_mensal": None,
     }
-    with sqlite3.connect(banco) as conn:
+    with closing(sqlite3.connect(banco)) as conn, conn:
         assert conn.execute("SELECT COUNT(*) FROM perfil_casa").fetchone()[0] == 1
 
 
@@ -298,7 +299,7 @@ def test_perfil_invalido_e_recusado(client, perfil):
 
 def test_banco_antigo_ganha_a_tabela_do_perfil(tmp_path: Path):
     antigo = tmp_path / "antigo.db"
-    with sqlite3.connect(antigo) as conn:
+    with closing(sqlite3.connect(antigo)) as conn, conn:
         conn.execute(
             "CREATE TABLE notas_fiscais (id INTEGER PRIMARY KEY, chave_acesso TEXT, url_origem TEXT,"
             " estabelecimento TEXT, cnpj TEXT, data_emissao TEXT, valor_total REAL,"
