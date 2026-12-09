@@ -22,7 +22,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 3.6.1 | Automações para quem trabalha no projeto (agentes de IA e pessoas) | Concluída | [008](plans/done/008_2026-12-08_automacoes.md) |
 | 3.7 | Corrigir o viés de marca no grupo NOVA do modelo | Concluída (não entrou no modelo) | [009](plans/done/009_2026-12-08_vies_de_marca_nova.md) |
 | 4 | IA externa opcional e plugável | Concluída | [010](plans/done/010_2026-12-08_ia_externa.md) |
-| 5a | Agente de terminal (`agente_cli`), skills e documento de como a IA foi usada | Em andamento | [011](plans/011_2026-12-08_agente_terminal.md) |
+| 5a | Agente de terminal (`agente_cli`), skills e documento de como a IA foi usada | Concluída | [011](plans/done/011_2026-12-08_agente_terminal.md) |
 | 5b | Revisão final da documentação e pacote de entrega | A fazer | — |
 
 ---
@@ -83,7 +83,8 @@ Conexão com qualquer serviço de IA que siga o padrão compatível com OpenAI, 
 Pode correr em paralelo com a Fase 4. Skills em `.agents/skills/`, incluindo uma que permite a um agente de IA de terminal (ex.: Antigravity, Claude Code) operar o programa e analisar as compras pelo chat, e um documento explicando como a IA foi usada na criação do projeto.
 
 Para a camada 3, um módulo próprio, `modules/agente_cli/`, com uma interface de linha de comando de saída em JSON: ler nota, listar os itens para revisão ("Não identificado" e certeza baixa), gravar as classificações feitas pelo agente e consultar os agregados. O módulo só orquestra, como o `api_ui`. Decisões de 2026-12-08: o modelo próprio classifica sempre e o agente só revisa (sem `MODO_IA`); o agente analisa o feedback no chat, a partir dos números do app, e não grava texto. As classificações do agente passam pelos mesmos schemas Pydantic de qualquer outra IA.
-**Pronta quando:** um agente de terminal consegue, só com a skill, ler uma nota, classificar os itens pendentes e consultar os agregados, com testes sem internet.
+**Pronta quando:** um agente de terminal consegue, só com a skill, ler uma nota, classificar os itens pendentes e consultar os agregados, com testes sem internet. ✔
+**Resultado:** `python -m modules.agente_cli` com os comandos `ler-nota`, `revisar`, `classificar` e `resumo`, em JSON; classificações do agente com origem `agente` no painel e no cache; skills `operar-app-terminal` e `ajustar-interface`; `docs/USO_DA_IA.md`. Para a 5b: o `agente_cli` reaproveita funções do `api_ui`, que devem ir para um lugar comum.
 
 ### Fase 5b — Revisão final e entrega
 Depende de todas as outras fases. README, arquitetura e contrato alinhados com o código real e pacote `.zip` limpo.

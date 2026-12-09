@@ -1,8 +1,8 @@
 # Plano 011: Agente de Terminal, Skills e Uso da IA
 
-**Status:** Em andamento
+**Status:** Concluído em 2026-12-08
 **Data:** 2026-12-08
-**Fase do roadmap:** 5a · [ROADMAP](../ROADMAP.md)
+**Fase do roadmap:** 5a · [ROADMAP](../../ROADMAP.md)
 **Requisitos:** `REQ-03`, `REQ-04`, `REQ-05`
 
 ---
