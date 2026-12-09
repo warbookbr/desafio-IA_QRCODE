@@ -4,3 +4,5 @@
 pytest>=8.3.3
 ruff>=0.8.0
 playwright>=1.48.0
+# Relatório de cobertura do Gate 2 (só informativo).
+pytest-cov>=5.0.0

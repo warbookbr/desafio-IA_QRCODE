@@ -27,3 +27,9 @@ dados_treino/
 
 # Pacote de entrega gerado por scripts/empacotar.py
 dist/
+
+# Saída do relatório de cobertura (Gate 2)
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml

@@ -472,3 +472,35 @@ def test_hook_bloqueia_teste_falhando(repo_com_hook):
     resultado = git("commit", "-m", "teste quebrado")
     assert resultado.returncode != 0
     assert "1 failed" in resultado.stdout + resultado.stderr
+
+
+def test_gate_completo_roda_o_pytest_com_relatorio_de_cobertura(monkeypatch):
+    """O Gate 2 passa a cobertura de modules/ e scripts/ ao pytest, só informativa."""
+    chamadas = []
+    monkeypatch.setattr(gates, "_git", lambda *argumentos: [])
+    monkeypatch.setattr(gates, "verificar_arquivos", lambda arquivos: [])
+    monkeypatch.setattr(gates, "problemas_da_documentacao", lambda arquivos: [])
+    monkeypatch.setattr(gates, "rodar_ruff", lambda arquivos: 0)
+    monkeypatch.setattr(gates, "rodar_pytest", lambda argumentos: chamadas.append(argumentos) or 0)
+
+    assert gates.gate_completo() == 0
+    assert len(chamadas) == 1
+    argumentos = chamadas[0]
+    assert "--cov=modules" in argumentos and "--cov=scripts" in argumentos
+    assert any(a.startswith("--cov-report=term") for a in argumentos)
+    assert not any(a.startswith("--cov-fail-under") for a in argumentos)
+    # Ordem dos menos cobertos primeiro, pelo arquivo de configuração da cobertura.
+    configuracao = (gates.RAIZ / ".coveragerc").read_text(encoding="utf-8")
+    assert "sort = Cover" in configuracao
+
+
+def test_gate_rapido_e_gate_lento_nao_medem_cobertura(monkeypatch):
+    chamadas = []
+    monkeypatch.setattr(gates, "rodar_pytest", lambda argumentos: chamadas.append(argumentos) or 0)
+    monkeypatch.setattr(gates, "arquivos_alterados", lambda: ["tests/test_gates.py"])
+    monkeypatch.setattr(gates, "verificar_arquivos", lambda arquivos: [])
+    monkeypatch.setattr(gates, "rodar_ruff", lambda arquivos: 0)
+
+    assert gates.gate_rapido() == 0
+    assert gates.gate_lento() == 0
+    assert chamadas == [["tests/test_gates.py"], ["-m", "lento"]]

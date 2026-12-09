@@ -1,0 +1,5 @@
+# Relatório de cobertura do Gate 2 (pytest-cov), só informativo: sem meta mínima.
+[report]
+# Os arquivos menos cobertos primeiro.
+sort = Cover
+skip_empty = True
