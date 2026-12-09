@@ -26,8 +26,8 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 5b | Revisão final da documentação e pacote de entrega | Concluída | [012](plans/done/012_2026-12-09_revisao_final_entrega.md) |
 | **Marco** | **Entrega inicial concluída em 2026-12-09 (pacote `.zip`). Daqui em diante: iteração e revisão** | — | — |
 | 5c | Ajustes nos testes: testes lentos e instalação limpa no CI, relatório de cobertura | Concluída | [013](plans/done/013_2026-12-09_ajustes_testes.md) |
-| 5d | Uso real: painel só no próprio computador, notas de outros estados e dependências com faixa testada | Em andamento | [014](plans/014_2026-12-09_uso_real.md) |
-| 5e | Processo: fluxo ideal comparado com o fluxo do projeto, e verificações que antecipam problemas | Em andamento | [015](plans/015_2026-12-09_processo.md) |
+| 5d | Uso real: painel só no próprio computador, notas de outros estados e dependências com faixa testada | Concluída | [014](plans/done/014_2026-12-09_uso_real.md) |
+| 5e | Processo: fluxo ideal comparado com o fluxo do projeto, e verificações que antecipam problemas | Concluída | [015](plans/done/015_2026-12-09_processo.md) |
 
 ---
 
@@ -106,11 +106,13 @@ Os testes lentos passam a rodar no GitHub a cada envio para a main; um teste de 
 
 ### Fase 5d — Uso real
 Perguntas de uma revisão experiente que afetam o uso pelo avaliador: (1) o painel escuta em todas as interfaces de rede e não tem login, então quem está na mesma rede vê as notas e a renda; passa a escutar só no próprio computador por padrão, com variável para mudar; (2) todas as notas reais de teste são do RS; pesquisar o formato da página da SEFAZ dos principais estados e testar com páginas anonimizadas; (3) dependências só com versão mínima; fixar uma faixa testada.
-**Pronta quando:** os três pontos estão resolvidos ou, no caso dos estados, documentados com o que foi verificado, e os gates passam.
+**Pronta quando:** os três pontos estão resolvidos ou, no caso dos estados, documentados com o que foi verificado, e os gates passam. ✔
+**Resultado:** Painel em `127.0.0.1` por padrão (`APP_HOST` para abrir na rede); leitor de GO (página em duas etapas) e mensagem clara para leiaute desconhecido; `%7C` só para SP; pesquisa 003 com os estados verificados (RS e GO) e os não verificados; dependências com limite de versão.
 
 ### Fase 5e — Processo
 Uma seção do `docs/USO_DA_IA.md`, pedida pelo autor, compara o fluxo ideal de desenvolvimento (descoberta, requisitos, desenho, protótipo, padrões de qualidade definidos antes, implementação, validação, entrega e iteração) com o fluxo que o projeto seguiu, e aponta o que teria sido antecipado. Junto, as verificações que transformam essas lições em regra automática (por exemplo, recurso aberto em teste passa a falhar o gate).
-**Pronta quando:** o documento existe, as verificações novas estão nos gates e no `AGENTS.md`, e os gates passam.
+**Pronta quando:** o documento existe, as verificações novas estão nos gates e no `AGENTS.md`, e os gates passam. ✔
+**Resultado:** Retrospectiva no `docs/USO_DA_IA.md`, recurso não fechado falha os testes e checklist para código novo no `AGENTS.md`.
 
 ---
 
