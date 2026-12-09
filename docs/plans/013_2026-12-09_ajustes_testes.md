@@ -19,7 +19,7 @@ Fechar uma falha do CI e acrescentar duas verificações que pegam erros que os 
 
 ## Pronto quando
 
-- [ ] O Gate 3 e a instalação limpa rodam no GitHub Actions e passam (conferido por uma execução disparada à mão na branch de trabalho).
+- [x] O Gate 3 e a instalação limpa rodam no GitHub Actions e passam (conferido por uma execução disparada à mão na branch de trabalho: run 48366410707).
 - [x] O script de instalação limpa roda localmente e tem teste.
 - [x] O Gate 2 mostra o relatório de cobertura.
-- [ ] `AGENTS.md`, `INDEX.md`, `docs/ARCHITECTURE.md` e `docs/BASE_CONTRACT.md` atualizados; Gates 2 e 3 passando.
+- [x] `AGENTS.md`, `INDEX.md`, `docs/ARCHITECTURE.md` e `docs/BASE_CONTRACT.md` atualizados; Gates 2 e 3 passando.
