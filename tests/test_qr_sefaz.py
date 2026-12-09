@@ -239,13 +239,22 @@ def test_buscar_nota_na_sefaz(sefaz_simulada):
     assert len(nota.itens) == 6
 
 
-def test_buscar_envia_a_barra_vertical_codificada(sefaz_simulada):
+def test_buscar_codifica_a_barra_vertical_so_em_sp(sefaz_simulada):
     chamadas = sefaz_simulada(
         lambda req: httpx.Response(200, text=ler_fixture("nfce_rs_6_itens.html"))
     )
-    nota = asyncio.run(buscar_e_extrair_nfce(URL_NOTA_6_ITENS))
-    assert "|" not in chamadas[0] and "%7C2%7C1%7C1%7C" in chamadas[0]
-    assert nota.url_origem == URL_NOTA_6_ITENS
+    # RS: o link vai exatamente como veio no QR Code.
+    asyncio.run(buscar_e_extrair_nfce(URL_NOTA_6_ITENS))
+    assert chamadas[0] == URL_NOTA_6_ITENS
+    # SP (UF 35 na chave, host da SEFAZ-SP): o "|" vai como %7C; o link guardado é o original.
+    url_sp = (
+        "https://www.nfce.fazenda.sp.gov.br/qrcode?"
+        "p=35261212345678000199650010000012341000012345|2|1|1|"
+        "0000000000000000000000000000000000000000"
+    )
+    nota = asyncio.run(buscar_e_extrair_nfce(url_sp))
+    assert "|" not in chamadas[1] and "%7C2%7C1%7C1%7C" in chamadas[1]
+    assert nota.url_origem == url_sp
 
 
 def test_buscar_nota_de_goias_segue_a_casca_com_a_mesma_sessao(sefaz_simulada):

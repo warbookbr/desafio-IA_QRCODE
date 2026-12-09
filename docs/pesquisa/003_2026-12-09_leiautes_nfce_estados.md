@@ -47,7 +47,7 @@ Nenhuma página de nota real de pessoa foi aberta. Os portais dos outros estados
 |---|---|---|---|---|
 | RS | `www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx` → portal da SVRS | Nacional (XSLT 2.07) | Verificado (notas reais do projeto) | Sim, com teste |
 | GO | `nfeweb.sefaz.go.gov.br/nfeweb/sites/nfce/danfeNFCe` | Nacional (XSLT 2.05) dentro de casca + XML | Verificado (fixture real, MIT) | Sim, com teste (a partir deste plano) |
-| SP | `www.nfce.fazenda.sp.gov.br/qrcode` | Nacional, segundo terceiros | Não verificado | Provavelmente; o `|` já vai como `%7C` |
+| SP | `www.nfce.fazenda.sp.gov.br/qrcode` | Nacional, segundo terceiros | Não verificado | Provavelmente; em SP o `|` já vai como `%7C` |
 | PR | `www.fazenda.pr.gov.br/nfce/qrcode` | Nacional, segundo terceiros | Não verificado | Provavelmente |
 | ES | `app.sefaz.es.gov.br/ConsultaNFCe/qrcode.aspx` | Nacional, segundo terceiros, atrás de desafio de navegador | Não verificado | Provavelmente não (desafio) |
 | BA | `nfe.sefaz.ba.gov.br/servicos/nfce/qrcode.aspx` | Relatos conflitantes | Não verificado | Desconhecido |
@@ -62,7 +62,7 @@ Nenhuma página de nota real de pessoa foi aberta. Os portais dos outros estados
 ## Decisão
 
 - **GO passa a ser lido.** Quando a página não tem `tabResult` e traz a rota `/nfeweb/sites/nfce/render/html/danfeNFCe?chNFe=<chave>`, o leitor busca essa rota com o mesmo cliente (mesma sessão e a mesma validação de domínio `.gov.br` em cada salto), tira o HTML do XML `<Map>` e usa o parser de sempre. Um `STATUS` de erro vira mensagem clara com o texto da SEFAZ. Fixtures `tests/fixtures/nfce_go_qr.html` e `nfce_go_render.xml`, copiadas do `smartmercado` com a licença em `tests/fixtures/LICENCA_nfce_go.txt`.
-- **O `|` do link vai codificado (`%7C`) em todas as consultas.** É a forma correta pela RFC 3986, o servidor decodifica igual, e evita a recusa relatada em SP. O link guardado na nota continua o original.
+- **Só em SP o `|` do link vai codificado (`%7C`).** Vale quando a chave é de SP (UF 35) ou o host é da SEFAZ-SP, para evitar a recusa relatada pelo firewall de lá. RS, GO e os demais recebem o link exatamente como veio no QR Code, porque o fluxo do RS foi verificado assim e a mudança não foi conferida ao vivo. O link guardado na nota continua o original.
 - **Leiaute desconhecido vira erro claro.** Sem itens e sem código de erro da SEFAZ na página, a mensagem é "Não consegui ler os itens desta nota. O site da SEFAZ do seu estado (UF) pode ter um formato que o app ainda não lê.", com a UF tirada da chave. Com código de erro (por exemplo "902 - ..."), continua a mensagem da SEFAZ.
 - **Nada de fixture inventada** para SP, PR, ES, BA, MG e os outros: os relatos de terceiros vêm de projetos sem licença compatível ou sem a página, e o portal não pôde ser aberto daqui.
 

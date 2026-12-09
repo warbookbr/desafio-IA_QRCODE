@@ -24,7 +24,7 @@ Nenhum teste usa internet: a SEFAZ é simulada (`sefaz_simulada` em `tests/conft
 | Página da SEFAZ sem nota: erro claro e nada é salvo | `test_pagina_de_erro_da_sefaz_vira_erro_claro`, `test_scan_nota_inexistente_nao_e_salva` |
 | Lê a nota real de GO (anonimizada): a página do QR Code é uma casca, e a nota vem de uma segunda rota, na mesma sessão, em XML com o HTML do leiaute nacional | `test_parse_nota_real_de_goias`, `test_buscar_nota_de_goias_segue_a_casca_com_a_mesma_sessao`, `test_casca_da_sefaz_go_sozinha_nao_vira_nota`, `test_resposta_de_erro_da_sefaz_go_vira_erro_claro` |
 | Página de leiaute desconhecido (outro estado): avisa que o formato ainda não é lido, com a UF da chave, sem inventar dados | `test_leiaute_desconhecido_diz_que_o_formato_nao_e_lido` |
-| O `\|` do link vai codificado (`%7C`) na consulta; o link guardado é o original | `test_buscar_envia_a_barra_vertical_codificada` |
+| Só em SP (UF 35 ou host da SEFAZ-SP) o `\|` do link vai codificado (`%7C`); RS e os demais recebem o link exatamente como veio; o link guardado é o original | `test_buscar_codifica_a_barra_vertical_so_em_sp` |
 | Sem data de emissão: recusa em vez de inventar | `test_nota_sem_data_de_emissao_nao_inventa_data` |
 | SEFAZ fora do ar, lenta ou bloqueando: mensagem própria | `test_buscar_sefaz_*`, `test_scan_sefaz_fora_do_ar` |
 | Imagem ilegível ou sem QR Code: mensagem própria | `test_decodificar_*`, `test_scan_imagem_sem_qr_code`, `test_imagem_degradada_demais_da_erro_claro` |

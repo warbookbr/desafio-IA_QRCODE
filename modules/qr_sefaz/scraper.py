@@ -2,7 +2,7 @@
 
 import re
 from datetime import datetime
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import httpx
 from bs4 import BeautifulSoup
@@ -276,13 +276,20 @@ def html_da_resposta_go(conteudo: str) -> str:
     )
 
 
+def _host_de_sp(url: str) -> bool:
+    host = (urlparse(url).hostname or "").lower()
+    return host == "fazenda.sp.gov.br" or host.endswith(".fazenda.sp.gov.br")
+
+
 async def buscar_e_extrair_nfce(url: str, timeout: float = 15.0) -> NotaFiscalExtraida:
     """Consulta a URL da SEFAZ e retorna os dados estruturados da NFC-e."""
     url_valida = validar_url_sefaz(url)
     chave = extrair_chave_acesso(url_valida)
-    # O "|" do parâmetro p vai codificado (%7C), como manda a RFC 3986; o firewall da
-    # SEFAZ-SP recusa o caractere cru (pesquisa 003). O servidor decodifica igual.
-    url_requisicao = url_valida.replace("|", "%7C")
+    # Só para SP: o firewall da SEFAZ-SP recusa o "|" cru no parâmetro p (pesquisa 003).
+    # Nos demais estados o link vai exatamente como veio no QR Code.
+    url_requisicao = url_valida
+    if _uf_da_nota(chave, url_valida) == "SP" or _host_de_sp(url_valida):
+        url_requisicao = url_valida.replace("|", "%7C")
 
     try:
         async with httpx.AsyncClient(
