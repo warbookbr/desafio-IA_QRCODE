@@ -489,6 +489,51 @@ def problemas_dos_planos(raiz: Path = RAIZ) -> list[str]:
     return problemas
 
 
+TITULO_CRITERIOS = "## Critérios de aceite"
+PADRAO_ITEM_LISTA = re.compile(r"^\s*(?:[-*]|\d+[.)])\s+(.*)$")
+PADRAO_DADO = re.compile(r"\bdad[oa]s?\b", re.IGNORECASE)
+PADRAO_QUANDO = re.compile(r"\bquando\b", re.IGNORECASE)
+PADRAO_ENTAO = re.compile(r"\bent[ãa]o\b", re.IGNORECASE)
+
+
+def problemas_dos_criterios_de_aceite(raiz: Path = RAIZ) -> list[str]:
+    """Todo plano ativo tem a seção "Critérios de aceite" com itens "dado, quando, então".
+
+    Só os planos da raiz de docs/plans/; os de done/, drafts/ e frozen/ não são conferidos.
+    """
+    problemas = []
+    for caminho in sorted((raiz / PASTA_PLANOS).glob("*.md")):
+        if caminho.name == "README.md":
+            continue
+        relativo = f"{PASTA_PLANOS}/{caminho.name}"
+        secao: list[str] | None = None
+        for linha in caminho.read_text(encoding="utf-8").splitlines():
+            if linha.startswith("## "):
+                if secao is not None:
+                    break
+                if linha.strip().lower() == TITULO_CRITERIOS.lower():
+                    secao = []
+            elif secao is not None:
+                item = PADRAO_ITEM_LISTA.match(linha)
+                if item:
+                    secao.append(item.group(1))
+        if secao is None:
+            problemas.append(
+                f'{relativo}: falta a seção "{TITULO_CRITERIOS}" (itens no formato dado, '
+                "quando, então), antes do código."
+            )
+            continue
+        if not secao:
+            problemas.append(f'{relativo}: a seção "{TITULO_CRITERIOS}" não tem nenhum item.')
+        for numero, item in enumerate(secao, 1):
+            if not all(p.search(item) for p in (PADRAO_DADO, PADRAO_QUANDO, PADRAO_ENTAO)):
+                problemas.append(
+                    f"{relativo}: o critério de aceite {numero} não está no formato "
+                    '"dado ..., quando ..., então ...".'
+                )
+    return problemas
+
+
 def problemas_da_documentacao(versionados: list[str], raiz: Path = RAIZ) -> list[str]:
     return (
         problemas_do_index(versionados, raiz)
@@ -497,6 +542,7 @@ def problemas_da_documentacao(versionados: list[str], raiz: Path = RAIZ) -> list
         + variaveis_fora_do_env_exemplo(raiz)
         + problemas_do_mapa(raiz)
         + problemas_dos_planos(raiz)
+        + problemas_dos_criterios_de_aceite(raiz)
     )
 
 

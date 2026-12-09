@@ -392,6 +392,58 @@ def test_planos_e_roadmap_incoerentes(tmp_path, opcoes, trecho):
     assert len(problemas) == 1 and trecho in problemas[0], problemas
 
 
+PLANO_COM_CRITERIOS = """# Plano 002
+
+## Critérios de aceite
+
+1. **Leitura.** Dado um link válido, quando o leitor busca a nota, então devolve os itens.
+- Dadas duas notas iguais, quando a segunda chega, então ela não é salva de novo.
+
+## Como fazer
+
+1. Qualquer coisa sem o formato.
+"""
+
+
+def test_plano_ativo_com_criterios_de_aceite_passa(tmp_path):
+    _planos(tmp_path)
+    _criar(tmp_path, "docs/plans/002_atual.md", PLANO_COM_CRITERIOS)
+    assert gates.problemas_dos_criterios_de_aceite(tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    "conteudo, trecho",
+    [
+        ("# Plano 002\n\n## Objetivo\n\nAlgo.\n", "falta a seção"),
+        ("# Plano 002\n\n## Critérios de aceite\n\nTexto solto.\n", "não tem nenhum item"),
+        (
+            "## Critérios de aceite\n\n1. Dado X, quando Y, então Z.\n2. O leitor funciona.\n",
+            "critério de aceite 2 não está no formato",
+        ),
+    ],
+    ids=["sem-secao", "secao-vazia", "item-fora-do-formato"],
+)
+def test_plano_ativo_sem_criterios_de_aceite_e_apontado(tmp_path, conteudo, trecho):
+    _planos(tmp_path)
+    _criar(tmp_path, "docs/plans/002_atual.md", conteudo)
+    problemas = gates.problemas_dos_criterios_de_aceite(tmp_path)
+    assert len(problemas) == 1 and trecho in problemas[0], problemas
+    assert problemas[0].startswith("docs/plans/002_atual.md")
+
+
+def test_planos_concluidos_e_readme_nao_precisam_de_criterios(tmp_path):
+    _planos(tmp_path, ativos=())
+    _criar(tmp_path, "docs/plans/done/001_base.md", "# Antigo\n\nSem a seção.\n")
+    _criar(tmp_path, "docs/plans/drafts/003_rascunho.md", "# Rascunho\n")
+    assert gates.problemas_dos_criterios_de_aceite(tmp_path) == []
+
+
+def test_gate_completo_aponta_plano_sem_criterios(tmp_path):
+    _planos(tmp_path)
+    problemas = gates.problemas_da_documentacao([], tmp_path)
+    assert any("002_atual.md: falta a seção" in p for p in problemas), problemas
+
+
 @pytest.mark.skipif(not (gates.RAIZ / ".git").exists(), reason="fora de um repositório git")
 def test_documentacao_do_repositorio_atual_passa():
     assert gates.problemas_da_documentacao(gates._git("ls-files")) == []
