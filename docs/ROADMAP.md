@@ -23,7 +23,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 3.7 | Corrigir o viés de marca no grupo NOVA do modelo | Concluída (não entrou no modelo) | [009](plans/done/009_2026-12-08_vies_de_marca_nova.md) |
 | 4 | IA externa opcional e plugável | Concluída | [010](plans/done/010_2026-12-08_ia_externa.md) |
 | 5a | Agente de terminal (`agente_cli`), skills e documento de como a IA foi usada | Concluída | [011](plans/done/011_2026-12-08_agente_terminal.md) |
-| 5b | Revisão final da documentação e pacote de entrega | Em andamento | [012](plans/012_2026-12-09_revisao_final_entrega.md) |
+| 5b | Revisão final da documentação e pacote de entrega | Concluída | [012](plans/done/012_2026-12-09_revisao_final_entrega.md) |
 
 ---
 
@@ -88,7 +88,8 @@ Para a camada 3, um módulo próprio, `modules/agente_cli/`, com uma interface d
 
 ### Fase 5b — Revisão final e entrega
 Depende de todas as outras fases. README, arquitetura e contrato alinhados com o código real e pacote `.zip` limpo.
-**Pronta quando:** uma pessoa que nunca viu o projeto consegue rodá-lo seguindo apenas o README, e o zip não contém arquivos temporários.
+**Pronta quando:** uma pessoa que nunca viu o projeto consegue rodá-lo seguindo apenas o README, e o zip não contém arquivos temporários. ✔
+**Resultado:** `modules/servicos/` separa a orquestração do painel e do agente de terminal; documentação conferida contra o código; `scripts/empacotar.py` gera o zip só com os arquivos versionados. Um agente sem contexto rodou o projeto a partir do zip seguindo só o README, e os pontos que ele apontou foram corrigidos (inclusive o `ler-nota --exemplo`, para usar o agente de terminal sem internet).
 
 ---
 

@@ -1,8 +1,8 @@
 # Plano 012: Revisão Final e Entrega
 
-**Status:** Em andamento
+**Status:** Concluído em 2026-12-09
 **Data:** 2026-12-09
-**Fase do roadmap:** 5b · [ROADMAP](../ROADMAP.md)
+**Fase do roadmap:** 5b · [ROADMAP](../../ROADMAP.md)
 **Requisitos:** todos (`REQ-01` a `REQ-05`)
 
 ---
