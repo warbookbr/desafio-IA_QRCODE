@@ -28,7 +28,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 5c | Ajustes nos testes: testes lentos e instalação limpa no CI, relatório de cobertura | Concluída | [013](plans/done/013_2026-12-09_ajustes_testes.md) |
 | 5d | Uso real: painel só no próprio computador, notas de outros estados e dependências com faixa testada | Concluída | [014](plans/done/014_2026-12-09_uso_real.md) |
 | 5e | Processo: fluxo ideal comparado com o fluxo do projeto, e verificações que antecipam problemas | Concluída | [015](plans/done/015_2026-12-09_processo.md) |
-| 5f | Pendências de prioridade alta: nota cancelada recusada, critérios de aceite nos planos e checagem de tipos | Em andamento | [016](plans/016_2026-12-09_prioridade_alta.md) |
+| 5f | Pendências de prioridade alta: nota cancelada recusada, critérios de aceite nos planos e checagem de tipos | Concluída | [016](plans/done/016_2026-12-09_prioridade_alta.md) |
 
 ---
 
@@ -118,7 +118,8 @@ Uma seção do `docs/USO_DA_IA.md`, pedida pelo autor, compara o fluxo ideal de 
 ### Fase 5f — Pendências de prioridade alta
 Três pendências que mais pesam no uso e na avaliação: o leitor recusa nota cancelada ou denegada em vez de somar no gasto; todo plano novo traz critérios de aceite no formato "dado, quando, então" antes do código (a parte do desenvolvimento guiado por especificação que faltou), com verificação no Gate 2; e a checagem de tipos (`mypy`) entra no Gate 2.
 A verificação de SP, PR e MG com notas reais não entra nesta fase: depende de notas reais do autor e fica nos extras.
-**Pronta quando:** os critérios de aceite do plano 016 têm teste, a checagem de tipos passa no Gate 2 e os gates 2 e 3 passam.
+**Pronta quando:** os critérios de aceite do plano 016 têm teste, a checagem de tipos passa no Gate 2 e os gates 2 e 3 passam. ✔
+**Resultado:** nota cancelada ou denegada recusada com erro claro (marcadores do manual da ENCAT, ainda não conferidos numa página real), critérios de aceite obrigatórios nos planos ativos e `mypy` no Gate 2.
 
 ---
 

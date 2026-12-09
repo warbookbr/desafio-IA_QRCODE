@@ -1,8 +1,8 @@
 # Plano 016: Pendências de prioridade alta
 
-**Status:** Em andamento
+**Status:** Concluído em 2026-12-09
 **Data:** 2026-12-09
-**Fase do roadmap:** 5f · [ROADMAP](../ROADMAP.md)
+**Fase do roadmap:** 5f · [ROADMAP](../../ROADMAP.md)
 **Requisitos:** REQ-02 e apoio a todos
 
 ---
