@@ -60,6 +60,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `THIRD-PARTY-NOTICES.md` | Licenças das dependências que vão no build (gerado) |
 | `tools/verificar_arquitetura.mjs` | Todo `regras/` e o contrato puros; minijogo não importa outro minijogo nem o núcleo fora do contrato |
 | `tools/verificar_indice.mjs` | Todo arquivo versionado no índice do seu módulo ou neste |
+| `tools/verificar_planos.mjs` | Todo plano ativo em `planos/` com critérios de aceite "dado, quando, então" |
 | `tools/verificar_peso.mjs` | Peso do build contra o limite |
 | `tools/licencas.mjs` | Gera e confere os avisos de licença |
 | `tools/inspecionar.mjs` | Harness: abre o jogo sem tela, screenshots, erros |
