@@ -19,7 +19,7 @@ Um comando, `npm run evals`, roda os evals de cada módulo (hoje só os robôs d
 
 ## Decisões
 
-- **Interface por convenção.** Todo `src/**/robos/eval.js` é um eval. O módulo é o caminho entre `src/` e `/robos` (`nucleo`, `minijogos/corrida-do-carrinho`). O arquivo exporta `avaliar({ semente })`, que devolve (ou promete) `{ metricas }`: um objeto `nome → { valor, minimo?, maximo?, melhor?, descricao }`. Nome em minúsculas com `_`; `valor` número finito; `minimo` e `maximo` opcionais (limites inclusivos, `minimo <= maximo`); `melhor` diz para que lado a métrica melhora e é o que define regressão. Sem `melhor`, a métrica só é acompanhada.
+- **Interface por convenção.** Todo `src/**/robos/eval.js` é um eval. O módulo é o caminho entre `src/` e `/robos` (`nucleo`, `minijogos/corrida-do-carrinho`). O arquivo exporta `avaliar({ semente })`, que devolve (ou promete) `{ metricas }`: um objeto `nome → { valor, minimo?, maximo?, melhor?, descricao }`. Nome em minúsculas com `_`; `valor` número finito; `minimo` e `maximo` opcionais (limites inclusivos, `minimo <= maximo`); `melhor` diz para que lado a métrica melhora e é o que define regressão. Sem `melhor`, a métrica só é acompanhada. O executor roda no Node puro, fora do Vite: `robos/` segue as regras das pastas puras (gate de arquitetura) e JSON é importado com `with { type: "json" }`; cada eval tem 30 s (`--tempo-limite-ms`).
 - **Limites vêm do módulo e provam algo.** Os números do mês podem mudar, então os limites não usam valores de renda e contas: contagens de meses em que um robô saiu do próprio comportamento (máximo 0), frações de partidas (mínimo 1) e margens em fração da renda ou em pontos de saúde, com o mínimo na metade do valor de hoje (o déficit do gastador usa a margem de 10% da renda do núcleo 2). As oito mutações dos robôs que o teste dos robôs barra (gastador sem passeio ou com um lanche só, equilibrado com lanche, reserva de 1 centavo, poupador com meia cesta ou sem cesta, 1 a 2 tentações e sorteio constante) também reprovam a conferência, num teste que aplica cada uma numa cópia de `src/`. Patrimônio e saúde médios entram sem limite, só para acompanhar.
 - **O CI só confere; só o orquestrador grava, na `jogo`.** Gravar no CI faria o histórico crescer a cada push, sem commit que o guarde. Gravar nas branches de frente faria duas frentes em paralelo conflitarem sempre em `evals/` (as duas acrescentam depois da mesma linha) e a ordem do merge decidiria qual é a "rodada anterior". Por isso `evals/` é ponto quente: depois de cada merge na `jogo`, o orquestrador roda `npm run evals` lá e faz o commit da rodada. As frentes só rodam a conferência (dentro de `npm run gates`), que compara com a última rodada guardada só para mostrar na saída. O executor recusa gravar fora da `jogo`; `--fora-da-jogo` existe só para os testes.
 - **Regressão aponta, limite barra.** Uma métrica que piora sem sair do limite pode ser uma troca consciente (o núcleo mudou um valor); ela aparece no relatório e na saída, e quem decide é a revisão. O que barra é sair do limite declarado. Afrouxar um limite aparece no relatório, para a revisão ver (regra 11 do `AGENTS.md`).
@@ -50,3 +50,19 @@ Um comando, `npm run evals`, roda os evals de cada módulo (hoje só os robôs d
 | 5. Métrica fora do limite reprova | `tests/unidade/evals.test.js` |
 | 6. O CI só confere | `tests/unidade/evals.test.js` |
 | 7. Eval do núcleo pelos robôs que já existem | `tests/unidade/evals.test.js` |
+
+## Revisão do PR #12
+
+| Achado | Correção | Teste |
+|---|---|---|
+| 1. CRLF no Windows | `evals/* text eol=lf` no `.gitattributes` e CRLF normalizado antes de comparar | `tests/unidade/evals.test.js` (histórico e relatório em CRLF; atributo do git) |
+| 2. Frentes conflitam em `evals/` | Só a `jogo` grava (`--fora-da-jogo` só para testes); a rodada desta branch saiu do histórico | `tests/unidade/evals.test.js` (outra branch, `HEAD` destacado, `jogo`; histórico da branch igual ao da base) |
+| 3. Promessa que nunca resolve | Limite de tempo por eval e código de saída 1 até o fim bem-sucedido | `tests/unidade/evals.test.js` (promessa pendente, `process.exit()` no eval) |
+| 4. Rodada gravada que não se lê | Nome de pasta conferido antes de rodar; `validarRodada` antes de gravar e na conferência | `tests/unidade/evals.test.js` |
+| 5. Limites frouxos no núcleo | Comportamento mês a mês, reserva, déficit e margens com folga real | `tests/unidade/evals.test.js` (8 mutações dos robôs reprovam a conferência) |
+| 6. JSON e `robos/` fora do gate | `robos/` como pasta pura e atributo de JSON exigido | `tests/unidade/verificar_arquitetura.test.js` |
+| 7. Sementes diferentes comparadas | Regressão só contra a rodada anterior da mesma semente; semente na coluna | `tests/unidade/evals.test.js` |
+| 8. Mutações sobreviventes | Testes para cada uma (a de limite removido virando `null` é equivalente: `null < n` é verdadeiro) | `tests/unidade/evals.test.js` |
+| 9. Conferência exige git | Só a gravação consulta o git | `tests/unidade/evals.test.js` |
+| 10. Link simbólico | `realpathSync` nos dois lados, em todos os `tools/*.mjs` | `tests/unidade/evals.test.js` |
+| 11. Custo dos testes | Executor testado com módulos falsos; os evals do repositório rodam uma vez | `tests/unidade/evals.test.js` |
