@@ -24,6 +24,8 @@ import {
   iniciarPartida,
   inicioDoProximoMes,
 } from "../regras/mes.js";
+import { partidasQueCabem } from "../regras/consequencias.js";
+import { VALORES_DAS_CONSEQUENCIAS } from "../regras/valores_das_consequencias.js";
 import { COMPRAS_PLANEJADAS_CENTAVOS, VALORES_DO_MES } from "../regras/valores_do_mes.js";
 
 // Compras de comida planejadas: o valor e a origem ficam em regras/valores_do_mes.js;
@@ -68,6 +70,24 @@ function cesta(pagoCentavos, precoCestaCentavos) {
 
 const lanche = (valor) => resultado("Lanche por impulso", valor, -2, "Pediu um lanche por impulso.");
 const passeio = (valor) => resultado("Passeio da família", valor, 0, "Passeou com a família.");
+
+/**
+ * Partida de recuperação (como o corredor da feira): não mexe no dinheiro, dá
+ * +1 de saúde e custa a energia de uma partida. Os três robôs querem jogar
+ * todas as que puderem; quem decide quantas cabem é a energia do mês, que vem
+ * da saúde do mês anterior.
+ */
+export const PARTIDA_DE_RECUPERACAO = Object.freeze({
+  minijogo: "recuperacao-do-robo",
+  variacaoSaude: 1,
+  resumo: "Correu pela feira.",
+  custoEnergia: VALORES_DAS_CONSEQUENCIAS.custoEnergiaPartida.valor,
+});
+
+function recuperacao() {
+  const { minijogo, variacaoSaude, resumo } = PARTIDA_DE_RECUPERACAO;
+  return { minijogo, variacaoDinheiroCentavos: 0, variacaoSaude, itens: [], resumo };
+}
 
 /** Imprevisto do cenário dos robôs: um eletrodoméstico quebrado, exemplo do Caderno de Educação Financeira do Banco Central. */
 export const IMPREVISTO_DOS_ROBOS = Object.freeze({ descricao: "A geladeira quebrou.", valorCentavos: 60000 });
@@ -115,7 +135,8 @@ function exigir(aplicado) {
  * `saldoInicialCentavos` muda o saldo antes da primeira renda,
  * `dividaInicialCentavos` começa a partida com dívida no cartão, `valores` troca a renda e as contas e `imprevistos` traz um
  * imprevisto por número do mês (`{ 4: IMPREVISTO_DOS_ROBOS }`), que chega depois
- * das compras. Lança erro se alguma ação do robô for recusada.
+ * das compras. Depois das compras, o robô joga as partidas de recuperação que a
+ * energia do mês permite, pagando o custo de energia. Lança erro se alguma ação do robô for recusada.
  */
 export function jogarMeses(
   robo,
@@ -130,6 +151,10 @@ export function jogarMeses(
     const { guardarCentavos, resultados } = robo(estado, sortearMes(estado.semente));
     if (guardarCentavos > 0) mes = exigir(guardarNaReserva(mes, guardarCentavos));
     for (const resultado of resultados) mes = exigir(aplicarResultado(mes, resultado));
+    const { custoEnergia } = PARTIDA_DE_RECUPERACAO;
+    for (let partida = partidasQueCabem(mes.energia, custoEnergia); partida > 0; partida -= 1) {
+      mes = exigir(aplicarResultado(mes, recuperacao(), { custoEnergia }));
+    }
     if (Object.hasOwn(imprevistos, mes.mes)) mes = exigir(aplicarImprevisto(mes, { ...imprevistos[mes.mes] }));
     const balanco = fecharMes(mes);
     balancos.push(balanco);

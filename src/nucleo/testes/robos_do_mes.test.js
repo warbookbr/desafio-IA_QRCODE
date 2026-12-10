@@ -5,7 +5,8 @@
 import { describe, expect, it } from "vitest";
 import { sementeDoMes } from "../regras/mes.js";
 import { VALORES_DO_MES, totalContasCentavos } from "../regras/valores_do_mes.js";
-import { IMPREVISTO_DOS_ROBOS, RESERVA_DO_POUPADOR_CENTAVOS, ROBOS_DO_MES, jogarMeses, sortearMes } from "../robos/robos_do_mes.js";
+import { VALORES_DAS_CONSEQUENCIAS } from "../regras/valores_das_consequencias.js";
+import { IMPREVISTO_DOS_ROBOS, PARTIDA_DE_RECUPERACAO, RESERVA_DO_POUPADOR_CENTAVOS, ROBOS_DO_MES, jogarMeses, sortearMes } from "../robos/robos_do_mes.js";
 
 const SEMENTES = Array.from({ length: 50 }, (_, i) => i + 1);
 const MESES = 6;
@@ -105,9 +106,10 @@ describe("robôs do mês", () => {
     expect(gastador).toBeLessThan(poupador);
     expect(gastador).toBeLessThan(equilibrado);
     const [cheio] = jogarMeses(ROBOS_DO_MES.equilibrado, { semente: 5, meses: 1, saldoInicialCentavos: 500000 });
-    expect(cheio.variacaoSaudeDoMes).toBe(3);
+    // Cesta completa dá +3; as 5 partidas de recuperação do mês 1 (energia 100) dão +5.
+    expect(cheio.variacaoSaudeDoMes).toBe(3 + 5);
     const [vazio] = jogarMeses(ROBOS_DO_MES.equilibrado, { semente: 5, meses: 1, dividaInicialCentavos: 200000 });
-    expect(vazio.variacaoSaudeDoMes).toBe(-3);
+    expect(vazio.variacaoSaudeDoMes).toBe(-3 + 5);
   });
 
   it("margem do eval: com R$ 300,00 a mais de renda, o gastador ainda fecha negativo na média", () => {
@@ -132,6 +134,25 @@ describe("robôs do mês com as consequências", () => {
         expect(balancos.reduce((soma, b) => soma + b.jurosCartaoCentavos, 0)).toBeGreaterThan(0);
         expect(balancos.at(-1).patrimonioCentavos).toBeLessThan(0);
       }
+    }
+  });
+
+  it("juros sobre juros: a dívida do gastador passa da soma dos déficits mais os juros simples sobre eles", () => {
+    // Déficit do mês: o que ele gastou além da sobra. Sem juros, a dívida do
+    // mês 6 seria a soma dos déficits; com juros simples (a 9,5%, a taxa mais
+    // baixa do cartão, sobre os déficits acumulados), um pouco mais. Juros
+    // sobre juros (15% e 9,5% sobre a dívida que já tem juros) dão mais que isso.
+    const taxaMinima = 0.095; // fixa no teste: o critério 1 confere que é a taxa dos valores
+    for (const balancos of normal.gastador) {
+      let deficits = 0;
+      let jurosSimples = 0;
+      for (const b of balancos) {
+        jurosSimples += taxaMinima * Math.max(0, deficits);
+        deficits += -b.gastosCentavos - SOBRA;
+      }
+      const ultimo = balancos.at(-1);
+      const divida = ultimo.foiParaOCartaoCentavos + ultimo.parceladoCentavos;
+      expect(divida).toBeGreaterThan(deficits + jurosSimples);
     }
   });
 
@@ -170,7 +191,8 @@ describe("robôs do mês com as consequências", () => {
     const [gastador, poupador, equilibrado] = ["gastador", "poupador", "equilibrado"].map((n) => media(finais(normal, n).map((b) => b.energiaDoProximoMes)));
     expect(gastador).toBeLessThan(poupador);
     expect(gastador).toBeLessThan(equilibrado);
-    expect(finais(normal, "gastador").every((b) => b.energiaDoProximoMes === 60)).toBe(true);
+    expect(finais(normal, "gastador").every((b) => b.energiaDoProximoMes <= 80)).toBe(true);
+    expect(finais(normal, "poupador").filter((b) => b.energiaDoProximoMes < 100)).toEqual([]);
   });
 
   it("num imprevisto de R$ 600,00 no mês 4, a reserva do poupador cobre e ele nunca vai para o cartão", () => {
@@ -200,6 +222,26 @@ describe("robôs do mês com as consequências", () => {
       // Sem teto, 9,5% ao mês sobre a dívida inteira passaria de R$ 10 bilhões; com o teto, fica abaixo de R$ 1 milhão.
       expect(balancos.at(-1).patrimonioCentavos).toBeGreaterThan(-100_000_000);
       expect(balancos.at(-1).patrimonioCentavos).toBeLessThan(balancos[119].patrimonioCentavos);
+    }
+  });
+
+  it("os robôs pagam energia pelas partidas de recuperação e só jogam as que cabem: o gastador joga menos que o poupador", () => {
+    expect(PARTIDA_DE_RECUPERACAO.custoEnergia).toBe(VALORES_DAS_CONSEQUENCIAS.custoEnergiaPartida.valor);
+    const partidas = (balancos) => balancos.reduce((soma, b) => soma + b.resumos.filter((r) => r === PARTIDA_DE_RECUPERACAO.resumo).length, 0);
+    for (let i = 0; i < SEMENTES.length; i += 1) {
+      const [gastador, poupador] = [normal.gastador[i], normal.poupador[i]];
+      for (const balancos of [gastador, poupador]) {
+        let energiaDoMes = 100;
+        for (const b of balancos) {
+          // Cada partida desconta o custo, e o robô joga até a energia não dar outra.
+          expect(b.energia).toBe(energiaDoMes - PARTIDA_DE_RECUPERACAO.custoEnergia * partidas([b]));
+          expect(b.energia).toBeLessThan(PARTIDA_DE_RECUPERACAO.custoEnergia);
+          energiaDoMes = b.energiaDoProximoMes;
+        }
+      }
+      expect(partidas(gastador)).toBeLessThan(partidas(poupador));
+      // Mês 1: todos começam com energia 100, então jogam 5; depois, a saúde decide.
+      expect(partidas([gastador[0]])).toBe(5);
     }
   });
 });
