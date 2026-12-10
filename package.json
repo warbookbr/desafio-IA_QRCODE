@@ -13,15 +13,17 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "teste": "vitest run tests/unidade",
-    "teste:navegador": "vitest run tests/navegador",
+    "teste": "vitest run --project unidade",
+    "teste:navegador": "vitest run --project navegador",
     "verificar:arquitetura": "node tools/verificar_arquitetura.mjs",
+    "verificar:indice": "node tools/verificar_indice.mjs",
+    "verificar:planos": "node tools/verificar_planos.mjs",
     "verificar:peso": "node tools/verificar_peso.mjs",
     "licencas:gerar": "node tools/licencas.mjs --gerar",
     "verificar:licencas": "node tools/licencas.mjs --conferir",
     "inspecionar": "node tools/inspecionar.mjs",
     "gates:rapido": "npm run lint && npm run teste",
-    "gates": "npm run gates:rapido && npm run verificar:arquitetura && npm run verificar:licencas && npm run build && npm run verificar:peso && npm run teste:navegador && npm run inspecionar"
+    "gates": "npm run gates:rapido && npm run verificar:arquitetura && npm run verificar:indice && npm run verificar:planos && npm run verificar:licencas && npm run build && npm run verificar:peso && npm run teste:navegador && npm run inspecionar"
   },
   "dependencies": {
     "three": "^0.187.0"

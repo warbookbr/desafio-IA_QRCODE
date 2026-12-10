@@ -12,7 +12,34 @@ O jogo principal: a rodada mensal, o balanço, as consequências, as melhorias d
 
 ## Contrato dos minijogos
 
-Definido na etapa 1. Até lá, a proposta é: o minijogo recebe o estado do mês (saldo, saúde, energia e a semente) e devolve um resultado validado com a variação de dinheiro, a variação de saúde, os itens comprados e um resumo para o balanço.
+Fica em `contrato/` e é a única parte do núcleo que um minijogo pode importar (`import { validarResultado } from "../../../nucleo/contrato/index.js"`); o gate de arquitetura confere. É JavaScript puro, validado por código próprio, sem biblioteca. **Dinheiro sempre em centavos inteiros** (R$ 12,50 é `1250`); fração, texto, `NaN` ou número grande demais para ser exato são recusados.
+
+**Estado do mês** (o que o núcleo entrega ao minijogo, validado e congelado):
+
+| Campo | Tipo | Regra |
+|---|---|---|
+| `versaoContrato` | inteiro | Igual a `VERSAO_CONTRATO` (hoje `1`) |
+| `mes` | inteiro | A partir de 1 |
+| `semente` | inteiro | Semente do sorteio da partida (`src/compartilhado/regras/aleatorio.js`) |
+| `saldoCentavos` | inteiro | Pode ser negativo |
+| `saude` | inteiro | De 0 a 100 |
+| `energia` | inteiro | De 0 a 100 |
+
+**Resultado** (o que o minijogo devolve):
+
+| Campo | Tipo | Regra |
+|---|---|---|
+| `minijogo` | texto | Identificador do minijogo: o nome da pasta em `src/minijogos/` |
+| `variacaoDinheiroCentavos` | inteiro | Negativo quando gastou, positivo quando ganhou |
+| `variacaoSaude` | inteiro | De `-LIMITE_VARIACAO_SAUDE` a `+LIMITE_VARIACAO_SAUDE` (hoje 20, provisório até a etapa 2) |
+| `itens` | lista | Cada item: `produto` (texto), `quantidade` (inteiro a partir de 1) e `precoUnitarioCentavos` (inteiro a partir de 0); pode ser vazia |
+| `resumo` | texto | Uma frase para o balanço do mês, até 200 caracteres |
+
+Todos os campos são obrigatórios e campo desconhecido é recusado (pega erro de digitação). `validarEstadoDoMes` e `validarResultado` devolvem `{ ok: true, valor }`, com uma cópia congelada, ou `{ ok: false, erros }`, com uma mensagem em português por problema, no formato `resultado.itens[1].quantidade: precisa ser no mínimo 1; recebi 0.`
+
+## Registro dos minijogos
+
+Um minijogo é um objeto `{ id, nome, jogar(estadoDoMes) }`; `id` é o nome da pasta e `jogar` devolve o resultado (ou uma promessa dele). `criarRegistro()` (em `regras/registro.js`) registra e executa: `executar(id, estadoDoMes)` valida o estado, entrega ao minijogo uma cópia congelada, valida o resultado e confere que o `minijogo` do resultado é o mesmo `id`. Devolve `{ ok: true, resultado }` ou `{ ok: false, erros }`; com `ok: false` nada do mês muda. Os minijogos do jogo ficam em `minijogos.js`, e quem acrescenta cada um é o orquestrador, no merge da frente.
 
 ## Arquivos
 
@@ -20,5 +47,9 @@ Definido na etapa 1. Até lá, a proposta é: o minijogo recebe o estado do mês
 |---|---|
 | `README.md` | Este subíndice |
 | `ROADMAP.md` | Etapas do núcleo |
-
-Ainda sem código: a etapa 1 cria `regras/`, `testes/` e `planos/`.
+| `contrato/index.js` | Contrato dos minijogos: formatos do estado do mês e do resultado, limites e validação |
+| `contrato/validacao.js` | Validadores próprios (inteiro, centavos, texto, lista, objeto) com mensagens em português; copia o valor (leitura única) e valida a cópia |
+| `regras/registro.js` | Registro dos minijogos: registra, lista e executa com o contrato |
+| `minijogos.js` | Lista dos minijogos do jogo (vazia até o primeiro minijogo) |
+| `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste`; `minijogo_exemplo.js` é o minijogo usado só nos testes |
+| `planos/` | Planos das etapas; os concluídos vão para `planos/concluidos/` |

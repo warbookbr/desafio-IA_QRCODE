@@ -21,6 +21,15 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["tests/**/*.test.js"],
+    // Dois projetos: "unidade" (gate rápido) descobre sozinho os testes de cada
+    // módulo em src/**/testes/ e os das ferramentas em tests/unidade/;
+    // "navegador" roda os testes lentos, com Chromium (tests/navegador/).
+    projects: [
+      {
+        extends: true,
+        test: { name: "unidade", include: ["tests/unidade/**/*.test.js", "src/**/testes/**/*.test.js"] },
+      },
+      { extends: true, test: { name: "navegador", include: ["tests/navegador/**/*.test.js"] } },
+    ],
   },
 });
