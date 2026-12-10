@@ -601,11 +601,20 @@ def test_conexao(tmp_path):
 {fim}
 """
 
+TESTE_ARQUIVO = """
+def test_arquivo(tmp_path):
+    arquivo = open(tmp_path / "x.txt", "w", encoding="utf-8")
+    arquivo.write("x")
+{fim}
+"""
 
-def _rodar_teste_isolado(tmp_path, fim: str) -> subprocess.CompletedProcess:
+
+def _rodar_teste_isolado(
+    tmp_path, fim: str, modelo: str = TESTE_CONEXAO
+) -> subprocess.CompletedProcess:
     pasta = tmp_path / "isolado"
     pasta.mkdir()
-    (pasta / "test_conexao.py").write_text(TESTE_CONEXAO.format(fim=fim), encoding="utf-8")
+    (pasta / "test_recurso.py").write_text(modelo.format(fim=fim), encoding="utf-8")
     return subprocess.run(
         [
             sys.executable,
@@ -628,6 +637,10 @@ def _rodar_teste_isolado(tmp_path, fim: str) -> subprocess.CompletedProcess:
     )
 
 
+@pytest.mark.skipif(
+    sys.version_info < (3, 13),
+    reason="o sqlite3 só avisa de conexão não fechada a partir do Python 3.13",
+)
 def test_conexao_aberta_em_teste_falha_o_pytest(tmp_path):
     resultado = _rodar_teste_isolado(tmp_path, "    del conn")
     assert resultado.returncode != 0
@@ -636,4 +649,16 @@ def test_conexao_aberta_em_teste_falha_o_pytest(tmp_path):
 
 def test_conexao_fechada_em_teste_passa(tmp_path):
     resultado = _rodar_teste_isolado(tmp_path, "    conn.close()")
+    assert resultado.returncode == 0, resultado.stdout + resultado.stderr
+
+
+def test_arquivo_aberto_em_teste_falha_o_pytest(tmp_path):
+    """Vale em todas as versões do Python, inclusive a 3.11 do CI."""
+    resultado = _rodar_teste_isolado(tmp_path, "    del arquivo", TESTE_ARQUIVO)
+    assert resultado.returncode != 0
+    assert "unclosed file" in resultado.stdout + resultado.stderr
+
+
+def test_arquivo_fechado_em_teste_passa(tmp_path):
+    resultado = _rodar_teste_isolado(tmp_path, "    arquivo.close()", TESTE_ARQUIVO)
     assert resultado.returncode == 0, resultado.stdout + resultado.stderr

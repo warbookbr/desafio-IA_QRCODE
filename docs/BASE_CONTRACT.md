@@ -150,7 +150,7 @@ Não são requisitos do desafio, mas protegem os requisitos acima.
 | Plano ativo tem critérios de aceite no formato "dado, quando, então" | `test_plano_ativo_com_criterios_de_aceite_passa`, `test_plano_ativo_sem_criterios_de_aceite_e_apontado`, `test_planos_concluidos_e_readme_nao_precisam_de_criterios`, `test_gate_completo_aponta_plano_sem_criterios` |
 | Gate 2 roda o `mypy` e para quando ele falha | `test_gate_completo_para_quando_o_mypy_falha`, `test_erro_de_tipo_faz_o_mypy_falhar`, `test_mypy_esta_configurado_para_o_app_e_os_scripts`, `test_gate_completo_roda_o_pytest_com_relatorio_de_cobertura` |
 | Só o Gate 2 mede cobertura | `test_gate_completo_roda_o_pytest_com_relatorio_de_cobertura`, `test_gate_rapido_e_gate_lento_nao_medem_cobertura` |
-| Conexão ou arquivo não fechado faz o teste falhar | `test_conexao_aberta_em_teste_falha_o_pytest`, `test_conexao_fechada_em_teste_passa` |
+| Conexão ou arquivo não fechado faz o teste falhar | `test_arquivo_aberto_em_teste_falha_o_pytest`, `test_arquivo_fechado_em_teste_passa`, `test_conexao_aberta_em_teste_falha_o_pytest` (Python 3.13 ou mais novo), `test_conexao_fechada_em_teste_passa` |
 | O pre-commit bloqueia `.env`, arquivo grande e teste falhando | `test_hook_bloqueia_*`, `test_hook_permite_commit_limpo` |
 | Servidor de demonstração com banco temporário e SEFAZ simulada | `test_servidor_demo_*` |
 | Auditoria da interface sem internet (lento) | `test_auditoria_sem_internet_passa_sem_erros_e_gera_screenshots` |
