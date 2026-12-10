@@ -24,6 +24,7 @@ Um comando, `npm run evals`, roda os evals de cada módulo (hoje só os robôs d
 - **O CI só confere, não grava.** Gravar no CI faria o histórico crescer a cada push, sem commit que o guarde, e duas branches brigariam pelo mesmo arquivo. A rodada que entra no histórico é a feita por quem mexeu no jogo, com `npm run evals`, e vai no commit dela. A conferência dos gates roda os evals e compara com a última rodada guardada só para mostrar na saída.
 - **Regressão aponta, limite barra.** Uma métrica que piora sem sair do limite pode ser uma troca consciente (o núcleo mudou um valor); ela aparece no relatório e na saída, e quem decide é a revisão. O que barra é sair do limite declarado. Afrouxar um limite aparece no relatório, para a revisão ver (regra 11 do `AGENTS.md`).
 - **Semente padrão 1**, a mesma do teste dos robôs (sementes 1 a 50); `--semente N` troca. O commit é o `HEAD`; `alterado` marca a rodada feita com mudanças fora de `evals/` sem commit, que não é reproduzível pelo commit.
+- **Commit da rodada e merge por squash.** A rodada guarda o `HEAD` de quando rodou; num merge por squash esse commit some da `jogo`. A primeira rodada fica como registro da branch, e quem fizer o merge pode rodar `npm run evals` de novo na `jogo` para ter uma rodada com o commit de lá. O histórico nunca é reescrito: rodada nova é linha nova.
 - **Relatório sem hora de geração:** ele é função só do histórico, para a conferência poder exigir que bata com ele. Mostra as últimas 10 rodadas de cada módulo.
 
 ## Como fazer
@@ -35,7 +36,7 @@ Um comando, `npm run evals`, roda os evals de cada módulo (hoje só os robôs d
 
 ## Pronto quando
 
-- [ ] Cada critério de aceite tem teste.
+- [x] Cada critério de aceite tem teste.
 - [ ] Gates passando localmente e no CI.
 
 ## Como cada critério é verificado
