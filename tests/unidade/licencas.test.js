@@ -140,6 +140,14 @@ describe("licencas", () => {
     await expect(gerarAvisos(raiz)).rejects.toThrow(/sem-licenca/);
   });
 
+  it("o repositório lista o nos-sonorizar copiado com a licença MIT completa", async () => {
+    const nos = (await listarDependenciasDoBuild(RAIZ_REPO)).find((d) => d.nome === "nos-sonorizar");
+    expect(nos).toMatchObject({ licenca: "MIT" });
+    const texto = await gerarAvisos(RAIZ_REPO);
+    expect(texto).toContain("## nos-sonorizar ");
+    expect(texto).toContain("Copyright (c) 2026 Tiago Marconde Chadeck");
+  });
+
   it("o repositório lista three com a licença completa, e o arquivo está atualizado", async () => {
     const nomes = (await listarDependenciasDoBuild(RAIZ_REPO)).map((d) => d.nome);
     expect(nomes).toContain("three");

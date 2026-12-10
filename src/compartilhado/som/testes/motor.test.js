@@ -1,0 +1,150 @@
+// Sons, etapa 1, critérios 1, 2, 3 e 5: com AudioContext e localStorage falsos.
+import { describe, expect, it } from "vitest";
+import { criarMotorDeSom } from "../motor.js";
+import { CHAVE_PREFERENCIA } from "../regras/preferencia.js";
+import { RECEITA_EXEMPLO } from "../receitas.js";
+import { armazenamentoQuebrado, criarArmazenamentoFalso, criarFabricaDeAudioFalso } from "./audio_falso.js";
+
+function montar(inicial) {
+  const audio = criarFabricaDeAudioFalso();
+  const armazenamento = criarArmazenamentoFalso(inicial);
+  const motor = criarMotorDeSom({ criarContexto: audio.criarContexto, armazenamento });
+  return { audio, armazenamento, motor };
+}
+
+describe("som desligado (critério 1)", () => {
+  it("por padrão, tocar não cria contexto nem nó", () => {
+    const { audio, motor } = montar();
+    expect(motor.tocar(RECEITA_EXEMPLO)).toBeNull();
+    expect(motor.tocar(RECEITA_EXEMPLO)).toBeNull();
+    expect(audio.contextos).toHaveLength(0);
+  });
+
+  it("desligado pelo botão, suspende o contexto e não cria nem inicia nó novo", () => {
+    const { audio, motor } = montar();
+    motor.ligar();
+    motor.tocar(RECEITA_EXEMPLO);
+    const [ctx] = audio.contextos;
+    const nos = ctx.nos.length;
+    const iniciadas = ctx.iniciadas.length;
+
+    motor.desligar();
+    expect(ctx.state).toBe("suspended");
+    expect(motor.tocar(RECEITA_EXEMPLO)).toBeNull();
+    expect(ctx.nos).toHaveLength(nos);
+    expect(ctx.iniciadas).toHaveLength(iniciadas);
+    expect(audio.contextos).toHaveLength(1);
+  });
+
+  it("sem Web Audio no navegador, ligar e tocar não quebram", () => {
+    const motor = criarMotorDeSom({ criarContexto: () => null, armazenamento: criarArmazenamentoFalso() });
+    motor.ligar();
+    expect(motor.ligado).toBe(true);
+    expect(motor.tocar(RECEITA_EXEMPLO)).toBeNull();
+  });
+});
+
+describe("começa desligado (critério 2)", () => {
+  it("na primeira visita, o som está desligado e não há contexto", () => {
+    const { audio, motor } = montar();
+    expect(motor.ligado).toBe(false);
+    expect(audio.contextos).toHaveLength(0);
+  });
+
+  it("o contexto nasce no gesto que liga o som, e uma vez só", () => {
+    const { audio, motor } = montar();
+    motor.ligar();
+    expect(audio.contextos).toHaveLength(1);
+    motor.desligar();
+    motor.ligar();
+    expect(audio.contextos).toHaveLength(1);
+    expect(audio.contextos[0].state).toBe("running");
+    expect(audio.contextos[0].retomadas).toBe(1);
+  });
+
+  it("com a preferência ligado salva, o contexto só nasce quando algo toca", () => {
+    const { audio, motor } = montar({ [CHAVE_PREFERENCIA]: "ligado" });
+    expect(motor.ligado).toBe(true);
+    expect(audio.contextos).toHaveLength(0);
+    motor.tocar(RECEITA_EXEMPLO);
+    expect(audio.contextos).toHaveLength(1);
+  });
+
+  it("um contexto que nasce suspenso é retomado ao tocar", () => {
+    const audio = criarFabricaDeAudioFalso();
+    const criarSuspenso = () => Object.assign(audio.criarContexto(), { state: "suspended" });
+    const motor = criarMotorDeSom({ criarContexto: criarSuspenso, armazenamento: criarArmazenamentoFalso() });
+    motor.ligar();
+    expect(audio.contextos[0].state).toBe("running");
+  });
+});
+
+describe("preferência no navegador (critério 3)", () => {
+  it("ligar e desligar gravam no armazenamento, e um motor novo lê de volta", () => {
+    const { armazenamento, motor } = montar();
+    motor.ligar();
+    expect(armazenamento.dados.get(CHAVE_PREFERENCIA)).toBe("ligado");
+    expect(criarMotorDeSom({ criarContexto: () => null, armazenamento }).ligado).toBe(true);
+    motor.desligar();
+    expect(armazenamento.dados.get(CHAVE_PREFERENCIA)).toBe("desligado");
+    expect(criarMotorDeSom({ criarContexto: () => null, armazenamento }).ligado).toBe(false);
+  });
+
+  it("valor estranho salvo vira som desligado", () => {
+    expect(montar({ [CHAVE_PREFERENCIA]: "sim" }).motor.ligado).toBe(false);
+  });
+
+  it("armazenamento bloqueado não quebra: começa desligado e ainda liga na sessão", () => {
+    const audio = criarFabricaDeAudioFalso();
+    const motor = criarMotorDeSom({ criarContexto: audio.criarContexto, armazenamento: armazenamentoQuebrado });
+    expect(motor.ligado).toBe(false);
+    expect(() => motor.alternar()).not.toThrow();
+    expect(motor.ligado).toBe(true);
+  });
+
+  it("sem armazenamento, funciona só na memória", () => {
+    const motor = criarMotorDeSom({ criarContexto: () => null, armazenamento: null });
+    expect(motor.ligado).toBe(false);
+    motor.ligar();
+    expect(motor.ligado).toBe(true);
+  });
+
+  it("avisa quem acompanha a mudança de estado", () => {
+    const { motor } = montar();
+    const vistos = [];
+    motor.aoMudar((ligado) => vistos.push(ligado));
+    motor.alternar();
+    motor.alternar();
+    expect(vistos).toEqual([true, false]);
+  });
+});
+
+describe("receita de exemplo (critério 5)", () => {
+  it("monta o grafo da bolha, inicia as fontes agora e liga a saída no barramento", () => {
+    const { audio, motor } = montar();
+    motor.ligar();
+    const ctx = audio.contextos[0];
+    const [barramento] = ctx.nos;
+    expect(barramento.tipo).toBe("ganho");
+    expect(ctx.ligacoes).toEqual([[barramento, ctx.destination]]);
+
+    const tocado = motor.tocar(RECEITA_EXEMPLO);
+    expect(tocado.duracao).toBeCloseTo(0.3);
+    // A bolha: um oscilador (corpo) com sweep de altura e um envelope de ganho.
+    const osciladores = ctx.nos.filter((no) => no.tipo === "oscilador");
+    expect(osciladores).toHaveLength(1);
+    expect(ctx.iniciadas).toEqual([[osciladores[0], ctx.currentTime]]);
+    expect(osciladores[0].frequency.agendados.at(-1)).toEqual(["exponencial", 1000, ctx.currentTime + 0.1]);
+    // Toda ligação para a saída do contexto sai do barramento, nunca da receita.
+    const paraODestino = ctx.ligacoes.filter(([, alvo]) => alvo === ctx.destination);
+    expect(paraODestino).toEqual([[barramento, ctx.destination]]);
+    expect(ctx.ligacoes.some(([de, alvo]) => alvo === barramento && de !== barramento)).toBe(true);
+  });
+
+  it("receita sem saída válida não toca nem quebra", () => {
+    const { audio, motor } = montar();
+    motor.ligar();
+    expect(motor.tocar({ PASSOS: [], PARAMS: {}, semente: 0 })).toBeNull();
+    expect(audio.contextos[0].iniciadas).toHaveLength(0);
+  });
+});

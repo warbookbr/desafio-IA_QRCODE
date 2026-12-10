@@ -4,7 +4,7 @@ Receitas do [nos-sonorizar](https://github.com/warbookbr/nos-sonorizar) tocadas 
 
 | Etapa | Entrega | Depende de | Status | Plano |
 |---|---|---|---|---|
-| 1 | Runtime do nos-sonorizar no jogo, botão de som e teste de que o som desligado não toca nada | Base técnica | A fazer | — |
+| 1 | Runtime do nos-sonorizar no jogo, botão de som e teste de que o som desligado não toca nada | Base técnica | Em andamento | [Runtime de som](planos/2026-12-10_etapa-1_runtime-de-som.md) |
 | 2 | Sons da interface e do mês (botões, balanço positivo e negativo) | Etapa 1, Núcleo 5 | A fazer | — |
 | 3 | Sons dos minijogos (carrinho, derrapagem, caixa, feira) | Etapa 1 e os minijogos | A fazer | — |
 

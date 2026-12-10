@@ -1,0 +1,51 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "som"
+  },
+  "meta": {
+    "nome": "_bolha",
+    "desc": "bolha de água descrita por PASSOS — peça-exemplo do núcleo da Aba Som"
+  },
+  "PARAMS": {
+    "freqBase": 380,
+    "freqTopo": 1000,
+    "tempoSweep": 0.1,
+    "ataque": 0.006,
+    "pico": 0.9,
+    "decaimento": 0.16,
+    "duracao": 0.18
+  },
+  "PASSOS": [
+    [
+      "oscilador",
+      {
+        "id": "corpo",
+        "tipo": "seno",
+        "freq": "freqBase"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "sweep",
+        "de": "corpo",
+        "freq0": "freqBase",
+        "freq1": "freqTopo",
+        "tempo": "tempoSweep"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "saida",
+        "de": "corpo",
+        "ataque": "ataque",
+        "pico": "pico",
+        "decaimento": "decaimento",
+        "duracao": "duracao"
+      }
+    ]
+  ],
+  "semente": 0
+}
