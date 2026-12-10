@@ -1,0 +1,157 @@
+// Núcleo 1, critério 4 (Contrato validado): o resultado correto de um minijogo
+// é aceito; campo faltando, tipo errado, dinheiro que não seja inteiro em
+// centavos ou variação de saúde fora do limite é recusado com mensagem clara.
+import { describe, expect, it } from "vitest";
+import {
+  LIMITE_VARIACAO_SAUDE,
+  VERSAO_CONTRATO,
+  validarEstadoDoMes,
+  validarResultado,
+} from "../contrato/index.js";
+
+const resultadoValido = () => ({
+  minijogo: "compras-em-cartoes",
+  variacaoDinheiroCentavos: -15990,
+  variacaoSaude: 5,
+  itens: [
+    { produto: "Arroz branco 5 kg", quantidade: 1, precoUnitarioCentavos: 2899 },
+    { produto: "Feijão carioca 1 kg", quantidade: 2, precoUnitarioCentavos: 845 },
+  ],
+  resumo: "Comprou o básico do mês e gastou menos que o previsto.",
+});
+
+const estadoValido = () => ({
+  versaoContrato: VERSAO_CONTRATO,
+  mes: 1,
+  semente: 2026,
+  saldoCentavos: 250000,
+  saude: 70,
+  energia: 80,
+});
+
+function recusa(validacao, trechos) {
+  expect(validacao.ok).toBe(false);
+  const texto = validacao.erros.join("\n");
+  for (const trecho of trechos) expect(texto).toContain(trecho);
+}
+
+describe("validarResultado", () => {
+  it("aceita um resultado correto e devolve uma cópia congelada", () => {
+    const original = resultadoValido();
+    const validacao = validarResultado(original);
+    expect(validacao).toEqual({ ok: true, valor: original });
+    expect(validacao.valor).not.toBe(original);
+    expect(Object.isFrozen(validacao.valor)).toBe(true);
+    expect(Object.isFrozen(validacao.valor.itens[0])).toBe(true);
+  });
+
+  it("aceita lista de itens vazia e ganho de dinheiro (por exemplo, no tabuleiro)", () => {
+    expect(validarResultado({ ...resultadoValido(), itens: [], variacaoDinheiroCentavos: 5000 }).ok).toBe(true);
+  });
+
+  it.each(Object.keys(resultadoValido()))("recusa quando falta o campo %s", (campo) => {
+    const resultado = resultadoValido();
+    delete resultado[campo];
+    recusa(validarResultado(resultado), [`resultado.${campo}`, "campo obrigatório faltando"]);
+  });
+
+  it.each([
+    ["minijogo", 42, "texto"],
+    ["variacaoDinheiroCentavos", "-159,90", "número inteiro de centavos"],
+    ["variacaoSaude", "5", "número inteiro"],
+    ["itens", "arroz", "lista"],
+    ["resumo", null, "texto"],
+  ])("recusa tipo errado em %s", (campo, valor, trecho) => {
+    recusa(validarResultado({ ...resultadoValido(), [campo]: valor }), [`resultado.${campo}`, trecho]);
+  });
+
+  it.each([
+    ["fração de centavo", -159.9],
+    ["reais com vírgula decimal", 12.5],
+    ["NaN", Number.NaN],
+    ["infinito", Number.POSITIVE_INFINITY],
+    ["inteiro grande demais para ser exato", 2 ** 60],
+  ])("recusa dinheiro que não é inteiro em centavos: %s", (_nome, valor) => {
+    recusa(validarResultado({ ...resultadoValido(), variacaoDinheiroCentavos: valor }), [
+      "resultado.variacaoDinheiroCentavos",
+      "número inteiro de centavos",
+      "1250 para R$ 12,50",
+    ]);
+  });
+
+  it("recusa preço de item que não é inteiro em centavos ou é negativo", () => {
+    const resultado = resultadoValido();
+    resultado.itens[1].precoUnitarioCentavos = 8.45;
+    recusa(validarResultado(resultado), ["resultado.itens[1].precoUnitarioCentavos", "número inteiro de centavos"]);
+    resultado.itens[1].precoUnitarioCentavos = -1;
+    recusa(validarResultado(resultado), ["resultado.itens[1].precoUnitarioCentavos", "no mínimo 0"]);
+  });
+
+  it.each([LIMITE_VARIACAO_SAUDE + 1, -LIMITE_VARIACAO_SAUDE - 1, 1000])("recusa variação de saúde fora do limite: %i", (valor) => {
+    recusa(validarResultado({ ...resultadoValido(), variacaoSaude: valor }), [
+      "resultado.variacaoSaude",
+      `entre -${LIMITE_VARIACAO_SAUDE} e ${LIMITE_VARIACAO_SAUDE}`,
+      `recebi ${valor}`,
+    ]);
+  });
+
+  it("aceita a variação de saúde no limite", () => {
+    expect(validarResultado({ ...resultadoValido(), variacaoSaude: LIMITE_VARIACAO_SAUDE }).ok).toBe(true);
+    expect(validarResultado({ ...resultadoValido(), variacaoSaude: -LIMITE_VARIACAO_SAUDE }).ok).toBe(true);
+  });
+
+  it("recusa item com campo faltando, quantidade zero e campo desconhecido", () => {
+    const resultado = resultadoValido();
+    resultado.itens[0] = { produto: "Arroz", quantidade: 0, precoUnitarioCentavos: 100, marca: "X" };
+    resultado.itens.push({ produto: "Leite" });
+    recusa(validarResultado(resultado), [
+      "resultado.itens[0].quantidade: precisa ser no mínimo 1",
+      "resultado.itens[0].marca: campo desconhecido",
+      "resultado.itens[2].quantidade: campo obrigatório faltando",
+    ]);
+  });
+
+  it("recusa texto vazio, identificador fora do formato e campo desconhecido na raiz", () => {
+    recusa(validarResultado({ ...resultadoValido(), resumo: "   ", minijogo: "Compras em Cartões", extra: 1 }), [
+      "resultado.resumo: não pode ficar vazio",
+      "resultado.minijogo",
+      "letras minúsculas",
+      "resultado.extra: campo desconhecido",
+    ]);
+  });
+
+  it.each([null, undefined, [], "texto", 10])("recusa o que não é um objeto: %j", (valor) => {
+    recusa(validarResultado(valor), ["resultado: precisa ser um objeto"]);
+  });
+
+  it("junta todos os erros, um por linha, em português", () => {
+    const validacao = validarResultado({ minijogo: "x", variacaoDinheiroCentavos: 1.5 });
+    expect(validacao.ok).toBe(false);
+    expect(validacao.erros.length).toBeGreaterThanOrEqual(4);
+    for (const erro of validacao.erros) expect(erro).toMatch(/^resultado[.[\w\]]*: .+\.$/);
+  });
+});
+
+describe("validarEstadoDoMes", () => {
+  it("aceita um estado correto, com saldo negativo", () => {
+    const estado = { ...estadoValido(), saldoCentavos: -3000 };
+    expect(validarEstadoDoMes(estado)).toEqual({ ok: true, valor: estado });
+  });
+
+  it.each([
+    ["saldoCentavos", 2500.5, "número inteiro de centavos"],
+    ["saude", 101, "entre 0 e 100"],
+    ["energia", -1, "entre 0 e 100"],
+    ["mes", 0, "no mínimo 1"],
+    ["semente", 1.5, "número inteiro"],
+    ["versaoContrato", 99, `precisa ser ${VERSAO_CONTRATO}`],
+  ])("recusa %s inválido", (campo, valor, trecho) => {
+    recusa(validarEstadoDoMes({ ...estadoValido(), [campo]: valor }), [`estadoDoMes.${campo}`, trecho]);
+  });
+
+  it("recusa campo faltando", () => {
+    const estado = estadoValido();
+    delete estado.semente;
+    recusa(validarEstadoDoMes(estado), ["estadoDoMes.semente: campo obrigatório faltando"]);
+  });
+});

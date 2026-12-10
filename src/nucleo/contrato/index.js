@@ -1,0 +1,56 @@
+// Contrato dos minijogos: o que o núcleo entrega a um minijogo (o estado do mês)
+// e o que o minijogo devolve (o resultado). É o único ponto do núcleo que um
+// minijogo pode importar (gate de arquitetura). Dinheiro sempre em centavos
+// inteiros. Formato e exemplos em src/nucleo/README.md.
+import { centavos, criarValidacao, igual, inteiro, lista, objeto, texto } from "./validacao.js";
+
+/** Sobe quando um campo muda de sentido ou some; o minijogo pode conferir. */
+export const VERSAO_CONTRATO = 1;
+
+/** Saúde e energia vão de 0 a 100. */
+export const ESCALA = Object.freeze({ minimo: 0, maximo: 100 });
+
+/**
+ * Quanto um minijogo pode mudar a saúde numa partida, para mais ou para menos.
+ * Provisório: o valor final é proposto no plano da etapa 2 do núcleo (o mês).
+ */
+export const LIMITE_VARIACAO_SAUDE = 20;
+
+/** Tamanho máximo do resumo que aparece no balanço do mês. */
+export const TAMANHO_MAXIMO_RESUMO = 200;
+
+/** Quantos itens diferentes um resultado pode trazer. */
+export const MAXIMO_ITENS = 200;
+
+/** Identificador de um minijogo: o nome da pasta em src/minijogos/. */
+export const FORMATO_ID_MINIJOGO = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const EXPLICACAO_ID = "só letras minúsculas sem acento, números e hífens (o nome da pasta do minijogo)";
+
+const esquemaEstadoDoMes = objeto({
+  versaoContrato: igual(VERSAO_CONTRATO),
+  mes: inteiro({ minimo: 1 }),
+  semente: inteiro(),
+  saldoCentavos: centavos(),
+  saude: inteiro(ESCALA),
+  energia: inteiro(ESCALA),
+});
+
+const esquemaItem = objeto({
+  produto: texto({ maximo: 120 }),
+  quantidade: inteiro({ minimo: 1 }),
+  precoUnitarioCentavos: centavos({ minimo: 0 }),
+});
+
+const esquemaResultado = objeto({
+  minijogo: texto({ formato: FORMATO_ID_MINIJOGO, explicacaoDoFormato: EXPLICACAO_ID }),
+  variacaoDinheiroCentavos: centavos(),
+  variacaoSaude: inteiro({ minimo: -LIMITE_VARIACAO_SAUDE, maximo: LIMITE_VARIACAO_SAUDE }),
+  itens: lista(esquemaItem, { maximo: MAXIMO_ITENS }),
+  resumo: texto({ maximo: TAMANHO_MAXIMO_RESUMO }),
+});
+
+/** Valida o estado do mês que o núcleo entrega ao minijogo. */
+export const validarEstadoDoMes = criarValidacao("estadoDoMes", esquemaEstadoDoMes);
+
+/** Valida o resultado que o minijogo devolve ao núcleo. */
+export const validarResultado = criarValidacao("resultado", esquemaResultado);
