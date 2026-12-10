@@ -1,6 +1,6 @@
 # Plano: Conteúdo, etapa 1: produtos
 
-**Status:** Em andamento
+**Status:** Concluído (PR #6)
 **Frente:** Conteúdo · **Etapa:** 1
 
 ## Objetivo
