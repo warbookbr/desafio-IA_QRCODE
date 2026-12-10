@@ -43,5 +43,5 @@ A validação reaproveita os validadores de `src/nucleo/contrato/validacao.js` (
 | `regras/gate_conteudo.js` | Gate de conteúdo `verificarConteudo`: formato, marca e dado pessoal; importado só pelos testes |
 | `regras/marcas_barradas.js` | Marcas barradas (as do conjunto de avaliação, os emitentes das notas de exemplo e as comuns de mercado) e a busca por palavra inteira |
 | `regras/dados_pessoais.js` | Busca de CPF, CNPJ, e-mail, telefone e número longo |
-| `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste`: formato e arquivo real (`produtos.test.js`), marca e dado pessoal (`gate_conteudo.test.js`), gate fora do jogo (`separacao_gate.test.js`) |
+| `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste`: formato e arquivo real (`produtos.test.js`), marca e dado pessoal (`gate_conteudo.test.js`), frases educativas que precisam passar (`frases_educativas.test.js`, com as frases em `frases_educativas.js`), gate fora do jogo (`separacao_gate.test.js`) |
 | `planos/` | Planos das etapas; os concluídos vão para `planos/concluidos/` |
