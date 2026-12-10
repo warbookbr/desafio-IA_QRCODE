@@ -1,0 +1,22 @@
+.botao-som {
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 2px solid #2f6b3a;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1f2a1f;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao-som[aria-pressed="true"] { background: #2f6b3a; color: #ffffff; }
+.botao-som-estado { font-weight: 400; }
+.botao-som:focus-visible { outline: 3px solid #1f2a1f; outline-offset: 3px; }
