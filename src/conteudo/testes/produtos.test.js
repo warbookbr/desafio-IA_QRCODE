@@ -82,6 +82,12 @@ describe("validarProdutos: formato (critério 1)", () => {
     }
   });
 
+  it("aceita nome de até 40 caracteres e recusa o de 41", () => {
+    const quarenta = "Abcdefghij".repeat(4);
+    expect(validarProdutos(arquivoCom(produtoValido({ nome: quarenta }))).ok).toBe(true);
+    recusa(validarProdutos(arquivoCom(produtoValido({ nome: `${quarenta}k` }))), ['("banana").nome:']);
+  });
+
   it("aceita nome com acento, espaço e hífen", () => {
     expect(validarProdutos(arquivoCom(produtoValido({ nome: "Batata-doce é ótima" }))).ok).toBe(true);
   });

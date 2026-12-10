@@ -79,6 +79,11 @@ describe("procurarMarcas (critério 3)", () => {
     expect(verificarConteudo({ ...arquivoCom({}), fonte: "Veja as notas da main" })).toEqual([]);
   });
 
+  it("marca que é palavra comum também é barrada no id", () => {
+    expect(verificarConteudo(arquivoCom({ id: "limpador_veja" })).join("\n")).toContain('("limpador_veja").id: contém a marca "Veja"');
+    expect(verificarConteudo(arquivoCom({ id: "biscoito_da_bisa" })).join("\n")).toContain('contém a marca "Da Bisa"');
+  });
+
   it("o gate aponta o produto e a marca, em qualquer campo de texto", () => {
     const problemas = verificarConteudo(arquivoCom({ nome: "Sardinha Gomes da Costa" }));
     expect(problemas).toContain('produtos.produtos[0] ("item").nome: contém a marca "Gomes da Costa"; use um nome genérico.');
@@ -103,6 +108,8 @@ describe("procurarDadosPessoais (critério 4)", () => {
     ["CNPJ 12 345 678 0001 95", "CNPJ"],
     ["CNPJ 12.345.678/0001 95", "CNPJ"],
     ["CNPJ 12345678/0001-95", "CNPJ"],
+    // Revisão do PR #6, achado 8: CNPJ só com dígitos
+    ["CNPJ 12345678000195", "CNPJ"],
     ["tel (51) 99876 5432", "telefone"],
     ["tel (51) 998765432", "telefone"],
     ["tel 51 99876 5432", "telefone"],
