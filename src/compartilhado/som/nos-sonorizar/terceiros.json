@@ -1,0 +1,17 @@
+{
+  "nome": "nos-sonorizar",
+  "versao": "3fe592b4b250dfacdf8f0cfdd8f56d489ddb8ba1",
+  "licenca": "MIT",
+  "origem": "https://github.com/warbookbr/nos-sonorizar",
+  "nota": "somnucleo.js e somweb.js vêm de motor/ (o runtime), bolha.json de receitas/_bolha.json. somweb.js, bolha.json e LICENSE são cópias exatas. somnucleo.js tem uma linha de aviso no topo e `x == null` trocado por `(x ?? null) === null` (mesmo sentido), pelo eqeqeq do ESLint; desfeitas as duas coisas, o arquivo volta a ter o sha256 da assinatura docs/runtime.json do nos-sonorizar (em `original`).",
+  "arquivos": {
+    "somnucleo.js": "b9f86731f5da8bdf3216b4163eec2104246530ead561daeb290a936d11ab2893",
+    "somweb.js": "e4fc2c3565d4dfc66731d498d5203c913d47cf28f5af7b199fc4f43a1af31bd9",
+    "bolha.json": "98976d91ce4a6e6b7059d9d2f3f452a0606d129d9548d5daea6a466080025df0",
+    "LICENSE": "8a6b47798dbe1690078dfc409849e27125a7a436fa299dfa77d4e0dca73e7a86"
+  },
+  "original": {
+    "somnucleo.js": "1426006925121de5fc9a08e8f47194deda0db89ab7caa1568f578559708acf7f",
+    "somweb.js": "e4fc2c3565d4dfc66731d498d5203c913d47cf28f5af7b199fc4f43a1af31bd9"
+  }
+}
