@@ -104,15 +104,19 @@ A conta do balanço passa a ser: saldo inicial mais a soma dos lançamentos do m
 
 ## Números dos robôs
 
-50 sementes, seis meses, partindo de saldo zero (médias em reais, do mês 1 ao 6, pelo `jogarMeses`):
+50 sementes, seis meses, partindo de saldo zero (médias em reais, pelo `jogarMeses`, depois das correções da revisão: parcelamento, teto e partidas de recuperação):
 
-| Robô | Juros pagos por mês | Dívida no cartão no fim | Reserva no fim | Patrimônio no fim | Energia do mês 7 |
-|---|---|---|---|---|---|
-| Gastador | 0,00; 64,66; 136,37; 220,64; 322,50; 431,94 (total 1.176,11) | 3.694,05 (mínimo 2.217,25) | 0,00 | -3.694,05 | 60 em todas |
-| Equilibrado | zero | zero | 0,00 | 75,70 | 100 |
-| Poupador | zero | zero | 1.831,77 | 1.831,77 | 96,4 |
+| Robô | Juros do cartão por mês (rotativo e parcelado), do mês 1 ao 6 | Dívida no fim (rotativo e parcelado) | Soma dos déficits sem juros | Reserva no fim | Patrimônio no fim | Saúde no fim | Energia do mês 7 | Partidas de recuperação em 6 meses |
+|---|---|---|---|---|---|---|---|---|
+| Gastador | 0,00; 64,66; 136,37; 220,12; 302,71; 371,18 (total 1.095,04) | 3.612,99 (mínimo 2.217,25; 1.825,48 no parcelado) | 2.517,95 | 0,00 | -3.612,99 | 49,2 | 79,2 | 25,0 |
+| Equilibrado | zero | zero | — | 0,00 | 75,70 | 100 | 100 | 29 |
+| Poupador | zero | zero | — | 1.831,77 | 1.831,77 | 99,4 | 100 | 29 |
 
-Com um imprevisto de R$ 600,00 no mês 4: a reserva do poupador cobre em todas as 50 sementes (reserva final média de R$ 1.223,34) e ele nunca usa o cartão; o equilibrado vai para o cartão em todas e paga em média R$ 81,75 de juros no mês 5.
+Começando com R$ 1.000,00 de dívida no cartão: o gastador termina devendo R$ 5.608,79 (R$ 2.090,85 de juros em seis meses); o equilibrado e o poupador pagam R$ 150,00 de juros no mês 1 e quitam.
+
+Imprevisto de R$ 600,00: no mês 4, a reserva do poupador cobre em todas as 50 sementes (reserva final média de R$ 1.223,34) e o equilibrado vai para o cartão em todas, pagando em média R$ 81,75 de juros no mês 5; no mês 1, o poupador cobre R$ 300,00 com a reserva e leva R$ 300,00 ao cartão em todas (R$ 45,00 de juros no mês 2), e o equilibrado paga em média R$ 84,50 de juros no mês 2.
+
+Partida longa do gastador (sementes 1 a 3, 240 meses): a dívida chega a uns R$ 10 mil no mês 12, R$ 41 mil no 24, R$ 127 mil no 60, R$ 260 mil no 120 e R$ 525 mil no 240, crescendo em linha (os encargos nunca passam da dívida original), sem `RangeError`.
 
 ## Pronto quando
 
