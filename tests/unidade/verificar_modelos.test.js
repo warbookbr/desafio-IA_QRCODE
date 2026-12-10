@@ -240,6 +240,21 @@ describe("verificar_modelos", () => {
     expect(mensagens(verificarModelos(pasta))).toMatch(/caixa\.glb.*textura/);
   });
 
+  // Revisão, achado 7: JSON fora do esperado vira problema da peça, e as outras seguem conferidas.
+  it.each([
+    ["baseColorFactor que não é lista", (json) => (json.materials[0].pbrMetallicRoughness.baseColorFactor = 5)],
+    ["meshes como objeto", (json) => (json.meshes = { corpo: json.meshes[0] })],
+    ["primitives como número", (json) => (json.meshes[0].primitives = 3)],
+    ["nodes como texto", (json) => (json.nodes = "corpo")],
+  ])("com %s, aponta o arquivo e continua conferindo os outros", (_caso, ajustarJson) => {
+    const ruim = gravarPeca("jogo-produtos/caixa", { cor: COR_A, ajustarJson });
+    gravarManifesto([ruim, gravarPeca("jogo-produtos/lata", { cor: FORA_DA_PALETA })]);
+    const resultado = verificarModelos(pasta);
+    expect(resultado.ok).toBe(false);
+    expect(mensagens(resultado)).toMatch(/caixa\.glb: JSON do GLB fora do formato/);
+    expect(mensagens(resultado)).toMatch(/lata\.glb.*#FF00FF/);
+  });
+
   it("pela linha de comando, sai com erro e diz o problema", () => {
     gravar("caixa.glb", criarGlb({ cor: FORA_DA_PALETA }));
     gravarManifesto([entrada("jogo-produtos/caixa")]);

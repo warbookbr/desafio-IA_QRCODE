@@ -234,11 +234,17 @@ export function verificarModelos(pasta, { orcamento = orcamentoPadrao } = {}) {
       problemas.push(`${arquivo}: ${erro.message}.`);
       continue;
     }
-    const conteudo = problemasDoConteudo(glb.json, glb.bin);
+    let conteudo, triangulos, ancoras;
+    try {
+      conteudo = problemasDoConteudo(glb.json, glb.bin);
+      triangulos = contarTriangulos(glb.json);
+      ancoras = (glb.json.nodes ?? []).map((no) => no.name).filter((nome) => typeof nome === "string" && nome.startsWith("ancora-"));
+    } catch (erro) {
+      problemas.push(`${arquivo}: JSON do GLB fora do formato do glTF (${erro.message}).`);
+      continue;
+    }
     for (const problema of conteudo.problemas) problemas.push(`${arquivo}: ${problema}.`);
     if (!entrada) continue;
-    const triangulos = contarTriangulos(glb.json);
-    const ancoras = (glb.json.nodes ?? []).map((no) => no.name).filter((nome) => typeof nome === "string" && nome.startsWith("ancora-"));
     for (const problema of problemasDoManifesto(entrada, { triangulos, bytes: bytes.byteLength, cores: conteudo.cores, ancoras })) {
       problemas.push(`${arquivo}: ${problema}.`);
     }
