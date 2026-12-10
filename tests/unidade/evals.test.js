@@ -3,7 +3,7 @@
 // plano docs/frentes/planos/2026-12-10_etapa-1_historico-dos-evals.md.
 // Os módulos falsos ficam em raízes temporárias com git próprio.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -408,5 +408,37 @@ describe("eval do núcleo pelos robôs que já existem (critério 7)", () => {
     expect(metricas.equilibrado_meses_acima_da_sobra.maximo).toBe(0);
     const { rodada: r } = await rodarEvals({ raiz: RAIZ_REPO, semente: 1, commit: COMMIT, alterado: false, data: DATA });
     expect(foraDoLimite(r)).toEqual([]);
+  });
+});
+
+describe("robustez do comando (achados 3, 9 e 10 da revisão do PR #12)", () => {
+  it("um eval cuja promessa nunca resolve reprova pelo limite de tempo, citando o módulo", () => {
+    const raiz = criarRaiz({ alfa: evalFixo(3), beta: `export function avaliar() { return new Promise(() => {}); }` });
+    const r = rodarCli(["--conferir", "--tempo-limite-ms", "300"], raiz);
+    expect(r.codigo).toBe(1);
+    expect(r.saida).toMatch(/beta.*não terminou em 300 ms/);
+  });
+
+  it("o processo só sai com 0 no fim bem-sucedido: um eval que encerra o processo no meio reprova", () => {
+    const raiz = criarRaiz({ alfa: `export function avaliar() { process.exit(); }` });
+    expect(rodarCli(["--conferir"], raiz).codigo).toBe(1);
+  });
+
+  it("a conferência não precisa de git", () => {
+    const raiz = criarRaiz({ alfa: evalFixo(3) });
+    expect(rodarCli(["--relatorio"], raiz).codigo).toBe(0);
+    const r = rodarCli(["--conferir"], raiz);
+    expect(r.saida).toMatch(/dentro dos limites/);
+    expect(r.codigo).toBe(0);
+  });
+
+  it.runIf(process.platform !== "win32")("chamado por um link simbólico, o comando roda", () => {
+    const raiz = criarRaiz({ alfa: evalFixo(0, 1) });
+    rodarCli(["--relatorio"], raiz);
+    const link = join(raiz, "link");
+    symlinkSync(join(RAIZ_REPO, "tools"), link);
+    const r = spawnSync(process.execPath, [join(link, "evals.mjs"), "--raiz", raiz, "--conferir"], { encoding: "utf8", env: AMBIENTE_GIT });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/fora do limite/);
   });
 });

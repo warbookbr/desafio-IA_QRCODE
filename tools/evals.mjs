@@ -20,12 +20,14 @@
 // do limite, quando o histórico está fora do formato ou (na conferência) quando o
 // relatório não bate com o histórico. Regressão só é apontada, não reprova.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const VERSAO_HISTORICO = 1;
 export const SEMENTE_PADRAO = 1;
+/** Tempo máximo de um eval: uma promessa que nunca resolve reprova em vez de passar em silêncio. */
+export const TEMPO_LIMITE_MS = 30000;
 const RODADAS_NO_RELATORIO = 10;
 const PASTA = "evals";
 const HISTORICO = "historico.jsonl";
@@ -175,6 +177,19 @@ export function descobrirEvals(raiz) {
   return encontrados.sort((a, b) => (a.modulo < b.modulo ? -1 : a.modulo > b.modulo ? 1 : 0));
 }
 
+/** A promessa, ou um erro quando ela não termina em `ms` milissegundos. */
+async function comTempoLimite(promessa, ms) {
+  let relogio;
+  const estouro = new Promise((_, rejeitar) => {
+    relogio = setTimeout(() => rejeitar(new Error(`não terminou em ${ms} ms (promessa que nunca resolve?)`)), ms);
+  });
+  try {
+    return await Promise.race([promessa, estouro]);
+  } finally {
+    clearTimeout(relogio);
+  }
+}
+
 /** Métrica no formato do histórico: todos os campos, null onde o módulo não declarou. */
 function normalizar({ valor, minimo, maximo, melhor, descricao }) {
   return { valor, minimo: minimo ?? null, maximo: maximo ?? null, melhor: melhor ?? null, descricao };
@@ -185,7 +200,7 @@ function normalizar({ valor, minimo, maximo, melhor, descricao }) {
  * Devolve { rodada, erros }; com erros (eval fora do formato ou que lançou), a
  * rodada não deve ser gravada.
  */
-export async function rodarEvals({ raiz, semente = SEMENTE_PADRAO, commit, alterado, data = new Date().toISOString() }) {
+export async function rodarEvals({ raiz, semente = SEMENTE_PADRAO, commit, alterado, data = new Date().toISOString(), tempoLimiteMs = TEMPO_LIMITE_MS }) {
   const modulos = {};
   const erros = [];
   for (const { modulo, arquivo } of descobrirEvals(raiz)) {
@@ -196,7 +211,7 @@ export async function rodarEvals({ raiz, semente = SEMENTE_PADRAO, commit, alter
         erros.push(`${onde}: precisa exportar a função avaliar({ semente }).`);
         continue;
       }
-      const saida = await avaliar({ semente });
+      const saida = await comTempoLimite(Promise.resolve().then(() => avaliar({ semente })), tempoLimiteMs);
       const errosDaSaida = validarSaidaDoEval(saida);
       if (errosDaSaida.length > 0) {
         erros.push(...errosDaSaida.map((e) => `${onde}: ${e}`));
@@ -311,7 +326,7 @@ function git(raiz, args) {
   return execFileSync("git", args, { cwd: raiz, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 }
 
-/** Commit atual e se há mudança fora de evals/ sem commit. */
+/** Commit atual e se há mudança fora de evals/ sem commit. Só a gravação usa. */
 function estadoDoGit(raiz) {
   const commit = git(raiz, ["rev-parse", "HEAD"]).trim();
   const alterado = git(raiz, ["status", "--porcelain", "--", ".", `:(exclude)${PASTA}`]).trim() !== "";
@@ -324,22 +339,24 @@ function lerArquivo(caminho) {
 }
 
 function argumentos(argv) {
-  const opcoes = { modo: "gravar", semente: SEMENTE_PADRAO, raiz: join(dirname(fileURLToPath(import.meta.url)), "..") };
+  const opcoes = { modo: "gravar", semente: SEMENTE_PADRAO, tempoLimiteMs: TEMPO_LIMITE_MS, raiz: join(dirname(fileURLToPath(import.meta.url)), "..") };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--conferir") opcoes.modo = "conferir";
     else if (arg === "--relatorio") opcoes.modo = "relatorio";
     else if (arg === "--semente") opcoes.semente = Number(argv[++i]);
     else if (arg === "--raiz") opcoes.raiz = resolve(argv[++i]);
-    else throw new Error(`opção desconhecida "${arg}" (use --conferir, --relatorio, --semente N ou --raiz CAMINHO).`);
+    else if (arg === "--tempo-limite-ms") opcoes.tempoLimiteMs = Number(argv[++i]);
+    else throw new Error(`opção desconhecida "${arg}" (use --conferir, --relatorio, --semente N, --tempo-limite-ms N ou --raiz CAMINHO).`);
   }
   if (!Number.isSafeInteger(opcoes.semente)) throw new Error("--semente precisa de um inteiro.");
+  if (!(Number.isSafeInteger(opcoes.tempoLimiteMs) && opcoes.tempoLimiteMs > 0)) throw new Error("--tempo-limite-ms precisa de um inteiro positivo.");
   return opcoes;
 }
 
 /** Executa o comando; devolve o código de saída. */
 export async function principal(argv, saida = console) {
-  const { modo, semente, raiz } = argumentos(argv);
+  const { modo, semente, raiz, tempoLimiteMs } = argumentos(argv);
   const pasta = join(raiz, PASTA);
   const caminhoHistorico = join(pasta, HISTORICO);
   const caminhoRelatorio = join(pasta, RELATORIO);
@@ -360,7 +377,9 @@ export async function principal(argv, saida = console) {
     problemas.push(`${PASTA}/${RELATORIO} não bate com ${PASTA}/${HISTORICO}; rode npm run evals:relatorio.`);
   }
 
-  const { rodada, erros } = await rodarEvals({ raiz, semente, ...estadoDoGit(raiz) });
+  // A conferência não grava commit nenhum: não precisa de git (código em zip, por exemplo).
+  const git = modo === "gravar" ? estadoDoGit(raiz) : { commit: "0".repeat(40), alterado: true };
+  const { rodada, erros } = await rodarEvals({ raiz, semente, tempoLimiteMs, ...git });
   problemas.push(...erros);
   if (erros.length === 0) {
     if (rodadas.length > 0) for (const a of compararRodadas(rodadas.at(-1), rodada)) saida.log(`Evals: ${descreverApontamento(a)} (contra a última rodada guardada).`);
@@ -388,7 +407,10 @@ function falhar(saida, problemas) {
   return 1;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+  // Até o fim bem-sucedido o código de saída é 1: se o processo sair no meio
+  // (um eval que chama process.exit ou esvazia o laço de eventos), o gate reprova.
+  process.exitCode = 1;
   principal(process.argv.slice(2)).then(
     (codigo) => process.exit(codigo),
     (erro) => {

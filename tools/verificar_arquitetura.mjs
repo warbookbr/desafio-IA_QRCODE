@@ -12,7 +12,7 @@
 //    src/nucleo/contrato/, e não usa import.meta.glob nem
 //    new URL(..., import.meta.url), cujo destino não dá para conferir.
 // Uso: node tools/verificar_arquitetura.mjs [raiz]
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as espree from "espree";
@@ -195,7 +195,7 @@ export function verificarArquitetura(raiz) {
   return listarArquivos(join(raiz, "src")).flatMap((arquivo) => verificarArquivo(arquivo, raiz));
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const raiz = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
   const violacoes = verificarArquitetura(raiz);
   if (violacoes.length > 0) {

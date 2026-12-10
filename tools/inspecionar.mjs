@@ -3,7 +3,7 @@
 // com falha e confere a tela de carregamento, a cena e a mensagem sem WebGL.
 // Sai com código 1 se houver qualquer problema.
 // Uso: node tools/inspecionar.mjs [--pasta dist] [--saida inspecao] [--espera ms]
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -190,7 +190,7 @@ export async function inspecionar({ pasta, saida, espera = ESPERA_PADRAO_MS }) {
   return resultados;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const { values } = parseArgs({
     options: { pasta: { type: "string" }, saida: { type: "string" }, espera: { type: "string" } },
   });
