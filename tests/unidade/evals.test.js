@@ -501,6 +501,7 @@ describe("o eval do núcleo barra robôs quebrados (achado 5 da revisão do PR #
     ["equilibrado que nunca passeia", "if (sobra - compras >= sorteio.passeioCentavos) resultados.push(passeio(sorteio.passeioCentavos));", ""],
     ["robôs que nunca avançam a semana", "      if (mes.semana === SEMANAS_DO_MES) break;\n      mes = exigir(avancarSemana(mes));", "      break;"],
     ["robôs que não jogam a recuperação", "comRecuperacao ? partidasQueCabem(mes.energia, custoEnergia) : 0", "0"],
+    ["recuperação aplicada sem o tipo (vira compra, sem o teto)", 'aplicarResultado(mes, recuperacao(), { custoEnergia, tipo: "recuperacao" })', "aplicarResultado(mes, recuperacao(), { custoEnergia })"],
   ];
   const ROBOS = join("src", "nucleo", "robos", "robos_do_mes.js");
   const original = readFileSync(join(RAIZ_REPO, ROBOS), "utf8");
@@ -604,6 +605,9 @@ describe("o eval do núcleo barra regras e dificuldades quebradas (revisão do P
     ["mesa sem bem-estar", join(N, "valores_do_bem_estar.js"), '    id: "ancora-mesa",\n    valor: 2,', '    id: "ancora-mesa",\n    valor: 0,'],
     ["energia que não passa de semana", join(N, "mes.js"), "energia: mes.energia + mes.energiaPorSemana[mes.semana] });", "energia: mes.energiaPorSemana[mes.semana] });"],
     ["energia do mês inteira em cada semana", join(N, "mes.js"), "energia: energiaPorSemana[0],", "energia: energiaComCasa,"],
+    ["bem-estar sem a volta para 60 (satura)", join(N, "bem_estar.js"), "const tendencia = tendenciaDoBemEstar(bemEstar);", "const tendencia = 0;"],
+    ["dívida que não pesa no bem-estar", join(N, "bem_estar.js"), "  if (dividaCartaoCentavos > 0) divida = rotativo.valor;\n  else if (parceladoCentavos > 0 || parcelamentosDaCasa.length > 0) {", "  if (false) divida = rotativo.valor;\n  else if (false) {"],
+    ["cesta abaixo de 70% que não tira saúde", join(N, "equilibrio_da_saude.js"), "  const falta = Math.max(0, minima - Math.max(0, compradaCentavos));\n  if (falta === 0) return 0;", "  const falta = Math.max(0, minima - Math.max(0, compradaCentavos));\n  return 0;"],
   ];
 
   function conferirAsync(raiz) {

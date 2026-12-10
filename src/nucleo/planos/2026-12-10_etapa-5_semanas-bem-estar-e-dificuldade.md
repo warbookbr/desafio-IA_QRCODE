@@ -187,7 +187,7 @@ Contrato: no resultado, `variacaoBemEstar` (inteiro de −10 a 10) e `coberturaD
 | `casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda` | 0,451 (mín. 0,22) | 0,466 (mín. 0,23) | 1,487 (mín. 0,74) |
 | `casa_patrimonio_com_casa_mes24_com_imprevisto_paciente_menos_apressado_sobre_renda` | 0,451 (mín. 0,22) | 0,258 (mín. 0,12) | 1,258 (mín. 0,62) |
 | `casa_apressado_juros_sobre_preco_minimo` | 0,718 (mín. 0,36) | 0,718 (mín. 0,36) | 0,718 (mín. 0,36) |
-| `casa_paciente_bem_estar_mes24_acima_de_60` | 20 (mín. 10) | 20 (mín. 10) | 20 (mín. 10) |
+| `casa_paciente_bem_estar_mes24_acima_de_60` | 20 (10 a 30) | 20 (10 a 30) | 20 (10 a 30) |
 | `casa_paciente_menos_apressado_bem_estar_mes12` | 5 (mín. 2,5) | 8 (mín. 4) | −4 (acomp.) |
 | `equilibrado_menos_poupador_bem_estar_mes6` (o passeio) | 11 (mín. 5,5) | 3,72 (mín. 1,86) | — |
 | `casa_paciente_menos_apressado_saude_mes12` | 0 (acomp.) | 26,86 (acomp.) | −11,14 (acomp.) |
@@ -207,9 +207,11 @@ Sem prefixo, em todos os robôs e dificuldades: `semanas_meses_sem_chegar_a_sema
 As métricas do equilíbrio da saúde (do PR #17) também entram: `casa_paciente_menos_apressado_saude_mes12` (26,86; mín. 13), `casa_paciente_bonus_de_saude_da_casa_24m` (14,48; mín. 7) e `casa_apressado_saude_perdida_pela_cesta_24m` (23,48; mín. 11). Os limites de `poupador_menos_gastador_saude_media` (de 25 para 12) e `equilibrado_menos_gastador_saude_media` (de 25 para 15) passam à metade do valor de hoje (23,66 e 30): os valores caíram de 50,2 e 50,8 porque antes vinham da saturação em 100, que o equilíbrio da saúde acabou. As duas seguem o mesmo critério (revisão do PR #20, achado 10).
 
 **Mutações** (`tests/unidade/evals.test.js`), cada uma reprova a conferência:
-- robôs do mês: ignoram a dificuldade (todos jogam a normal); o poupador guarda 10% da renda da normal em toda dificuldade; o passeio sem bem-estar ou tirando bem-estar; o equilibrado que nunca passeia; os robôs que nunca avançam a semana; os que não jogam a recuperação;
+- robôs do mês: ignoram a dificuldade (todos jogam a normal); o poupador guarda 10% da renda da normal em toda dificuldade; o passeio sem bem-estar ou tirando bem-estar; o equilibrado que nunca passeia; os robôs que nunca avançam a semana; os que não jogam a recuperação; a recuperação aplicada sem o tipo (vira compra, sem o teto);
 - robôs da casa: o apressado só parcela a horta; o apressado ignora o limite do cartão (a compra é recusada e o eval falha); o paciente guarda 10% da renda da normal em toda dificuldade;
-- regras e valores: a tranquila sem saldo nem reserva, sem a casa inicial ou com limite de R$ 3.000,00; a apertada com salário de R$ 2.700,00, R$ 2.800,00 ou R$ 2.900,00 ou limite de R$ 6.000,00; o limite que não barra nada; a mesa sem bem-estar; a energia que não passa de semana; a energia do mês inteira em cada semana.
+- regras e valores: a tranquila sem saldo nem reserva, sem a casa inicial ou com limite de R$ 3.000,00; a apertada com salário de R$ 2.700,00, R$ 2.800,00 ou R$ 2.900,00 ou limite de R$ 6.000,00; o limite que não barra nada; a mesa sem bem-estar; o bem-estar sem a volta para 60 (satura); a dívida que não pesa no bem-estar; a cesta abaixo de 70% que não tira saúde; a energia que não passa de semana; a energia do mês inteira em cada semana.
+
+Continuam cegas ao eval, de propósito (os testes de unidade as barram): o apressado que não volta para comprar a cama na apertada, o limite menor na apertada (só reforça a lição), a parcela que pesa mais (o eval só exige o paciente à frente), o teto que conta o pedido, a recuperação decidida pelo custo de energia e o item sem pagamento contado como comida (os robôs sempre pagam e sempre passam o tipo com o custo).
 
 ## Mudanças de número nos testes das etapas 2 a 4
 

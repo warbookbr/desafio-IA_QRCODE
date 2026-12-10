@@ -217,7 +217,10 @@ function metricasPorDificuldade(semente) {
     metrica("casa_paciente_bem_estar_mes24_acima_de_60", {
       valor: centesimos(noMes(casa.paciente, 23, "bemEstarFinal") - 60),
       minimo: metade(hoje.bemEstarDaMesa),
-      descricao: `Bem-estar médio do paciente no mês 24 menos o inicial (60), na dificuldade ${dificuldade}: a mesa, sem dívida, sobe o medidor, que para antes de 100 (hoje perto de ${hoje.bemEstarDaMesa}).`,
+      // Sem a volta para 60 (revisão do PR #20, achado 7), o medidor saturava em 100 (40 aqui).
+      maximo: 30,
+      melhor: "maior",
+      descricao: `Bem-estar médio do paciente no mês 24 menos o inicial (60), na dificuldade ${dificuldade}: a mesa, sem dívida, sobe o medidor, que para antes de 90 (hoje perto de ${hoje.bemEstarDaMesa}).`,
     });
     if (hoje.bemEstar === undefined) {
       acompanhada("casa_paciente_menos_apressado_bem_estar_mes12", diferencaDeBemEstar, `Bem-estar médio do paciente menos o do apressado no mês 12, na dificuldade ${dificuldade} (só acompanhada: o limite só deixa parcelar parte da casa e a parcela pesa pouco).`);
