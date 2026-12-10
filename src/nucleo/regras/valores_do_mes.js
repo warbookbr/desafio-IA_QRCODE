@@ -57,3 +57,18 @@ export const VALORES_DO_MES = Object.freeze({
 export function totalContasCentavos(valores = VALORES_DO_MES) {
   return valores.contas.reduce((soma, conta) => soma + conta.valorCentavos, 0);
 }
+
+/**
+ * Compras de comida planejadas da família no mês: 1,5 cesta básica do DIEESE.
+ * Não é conta fixa: é o que a família pretende gastar com comida (os robôs e o
+ * conteúdo usam como referência de preço da cesta).
+ */
+export const COMPRAS_PLANEJADAS = Object.freeze({
+  nome: "Compras de comida planejadas",
+  valorCentavos: 127500,
+  origem:
+    "1,5 cesta básica do DIEESE: média simples das 27 capitais em novembro de 2026, R$ 849,43 (DIEESE/Conab, 2026/11); a cesta é para um adulto, e 1,5 cesta é apertado, como numa família de renda modesta.",
+});
+
+/** Valor das compras planejadas, em centavos (R$ 1.275,00). */
+export const COMPRAS_PLANEJADAS_CENTAVOS = COMPRAS_PLANEJADAS.valorCentavos;

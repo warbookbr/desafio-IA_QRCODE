@@ -1,7 +1,15 @@
 // Núcleo 2, critério 1 (Valores do mês): renda e contas fixas são inteiros
 // positivos em centavos, com nome e origem, e a sobra é a do plano.
 import { describe, expect, it } from "vitest";
-import { ENERGIA_INICIAL, SAUDE_INICIAL, VALORES_DO_MES, totalContasCentavos } from "../regras/valores_do_mes.js";
+import {
+  COMPRAS_PLANEJADAS,
+  COMPRAS_PLANEJADAS_CENTAVOS,
+  ENERGIA_INICIAL,
+  SAUDE_INICIAL,
+  VALORES_DO_MES,
+  totalContasCentavos,
+} from "../regras/valores_do_mes.js";
+import { COMPRAS_PLANEJADAS_CENTAVOS as REEXPORTADO } from "../robos/robos_do_mes.js";
 
 describe("valores do mês", () => {
   const { renda, contas } = VALORES_DO_MES;
@@ -43,5 +51,13 @@ describe("valores do mês", () => {
     expect(Object.isFrozen(VALORES_DO_MES.contas)).toBe(true);
     expect(Object.isFrozen(VALORES_DO_MES.contas[0])).toBe(true);
     expect([SAUDE_INICIAL, ENERGIA_INICIAL]).toEqual([60, 100]);
+  });
+
+  it("as compras de comida planejadas ficam nos valores do mês, com a origem do DIEESE, e os robôs reexportam", () => {
+    expect(COMPRAS_PLANEJADAS_CENTAVOS).toBe(127500);
+    expect(COMPRAS_PLANEJADAS.valorCentavos).toBe(COMPRAS_PLANEJADAS_CENTAVOS);
+    expect(COMPRAS_PLANEJADAS.origem).toMatch(/DIEESE/);
+    expect(Object.isFrozen(COMPRAS_PLANEJADAS)).toBe(true);
+    expect(REEXPORTADO).toBe(COMPRAS_PLANEJADAS_CENTAVOS);
   });
 });

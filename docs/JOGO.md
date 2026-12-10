@@ -51,6 +51,8 @@ Na corrida do carrinho, os vilões são táticas de venda que perseguem o carrin
 |---|---|
 | Jogo calmo, com rodadas mensais e consequências | É assim que a saúde financeira e a alimentar funcionam: uma escolha pesa no fim do mês, não na hora ([decisão 001](decisoes/001_2026-12-10_jogo_em_frentes.md)) |
 | Minijogos como módulos independentes, ligados ao mês por um contrato | Cada um pode ser feito, testado e revisado em paralelo sem quebrar os outros |
+| Cartão como no Brasil | Mês negativo vai ao rotativo (15% ao mês, Banco Central) por um mês; o que não couber vira parcelamento (9,5% ao mês, 12 parcelas); juros e encargos nunca passam de 100% da dívida original (Lei 14.690/2023). A reserva (rende 0,7% ao mês, como a poupança) cobre o negativo antes do cartão |
+| Energia pela saúde | Saúde ruim, regular ou boa dá energia 60, 80 ou 100 no mês seguinte; cada partida de minijogo custa 20 |
 | Recuperação com limite por mês | O minijogo não pode compensar uma alimentação ou um gasto ruins sem esforço. No núcleo: ±10 de saúde por partida e ±20 por mês |
 | Teclado e toque | Precisa funcionar no celular |
 | Modelos 3D exportados em GLB, não gerados na hora | O navegador não precisa baixar o núcleo do Modelar nem montar a peça |
@@ -74,4 +76,4 @@ Na corrida do carrinho, os vilões são táticas de venda que perseguem o carrin
 ## Em aberto
 
 - Nome do jogo. "Corrida do Carrinho" passa a ser o nome de um minijogo.
-- Juros do cartão e reserva (núcleo 3) e as regras de cada minijogo: fechados no plano da etapa que precisa deles, com critério de aceite. Renda e contas fixas já estão no plano da etapa 2 do núcleo.
+- As regras de cada minijogo: fechadas no plano da etapa que precisa delas, com critério de aceite. Renda e contas fixas estão no plano da etapa 2 do núcleo; juros, parcelamento, reserva e energia, no da etapa 3.
