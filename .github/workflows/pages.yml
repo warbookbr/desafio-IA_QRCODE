@@ -3,7 +3,6 @@ name: Publicar no Pages
 on:
   push:
     branches: [jogo]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,12 +21,20 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      # Fase 0a: página provisória, sem build. Na Fase 0b entram o build do Vite e os gates.
-      - name: Montar o site
-        run: mkdir -p _site && cp index.html _site/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependências
+        run: npm ci
+      - name: Instalar o Chromium do Playwright
+        run: npx playwright install --with-deps chromium
+      # Nada é publicado com gate falhando; o build sai daqui (npm run build).
+      - name: Rodar todos os gates
+        run: npm run gates
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist
       - id: deploy
         uses: actions/deploy-pages@v4
