@@ -318,8 +318,9 @@ function estadoDoGit(raiz) {
   return { commit, alterado };
 }
 
+/** Conteúdo do arquivo com as quebras de linha em LF (um checkout com core.autocrlf traz CRLF), ou null. */
 function lerArquivo(caminho) {
-  return existsSync(caminho) ? readFileSync(caminho, "utf8") : null;
+  return existsSync(caminho) ? readFileSync(caminho, "utf8").replace(/\r\n/g, "\n") : null;
 }
 
 function argumentos(argv) {

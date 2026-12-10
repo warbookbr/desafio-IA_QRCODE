@@ -127,7 +127,7 @@ describe("formato do histórico (critério 1)", () => {
   it("o histórico guardado no repositório está no formato e o relatório bate com ele", () => {
     const { rodadas, erros } = lerHistorico(readFileSync(join(RAIZ_REPO, "evals", "historico.jsonl"), "utf8"));
     expect(erros).toEqual([]);
-    expect(readFileSync(join(RAIZ_REPO, "evals", "RELATORIO.md"), "utf8")).toBe(gerarRelatorio(rodadas));
+    expect(readFileSync(join(RAIZ_REPO, "evals", "RELATORIO.md"), "utf8").replace(/\r\n/g, "\n")).toBe(gerarRelatorio(rodadas));
   });
 });
 
@@ -325,6 +325,21 @@ describe("o CI só confere (critério 6)", () => {
     writeFileSync(join(raiz, "solto.txt"), "x");
     expect(rodarCli([], raiz).codigo).toBe(0);
     expect(lerHistorico(ler(raiz, "historico.jsonl")).rodadas[0].alterado).toBe(true);
+  });
+
+  it("o relatório e o histórico com CRLF (checkout com core.autocrlf no Windows) passam na conferência", () => {
+    const raiz = criarRaiz({ alfa: evalFixo(3) }, { git: true });
+    rodarCli([], raiz);
+    for (const arquivo of ["historico.jsonl", "RELATORIO.md"]) writeFileSync(join(raiz, "evals", arquivo), ler(raiz, arquivo).replace(/\n/g, "\r\n"));
+    const r = rodarCli(["--conferir"], raiz);
+    expect(r.saida).not.toMatch(/não bate/);
+    expect(r.codigo).toBe(0);
+  });
+
+  it("o git guarda evals/ sempre com LF", () => {
+    const atributos = execFileSync("git", ["check-attr", "eol", "--", "evals/RELATORIO.md", "evals/historico.jsonl"], { cwd: RAIZ_REPO, encoding: "utf8" });
+    expect(atributos).toContain("evals/RELATORIO.md: eol: lf");
+    expect(atributos).toContain("evals/historico.jsonl: eol: lf");
   });
 
   it("a conferência recusa histórico fora do formato e relatório que não bate", () => {
