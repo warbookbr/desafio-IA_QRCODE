@@ -47,7 +47,7 @@ export function abrirBalao(estado, objetoId, alvo = null) {
   return mudar(estado, { balao: Object.freeze({ objeto: objetoId, alvo: alvoValido }), foco: objetoId, menu: false, listaLembretes: false });
 }
 
-export const fecharBalao = (estado) => (estado.balao ? mudar(estado, { balao: null }) : estado);
+export const fecharBalao = (estado) => (estado.balao ? mudar(estado, { balao: null, foco: null }) : estado);
 
 export function focar(estado, objetoId) {
   if (pausado(estado) || estado.foco === objetoId) return estado;
@@ -69,7 +69,7 @@ export function fecharTudo(estado) {
   if (estado.urgente) return estado;
   if (estado.cartao) return fecharCartao(estado);
   if (!estado.balao && !estado.menu && !estado.listaLembretes) return estado;
-  return mudar(estado, { balao: null, menu: false, listaLembretes: false });
+  return mudar(estado, { balao: null, foco: estado.balao ? null : estado.foco, menu: false, listaLembretes: false });
 }
 
 function proximaSemana(estado) {

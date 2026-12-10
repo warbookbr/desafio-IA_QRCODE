@@ -121,7 +121,7 @@ export function interiorVisivel(camera, { focoInterior }) {
 const FOCO_PAISAGEM = ["casa", "arvore", "carro", "canteiro-1", "canteiro-2", "portao", "arbusto-1", "arbusto-2"];
 
 const VIZINHAS_DOS_LADOS = ["vizinha-chique-1", "vizinha-chique-2"];
-const PEDACO_DA_VIZINHA = 4;
+const PEDACO_DA_VIZINHA = 2.5;
 
 function cantos(encaixe, folga = 0, alturaExtra = 0) {
   const giro = (encaixe.rotY * Math.PI) / 180;
@@ -140,10 +140,12 @@ function pontosDeFoco(retrato) {
   // No computador, aparece também um pedaço de cada vizinha chique, uma de cada lado.
   const vizinhas = VIZINHAS_DOS_LADOS.map(encaixePorId).flatMap((v) => {
     const borda = v.pos[0] - Math.sign(v.pos[0]) * (v.tamanho[0] / 2 - PEDACO_DA_VIZINHA);
-    return [[borda, 0, v.pos[2]], [borda, 0, v.pos[2] + v.tamanho[2] / 2]];
+    return [[borda, 0, v.pos[2]]];
   });
   const pontos = [...casa, ...FOCO_PAISAGEM.slice(1).flatMap((id) => cantos(encaixePorId(id))), ...vizinhas];
-  return { pontos, alvo: [0, (Math.min(...pontos.map((p) => p[2])) + Math.max(...pontos.map((p) => p[2]))) / 2] };
+  // A casa fica no centro; as vizinhas aparecem em diagonal, uma de cada lado.
+  const xs = vizinhas.map((p) => p[0]);
+  return { pontos, alvo: [(Math.min(...xs) + Math.max(...xs)) / 2, ENCAIXE_DA_CASA.pos[2]], fixo: true };
 }
 
 function cabe(camera, pontos, tela, area) {
@@ -156,7 +158,7 @@ function cabe(camera, pontos, tela, area) {
 /** Câmera inicial: a menor distância em que a área de foco cabe entre a barra e o botão, centrada nesse espaço. */
 export function criarCamera(tela) {
   const retrato = tela.largura < tela.altura;
-  const { pontos, alvo } = pontosDeFoco(retrato);
+  const { pontos, alvo, fixo } = pontosDeFoco(retrato);
   const area = {
     esquerda: RESERVA.lado,
     direita: tela.largura - RESERVA.lado,
@@ -164,7 +166,7 @@ export function criarCamera(tela) {
     base: tela.altura - RESERVA.base,
   };
   let camera = congelar({ alvo, distancia: LIMITES.distancia[1], velocidade: [0, 0], distanciaBase: LIMITES.distancia[1] });
-  for (let volta = 0; volta < 3; volta++) {
+  for (let volta = 0; volta < (fixo ? 1 : 3); volta++) {
     let [perto, longe] = LIMITES.distancia;
     for (let i = 0; i < 40; i++) {
       const meio = (perto + longe) / 2;
@@ -175,7 +177,7 @@ export function criarCamera(tela) {
     // Centra o foco no espaço livre: desloca o alvo pela diferença, em px.
     const ys = pontos.map((p) => projetarNaTela(camera, p, tela).y);
     const desvio = (Math.min(...ys) + Math.max(...ys)) / 2 - (area.topo + area.base) / 2;
-    camera = arrastar(camera, 0, -desvio, tela);
+    if (!fixo) camera = arrastar(camera, 0, -desvio, tela);
   }
   let [perto, longe] = [LIMITES.distancia[0], camera.distancia * 1.2];
   for (let i = 0; i < 40; i++) {

@@ -18,3 +18,12 @@ export function posicionarBalao(ancora, balao, tela, { topo, margem, seta, base 
   const fora = ancora.x < 0 || ancora.x > tela.largura || ancora.y < 0 || ancora.y > tela.altura;
   return { esquerda, topo: topoFinal, lado, setaX: limitar(ancora.x - esquerda, CURVA, balao.largura - CURVA), fora };
 }
+
+/**
+ * Quantos px o mundo precisa descer para o balão caber acima do objeto, sem
+ * cobri-lo (0 se já cabe). Nunca empurra o objeto para além de `limiteY`.
+ */
+export function espacoQueFalta(ancora, balao, { topo, seta, folga = 8, limiteY = Infinity }) {
+  const falta = topo + balao.altura + seta + folga - ancora.y;
+  return Math.max(0, Math.min(falta, limiteY - ancora.y));
+}

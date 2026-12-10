@@ -1,0 +1,115 @@
+// Gestos da câmera no canvas: arrastar com um dedo ou o mouse, pinça com dois
+// dedos, roda do mouse e setas/+/- no teclado. Um toque curto, sem arrastar,
+// vira toque no objeto. As contas ficam em regras/camera.js.
+import { arrastar, pontoNoChao, soltar, zoom } from "../regras/camera.js";
+
+const LIMIAR_ARRASTE_PX = 7;
+const PASSO_TECLADO_PX = 80;
+
+export function ligarControles(elemento, mundo, { reduzido, aoTocar, pausado }) {
+  const ponteiros = new Map();
+  let arrastando = false;
+  let inicio = null;
+  let pinca = null;
+  let velocidade = [0, 0];
+  let ultimoMovimento = 0;
+
+  const local = (evento) => {
+    const caixa = elemento.getBoundingClientRect();
+    return { x: evento.clientX - caixa.left, y: evento.clientY - caixa.top };
+  };
+
+  elemento.addEventListener("pointerdown", (evento) => {
+    if (pausado()) return;
+    elemento.setPointerCapture?.(evento.pointerId);
+    ponteiros.set(evento.pointerId, local(evento));
+    if (ponteiros.size === 1) {
+      inicio = local(evento);
+      arrastando = false;
+      velocidade = [0, 0];
+      mundo.definirCamera(soltar(mundo.obterCamera(), [0, 0], { reduzido: true }));
+    } else if (ponteiros.size === 2) {
+      const [a, b] = [...ponteiros.values()];
+      pinca = { distancia: Math.hypot(a.x - b.x, a.y - b.y), camera: mundo.obterCamera() };
+      arrastando = true;
+    }
+  });
+
+  elemento.addEventListener("pointermove", (evento) => {
+    if (!ponteiros.has(evento.pointerId)) return;
+    const atual = local(evento);
+    const anterior = ponteiros.get(evento.pointerId);
+    ponteiros.set(evento.pointerId, atual);
+    if (pinca && ponteiros.size === 2) {
+      const [a, b] = [...ponteiros.values()];
+      const distancia = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y));
+      mundo.definirCamera(zoom(pinca.camera, pinca.distancia / distancia));
+      return;
+    }
+    if (!arrastando && Math.hypot(atual.x - inicio.x, atual.y - inicio.y) < LIMIAR_ARRASTE_PX) return;
+    arrastando = true;
+    const tela = mundo.tela();
+    const antes = mundo.obterCamera();
+    const depois = arrastar(antes, atual.x - anterior.x, atual.y - anterior.y, tela, anterior);
+    mundo.definirCamera(depois);
+    const agora = performance.now();
+    const dt = Math.max(1, agora - ultimoMovimento);
+    ultimoMovimento = agora;
+    const instantanea = [(depois.alvo[0] - antes.alvo[0]) / dt, (depois.alvo[1] - antes.alvo[1]) / dt];
+    velocidade = velocidade.map((v, i) => v * 0.6 + instantanea[i] * 0.4);
+  });
+
+  function terminar(evento) {
+    if (!ponteiros.has(evento.pointerId)) return;
+    const ponto = local(evento);
+    ponteiros.delete(evento.pointerId);
+    if (ponteiros.size > 0) return;
+    if (pinca) {
+      pinca = null;
+      return;
+    }
+    if (!arrastando && evento.type === "pointerup") {
+      aoTocar(mundo.tocar(ponto.x, ponto.y), evento);
+      return;
+    }
+    const parado = performance.now() - ultimoMovimento > 90;
+    mundo.definirCamera(soltar(mundo.obterCamera(), parado ? [0, 0] : velocidade, { reduzido: reduzido() }));
+  }
+  elemento.addEventListener("pointerup", terminar);
+  elemento.addEventListener("pointercancel", terminar);
+
+  elemento.addEventListener(
+    "wheel",
+    (evento) => {
+      evento.preventDefault();
+      if (pausado()) return;
+      mundo.definirCamera(zoom(mundo.obterCamera(), Math.exp(Math.max(-60, Math.min(60, evento.deltaY)) * 0.004)));
+    },
+    { passive: false },
+  );
+
+  elemento.addEventListener("pointermove", (evento) => {
+    if (ponteiros.size > 0) return;
+    const { x, y } = local(evento);
+    elemento.style.cursor = !pausado() && mundo.tocar(x, y)?.objeto ? "pointer" : "grab";
+  });
+
+  // Teclado: setas movem e +/- aproximam, quando o foco não está num campo do painel.
+  window.addEventListener("keydown", (evento) => {
+    if (pausado() || evento.altKey || evento.ctrlKey || evento.metaKey) return;
+    const alvo = evento.target;
+    if (alvo && alvo.closest?.("[role='dialog'], [role='alertdialog'], .menu-painel")) return;
+    const tela = mundo.tela();
+    const direcoes = { ArrowLeft: [PASSO_TECLADO_PX, 0], ArrowRight: [-PASSO_TECLADO_PX, 0], ArrowUp: [0, PASSO_TECLADO_PX], ArrowDown: [0, -PASSO_TECLADO_PX] };
+    if (direcoes[evento.key]) {
+      evento.preventDefault();
+      mundo.definirCamera(arrastar(mundo.obterCamera(), ...direcoes[evento.key], tela));
+    } else if (evento.key === "+" || evento.key === "=") {
+      mundo.definirCamera(zoom(mundo.obterCamera(), 0.85));
+    } else if (evento.key === "-") {
+      mundo.definirCamera(zoom(mundo.obterCamera(), 1.18));
+    }
+  });
+
+  return { pontoNoChao: (ponto) => pontoNoChao(mundo.obterCamera(), ponto, mundo.tela()) };
+}

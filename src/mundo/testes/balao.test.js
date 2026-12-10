@@ -1,7 +1,7 @@
 // Mundo 1, critério 4 (balão ancorado): a seta aponta para o objeto e o balão
 // fica dentro da tela, abaixo da barra do topo.
 import { describe, expect, it } from "vitest";
-import { posicionarBalao } from "../regras/balao.js";
+import { espacoQueFalta, posicionarBalao } from "../regras/balao.js";
 
 const TELA = { largura: 390, altura: 844 };
 const BALAO = { largura: 300, altura: 180 };
@@ -38,5 +38,14 @@ describe("posição do balão", () => {
       expect(p.topo + BALAO.altura).toBeLessThanOrEqual(TELA.altura - OPCOES.base);
     }
     expect(posicionarBalao({ x: 200, y: -200 }, BALAO, TELA, OPCOES).fora).toBe(true);
+  });
+});
+
+describe("espaço que falta para o balão caber acima", () => {
+  it("é zero quando já cabe e o que falta quando não cabe, sem passar do limite", () => {
+    const balao = { largura: 300, altura: 200 };
+    expect(espacoQueFalta({ x: 500, y: 500 }, balao, { topo: 80, seta: 12 })).toBe(0);
+    expect(espacoQueFalta({ x: 500, y: 200 }, balao, { topo: 80, seta: 12 })).toBe(100);
+    expect(espacoQueFalta({ x: 500, y: 200 }, balao, { topo: 80, seta: 12, limiteY: 260 })).toBe(60);
   });
 });

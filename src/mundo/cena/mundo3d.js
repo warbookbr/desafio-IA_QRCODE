@@ -1,0 +1,330 @@
+// O mundo em 3D: renderizador, luz e ambiente do guia v2, os encaixes, a
+// câmera (estado em regras/camera.js), o toque (raio no clique), o destaque do
+// objeto em foco e o telhado que some quando a câmera olha para dentro.
+// Desenha só quando algo muda.
+import {
+  NeutralToneMapping,
+  Color,
+  DirectionalLight,
+  Fog,
+  Group,
+  HemisphereLight,
+  Mesh,
+  MeshBasicMaterial,
+  PCFShadowMap,
+  PerspectiveCamera,
+  PlaneGeometry,
+  PMREMGenerator,
+  Raycaster,
+  RingGeometry,
+  Scene,
+  Vector2,
+  WebGLRenderer,
+} from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { CAMPO_VERTICAL, aproximar, criarCamera, interiorVisivel, passo, posicaoDaCamera, projetarNaTela } from "../regras/camera.js";
+import { ENCAIXES, encaixePorId } from "../regras/encaixes.js";
+import { ALVOS_DE_MATERIAL, objetoDoAlvo, objetoPorId } from "../regras/objetos.js";
+import { cor } from "../regras/paleta.js";
+import { criarEncaixe, criarForma } from "./formas.js";
+import { aplicarNiveisDeMaterial, material } from "./materiais.js";
+
+const SOMEM_COM_O_TELHADO = new Set(["telhado", "fachada", ...ENCAIXES.filter((e) => e.someCom === "fachada").map((e) => e.id)]);
+const COR_FUNDO = cor("grama-clara");
+
+function montarLuz(cena) {
+  const ceu = new HemisphereLight(0xffffff, new Color(cor("grama")), 0.55);
+  const sol = new DirectionalLight(0xfff6e8, 2.3);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(2048, 2048);
+  sol.shadow.bias = -0.0004;
+  sol.shadow.normalBias = 0.03;
+  sol.shadow.radius = 3;
+  Object.assign(sol.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 });
+  cena.add(ceu, sol, sol.target);
+  return sol;
+}
+
+// A luz vem de cima e da esquerda de quem olha a tela (-x, +z), um pouco do fundo.
+const DIRECAO_DO_SOL = [-9, 20, 4];
+
+function emTodasAsMalhas(objeto, fazer) {
+  objeto.traverse((filho) => {
+    if (filho.isMesh) fazer(filho);
+  });
+}
+
+export function criarMundo3d(container, { reduzido = () => false, aoMudarVista = () => {} } = {}) {
+  const renderizador = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderizador.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderizador.shadowMap.enabled = true;
+  renderizador.shadowMap.type = PCFShadowMap;
+  renderizador.toneMapping = NeutralToneMapping;
+  renderizador.toneMappingExposure = 1.05;
+  container.appendChild(renderizador.domElement);
+
+  const cena = new Scene();
+  cena.background = new Color(COR_FUNDO);
+  cena.fog = new Fog(COR_FUNDO, 60, 140);
+  const pmrem = new PMREMGenerator(renderizador);
+  cena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  cena.environmentIntensity = 0.55;
+  const sol = montarLuz(cena);
+
+  const chao = new Mesh(new PlaneGeometry(400, 400), material("grama-clara"));
+  chao.rotation.x = -Math.PI / 2;
+  chao.position.y = -0.02;
+  chao.receiveShadow = true;
+  cena.add(chao);
+
+  const grupos = new Map();
+  const raiz = new Group();
+  for (const encaixe of ENCAIXES) {
+    const grupo = criarEncaixe(encaixe);
+    grupos.set(encaixe.id, grupo);
+    raiz.add(grupo);
+  }
+  cena.add(raiz);
+
+  // Materiais próprios para o que some com o telhado (os da paleta são compartilhados).
+  function materiaisProprios(id) {
+    emTodasAsMalhas(grupos.get(id), (m) => (m.material = m.material.clone()));
+  }
+  for (const id of SOMEM_COM_O_TELHADO) materiaisProprios(id);
+
+  const anel = new Mesh(new RingGeometry(0.86, 1, 48), new MeshBasicMaterial({ color: new Color(cor("amarelo")), transparent: true, opacity: 0.85, depthWrite: false }));
+  anel.rotation.x = -Math.PI / 2;
+  anel.visible = false;
+  anel.renderOrder = 2;
+  cena.add(anel);
+
+  const camera3d = new PerspectiveCamera(CAMPO_VERTICAL, 1, 0.5, 400);
+  let tela = { largura: 1, altura: 1 };
+  let camera = null;
+  let sujo = true;
+  let opacidadeTelhado = 1;
+  let interiorPedido = false;
+  let destacados = [];
+  let foco = null;
+  let tempo = 0;
+  let modelos = null;
+  let niveisAtuais = {};
+
+  function medir() {
+    tela = { largura: container.clientWidth || window.innerWidth, altura: container.clientHeight || window.innerHeight };
+  }
+
+  function redimensionar() {
+    medir();
+    renderizador.setSize(tela.largura, tela.altura);
+    camera3d.aspect = tela.largura / tela.altura;
+    camera3d.updateProjectionMatrix();
+    camera = criarCamera(tela);
+    sujo = true;
+  }
+
+  function aplicarCamera() {
+    const [x, y, z] = posicaoDaCamera(camera);
+    camera3d.position.set(x, y, z);
+    camera3d.lookAt(camera.alvo[0], 0, camera.alvo[1]);
+    cena.fog.near = camera.distancia * 1.15;
+    cena.fog.far = camera.distancia * 2.6;
+    sol.target.position.set(camera.alvo[0], 0, camera.alvo[1]);
+    sol.position.set(camera.alvo[0] + DIRECAO_DO_SOL[0], DIRECAO_DO_SOL[1], camera.alvo[1] + DIRECAO_DO_SOL[2]);
+    const meio = Math.max(18, camera.distancia * 0.6);
+    Object.assign(sol.shadow.camera, { left: -meio, right: meio, top: meio, bottom: -meio });
+    sol.shadow.camera.updateProjectionMatrix();
+  }
+
+  function aplicarTelhado() {
+    const visivel = opacidadeTelhado > 0.01;
+    for (const id of SOMEM_COM_O_TELHADO) {
+      const grupo = grupos.get(id);
+      grupo.visible = visivel;
+      emTodasAsMalhas(grupo, (m) => {
+        m.material.transparent = opacidadeTelhado < 0.999;
+        m.material.opacity = opacidadeTelhado;
+        m.material.depthWrite = opacidadeTelhado > 0.5;
+        m.castShadow = opacidadeTelhado > 0.5;
+      });
+    }
+  }
+
+  const raio = new Raycaster();
+  const naTela = new Vector2();
+
+  function visivelDeVerdade(objeto) {
+    for (let o = objeto; o; o = o.parent) if (!o.visible) return false;
+    return true;
+  }
+
+  function encaixeDe(objeto) {
+    for (let o = objeto; o; o = o.parent) if (o.userData?.encaixe) return o.userData.encaixe;
+    return null;
+  }
+
+  /** O que está sob um ponto da tela (px): { objeto, alvo }, { casa: true } no telhado, ou null. */
+  function tocar(x, y) {
+    naTela.set((x / tela.largura) * 2 - 1, -(y / tela.altura) * 2 + 1);
+    raio.setFromCamera(naTela, camera3d);
+    const achado = raio.intersectObject(raiz, true).find((i) => visivelDeVerdade(i.object));
+    if (!achado) return null;
+    const encaixe = encaixeDe(achado.object);
+    if (encaixe === "telhado" || encaixe === "fachada") return { casa: true };
+    const alvo = encaixe === "casa" && ALVOS_DE_MATERIAL.includes(achado.object.material.name) ? achado.object.material.name : encaixe;
+    const objeto = objetoDoAlvo(alvo);
+    return objeto ? { objeto, alvo } : null;
+  }
+
+  // Destaque leve: cor própria com um brilho amarelo nas malhas do objeto e um anel no chão.
+  function limparDestaque() {
+    for (const { malha, original } of destacados) malha.material = original;
+    destacados = [];
+    anel.visible = false;
+  }
+
+  function destacar(objetoId, alvo = null) {
+    limparDestaque();
+    foco = objetoId;
+    sujo = true;
+    if (!objetoId) return;
+    const objeto = objetoPorId(objetoId);
+    for (const a of objeto.alvos) {
+      const ehMaterial = ALVOS_DE_MATERIAL.includes(a);
+      const grupo = grupos.get(ehMaterial ? "casa" : a);
+      emTodasAsMalhas(grupo, (malha) => {
+        if (ehMaterial && malha.material.name !== a) return;
+        const original = malha.material;
+        const brilho = original.clone();
+        brilho.emissive = new Color(cor("amarelo"));
+        brilho.emissiveIntensity = 0.22;
+        malha.material = brilho;
+        destacados.push({ malha, original });
+      });
+    }
+    const encaixe = encaixePorId(alvo && objeto.alvos.includes(alvo) ? alvo : objeto.foco);
+    if (encaixe) {
+      const raioDoAnel = Math.max(0.55, Math.hypot(encaixe.tamanho[0], encaixe.tamanho[2]) * 0.55);
+      anel.scale.setScalar(raioDoAnel);
+      anel.position.set(encaixe.pos[0], (encaixe.origem === "interior" ? 0.11 : 0.06) + 0.01, encaixe.pos[2]);
+      anel.visible = encaixe.pos[1] < 0.5;
+    }
+  }
+
+  function pulsar(dt) {
+    if (!foco || reduzido()) return false;
+    tempo += dt;
+    const intensidade = 0.16 + 0.1 * (0.5 + 0.5 * Math.sin(tempo / 260));
+    for (const { malha } of destacados) malha.material.emissiveIntensity = intensidade;
+    anel.material.opacity = 0.55 + 0.3 * (0.5 + 0.5 * Math.sin(tempo / 260));
+    return destacados.length > 0;
+  }
+
+  async function remontar(id, nivel) {
+    const encaixe = encaixePorId(id);
+    const grupo = grupos.get(id);
+    if (modelos) await modelos.montar(grupo, encaixe, nivel, niveisAtuais);
+    else {
+      for (const antigo of [...grupo.children]) grupo.remove(antigo);
+      grupo.add(criarForma(encaixe, nivel, niveisAtuais));
+      grupo.userData.nivel = nivel;
+    }
+    if (SOMEM_COM_O_TELHADO.has(id)) materiaisProprios(id);
+    if (foco) destacar(foco);
+    aplicarTelhado();
+    sujo = true;
+  }
+
+  /** Aplica os níveis: remonta os encaixes que mudaram e recolore os materiais da casa. */
+  function definirNiveis(niveis) {
+    const antes = niveisAtuais;
+    niveisAtuais = { ...niveis };
+    const tarefas = [];
+    for (const [alvo, nivel] of Object.entries(niveis)) {
+      if (antes[alvo] === nivel) continue;
+      if (ALVOS_DE_MATERIAL.includes(alvo)) continue;
+      if (grupos.has(alvo) && (grupos.get(alvo).userData.nivel !== nivel || modelos)) tarefas.push(remontar(alvo, nivel));
+    }
+    const focoAntes = foco;
+    limparDestaque();
+    aplicarNiveisDeMaterial(grupos.get("casa"), niveisAtuais);
+    if (focoAntes) destacar(focoAntes);
+    sujo = true;
+    return Promise.all(tarefas);
+  }
+
+  /** Liga os GLB do manifesto: `montar(grupo, encaixe, nivel, niveis)` vem de cena/modelos.js. */
+  async function usarModelos(montador) {
+    modelos = montador;
+    await Promise.all(ENCAIXES.map((e) => remontar(e.id, grupos.get(e.id).userData.nivel ?? 1)));
+  }
+
+  let ultimo = performance.now();
+  let primeiroQuadro = null;
+
+  function quadro(agora) {
+    const dt = Math.min(64, agora - ultimo);
+    ultimo = agora;
+    const movida = passo(camera, dt);
+    let mudouVista = movida !== camera;
+    camera = movida;
+    const focoInterior = interiorPedido;
+    const alvoTelhado = interiorVisivel(camera, { focoInterior }) ? 0 : 1;
+    if (opacidadeTelhado !== alvoTelhado) {
+      opacidadeTelhado = aproximar(opacidadeTelhado, alvoTelhado, dt, { reduzido: reduzido() });
+      aplicarTelhado();
+      sujo = true;
+    }
+    if (pulsar(dt)) sujo = true;
+    if (sujo || mudouVista) {
+      aplicarCamera();
+      renderizador.render(cena, camera3d);
+      sujo = false;
+      mudouVista = true;
+    }
+    if (mudouVista) aoMudarVista();
+    if (primeiroQuadro) {
+      const avisar = primeiroQuadro;
+      primeiroQuadro = null;
+      avisar();
+    }
+  }
+
+  redimensionar();
+  window.addEventListener("resize", () => {
+    redimensionar();
+    aoMudarVista();
+  });
+
+  return {
+    elemento: renderizador.domElement,
+    /** Começa a desenhar; `aoPrimeiro` é chamado depois do primeiro quadro. */
+    iniciar(aoPrimeiro) {
+      primeiroQuadro = aoPrimeiro;
+      renderizador.setAnimationLoop(quadro);
+    },
+    tela: () => tela,
+    obterCamera: () => camera,
+    definirCamera(nova) {
+      camera = nova;
+      sujo = true;
+    },
+    reenquadrar() {
+      camera = criarCamera(tela);
+      sujo = true;
+    },
+    projetar: (ponto) => projetarNaTela(camera, ponto, tela),
+    tocar,
+    destacar,
+    mostrarInterior(sim) {
+      interiorPedido = sim;
+    },
+    opacidadeDoTelhado: () => opacidadeTelhado,
+    definirNiveis,
+    usarModelos,
+    fonteDe: (id) => grupos.get(id)?.userData.fonte ?? "forma-simples",
+    redesenhar() {
+      sujo = true;
+    },
+  };
+}
