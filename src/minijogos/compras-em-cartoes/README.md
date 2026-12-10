@@ -22,5 +22,4 @@ Fala com o núcleo só pelo contrato (ver [`src/nucleo/README.md`](../../nucleo/
 |---|---|
 | `README.md` | Este subíndice |
 | `ROADMAP.md` | Etapas do minijogo |
-
-Ainda sem código.
+| `planos/` | Planos das etapas; os concluídos vão para `planos/concluidos/` |
