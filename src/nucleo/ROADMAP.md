@@ -4,7 +4,7 @@ O jogo principal. Cada rodada é um mês: o jogador recebe a renda, paga as cont
 
 | Etapa | Entrega | Depende de | Status | Plano |
 |---|---|---|---|---|
-| 1 | Contrato dos minijogos (entrada: estado do mês; saída: resultado validado com dinheiro, saúde e itens) e reorganização das pastas por módulo; a verificação de arquitetura passa a valer para todo `regras/` e proíbe um minijogo importar outro | Base técnica | A fazer | — |
+| 1 | Fundação: contrato dos minijogos (entrada: estado do mês; saída: resultado validado com dinheiro, saúde e itens) e registro dos minijogos; reorganização das pastas por módulo (`src/compartilhado/`, base técnica nos módulos); gates por módulo (todo `regras/` puro, minijogo não importa minijogo, testes de cada módulo descobertos sozinhos) e gate do índice (todo arquivo versionado listado no README do seu módulo ou no `INDEX.md`). Roda sozinha, antes das outras frentes ([orquestração](../../docs/ORQUESTRACAO.md)) | Base técnica | A fazer | — |
 | 2 | O mês em regras puras: renda, contas fixas, saldo, saúde e balanço; robôs do mês como eval | Etapa 1 | A fazer | — |
 | 3 | Consequências: juros do cartão quando fecha negativo, energia pela saúde, reserva de emergência | Etapa 2 | A fazer | — |
 | 4 | A casa: melhorias compradas com o que sobra (geladeira, horta, fogão) e as vantagens de cada uma | Etapa 3 | A fazer | — |
