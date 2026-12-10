@@ -47,7 +47,7 @@ function ok(aplicado) {
 /** Uma partida de recuperação; sem energia na semana, avança a semana antes (a energia chega por semana). */
 function recuperar(mes, variacao) {
   while (mes.energia < CUSTO) mes = ok(avancarSemana(mes));
-  return ok(aplicarResultado(mes, partida(variacao), { custoEnergia: CUSTO }));
+  return ok(aplicarResultado(mes, partida(variacao), { custoEnergia: CUSTO, tipo: "recuperacao" }));
 }
 const cheia = (mes) => ok(aplicarResultado(mes, compras(CESTA_DE_REFERENCIA_CENTAVOS)));
 
@@ -214,5 +214,43 @@ describe("o teto do mês conta só a saúde que entrou de fato (revisão do PR #
     const b = fecharMes(iniciarMes(inicio({ saude: 0 })));
     expect(b).toMatchObject({ saudeFinal: 0, variacaoSaudeDoMes: 0 });
     expect(b.cestaDoMes).toMatchObject({ saudePedida: -10, saude: 0 });
+  });
+});
+
+describe("quem decide a recuperação é o tipo do minijogo (revisão do PR #20, achado 11)", () => {
+  it("uma partida de recuperação sem custo de energia continua com o teto da recuperação", () => {
+    let mes = cheia(iniciarMes(inicio()));
+    mes = ok(aplicarResultado(mes, partida(10), { tipo: "recuperacao" }));
+    mes = ok(aplicarResultado(mes, partida(10), { tipo: "recuperacao" }));
+    expect(mes.saude).toBe(50);
+    expect(mes.resultados.at(-1)).toMatchObject({ recuperacao: true, tipo: "recuperacao", variacaoSaudeAplicada: 0 });
+  });
+
+  it("o custo de energia sozinho não faz a partida ser de recuperação: sem tipo, é das compras", () => {
+    const mes = ok(aplicarResultado(cheia(iniciarMes(inicio())), compras(1000, 5), { custoEnergia: CUSTO }));
+    expect(mes.saude).toBe(55);
+    expect(mes.resultados.at(-1)).toMatchObject({ recuperacao: false, tipo: "compras" });
+  });
+
+  it("recusa um tipo desconhecido, sem mudar o mês", () => {
+    const aplicado = aplicarResultado(iniciarMes(inicio()), partida(1), { tipo: "corrida" });
+    expect(aplicado.ok).toBe(false);
+    expect(aplicado.erros.join("\n")).toMatch(/opcoes\.tipo.*compras.*recuperacao/);
+  });
+
+  it("os itens de uma partida de recuperação não contam como comida", () => {
+    const comItens = { ...compras(CESTA_DE_REFERENCIA_CENTAVOS), minijogo: "corredor-da-feira" };
+    const mes = ok(aplicarResultado(iniciarMes(inicio()), comItens, { tipo: "recuperacao" }));
+    expect(mes.comidaCompradaCentavos).toBe(0);
+    expect(fecharMes(mes).cestaDoMes.saude).toBe(-10);
+  });
+
+  it("itens sem pagamento não contam como comida: conta no máximo o que saiu do dinheiro", () => {
+    const deGraca = { ...compras(CESTA_DE_REFERENCIA_CENTAVOS), variacaoDinheiroCentavos: 0 };
+    expect(ok(aplicarResultado(iniciarMes(inicio()), deGraca)).comidaCompradaCentavos).toBe(0);
+    const metade = { ...compras(CESTA_DE_REFERENCIA_CENTAVOS), variacaoDinheiroCentavos: -MINIMA };
+    expect(ok(aplicarResultado(iniciarMes(inicio()), metade)).comidaCompradaCentavos).toBe(MINIMA);
+    const ganhou = { ...compras(CESTA_DE_REFERENCIA_CENTAVOS), variacaoDinheiroCentavos: 5000 };
+    expect(ok(aplicarResultado(iniciarMes(inicio()), ganhou)).comidaCompradaCentavos).toBe(0);
   });
 });

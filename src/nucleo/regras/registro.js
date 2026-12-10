@@ -59,7 +59,8 @@ export function criarRegistro() {
 
   /**
    * Executa o minijogo com o estado do mês.
-   * Devolve { ok: true, resultado } (congelado) ou { ok: false, erros }.
+   * Devolve { ok: true, resultado, tipo } (o resultado congelado; o tipo, para
+   * aplicarResultado) ou { ok: false, erros }.
    */
   async function executar(id, estadoDoMes) {
     const minijogo = minijogos.get(id);
@@ -76,7 +77,7 @@ export function criarRegistro() {
         erros.push(`resultado.minijogo: precisa ser "${id}" (o minijogo que jogou); recebi "${saida.valor.minijogo}".`);
       }
       if (erros.length > 0) return { ok: false, erros: [`O minijogo "${id}" devolveu um resultado inválido.`, ...erros] };
-      return { ok: true, resultado: saida.valor };
+      return { ok: true, resultado: saida.valor, tipo: minijogo.tipo ?? TIPO_PADRAO };
     } catch (erro) {
       // Nada aqui dentro pode virar rejeição: qualquer falha é uma recusa.
       const mensagem = mensagemDe(erro);

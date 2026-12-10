@@ -51,12 +51,13 @@ const resultado = (variacaoDinheiroCentavos, variacaoSaude = 0) => ({
 });
 
 /**
- * Fecha o mês com a cesta de referência comprada (sem mexer no saldo), para
- * medir outra coisa sem a saúde pela cesta do núcleo 5.
+ * Fecha o mês com a cesta de referência comprada e o mesmo valor devolvido
+ * (o saldo final não muda), para medir outra coisa sem a saúde pela cesta do
+ * núcleo 5. Item sem pagamento não conta como comida.
  */
 function fecharComCesta(mes) {
-  const cesta = { ...resultado(0), itens: [{ produto: "Cesta do mês", quantidade: 1, precoUnitarioCentavos: CESTA_DE_REFERENCIA_CENTAVOS }] };
-  return fecharMes(ok(aplicarResultado(mes, cesta)));
+  const devolvido = { ...resultado(CESTA_DE_REFERENCIA_CENTAVOS), resumo: "Devolução." };
+  return fecharMes(ok(aplicarResultado(ok(aplicarResultado(mes, resultado(-CESTA_DE_REFERENCIA_CENTAVOS))), devolvido)));
 }
 
 function ok(aplicado) {

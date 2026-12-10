@@ -145,6 +145,12 @@ describe("registro de minijogos", () => {
     expect(TIPOS_DE_MINIJOGO).toEqual(["compras", "recuperacao"]);
   });
 
+  it("executar devolve o tipo do minijogo, para o mês aplicar o resultado pelo tipo (revisão do PR #20, achado 11)", async () => {
+    const registro = registroCom({ ...criarMinijogoDeExemplo({ id: "mercado" }), tipo: "compras" }, criarMinijogoDeExemplo({ id: "feira" }));
+    expect((await registro.executar("mercado", estadoDoMes())).tipo).toBe("compras");
+    expect((await registro.executar("feira", estadoDoMes())).tipo).toBe("recuperacao");
+  });
+
   it.each([
     ["sem jogar", { jogar: undefined }, /jogar/],
     ["id fora do formato", { id: "Meu Jogo" }, /id/],

@@ -57,7 +57,7 @@ function jogarTudo(mes) {
   let partidas = 0;
   for (;;) {
     for (let n = partidasQueCabem(mes.energia, CUSTO); n > 0; n -= 1) {
-      mes = ok(aplicarResultado(mes, partida(), { custoEnergia: CUSTO }));
+      mes = ok(aplicarResultado(mes, partida(), { custoEnergia: CUSTO, tipo: "recuperacao" }));
       partidas += 1;
     }
     if (mes.semana === SEMANAS_DO_MES) return { mes, partidas };
@@ -105,7 +105,7 @@ describe("o mês em 4 semanas (critério 1)", () => {
     mes = ok(aplicarImprevisto(mes, { descricao: "O chuveiro queimou.", valorCentavos: 5000 }));
     mes = ok(comprarMelhoria(mes, { id: "ancora-horta", forma: "a_vista" }));
     mes = ok(avancarSemana(mes));
-    mes = ok(aplicarResultado(mes, partida(), { custoEnergia: CUSTO }));
+    mes = ok(aplicarResultado(mes, partida(), { custoEnergia: CUSTO, tipo: "recuperacao" }));
     expect(mes.resultados.map((r) => [r.minijogo, r.semana])).toEqual([
       ["compras-em-cartoes", 3],
       ["corredor-da-feira", 4],
@@ -171,10 +171,10 @@ describe("energia por semana (critério 2)", () => {
   it("a energia que sobra passa para a semana seguinte, sem passar de 100", () => {
     let mes = iniciarMes(inicio({ saude: 20, energia: 60 }));
     expect(mes.energia).toBe(15);
-    expect(aplicarResultado(mes, partida(), { custoEnergia: CUSTO }).erros.join("\n")).toMatch(/energia/);
+    expect(aplicarResultado(mes, partida(), { custoEnergia: CUSTO, tipo: "recuperacao" }).erros.join("\n")).toMatch(/energia/);
     mes = ok(avancarSemana(mes));
     expect(mes.energia).toBe(30);
-    mes = ok(aplicarResultado(mes, partida(), { custoEnergia: CUSTO }));
+    mes = ok(aplicarResultado(mes, partida(), { custoEnergia: CUSTO, tipo: "recuperacao" }));
     expect(mes.energia).toBe(10);
     mes = ok(avancarSemana(ok(avancarSemana(mes))));
     expect(mes.energia).toBe(40);

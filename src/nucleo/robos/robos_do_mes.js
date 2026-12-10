@@ -213,7 +213,7 @@ export function jogarMeses(
     const { custoEnergia } = PARTIDA_DE_RECUPERACAO;
     for (;;) {
       for (let partida = comRecuperacao ? partidasQueCabem(mes.energia, custoEnergia) : 0; partida > 0; partida -= 1) {
-        mes = exigir(aplicarResultado(mes, recuperacao(), { custoEnergia }));
+        mes = exigir(aplicarResultado(mes, recuperacao(), { custoEnergia, tipo: "recuperacao" }));
       }
       if (mes.semana === SEMANAS_DO_MES) break;
       mes = exigir(avancarSemana(mes));

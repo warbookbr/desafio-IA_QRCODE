@@ -13,6 +13,7 @@
 import { ESCALA, LIMITE_VARIACAO_BEM_ESTAR_MES, LIMITE_VARIACAO_SAUDE_MES, TAMANHO_MAXIMO_RESUMO, VERSAO_CONTRATO, validarEstadoDoMes, validarResultado } from "../contrato/index.js";
 import { centavos, criarValidacao, inteiro, lista, objeto, texto } from "../contrato/validacao.js";
 import { montarBalanco } from "./balanco.js";
+import { TIPOS_DE_MINIJOGO } from "./registro.js";
 import { bemEstarNoComecoDoMes, somarBemEstar } from "./bem_estar.js";
 import { cobrarParcelasDaCasa, compraDeMelhoria, errosDasMelhorias, errosDosParcelamentos, vantagensDaCasa } from "./casa.js";
 import { CESTA_DE_REFERENCIA_CENTAVOS, cestaMinimaCentavos, ganhoDaRecuperacao, saudePelaCesta, valorDosItens } from "./equilibrio_da_saude.js";
@@ -103,7 +104,7 @@ const validarImprevisto = criarValidacao(
   objeto({ descricao: texto({ maximo: TAMANHO_MAXIMO_RESUMO }), valorCentavos: centavos({ minimo: 1 }) }),
 );
 const validarPedido = criarValidacao("pedido", objeto({ id: texto({ maximo: 60 }), forma: texto({ maximo: 20 }) }));
-const validarOpcoes = criarValidacao("opcoes", objeto({ custoEnergia: inteiro(ESCALA) }));
+const validarOpcoes = criarValidacao("opcoes", objeto({ custoEnergia: inteiro(ESCALA), tipo: texto({ maximo: 20 }) }));
 
 const esquemaValor = objeto({ nome: texto({ maximo: 120 }), valorCentavos: centavos({ minimo: 0 }), origem: texto() });
 const validarValores = criarValidacao("valoresDoMes", objeto({ renda: esquemaValor, contas: lista(esquemaValor) }));
@@ -366,19 +367,25 @@ function avancar(mes, controle, acao, mudanca) {
  * Aplica o resultado de um minijogo ao mês. Devolve `{ ok: true, mes }` com o
  * mês novo ou `{ ok: false, erros }`; com `ok: false` o mês não muda.
  * `opcoes.custoEnergia` (de 0 a 100, padrão 0) é a energia que a partida gasta;
- * se a energia do mês não cobre, o resultado é recusado. A partida que gasta
- * energia é de recuperação: o ganho de saúde dela não passa da saúde do começo
- * do mês com o bônus da casa (`saudeMaximaDaRecuperacao`); o corte aparece em
- * `saudeCortadaPelaRecuperacao`. O valor dos itens soma na comida comprada do mês.
+ * se a energia do mês não cobre, o resultado é recusado. `opcoes.tipo` é o
+ * tipo do minijogo no registro ("compras", o padrão, ou "recuperacao"; o
+ * registro devolve o tipo junto com o resultado). A partida de recuperação só
+ * devolve o que o mês tirou: o ganho de saúde dela não passa da saúde do
+ * começo do mês com o bônus da casa (`saudeMaximaDaRecuperacao`); o corte
+ * aparece em `saudeCortadaPelaRecuperacao`. Só as compras contam na comida do
+ * mês: o valor dos itens, até o que saiu do dinheiro (item sem pagamento não conta).
  */
 export function aplicarResultado(mes, resultado, opcoes = {}) {
   const { controle, erros } = conferirAcao(mes, resultado);
   if (!controle) return { ok: false, erros };
   const validado = validarResultado(resultado);
   if (!validado.ok) return { ok: false, erros: validado.erros };
-  const opcoesValidadas = validarOpcoes({ custoEnergia: 0, ...opcoes });
+  const opcoesValidadas = validarOpcoes({ custoEnergia: 0, tipo: "compras", ...opcoes });
   if (!opcoesValidadas.ok) return { ok: false, erros: opcoesValidadas.erros };
-  const { custoEnergia } = opcoesValidadas.valor;
+  const { custoEnergia, tipo } = opcoesValidadas.valor;
+  if (!TIPOS_DE_MINIJOGO.includes(tipo)) {
+    return { ok: false, erros: [`opcoes.tipo: precisa ser "compras" ou "recuperacao"; recebi ${JSON.stringify(tipo)}.`] };
+  }
   if (custoEnergia > mes.energia) {
     return {
       ok: false,
@@ -386,8 +393,9 @@ export function aplicarResultado(mes, resultado, opcoes = {}) {
     };
   }
   const { minijogo, variacaoDinheiroCentavos, variacaoSaude, itens, resumo } = validado.valor;
-  // A partida que gasta energia é de recuperação: só devolve o que o mês tirou.
-  const recuperacao = custoEnergia > 0;
+  // Pelo tipo do registro (revisão do PR #20, achado 11), não pelo custo de energia.
+  const recuperacao = tipo === "recuperacao";
+  const comida = recuperacao ? 0 : Math.min(valorDosItens(itens), Math.max(0, -variacaoDinheiroCentavos));
   const pedida = recuperacao ? ganhoDaRecuperacao(mes.saude, mes.saudeMaximaDaRecuperacao, variacaoSaude) : variacaoSaude;
   const saude = aplicarNoTeto(mes.saude, mes.variacaoSaudeDoMes, pedida, noTetoDoMes, somarSaude);
   // Bem-estar (núcleo 5): o campo é opcional no contrato e vale 0 se faltar.
@@ -404,11 +412,11 @@ export function aplicarResultado(mes, resultado, opcoes = {}) {
     bemEstar: bemEstar.valor,
     variacaoBemEstarDoMes: bemEstar.doMes,
     saudeCortadaPelaRecuperacao: mes.saudeCortadaPelaRecuperacao + (variacaoSaude - pedida),
-    comidaCompradaCentavos: mes.comidaCompradaCentavos + valorDosItens(itens),
+    comidaCompradaCentavos: mes.comidaCompradaCentavos + comida,
     lancamentos: [...mes.lancamentos, { tipo: "minijogo", descricao: resumo, valorCentavos: variacaoDinheiroCentavos }],
     resultados: [
       ...mes.resultados,
-      { minijogo, semana: mes.semana, variacaoDinheiroCentavos, variacaoSaude, variacaoSaudeAplicada, variacaoBemEstar, variacaoBemEstarAplicada, recuperacao, resumo },
+      { minijogo, tipo, semana: mes.semana, variacaoDinheiroCentavos, variacaoSaude, variacaoSaudeAplicada, variacaoBemEstar, variacaoBemEstarAplicada, recuperacao, resumo },
     ],
   });
 }
