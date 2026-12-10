@@ -82,6 +82,38 @@ describe("registro de minijogos", () => {
     expect(execucao).toEqual({ ok: false, erros: ['O minijogo "exemplo" falhou: faltou a cena.'] });
   });
 
+  // Revisão do PR #4, achado 9: executar nunca rejeita; erro sem texto vira
+  // mensagem genérica.
+  it.each([
+    ["objeto sem protótipo", () => Object.create(null)],
+    ["undefined", () => undefined],
+    ["símbolo", () => Symbol("x")],
+    ["erro sem mensagem", () => new Error("")],
+    ["objeto cuja mensagem lança erro ao ser lida", () => ({ get message() { throw new Error("de novo"); } })],
+  ])("recusa, sem rejeitar, o minijogo que lança %s", async (_nome, lancado) => {
+    const quebrado = criarMinijogoDeExemplo({
+      jogar: () => {
+        throw lancado();
+      },
+    });
+    const execucao = await registroCom(quebrado).executar("exemplo", estadoDoMes());
+    expect(execucao).toEqual({ ok: false, erros: ['O minijogo "exemplo" falhou sem dizer o motivo.'] });
+  });
+
+  it("recusa, sem rejeitar, o resultado que não deixa ler as chaves", async () => {
+    const traicoeiro = criarMinijogoDeExemplo({
+      jogar: () =>
+        new Proxy({}, {
+          ownKeys() {
+            throw new Error("sem chaves");
+          },
+        }),
+    });
+    const execucao = await registroCom(traicoeiro).executar("exemplo", estadoDoMes());
+    expect(execucao.ok).toBe(false);
+    expect(execucao.erros.join("\n")).toContain("não foi possível ler o valor");
+  });
+
   it("recusa estado do mês inválido sem chamar o minijogo", async () => {
     const exemplo = criarMinijogoDeExemplo();
     const execucao = await registroCom(exemplo).executar("exemplo", { ...estadoDoMes(), saldoCentavos: 10.5 });

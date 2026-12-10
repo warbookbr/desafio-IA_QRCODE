@@ -23,7 +23,15 @@ function conferirMinijogo(minijogo) {
   }
 }
 
-const mensagemDe = (erro) => String(erro?.message ?? erro).replace(/\.?$/, ".");
+/** Texto do erro lançado pelo minijogo, ou null se ele não tiver texto legível. */
+function mensagemDe(erro) {
+  try {
+    const texto = typeof erro === "string" ? erro : erro instanceof Error ? erro.message : null;
+    return typeof texto === "string" && texto.trim() !== "" ? texto.trim().replace(/\.?$/, ".") : null;
+  } catch {
+    return null;
+  }
+}
 
 export function criarRegistro() {
   const minijogos = new Map();
@@ -51,20 +59,20 @@ export function criarRegistro() {
     const entrada = validarEstadoDoMes(estadoDoMes);
     if (!entrada.ok) return { ok: false, erros: ["O estado do mês está inválido.", ...entrada.erros] };
 
-    let devolvido;
     try {
-      devolvido = await minijogo.jogar(entrada.valor);
+      const devolvido = await minijogo.jogar(entrada.valor);
+      const saida = validarResultado(devolvido);
+      const erros = saida.ok ? [] : [...saida.erros];
+      if (saida.ok && saida.valor.minijogo !== id) {
+        erros.push(`resultado.minijogo: precisa ser "${id}" (o minijogo que jogou); recebi "${saida.valor.minijogo}".`);
+      }
+      if (erros.length > 0) return { ok: false, erros: [`O minijogo "${id}" devolveu um resultado inválido.`, ...erros] };
+      return { ok: true, resultado: saida.valor };
     } catch (erro) {
-      return { ok: false, erros: [`O minijogo "${id}" falhou: ${mensagemDe(erro)}`] };
+      // Nada aqui dentro pode virar rejeição: qualquer falha é uma recusa.
+      const mensagem = mensagemDe(erro);
+      return { ok: false, erros: [mensagem ? `O minijogo "${id}" falhou: ${mensagem}` : `O minijogo "${id}" falhou sem dizer o motivo.`] };
     }
-
-    const saida = validarResultado(devolvido);
-    const erros = saida.ok ? [] : [...saida.erros];
-    if (saida.ok && saida.valor.minijogo !== id) {
-      erros.push(`resultado.minijogo: precisa ser "${id}" (o minijogo que jogou); recebi "${saida.valor.minijogo}".`);
-    }
-    if (erros.length > 0) return { ok: false, erros: [`O minijogo "${id}" devolveu um resultado inválido.`, ...erros] };
-    return { ok: true, resultado: saida.valor };
   }
 
   return { registrar, listar, executar };
