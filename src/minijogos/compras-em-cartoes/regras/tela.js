@@ -41,6 +41,30 @@ export function escolherNaTela(tela, indiceCartao) {
   return Object.freeze({ partida, itemAtual, foco: 0, fim: itemAtual >= partida.lista.itens.length });
 }
 
+/**
+ * Volta ao item anterior e desfaz a escolha dele; o foco vai ao cartão que
+ * estava escolhido. Também sai do fim. No primeiro item, lança RangeError.
+ */
+export function voltarNaTela(tela) {
+  if (tela.itemAtual === 0) throw new RangeError("Não há item anterior para voltar.");
+  const indice = tela.itemAtual - 1;
+  const anterior = tela.partida.escolhas[indice];
+  return Object.freeze({ partida: escolher(tela.partida, indice, null), itemAtual: indice, foco: anterior ?? 0, fim: false });
+}
+
+/** Tempo, depois de desenhar um item, em que o toque e o clique ainda não escolhem. */
+export const TRAVA_DO_TOQUE_MS = 300;
+
+/**
+ * A entrada escolhe? Tecla segurada (`repeticao`) nunca; clique ou toque
+ * (`detalhe` 1, o `detail` do evento) só depois de `prontaEm`; clique duplo
+ * (`detalhe` 2 ou mais) nunca. A ativação pelo teclado tem `detalhe` 0.
+ */
+export function entradaAceita({ agora, prontaEm, detalhe = 0, repeticao = false }) {
+  if (repeticao || detalhe > 1) return false;
+  return detalhe === 0 || agora >= prontaEm;
+}
+
 /** Painel de gasto e orçamento, com os textos que a tela mostra e anuncia. */
 export function painelDaTela(tela) {
   const { gastoCentavos, orcamentoCentavos, estouroCentavos } = avaliarPartida(tela.partida);

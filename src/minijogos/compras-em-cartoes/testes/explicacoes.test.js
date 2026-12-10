@@ -73,32 +73,44 @@ describe("explicação de cada escolha (critério 8)", () => {
         expect(texto.includes("no cartão menos processado")).toBe(nivelDe(cartao) === 0 && cartao.grupoNova !== "nao_alimento");
       } else if (nivelDe(cartao) === 0 && item.estocavel) {
         vistas.estoque += 1;
-        expect(texto).toContain(`Leve 3 pague 2: ${formatarReais(cartao.custoCentavos)} pelo triplo da lista, ${formatarReais(cartao.precoPorUnidadeLevadaCentavos)} cada`);
-        expect(texto).toContain("estoque");
+        expect(texto).toContain(`Leve 3 pague 2: você pagou ${formatarReais(cartao.custoCentavos)} e levou ${cartao.quantidadeLevada} (a lista pedia ${cartao.quantidade}); não estraga e vira estoque.`);
       } else {
         vistas.armadilha += 1;
-        expect(texto).toContain(`Leve 3 pague 2: ${formatarReais(cartao.custoCentavos)} pelo triplo da lista; só a lista saía ${formatarReais(cartao.custoDaListaCentavos)}.`);
+        expect(texto).toContain(`Leve 3 pague 2: você pagou ${formatarReais(cartao.custoCentavos)} e levou ${cartao.quantidadeLevada} (a lista pedia ${cartao.quantidade}).`);
+        expect(texto).not.toContain("estoque");
       }
     }
     for (const quantas of Object.values(vistas)) expect(quantas).toBeGreaterThan(0);
   });
 
-  it("o cartão mais barato só aparece se for do mesmo nível ou menos processado, com o nome", () => {
+  it("o cartão mais barato no caixa só aparece se for do mesmo nível ou menos processado, com o nome; na limpeza, não", () => {
     let citados = 0;
+
     for (const { item, cartao, explicacao } of FRASES.filter(({ cartao }) => cartao && !cartao.promocao)) {
       const candidatos = item.cartoes
-        .filter((c) => c !== cartao && nivelDe(c) <= nivelDe(cartao) && c.custoPelaListaCentavos < cartao.custoPelaListaCentavos)
-        .sort((a, b) => a.custoPelaListaCentavos - b.custoPelaListaCentavos);
-      if (candidatos.length === 0) {
+        .filter((c) => c !== cartao && nivelDe(c) <= nivelDe(cartao) && c.custoCentavos < cartao.custoCentavos)
+        .sort((a, b) => a.custoCentavos - b.custoCentavos);
+      if (candidatos.length === 0 || item.tipo === "limpeza") {
         expect(explicacao.texto).not.toMatch(/ saía /);
       } else {
         citados += 1;
-        expect(explicacao.texto).toContain(`${candidatos[0].nome} saía ${formatarReais(candidatos[0].custoPelaListaCentavos)}.`);
+        const [barato] = candidatos;
+        const leva = barato.quantidadeLevada === barato.quantidade ? "" : `, levando ${barato.quantidadeLevada} (a lista pedia ${barato.quantidade})`;
+
+        expect(explicacao.texto).toContain(`${barato.nome} saía ${formatarReais(barato.custoCentavos)}${leva}.`);
       }
       for (const outro of item.cartoes.filter((c) => nivelDe(c) > nivelDe(cartao))) {
         expect(explicacao.texto).not.toContain(`${outro.nome} saía`);
       }
     }
     expect(citados).toBeGreaterThan(0);
+  });
+
+  it("detergente não é comparado com água sanitária (revisão do PR #15)", () => {
+    const limpeza = FRASES.filter(({ item, cartao }) => item.tipo === "limpeza" && cartao && !cartao.promocao);
+    expect(limpeza.length).toBeGreaterThan(0);
+    for (const { explicacao } of limpeza) expect(explicacao.texto).not.toMatch(/ saía /);
+    const detergente = limpeza.find(({ cartao }) => cartao.produto === "detergente");
+    expect(detergente.explicacao.texto).toBe("Detergente: produto de limpeza.");
   });
 });

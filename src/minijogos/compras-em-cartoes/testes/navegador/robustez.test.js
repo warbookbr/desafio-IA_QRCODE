@@ -1,0 +1,244 @@
+// Etapa 2, critérios 11 a 17 (revisão do PR #15), no Chromium sem tela:
+// entrada repetida e voltar, título e foco abaixo do painel em telas pequenas e
+// com texto grande, erros de som e de callback, desmontar no meio, ids únicos e
+// nível do título, sons por evento, contraste do foco e hover só com mouse.
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import * as A from "./apoio_navegador.js";
+
+let navegador;
+beforeAll(async () => (navegador = await A.iniciarNavegador()), 120_000);
+afterAll(async () => navegador?.fechar());
+
+/** Monta telas extras na página da demonstração, direto pelo módulo, e roda `corpo` com elas. */
+function noModulo(pagina, corpo) {
+  // Em texto: o Vitest reescreveria o import() de uma função passada ao evaluate.
+  return pagina.evaluate(`(async () => {
+    const modulo = await import("${A.MODULO}interface/compras.js");
+    const { criarPartida } = await import("${A.MODULO}regras/partida.js");
+    const { VERSAO_CONTRATO } = await import("${A.MODULO}../../nucleo/contrato/index.js");
+    const nova = (semente = 7) => criarPartida({ versaoContrato: VERSAO_CONTRATO, mes: 1, semente, saldoCentavos: 140500, saude: 60, energia: 100 }).partida;
+    const conteiner = () => document.body.appendChild(document.createElement("div"));
+    const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+    const ctx = { montarCompras: modulo.montarCompras, nova, conteiner, esperar };
+    return await (async () => { ${corpo} })();
+  })()`);
+}
+
+/** Posições do painel, do título e do elemento focado (relativas à janela). */
+const posicoes = (pagina) =>
+  pagina.evaluate(() => {
+    const caixa = (e) => e?.getBoundingClientRect();
+    const painel = caixa(document.querySelector("#compras .compras-painel"));
+    const titulo = caixa(document.querySelector("#compras .compras-item-titulo, #compras .compras-fim-titulo"));
+    const ativo = caixa(document.activeElement);
+    return { painelBaixo: painel.bottom, tituloTopo: titulo.top, tituloBaixo: titulo.bottom, ativoTopo: ativo.top, ativoBaixo: ativo.bottom, altura: innerHeight };
+  });
+
+describe("robustez da tela", { timeout: 90_000 }, () => {
+  it("critério 11: clique duplo, dois toques e Enter segurado escolhem um item só", async () => {
+    const { pagina, fechar } = await navegador.abrir(7);
+    await A.esperarPronta(pagina);
+    await pagina.locator(".compras-cartao").first().dblclick();
+    expect(await A.titulo(pagina)).toMatch(/^Item 2 de /);
+    await fechar();
+    const celular = await navegador.abrir(7, { contexto: A.CELULAR });
+    await A.esperarPronta(celular.pagina);
+    await celular.pagina.locator(".compras-pular").scrollIntoViewIfNeeded();
+    await A.esperarPronta(celular.pagina);
+    const caixa = await celular.pagina.locator(".compras-pular").boundingBox();
+    await celular.pagina.touchscreen.tap(caixa.x + 20, caixa.y + 20);
+    await celular.pagina.touchscreen.tap(caixa.x + 20, caixa.y + 20);
+    expect(await A.titulo(celular.pagina)).toMatch(/^Item 2 de /);
+    await celular.fechar();
+    const teclado = await navegador.abrir(7);
+    await teclado.pagina.keyboard.press("Tab");
+    for (let i = 0; i < 4; i += 1) await teclado.pagina.keyboard.down("Enter");
+    await teclado.pagina.keyboard.up("Enter");
+    expect(await A.titulo(teclado.pagina)).toMatch(/^Item 2 de /);
+    await teclado.fechar();
+  });
+
+  it("critério 11: voltar desfaz a última escolha, também do fim, e o resultado continua igual ao das regras", async () => {
+    const semente = 13;
+    const partida = A.partidaDasRegras(semente);
+    const escolhas = partida.lista.itens.map((_, i) => i % 3);
+    const { pagina, fechar } = await navegador.abrir(semente);
+    expect(await pagina.locator(".compras-voltar").count()).toBe(0);
+    await A.tocarNoItem(pagina, 2, { toque: false });
+    await A.esperarPronta(pagina);
+    await pagina.locator(".compras-voltar").click();
+    expect(await A.titulo(pagina)).toMatch(/^Item 1 de /);
+    expect(await pagina.$$eval(".compras-cartao", (b) => b.map((x) => x.tabIndex))).toEqual([-1, -1, 0]);
+    expect(await pagina.locator(".compras-gasto").textContent()).toContain("Gasto R$ 0,00");
+    await A.jogarComToque(pagina, escolhas, { toque: false });
+    await pagina.locator(".compras-voltar").click();
+    expect(await A.titulo(pagina)).toBe(`Item ${escolhas.length} de ${escolhas.length}: ${partida.lista.itens.at(-1).nome}`);
+    await A.jogarComToque(pagina, escolhas.slice(-1), { toque: false });
+    await pagina.locator(".compras-concluir").click();
+    await pagina.waitForFunction(() => window.__resultado);
+    expect(await A.resultadoDaTela(pagina)).toEqual(A.resultadoDasRegras(semente, escolhas));
+    expect(await pagina.locator(".compras-voltar").count()).toBe(0);
+    await fechar();
+  });
+
+  it("critério 12: em 360x640, 360x740 e 640x360, o título do item novo e o cartão focado ficam abaixo do painel", async () => {
+    for (const viewport of [{ width: 360, height: 640 }, { width: 360, height: 740 }, { width: 640, height: 360 }]) {
+      const { pagina, fechar } = await navegador.abrir(4, { contexto: { ...A.CELULAR, viewport } });
+      const painel = await pagina.locator(".compras-painel").boundingBox();
+      expect(painel.height).toBeLessThanOrEqual(viewport.height * 0.3);
+      for (const escolha of [null, 1, null, 0]) {
+        await A.tocarNoItem(pagina, escolha);
+        const p = await posicoes(pagina);
+        expect(p.tituloTopo).toBeGreaterThanOrEqual(p.painelBaixo - 1);
+        expect(p.tituloBaixo).toBeLessThanOrEqual(p.altura);
+        expect(p.ativoTopo).toBeGreaterThanOrEqual(p.painelBaixo - 1);
+      }
+      await A.fotografar(pagina, `celular-${viewport.width}x${viewport.height}-apos-escolhas`);
+      await fechar();
+    }
+    // Pelo teclado, numa tela baixa: o cartão focado pelas setas fica abaixo do painel.
+    const { pagina, fechar } = await navegador.abrir(4, { contexto: { viewport: { width: 360, height: 500 } } });
+    await pagina.keyboard.press("Tab");
+    for (const tecla of ["ArrowDown", "ArrowDown", "ArrowDown", "ArrowUp"]) {
+      await pagina.keyboard.press(tecla);
+      const p = await posicoes(pagina);
+      expect(p.ativoTopo).toBeGreaterThanOrEqual(p.painelBaixo - 1);
+      expect(p.ativoTopo).toBeLessThan(p.altura);
+    }
+    await fechar();
+  });
+
+  it("critério 12: com texto a 200%, o painel deixa de ser fixo e o título continua visível", async () => {
+    const { pagina, fechar } = await navegador.abrir(4, { contexto: { ...A.CELULAR, viewport: { width: 360, height: 640 } } });
+    expect(await pagina.locator(".compras-painel").evaluate((e) => getComputedStyle(e).position)).toBe("sticky");
+    await pagina.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+    await pagina.waitForFunction(() => getComputedStyle(document.querySelector(".compras-painel")).position === "static");
+    expect(await A.semRolagemHorizontal(pagina)).toBe(true);
+    await A.tocarNoItem(pagina, null);
+    const p = await posicoes(pagina);
+    expect(p.tituloTopo).toBeGreaterThanOrEqual(0);
+    expect(p.tituloTopo).toBeLessThan(p.altura);
+    await A.fotografar(pagina, "celular-360x640-texto-200");
+    await fechar();
+  });
+
+  it("critérios 13 e 14: erro do som e de aoTerminar não param a tela; desmontar no meio resolve com null; concluir duas vezes chama uma vez", async () => {
+    const { pagina, fechar } = await navegador.abrir(7);
+    const saida = await noModulo(
+      pagina,
+      `const { montarCompras, nova, conteiner, esperar } = ctx;
+       const out = {};
+       const a = conteiner();
+       const ta = montarCompras(a, nova(), { motor: { tocar() { throw new Error("som quebrou"); } } });
+       await esperar(350); a.querySelector(".compras-cartao").click();
+       await esperar(350); a.querySelector(".compras-cartao").click();
+       out.somQuebrado = [a.querySelector(".compras-item-titulo").textContent.slice(0, 9), a.querySelector(".compras-gasto").textContent.startsWith("Gasto R$ 0,00")];
+       ta.desmontar();
+       const b = conteiner(); let chamadasB = 0;
+       const tb = montarCompras(b, nova(), { aoTerminar: () => chamadasB++ });
+       await esperar(350); b.querySelector(".compras-cartao").click();
+       tb.desmontar(); tb.desmontar();
+       out.desmontar = { resultado: await tb.terminou, filhos: b.children.length, chamadasB };
+       const c = conteiner(); let chamadasC = 0;
+       const tc = montarCompras(c, nova(), { aoTerminar: () => { chamadasC++; throw new Error("callback"); } });
+       while (c.querySelector(".compras-pular")) { await esperar(310); c.querySelector(".compras-pular").click(); }
+       await esperar(310);
+       const concluir = c.querySelector(".compras-concluir");
+       concluir.click(); concluir.click(); concluir.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+       const resultado = await Promise.race([tc.terminou, esperar(300).then(() => "pendente")]);
+       out.callback = { minijogo: resultado.minijogo, chamadasC, desabilitado: concluir.disabled, foco: document.activeElement.className };
+       tc.desmontar();
+       out.depoisDeDesmontar = await tc.terminou === resultado;
+       return out;`,
+    );
+    expect(saida.somQuebrado).toEqual(["Item 3 de", false]);
+    expect(saida.desmontar).toEqual({ resultado: null, filhos: 0, chamadasB: 0 });
+    expect(saida.callback).toEqual({ minijogo: "compras-em-cartoes", chamadasC: 1, desabilitado: true, foco: "compras-fim-titulo" });
+    expect(saida.depoisDeDesmontar).toBe(true);
+    await fechar();
+  });
+
+  it("critério 15: cada evento toca a própria receita, depois de a tela mudar", async () => {
+    const { pagina, fechar } = await navegador.abrir(6);
+    const tocadas = await noModulo(
+      pagina,
+      `const { montarCompras, nova, conteiner, esperar } = ctx;
+       const tocadas = [];
+       const raiz = conteiner();
+       const motor = { tocar: (receita) => tocadas.push([receita, raiz.querySelector(".compras-item-titulo, .compras-fim-titulo").textContent.slice(0, 9)]) };
+       montarCompras(raiz, nova(6), { motor, receitas: { escolha: "escolha", pular: "pular", fim: "fim" } });
+       const total = raiz.querySelectorAll(".compras-lista li").length;
+       for (let i = 0; i < total; i += 1) { await esperar(310); raiz.querySelector(i === 1 ? ".compras-pular" : ".compras-cartao").click(); }
+       return { tocadas, total };`,
+    );
+    const esperado = Array.from({ length: tocadas.total }, (_, i) => [i === tocadas.total - 1 ? "fim" : i === 1 ? "pular" : "escolha", i === tocadas.total - 1 ? "Compra fe" : `Item ${i + 2} de`]);
+    expect(tocadas.tocadas).toEqual(esperado);
+    await fechar();
+  });
+
+  it("critério 16: ids únicos por montagem e nível do título como opção (padrão h2)", async () => {
+    const { pagina, fechar } = await navegador.abrir(7);
+    const saida = await noModulo(
+      pagina,
+      `const { montarCompras, nova, conteiner } = ctx;
+       montarCompras(conteiner(), nova()); montarCompras(conteiner(), nova(), { nivelDoTitulo: 3 });
+       const ids = [...document.querySelectorAll("[id]")].map((e) => e.id);
+       const telas = [...document.querySelectorAll(".compras")];
+       return { repetidos: ids.filter((id, i) => ids.indexOf(id) !== i), niveis: telas.map((t) => [t.querySelector(".compras-titulo").tagName, t.querySelector(".compras-item-titulo").tagName]), h1: document.querySelectorAll("h1").length };`,
+    );
+    expect(saida.repetidos).toEqual([]);
+    expect(saida.niveis).toEqual([["H2", "H3"], ["H2", "H3"], ["H3", "H4"]]);
+    expect(saida.h1).toBe(0);
+    await fechar();
+  });
+
+  it("critério 17: contorno do foco com 4,5:1 ou mais sobre o próprio fundo e o de fora; etiquetas de 14 px ou mais", async () => {
+    const { pagina, fechar } = await navegador.abrir(4);
+    const contraste = () =>
+      pagina.evaluate(() => {
+        const rgb = (cor) => cor.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+        const luz = (cor) => rgb(cor).map((c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((t, c, i) => t + c * [0.2126, 0.7152, 0.0722][i], 0);
+        const razao = (a, b) => (Math.max(luz(a), luz(b)) + 0.05) / (Math.min(luz(a), luz(b)) + 0.05);
+        const fundo = (e) => {
+          for (let no = e; no; no = no.parentElement) if (rgb(getComputedStyle(no).backgroundColor).length && !/rgba\(.*, 0\)|transparent/.test(getComputedStyle(no).backgroundColor)) return getComputedStyle(no).backgroundColor;
+          return "rgb(255, 255, 255)";
+        };
+        const ativo = document.activeElement;
+        const estilo = getComputedStyle(ativo);
+        return { classe: ativo.className, largura: parseFloat(estilo.outlineWidth), proprio: razao(estilo.outlineColor, fundo(ativo)), fora: razao(estilo.outlineColor, fundo(ativo.parentElement)) };
+      });
+    const vistos = [];
+    await pagina.keyboard.press("Tab");
+    vistos.push(await contraste());
+    await pagina.keyboard.press("Tab");
+    vistos.push(await contraste());
+    await pagina.keyboard.press("Enter");
+    await pagina.keyboard.press("Tab");
+    await pagina.keyboard.press("Tab");
+    vistos.push(await contraste());
+    expect(vistos.map((v) => v.classe.split(" ")[0])).toEqual(["compras-cartao", "compras-pular", "compras-voltar"]);
+    for (const visto of vistos) {
+      expect(visto.largura).toBeGreaterThanOrEqual(3);
+      expect(visto.proprio).toBeGreaterThanOrEqual(4.5);
+      expect(visto.fora).toBeGreaterThanOrEqual(4.5);
+    }
+    const etiquetas = await pagina.$$eval(".compras-etiqueta, .compras-lista-item", (es) => es.map((e) => parseFloat(getComputedStyle(e).fontSize)));
+    expect(etiquetas.length).toBeGreaterThan(0);
+    for (const tamanho of etiquetas) expect(tamanho).toBeGreaterThanOrEqual(14);
+    await fechar();
+  });
+
+  it("critério 17: o hover levanta o cartão só com mouse; no toque, não", async () => {
+    const mouse = await navegador.abrir(4);
+    await mouse.pagina.locator(".compras-cartao").nth(1).hover();
+    await mouse.pagina.waitForTimeout(250);
+    expect(await mouse.pagina.locator(".compras-cartao").nth(1).evaluate((e) => getComputedStyle(e).transform)).not.toBe("none");
+    await mouse.fechar();
+    const toque = await navegador.abrir(4, { contexto: A.CELULAR });
+    expect(await toque.pagina.evaluate(() => matchMedia("(hover: hover)").matches)).toBe(false);
+    await toque.pagina.locator(".compras-cartao").nth(1).hover();
+    await toque.pagina.waitForTimeout(250);
+    expect(await toque.pagina.locator(".compras-cartao").nth(1).evaluate((e) => getComputedStyle(e).transform)).toBe("none");
+    await toque.fechar();
+  });
+});

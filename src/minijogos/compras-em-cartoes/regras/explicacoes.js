@@ -1,8 +1,9 @@
 // Explicações curtas de cada escolha, montadas com os números da partida para a
 // interface (etapa 2): o grupo NOVA do que foi escolhido, a conta da promoção e,
-// quando houver, um cartão mais barato do mesmo nível de processamento ou menos
-// processado. Sem tom de sermão; o nome vem antes de dois-pontos, para a frase
-// concordar com qualquer produto ("Ovos de galinha: ...").
+// quando houver, um cartão mais barato no caixa do mesmo nível de processamento
+// ou menos processado (na limpeza, não: os produtos não se substituem). Sem tom
+// de sermão; o nome vem antes de dois-pontos, para a frase concordar com
+// qualquer produto ("Ovos de galinha: ...").
 // JavaScript puro, sem DOM.
 import { nivelDe } from "./necessidades.js";
 
@@ -28,24 +29,35 @@ export function formatarReais(centavos) {
   return `${sinal}R$ ${reais},${String(absoluto % 100).padStart(2, "0")}`;
 }
 
-function contaDaPromocao(item, cartao) {
+/**
+ * O que se paga de fato e, quando a promoção faz levar mais, quanto leva contra o
+ * que a lista pede: "R$ 80,00 e leva 12 (a lista pede 4)". Os verbos mudam com o
+ * tempo da frase (cartão: "leva", "pede"; fim: "levou", "pedia").
+ */
+export function textoPagaLeva(cartao, levar, pedir, ligacao = " e ") {
   const pago = formatarReais(cartao.custoCentavos);
-  const lista = formatarReais(cartao.custoDaListaCentavos);
-  if (cartao.promocao.tipo === "desconto") {
-    const onde = nivelDe(cartao) === 0 && cartao.grupoNova !== "nao_alimento" ? ", no cartão menos processado" : "";
-    return `Com ${cartao.promocao.porcentagem}% de desconto, saiu ${pago} em vez de ${lista}${onde}.`;
-  }
-  if (item.estocavel && nivelDe(cartao) === 0) {
-    const porUnidade = formatarReais(cartao.precoPorUnidadeLevadaCentavos);
-    return `Leve 3 pague 2: ${pago} pelo triplo da lista, ${porUnidade} cada; não estraga e vira estoque.`;
-  }
-  return `Leve 3 pague 2: ${pago} pelo triplo da lista; só a lista saía ${lista}.`;
+  if (cartao.quantidadeLevada === cartao.quantidade) return pago;
+  return `${pago}${ligacao}${levar} ${cartao.quantidadeLevada} (a lista ${pedir} ${cartao.quantidade})`;
 }
 
-/** Cartão mais barato (pela quantidade da lista) entre os do mesmo nível ou menos processados, ou null. */
+function contaDaPromocao(item, cartao) {
+  if (cartao.promocao.tipo === "desconto") {
+    const onde = nivelDe(cartao) === 0 && cartao.grupoNova !== "nao_alimento" ? ", no cartão menos processado" : "";
+    return `Com ${cartao.promocao.porcentagem}% de desconto, saiu ${formatarReais(cartao.custoCentavos)} em vez de ${formatarReais(cartao.custoDaListaCentavos)}${onde}.`;
+  }
+  const estoque = item.estocavel && nivelDe(cartao) === 0 ? "; não estraga e vira estoque" : "";
+  return `Leve 3 pague 2: você pagou ${textoPagaLeva(cartao, "levou", "pedia")}${estoque}.`;
+}
+
+/**
+ * Cartão que saía mais barato no caixa entre os do mesmo nível ou menos
+ * processados, ou null. Na limpeza não há comparação: água sanitária, detergente
+ * e sabão não substituem um ao outro.
+ */
 function maisBaratoNoNivel(item, cartao) {
-  const candidatos = item.cartoes.filter((c) => c !== cartao && nivelDe(c) <= nivelDe(cartao) && c.custoPelaListaCentavos < cartao.custoPelaListaCentavos);
-  return candidatos.sort((a, b) => a.custoPelaListaCentavos - b.custoPelaListaCentavos)[0] ?? null;
+  if (item.tipo === "limpeza") return null;
+  const candidatos = item.cartoes.filter((c) => c !== cartao && nivelDe(c) <= nivelDe(cartao) && c.custoCentavos < cartao.custoCentavos);
+  return candidatos.sort((a, b) => a.custoCentavos - b.custoCentavos)[0] ?? null;
 }
 
 /** Frase de um item: `cartao` é o cartão escolhido ou `null` se o item foi pulado. */
@@ -57,7 +69,7 @@ export function explicarEscolha(item, cartao) {
     partes.push(contaDaPromocao(item, cartao));
   } else {
     const barato = maisBaratoNoNivel(item, cartao);
-    if (barato) partes.push(`${barato.nome} saía ${formatarReais(barato.custoPelaListaCentavos)}.`);
+    if (barato) partes.push(`${barato.nome} saía ${textoPagaLeva(barato, "levando", "pedia", ", ")}.`);
   }
   return partes.join(" ");
 }

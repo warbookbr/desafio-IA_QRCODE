@@ -22,7 +22,10 @@ if (!criada.ok) {
   montarBotaoSom(document.getElementById("som"), motor);
   const { terminou } = montarCompras(document.getElementById("compras"), criada.partida, {
     motor,
-    aoTerminar: (resultado) => (window.__resultadoDoCallback = resultado),
+    aoTerminar: (resultado) => {
+      window.__resultadoDoCallback = resultado;
+      window.__chamadasDoCallback = (window.__chamadasDoCallback ?? 0) + 1;
+    },
   });
   terminou.then((resultado) => {
     window.__resultado = resultado;

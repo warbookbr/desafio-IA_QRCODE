@@ -3,8 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { formatarReais } from "../regras/explicacoes.js";
 import { avaliarPartida, criarPartida } from "../regras/partida.js";
-import { rotuloDasEstrelas, rotulosDoCartao, rotulosDosCriterios } from "../regras/rotulos.js";
-import { criarTela, escolherNaTela, estadoDaLista, focarCartao, itemDaTela, moverFoco, painelDaTela } from "../regras/tela.js";
+import { TRAVA_DO_TOQUE_MS, criarTela, entradaAceita, escolherNaTela, estadoDaLista, focarCartao, itemDaTela, moverFoco, painelDaTela, voltarNaTela } from "../regras/tela.js";
 import { jogarComRobo } from "../robos/robos_compras.js";
 import { SEMENTES, estadoDeTeste } from "./apoio.js";
 
@@ -30,6 +29,8 @@ describe("estado da tela", () => {
     expect(moverFoco(tela, -1).foco).toBe(2);
     expect(focarCartao(tela, 2).foco).toBe(2);
     expect(() => focarCartao(tela, 3)).toThrow(RangeError);
+    expect(() => focarCartao(tela, 1.5)).toThrow(RangeError);
+    expect(() => focarCartao(tela, "1")).toThrow(RangeError);
     expect(tela.foco).toBe(0);
   });
 
@@ -54,6 +55,59 @@ describe("estado da tela", () => {
     expect(itemDaTela(fim)).toBeNull();
     expect(() => escolherNaTela(fim, 0)).toThrow(RangeError);
     expect(() => moverFoco(fim, 1)).toThrow(RangeError);
+  });
+
+  it("com tudo pulado, o último item também marca o fim", () => {
+    const partida = partidaDe(12);
+    const fim = jogarTela(criarTela(partida), partida.lista.itens.map(() => null));
+    expect(fim.fim).toBe(true);
+    expect(fim.partida.escolhas.every((e) => e === null)).toBe(true);
+    expect(avaliarPartida(fim.partida).estrelas).toBe(0);
+  });
+
+  it("toda saída é um objeto novo congelado", () => {
+    const tela = criarTela(partidaDe(3));
+    const saidas = [moverFoco(tela, 1), focarCartao(tela, 2), escolherNaTela(tela, 0), voltarNaTela(escolherNaTela(tela, 0)), painelDaTela(tela), estadoDaLista(tela), ...estadoDaLista(tela)];
+    for (const saida of saidas) {
+      expect(saida).not.toBe(tela);
+      expect(Object.isFrozen(saida)).toBe(true);
+    }
+  });
+
+  it("voltar desfaz a última escolha, põe o foco no cartão que estava escolhido e tira o fim", () => {
+    const partida = partidaDe(14);
+    const total = partida.lista.itens.length;
+    expect(() => voltarNaTela(criarTela(partida))).toThrow(RangeError);
+    const umaEscolha = escolherNaTela(criarTela(partida), 2);
+    const voltou = voltarNaTela(umaEscolha);
+    expect(voltou).toMatchObject({ itemAtual: 0, foco: 2, fim: false });
+    expect(voltou.partida).toEqual(partida);
+    const fim = jogarTela(criarTela(partida), partida.lista.itens.map((_, i) => (i === total - 1 ? null : 1)));
+    const antesDoFim = voltarNaTela(fim);
+    expect(antesDoFim).toMatchObject({ itemAtual: total - 1, foco: 0, fim: false });
+    expect(antesDoFim.partida.escolhas[total - 1]).toBeNull();
+    expect(fim.fim).toBe(true);
+  });
+
+  it("voltar e escolher de novo dá a mesma partida das regras", () => {
+    const robo = jogarComRobo("comparador", estadoDeTeste(21));
+    let tela = criarTela(partidaDe(21));
+    robo.partida.escolhas.forEach((escolha, i) => {
+      tela = escolherNaTela(tela, i % 2 === 0 ? null : (escolha + 1) % 3);
+      tela = escolherNaTela(voltarNaTela(tela), escolha);
+    });
+    expect(tela.fim).toBe(true);
+    expect(tela.partida).toEqual(robo.partida);
+  });
+
+  it("entrada repetida é recusada: tecla segurada, clique duplo e toque antes da tela pronta", () => {
+    const pronta = 1000;
+    expect(TRAVA_DO_TOQUE_MS).toBeGreaterThanOrEqual(250);
+    expect(entradaAceita({ agora: 0, prontaEm: pronta, detalhe: 0 })).toBe(true); // teclado: Enter novo
+    expect(entradaAceita({ agora: 2000, prontaEm: pronta, detalhe: 0, repeticao: true })).toBe(false);
+    expect(entradaAceita({ agora: 999, prontaEm: pronta, detalhe: 1 })).toBe(false);
+    expect(entradaAceita({ agora: 1000, prontaEm: pronta, detalhe: 1 })).toBe(true);
+    expect(entradaAceita({ agora: 5000, prontaEm: pronta, detalhe: 2 })).toBe(false);
   });
 
   it("as escolhas do robô comparador pela tela dão a mesma partida das regras", () => {
@@ -89,6 +143,13 @@ describe("painel de gasto e orçamento", () => {
     expect(painelDaTela(tela).textoItem).toBe(`Item 4 de ${tela.partida.lista.itens.length}`);
   });
 
+  it("o saldo desconta o gasto", () => {
+    const tela = escolherNaTela(criarTela(partidaDe(4)), 0);
+    const painel = painelDaTela(tela);
+    expect(painel.gastoCentavos).toBeGreaterThan(0);
+    expect(painel.textoSaldo).toBe(`Sobram ${formatarReais(painel.orcamentoCentavos - painel.gastoCentavos)}`);
+  });
+
   it("passar do orçamento aparece no saldo, sem bloquear", () => {
     const tela = escolherNaTela(criarTela(partidaDe(4, { orcamentoCentavos: 100 })), 0);
     const painel = painelDaTela(tela);
@@ -114,39 +175,3 @@ describe("painel de gasto e orçamento", () => {
   });
 });
 
-describe("textos dos cartões e do fim", () => {
-  const cartoes = SEMENTES.slice(0, 40).flatMap((semente) => partidaDe(semente).lista.itens.flatMap((item) => item.cartoes));
-
-  it("cada cartão mostra nome, quanto leva, preço no caixa, por unidade e pela lista", () => {
-    for (const cartao of cartoes) {
-      const rotulos = rotulosDoCartao(cartao);
-      expect(rotulos.nome).toBe(cartao.nome);
-      expect(rotulos.leva).toBe(`Leva ${cartao.quantidadeLevada} × ${cartao.embalagem}`);
-      expect(rotulos.preco).toBe(`Paga ${formatarReais(cartao.custoCentavos)}`);
-      expect(rotulos.porUnidade).toBe(`${formatarReais(cartao.precoPorUnidadeLevadaCentavos)} por unidade`);
-      expect(rotulos.pelaLista).toBe(`Só a lista (${cartao.quantidade}): ${formatarReais(cartao.custoPelaListaCentavos)}`);
-      expect(rotulos.destaque).toBe(cartao.destaque ? "Destaque da loja" : null);
-      for (const parte of [rotulos.nome, rotulos.preco, rotulos.porUnidade, rotulos.pelaLista]) expect(rotulos.nomeAcessivel).toContain(parte);
-    }
-  });
-
-  it("a promoção ganha etiqueta: leve 3 pague 2 ou a porcentagem do desconto", () => {
-    const leve3 = cartoes.find((c) => c.promocao?.tipo === "leve3pague2");
-    const desconto = cartoes.find((c) => c.promocao?.tipo === "desconto");
-    const sem = cartoes.find((c) => !c.promocao);
-    expect(rotulosDoCartao(leve3).promocao).toBe("Leve 3 pague 2");
-    expect(rotulosDoCartao(desconto).promocao).toBe(`${desconto.promocao.porcentagem}% de desconto`);
-    expect(rotulosDoCartao(sem).promocao).toBeNull();
-    expect(rotulosDoCartao(leve3).nomeAcessivel).toContain("Leve 3 pague 2");
-  });
-
-  it("estrelas e critérios em palavras", () => {
-    expect(rotuloDasEstrelas(3)).toBe("3 de 3 estrelas");
-    expect(rotuloDasEstrelas(1)).toBe("1 de 3 estrelas");
-    expect(rotulosDosCriterios({ listaCompleta: true, dentroDoOrcamento: false, poucoUltraprocessado: true })).toEqual([
-      { texto: "Lista completa", ganhou: true },
-      { texto: "Dentro do orçamento", ganhou: false },
-      { texto: "Pouco ultraprocessado", ganhou: true },
-    ]);
-  });
-});

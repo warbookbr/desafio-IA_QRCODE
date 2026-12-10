@@ -39,15 +39,17 @@ Regras puras em `regras/`, valores e motivos no [plano da etapa 1](planos/conclu
 | `regras/necessidades.js` | Catálogo das 11 necessidades: 3 cartões (produto e quantidade), o destaque, se é estocável e o papel do cartão natural; nível de processamento por grupo NOVA |
 | `regras/lista.js` | Lista sorteada com a semente (itens, cartões com preço, custo e preço por unidade levada, destaque, armadilhas e promoções boas) e orçamento sugerido |
 | `regras/partida.js` | Partida: cria pelo estado do mês, registra escolhas, avalia (gasto, estouro, saúde, estrelas) e monta o resultado do contrato |
-| `regras/tela.js` | Estado da tela: item atual, foco com volta nas pontas, escolha ou pulo, fim, painel de gasto e orçamento e a lista com o que já foi escolhido |
-| `regras/rotulos.js` | Textos de cada cartão (nome, quanto leva, preço no caixa, promoção, por unidade, pela lista e nome acessível), das estrelas e dos critérios |
-| `regras/explicacoes.js` | Frase curta de cada escolha (grupo NOVA, conta da promoção, cartão mais barato do mesmo nível) e formato em reais |
-| `interface/compras.js` | Tela da compra: `montarCompras(conteiner, partida, { motor, receitas, aoTerminar })` devolve `{ terminou, desmontar }`; painel de gasto e orçamento (`aria-live`), lista, teclado (Tab, setas, Home, End, Enter, Espaço), toque e sons de escolha, pulo e fim |
-| `interface/cartoes.js` | Desenho do item: título "Item n de N", os três cartões (botões com foco itinerante e nome acessível) e "Pular este item" |
-| `interface/fim.js` | Desenho do fim: estrelas, critérios, resumo e a explicação de cada escolha, com "Concluir" |
+| `regras/tela.js` | Estado da tela: item atual, foco com volta nas pontas, escolha ou pulo, voltar ao item anterior, fim, painel de gasto e orçamento, a lista com o que já foi escolhido e a trava de entrada repetida (`entradaAceita`) |
+| `regras/rotulos.js` | Textos de cada cartão (o que se paga de fato pela lista, quanto leva, promoção, preço sem desconto, por kg ou litro; nome acessível curto e descrição) e do fim (estrelas, o motivo de cada uma com os números e a saúde) |
+| `regras/medida.js` | Medida da embalagem (g, kg, ml, litro) lida do conteúdo e preço por kg ou por litro; sem medida, nada |
+| `regras/explicacoes.js` | Frase curta de cada escolha (grupo NOVA, conta da promoção com o que se pagou e levou, cartão mais barato no caixa do mesmo nível; na limpeza não compara) e formato em reais |
+| `interface/compras.js` | Tela da compra: `montarCompras(conteiner, partida, { motor, receitas, aoTerminar, nivelDoTitulo })` devolve `{ terminou, desmontar }` (`terminou` resolve com o resultado ao concluir, ou com `null` se desmontada antes); lista, teclado (Tab, setas, Home, End, Enter, Espaço; tecla segurada não repete), toque e clique travados até o item novo estar pronto, voltar, sons depois de desenhar e em try/catch |
+| `interface/cartoes.js` | Desenho do item: título "Item n de N", os três cartões (foco itinerante, nome acessível curto e detalhes em `aria-describedby`), a dica das setas só para teclado, "Pular este item" e "Voltar ao item anterior" |
+| `interface/fim.js` | Desenho do fim: estrelas, o motivo de cada uma com os números, saúde, resumo e a explicação de cada escolha, com "Concluir" e "Voltar ao item anterior" |
 | `interface/cores.js` | Paleta de `src/compartilhado/visual/paleta.json` como variáveis CSS `--cor-*` |
 | `interface/dom.js` | Ajudante que cria elementos com atributos e filhos |
-| `interface/compras.css` | Estilo calmo e cartoon (só cores da paleta), 360 px em coluna e 3 colunas a partir de 40rem, foco visível, alvos de 44 px e `prefers-reduced-motion` |
+| `interface/painel.js` | Painel de gasto e orçamento: região viva trocada só quando o texto muda, fixo no topo enquanto ocupa até 30% da janela e a altura em `--compras-altura-painel` |
+| `interface/compras.css` | Estilo calmo e cartoon (só cores da paleta), 360 px em coluna e 3 colunas a partir de 40rem, painel compacto em tela baixa, `scroll-margin-top` abaixo do painel, foco em preto suave, alvos de 44 px, etiquetas de 14 px, hover só com mouse e `prefers-reduced-motion`; `--compras-recuo-direito` é o espaço que a página reserva no canto do painel |
 | `interface/demo.html` | Página de demonstração fora do fluxo do jogo (`npm run dev`, depois `/desafio-IA_QRCODE/src/minijogos/compras-em-cartoes/interface/demo.html?semente=7`); é a página dos testes de navegador |
 | `interface/demo.js` | Monta a demonstração: partida pela semente da URL, botão e motor de som e o resultado em `window.__resultado` |
 | `robos/robos_compras.js` | Robôs jogadores (promoção, comparador, evita promoção e aleatório), `jogarComRobo` e `jogarComEstrategia` |
@@ -57,7 +59,10 @@ Regras puras em `regras/`, valores e motivos no [plano da etapa 1](planos/conclu
 | `testes/promocao.test.js` | Armadilhas e promoções boas, conta em centavos, também no resultado |
 | `testes/partida.test.js` | Resultado válido pelo contrato, saúde, estrelas, estouro do orçamento e regras puras |
 | `testes/explicacoes.test.js` | Explicação de cada escolha e formato em reais |
-| `testes/tela.test.js` | Estado da tela (foco, escolha, fim, regras puras), painel e textos dos cartões |
-| `testes/navegador/interface.test.js` | Tela no Chromium (servidor de desenvolvimento do Vite): mesmos cartões, teclado, toque em 360 px, resultado igual ao das regras, 3 estrelas do comparador, `aria-live`, som desligado, explicações e movimento reduzido; `COMPRAS_SCREENSHOTS=<pasta>` salva screenshots |
+| `testes/tela.test.js` | Estado da tela (foco, escolha, voltar, fim com tudo pulado, entrada repetida, saídas congeladas) e painel |
+| `testes/rotulos.test.js` | Medida da embalagem, textos dos cartões (armadilha sem preço impossível, valor igual ao do fim, por kg ou litro) e do fim com os números |
+| `testes/navegador/apoio_navegador.js` | Servidor do Vite, Chromium, página de demonstração e ajudantes dos testes de navegador |
+| `testes/navegador/robustez.test.js` | Clique duplo, toque duplo e tecla segurada, voltar, título e foco abaixo do painel (360x640, 360x740, 640x360, texto a 200%), erros de som e de callback, desmontar, ids e nível do título, som por evento, contraste do foco e hover |
+| `testes/navegador/interface.test.js` | Tela no Chromium (projeto `navegador`): mesmos cartões, teclado, toque em 360 px, resultado igual ao das regras, 3 estrelas do comparador, região viva, lista, som desligado, fim com os números e movimento reduzido; `COMPRAS_SCREENSHOTS=<pasta>` salva screenshots |
 | `testes/robos.test.js` | Robôs com limites fixos em 200 sementes, robôs de controle e o `robos/eval.js` (valores e limites que falham) |
 | `planos/` | Planos das etapas; os concluídos vão para `planos/concluidos/` |

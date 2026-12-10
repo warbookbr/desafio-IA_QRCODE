@@ -1,297 +1,214 @@
 // Etapa 2, critérios 1 a 8 e 10, no Chromium sem tela: abre a página de
 // demonstração (interface/demo.html) pelo servidor de desenvolvimento do Vite,
-// joga com teclado e com toque e compara com as regras da etapa 1.
-// Screenshots opcionais: COMPRAS_SCREENSHOTS=<pasta> salva desktop e 360 px.
-import { existsSync, mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
-import { createServer } from "vite";
+// joga com teclado, toque e clique e compara com as regras da etapa 1.
+// Screenshots opcionais: COMPRAS_SCREENSHOTS=<pasta>.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { CAMINHO_BASE } from "../../../../../vite.config.js";
-import { formatarReais } from "../../regras/explicacoes.js";
-import { avaliarPartida, criarPartida, escolher, resultadoDaPartida } from "../../regras/partida.js";
-import { rotulosDoCartao } from "../../regras/rotulos.js";
+import { avaliarPartida, resultadoDaPartida } from "../../regras/partida.js";
+import { rotulosDoCartao, rotulosDoFim } from "../../regras/rotulos.js";
 import { jogarComRobo } from "../../robos/robos_compras.js";
 import { estadoDeTeste } from "../apoio.js";
+import * as A from "./apoio_navegador.js";
 
-const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "..");
-const DEMO = "src/minijogos/compras-em-cartoes/interface/demo.html";
-const CHROMIUM_LOCAL = "/opt/pw-browsers/chromium";
-const executablePath = process.env.CHROMIUM_CAMINHO ?? (existsSync(CHROMIUM_LOCAL) ? CHROMIUM_LOCAL : undefined);
-const SCREENSHOTS = process.env.COMPRAS_SCREENSHOTS;
-const CELULAR = { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
-const DESKTOP = { viewport: { width: 1280, height: 800 } };
-
-let servidor;
 let navegador;
-let url;
+beforeAll(async () => (navegador = await A.iniciarNavegador()), 120_000);
+afterAll(async () => navegador?.fechar());
 
-beforeAll(async () => {
-  servidor = await createServer({
-    configFile: false,
-    root: RAIZ,
-    base: CAMINHO_BASE,
-    logLevel: "silent",
-    optimizeDeps: { noDiscovery: true, include: [] },
-    server: { host: "127.0.0.1", port: 0 },
-  });
-  await servidor.listen();
-  url = `${servidor.resolvedUrls.local[0]}${DEMO}`;
-  navegador = await chromium.launch({ executablePath });
-}, 120_000);
-
-afterAll(async () => {
-  await navegador?.close();
-  await servidor?.close();
-});
-
-/** Partida das regras e escolhas: as mesmas que a tela recebe com a semente. */
-const partidaDasRegras = (semente) => criarPartida(estadoDeTeste(semente)).partida;
-const resultadoDasRegras = (semente, escolhas) =>
-  resultadoDaPartida(escolhas.reduce((partida, escolha, i) => escolher(partida, i, escolha), partidaDasRegras(semente)));
-
-// Conta os AudioContext criados e as fontes iniciadas, antes de qualquer script da página.
-function contarAudio(somLigado) {
-  if (somLigado) localStorage.setItem("corrida-do-carrinho.som", "ligado");
-  window.__contextos = 0;
-  window.__iniciadas = 0;
-  const Original = window.AudioContext;
-  window.AudioContext = class extends Original {
-    constructor(...argumentos) {
-      super(...argumentos);
-      window.__contextos += 1;
-    }
-  };
-  const iniciar = window.AudioScheduledSourceNode.prototype.start;
-  window.AudioScheduledSourceNode.prototype.start = function (...argumentos) {
-    window.__iniciadas += 1;
-    return iniciar.apply(this, argumentos);
-  };
-}
-
-async function abrir(semente, { contexto = DESKTOP, somLigado = false } = {}) {
-  const ctx = await navegador.newContext(contexto);
-  const pagina = await ctx.newPage();
-  const erros = [];
-  pagina.on("pageerror", (erro) => erros.push(erro.message));
-  pagina.on("console", (msg) => msg.type() === "error" && erros.push(msg.text()));
-  await pagina.addInitScript(contarAudio, somLigado);
-  await pagina.goto(`${url}?semente=${semente}`);
-  await pagina.waitForSelector('.compras[data-tela="item"]', { timeout: 20_000 });
-  return { pagina, erros, fechar: () => ctx.close() };
-}
-
-const focado = (pagina) => pagina.evaluate(() => document.activeElement?.className ?? "");
-const indiceFocado = (pagina) => pagina.evaluate(() => [...document.querySelectorAll(".compras-cartao")].indexOf(document.activeElement));
-const textosDosCartoes = (pagina) => pagina.$$eval(".compras-cartao", (botoes) => botoes.map((b) => b.innerText.replace(/\s+/g, " ").trim()));
-const resultadoDaTela = (pagina) => pagina.evaluate(() => window.__resultado ?? null);
-const audio = (pagina) => pagina.evaluate(() => ({ contextos: window.__contextos, iniciadas: window.__iniciadas }));
-const semRolagemHorizontal = (pagina) => pagina.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-
-/** Joga só com o teclado; devolve os textos dos cartões de cada item. */
-async function jogarComTeclado(pagina, escolhas) {
-  const vistos = [];
-  await pagina.keyboard.press("Tab");
-  for (const [i, escolha] of escolhas.entries()) {
-    expect(await indiceFocado(pagina)).toBe(0);
-    vistos.push(await textosDosCartoes(pagina));
-    if (escolha === null) {
-      await pagina.keyboard.press("Tab");
-      expect(await focado(pagina)).toContain("compras-pular");
-      await pagina.keyboard.press("Enter");
-    } else {
-      for (let passo = 0; passo < escolha; passo += 1) await pagina.keyboard.press("ArrowRight");
-      expect(await indiceFocado(pagina)).toBe(escolha);
-      await pagina.keyboard.press(i % 2 === 0 ? "Enter" : "Space");
-    }
-  }
-  await pagina.waitForSelector('.compras[data-tela="fim"]');
-  await pagina.keyboard.press("Tab");
-  expect(await focado(pagina)).toContain("compras-concluir");
-  await pagina.keyboard.press("Enter");
-  await pagina.waitForFunction(() => window.__resultado);
-  return vistos;
-}
-
-/** Joga só com toque. */
-async function jogarComToque(pagina, escolhas) {
-  for (const escolha of escolhas) {
-    if (escolha === null) await pagina.locator(".compras-pular").tap();
-    else await pagina.locator(".compras-cartao").nth(escolha).tap();
-  }
-  await pagina.waitForSelector('.compras[data-tela="fim"]');
-}
+const estilo = (pagina, seletor, propriedade) => pagina.locator(seletor).first().evaluate((e, p) => getComputedStyle(e)[p], propriedade);
 
 describe("interface da compra em cartões", { timeout: 60_000 }, () => {
   it("critérios 1, 2 e 4: o teclado joga as escolhas do comparador, com os mesmos cartões, o resultado das regras e 3 estrelas", async () => {
     const semente = 7;
     const robo = jogarComRobo("comparador", estadoDeTeste(semente));
-    const escolhas = robo.partida.escolhas;
     const vistos = [];
     for (let vez = 0; vez < 2; vez += 1) {
-      const { pagina, erros, fechar } = await abrir(semente);
-      vistos.push(await jogarComTeclado(pagina, escolhas));
-      expect(await resultadoDaTela(pagina)).toEqual(robo.resultado);
-      expect(await pagina.evaluate(() => window.__resultadoDoCallback)).toEqual(robo.resultado);
-      expect(await pagina.locator(".compras-estrelas").innerText()).toContain("3 de 3 estrelas");
+      const { pagina, erros, fechar } = await navegador.abrir(semente);
+      vistos.push(await A.jogarComTeclado(pagina, robo.partida.escolhas, expect));
+      expect(await A.resultadoDaTela(pagina)).toEqual(robo.resultado);
+      expect(await pagina.evaluate(() => [window.__resultadoDoCallback, window.__chamadasDoCallback])).toEqual([robo.resultado, 1]);
+      expect(await pagina.locator(".compras-estrelas-texto").innerText()).toBe("3 de 3 estrelas");
+      // Depois de concluir, o foco fica no título do fim, que existe e não está desabilitado.
+      expect(await A.focado(pagina)).toContain("compras-fim-titulo");
       expect(erros).toEqual([]);
       await fechar();
     }
     expect(vistos[1]).toEqual(vistos[0]);
-    // Os cartões da tela são os da lista das regras, na mesma ordem, com os textos dos rótulos.
     robo.partida.lista.itens.forEach((item, i) => {
       expect(vistos[0][i]).toHaveLength(3);
       item.cartoes.forEach((cartao, j) => {
-        const rotulos = rotulosDoCartao(cartao);
-        for (const parte of [rotulos.nome, rotulos.leva, rotulos.preco, rotulos.porUnidade, rotulos.pelaLista, rotulos.promocao]) {
-          if (parte) expect(vistos[0][i][j]).toContain(parte);
-        }
+        const r = rotulosDoCartao(cartao);
+        for (const parte of [r.nome, r.leva, r.pelaLista, r.antes, r.porMedida, r.destaque, r.promocao].filter(Boolean)) expect(vistos[0][i][j]).toContain(parte);
       });
     });
   });
 
-  it("critério 2: as setas dão a volta nas pontas, Home e End vão às pontas e o foco é visível", async () => {
-    const { pagina, fechar } = await abrir(11);
-    await pagina.keyboard.press("Tab");
-    await pagina.keyboard.press("ArrowLeft");
-    expect(await indiceFocado(pagina)).toBe(2);
-    await pagina.keyboard.press("ArrowDown");
-    expect(await indiceFocado(pagina)).toBe(0);
-    await pagina.keyboard.press("End");
-    expect(await indiceFocado(pagina)).toBe(2);
-    await pagina.keyboard.press("Home");
-    expect(await indiceFocado(pagina)).toBe(0);
-    await pagina.keyboard.press("ArrowUp");
-    expect(await indiceFocado(pagina)).toBe(2);
-    // Só um cartão na ordem do Tab (foco itinerante).
-    expect(await pagina.$$eval(".compras-cartao", (b) => b.map((x) => x.tabIndex))).toEqual([-1, -1, 0]);
-    const contorno = await pagina.evaluate(() => {
-      const estilo = getComputedStyle(document.activeElement);
-      return { estilo: estilo.outlineStyle, largura: parseFloat(estilo.outlineWidth) };
+  it("critério 2: setas com volta, Home e End, foco itinerante, setas sem rolar a página e dica só no teclado", async () => {
+    const { pagina, fechar } = await navegador.abrir(11);
+    const tabindex = () => pagina.$$eval("#compras .compras-cartao", (b) => b.map((x) => x.tabIndex));
+    expect(await tabindex()).toEqual([0, -1, -1]);
+    expect(await pagina.locator(".compras-dica").isHidden()).toBe(true);
+    const grupo = pagina.locator(".compras-cartoes");
+    expect(await grupo.getAttribute("role")).toBe("group");
+    const [rotulo, instrucao] = await grupo.evaluate((g) => [g.getAttribute("aria-labelledby"), g.getAttribute("aria-describedby")].map((id) => document.getElementById(id).textContent));
+    expect(rotulo).toMatch(/^Item 1 de \d: /);
+    expect(instrucao).toContain("setas");
+    await pagina.evaluate(() => {
+      window.__prevenidas = [];
+      window.addEventListener("keydown", (e) => window.__prevenidas.push([e.key, e.defaultPrevented]));
     });
-    expect(contorno.estilo).not.toBe("none");
-    expect(contorno.largura).toBeGreaterThanOrEqual(3);
+    await pagina.keyboard.press("Tab");
+    expect(await pagina.locator(".compras-dica").isVisible()).toBe(true);
+    for (const [tecla, indice] of [["ArrowLeft", 2], ["ArrowDown", 0], ["End", 2], ["Home", 0], ["ArrowUp", 2]]) {
+      await pagina.keyboard.press(tecla);
+      expect(await A.indiceFocado(pagina)).toBe(indice);
+    }
+    expect(await tabindex()).toEqual([-1, -1, 0]);
+    const prevenidas = await pagina.evaluate(() => window.__prevenidas);
+    expect(prevenidas.filter(([tecla]) => tecla !== "Tab").every(([, prevenida]) => prevenida)).toBe(true);
+    // O foco que chega de fora das setas (toque, programa) vira o foco da tela.
+    await pagina.locator(".compras-cartao").nth(1).focus();
+    await pagina.keyboard.press("ArrowRight");
+    expect(await A.indiceFocado(pagina)).toBe(2);
     await fechar();
   });
 
-  it("critérios 3, 4 e 6: o toque em 360 px joga com itens pulados, sem rolagem horizontal, alvos de 44 px e o resultado das regras", async () => {
+  it("critérios 3, 4 e 6: o toque em 360 px joga com itens pulados, sem rolagem horizontal, alvos de 44 px, sem dica das setas e com o resultado das regras", async () => {
     const semente = 23;
-    const partida = partidaDasRegras(semente);
-    const escolhas = partida.lista.itens.map((_, i) => (i % 3 === 1 ? null : i % 3));
-    const { pagina, erros, fechar } = await abrir(semente, { contexto: CELULAR });
-    expect(await semRolagemHorizontal(pagina)).toBe(true);
-    const alvos = await pagina.$$eval(".compras-cartao, .compras-pular", (els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.width, r.height]));
-    for (const [largura, altura] of alvos) {
-      expect(largura).toBeGreaterThanOrEqual(44);
-      expect(altura).toBeGreaterThanOrEqual(44);
+    const escolhas = A.partidaDasRegras(semente).lista.itens.map((_, i) => (i % 3 === 1 ? null : i % 3));
+    const { pagina, erros, fechar } = await navegador.abrir(semente, { contexto: A.CELULAR });
+    expect(await A.semRolagemHorizontal(pagina)).toBe(true);
+    await A.fotografar(pagina, "celular-360x740-item", { fullPage: true });
+    await A.esperarPronta(pagina);
+    await pagina.locator(".compras-cartao").nth(escolhas[0]).tap();
+    expect(await pagina.locator(".compras-dica").isHidden()).toBe(true);
+    for (const escolha of escolhas.slice(1, -1)) await A.tocarNoItem(pagina, escolha);
+    await A.esperarPronta(pagina);
+    for (const seletor of [".compras-cartao", ".compras-pular", ".compras-voltar"]) {
+      expect(parseFloat(await estilo(pagina, seletor, "minHeight"))).toBeGreaterThanOrEqual(44);
+      expect(parseFloat(await estilo(pagina, seletor, "minWidth"))).toBeGreaterThanOrEqual(44);
     }
-    if (SCREENSHOTS) {
-      mkdirSync(SCREENSHOTS, { recursive: true });
-      await pagina.screenshot({ path: join(SCREENSHOTS, "celular-360-item.png"), fullPage: true });
+    await A.jogarComToque(pagina, escolhas.slice(-1));
+    expect(await A.semRolagemHorizontal(pagina)).toBe(true);
+    await A.fotografar(pagina, "celular-360x740-fim", { fullPage: true });
+    for (const seletor of [".compras-concluir", ".compras-voltar"]) {
+      expect(parseFloat(await estilo(pagina, seletor, "minHeight"))).toBeGreaterThanOrEqual(44);
+      const caixa = await pagina.locator(seletor).boundingBox();
+      expect(Math.min(caixa.width, caixa.height)).toBeGreaterThanOrEqual(44);
     }
-    await jogarComToque(pagina, escolhas);
-    expect(await semRolagemHorizontal(pagina)).toBe(true);
-    const concluir = await pagina.locator(".compras-concluir").boundingBox();
-    expect(concluir.width).toBeGreaterThanOrEqual(44);
-    expect(concluir.height).toBeGreaterThanOrEqual(44);
-    if (SCREENSHOTS) await pagina.screenshot({ path: join(SCREENSHOTS, "celular-360-fim.png"), fullPage: true });
     await pagina.locator(".compras-concluir").tap();
     await pagina.waitForFunction(() => window.__resultado);
-    expect(await resultadoDaTela(pagina)).toEqual(resultadoDasRegras(semente, escolhas));
+    expect(await A.resultadoDaTela(pagina)).toEqual(A.resultadoDasRegras(semente, escolhas));
     expect(erros).toEqual([]);
     await fechar();
   });
 
-  it("critério 6: desktop sem rolagem horizontal, no item e no fim", async () => {
-    const semente = 7;
-    const { pagina, fechar } = await abrir(semente);
-    expect(await semRolagemHorizontal(pagina)).toBe(true);
-    if (SCREENSHOTS) {
-      mkdirSync(SCREENSHOTS, { recursive: true });
-      await pagina.screenshot({ path: join(SCREENSHOTS, "desktop-item.png"), fullPage: true });
-    }
-    for (const escolha of jogarComRobo("promocao", estadoDeTeste(semente)).partida.escolhas) await pagina.locator(".compras-cartao").nth(escolha).click();
-    await pagina.waitForSelector('.compras[data-tela="fim"]');
-    expect(await semRolagemHorizontal(pagina)).toBe(true);
-    if (SCREENSHOTS) await pagina.screenshot({ path: join(SCREENSHOTS, "desktop-fim.png"), fullPage: true });
+  it("critério 6: desktop com cartões em 3 colunas, painel fixo no topo e sem rolagem horizontal", async () => {
+    const { pagina, fechar } = await navegador.abrir(7);
+    expect(await A.semRolagemHorizontal(pagina)).toBe(true);
+    const topos = await pagina.$$eval(".compras-cartao", (b) => b.map((x) => Math.round(x.getBoundingClientRect().top)));
+    expect(new Set(topos).size).toBe(1);
+    expect(await estilo(pagina, ".compras-painel", "position")).toBe("sticky");
+    await A.fotografar(pagina, "desktop-item", { fullPage: true });
+    await A.jogarComToque(pagina, jogarComRobo("promocao", estadoDeTeste(7)).partida.escolhas, { toque: false });
+    expect(await A.semRolagemHorizontal(pagina)).toBe(true);
+    await A.fotografar(pagina, "desktop-fim", { fullPage: true });
     await fechar();
   });
 
-  it("critério 5: gasto e orçamento numa região aria-live que muda a cada escolha; cartões com nome acessível", async () => {
+  it("critério 5: região viva com gasto e saldo, trocada só quando o texto muda; nome curto do cartão e detalhes na descrição; lista com a situação de cada item", async () => {
     const semente = 5;
-    const partida = partidaDasRegras(semente);
-    const { pagina, fechar } = await abrir(semente);
-    const regiao = pagina.locator('[aria-live="polite"]').filter({ hasText: "Gasto" });
-    await expect(regiao.count()).resolves.toBe(1);
-    const antes = await regiao.innerText();
-    expect(antes).toContain("Gasto R$ 0,00");
-    expect(antes).toContain(`de ${formatarReais(partida.orcamentoCentavos)}`);
-    expect(await pagina.locator(".compras-item-titulo").innerText()).toContain(`Item 1 de ${partida.lista.itens.length}`);
-    const primeiro = partida.lista.itens[0].cartoes[0];
-    const botao = pagina.getByRole("button", { name: rotulosDoCartao(primeiro).nomeAcessivel, exact: true });
-    await expect(botao.count()).resolves.toBe(1);
+    const partida = A.partidaDasRegras(semente);
+    const { pagina, fechar } = await navegador.abrir(semente);
+    const regiao = pagina.locator(".compras-gasto");
+    const textoDaRegiao = () => regiao.evaluate((r) => r.textContent);
+    expect(await regiao.evaluate((r) => [r.getAttribute("role"), r.getAttribute("aria-live"), r.getAttribute("aria-atomic")])).toEqual(["status", "polite", "true"]);
+    expect(await textoDaRegiao()).toBe(`Gasto R$ 0,00 de ${A.formatar(partida.orcamentoCentavos)}. Sobram ${A.formatar(partida.orcamentoCentavos)}.`);
+    await pagina.evaluate(() => {
+      window.__trocas = 0;
+      new MutationObserver((m) => (window.__trocas += m.length)).observe(document.querySelector(".compras-gasto"), { childList: true, subtree: true, characterData: true });
+    });
+    await A.tocarNoItem(pagina, null, { toque: false });
+    await A.tocarNoItem(pagina, null, { toque: false });
+    expect(await pagina.evaluate(() => window.__trocas)).toBe(0);
+    const cartao = partida.lista.itens[2].cartoes[0];
+    const r = rotulosDoCartao(cartao);
+    const botao = pagina.getByRole("button", { name: r.nomeAcessivel, exact: true });
+    expect(await botao.evaluate((b) => document.getElementById(b.getAttribute("aria-describedby")).textContent)).toBe(r.descricao);
+    await A.esperarPronta(pagina);
     await botao.click();
-    const depois = await regiao.innerText();
-    expect(depois).not.toBe(antes);
-    expect(depois).toContain(rotulosDoCartao(primeiro).preco.replace("Paga ", ""));
-    expect(await pagina.locator(".compras-item-titulo").innerText()).toContain(`Item 2 de ${partida.lista.itens.length}`);
+    expect(await pagina.evaluate(() => window.__trocas)).toBeGreaterThan(0);
+    expect(await textoDaRegiao()).toBe(`Gasto ${A.formatar(cartao.custoCentavos)} de ${A.formatar(partida.orcamentoCentavos)}. Sobram ${A.formatar(partida.orcamentoCentavos - cartao.custoCentavos)}.`);
+    expect(await A.titulo(pagina)).toBe(`Item 4 de ${partida.lista.itens.length}: ${partida.lista.itens[3].nome}`);
+    const lista = await pagina.$$eval(".compras-lista li", (lis) => lis.map((li) => [li.innerText.replace(/\s+/g, " ").trim(), li.getAttribute("aria-current")]));
+    const nomes = partida.lista.itens.map((item) => item.nome);
+    expect(lista.slice(0, 4)).toEqual([[`${nomes[0]}: pulado`, null], [`${nomes[1]}: pulado`, null], [`${nomes[2]}: ${cartao.nome}`, null], [`${nomes[3]}: agora`, "step"]]);
+    expect(lista.slice(4)).toEqual(nomes.slice(4).map((nome) => [nome, null]));
+    expect(await pagina.locator(".compras").evaluate((e) => e.classList.contains("compras-estourou"))).toBe(false);
     await fechar();
   });
 
-  it("critério 7: som desligado não cria AudioContext nem toca; ligado, toca ao escolher, pular e terminar", async () => {
-    const semente = 9;
-    const total = partidaDasRegras(semente).lista.itens.length;
-    const desligado = await abrir(semente);
-    await jogarComTeclado(desligado.pagina, Array.from({ length: total }, (_, i) => (i === 1 ? null : 0)));
-    expect(await audio(desligado.pagina)).toEqual({ contextos: 0, iniciadas: 0 });
-    await desligado.fechar();
+  it("critério 5: passar do orçamento muda o saldo e marca o painel", async () => {
+    const { pagina, fechar } = await navegador.abrir(7);
+    await A.jogarComToque(pagina, jogarComRobo("promocao", estadoDeTeste(7)).partida.escolhas, { toque: false });
+    expect(await pagina.locator(".compras-gasto").innerText()).toMatch(/Passou R\$ [\d.,]+ do orçamento\.$/);
+    expect(await pagina.locator(".compras").evaluate((e) => e.classList.contains("compras-estourou"))).toBe(true);
+    await fechar();
+  });
 
-    const ligado = await abrir(semente, { somLigado: true });
-    const { pagina } = ligado;
-    await pagina.locator(".compras-cartao").first().click();
-    const aposEscolha = (await audio(pagina)).iniciadas;
-    expect(aposEscolha).toBeGreaterThan(0);
-    await pagina.locator(".compras-pular").click();
-    const aposPulo = (await audio(pagina)).iniciadas;
-    expect(aposPulo).toBeGreaterThan(aposEscolha);
-    for (let i = 2; i < total; i += 1) await pagina.locator(".compras-cartao").first().click();
-    await pagina.waitForSelector('.compras[data-tela="fim"]');
-    expect((await audio(pagina)).iniciadas).toBeGreaterThan(aposPulo);
+  it("critério 7: som desligado não cria AudioContext nem toca; ligado, toca pelo motor", async () => {
+    const semente = 9;
+    const total = A.partidaDasRegras(semente).lista.itens.length;
+    const desligado = await navegador.abrir(semente);
+    await A.jogarComTeclado(desligado.pagina, Array.from({ length: total }, (_, i) => (i === 1 ? null : 0)), expect);
+    expect(await A.audio(desligado.pagina)).toEqual({ contextos: 0, iniciadas: 0 });
+    await desligado.fechar();
+    const ligado = await navegador.abrir(semente, { somLigado: true });
+    await ligado.pagina.keyboard.press("Tab");
+    await ligado.pagina.keyboard.press("Enter");
+    expect((await A.audio(ligado.pagina)).iniciadas).toBeGreaterThan(0);
     await ligado.fechar();
   });
 
-  it("critério 8: o fim mostra estrelas, critérios, resumo e uma explicação por item, iguais às das regras", async () => {
+  it("critério 8: o fim mostra estrelas, o motivo de cada uma com os números, a saúde, o resumo e as explicações das regras", async () => {
     const semente = 31;
-    const partida = partidaDasRegras(semente);
-    const escolhas = partida.lista.itens.map((_, i) => (i === 0 ? null : 2));
-    const final = escolhas.reduce((p, escolha, i) => escolher(p, i, escolha), partida);
+    const escolhas = A.partidaDasRegras(semente).lista.itens.map((_, i) => (i === 0 ? null : 2));
+    const final = A.jogarRegras(semente, escolhas);
     const avaliacao = avaliarPartida(final);
-    const { pagina, fechar } = await abrir(semente);
-    for (const escolha of escolhas) {
-      if (escolha === null) await pagina.locator(".compras-pular").click();
-      else await pagina.locator(".compras-cartao").nth(escolha).click();
-    }
-    await pagina.waitForSelector('.compras[data-tela="fim"]');
-    expect(await pagina.locator(".compras-estrelas").innerText()).toContain(`${avaliacao.estrelas} de 3 estrelas`);
-    expect(await pagina.locator(".compras-criterios li").count()).toBe(3);
+    const textos = rotulosDoFim(avaliacao, escolhas.length);
+    const { pagina, fechar } = await navegador.abrir(semente);
+    await A.jogarComToque(pagina, escolhas, { toque: false });
+    expect(await pagina.locator(".compras-estrelas-texto").innerText()).toBe(textos.estrelas);
+    expect(await pagina.locator(".compras-estrelas-desenho").innerText()).toBe("★".repeat(avaliacao.estrelas) + "☆".repeat(3 - avaliacao.estrelas));
+    expect(await pagina.locator(".compras-estrelas-desenho").getAttribute("aria-hidden")).toBe("true");
+    const criterios = await pagina.$$eval(".compras-criterios li", (lis) => lis.map((li) => [li.className, li.innerText.replace(/\s+/g, " ").trim()]));
+    expect(criterios).toEqual(textos.criterios.map(({ texto, ganhou }) => [ganhou ? "compras-criterio-ganhou" : "compras-criterio-faltou", `${ganhou ? "★" : "☆"} ${texto}`]));
+    expect(await pagina.locator(".compras-saude").innerText()).toBe(textos.saude);
     expect(await pagina.locator(".compras-resumo").innerText()).toBe(resultadoDaPartida(final).resumo);
     expect(await pagina.$$eval(".compras-explicacoes li", (lis) => lis.map((li) => li.innerText.trim()))).toEqual(avaliacao.explicacoes.map((e) => e.texto));
-    expect(await focado(pagina)).toContain("compras-fim-titulo");
+    // O título do fim recebe o foco e descreve as estrelas e o resumo para o leitor de tela.
+    expect(await A.focado(pagina)).toContain("compras-fim-titulo");
+    const titulo = pagina.locator(".compras-fim-titulo");
+    expect(await titulo.evaluate((t) => t.tagName)).toBe("H3");
+    expect(await titulo.evaluate((t) => t.getAttribute("aria-describedby").split(" ").map((id) => document.getElementById(id).textContent))).toEqual([textos.estrelas, resultadoDaPartida(final).resumo]);
     await fechar();
   });
 
-  it("critério 10: com movimento reduzido, os cartões não têm transição nem animação", async () => {
-    const duracoes = async (pagina) =>
-      pagina.$$eval(".compras-cartao", (botoes) => botoes.map((b) => [getComputedStyle(b).transitionDuration, getComputedStyle(b).animationName]));
-    const normal = await abrir(3);
-    expect((await duracoes(normal.pagina)).some(([duracao]) => duracao !== "0s")).toBe(true);
+  it("critério 10: com movimento reduzido, os cartões não têm transição nem deslocamento no foco", async () => {
+    const medir = (pagina) => pagina.evaluate(() => [...document.querySelectorAll(".compras-cartao")].map((b) => [getComputedStyle(b).transitionDuration, getComputedStyle(b).animationName]));
+    const normal = await navegador.abrir(3);
+    expect((await medir(normal.pagina)).some(([duracao]) => duracao !== "0s")).toBe(true);
+    await normal.pagina.keyboard.press("Tab");
+    await normal.pagina.waitForTimeout(250);
+    expect(await estilo(normal.pagina, ".compras-cartao:focus", "transform")).not.toBe("none");
     await normal.fechar();
-    const reduzido = await abrir(3, { contexto: { ...DESKTOP, reducedMotion: "reduce" } });
-    for (const [duracao, animacao] of await duracoes(reduzido.pagina)) {
+    const reduzido = await navegador.abrir(3, { contexto: { ...A.DESKTOP, reducedMotion: "reduce" } });
+    for (const [duracao, animacao] of await medir(reduzido.pagina)) {
       expect(duracao.split(",").every((d) => d.trim() === "0s")).toBe(true);
       expect(animacao).toBe("none");
     }
+    await reduzido.pagina.keyboard.press("Tab");
+    expect(await estilo(reduzido.pagina, ".compras-cartao:focus", "transform")).toBe("none");
+    await reduzido.pagina.locator(".compras-cartao").nth(1).hover();
+    expect(await estilo(reduzido.pagina, ".compras-cartao:hover", "transform")).toBe("none");
     await reduzido.fechar();
   });
 });
