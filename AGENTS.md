@@ -51,6 +51,6 @@ Node 22.12 ou mais novo. Execute na raiz do repositório.
 | Inspecionar o build no Chromium sem tela (screenshots em `inspecao/`) | `npm run inspecionar` |
 | Regenerar `THIRD-PARTY-NOTICES.md` depois de mudar dependências | `npm run licencas:gerar` |
 
-Verificações avulsas: `npm run verificar:arquitetura`, `npm run verificar:indice`, `npm run verificar:planos`, `npm run verificar:licencas`, `npm run verificar:peso` (limite em `peso.config.json`). Sem `/opt/pw-browsers/chromium`, a inspeção usa o Chromium do Playwright (`npx playwright install chromium`); o caminho também pode vir de `CHROMIUM_CAMINHO`.
+Verificações avulsas: `npm run verificar:arquitetura`, `npm run verificar:indice`, `npm run verificar:planos`, `npm run verificar:licencas`, `npm run verificar:modelos` (paleta e orçamento em `src/compartilhado/visual/`), `npm run verificar:peso` (limite em `peso.config.json`). Sem `/opt/pw-browsers/chromium`, a inspeção usa o Chromium do Playwright (`npx playwright install chromium`); o caminho também pode vir de `CHROMIUM_CAMINHO`.
 
 Hook do Claude Code: `.claude/settings.json` roda o ESLint no arquivo `.js`/`.mjs` editado depois de cada Edit/Write (`tools/hook_lint.mjs`).

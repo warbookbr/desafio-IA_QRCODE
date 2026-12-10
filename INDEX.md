@@ -33,7 +33,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 |---|---|
 | `index.html` | Entrada do Vite |
 | `src/main.js` | Inicia a página: carregamento, WebGL e a cena (código em `src/compartilhado/`) |
-| `public/modelos/` | Modelos 3D exportados do nos-modelar (GLB); ainda vazia |
+| `public/modelos/` | GLB do nos-modelar e o manifesto da entrega (gate `verificar:modelos`) |
 
 ## Documentação
 

@@ -1,6 +1,6 @@
 # Plano: Modelos 3D, etapa 1: estilo e gate dos modelos
 
-**Status:** Pronto para revisão
+**Status:** Concluído (PR #9)
 **Frente:** Modelos 3D · **Etapa:** 1
 
 ## Objetivo

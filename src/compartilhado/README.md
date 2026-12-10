@@ -1,6 +1,6 @@
 # Compartilhado
 
-O que mais de um módulo usa: o sorteio com semente, a detecção de WebGL, a cena mínima e as peças da página (carregamento, aviso e estado). Nas próximas etapas, entra aqui o carregador de modelos; o som tem módulo próprio em `som/`.
+O que mais de um módulo usa: o sorteio com semente, a detecção de WebGL, a cena mínima e as peças da página (carregamento, aviso e estado). A paleta e o carregamento cartoon dos modelos têm módulo próprio em [`visual/`](visual/README.md); o som, em `som/`.
 
 ## Responsabilidade
 
