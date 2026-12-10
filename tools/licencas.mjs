@@ -4,7 +4,7 @@
 // exemplo o runtime do nos-sonorizar). Faz um build do Vite em memória (sem
 // escrever em dist/) e lê os módulos de cada chunk.
 // Uso: node tools/licencas.mjs --gerar | --conferir [--raiz pasta]
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync, realpathSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -194,7 +194,7 @@ export async function conferirAvisos(raiz) {
   return { ok: true, mensagem: `Licenças: ${ARQUIVO_AVISOS} atualizado.` };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const { values } = parseArgs({
     options: { gerar: { type: "boolean" }, conferir: { type: "boolean" }, raiz: { type: "string" } },
   });

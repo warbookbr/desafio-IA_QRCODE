@@ -16,7 +16,7 @@
 // 5. Toda entrada da primeira coluna aponta para algo que existe.
 // Uso: node tools/verificar_indice.mjs [raiz]
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -130,7 +130,7 @@ export function verificarIndice(raiz, arquivos = listarArquivosVersionados(raiz)
   return problemas;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const raiz = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
   const problemas = verificarIndice(raiz);
   if (problemas.length > 0) {

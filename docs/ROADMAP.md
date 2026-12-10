@@ -9,14 +9,14 @@ Visão geral do jogo inteiro, dividida em **frentes**. Cada frente tem o seu pr�
 | Base técnica | Vite, Three.js, gates, CI, harness e publicação no Pages | — | Concluída | [plano 001](plans/done/001_2026-12-10_base_e_gates.md) |
 | Núcleo: o mês e a casa | Rodada mensal, renda, contas, balanço, consequências, melhorias da casa e o contrato dos minijogos | Base técnica | 3 de 6 etapas | [`src/nucleo/ROADMAP.md`](../src/nucleo/ROADMAP.md) |
 | Conteúdo | Produtos genéricos com categoria e NOVA, preços de referência, textos educativos com fonte e imprevistos do mês | Base técnica | 2 de 4 etapas | [`src/conteudo/ROADMAP.md`](../src/conteudo/ROADMAP.md) |
-| Minijogo: Compras em cartões | Compras do mês em 2D, simples, para fechar o primeiro ciclo jogável | Núcleo (etapa 1), Conteúdo (etapas 1 e 2) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/compras-em-cartoes/ROADMAP.md) |
+| Minijogo: Compras em cartões | Compras do mês em 2D, simples, para fechar o primeiro ciclo jogável | Núcleo (etapa 1), Conteúdo (etapas 1 e 2) | 1 de 3 etapas | [`ROADMAP.md`](../src/minijogos/compras-em-cartoes/ROADMAP.md) |
 | Minijogo: Corrida do carrinho | Compras do mês em 3D, pilotando o carrinho, com os vilões das promoções | Núcleo (etapa 1), Conteúdo (etapas 1 e 2) | 0 de 6 etapas | [`ROADMAP.md`](../src/minijogos/corrida-do-carrinho/ROADMAP.md) |
 | Minijogo: Corredor da feira | Corrida sem fim pela feira, pegando in natura e desviando de ultraprocessados; recupera saúde | Núcleo (etapa 1), Conteúdo (etapa 1) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/corredor-da-feira/ROADMAP.md) |
-| Minijogo: Jogo da memória | Pares de produto e grupo NOVA ou preço por quilo; recupera saúde ou dá desconto | Núcleo (etapa 1), Conteúdo (etapas 1 e 2) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/jogo-da-memoria/ROADMAP.md) |
+| Minijogo: Jogo da memória | Pares de produto e grupo NOVA ou preço por quilo; recupera saúde ou dá desconto | Núcleo (etapa 1), Conteúdo (etapas 1 e 2) | 1 de 3 etapas | [`ROADMAP.md`](../src/minijogos/jogo-da-memoria/ROADMAP.md) |
 | Minijogo: Tabuleiro de finanças | Dados, contas, imprevistos e investimentos; ensina reserva e juros e recupera dinheiro | Núcleo (etapa 1), Conteúdo (etapas 3 e 4) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/tabuleiro-de-financas/ROADMAP.md) |
 | Modelos 3D | Peças geradas com o nos-modelar e exportadas em GLB | Base técnica | 1 de 4 etapas | [`docs/frentes/modelos-3d.md`](frentes/modelos-3d.md) |
 | Sons | Receitas do nos-sonorizar tocadas no jogo, em `src/compartilhado/som/` | Base técnica | 1 de 3 etapas | [`docs/frentes/sons.md`](frentes/sons.md) |
-| Evals e manutenção | Tarefas de manutenção para agentes, crítico visual, desempenho e histórico dos evals | Núcleo (etapa 2) | 0 de 4 etapas | [`docs/frentes/evals.md`](frentes/evals.md) |
+| Evals e manutenção | Tarefas de manutenção para agentes, crítico visual, desempenho e histórico dos evals | Núcleo (etapa 2) | 1 de 4 etapas | [`docs/frentes/evals.md`](frentes/evals.md) |
 | Vitrine | GIF, botão no README do projeto principal, revisão final e tags | Marco 1 | 0 de 3 etapas | [`docs/frentes/vitrine.md`](frentes/vitrine.md) |
 
 ## Marcos

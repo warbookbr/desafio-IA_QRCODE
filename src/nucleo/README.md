@@ -103,6 +103,7 @@ Regras puras em `regras/casa.js`, catálogo com a origem de cada número em `reg
 | `regras/saude.js` | Escala da saúde (0 a 100, sem passar dos limites) e faixas ruim, regular e boa |
 | `robos/robos_do_mes.js` | Robôs do mês (gastador sem planejamento, equilibrado e poupador): recebem os mesmos sorteios e só a regra de decisão muda; jogam vários meses com semente, com imprevistos opcionais por mês; o poupador guarda a reserva; depois das compras, jogam as partidas de recuperação que a energia permite; o robô também recebe a casa e pode retirar da reserva e comprar melhorias; eval em `testes/robos_do_mes.test.js` |
 | `robos/robos_da_casa.js` | Robôs da casa (apressado, que compra tudo no cartão no mês 1, e paciente, que junta e compra à vista); eval em `testes/robos_da_casa.test.js` |
+| `robos/eval.js` | Eval do núcleo para `npm run evals` (`tools/evals.mjs`): adaptador fino sobre os robôs do mês (e `sementeDoMes`, para ler os sorteios) que mede os invariantes do teste dos robôs com limites em contagem de meses, fração de partidas e margem em fração da renda |
 | `minijogos.js` | Lista dos minijogos do jogo (vazia até o primeiro minijogo) |
 | `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste`; `minijogo_exemplo.js` é o minijogo usado só nos testes |
 | `planos/` | Planos das etapas; os concluídos vão para `planos/concluidos/` |

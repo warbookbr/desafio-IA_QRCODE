@@ -1,7 +1,7 @@
 // Limite de peso: soma o tamanho de todos os arquivos de dist/ e falha se
 // passar do limite de peso.config.json.
 // Uso: node tools/verificar_peso.mjs [--pasta dist] [--limite bytes]
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -42,7 +42,7 @@ export function lerLimite() {
   return JSON.parse(readFileSync(join(RAIZ, "peso.config.json"), "utf8")).limiteBytes;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const { values } = parseArgs({ options: { pasta: { type: "string" }, limite: { type: "string" } } });
   const pasta = resolve(values.pasta ?? join(RAIZ, "dist"));
   const limite = values.limite ? Number(values.limite) : lerLimite();

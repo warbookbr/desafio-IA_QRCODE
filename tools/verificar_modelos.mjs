@@ -22,7 +22,7 @@
 // 7. O manifesto bate com o arquivo: triângulos, KB (2 casas), o conjunto de
 //    cores usadas e o conjunto de nós "ancora-*".
 // Uso: node tools/verificar_modelos.mjs [pasta]   (padrão: public/modelos)
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { corDaPaleta, linearParaHex } from "../src/compartilhado/visual/regras/cores.js";
@@ -317,7 +317,7 @@ export function verificarModelos(pasta, { orcamento = orcamentoPadrao } = {}) {
   return { ok: problemas.length === 0, problemas, totalKb, modelos: glbs.length };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const pasta = resolve(process.argv[2] ?? join(RAIZ, "public", "modelos"));
   const resultado = verificarModelos(pasta);
   if (resultado.ok) {

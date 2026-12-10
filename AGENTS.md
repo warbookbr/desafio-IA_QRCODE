@@ -25,7 +25,7 @@ Dentro de um módulo, as pastas seguem o mesmo padrão: `regras/` (JavaScript pu
 ## Regras
 
 1. **Especificação antes do código:** toda etapa tem plano na pasta `planos/` da frente com critérios de aceite "dado, quando, então" (gate `verificar:planos`), e cada critério tem teste ou eval.
-2. **Regras separadas da cena:** tudo que decide um resultado fica numa pasta `regras/`, em JavaScript puro, testado sem navegador. Vale para toda pasta `regras/` de `src/` e para `src/nucleo/contrato/`: elas só importam outra pasta `regras/`, o contrato ou JSON (gate de arquitetura e ESLint sem globais de navegador).
+2. **Regras separadas da cena:** tudo que decide um resultado fica numa pasta `regras/`, em JavaScript puro, testado sem navegador. Vale para toda pasta `regras/` de `src/` e para `src/nucleo/contrato/`: elas só importam outra pasta `regras/`, o contrato ou JSON (gate de arquitetura e ESLint sem globais de navegador). As pastas `robos/` seguem as mesmas regras (rodam no Node puro) e podem importar também `regras/` e outra `robos/`; `regras/` não importa `robos/`. Nessas pastas, todo JSON é importado com `with { type: "json" }`.
 3. **Minijogos independentes:** um minijogo não importa outro minijogo e, do núcleo, só importa `src/nucleo/contrato/`; `import.meta.glob` e `new URL(..., import.meta.url)` são proibidos em minijogos e pastas puras, porque o destino não dá para conferir (gate de arquitetura). O resultado dele passa pela validação do contrato; **dinheiro sempre em centavos inteiros**.
 4. **Todo arquivo tem dono no índice:** cada arquivo versionado aparece no `README.md` do seu módulo (seção "Arquivos") ou no `INDEX.md` (gate `verificar:indice`; regras no próprio `INDEX.md`). Ao criar, mover ou apagar um arquivo, atualize o índice dono.
 5. **Nomes em português**, como no projeto principal.
@@ -50,6 +50,8 @@ Node 22.12 ou mais novo. Execute na raiz do repositório.
 | Gerar o build em `dist/` | `npm run build` |
 | Inspecionar o build no Chromium sem tela (screenshots em `inspecao/`) | `npm run inspecionar` |
 | Regenerar `THIRD-PARTY-NOTICES.md` depois de mudar dependências | `npm run licencas:gerar` |
+| Gravar uma rodada dos evals (só o orquestrador, na branch `jogo`, depois de cada merge) | `npm run evals` |
+| Regenerar `evals/RELATORIO.md` a partir do histórico | `npm run evals:relatorio` |
 
 Verificações avulsas: `npm run verificar:arquitetura`, `npm run verificar:indice`, `npm run verificar:planos`, `npm run verificar:licencas`, `npm run verificar:modelos` (paleta e orçamento em `src/compartilhado/visual/`), `npm run verificar:peso` (limite em `peso.config.json`). Sem `/opt/pw-browsers/chromium`, a inspeção usa o Chromium do Playwright (`npx playwright install chromium`); o caminho também pode vir de `CHROMIUM_CAMINHO`.
 
