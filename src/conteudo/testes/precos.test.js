@@ -1,0 +1,213 @@
+// Conteúdo 2, critérios 1 a 5: formato dos preços, ligação com os produtos,
+// arredondamento e data, origem de cada preço e o gate de conteúdo sobre os
+// textos de origem.
+import { describe, expect, it } from "vitest";
+import dadosDosPrecos from "../dados/precos.json";
+import dadosDosProdutos from "../dados/produtos.json";
+import { verificarPrecos } from "../regras/gate_conteudo.js";
+import { DATA_REFERENCIA, ORIGENS, arredondarPreco, validarPrecos } from "../regras/precos.js";
+
+const PRODUTOS = [
+  { id: "banana", nome: "Banana", categoria: "hortifruti", grupoNova: "in_natura", unidade: "kg" },
+  { id: "arroz_branco", nome: "Arroz branco", categoria: "alimentacao_basica", grupoNova: "in_natura", unidade: "pacote" },
+];
+
+const precoValido = (extra = {}) => ({
+  id: "banana",
+  precoCentavos: 520,
+  unidade: "kg",
+  embalagem: "1 kg",
+  origem: { tipo: "estimativa", descricao: "Estimativa de teste." },
+  ...extra,
+});
+const precoDoArroz = () =>
+  precoValido({ id: "arroz_branco", precoCentavos: 2660, unidade: "pacote", embalagem: "5 kg" });
+
+const arquivoCom = (...precos) => ({ versao: 1, dataReferencia: "2026-12", fonte: "Teste", precos });
+const completo = (extra = {}) => arquivoCom(precoValido(extra), precoDoArroz());
+
+// As mensagens de campo faltando, desconhecido e tipo errado vêm de
+// src/nucleo/contrato/validacao.js: aqui só se confere o caminho do campo.
+function recusa(validacao, trechos) {
+  expect(validacao.ok).toBe(false);
+  const texto = validacao.erros.join("\n");
+  for (const trecho of trechos) expect(texto).toContain(trecho);
+}
+
+describe("validarPrecos: formato (critério 1)", () => {
+  it("aceita um arquivo correto e devolve uma cópia congelada", () => {
+    const validacao = validarPrecos(completo(), PRODUTOS);
+    expect(validacao.ok).toBe(true);
+    expect(Object.isFrozen(validacao.valor.precos[0].origem)).toBe(true);
+  });
+
+  it("recusa campo faltando dizendo o preço e o campo", () => {
+    const { embalagem: _sem, ...semEmbalagem } = precoValido();
+    recusa(validarPrecos(arquivoCom(semEmbalagem, precoDoArroz()), PRODUTOS), ['precos.precos[0] ("banana").embalagem:']);
+    recusa(validarPrecos(completo({ origem: { tipo: "estimativa" } }), PRODUTOS), ['("banana").origem.descricao:']);
+  });
+
+  it("recusa campo desconhecido", () => {
+    recusa(validarPrecos(completo({ loja: "X" }), PRODUTOS), ['("banana").loja:']);
+    recusa(validarPrecos({ ...completo(), marca: "X" }, PRODUTOS), ["precos.marca:"]);
+  });
+
+  it("recusa tipo errado e preço em fração", () => {
+    recusa(validarPrecos(completo({ precoCentavos: "520" }), PRODUTOS), ['("banana").precoCentavos:']);
+    recusa(validarPrecos(completo({ precoCentavos: 5.2 }), PRODUTOS), ['("banana").precoCentavos:']);
+    recusa(validarPrecos(completo({ origem: "nota" }), PRODUTOS), ['("banana").origem:']);
+    recusa(validarPrecos({ ...completo(), precos: {} }, PRODUTOS), ["precos.precos:"]);
+    recusa(validarPrecos(null, PRODUTOS), ["precos:"]);
+  });
+
+  it("recusa tipo de origem fora da lista", () => {
+    recusa(validarPrecos(completo({ origem: { tipo: "palpite", descricao: "x" } }), PRODUTOS), [
+      '("banana").origem.tipo: precisa ser um destes valores: nota_real, dieese, estimativa',
+    ]);
+    expect(Object.keys(ORIGENS)).toEqual(["nota_real", "dieese", "estimativa"]);
+  });
+
+  it("recusa embalagem longa e descrição de origem longa", () => {
+    recusa(validarPrecos(completo({ embalagem: "x".repeat(31) }), PRODUTOS), ['("banana").embalagem:']);
+    recusa(validarPrecos(completo({ origem: { tipo: "estimativa", descricao: "x".repeat(301) } }), PRODUTOS), [
+      '("banana").origem.descricao:',
+    ]);
+  });
+});
+
+describe("validarPrecos: ligação com os produtos (critério 2)", () => {
+  it("recusa produto sem preço", () => {
+    recusa(validarPrecos(arquivoCom(precoValido()), PRODUTOS), ['precos.precos: falta o preço do produto "arroz_branco"']);
+  });
+
+  it("recusa id repetido", () => {
+    recusa(validarPrecos(arquivoCom(precoValido(), precoDoArroz(), precoValido()), PRODUTOS), [
+      'precos.precos[2] ("banana").id: repete o id de precos[0]',
+    ]);
+  });
+
+  it("recusa id que não é de nenhum produto", () => {
+    recusa(validarPrecos(arquivoCom(precoValido(), precoDoArroz(), precoValido({ id: "banana_prata" })), PRODUTOS), [
+      '("banana_prata").id: não há produto com esse id',
+    ]);
+  });
+
+  it("recusa unidade diferente da do produto", () => {
+    recusa(validarPrecos(completo({ unidade: "duzia" }), PRODUTOS), ['("banana").unidade: precisa ser a do produto, "kg"']);
+    recusa(validarPrecos(completo({ unidade: "saco" }), PRODUTOS), ['("banana").unidade: precisa ser um destes valores']);
+  });
+
+  it("recusa lista de produtos que não é uma lista", () => {
+    recusa(validarPrecos(completo(), null), ["precos: a lista de produtos"]);
+  });
+});
+
+describe("validarPrecos: arredondado e com data (critério 3)", () => {
+  it.each([1129, 0, -10, 5])("recusa o preço %i", (precoCentavos) => {
+    recusa(validarPrecos(completo({ precoCentavos }), PRODUTOS), ['("banana").precoCentavos:']);
+  });
+
+  it("explica o arredondamento a R$ 0,10", () => {
+    recusa(validarPrecos(completo({ precoCentavos: 1129 }), PRODUTOS), ["múltiplo de 10 (arredondado a R$ 0,10)"]);
+  });
+
+  it("recusa outra data de referência", () => {
+    expect(DATA_REFERENCIA).toBe("2026-12");
+    for (const dataReferencia of ["2026-11", "12/2026", 202612]) {
+      recusa(validarPrecos({ ...completo(), dataReferencia }, PRODUTOS), ["precos.dataReferencia:"]);
+    }
+  });
+
+  it("arredonda ao múltiplo de 10 centavos mais próximo, meio para cima", () => {
+    expect(arredondarPreco(1129)).toBe(1130);
+    expect(arredondarPreco(1124)).toBe(1120);
+    expect(arredondarPreco(535)).toBe(540);
+    expect(arredondarPreco(2787.5)).toBe(2790);
+    expect(arredondarPreco((839 * 1000) / 150)).toBe(5590);
+  });
+});
+
+// Valor da fonte para a unidade de venda, em centavos (pode ter fração quando
+// vem de preço por kg ou de uma média). O preço do arquivo tem de ser este valor
+// arredondado. Notas reais: as de RS de 24/11/2026 e 03/12/2026 e a de Goiás
+// (tests/fixtures/ da branch main). DIEESE: preço médio de novembro de 2026,
+// média simples das capitais pesquisadas (ver o plano da etapa 2).
+const VALOR_DA_FONTE = {
+  nota_real: {
+    laranja: 514, manga: 823, morango: 1199, ovos: 1129, coxa_de_frango: 1185, erva_mate: 869,
+    doce_de_leite: 1380, pao_caseiro_de_milho: 1638, refrigerante: 988, bala_de_goma: 674, mortadela: 710,
+    pizza_congelada: 2289, agua_sanitaria: 535,
+    pepino: 599, queijo_mucarela: (839 * 1000) / 150, mistura_para_bolo: 999, detergente: 279,
+    sabao_liquido: 2379, papel_higienico: 1399, papel_aluminio: 589,
+  },
+  dieese: {
+    batata: 764, tomate: 1661, patinho: 5119, arroz_branco: 532 * 5, farinha_de_trigo: 459,
+    farinha_de_mandioca: 738 / 2, leite: 712, cafe: 5575 / 2, acucar: 364 * 2, oleo_de_soja: 850,
+    manteiga: 6103 / 5,
+  },
+};
+
+describe("arquivo de preços: origem de cada preço (critério 4)", () => {
+  const { precos } = dadosDosPrecos;
+
+  it("passa na validação com os produtos reais", () => {
+    const validacao = validarPrecos(dadosDosPrecos, dadosDosProdutos.produtos);
+    expect(validacao.ok, validacao.ok ? "" : validacao.erros.join("\n")).toBe(true);
+  });
+
+  it("todo preço de nota real ou do DIEESE é o valor da fonte arredondado", () => {
+    for (const preco of precos) {
+      const valores = VALOR_DA_FONTE[preco.origem.tipo];
+      if (!valores) continue;
+      expect(valores, `${preco.id}: sem valor de fonte no teste`).toHaveProperty(preco.id);
+      expect(preco.precoCentavos, preco.id).toBe(arredondarPreco(valores[preco.id]));
+    }
+  });
+
+  it("os valores de fonte do teste batem com o tipo de origem do arquivo", () => {
+    const tipoDe = Object.fromEntries(precos.map((preco) => [preco.id, preco.origem.tipo]));
+    for (const [tipo, valores] of Object.entries(VALOR_DA_FONTE)) {
+      for (const id of Object.keys(valores)) expect(tipoDe[id], id).toBe(tipo);
+    }
+  });
+
+  it("a descrição diz de onde veio o número", () => {
+    const comeco = { nota_real: /^Nota fiscal real d/, dieese: /DIEESE\/Conab de novembro de 2026/, estimativa: /^Estimativa/ };
+    for (const preco of precos) expect(preco.origem.descricao, preco.id).toMatch(comeco[preco.origem.tipo]);
+  });
+});
+
+describe("gate de conteúdo dos preços (critério 5)", () => {
+  const comOrigem = (descricao) => completo({ origem: { tipo: "nota_real", descricao } });
+
+  it("barra marca, nome de loja e dado pessoal na origem, dizendo o preço e o campo", () => {
+    expect(verificarPrecos(comOrigem("Nota fiscal real da Cooperativa Santa Clara."), PRODUTOS).join("\n")).toContain(
+      'precos.precos[0] ("banana").origem.descricao: contém a marca "Cooperativa Santa Clara"',
+    );
+    expect(verificarPrecos(comOrigem("Nota de CNPJ 88.587.357/0089-09."), PRODUTOS).join("\n")).toContain(
+      '("banana").origem.descricao: parece conter CNPJ',
+    );
+    expect(verificarPrecos(comOrigem("Consumidor de CPF 123.456.789-09."), PRODUTOS).join("\n")).toContain("parece conter CPF");
+  });
+
+  it("barra marca na embalagem e na fonte", () => {
+    expect(verificarPrecos(completo({ embalagem: "garrafa Coca-Cola" }), PRODUTOS).join("\n")).toContain(
+      '("banana").embalagem: contém a marca "Coca-Cola"',
+    );
+    expect(verificarPrecos({ ...completo(), fonte: "Notas do Zaffari" }, PRODUTOS).join("\n")).toContain(
+      'precos.fonte: contém a marca "Zaffari"',
+    );
+  });
+
+  it("usa a lista geral de marcas: palavra comum na origem passa", () => {
+    expect(verificarPrecos(comOrigem("Nota fiscal real: veja o preço do kg."), PRODUTOS)).toEqual([]);
+  });
+
+  it("junta os problemas de formato", () => {
+    expect(verificarPrecos(completo({ precoCentavos: 1129 }), PRODUTOS).join("\n")).toContain("precoCentavos");
+  });
+
+  it("o arquivo real passa no gate sem nenhum problema", () => {
+    expect(verificarPrecos(dadosDosPrecos, dadosDosProdutos.produtos)).toEqual([]);
+  });
+});

@@ -1,0 +1,146 @@
+{
+  "versao": 1,
+  "descricao": "Compras de comida de um mês para a família do núcleo, montadas com os preços de referência de dezembro de 2026: base de alimentos in natura e ingredientes culinários, como pede o Guia Alimentar, perto das compras planejadas (1,5 cesta básica do DIEESE).",
+  "itens": [
+    {
+      "id": "arroz_branco",
+      "quantidade": 2
+    },
+    {
+      "id": "lentilha",
+      "quantidade": 6
+    },
+    {
+      "id": "farinha_de_trigo",
+      "quantidade": 2
+    },
+    {
+      "id": "macarrao",
+      "quantidade": 4
+    },
+    {
+      "id": "farinha_de_mandioca",
+      "quantidade": 1
+    },
+    {
+      "id": "patinho",
+      "quantidade": 4
+    },
+    {
+      "id": "carne_moida",
+      "quantidade": 3
+    },
+    {
+      "id": "coxa_de_frango",
+      "quantidade": 5
+    },
+    {
+      "id": "peito_de_frango",
+      "quantidade": 2
+    },
+    {
+      "id": "ovos",
+      "quantidade": 4
+    },
+    {
+      "id": "sardinha",
+      "quantidade": 2
+    },
+    {
+      "id": "leite",
+      "quantidade": 16
+    },
+    {
+      "id": "pao_caseiro_de_milho",
+      "quantidade": 3
+    },
+    {
+      "id": "manteiga",
+      "quantidade": 2
+    },
+    {
+      "id": "queijo_mucarela",
+      "quantidade": 1
+    },
+    {
+      "id": "tomate",
+      "quantidade": 5
+    },
+    {
+      "id": "batata",
+      "quantidade": 6
+    },
+    {
+      "id": "cebola",
+      "quantidade": 3
+    },
+    {
+      "id": "cenoura",
+      "quantidade": 2
+    },
+    {
+      "id": "abobora",
+      "quantidade": 2
+    },
+    {
+      "id": "repolho",
+      "quantidade": 2
+    },
+    {
+      "id": "beterraba",
+      "quantidade": 1
+    },
+    {
+      "id": "alho",
+      "quantidade": 1
+    },
+    {
+      "id": "banana",
+      "quantidade": 6
+    },
+    {
+      "id": "laranja",
+      "quantidade": 5
+    },
+    {
+      "id": "manga",
+      "quantidade": 2
+    },
+    {
+      "id": "maca",
+      "quantidade": 2
+    },
+    {
+      "id": "cafe",
+      "quantidade": 2
+    },
+    {
+      "id": "acucar",
+      "quantidade": 1
+    },
+    {
+      "id": "oleo_de_soja",
+      "quantidade": 2
+    },
+    {
+      "id": "sal",
+      "quantidade": 1
+    },
+    {
+      "id": "extrato_de_tomate",
+      "quantidade": 2
+    },
+    {
+      "id": "vinagre",
+      "quantidade": 1
+    },
+    {
+      "id": "biscoito_salgado",
+      "quantidade": 2
+    },
+    {
+      "id": "iogurte",
+      "quantidade": 4
+    }
+  ]
+}

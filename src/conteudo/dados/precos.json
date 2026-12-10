@@ -1,0 +1,797 @@
+{
+  "versao": 1,
+  "dataReferencia": "2026-12",
+  "fonte": "Preços de referência de dezembro de 2026, arredondados a R$ 0,10: notas fiscais reais anonimizadas do Monitor de NFC-e (branch main), a cesta básica DIEESE/Conab de novembro de 2026 e estimativas marcadas.",
+  "precos": [
+    {
+      "id": "banana",
+      "precoCentavos": 520,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa a partir da cesta básica DIEESE/Conab de novembro de 2026: dúzia a R$ 9,37 (média das 27 capitais), com cerca de 1,8 kg por dúzia."
+      }
+    },
+    {
+      "id": "laranja",
+      "precoCentavos": 510,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real do RS de 24/11/2026: R$ 5,14 o kg."
+      }
+    },
+    {
+      "id": "manga",
+      "precoCentavos": 820,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real do RS de 24/11/2026: R$ 8,23 o kg."
+      }
+    },
+    {
+      "id": "maca",
+      "precoCentavos": 1000,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: maçã nacional a granel."
+      }
+    },
+    {
+      "id": "morango",
+      "precoCentavos": 1200,
+      "unidade": "bandeja",
+      "embalagem": "bandeja",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real do RS de 03/12/2026: R$ 11,99 a bandeja."
+      }
+    },
+    {
+      "id": "batata",
+      "precoCentavos": 760,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "dieese",
+        "descricao": "Cesta básica DIEESE/Conab de novembro de 2026: R$ 7,64 o kg, média das 11 capitais do Centro-Sul onde a batata é pesquisada."
+      }
+    },
+    {
+      "id": "batata_doce",
+      "precoCentavos": 600,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: abaixo da batata inglesa do DIEESE (R$ 7,64 o kg)."
+      }
+    },
+    {
+      "id": "beterraba",
+      "precoCentavos": 600,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: legume a granel."
+      }
+    },
+    {
+      "id": "cebola",
+      "precoCentavos": 500,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: legume a granel."
+      }
+    },
+    {
+      "id": "cenoura",
+      "precoCentavos": 550,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: legume a granel."
+      }
+    },
+    {
+      "id": "tomate",
+      "precoCentavos": 1660,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "dieese",
+        "descricao": "Cesta básica DIEESE/Conab de novembro de 2026: R$ 16,61 o kg, média das 27 capitais (o tomate subiu muito em 2026)."
+      }
+    },
+    {
+      "id": "repolho",
+      "precoCentavos": 400,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: verdura a granel."
+      }
+    },
+    {
+      "id": "abobora",
+      "precoCentavos": 500,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: abóbora a granel."
+      }
+    },
+    {
+      "id": "pepino",
+      "precoCentavos": 600,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real de Goiás (a data foi trocada na anonimização): R$ 5,99 o kg."
+      }
+    },
+    {
+      "id": "alho",
+      "precoCentavos": 800,
+      "unidade": "pacote",
+      "embalagem": "200 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pacote de 200 g."
+      }
+    },
+    {
+      "id": "ovos",
+      "precoCentavos": 1130,
+      "unidade": "duzia",
+      "embalagem": "dúzia",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real do RS de 03/12/2026: R$ 11,29 a dúzia."
+      }
+    },
+    {
+      "id": "peito_de_frango",
+      "precoCentavos": 2200,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: filé de peito, mais caro que a coxa da nota real (R$ 11,85 o kg)."
+      }
+    },
+    {
+      "id": "coxa_de_frango",
+      "precoCentavos": 1190,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real do RS de 03/12/2026: R$ 11,85 o kg, congelada."
+      }
+    },
+    {
+      "id": "carne_moida",
+      "precoCentavos": 4200,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: carne de segunda moída, abaixo da carne de primeira do DIEESE (R$ 51,19 o kg)."
+      }
+    },
+    {
+      "id": "patinho",
+      "precoCentavos": 5120,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "dieese",
+        "descricao": "Cesta básica DIEESE/Conab de novembro de 2026: carne bovina de primeira a R$ 51,19 o kg, média das 27 capitais."
+      }
+    },
+    {
+      "id": "costela_suina",
+      "precoCentavos": 2800,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: corte suíno a granel."
+      }
+    },
+    {
+      "id": "figado_de_frango",
+      "precoCentavos": 900,
+      "unidade": "bandeja",
+      "embalagem": "bandeja de 700 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: bandeja de 700 g."
+      }
+    },
+    {
+      "id": "arroz_branco",
+      "precoCentavos": 2660,
+      "unidade": "pacote",
+      "embalagem": "5 kg",
+      "origem": {
+        "tipo": "dieese",
+        "descricao": "Cesta básica DIEESE/Conab de novembro de 2026: R$ 5,32 o kg, média das 27 capitais; pacote de 5 kg."
+      }
+    },
+    {
+      "id": "lentilha",
+      "precoCentavos": 800,
+      "unidade": "pacote",
+      "embalagem": "400 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pacote de 400 g."
+      }
+    },
+    {
+      "id": "farinha_de_trigo",
+      "precoCentavos": 460,
+      "unidade": "pacote",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "dieese",
+        "descricao": "Cesta básica DIEESE/Conab de novembro de 2026: R$ 4,59 o kg, média das 11 capitais do Centro-Sul onde a farinha de trigo é pesquisada."
+      }
+    },
+    {
+      "id": "farinha_de_mandioca",
+      "precoCentavos": 370,
+      "unidade": "pacote",
+      "embalagem": "500 g",
+      "origem": {
+        "tipo": "dieese",
+        "descricao": "Cesta básica DIEESE/Conab de novembro de 2026: R$ 7,38 o kg, média das 16 capitais do Norte e do Nordeste onde a farinha de mandioca é pesquisada; pacote de 500 g."
+      }
+    },
+    {
+      "id": "macarrao",
+      "precoCentavos": 550,
+      "unidade": "pacote",
+      "embalagem": "500 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: massa com ovos, pacote de 500 g."
+      }
+    },
+    {
+      "id": "leite",
+      "precoCentavos": 710,
+      "unidade": "litro",
+      "embalagem": "1 litro",
+      "origem": {
+        "tipo": "dieese",
+        "descricao": "Cesta básica DIEESE/Conab de novembro de 2026: R$ 7,12 o litro, média das 27 capitais."
+      }
+    },
+    {
+      "id": "agua_mineral",
+      "precoCentavos": 250,
+      "unidade": "garrafa",
+      "embalagem": "500 ml",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: garrafa de 500 ml."
+      }
+    },
+    {
+      "id": "agua_de_coco",
+      "precoCentavos": 1200,
+      "unidade": "litro",
+      "embalagem": "1 litro",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: caixa de 1 litro."
+      }
+    },
+    {
+      "id": "cafe",
+      "precoCentavos": 2790,
+      "unidade": "pacote",
+      "embalagem": "500 g",
+      "origem": {
+        "tipo": "dieese",
+        "descricao": "Cesta básica DIEESE/Conab de novembro de 2026: café em pó a R$ 55,75 o kg, média das 27 capitais; pacote de 500 g."
+      }
+    },
+    {
+      "id": "erva_mate",
+      "precoCentavos": 870,
+      "unidade": "pacote",
+      "embalagem": "500 g",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real do RS de 24/11/2026: R$ 8,69 o pacote de 500 g."
+      }
+    },
+    {
+      "id": "cha_de_camomila",
+      "precoCentavos": 500,
+      "unidade": "caixa",
+      "embalagem": "10 sachês",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: caixa com 10 sachês."
+      }
+    },
+    {
+      "id": "acucar",
+      "precoCentavos": 730,
+      "unidade": "pacote",
+      "embalagem": "2 kg",
+      "origem": {
+        "tipo": "dieese",
+        "descricao": "Cesta básica DIEESE/Conab de novembro de 2026: R$ 3,64 o kg, média das 27 capitais; pacote de 2 kg."
+      }
+    },
+    {
+      "id": "sal",
+      "precoCentavos": 300,
+      "unidade": "pacote",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pacote de 1 kg."
+      }
+    },
+    {
+      "id": "oleo_de_soja",
+      "precoCentavos": 850,
+      "unidade": "garrafa",
+      "embalagem": "900 ml",
+      "origem": {
+        "tipo": "dieese",
+        "descricao": "Cesta básica DIEESE/Conab de novembro de 2026: R$ 8,50 a garrafa de 900 ml, média das 27 capitais."
+      }
+    },
+    {
+      "id": "azeite",
+      "precoCentavos": 2200,
+      "unidade": "garrafa",
+      "embalagem": "250 ml",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: garrafa de 250 ml."
+      }
+    },
+    {
+      "id": "vinagre",
+      "precoCentavos": 400,
+      "unidade": "garrafa",
+      "embalagem": "500 ml",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: garrafa de 500 ml."
+      }
+    },
+    {
+      "id": "manteiga",
+      "precoCentavos": 1220,
+      "unidade": "pote",
+      "embalagem": "200 g",
+      "origem": {
+        "tipo": "dieese",
+        "descricao": "Cesta básica DIEESE/Conab de novembro de 2026: R$ 61,03 o kg, média das 27 capitais; pote de 200 g."
+      }
+    },
+    {
+      "id": "fermento_biologico",
+      "precoCentavos": 1200,
+      "unidade": "pacote",
+      "embalagem": "125 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pacote de 125 g."
+      }
+    },
+    {
+      "id": "extrato_de_tomate",
+      "precoCentavos": 500,
+      "unidade": "pote",
+      "embalagem": "300 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pote de 300 g."
+      }
+    },
+    {
+      "id": "milho_em_conserva",
+      "precoCentavos": 450,
+      "unidade": "pacote",
+      "embalagem": "170 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: sachê de 170 g."
+      }
+    },
+    {
+      "id": "pepino_em_conserva",
+      "precoCentavos": 900,
+      "unidade": "pote",
+      "embalagem": "300 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: vidro de 300 g."
+      }
+    },
+    {
+      "id": "azeitona",
+      "precoCentavos": 600,
+      "unidade": "pacote",
+      "embalagem": "110 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: sachê de 110 g."
+      }
+    },
+    {
+      "id": "sardinha",
+      "precoCentavos": 700,
+      "unidade": "lata",
+      "embalagem": "125 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: lata de 125 g."
+      }
+    },
+    {
+      "id": "queijo_mucarela",
+      "precoCentavos": 5590,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real de Goiás (a data foi trocada na anonimização): R$ 8,39 a peça de 150 g, o que dá R$ 55,93 o kg."
+      }
+    },
+    {
+      "id": "doce_de_leite",
+      "precoCentavos": 1380,
+      "unidade": "pote",
+      "embalagem": "400 g",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real do RS de 03/12/2026: R$ 13,80 o pote de 400 g."
+      }
+    },
+    {
+      "id": "castanha_de_caju",
+      "precoCentavos": 1000,
+      "unidade": "pacote",
+      "embalagem": "80 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pacote de 80 g."
+      }
+    },
+    {
+      "id": "pao_caseiro_de_milho",
+      "precoCentavos": 1640,
+      "unidade": "kg",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real do RS de 24/11/2026: R$ 16,38 o kg."
+      }
+    },
+    {
+      "id": "refrigerante",
+      "precoCentavos": 990,
+      "unidade": "garrafa",
+      "embalagem": "2 litros",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real do RS de 03/12/2026: R$ 9,88 a garrafa de 2 litros."
+      }
+    },
+    {
+      "id": "refresco_em_po",
+      "precoCentavos": 150,
+      "unidade": "pacote",
+      "embalagem": "18 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pacote de 18 g."
+      }
+    },
+    {
+      "id": "achocolatado",
+      "precoCentavos": 1000,
+      "unidade": "lata",
+      "embalagem": "350 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: lata de 350 g."
+      }
+    },
+    {
+      "id": "biscoito_recheado",
+      "precoCentavos": 650,
+      "unidade": "pacote",
+      "embalagem": "280 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pacote de 280 g."
+      }
+    },
+    {
+      "id": "biscoito_salgado",
+      "precoCentavos": 500,
+      "unidade": "pacote",
+      "embalagem": "200 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pacote de 200 g."
+      }
+    },
+    {
+      "id": "salgadinho",
+      "precoCentavos": 900,
+      "unidade": "pacote",
+      "embalagem": "160 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pacote de 160 g."
+      }
+    },
+    {
+      "id": "bala_de_goma",
+      "precoCentavos": 670,
+      "unidade": "pacote",
+      "embalagem": "150 g",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real do RS de 03/12/2026: R$ 6,74 o pacote de 150 g."
+      }
+    },
+    {
+      "id": "chocolate",
+      "precoCentavos": 700,
+      "unidade": "unidade",
+      "embalagem": "barra de 90 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: barra de 90 g."
+      }
+    },
+    {
+      "id": "macarrao_instantaneo",
+      "precoCentavos": 250,
+      "unidade": "unidade",
+      "embalagem": "80 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pacote de 80 g."
+      }
+    },
+    {
+      "id": "caldo_em_tablete",
+      "precoCentavos": 300,
+      "unidade": "caixa",
+      "embalagem": "6 tabletes",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: caixa com 6 tabletes."
+      }
+    },
+    {
+      "id": "tempero_pronto",
+      "precoCentavos": 350,
+      "unidade": "pacote",
+      "embalagem": "60 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pacote de 60 g."
+      }
+    },
+    {
+      "id": "maionese",
+      "precoCentavos": 800,
+      "unidade": "pote",
+      "embalagem": "390 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: embalagem de 390 g."
+      }
+    },
+    {
+      "id": "ketchup",
+      "precoCentavos": 900,
+      "unidade": "garrafa",
+      "embalagem": "397 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: frasco de 397 g."
+      }
+    },
+    {
+      "id": "margarina",
+      "precoCentavos": 850,
+      "unidade": "pote",
+      "embalagem": "500 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pote de 500 g."
+      }
+    },
+    {
+      "id": "salsicha",
+      "precoCentavos": 800,
+      "unidade": "pacote",
+      "embalagem": "500 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pacote de 500 g."
+      }
+    },
+    {
+      "id": "mortadela",
+      "precoCentavos": 710,
+      "unidade": "pacote",
+      "embalagem": "400 g",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real do RS de 24/11/2026: R$ 7,10 a peça de 400 g."
+      }
+    },
+    {
+      "id": "nuggets",
+      "precoCentavos": 1200,
+      "unidade": "pacote",
+      "embalagem": "300 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pacote de 300 g."
+      }
+    },
+    {
+      "id": "pizza_congelada",
+      "precoCentavos": 2290,
+      "unidade": "unidade",
+      "embalagem": "460 g",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real do RS de 03/12/2026: R$ 22,89 a pizza de 460 g."
+      }
+    },
+    {
+      "id": "iogurte",
+      "precoCentavos": 250,
+      "unidade": "unidade",
+      "embalagem": "110 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pote individual de 110 g."
+      }
+    },
+    {
+      "id": "mistura_para_bolo",
+      "precoCentavos": 1000,
+      "unidade": "pacote",
+      "embalagem": "390 g",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real de Goiás (a data foi trocada na anonimização): R$ 9,99 o pacote de 390 g."
+      }
+    },
+    {
+      "id": "agua_sanitaria",
+      "precoCentavos": 540,
+      "unidade": "garrafa",
+      "embalagem": "1 litro",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real do RS de 24/11/2026: R$ 5,35 a garrafa de 1 litro."
+      }
+    },
+    {
+      "id": "detergente",
+      "precoCentavos": 280,
+      "unidade": "garrafa",
+      "embalagem": "500 ml",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real de Goiás (a data foi trocada na anonimização): R$ 2,79 o frasco de 500 ml."
+      }
+    },
+    {
+      "id": "sabao_liquido",
+      "precoCentavos": 2380,
+      "unidade": "garrafa",
+      "embalagem": "3 litros",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real de Goiás (a data foi trocada na anonimização): R$ 23,79 o frasco de 3 litros."
+      }
+    },
+    {
+      "id": "amaciante",
+      "precoCentavos": 1400,
+      "unidade": "garrafa",
+      "embalagem": "2 litros",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: frasco de 2 litros."
+      }
+    },
+    {
+      "id": "sabonete",
+      "precoCentavos": 250,
+      "unidade": "unidade",
+      "embalagem": "85 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: sabonete de 85 g."
+      }
+    },
+    {
+      "id": "creme_dental",
+      "precoCentavos": 450,
+      "unidade": "unidade",
+      "embalagem": "90 g",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: tubo de 90 g."
+      }
+    },
+    {
+      "id": "papel_higienico",
+      "precoCentavos": 1400,
+      "unidade": "pacote",
+      "embalagem": "12 rolos",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real de Goiás (a data foi trocada na anonimização): R$ 13,99 o pacote de 12 rolos."
+      }
+    },
+    {
+      "id": "esponja",
+      "precoCentavos": 600,
+      "unidade": "pacote",
+      "embalagem": "4 unidades",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pacote com 4 esponjas."
+      }
+    },
+    {
+      "id": "saco_para_congelar",
+      "precoCentavos": 900,
+      "unidade": "pacote",
+      "embalagem": "100 unidades",
+      "origem": {
+        "tipo": "estimativa",
+        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: rolo com 100 sacos."
+      }
+    },
+    {
+      "id": "papel_aluminio",
+      "precoCentavos": 590,
+      "unidade": "unidade",
+      "embalagem": "rolo de 7,5 m",
+      "origem": {
+        "tipo": "nota_real",
+        "descricao": "Nota fiscal real de Goiás (a data foi trocada na anonimização): R$ 5,89 o rolo de 7,5 m."
+      }
+    }
+  ]
+}
