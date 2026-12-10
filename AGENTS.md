@@ -15,23 +15,25 @@ O jogo é organizado em **frentes** (ver `docs/ROADMAP.md`). Cada módulo de có
 | `src/nucleo/` | O mês e a casa: renda, contas, balanço, consequências, melhorias e o contrato dos minijogos | Não sabe como um minijogo funciona por dentro |
 | `src/minijogos/<nome>/` | Um minijogo completo: `regras/` (JavaScript puro), cena ou interface, testes e robôs jogadores | Não importa outro minijogo; fala com o núcleo só pelo contrato |
 | `src/conteudo/` | Produtos, preços, textos educativos e imprevistos, em JSON validado | Nada de dado pessoal nem marca real |
-| `src/compartilhado/` | O que mais de um módulo usa (sorteio com semente, carregador de modelos, runtime de som) | Não contém regra de um minijogo |
+| `src/compartilhado/` | O que mais de um módulo usa (sorteio com semente, cena mínima, detecção de WebGL, peças da página; depois, carregador de modelos e runtime de som) | Não contém regra de um minijogo |
 | `public/modelos/` | Modelos 3D exportados do nos-modelar (GLB) | Não guarda a receita do modelo |
 | `docs/frentes/` | Roadmaps micro das frentes que não são um módulo de código (modelos, sons, evals, vitrine) | |
 | `tools/` | Gates e harness: jogar sem tela, screenshots, erros do console | Não faz parte do jogo publicado |
 
-**Estado atual:** a base técnica ainda usa `src/regras/`, `src/cena/` e `src/interface/`. A troca para a estrutura acima é a etapa 1 do núcleo; até lá, as pastas novas têm só o `ROADMAP.md`.
+Dentro de um módulo, as pastas seguem o mesmo padrão: `regras/` (JavaScript puro), `cena/` (Three.js), `interface/` (DOM e CSS), `testes/` (descobertos sozinhos pelo `npm run teste`), `robos/` e `planos/`. A entrada da página é `src/main.js`. O contrato dos minijogos (estado do mês e resultado, dinheiro em centavos inteiros) e o registro estão descritos em [`src/nucleo/README.md`](src/nucleo/README.md).
 
 ## Regras
 
-1. **Especificação antes do código:** toda fase tem plano em `docs/plans/` com critérios de aceite "dado, quando, então", e cada critério tem teste ou eval.
-2. **Regras separadas da cena:** tudo que decide um resultado fica numa pasta `regras/`, em JavaScript puro, testado sem navegador.
-3. **Nomes em português**, como no projeto principal.
-4. **Sem dado pessoal e sem marca real:** só descrições genéricas de produtos.
-5. **Peso limitado:** a página publicada tem limite de tamanho, conferido no gate.
-6. **Semente fixa** para tudo que é sorteado.
-7. **Fluxo de cada fase** em `docs/FLUXO.md`: teste que falha primeiro, PR, revisão independente e registro em `docs/USO_DA_IA.md`.
-8. **Nunca** pule o gate com `--no-verify` nem afrouxe um eval para ele passar.
+1. **Especificação antes do código:** toda etapa tem plano na pasta `planos/` da frente com critérios de aceite "dado, quando, então" (gate `verificar:planos`), e cada critério tem teste ou eval.
+2. **Regras separadas da cena:** tudo que decide um resultado fica numa pasta `regras/`, em JavaScript puro, testado sem navegador. Vale para toda pasta `regras/` de `src/` e para `src/nucleo/contrato/` (gate de arquitetura e ESLint sem globais de navegador).
+3. **Minijogos independentes:** um minijogo não importa outro minijogo e, do núcleo, só importa `src/nucleo/contrato/` (gate de arquitetura). O resultado dele passa pela validação do contrato; **dinheiro sempre em centavos inteiros**.
+4. **Todo arquivo tem dono no índice:** cada arquivo versionado aparece no `README.md` do seu módulo (seção "Arquivos") ou no `INDEX.md` (gate `verificar:indice`; regras no próprio `INDEX.md`). Ao criar, mover ou apagar um arquivo, atualize o índice dono.
+5. **Nomes em português**, como no projeto principal.
+6. **Sem dado pessoal e sem marca real:** só descrições genéricas de produtos.
+7. **Peso limitado:** a página publicada tem limite de tamanho, conferido no gate.
+8. **Semente fixa** para tudo que é sorteado.
+9. **Fluxo de cada etapa** em `docs/FLUXO.md`: teste que falha primeiro, PR, revisão independente e registro em `docs/USO_DA_IA.md`.
+10. **Nunca** pule o gate com `--no-verify` nem afrouxe um eval para ele passar.
 
 ## Comandos
 
@@ -42,12 +44,12 @@ Node 22.12 ou mais novo. Execute na raiz do repositório.
 | Instalar as dependências | `npm ci` |
 | Ativar o hook de pre-commit (uma vez por clone) | `git config core.hooksPath .githooks` |
 | Rodar o jogo em desenvolvimento | `npm run dev` |
-| Gate rápido: lint e testes de unidade (o mesmo do pre-commit) | `npm run gates:rapido` |
-| Todos os gates: lint, testes, arquitetura, licenças, build, peso, teste do harness e inspeção | `npm run gates` |
+| Gate rápido: lint e testes de unidade, os de `tests/unidade/` e os de `src/**/testes/` (o mesmo do pre-commit) | `npm run gates:rapido` |
+| Todos os gates: lint, testes, arquitetura, índice, planos, licenças, build, peso, teste do harness e inspeção | `npm run gates` |
 | Gerar o build em `dist/` | `npm run build` |
 | Inspecionar o build no Chromium sem tela (screenshots em `inspecao/`) | `npm run inspecionar` |
 | Regenerar `THIRD-PARTY-NOTICES.md` depois de mudar dependências | `npm run licencas:gerar` |
 
-Verificações avulsas: `npm run verificar:arquitetura`, `npm run verificar:licencas`, `npm run verificar:peso` (limite em `peso.config.json`). Sem `/opt/pw-browsers/chromium`, a inspeção usa o Chromium do Playwright (`npx playwright install chromium`); o caminho também pode vir de `CHROMIUM_CAMINHO`.
+Verificações avulsas: `npm run verificar:arquitetura`, `npm run verificar:indice`, `npm run verificar:planos`, `npm run verificar:licencas`, `npm run verificar:peso` (limite em `peso.config.json`). Sem `/opt/pw-browsers/chromium`, a inspeção usa o Chromium do Playwright (`npx playwright install chromium`); o caminho também pode vir de `CHROMIUM_CAMINHO`.
 
 Hook do Claude Code: `.claude/settings.json` roda o ESLint no arquivo `.js`/`.mjs` editado depois de cada Edit/Write (`tools/hook_lint.mjs`).
