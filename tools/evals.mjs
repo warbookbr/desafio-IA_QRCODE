@@ -12,10 +12,12 @@
 // entre src/ e /robos (nucleo, minijogos/corrida-do-carrinho).
 //
 // Uso (na raiz do repositório):
-//   node tools/evals.mjs              roda, grava a rodada no histórico e regenera o relatório (npm run evals)
+//   node tools/evals.mjs              roda, grava a rodada no histórico e regenera o relatório (npm run evals);
+//                                     só na branch jogo, pelo orquestrador, depois de cada merge
+//                                     (--fora-da-jogo libera outra branch, só para testes)
 //   node tools/evals.mjs --relatorio  só regenera o relatório a partir do histórico (npm run evals:relatorio)
 //   node tools/evals.mjs --conferir   roda e confere, sem gravar nada (dentro de npm run gates)
-// Opções: --semente N (padrão 1) e --raiz CAMINHO.
+// Opções: --semente N (padrão 1), --tempo-limite-ms N (padrão 30000 por eval) e --raiz CAMINHO.
 // Sai com 1 quando um eval está fora do formato ou lança, quando uma métrica sai
 // do limite, quando o histórico está fora do formato ou (na conferência) quando o
 // relatório não bate com o histórico. Regressão só é apontada, não reprova.
@@ -32,6 +34,8 @@ const RODADAS_NO_RELATORIO = 10;
 const PASTA = "evals";
 const HISTORICO = "historico.jsonl";
 const RELATORIO = "RELATORIO.md";
+/** Única branch que grava rodada: as frentes só conferem, para o histórico não conflitar entre elas. */
+const BRANCH_QUE_GRAVA = "jogo";
 
 const NOME_METRICA = /^[a-z][a-z0-9_]*$/;
 const NOME_MODULO = /^[a-z0-9][a-z0-9-]*(\/[a-z0-9][a-z0-9-]*)*$/;
@@ -354,15 +358,16 @@ function lerArquivo(caminho) {
 }
 
 function argumentos(argv) {
-  const opcoes = { modo: "gravar", semente: SEMENTE_PADRAO, tempoLimiteMs: TEMPO_LIMITE_MS, raiz: join(dirname(fileURLToPath(import.meta.url)), "..") };
+  const opcoes = { modo: "gravar", foraDaJogo: false, semente: SEMENTE_PADRAO, tempoLimiteMs: TEMPO_LIMITE_MS, raiz: join(dirname(fileURLToPath(import.meta.url)), "..") };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--conferir") opcoes.modo = "conferir";
     else if (arg === "--relatorio") opcoes.modo = "relatorio";
     else if (arg === "--semente") opcoes.semente = Number(argv[++i]);
     else if (arg === "--raiz") opcoes.raiz = resolve(argv[++i]);
+    else if (arg === "--fora-da-jogo") opcoes.foraDaJogo = true;
     else if (arg === "--tempo-limite-ms") opcoes.tempoLimiteMs = Number(argv[++i]);
-    else throw new Error(`opção desconhecida "${arg}" (use --conferir, --relatorio, --semente N, --tempo-limite-ms N ou --raiz CAMINHO).`);
+    else throw new Error(`opção desconhecida "${arg}" (use --conferir, --relatorio, --semente N, --tempo-limite-ms N, --fora-da-jogo ou --raiz CAMINHO).`);
   }
   if (!Number.isSafeInteger(opcoes.semente)) throw new Error("--semente precisa de um inteiro.");
   if (!(Number.isSafeInteger(opcoes.tempoLimiteMs) && opcoes.tempoLimiteMs > 0)) throw new Error("--tempo-limite-ms precisa de um inteiro positivo.");
@@ -371,7 +376,7 @@ function argumentos(argv) {
 
 /** Executa o comando; devolve o código de saída. */
 export async function principal(argv, saida = console) {
-  const { modo, semente, raiz, tempoLimiteMs } = argumentos(argv);
+  const { modo, semente, raiz, tempoLimiteMs, foraDaJogo } = argumentos(argv);
   const pasta = join(raiz, PASTA);
   const caminhoHistorico = join(pasta, HISTORICO);
   const caminhoRelatorio = join(pasta, RELATORIO);
@@ -392,9 +397,18 @@ export async function principal(argv, saida = console) {
     problemas.push(`${PASTA}/${RELATORIO} não bate com ${PASTA}/${HISTORICO}; rode npm run evals:relatorio.`);
   }
 
+  if (modo === "gravar" && !foraDaJogo) {
+    const ramo = git(raiz, ["rev-parse", "--abbrev-ref", "HEAD"]).trim();
+    if (ramo !== BRANCH_QUE_GRAVA) {
+      return falhar(saida, [
+        `npm run evals só grava rodada na branch ${BRANCH_QUE_GRAVA} (o orquestrador roda depois de cada merge); aqui é "${ramo}". Numa branch de frente, use node tools/evals.mjs --conferir.`,
+      ]);
+    }
+  }
+
   // A conferência não grava commit nenhum: não precisa de git (código em zip, por exemplo).
-  const git = modo === "gravar" ? estadoDoGit(raiz) : { commit: "0".repeat(40), alterado: true };
-  const { rodada, erros } = await rodarEvals({ raiz, semente, tempoLimiteMs, ...git });
+  const estado = modo === "gravar" ? estadoDoGit(raiz) : { commit: "0".repeat(40), alterado: true };
+  const { rodada, erros } = await rodarEvals({ raiz, semente, tempoLimiteMs, ...estado });
   problemas.push(...erros);
   // A rodada passa pela mesma validação da leitura: o que for gravado sempre poderá ser lido.
   const errosDaRodada = erros.length === 0 ? validarRodada(rodada) : [];

@@ -36,7 +36,7 @@ function criarRaiz(modulos, { git = false } = {}) {
   pastas.push(raiz);
   for (const [modulo, codigo] of Object.entries(modulos)) escreverEval(raiz, modulo, codigo);
   if (git) {
-    execFileSync("git", ["init", "-q"], { cwd: raiz, env: AMBIENTE_GIT });
+    execFileSync("git", ["init", "-q", "-b", "teste"], { cwd: raiz, env: AMBIENTE_GIT });
     commitar(raiz);
   }
   return raiz;
@@ -303,7 +303,7 @@ describe("o CI só confere (critério 6)", () => {
     const raiz = criarRaiz({ alfa: evalFixo(3) }, { git: true });
     const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: raiz, encoding: "utf8" }).trim();
 
-    expect(rodarCli([], raiz).codigo).toBe(0);
+    expect(rodarCli(["--fora-da-jogo"], raiz).codigo).toBe(0);
     const primeira = ler(raiz, "historico.jsonl");
     const { rodadas } = lerHistorico(primeira);
     expect(rodadas).toHaveLength(1);
@@ -311,7 +311,7 @@ describe("o CI só confere (critério 6)", () => {
     expect(ler(raiz, "RELATORIO.md")).toBe(gerarRelatorio(rodadas));
 
     // A rodada feita com o histórico ainda sem commit continua "não alterada": evals/ não conta.
-    expect(rodarCli([], raiz).codigo).toBe(0);
+    expect(rodarCli(["--fora-da-jogo"], raiz).codigo).toBe(0);
     expect(lerHistorico(ler(raiz, "historico.jsonl")).rodadas.map((r) => r.alterado)).toEqual([false, false]);
 
     const antes = [ler(raiz, "historico.jsonl"), ler(raiz, "RELATORIO.md")];
@@ -323,13 +323,13 @@ describe("o CI só confere (critério 6)", () => {
   it("marca alterado quando há mudança fora de evals/ sem commit", () => {
     const raiz = criarRaiz({ alfa: evalFixo(3) }, { git: true });
     writeFileSync(join(raiz, "solto.txt"), "x");
-    expect(rodarCli([], raiz).codigo).toBe(0);
+    expect(rodarCli(["--fora-da-jogo"], raiz).codigo).toBe(0);
     expect(lerHistorico(ler(raiz, "historico.jsonl")).rodadas[0].alterado).toBe(true);
   });
 
   it("o relatório e o histórico com CRLF (checkout com core.autocrlf no Windows) passam na conferência", () => {
     const raiz = criarRaiz({ alfa: evalFixo(3) }, { git: true });
-    rodarCli([], raiz);
+    rodarCli(["--fora-da-jogo"], raiz);
     for (const arquivo of ["historico.jsonl", "RELATORIO.md"]) writeFileSync(join(raiz, "evals", arquivo), ler(raiz, arquivo).replace(/\n/g, "\r\n"));
     const r = rodarCli(["--conferir"], raiz);
     expect(r.saida).not.toMatch(/não bate/);
@@ -344,7 +344,7 @@ describe("o CI só confere (critério 6)", () => {
 
   it("a conferência recusa histórico fora do formato e relatório que não bate", () => {
     const raiz = criarRaiz({ alfa: evalFixo(3) }, { git: true });
-    rodarCli([], raiz);
+    rodarCli(["--fora-da-jogo"], raiz);
 
     writeFileSync(join(raiz, "evals", "RELATORIO.md"), "editado à mão\n");
     const relatorio = rodarCli(["--conferir"], raiz);
@@ -360,7 +360,7 @@ describe("o CI só confere (critério 6)", () => {
 
   it("a conferência mostra o que piorou em relação à última rodada guardada, sem reprovar por isso", () => {
     const raiz = criarRaiz({ alfa: evalFixo(5) }, { git: true });
-    rodarCli([], raiz);
+    rodarCli(["--fora-da-jogo"], raiz);
     escreverEval(raiz, "alfa", evalFixo(4));
     commitar(raiz);
     const r = rodarCli(["--conferir"], raiz);
@@ -370,7 +370,7 @@ describe("o CI só confere (critério 6)", () => {
 
   it("npm run evals não grava quando um eval está fora do formato", () => {
     const raiz = criarRaiz({ alfa: `export function avaliar() { return { metricas: {} }; }` }, { git: true });
-    const r = rodarCli([], raiz);
+    const r = rodarCli(["--fora-da-jogo"], raiz);
     expect(r.codigo).toBe(1);
     expect(ler(raiz, "historico.jsonl")).toBeNull();
   });
@@ -446,7 +446,7 @@ describe("robustez do comando (achados 3, 9 e 10 da revisão do PR #12)", () => 
 describe("rodada validada antes de gravar (achado 4 da revisão do PR #12)", () => {
   it("pasta de módulo com nome inválido é recusada antes de gravar, citando a pasta", () => {
     const raiz = criarRaiz({ "minijogos/corrida_do_carrinho": evalFixo(3) }, { git: true });
-    const r = rodarCli([], raiz);
+    const r = rodarCli(["--fora-da-jogo"], raiz);
     expect(r.codigo).toBe(1);
     expect(r.saida).toMatch(/src\/minijogos\/corrida_do_carrinho\/robos\/eval\.js.*nome de módulo/);
     expect(existsSync(join(raiz, "evals", "historico.jsonl"))).toBe(false);
@@ -487,9 +487,44 @@ describe("regressão só entre rodadas da mesma semente (achado 7 da revisão do
 
   it("o comando compara com a última rodada guardada da mesma semente", () => {
     const raiz = criarRaiz({ alfa: evalFixo("semente === 1 ? 9 : 5") }, { git: true });
-    expect(rodarCli([], raiz).codigo).toBe(0);
-    const outra = rodarCli(["--semente", "5"], raiz);
+    expect(rodarCli(["--fora-da-jogo"], raiz).codigo).toBe(0);
+    const outra = rodarCli(["--fora-da-jogo", "--semente", "5"], raiz);
     expect(outra.saida).not.toMatch(/regressão/);
     expect(rodarCli(["--conferir"], raiz).saida).not.toMatch(/regressão/);
+  });
+});
+
+describe("só a jogo grava rodada (achado 2 da revisão do PR #12)", () => {
+  it("fora da branch jogo, npm run evals recusa gravar e não mexe em evals/", () => {
+    const raiz = criarRaiz({ alfa: evalFixo(3) }, { git: true });
+    const r = rodarCli([], raiz);
+    expect(r.codigo).toBe(1);
+    expect(r.saida).toMatch(/só grava rodada na branch jogo.*"teste"/);
+    expect(existsSync(join(raiz, "evals", "historico.jsonl"))).toBe(false);
+  });
+
+  it("com HEAD destacado (como no checkout do CI), também recusa", () => {
+    const raiz = criarRaiz({ alfa: evalFixo(3) }, { git: true });
+    execFileSync("git", ["checkout", "-q", "--detach"], { cwd: raiz });
+    expect(rodarCli([], raiz).codigo).toBe(1);
+  });
+
+  it("na branch jogo, grava", () => {
+    const raiz = criarRaiz({ alfa: evalFixo(3) }, { git: true });
+    execFileSync("git", ["checkout", "-q", "-b", "jogo"], { cwd: raiz });
+    expect(rodarCli([], raiz).codigo).toBe(0);
+    expect(lerHistorico(readFileSync(join(raiz, "evals", "historico.jsonl"), "utf8")).rodadas).toHaveLength(1);
+  });
+
+  it("a branch de frente não traz rodada: o histórico do repositório só muda na jogo", () => {
+    const ramo = execFileSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], { cwd: RAIZ_REPO, encoding: "utf8" }).trim();
+    if (!ramo.startsWith("frente/")) return;
+    // No CI o clone é raso e não tem a origin/jogo: lá não há base para comparar.
+    const mergeBase = spawnSync("git", ["merge-base", "HEAD", "origin/jogo"], { cwd: RAIZ_REPO, encoding: "utf8" });
+    if (mergeBase.status !== 0) return;
+    const base = mergeBase.stdout.trim();
+    const naBase = spawnSync("git", ["show", `${base}:evals/historico.jsonl`], { cwd: RAIZ_REPO, encoding: "utf8" });
+    const daBase = naBase.status === 0 ? naBase.stdout : "";
+    expect(readFileSync(join(RAIZ_REPO, "evals", "historico.jsonl"), "utf8").replace(/\r\n/g, "\n")).toBe(daBase.replace(/\r\n/g, "\n"));
   });
 });
