@@ -151,7 +151,7 @@ describe("vantagens da casa", () => {
     expect(casa[0].descricao).toMatch(/horta/i);
     expect(mes.saldoCentavos).toBe(SOBRA + 5000);
     expect(mes.saude).toBe(62);
-    expect(mes.energia).toBe(100);
+    expect(mes.energiaDoMes).toBe(100); // a energia do mês; chega por semana (núcleo 5)
     expect(mes.variacaoSaudeDoMes).toBe(2);
     expect(mes.vantagensDaCasa).toEqual({ economiaCentavos: 5000, saude: 2, energia: 20 });
     expect(mes.saudeInicial).toBe(60); // o começo do mês é antes do bônus
@@ -174,10 +174,10 @@ describe("vantagens da casa", () => {
   it("saúde e energia não passam de 100, e só o bônus aplicado de fato aparece", () => {
     const mes = iniciarMes(inicio({ saude: 100, energia: 100, melhorias: ANCORAS }));
     expect(mes.saude).toBe(100);
-    expect(mes.energia).toBe(100);
+    expect(mes.energiaDoMes).toBe(100);
     expect(mes.vantagensDaCasa).toEqual({ economiaCentavos: 5000, saude: 0, energia: 0 });
     const quase = iniciarMes(inicio({ saude: 99, energia: 90, melhorias: ANCORAS }));
-    expect(quase.energia).toBe(100);
+    expect(quase.energiaDoMes).toBe(100);
     expect(quase.vantagensDaCasa).toEqual({ economiaCentavos: 5000, saude: 1, energia: 10 });
     expect(quase.variacaoSaudeDoMes).toBe(1);
   });
@@ -202,7 +202,7 @@ describe("vantagens da casa", () => {
   });
 
   it("o colchão dá uma partida a mais quando a saúde não está boa", () => {
-    expect(iniciarMes(inicio({ energia: 60, melhorias: ["ancora-cama"] })).energia).toBe(80);
+    expect(iniciarMes(inicio({ energia: 60, melhorias: ["ancora-cama"] })).energiaDoMes).toBe(80);
   });
 
   it.each([
@@ -212,7 +212,7 @@ describe("vantagens da casa", () => {
     ["colchão parcelado", "ancora-cama", "parcelado"],
   ])("%s: nem saúde nem energia no mês da compra", (_nome, id, forma) => {
     const mes = ok(comprarMelhoria(iniciarMes(inicio({ energia: 60 })), { id, forma }));
-    expect([mes.saude, mes.energia]).toEqual([60, 60]);
+    expect([mes.saude, mes.energiaDoMes]).toEqual([60, 60]);
     const b = fecharComCesta(mes);
     expect([b.saudeFinal, b.energia]).toEqual([60, 60]);
     expect(b.vantagensDaCasa).toEqual({ economiaCentavos: 0, saude: 0, energia: 0 });

@@ -16,6 +16,7 @@ import { montarBalanco } from "./balanco.js";
 import { cobrarParcelasDaCasa, compraDeMelhoria, errosDasMelhorias, errosDosParcelamentos, vantagensDaCasa } from "./casa.js";
 import { CESTA_DE_REFERENCIA_CENTAVOS, cestaMinimaCentavos, ganhoDaRecuperacao, saudePelaCesta, valorDosItens } from "./equilibrio_da_saude.js";
 import { cobrarCartao, fecharNegativo, parcelaDoParcelamento, percentual, rendimentoDaReserva } from "./consequencias.js";
+import { energiaDasSemanas, SEMANAS_DO_MES } from "./semanas.js";
 import { somarSaude } from "./saude.js";
 import { VALORES_DAS_CONSEQUENCIAS } from "./valores_das_consequencias.js";
 import { ENERGIA_INICIAL, SAUDE_INICIAL, VALORES_DO_MES } from "./valores_do_mes.js";
@@ -198,14 +199,20 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
   if (!Number.isSafeInteger(saldoDepois) || !Number.isSafeInteger(reservaDepois)) {
     throw new RangeError(`Início do mês inválido: o saldo ficaria grande demais para ser exato em centavos (${saldoDepois}).`);
   }
+  // A energia do mês chega em 4 parcelas, uma por semana (semanas.js).
+  const energiaPorSemana = energiaDasSemanas(energiaComCasa);
   return registrar(congelar({
     mes,
     semente,
+    semana: 1,
     saldoInicialCentavos: saldoCentavos,
     saldoCentavos: saldoDepois,
     saudeInicial: saude,
     saude: saudeComCasa,
-    energia: energiaComCasa,
+    energiaDoMes: energiaComCasa,
+    energiaPorSemana,
+    energia: energiaPorSemana[0],
+    energiaGasta: 0,
     reservaInicialCentavos: reservaCentavos,
     rendimentoReservaCentavos,
     reservaCentavos: reservaDepois,
@@ -318,7 +325,10 @@ export function aplicarResultado(mes, resultado, opcoes = {}) {
   if (!opcoesValidadas.ok) return { ok: false, erros: opcoesValidadas.erros };
   const { custoEnergia } = opcoesValidadas.valor;
   if (custoEnergia > mes.energia) {
-    return { ok: false, erros: [`Sem energia para esta partida: ela custa ${custoEnergia} e restam ${mes.energia} no mês ${mes.mes}.`] };
+    return {
+      ok: false,
+      erros: [`Sem energia para esta partida: ela custa ${custoEnergia} e restam ${mes.energia} na semana ${mes.semana} do mês ${mes.mes}.`],
+    };
   }
   const { minijogo, variacaoDinheiroCentavos, variacaoSaude, itens, resumo } = validado.valor;
   // A partida que gasta energia é de recuperação: só devolve o que o mês tirou.
@@ -330,12 +340,27 @@ export function aplicarResultado(mes, resultado, opcoes = {}) {
     saldoCentavos: mes.saldoCentavos + variacaoDinheiroCentavos,
     saude: somarSaude(mes.saude, variacaoSaudeAplicada),
     energia: mes.energia - custoEnergia,
+    energiaGasta: mes.energiaGasta + custoEnergia,
     variacaoSaudeDoMes,
     saudeCortadaPelaRecuperacao: mes.saudeCortadaPelaRecuperacao + (variacaoSaude - pedida),
     comidaCompradaCentavos: mes.comidaCompradaCentavos + valorDosItens(itens),
     lancamentos: [...mes.lancamentos, { tipo: "minijogo", descricao: resumo, valorCentavos: variacaoDinheiroCentavos }],
-    resultados: [...mes.resultados, { minijogo, variacaoDinheiroCentavos, variacaoSaude, variacaoSaudeAplicada, recuperacao, resumo }],
+    resultados: [...mes.resultados, { minijogo, semana: mes.semana, variacaoDinheiroCentavos, variacaoSaude, variacaoSaudeAplicada, recuperacao, resumo }],
   });
+}
+
+/**
+ * Avança o mês para a semana seguinte: a energia da semana nova soma à que
+ * sobrou (semanas.js). Na semana 4 não há próxima: o fim do mês é `fecharMes`.
+ * Devolve `{ ok: true, mes }` ou `{ ok: false, erros }`, sem mudar o mês.
+ */
+export function avancarSemana(mes) {
+  const { controle, erros } = conferirAcao(mes, null);
+  if (!controle) return { ok: false, erros };
+  if (mes.semana >= SEMANAS_DO_MES) {
+    return { ok: false, erros: [`O mês ${mes.mes} já está na semana ${SEMANAS_DO_MES}, a última: feche o mês para ver o balanço.`] };
+  }
+  return avancar(mes, controle, null, { semana: mes.semana + 1, energia: mes.energia + mes.energiaPorSemana[mes.semana] });
 }
 
 /**

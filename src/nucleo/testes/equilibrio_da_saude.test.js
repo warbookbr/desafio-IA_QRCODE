@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { LIMITE_VARIACAO_SAUDE_MES } from "../contrato/index.js";
 import { CESTA_DE_REFERENCIA_CENTAVOS, cestaMinimaCentavos, ganhoDaRecuperacao, saudePelaCesta, valorDosItens } from "../regras/equilibrio_da_saude.js";
-import { aplicarResultado, fecharMes, iniciarMes, inicioDoProximoMes } from "../regras/mes.js";
+import { aplicarResultado, avancarSemana, fecharMes, iniciarMes, inicioDoProximoMes } from "../regras/mes.js";
 import { VALORES_DAS_CONSEQUENCIAS } from "../regras/valores_das_consequencias.js";
 import { VALORES_DO_EQUILIBRIO } from "../regras/valores_do_equilibrio.js";
 import { COMPRAS_PLANEJADAS_CENTAVOS } from "../regras/valores_do_mes.js";
@@ -44,7 +44,11 @@ function ok(aplicado) {
   expect(aplicado.erros).toBeUndefined();
   return aplicado.mes;
 }
-const recuperar = (mes, variacao) => ok(aplicarResultado(mes, partida(variacao), { custoEnergia: CUSTO }));
+/** Uma partida de recuperação; sem energia na semana, avança a semana antes (a energia chega por semana). */
+function recuperar(mes, variacao) {
+  while (mes.energia < CUSTO) mes = ok(avancarSemana(mes));
+  return ok(aplicarResultado(mes, partida(variacao), { custoEnergia: CUSTO }));
+}
 const cheia = (mes) => ok(aplicarResultado(mes, compras(CESTA_DE_REFERENCIA_CENTAVOS)));
 
 describe("valores do equilíbrio", () => {

@@ -15,6 +15,7 @@ import {
 import {
   aplicarImprevisto,
   aplicarResultado,
+  avancarSemana,
   fecharMes,
   guardarNaReserva,
   iniciarMes,
@@ -406,6 +407,8 @@ describe("energia pela saúde", () => {
   it("a partida com custo gasta energia; sem energia para o custo, é recusada e o mês não muda", () => {
     const custo = VALORES_DAS_CONSEQUENCIAS.custoEnergiaPartida.valor;
     let mes = iniciarMes(inicio({ saude: 20, energia: energiaPelaSaude(20) }));
+    // A energia do mês (60) chega por semana (15 cada, núcleo 5): na semana 4 há 60.
+    for (let i = 0; i < 3; i += 1) mes = ok(avancarSemana(mes));
     for (let i = 0; i < 3; i += 1) mes = ok(aplicarResultado(mes, resultado(0), { custoEnergia: custo }));
     expect(mes.energia).toBe(0);
     const copia = structuredClone(mes);

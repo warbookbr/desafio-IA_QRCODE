@@ -21,6 +21,7 @@ import { criarAleatorio } from "../../compartilhado/regras/aleatorio.js";
 import {
   aplicarImprevisto,
   aplicarResultado,
+  avancarSemana,
   comprarMelhoria,
   estadoParaMinijogo,
   fecharMes,
@@ -32,6 +33,7 @@ import {
   sementeDoMes,
 } from "../regras/mes.js";
 import { partidasQueCabem } from "../regras/consequencias.js";
+import { SEMANAS_DO_MES } from "../regras/semanas.js";
 import { VALORES_DAS_CONSEQUENCIAS } from "../regras/valores_das_consequencias.js";
 import { COMPRAS_PLANEJADAS_CENTAVOS, VALORES_DO_MES } from "../regras/valores_do_mes.js";
 
@@ -170,8 +172,8 @@ function exigir(aplicado) {
  * `saldoInicialCentavos` muda o saldo antes da primeira renda,
  * `dividaInicialCentavos` começa a partida com dívida no cartão, `valores` troca a renda e as contas e `imprevistos` traz um
  * imprevisto por número do mês (`{ 4: IMPREVISTO_DOS_ROBOS }`), que chega depois
- * das compras (a geladeira na garantia não quebra: imprevistoDoMes). Depois das compras, o robô joga as partidas de recuperação que a
- * energia do mês permite, pagando o custo de energia; com `comRecuperacao: false`,
+ * das compras, na semana 4 (a geladeira na garantia não quebra: imprevistoDoMes). As compras e as ações da casa são na semana 1;
+ * depois, em cada semana, o robô joga as partidas de recuperação que a energia acumulada permite, pagando o custo de energia; com `comRecuperacao: false`,
  * não joga (o eval da casa usa para medir a saúde que vem só do dinheiro). Lança erro se alguma ação do robô for recusada.
  */
 export function jogarMeses(
@@ -192,9 +194,14 @@ export function jogarMeses(
       mes = exigir(acao.comprar ? comprarMelhoria(mes, { ...acao.comprar }) : retirarDaReserva(mes, acao.retirarCentavos));
     }
     for (const resultado of resultados) mes = exigir(aplicarResultado(mes, resultado));
+    // As semanas: em cada uma, as partidas que a energia acumulada permite.
     const { custoEnergia } = PARTIDA_DE_RECUPERACAO;
-    for (let partida = comRecuperacao ? partidasQueCabem(mes.energia, custoEnergia) : 0; partida > 0; partida -= 1) {
-      mes = exigir(aplicarResultado(mes, recuperacao(), { custoEnergia }));
+    for (;;) {
+      for (let partida = comRecuperacao ? partidasQueCabem(mes.energia, custoEnergia) : 0; partida > 0; partida -= 1) {
+        mes = exigir(aplicarResultado(mes, recuperacao(), { custoEnergia }));
+      }
+      if (mes.semana === SEMANAS_DO_MES) break;
+      mes = exigir(avancarSemana(mes));
     }
     for (const compra of mes.melhoriasCompradas) compradasNoMes[compra.id] = mes.mes;
     if (Object.hasOwn(imprevistos, mes.mes)) {

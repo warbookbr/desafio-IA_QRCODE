@@ -59,7 +59,8 @@ describe("início do mês", () => {
     const mes = iniciarMes(inicio());
     expect(mes.saldoInicialCentavos).toBe(5000);
     expect(mes.saldoCentavos).toBe(5000 + RENDA - CONTAS);
-    expect([mes.mes, mes.saude, mes.energia]).toEqual([1, 60, 100]);
+    expect([mes.mes, mes.saude, mes.energiaDoMes]).toEqual([1, 60, 100]);
+    expect([mes.semana, mes.energia]).toEqual([1, 25]); // a energia chega por semana (núcleo 5)
   });
 
   it("cada movimento é um lançamento em centavos: renda positiva, contas negativas", () => {
@@ -127,7 +128,7 @@ describe("estado para o minijogo", () => {
   it("passa pela validação do contrato", () => {
     const estado = estadoParaMinijogo(iniciarMes(inicio()));
     expect(validarEstadoDoMes(estado).ok).toBe(true);
-    expect(estado).toMatchObject({ versaoContrato: VERSAO_CONTRATO, mes: 1, saldoCentavos: 5000 + RENDA - CONTAS, saude: 60, energia: 100 });
+    expect(estado).toMatchObject({ versaoContrato: VERSAO_CONTRATO, mes: 1, saldoCentavos: 5000 + RENDA - CONTAS, saude: 60, energia: 25 });
     expect(Object.isFrozen(estado)).toBe(true);
   });
 
@@ -149,7 +150,8 @@ describe("estado para o minijogo", () => {
 describe("resultado aplicado", () => {
   it("o estado entregue ao minijogo seguinte já traz o saldo e a saúde depois do resultado", () => {
     const mes = aplicar(iniciarMes(inicio({ saude: 50, energia: 42 })), resultado({ variacaoDinheiroCentavos: -12345, variacaoSaude: -7 }));
-    expect(estadoParaMinijogo(mes)).toMatchObject({ saldoCentavos: 5000 + RENDA - CONTAS - 12345, saude: 43, energia: 42 });
+    // A energia do mês, 42, chega por semana: 10 na primeira (núcleo 5).
+    expect(estadoParaMinijogo(mes)).toMatchObject({ saldoCentavos: 5000 + RENDA - CONTAS - 12345, saude: 43, energia: 10 });
   });
 
   it("muda o saldo pela variação de dinheiro e a saúde pela variação de saúde", () => {
@@ -290,7 +292,7 @@ describe("mês seguinte", () => {
     expect(mes.saude).toBe(0);
     expect(mes.saldoCentavos).toBe(0);
     expect(mes.parceladoCentavos).toBeGreaterThan(0);
-    expect(mes.energia).toBe(60);
+    expect(mes.energiaDoMes).toBe(60);
     expect(validarEstadoDoMes(estadoParaMinijogo(mes)).ok).toBe(true);
   });
 });

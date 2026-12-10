@@ -7,6 +7,7 @@ import { valorDasMelhorias } from "./casa.js";
 const parceladoDaCasa = (planos) => planos.reduce((soma, p) => soma + p.saldoCentavos, 0);
 import { energiaPelaSaude } from "./consequencias.js";
 import { faixaDaSaude } from "./saude.js";
+import { SEMANAS_DO_MES } from "./semanas.js";
 
 /** Quantos resultados aparecem em "o que mais pesou". */
 export const MAXIMO_O_QUE_PESOU = 3;
@@ -61,6 +62,9 @@ export function montarBalanco(mes, fechamento, cesta) {
   return {
     mes: mes.mes,
     semente: mes.semente,
+    // A semana em que o mês fechou: as que faltavam passaram sem partidas.
+    semana: mes.semana,
+    resultadosPorSemana: Array.from({ length: SEMANAS_DO_MES }, (_, i) => mes.resultados.filter((r) => r.semana === i + 1).length),
     saldoInicialCentavos: mes.saldoInicialCentavos,
     rendaCentavos: mes.renda.valorCentavos,
     contas: mes.contas.map(({ nome, valorCentavos }) => ({ nome, valorCentavos })),
@@ -108,7 +112,10 @@ export function montarBalanco(mes, fechamento, cesta) {
     saudeCortadaPelaRecuperacao: mes.saudeCortadaPelaRecuperacao,
     saudeMaximaDaRecuperacao: mes.saudeMaximaDaRecuperacao,
     cestaDoMes: { ...cesta },
-    energia: mes.energia,
+    energiaDoMes: mes.energiaDoMes,
+    energiaGasta: mes.energiaGasta,
+    // A energia do mês que não foi gasta (inclusive a das semanas que não chegaram): se perde.
+    energia: mes.energiaDoMes - mes.energiaGasta,
     energiaDoProximoMes: energiaPelaSaude(mes.saude),
     oQuePesou: {
       dinheiro: maioresEfeitos(mes.resultados, "variacaoDinheiroCentavos", "valorCentavos"),
