@@ -6,11 +6,15 @@
 // custo de energia das partidas; no fechamento, a reserva cobre o negativo
 // antes do cartão. A casa (etapa 4) também: no começo do mês, as vantagens das
 // melhorias; durante o mês, comprar melhorias e retirar da reserva. Valores e
-// regras nos planos das etapas 2, 3 e 4 do núcleo.
+// regras nos planos das etapas 2, 3 e 4 do núcleo. O equilíbrio da saúde (etapa
+// 5) também: a partida de recuperação (a que gasta energia) só devolve o que o
+// mês tirou, e no fechamento a cesta abaixo de 70% da referência tira saúde
+// (regras em equilibrio_da_saude.js), sempre dentro do teto de ±20 do mês.
 import { ESCALA, LIMITE_VARIACAO_SAUDE_MES, TAMANHO_MAXIMO_RESUMO, VERSAO_CONTRATO, validarEstadoDoMes, validarResultado } from "../contrato/index.js";
 import { centavos, criarValidacao, inteiro, lista, objeto, texto } from "../contrato/validacao.js";
 import { montarBalanco } from "./balanco.js";
 import { cobrarParcelasDaCasa, compraDeMelhoria, errosDasMelhorias, errosDosParcelamentos, vantagensDaCasa } from "./casa.js";
+import { CESTA_DE_REFERENCIA_CENTAVOS, cestaMinimaCentavos, ganhoDaRecuperacao, saudePelaCesta, valorDosItens } from "./equilibrio_da_saude.js";
 import { cobrarCartao, fecharNegativo, parcelaDoParcelamento, percentual, rendimentoDaReserva } from "./consequencias.js";
 import { somarSaude } from "./saude.js";
 import { VALORES_DAS_CONSEQUENCIAS } from "./valores_das_consequencias.js";
@@ -222,6 +226,10 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
     resultados: [],
     // Só o bônus aplicado de fato conta no teto do mês (com saúde 100, nada).
     variacaoSaudeDoMes: saudeComCasa - saude,
+    // A recuperação não passa da saúde do começo do mês com o bônus da casa.
+    saudeMaximaDaRecuperacao: saudeComCasa,
+    saudeCortadaPelaRecuperacao: 0,
+    comidaCompradaCentavos: 0,
     melhorias,
     melhoriasCompradas: [],
     vantagensDaCasa: { economiaCentavos: vantagens.economiaCentavos, saude: saudeComCasa - saude, energia: energiaComCasa - energia },
@@ -289,11 +297,17 @@ function avancar(mes, controle, acao, mudanca) {
   return { ok: true, mes: registrar(congelar({ ...mes, ...mudanca }), controle.cadeia) };
 }
 
+/** Teto do mês: a soma das variações de saúde aplicadas fica em ±LIMITE_VARIACAO_SAUDE_MES; o que passa é cortado. */
+const noTetoDoMes = (variacao) => Math.min(LIMITE_VARIACAO_SAUDE_MES, Math.max(-LIMITE_VARIACAO_SAUDE_MES, variacao));
+
 /**
  * Aplica o resultado de um minijogo ao mês. Devolve `{ ok: true, mes }` com o
  * mês novo ou `{ ok: false, erros }`; com `ok: false` o mês não muda.
  * `opcoes.custoEnergia` (de 0 a 100, padrão 0) é a energia que a partida gasta;
- * se a energia do mês não cobre, o resultado é recusado.
+ * se a energia do mês não cobre, o resultado é recusado. A partida que gasta
+ * energia é de recuperação: o ganho de saúde dela não passa da saúde do começo
+ * do mês com o bônus da casa (`saudeMaximaDaRecuperacao`); o corte aparece em
+ * `saudeCortadaPelaRecuperacao`. O valor dos itens soma na comida comprada do mês.
  */
 export function aplicarResultado(mes, resultado, opcoes = {}) {
   const { controle, erros } = conferirAcao(mes, resultado);
@@ -306,18 +320,21 @@ export function aplicarResultado(mes, resultado, opcoes = {}) {
   if (custoEnergia > mes.energia) {
     return { ok: false, erros: [`Sem energia para esta partida: ela custa ${custoEnergia} e restam ${mes.energia} no mês ${mes.mes}.`] };
   }
-  const { minijogo, variacaoDinheiroCentavos, variacaoSaude, resumo } = validado.valor;
-  // Teto do mês: a soma das variações aplicadas fica em ±LIMITE_VARIACAO_SAUDE_MES,
-  // na ordem em que os resultados chegam; o que passa é cortado.
-  const variacaoSaudeDoMes = Math.min(LIMITE_VARIACAO_SAUDE_MES, Math.max(-LIMITE_VARIACAO_SAUDE_MES, mes.variacaoSaudeDoMes + variacaoSaude));
+  const { minijogo, variacaoDinheiroCentavos, variacaoSaude, itens, resumo } = validado.valor;
+  // A partida que gasta energia é de recuperação: só devolve o que o mês tirou.
+  const recuperacao = custoEnergia > 0;
+  const pedida = recuperacao ? ganhoDaRecuperacao(mes.saude, mes.saudeMaximaDaRecuperacao, variacaoSaude) : variacaoSaude;
+  const variacaoSaudeDoMes = noTetoDoMes(mes.variacaoSaudeDoMes + pedida);
   const variacaoSaudeAplicada = variacaoSaudeDoMes - mes.variacaoSaudeDoMes;
   return avancar(mes, controle, resultado, {
     saldoCentavos: mes.saldoCentavos + variacaoDinheiroCentavos,
     saude: somarSaude(mes.saude, variacaoSaudeAplicada),
     energia: mes.energia - custoEnergia,
     variacaoSaudeDoMes,
+    saudeCortadaPelaRecuperacao: mes.saudeCortadaPelaRecuperacao + (variacaoSaude - pedida),
+    comidaCompradaCentavos: mes.comidaCompradaCentavos + valorDosItens(itens),
     lancamentos: [...mes.lancamentos, { tipo: "minijogo", descricao: resumo, valorCentavos: variacaoDinheiroCentavos }],
-    resultados: [...mes.resultados, { minijogo, variacaoDinheiroCentavos, variacaoSaude, variacaoSaudeAplicada, resumo }],
+    resultados: [...mes.resultados, { minijogo, variacaoDinheiroCentavos, variacaoSaude, variacaoSaudeAplicada, recuperacao, resumo }],
   });
 }
 
@@ -403,7 +420,8 @@ export function aplicarImprevisto(mes, imprevisto) {
 
 /**
  * Fecha o mês e devolve o balanço (formato em balanco.js), com o fechamento:
- * se o saldo é negativo, a reserva cobre primeiro e o resto vai para o cartão.
+ * se o saldo é negativo, a reserva cobre primeiro e o resto vai para o cartão;
+ * e a cesta do mês abaixo da parte mínima tira saúde (`cestaDoMes` no balanço).
  * Depois disso, o mês (todas as versões dele) recusa resultados. Fechar de novo
  * devolve o mesmo balanço. Lança erro para um mês desconhecido ou que não é o mais recente.
  */
@@ -412,7 +430,19 @@ export function fecharMes(mes) {
   if (!controle) throw new Error(MES_DESCONHECIDO);
   if (controle.usado) throw new Error(SO_O_MAIS_RECENTE);
   controle.cadeia.fechado = true;
-  return congelar(montarBalanco(mes, fecharNegativo(mes)));
+  // A cesta do mês: abaixo da parte mínima, a saúde cai, dentro do teto do mês.
+  const pedidaPelaCesta = saudePelaCesta(mes.comidaCompradaCentavos);
+  const variacaoSaudeDoMes = noTetoDoMes(mes.variacaoSaudeDoMes + pedidaPelaCesta);
+  const aplicadaPelaCesta = variacaoSaudeDoMes - mes.variacaoSaudeDoMes;
+  const cesta = {
+    compradaCentavos: mes.comidaCompradaCentavos,
+    referenciaCentavos: CESTA_DE_REFERENCIA_CENTAVOS,
+    minimaCentavos: cestaMinimaCentavos(),
+    saudePedida: pedidaPelaCesta,
+    saude: aplicadaPelaCesta,
+  };
+  const fechado = { ...mes, saude: somarSaude(mes.saude, aplicadaPelaCesta), variacaoSaudeDoMes };
+  return congelar(montarBalanco(fechado, fecharNegativo(fechado), cesta));
 }
 
 /**

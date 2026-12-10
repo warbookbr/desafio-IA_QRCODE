@@ -1,6 +1,7 @@
 // Núcleo 3, critérios 1 a 8 e parte do 9: juros do cartão, reserva de
 // emergência, imprevistos e energia pela saúde (plano da etapa 3).
 import { describe, expect, it } from "vitest";
+import { CESTA_DE_REFERENCIA_CENTAVOS } from "../regras/equilibrio_da_saude.js";
 import {
   energiaPelaSaude,
   fecharNegativo,
@@ -393,7 +394,9 @@ describe("energia pela saúde", () => {
     [65, 10, 75, 100],
     [75, -10, 65, 80],
   ])("a energia segue a saúde do FIM do mês: de %i, com %i no mês, termina em %i e dá energia %i", (saude, variacao, saudeFinal, energia) => {
-    const mes = ok(aplicarResultado(iniciarMes(inicio({ saude })), resultado(0, { variacaoSaude: variacao })));
+    // Com a cesta de referência comprada, o fechamento não tira saúde pela cesta (núcleo 5).
+    const cesta = [{ produto: "Cesta do mês", quantidade: 1, precoUnitarioCentavos: CESTA_DE_REFERENCIA_CENTAVOS }];
+    const mes = ok(aplicarResultado(iniciarMes(inicio({ saude })), resultado(-CESTA_DE_REFERENCIA_CENTAVOS, { variacaoSaude: variacao, itens: cesta })));
     const balanco = fecharMes(mes);
     expect(balanco.saudeFinal).toBe(saudeFinal);
     expect(balanco.energiaDoProximoMes).toBe(energia);

@@ -54,7 +54,7 @@ function maioresEfeitos(resultados, campo, nomeDoValor) {
     .map(({ r }) => ({ minijogo: r.minijogo, resumo: r.resumo, [nomeDoValor]: r[campo] }));
 }
 
-export function montarBalanco(mes, fechamento) {
+export function montarBalanco(mes, fechamento, cesta) {
   const situacao = situacaoDoSaldo(mes.saldoCentavos, fechamento);
   const variacoes = mes.resultados.map((r) => r.variacaoDinheiroCentavos);
   const somaDoTipo = (tipo) => mes.lancamentos.filter((l) => l.tipo === tipo).reduce((soma, l) => soma + l.valorCentavos, 0);
@@ -98,8 +98,16 @@ export function montarBalanco(mes, fechamento) {
     saudeFinal: mes.saude,
     faixaSaude: faixaDaSaude(mes.saude),
     variacaoSaudeDoMes: mes.variacaoSaudeDoMes,
-    // O pedido inclui o bônus de saúde da casa, que entra no teto do mês.
-    saudeCortadaPeloTeto: mes.resultados.reduce((soma, r) => soma + r.variacaoSaude, mes.vantagensDaCasa.saude) - mes.variacaoSaudeDoMes,
+    // O pedido inclui o bônus de saúde da casa e a saúde pela cesta, que entram
+    // no teto do mês; o que a recuperação não devolveu (acima da saúde do começo
+    // do mês) fica em saudeCortadaPelaRecuperacao.
+    saudeCortadaPeloTeto:
+      mes.resultados.reduce((soma, r) => soma + r.variacaoSaude, mes.vantagensDaCasa.saude + cesta.saudePedida) -
+      mes.saudeCortadaPelaRecuperacao -
+      mes.variacaoSaudeDoMes,
+    saudeCortadaPelaRecuperacao: mes.saudeCortadaPelaRecuperacao,
+    saudeMaximaDaRecuperacao: mes.saudeMaximaDaRecuperacao,
+    cestaDoMes: { ...cesta },
     energia: mes.energia,
     energiaDoProximoMes: energiaPelaSaude(mes.saude),
     oQuePesou: {

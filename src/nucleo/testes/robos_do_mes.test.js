@@ -106,10 +106,15 @@ describe("robôs do mês", () => {
     expect(gastador).toBeLessThan(poupador);
     expect(gastador).toBeLessThan(equilibrado);
     const [cheio] = jogarMeses(ROBOS_DO_MES.equilibrado, { semente: 5, meses: 1, saldoInicialCentavos: 500000 });
-    // Cesta completa dá +3; as 5 partidas de recuperação do mês 1 (energia 100) dão +5.
-    expect(cheio.variacaoSaudeDoMes).toBe(3 + 5);
+    // Cesta completa dá +3; as 5 partidas de recuperação do mês 1 (energia 100)
+    // não passam da saúde do começo do mês (núcleo 5): não dão nada.
+    expect(cheio.variacaoSaudeDoMes).toBe(3);
+    expect(cheio.saudeCortadaPelaRecuperacao).toBe(5);
+    // Sem dinheiro para a cesta: -3 dela, a recuperação devolve os 3 e o
+    // fechamento tira 10 pela cesta abaixo de 70% da referência (núcleo 5).
     const [vazio] = jogarMeses(ROBOS_DO_MES.equilibrado, { semente: 5, meses: 1, dividaInicialCentavos: 200000 });
-    expect(vazio.variacaoSaudeDoMes).toBe(-3 + 5);
+    expect(vazio.variacaoSaudeDoMes).toBe(-3 + 3 - 10);
+    expect(vazio.cestaDoMes).toMatchObject({ compradaCentavos: 0, saude: -10 });
   });
 
   it("margem do eval: com R$ 300,00 a mais de renda, o gastador ainda fecha negativo na média", () => {
@@ -192,7 +197,8 @@ describe("robôs do mês com as consequências", () => {
     expect(gastador).toBeLessThan(poupador);
     expect(gastador).toBeLessThan(equilibrado);
     expect(finais(normal, "gastador").every((b) => b.energiaDoProximoMes <= 80)).toBe(true);
-    expect(finais(normal, "poupador").filter((b) => b.energiaDoProximoMes < 100)).toEqual([]);
+    // Desde o núcleo 5 a recuperação não leva o poupador a 100: ele fica entre regular e boa.
+    expect(finais(normal, "poupador").filter((b) => b.energiaDoProximoMes < 80)).toEqual([]);
   });
 
   it("num imprevisto de R$ 600,00 no mês 4, a reserva do poupador cobre e ele nunca vai para o cartão", () => {
@@ -234,7 +240,7 @@ describe("robôs do mês com as consequências", () => {
     }
   });
 
-  it("os robôs pagam energia pelas partidas de recuperação e só jogam as que cabem: o gastador joga menos que o poupador", () => {
+  it("os robôs pagam energia pelas partidas de recuperação e só jogam as que cabem: o gastador nunca joga mais que o poupador", () => {
     expect(PARTIDA_DE_RECUPERACAO.custoEnergia).toBe(VALORES_DAS_CONSEQUENCIAS.custoEnergiaPartida.valor);
     const partidas = (balancos) => balancos.reduce((soma, b) => soma + b.resumos.filter((r) => r === PARTIDA_DE_RECUPERACAO.resumo).length, 0);
     for (let i = 0; i < SEMENTES.length; i += 1) {
@@ -248,9 +254,11 @@ describe("robôs do mês com as consequências", () => {
           energiaDoMes = b.energiaDoProximoMes;
         }
       }
-      expect(partidas(gastador)).toBeLessThan(partidas(poupador));
+      expect(partidas(gastador)).toBeLessThanOrEqual(partidas(poupador));
       // Mês 1: todos começam com energia 100, então jogam 5; depois, a saúde decide.
       expect(partidas([gastador[0]])).toBe(5);
     }
+    const total = (nome) => normal[nome].reduce((soma, balancos) => soma + partidas(balancos), 0);
+    expect(total("gastador")).toBeLessThan(total("poupador"));
   });
 });
