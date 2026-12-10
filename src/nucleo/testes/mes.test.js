@@ -51,6 +51,19 @@ describe("início do mês", () => {
     expect(() => iniciarMes(inicio({ saldoCentavos: Number.MAX_SAFE_INTEGER }))).toThrow(/grande demais/);
   });
 
+  it.each([
+    ["renda com fração de centavo", { renda: { ...VALORES_DO_MES.renda, valorCentavos: 1000.5 } }, "valoresDoMes.renda.valorCentavos"],
+    [
+      "conta com fração de centavo",
+      { contas: [{ ...VALORES_DO_MES.contas[0], valorCentavos: 0.5 }] },
+      "valoresDoMes.contas[0].valorCentavos",
+    ],
+    ["conta negativa", { contas: [{ ...VALORES_DO_MES.contas[0], valorCentavos: -1 }] }, "valoresDoMes.contas[0].valorCentavos"],
+    ["conta sem nome", { contas: [{ ...VALORES_DO_MES.contas[0], nome: "" }] }, "valoresDoMes.contas[0].nome"],
+  ])("recusa valores do mês inválidos (%s)", (_nome, mudanca, campo) => {
+    expect(() => iniciarMes(inicio(), { ...VALORES_DO_MES, ...mudanca })).toThrow(campo);
+  });
+
   it("a partida começa no mês 1, sem saldo, com saúde 60 e energia 100", () => {
     expect(iniciarPartida({ semente: 7 })).toEqual({ mes: 1, semente: 7, saldoCentavos: 0, saude: 60, energia: 100 });
   });

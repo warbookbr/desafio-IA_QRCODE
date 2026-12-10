@@ -3,7 +3,7 @@
 // abre o mês seguinte. Tudo devolvido congelado; nada do que entra é alterado.
 // Valores e regras no plano da etapa 2 do núcleo.
 import { ESCALA, VERSAO_CONTRATO, validarEstadoDoMes, validarResultado } from "../contrato/index.js";
-import { centavos, criarValidacao, inteiro, objeto } from "../contrato/validacao.js";
+import { centavos, criarValidacao, inteiro, lista, objeto, texto } from "../contrato/validacao.js";
 import { montarBalanco } from "./balanco.js";
 import { somarSaude } from "./saude.js";
 import { ENERGIA_INICIAL, SAUDE_INICIAL, VALORES_DO_MES } from "./valores_do_mes.js";
@@ -18,6 +18,9 @@ const validarInicio = criarValidacao(
     energia: inteiro(ESCALA),
   }),
 );
+
+const esquemaValor = objeto({ nome: texto({ maximo: 120 }), valorCentavos: centavos({ minimo: 0 }), origem: texto() });
+const validarValores = criarValidacao("valoresDoMes", objeto({ renda: esquemaValor, contas: lista(esquemaValor) }));
 
 /** Congela o objeto e tudo o que ele contém. */
 function congelar(valor) {
@@ -48,12 +51,16 @@ export function sementeDoMes(semente, mes) {
 
 /**
  * Começa o mês: o saldo anterior recebe a renda e paga as contas fixas.
- * Lança RangeError, com mensagem em português, se o início for inválido.
+ * Lança RangeError, com mensagem em português, se o início ou os valores
+ * (renda e contas em centavos inteiros) forem inválidos.
  */
-export function iniciarMes(inicio, valores = VALORES_DO_MES) {
+export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
   const validado = validarInicio(inicio);
   if (!validado.ok) throw new RangeError(`Início do mês inválido:\n${validado.erros.join("\n")}`);
   const { mes, semente, saldoCentavos, saude, energia } = validado.valor;
+  const valoresValidados = validarValores(valoresDoMes);
+  if (!valoresValidados.ok) throw new RangeError(`Valores do mês inválidos:\n${valoresValidados.erros.join("\n")}`);
+  const valores = valoresValidados.valor;
   const lancamentos = [
     { tipo: "renda", descricao: valores.renda.nome, valorCentavos: valores.renda.valorCentavos },
     ...valores.contas.map((conta) => ({ tipo: "conta", descricao: conta.nome, valorCentavos: -conta.valorCentavos })),
