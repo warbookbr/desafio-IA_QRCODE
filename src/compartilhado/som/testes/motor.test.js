@@ -1,5 +1,5 @@
 // Sons, etapa 1, critérios 1, 2, 3 e 5: com AudioContext e localStorage falsos.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { criarMotorDeSom } from "../motor.js";
 import { CHAVE_PREFERENCIA } from "../regras/preferencia.js";
 import { RECEITA_EXEMPLO } from "../receitas.js";
@@ -42,6 +42,31 @@ describe("som desligado (critério 1)", () => {
     motor.ligar();
     expect(motor.ligado).toBe(true);
     expect(motor.tocar(RECEITA_EXEMPLO)).toBeNull();
+  });
+});
+
+describe("Web Audio que falha", () => {
+  it("se criar o AudioContext lança, vale como sem Web Audio: estado e ouvintes coerentes", () => {
+    const armazenamento = criarArmazenamentoFalso();
+    let tentativas = 0;
+    const motor = criarMotorDeSom({
+      criarContexto: () => {
+        tentativas += 1;
+        throw new Error("NotAllowedError");
+      },
+      armazenamento,
+    });
+    const vistos = [];
+    motor.aoMudar((ligado) => vistos.push(ligado));
+    expect(() => motor.ligar()).not.toThrow();
+    expect(motor.ligado).toBe(true);
+    expect(vistos).toEqual([true]);
+    expect(armazenamento.dados.get(CHAVE_PREFERENCIA)).toBe("ligado");
+    expect(() => motor.tocar(RECEITA_EXEMPLO)).not.toThrow();
+    expect(motor.tocar(RECEITA_EXEMPLO)).toBeNull();
+    expect(tentativas).toBeGreaterThan(0);
+    expect(() => motor.desligar()).not.toThrow();
+    expect(vistos).toEqual([true, false]);
   });
 });
 
@@ -133,6 +158,34 @@ describe("preferência no navegador (critério 3)", () => {
     expect(motor.ligado).toBe(false);
     expect(() => motor.alternar()).not.toThrow();
     expect(motor.ligado).toBe(true);
+  });
+
+  describe("localStorage do navegador que lança ao ser lido", () => {
+    afterEach(() => {
+      delete globalThis.localStorage;
+    });
+
+    it("sem armazenamento passado, o motor usa o do navegador e cai para a memória", () => {
+      Object.defineProperty(globalThis, "localStorage", {
+        configurable: true,
+        get() {
+          throw new Error("SecurityError: acesso ao localStorage negado");
+        },
+      });
+      const motor = criarMotorDeSom({ criarContexto: () => null });
+      expect(motor.ligado).toBe(false);
+      expect(() => motor.ligar()).not.toThrow();
+      expect(motor.ligado).toBe(true);
+    });
+
+    it("sem armazenamento passado, usa o localStorage do navegador quando ele existe", () => {
+      const armazenamento = criarArmazenamentoFalso({ [CHAVE_PREFERENCIA]: "ligado" });
+      Object.defineProperty(globalThis, "localStorage", { configurable: true, value: armazenamento });
+      const motor = criarMotorDeSom({ criarContexto: () => null });
+      expect(motor.ligado).toBe(true);
+      motor.desligar();
+      expect(armazenamento.dados.get(CHAVE_PREFERENCIA)).toBe("desligado");
+    });
   });
 
   it("sem armazenamento, funciona só na memória", () => {

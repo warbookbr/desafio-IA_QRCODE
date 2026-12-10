@@ -51,11 +51,19 @@ export function criarMotorDeSom({ criarContexto = contextoDoNavegador, armazenam
   // no primeiro som tocado, e é sempre retomado (resume em contexto rodando é inócuo).
   function contextoPronto() {
     if (!contexto) {
-      contexto = criarContexto();
-      if (!contexto) return null;
-      barramento = contexto.createGain();
-      barramento.gain.value = 1;
-      barramento.connect(contexto.destination);
+      // Criar o contexto pode lançar (navegador recusa, limite de contextos):
+      // vale como sem Web Audio, e a próxima chamada tenta de novo.
+      try {
+        const novo = criarContexto();
+        if (!novo) return null;
+        const mestre = novo.createGain();
+        mestre.gain.value = 1;
+        mestre.connect(novo.destination);
+        contexto = novo;
+        barramento = mestre;
+      } catch {
+        return null;
+      }
     }
     const ctx = contexto;
     // Se o som foi desligado enquanto o resume corria, suspende de novo.
