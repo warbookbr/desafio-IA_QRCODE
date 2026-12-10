@@ -45,7 +45,7 @@ A tela da compra em cartões, em DOM e CSS (sem Three.js), com teclado e toque: 
 
 ## Pronto quando
 
-- [ ] Cada critério de aceite tem teste.
+- [x] Cada critério de aceite tem teste.
 - [ ] Gates passando localmente e no CI.
 
 ## Como cada critério é verificado
