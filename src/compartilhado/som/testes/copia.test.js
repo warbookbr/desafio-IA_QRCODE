@@ -2,7 +2,7 @@
 // com o sha256 do manifesto e o runtime, desfeita a troca do `== null` (única
 // mudança, pelo eqeqeq do ESLint), volta à assinatura docs/runtime.json de lá.
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -41,6 +41,15 @@ describe("cópia do nos-sonorizar", () => {
     for (const [arquivo, hash] of Object.entries(manifesto.arquivos)) {
       expect(sha256(ler(arquivo)), arquivo).toBe(hash);
     }
+  });
+
+  it("a pasta tem exatamente os arquivos do manifesto, mais terceiros.json e LICENSE", () => {
+    const naPasta = readdirSync(PASTA, { recursive: true, withFileTypes: true })
+      .filter((entrada) => entrada.isFile())
+      .map((entrada) => join(entrada.parentPath, entrada.name).slice(PASTA.length + 1).replace(/\\/g, "/"))
+      .sort();
+    const esperados = [...new Set([...Object.keys(manifesto.arquivos), "terceiros.json", "LICENSE"])].sort();
+    expect(naPasta).toEqual(esperados);
   });
 
   it("o runtime, desfeita a adaptação, é o mesmo da assinatura do nos-sonorizar", () => {

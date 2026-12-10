@@ -134,11 +134,45 @@ describe("licencas", () => {
   });
 
   it("falha quando o código copiado não traz o texto da licença", async () => {
-    escrever("copiado/lib/terceiros.json", JSON.stringify({ nome: "sem-licenca", versao: "1", licenca: "MIT", arquivos: {} }));
+    escrever(
+      "copiado/lib/terceiros.json",
+      JSON.stringify({ nome: "sem-licenca", versao: "1", licenca: "MIT", origem: "https://exemplo.invalid", arquivos: { "util.js": "x" } }),
+    );
     escrever("copiado/lib/util.js", "export const util = 2;\n");
     escrever("main.js", 'import { util } from "./copiado/lib/util.js";\nconsole.log(util);\n');
     await expect(gerarAvisos(raiz)).rejects.toThrow(/sem-licenca/);
   });
+
+  it("falha quando um módulo do bundle numa pasta copiada não está no manifesto", async () => {
+    escrever(
+      "copiado/lib/terceiros.json",
+      JSON.stringify({ nome: "lib", versao: "1", licenca: "MIT", origem: "https://exemplo.invalid", arquivos: { "util.js": "x" } }),
+    );
+    escrever("copiado/lib/LICENSE", "Licença.\n");
+    escrever("copiado/lib/util.js", 'export { extra } from "./sub/extra.js";\n');
+    escrever("copiado/lib/sub/extra.js", "export const extra = 4;\n");
+    escrever("main.js", 'import { extra } from "./copiado/lib/util.js";\nconsole.log(extra);\n');
+    await expect(listarDependenciasDoBuild(raiz)).rejects.toThrow(/sub\/extra\.js.*copiado\/lib\//);
+  });
+
+  for (const [caso, manifesto, campo] of [
+    ["só com o nome", { nome: "lib" }, "versao"],
+    ["vazio", {}, "nome"],
+    ["sem origem", { nome: "lib", versao: "1", licenca: "MIT", arquivos: { "util.js": "x" } }, "origem"],
+    ["sem arquivos", { nome: "lib", versao: "1", licenca: "MIT", origem: "https://exemplo.invalid" }, "arquivos"],
+    ["com nome vazio", { nome: "", versao: "1", licenca: "MIT", origem: "o", arquivos: { "util.js": "x" } }, "nome"],
+  ]) {
+    it(`falha, citando a pasta, com manifesto ${caso}`, async () => {
+      escrever("copiado/lib/terceiros.json", JSON.stringify(manifesto));
+      escrever("copiado/lib/LICENSE", "Licença.\n");
+      escrever("copiado/lib/util.js", "export const util = 2;\n");
+      escrever("main.js", 'import { util } from "./copiado/lib/util.js";\nconsole.log(util);\n');
+      const erro = await listarDependenciasDoBuild(raiz).catch((e) => e);
+      expect(erro).toBeInstanceOf(Error);
+      expect(erro.message).toContain("copiado/lib/terceiros.json");
+      expect(erro.message).toContain(`"${campo}"`);
+    });
+  }
 
   it("o repositório lista o nos-sonorizar copiado com a licença MIT completa", async () => {
     const nos = (await listarDependenciasDoBuild(RAIZ_REPO)).find((d) => d.nome === "nos-sonorizar");

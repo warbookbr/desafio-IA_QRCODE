@@ -81,6 +81,32 @@ function pastaCopiada(id, raiz, cache) {
   return achada;
 }
 
+const CAMPOS_DO_MANIFESTO = ["nome", "versao", "licenca", "origem"];
+
+/** Lê e confere o terceiros.json de uma pasta copiada; o erro cita a pasta e o campo. */
+function lerManifesto(pasta, destino) {
+  const onde = `${destino}${MANIFESTO_COPIADO}`;
+  let manifesto;
+  try {
+    manifesto = lerJson(join(pasta, MANIFESTO_COPIADO));
+  } catch (erro) {
+    throw new Error(`Licenças: ${onde} não é um JSON válido (${erro.message}).`, { cause: erro });
+  }
+  if (manifesto === null || typeof manifesto !== "object" || Array.isArray(manifesto)) {
+    throw new Error(`Licenças: ${onde} precisa ser um objeto.`);
+  }
+  for (const campo of CAMPOS_DO_MANIFESTO) {
+    if (typeof manifesto[campo] !== "string" || manifesto[campo].trim() === "") {
+      throw new Error(`Licenças: ${onde} precisa do campo "${campo}" (texto não vazio).`);
+    }
+  }
+  const { arquivos } = manifesto;
+  if (arquivos === null || typeof arquivos !== "object" || Array.isArray(arquivos) || Object.keys(arquivos).length === 0) {
+    throw new Error(`Licenças: ${onde} precisa do campo "arquivos" (objeto com cada arquivo copiado e o seu sha256).`);
+  }
+  return manifesto;
+}
+
 /** Pacotes e código copiado de terceiros que entraram no bundle, em ordem alfabética. */
 export async function listarDependenciasDoBuild(raiz) {
   const ids = await modulosDoBundle(raiz);
@@ -90,19 +116,30 @@ export async function listarDependenciasDoBuild(raiz) {
     return { nome: pacote.name, versao: pacote.version, licenca: pacote.license ?? "desconhecida", pasta };
   });
   const cache = new Map();
-  const copiadas = new Set(ids.map((id) => pastaCopiada(id, raiz, cache)).filter(Boolean));
-  const copiados = [...copiadas].map((pasta) => {
-    const manifesto = lerJson(join(pasta, MANIFESTO_COPIADO));
+  const modulosPorPasta = new Map();
+  for (const id of ids) {
+    const pasta = pastaCopiada(id, raiz, cache);
+    if (!pasta) continue;
+    if (!modulosPorPasta.has(pasta)) modulosPorPasta.set(pasta, []);
+    modulosPorPasta.get(pasta).push(id.replace(/^\0/, "").split("?")[0]);
+  }
+  const copiados = [...modulosPorPasta].map(([pasta, modulos]) => {
+    const destino = `${relative(raiz, pasta).replace(/\\/g, "/")}/`;
+    const manifesto = lerManifesto(pasta, destino);
+    for (const modulo of modulos) {
+      const nome = relative(pasta, modulo).replace(/\\/g, "/");
+      if (!Object.hasOwn(manifesto.arquivos, nome)) {
+        throw new Error(
+          `Licenças: ${nome} entra no bundle pela pasta copiada ${destino}, mas não está em "arquivos" de ${destino}${MANIFESTO_COPIADO}.`,
+        );
+      }
+    }
     return {
       nome: manifesto.nome,
       versao: manifesto.versao,
-      licenca: manifesto.licenca ?? "desconhecida",
+      licenca: manifesto.licenca,
       pasta,
-      copia: {
-        origem: manifesto.origem,
-        destino: `${relative(raiz, pasta).replace(/\\/g, "/")}/`,
-        arquivos: Object.keys(manifesto.arquivos ?? {}),
-      },
+      copia: { origem: manifesto.origem, destino, arquivos: Object.keys(manifesto.arquivos) },
     };
   });
   return [...pacotes, ...copiados].sort((a, b) => a.nome.localeCompare(b.nome) || a.versao.localeCompare(b.versao));
@@ -116,7 +153,7 @@ function textoDaLicenca({ nome, pasta }) {
 
 function textoDaCopia({ origem, destino, arquivos }) {
   const lista = arquivos.map((arquivo) => `\`${arquivo}\``).join(", ");
-  return `Copiado de ${origem ?? "origem não informada"} para \`${destino}\`: ${lista}.`;
+  return `Copiado de ${origem} para \`${destino}\`: ${lista}.`;
 }
 
 /** Conteúdo completo de THIRD-PARTY-NOTICES.md. */
