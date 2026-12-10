@@ -40,6 +40,9 @@ export const MARCAS_BARRADAS = Object.freeze([
   "Nutriplan",
   "Omo", "Oral-B", "Plax", "QBoa", "Q.Boa", "Qutil", "Rexona", "Ruvolo", "Saif",
   "Sensus", "Softta", "Top Home", "Ypê", "Zanotto", "Mili",
+  // Da nota de Goiás usada nos preços (revisão do PR #10, achado 2); as das
+  // notas do RS já estavam na lista
+  "Cagel", "Wyda", "Baly", "Redragon", "Ajinoshoyu", "Ajinomoto", "Fleischmann", "Tuff",
   // Emitentes das notas de exemplo
   "Supermercado Modelo", "Cooperativa Santa Clara",
   // Comuns de mercado
@@ -71,7 +74,7 @@ export const MARCAS_PALAVRA_COMUM = Object.freeze([
   "Talento", "Quero", "Brilhante", "Sempre Livre", "Delícia",
   "Gula", "Garoto", "Vigor", "Elefante", "Cisne", "Prestígio", "Passatempo", "Legítimo", "Patroa",
   "Coqueiro", "Florestal", "Ninho", "Pilão", "Seara", "Mais Sabor", "Coco Bom", "Bom Frango", "Casa Velha",
-  "Da Barra",
+  "Da Barra", "Clara", "Da Vovó",
   // Nomes de pessoa
   "Beatriz", "Tio João", "Isabela", "Mara", "Maria Inês", "Aurora", "Zezé", "Rosane", "Rosina", "Rosani",
   "Frida", "Scott", "Ariel", "Liza", "Sinhá", "Dori", "Werner", "Gallo", "Schmidt", "Nono Honório",
@@ -136,8 +139,12 @@ export function procurarMarcas(texto, { incluirPalavrasComuns = false } = {}) {
     return { trecho, formas: juncoes(trecho) };
   });
   const candidatas = incluirPalavrasComuns ? [...PRINCIPAIS, ...COMUNS] : PRINCIPAIS;
-  const achadas = candidatas
-    .filter((marca) => marca.junta !== "" && trechos.some(({ trecho, formas }) => casa(marca, trecho, formas)))
-    .map(({ marca }) => marca);
-  return [...new Set(achadas)];
+  const achadas = candidatas.filter(
+    (marca) => marca.junta !== "" && trechos.some(({ trecho, formas }) => casa(marca, trecho, formas)),
+  );
+  // Palavra comum que só aparece dentro de outra marca achada ("Clara" em
+  // "Santa Clara") não é contada de novo.
+  const dentroDeOutra = (marca) =>
+    COMUNS.includes(marca) && achadas.some((outra) => outra !== marca && outra.chave.includes(marca.chave));
+  return [...new Set(achadas.filter((marca) => !dentroDeOutra(marca)).map(({ marca }) => marca))];
 }

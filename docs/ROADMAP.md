@@ -8,7 +8,7 @@ Visão geral do jogo inteiro, dividida em **frentes**. Cada frente tem o seu pr�
 |---|---|---|---|---|
 | Base técnica | Vite, Three.js, gates, CI, harness e publicação no Pages | — | Concluída | [plano 001](plans/done/001_2026-12-10_base_e_gates.md) |
 | Núcleo: o mês e a casa | Rodada mensal, renda, contas, balanço, consequências, melhorias da casa e o contrato dos minijogos | Base técnica | 2 de 6 etapas | [`src/nucleo/ROADMAP.md`](../src/nucleo/ROADMAP.md) |
-| Conteúdo | Produtos genéricos com categoria e NOVA, preços de referência, textos educativos com fonte e imprevistos do mês | Base técnica | 1 de 4 etapas | [`src/conteudo/ROADMAP.md`](../src/conteudo/ROADMAP.md) |
+| Conteúdo | Produtos genéricos com categoria e NOVA, preços de referência, textos educativos com fonte e imprevistos do mês | Base técnica | 2 de 4 etapas | [`src/conteudo/ROADMAP.md`](../src/conteudo/ROADMAP.md) |
 | Minijogo: Compras em cartões | Compras do mês em 2D, simples, para fechar o primeiro ciclo jogável | Núcleo (etapa 1), Conteúdo (etapas 1 e 2) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/compras-em-cartoes/ROADMAP.md) |
 | Minijogo: Corrida do carrinho | Compras do mês em 3D, pilotando o carrinho, com os vilões das promoções | Núcleo (etapa 1), Conteúdo (etapas 1 e 2) | 0 de 6 etapas | [`ROADMAP.md`](../src/minijogos/corrida-do-carrinho/ROADMAP.md) |
 | Minijogo: Corredor da feira | Corrida sem fim pela feira, pegando in natura e desviando de ultraprocessados; recupera saúde | Núcleo (etapa 1), Conteúdo (etapa 1) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/corredor-da-feira/ROADMAP.md) |
