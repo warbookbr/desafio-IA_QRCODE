@@ -70,6 +70,7 @@ Faixas de saúde: 0 a 39 ruim, 40 a 69 regular, 70 a 100 boa. Tudo o que as regr
 | `regras/balanco.js` | Balanço do fim do mês: entradas, saídas, saldo, situação, saúde e o que mais pesou |
 | `regras/saude.js` | Escala da saúde (0 a 100, sem passar dos limites) e faixas ruim, regular e boa |
 | `robos/robos_do_mes.js` | Robôs do mês (gastador sem planejamento, equilibrado e poupador): recebem os mesmos sorteios e só a regra de decisão muda; jogam vários meses com semente; eval em `testes/robos_do_mes.test.js` |
+| `robos/eval.js` | Eval do núcleo para `npm run evals` (`tools/evals.mjs`): adaptador fino sobre os robôs do mês que mede os invariantes do equilíbrio com limites em proporção e diferença |
 | `minijogos.js` | Lista dos minijogos do jogo (vazia até o primeiro minijogo) |
 | `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste`; `minijogo_exemplo.js` é o minijogo usado só nos testes |
 | `planos/` | Planos das etapas; os concluídos vão para `planos/concluidos/` |

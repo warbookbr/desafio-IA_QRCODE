@@ -70,7 +70,8 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `tools/hook_lint.mjs` | Hook do Claude Code: lint do arquivo editado |
 | `tests/unidade/` | Testes das ferramentas, dos gates e da estrutura (os dos módulos ficam em `src/<módulo>/testes/`) |
 | `tests/navegador/` | Testes lentos, com Chromium (o harness de inspeção) |
-| `evals/` | Evals do jogo todo; ainda vazia |
+| `tools/evals.mjs` | Executor dos evals: roda todo `src/**/robos/eval.js`, grava a rodada no histórico, gera o relatório e confere os limites (`npm run evals`, `npm run evals:relatorio`; `--conferir` nos gates) |
+| `evals/` | Histórico dos evals (`historico.jsonl`, uma rodada por linha) e o relatório gerado (`RELATORIO.md`) |
 | `.githooks/pre-commit` | Gate rápido antes de cada commit |
 | `.claude/settings.json` | Hook do Claude Code |
 | `.github/workflows/gates.yml`, `.github/workflows/pages.yml` | CI: gates e publicação no Pages |

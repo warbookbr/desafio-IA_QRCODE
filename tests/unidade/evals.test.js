@@ -1,0 +1,397 @@
+// Evals, etapa 1 (histórico dos evals): executor tools/evals.mjs, histórico em
+// evals/historico.jsonl e relatório em evals/RELATORIO.md. Os critérios estão no
+// plano docs/frentes/planos/2026-12-10_etapa-1_historico-dos-evals.md.
+// Os módulos falsos ficam em raízes temporárias com git próprio.
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  compararRodadas,
+  descobrirEvals,
+  foraDoLimite,
+  gerarRelatorio,
+  lerHistorico,
+  rodarEvals,
+  validarRodada,
+  validarSaidaDoEval,
+} from "../../tools/evals.mjs";
+
+const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const SCRIPT = join(RAIZ_REPO, "tools", "evals.mjs");
+const COMMIT = "a".repeat(40);
+const DATA = "2026-12-10T12:00:00.000Z";
+const AMBIENTE_GIT = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+
+const pastas = [];
+afterEach(() => {
+  while (pastas.length > 0) rmSync(pastas.pop(), { recursive: true, force: true });
+});
+
+/** Raiz temporária com um eval por módulo: { "alfa": "código do eval.js" }. */
+function criarRaiz(modulos, { git = false } = {}) {
+  const raiz = mkdtempSync(join(tmpdir(), "evals-"));
+  pastas.push(raiz);
+  for (const [modulo, codigo] of Object.entries(modulos)) escreverEval(raiz, modulo, codigo);
+  if (git) {
+    execFileSync("git", ["init", "-q"], { cwd: raiz, env: AMBIENTE_GIT });
+    commitar(raiz);
+  }
+  return raiz;
+}
+
+function escreverEval(raiz, modulo, codigo) {
+  const pasta = join(raiz, "src", ...modulo.split("/"), "robos");
+  mkdirSync(pasta, { recursive: true });
+  writeFileSync(join(pasta, "eval.js"), codigo);
+}
+
+function commitar(raiz) {
+  execFileSync("git", ["add", "-A"], { cwd: raiz, env: AMBIENTE_GIT });
+  execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "x"], { cwd: raiz, env: AMBIENTE_GIT });
+  return execFileSync("git", ["rev-parse", "HEAD"], { cwd: raiz, encoding: "utf8" }).trim();
+}
+
+/** Código de um eval com uma métrica "acertos" de valor fixo e limite mínimo. */
+const evalFixo = (valor, minimo = 1, extra = "") => `
+export function avaliar({ semente }) {
+  return { metricas: {
+    acertos: { valor: ${valor}, minimo: ${minimo}, melhor: "maior", descricao: "Acertos do robô." },
+    semente_vista: { valor: semente, descricao: "A semente que o executor passou." },${extra}
+  } };
+}
+`;
+
+function rodada(modulos, extra = {}) {
+  const base = { versao: 1, data: DATA, commit: COMMIT, alterado: false, semente: 1, ok: true, modulos };
+  const r = { ...base, ...extra };
+  if (!("ok" in extra)) r.ok = foraDoLimite(r).length === 0;
+  return r;
+}
+
+const metrica = (valor, campos = {}) => ({ valor, minimo: null, maximo: null, melhor: null, descricao: "Uma métrica.", ...campos });
+
+function rodarCli(args, raiz) {
+  const r = spawnSync(process.execPath, [SCRIPT, "--raiz", raiz, ...args], { encoding: "utf8", env: AMBIENTE_GIT });
+  return { codigo: r.status, saida: r.stdout + r.stderr };
+}
+
+describe("formato do histórico (critério 1)", () => {
+  const valida = rodada({ alfa: { metricas: { acertos: metrica(3, { minimo: 1, melhor: "maior" }) } } });
+
+  it("aceita uma rodada completa", () => {
+    expect(validarRodada(valida)).toEqual([]);
+  });
+
+  it.each([
+    ["versao", { versao: 2 }, /versao/],
+    ["data", { data: "ontem" }, /data/],
+    ["commit", { commit: "abc" }, /commit/],
+    ["alterado", { alterado: "não" }, /alterado/],
+    ["semente", { semente: 1.5 }, /semente/],
+    ["ok incoerente", { ok: false }, /ok/],
+    ["campo a mais", { extra: 1 }, /extra/],
+    ["sem módulos", { modulos: {} }, /modulos/],
+    ["nome de módulo", { modulos: { "Alfa!": { metricas: { a: metrica(1) } } } }, /Alfa!/],
+    ["valor não numérico", { modulos: { alfa: { metricas: { a: metrica("1") } } } }, /alfa.*a.*valor/],
+    ["valor infinito", { modulos: { alfa: { metricas: { a: metrica(Infinity) } } } }, /valor/],
+    ["melhor inválido", { modulos: { alfa: { metricas: { a: metrica(1, { melhor: "alto" }) } } } }, /melhor/],
+    ["limite trocado", { modulos: { alfa: { metricas: { a: metrica(1, { minimo: 2, maximo: 0 }) } } } }, /minimo/],
+    ["campo de métrica a mais", { modulos: { alfa: { metricas: { a: { ...metrica(1), cor: "azul" } } } } }, /cor/],
+  ])("recusa %s", (_nome, mudanca, mensagem) => {
+    const erros = validarRodada({ ...valida, ...mudanca });
+    expect(erros.length).toBeGreaterThan(0);
+    expect(erros.join("\n")).toMatch(mensagem);
+  });
+
+  it("recusa campo faltando", () => {
+    const { commit: _commit, ...semCommit } = valida;
+    expect(validarRodada(semCommit).join("\n")).toMatch(/commit/);
+  });
+
+  it("lê uma rodada por linha e aponta a linha que não é JSON ou está fora do formato", () => {
+    const texto = `${JSON.stringify(valida)}\n{quebrado\n${JSON.stringify({ ...valida, commit: "x" })}\n`;
+    const { rodadas, erros } = lerHistorico(texto);
+    expect(rodadas).toHaveLength(1);
+    expect(erros.join("\n")).toMatch(/linha 2/);
+    expect(erros.join("\n")).toMatch(/linha 3.*commit/);
+  });
+
+  it("histórico vazio é válido e linhas em branco são ignoradas", () => {
+    expect(lerHistorico("")).toEqual({ rodadas: [], erros: [] });
+    expect(lerHistorico(`\n${JSON.stringify(valida)}\n\n`).rodadas).toHaveLength(1);
+  });
+
+  it("o histórico guardado no repositório está no formato e o relatório bate com ele", () => {
+    const { rodadas, erros } = lerHistorico(readFileSync(join(RAIZ_REPO, "evals", "historico.jsonl"), "utf8"));
+    expect(erros).toEqual([]);
+    expect(readFileSync(join(RAIZ_REPO, "evals", "RELATORIO.md"), "utf8")).toBe(gerarRelatorio(rodadas));
+  });
+});
+
+describe("rodada reproduzível (critério 2)", () => {
+  it("a mesma semente e o mesmo commit dão os mesmos módulos e métricas", async () => {
+    const a = await rodarEvals({ raiz: RAIZ_REPO, semente: 1, commit: COMMIT, alterado: false, data: DATA });
+    const b = await rodarEvals({ raiz: RAIZ_REPO, semente: 1, commit: COMMIT, alterado: false, data: "2026-12-11T00:00:00.000Z" });
+    expect(a.erros).toEqual([]);
+    expect(b.rodada.modulos).toEqual(a.rodada.modulos);
+    expect(validarRodada(a.rodada)).toEqual([]);
+  });
+
+  it("outra semente muda as métricas dos robôs do mês", async () => {
+    const a = await rodarEvals({ raiz: RAIZ_REPO, semente: 1, commit: COMMIT, alterado: false, data: DATA });
+    const b = await rodarEvals({ raiz: RAIZ_REPO, semente: 1001, commit: COMMIT, alterado: false, data: DATA });
+    expect(b.rodada.semente).toBe(1001);
+    expect(b.rodada.modulos.nucleo).not.toEqual(a.rodada.modulos.nucleo);
+  });
+
+  it("o executor passa a semente ao módulo e grava commit e alterado", async () => {
+    const raiz = criarRaiz({ alfa: evalFixo(3) });
+    const { rodada: r } = await rodarEvals({ raiz, semente: 42, commit: COMMIT, alterado: true, data: DATA });
+    expect(r.modulos.alfa.metricas.semente_vista.valor).toBe(42);
+    expect(r).toMatchObject({ commit: COMMIT, alterado: true, semente: 42, data: DATA });
+  });
+});
+
+describe("regressão apontada (critério 3)", () => {
+  const anterior = rodada({
+    alfa: {
+      metricas: {
+        acertos: metrica(10, { minimo: 1, melhor: "maior" }),
+        erros: metrica(2, { maximo: 5, melhor: "menor" }),
+        saldo: metrica(100),
+        velha: metrica(1),
+      },
+    },
+  });
+  const atual = rodada({
+    alfa: {
+      metricas: {
+        acertos: metrica(8, { minimo: 0, melhor: "maior" }),
+        erros: metrica(3, { maximo: 6, melhor: "menor" }),
+        saldo: metrica(50),
+        nova: metrica(1),
+      },
+    },
+  });
+
+  it("aponta a métrica que piorou pela direção, com o valor anterior e o novo", () => {
+    const apontamentos = compararRodadas(anterior, atual);
+    expect(apontamentos).toContainEqual(expect.objectContaining({ modulo: "alfa", metrica: "acertos", tipo: "regressao", anterior: 10, atual: 8 }));
+    expect(apontamentos).toContainEqual(expect.objectContaining({ modulo: "alfa", metrica: "erros", tipo: "regressao", anterior: 2, atual: 3 }));
+  });
+
+  it("métrica sem direção só é acompanhada: mudar não é regressão", () => {
+    expect(compararRodadas(anterior, atual).filter((a) => a.metrica === "saldo")).toEqual([]);
+  });
+
+  it("aponta métrica nova, métrica que sumiu e limite afrouxado", () => {
+    const tipos = compararRodadas(anterior, atual).map((a) => `${a.metrica}:${a.tipo}`);
+    expect(tipos).toContain("nova:nova");
+    expect(tipos).toContain("velha:removida");
+    expect(tipos).toContain("acertos:limite_afrouxado");
+    expect(tipos).toContain("erros:limite_afrouxado");
+  });
+
+  it("melhorar não é apontado", () => {
+    expect(compararRodadas(atual, { ...atual, modulos: { alfa: { metricas: { ...atual.modulos.alfa.metricas, acertos: metrica(9, { minimo: 0, melhor: "maior" }) } } } })).toEqual([]);
+  });
+
+  it("o relatório marca a regressão e o afrouxamento na última rodada", () => {
+    const relatorio = gerarRelatorio([anterior, { ...atual, commit: "b".repeat(40) }]);
+    expect(relatorio).toMatch(/## alfa/);
+    expect(relatorio).toMatch(/acertos.*10.*8 \(regressão\)/);
+    expect(relatorio).toMatch(/acertos.*de 10 para 8/);
+    expect(relatorio).toMatch(/limite afrouxado/);
+    expect(relatorio).toMatch(/aaaaaaa/);
+    expect(relatorio).toMatch(/bbbbbbb/);
+  });
+
+  it("o relatório só depende do histórico", () => {
+    expect(gerarRelatorio([anterior, atual])).toBe(gerarRelatorio([anterior, atual]));
+  });
+});
+
+describe("módulo novo sem mudar o executor (critério 4)", () => {
+  it("descobre todo src/**/robos/eval.js e usa o caminho como nome do módulo", () => {
+    const raiz = criarRaiz({ alfa: evalFixo(3), "minijogos/beta": evalFixo(5) });
+    expect(descobrirEvals(raiz).map((e) => e.modulo)).toEqual(["alfa", "minijogos/beta"]);
+  });
+
+  it("no repositório, o núcleo é descoberto", () => {
+    expect(descobrirEvals(RAIZ_REPO).map((e) => e.modulo)).toContain("nucleo");
+  });
+
+  it("um módulo novo entra na rodada", async () => {
+    const raiz = criarRaiz({ alfa: evalFixo(3) });
+    escreverEval(raiz, "minijogos/beta", evalFixo(7));
+    const { rodada: r, erros } = await rodarEvals({ raiz, semente: 1, commit: COMMIT, alterado: false, data: DATA });
+    expect(erros).toEqual([]);
+    expect(Object.keys(r.modulos)).toEqual(["alfa", "minijogos/beta"]);
+    expect(r.modulos["minijogos/beta"].metricas.acertos).toEqual({ valor: 7, minimo: 1, maximo: null, melhor: "maior", descricao: "Acertos do robô." });
+  });
+
+  it.each([
+    ["valor que não é número", { metricas: { a: { valor: "1", descricao: "x" } } }, /a.*valor/],
+    ["valor NaN", { metricas: { a: { valor: NaN, descricao: "x" } } }, /valor/],
+    ["limite trocado", { metricas: { a: { valor: 1, minimo: 3, maximo: 2, descricao: "x" } } }, /minimo/],
+    ["nome inválido", { metricas: { "Acertos!": { valor: 1, descricao: "x" } } }, /Acertos!/],
+    ["sem descrição", { metricas: { a: { valor: 1 } } }, /descricao/],
+    ["sem métricas", { metricas: {} }, /metricas/],
+    ["campo a mais", { metricas: { a: { valor: 1, descricao: "x" } }, nota: 1 }, /nota/],
+    ["não é objeto", null, /objeto/],
+  ])("recusa a saída com %s", (_nome, saida, mensagem) => {
+    const erros = validarSaidaDoEval(saida);
+    expect(erros.length).toBeGreaterThan(0);
+    expect(erros.join("\n")).toMatch(mensagem);
+  });
+
+  it("um eval fora do formato ou que lança reprova a rodada citando o módulo", async () => {
+    const raiz = criarRaiz({
+      alfa: evalFixo(3),
+      gama: `export function avaliar() { return { metricas: { a: { valor: "x", descricao: "y" } } }; }`,
+      delta: `export function avaliar() { throw new Error("robô quebrou"); }`,
+      epsilon: `export const outraCoisa = 1;`,
+    });
+    const { erros } = await rodarEvals({ raiz, semente: 1, commit: COMMIT, alterado: false, data: DATA });
+    const texto = erros.join("\n");
+    expect(texto).toMatch(/gama.*valor/);
+    expect(texto).toMatch(/delta.*robô quebrou/);
+    expect(texto).toMatch(/epsilon.*avaliar/);
+    expect(texto).not.toMatch(/alfa/);
+  });
+});
+
+describe("métrica fora do limite reprova (critério 5)", () => {
+  it("lista o módulo, a métrica, o valor e o limite", () => {
+    const r = rodada({ alfa: { metricas: { a: metrica(0, { minimo: 1 }), b: metrica(9, { maximo: 5 }), c: metrica(1, { minimo: 1, maximo: 1 }) } } });
+    expect(foraDoLimite(r)).toEqual([
+      { modulo: "alfa", metrica: "a", valor: 0, minimo: 1, maximo: null },
+      { modulo: "alfa", metrica: "b", valor: 9, minimo: null, maximo: 5 },
+    ]);
+    expect(r.ok).toBe(false);
+  });
+
+  it("a conferência sai com 1 e cita módulo, métrica, valor e limite; dentro do limite, com 0", () => {
+    const raiz = criarRaiz({ alfa: evalFixo(0, 1) }, { git: true });
+    rodarCli(["--relatorio"], raiz);
+    const fora = rodarCli(["--conferir"], raiz);
+    expect(fora.codigo).toBe(1);
+    expect(fora.saida).toMatch(/alfa.*acertos.*0.*mínimo 1/);
+
+    escreverEval(raiz, "alfa", evalFixo(2, 1));
+    commitar(raiz);
+    const dentro = rodarCli(["--conferir"], raiz);
+    expect(dentro.saida).toMatch(/dentro dos limites/);
+    expect(dentro.codigo).toBe(0);
+  });
+
+  it("a conferência dos gates está em npm run gates", () => {
+    const { scripts } = JSON.parse(readFileSync(join(RAIZ_REPO, "package.json"), "utf8"));
+    expect(scripts.gates).toMatch(/node tools\/evals\.mjs --conferir/);
+    expect(scripts.evals).toBe("node tools/evals.mjs");
+    expect(scripts["evals:relatorio"]).toBe("node tools/evals.mjs --relatorio");
+  });
+});
+
+describe("o CI só confere (critério 6)", () => {
+  const ler = (raiz, arquivo) => (existsSync(join(raiz, "evals", arquivo)) ? readFileSync(join(raiz, "evals", arquivo), "utf8") : null);
+
+  it("npm run evals acrescenta uma linha e regenera o relatório; a conferência não grava nada", () => {
+    const raiz = criarRaiz({ alfa: evalFixo(3) }, { git: true });
+    const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: raiz, encoding: "utf8" }).trim();
+
+    expect(rodarCli([], raiz).codigo).toBe(0);
+    const primeira = ler(raiz, "historico.jsonl");
+    const { rodadas } = lerHistorico(primeira);
+    expect(rodadas).toHaveLength(1);
+    expect(rodadas[0]).toMatchObject({ commit, alterado: false, semente: 1, ok: true });
+    expect(ler(raiz, "RELATORIO.md")).toBe(gerarRelatorio(rodadas));
+
+    // A rodada feita com o histórico ainda sem commit continua "não alterada": evals/ não conta.
+    expect(rodarCli([], raiz).codigo).toBe(0);
+    expect(lerHistorico(ler(raiz, "historico.jsonl")).rodadas.map((r) => r.alterado)).toEqual([false, false]);
+
+    const antes = [ler(raiz, "historico.jsonl"), ler(raiz, "RELATORIO.md")];
+    const conferencia = rodarCli(["--conferir"], raiz);
+    expect(conferencia.codigo).toBe(0);
+    expect([ler(raiz, "historico.jsonl"), ler(raiz, "RELATORIO.md")]).toEqual(antes);
+  });
+
+  it("marca alterado quando há mudança fora de evals/ sem commit", () => {
+    const raiz = criarRaiz({ alfa: evalFixo(3) }, { git: true });
+    writeFileSync(join(raiz, "solto.txt"), "x");
+    expect(rodarCli([], raiz).codigo).toBe(0);
+    expect(lerHistorico(ler(raiz, "historico.jsonl")).rodadas[0].alterado).toBe(true);
+  });
+
+  it("a conferência recusa histórico fora do formato e relatório que não bate", () => {
+    const raiz = criarRaiz({ alfa: evalFixo(3) }, { git: true });
+    rodarCli([], raiz);
+
+    writeFileSync(join(raiz, "evals", "RELATORIO.md"), "editado à mão\n");
+    const relatorio = rodarCli(["--conferir"], raiz);
+    expect(relatorio.codigo).toBe(1);
+    expect(relatorio.saida).toMatch(/RELATORIO\.md.*npm run evals:relatorio/);
+
+    rodarCli(["--relatorio"], raiz);
+    writeFileSync(join(raiz, "evals", "historico.jsonl"), `${ler(raiz, "historico.jsonl")}{quebrado\n`);
+    const historico = rodarCli(["--conferir"], raiz);
+    expect(historico.codigo).toBe(1);
+    expect(historico.saida).toMatch(/historico\.jsonl.*linha 2/);
+  });
+
+  it("a conferência mostra o que piorou em relação à última rodada guardada, sem reprovar por isso", () => {
+    const raiz = criarRaiz({ alfa: evalFixo(5) }, { git: true });
+    rodarCli([], raiz);
+    escreverEval(raiz, "alfa", evalFixo(4));
+    commitar(raiz);
+    const r = rodarCli(["--conferir"], raiz);
+    expect(r.codigo).toBe(0);
+    expect(r.saida).toMatch(/regressão.*alfa.*acertos.*de 5 para 4/);
+  });
+
+  it("npm run evals não grava quando um eval está fora do formato", () => {
+    const raiz = criarRaiz({ alfa: `export function avaliar() { return { metricas: {} }; }` }, { git: true });
+    const r = rodarCli([], raiz);
+    expect(r.codigo).toBe(1);
+    expect(ler(raiz, "historico.jsonl")).toBeNull();
+  });
+});
+
+describe("eval do núcleo pelos robôs que já existem (critério 7)", () => {
+  const codigo = readFileSync(join(RAIZ_REPO, "src", "nucleo", "robos", "eval.js"), "utf8");
+
+  it("só importa os robôs do mês, sem regra nova", () => {
+    const importados = [...codigo.matchAll(/^import .* from "(.+)";$/gm)].map((m) => m[1]);
+    expect(importados).toEqual(["./robos_do_mes.js"]);
+    expect(codigo).toMatch(/ROBOS_DO_MES/);
+    expect(codigo).toMatch(/jogarMeses/);
+  });
+
+  it("declara os invariantes do equilíbrio do mês e fica dentro dos limites com a semente padrão", async () => {
+    const { avaliar } = await import("../../src/nucleo/robos/eval.js");
+    const saida = await avaliar({ semente: 1 });
+    expect(validarSaidaDoEval(saida)).toEqual([]);
+    const { metricas } = saida;
+    for (const nome of [
+      "gastador_negativo_fracao",
+      "equilibrado_nao_negativo_fracao",
+      "poupador_positivo_fracao",
+      "equilibrado_meses_acima_da_sobra",
+      "poupador_menos_equilibrado_saldo_medio_centavos",
+      "equilibrado_menos_gastador_saldo_medio_centavos",
+      "poupador_menos_gastador_saude_media",
+      "equilibrado_menos_gastador_saude_media",
+    ]) {
+      expect(metricas[nome], nome).toBeDefined();
+      expect(metricas[nome].minimo ?? metricas[nome].maximo, `${nome} tem limite`).not.toBeUndefined();
+    }
+    expect(metricas.gastador_negativo_fracao.minimo).toBe(1);
+    expect(metricas.equilibrado_meses_acima_da_sobra.maximo).toBe(0);
+    const { rodada: r } = await rodarEvals({ raiz: RAIZ_REPO, semente: 1, commit: COMMIT, alterado: false, data: DATA });
+    expect(foraDoLimite(r)).toEqual([]);
+  });
+});
