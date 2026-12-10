@@ -16,7 +16,8 @@ describe("procurarMarcas (critério 3)", () => {
     expect(procurarMarcas("Biscoito Club Social")).toEqual(["Club Social"]);
     expect(procurarMarcas("EXTRATO DE TOMATE OLE")).toEqual(["Olé"]);
     expect(procurarMarcas("café nescafé")).toEqual(["Nescafé"]);
-    expect(procurarMarcas("leite santa   clara")).toEqual(["Santa Clara"]);
+    expect(procurarMarcas("leite santa   clara", { incluirPalavrasComuns: true })).toEqual(["Santa Clara"]);
+    expect(procurarMarcas("Cooperativa Santa Clara")).toEqual(["Cooperativa Santa Clara"]);
     expect(procurarMarcas("refrigerante coca-cola")).toEqual(["Coca-Cola"]);
   });
 
@@ -27,9 +28,10 @@ describe("procurarMarcas (critério 3)", () => {
   });
 
   it("tem as marcas do conjunto de avaliação e as comuns de mercado", () => {
-    for (const marca of ["Santa Clara", "Gomes da Costa", "Fugini", "Maggi", "Ypê", "Coca-Cola", "Nestlé", "Sadia", "Omo"]) {
+    for (const marca of ["Gomes da Costa", "Fugini", "Maggi", "Ypê", "Coca-Cola", "Nestlé", "Omo"]) {
       expect(MARCAS_BARRADAS).toContain(marca);
     }
+    for (const marca of ["Santa Clara", "Sadia", "Beatriz", "Orquídea"]) expect(MARCAS_PALAVRA_COMUM).toContain(marca);
     expect(MARCAS_BARRADAS.length).toBeGreaterThanOrEqual(150);
   });
 

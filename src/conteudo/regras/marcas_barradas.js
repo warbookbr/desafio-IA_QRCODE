@@ -13,63 +13,76 @@ import { normalizar } from "./normalizar.js";
 export const MARCAS_BARRADAS = Object.freeze([
   // Do conjunto de avaliação: alimentos e bebidas
   "Aida", "Alto Alegre", "G. Caseiro", "Pitanga Black",
-  "Antoniolli", "Apti", "Aurora", "Ave Serra", "Bampi", "Barilla", "Batavo",
-  "Beatriz", "Bella Manjare",
-  "Bella Vitta", "Benefer", "Blue Ville", "Bom Princípio", "Borrussia", "Bubbaloo", "Burati",
-  "Cajamar", "Carneirosul", "Carraro", "Casa Luchese", "Casagrande", "Casaredo", "CBS",
+  "Antoniolli", "Apti", "Ave Serra", "Bampi", "Barilla", "Batavo",
+  "Bella Manjare",
+  "Bella Vitta", "Benefer", "Blue Ville", "Borrussia", "Bubbaloo", "Burati",
+  "Carneirosul", "Carraro", "Casa Luchese", "Casagrande", "Casaredo", "CBS",
   "Chambinho", "Chamyto", "Charrua", "Chesini", "Chesin", "Chikenitos", "Club Social", "Coblens",
-  "Crystal", "Da Bisa", "Dacolônia", "Delgourmet", "Delícias e Sabores", "Deutschips", "Diamante Negro",
-  "Do Chalé", "Dori", "Ducoco", "Elan", "Elyzan", "Estação do Pão", "Famigliare",
-  "Frida", "Frimesa", "Fritz", "Frutticipri", "Fugini", "Gallo", "Gatorade", "Germani", "Gomes da Costa",
-  "Granja Casagrande", "Guimarães", "Heinz", "Hellmann's", "Hellmanns", "Hemmer", "Iguaçu", "Isabela",
+  "Dacolônia", "Delgourmet", "Deutschips",
+  "Ducoco", "Elyzan", "Estação do Pão", "Famigliare",
+  "Frimesa", "Fritz", "Frutticipri", "Fugini", "Gatorade", "Germani", "Gomes da Costa",
+  "Granja Casagrande", "Heinz", "Hellmann's", "Hellmanns", "Hemmer",
   "Italiany", "Klain", "Knorr", "Krokkante", "Lacta", "Lor", "L'Or", "Mabon", "Maggi",
-  "Mara", "Maria Inês", "Marilan", "Marquespan", "Marsala", "Melitta", "Menegon", "Minga",
+  "Marilan", "Marquespan", "Melitta", "Menegon", "Minga",
   "Mortari", "Naturovos", "Natural Brasil", "Negresco", "Nescafé", "Nescau", "Nestlé", "Neugebauer",
-  "Nicolini", "Nissin", "Cup Noodles", "Nono Honório", "Oderich", "Oetker", "Dr. Oetker", "Olé",
-  "Orquídea", "Ouro Branco", "Pacokinha", "Palatinho", "Palu", "Panine", "Parati", "Perdigão",
-  "Pien", "Piloti", "Pinati", "Piracanjuba", "Ponche Verde", "Prato Fino", "President", "Primo Palato",
-  "Pullman", "Qualicau", "Qualicoco", "Qualy", "Rabaiolli", "Rosani", "Rosina", "Rosane", "Royal", "Sabadin",
-  "Sadia", "Santa Clara", "S. Clara", "Santa Justina", "Sazón", "Saziare", "Senhor do Malte",
-  "Sinhá", "Sonho de Valsa", "Soya", "Sprite", "Stiksy", "Sukita", "Tang", "Tebaldi", "Tio João",
-  "Tortuguita", "Três Oliveiras", "Tricks", "Trink", "Água Pedra", "Weinmann", "Werner", "Yoki", "Zezé",
+  "Nicolini", "Nissin", "Cup Noodles", "Oderich", "Oetker", "Dr. Oetker", "Olé",
+  "Pacokinha", "Palatinho", "Palu", "Panine", "Perdigão",
+  "Pien", "Piloti", "Pinati", "Piracanjuba", "Ponche Verde", "President", "Primo Palato",
+  "Pullman", "Qualicau", "Qualicoco", "Qualy", "Rabaiolli", "Sabadin",
+  "Sazón", "Saziare", "Senhor do Malte",
+  "Sonho de Valsa", "Soya", "Sprite", "Stiksy", "Sukita", "Tang", "Tebaldi",
+  "Tortuguita", "Três Oliveiras", "Tricks", "Trink", "Água Pedra", "Weinmann", "Yoki",
   "Zizo", "Divine",
   // Do conjunto de avaliação: limpeza, higiene e utilidades
-  "Albany", "Axe", "Band-Aid", "Brinox", "Close-Up", "Colgate", "Dentalclean", "Docesar", "Dove", "Downy",
-  "Duralex", "Edal", "Elseve", "Embalebem", "Ewel", "Gillette", "Prestobarba", "Girando Sol", "Glade",
-  "Havaianas", "Head & Shoulders", "H. Shoulders", "Imédia", "Isla", "Maguro", "Martinazzo", "Monbijou",
+  "Axe", "Band-Aid", "Brinox", "Close-Up", "Colgate", "Dentalclean", "Docesar", "Dove", "Downy",
+  "Edal", "Elseve", "Embalebem", "Ewel", "Gillette", "Prestobarba", "Girando Sol", "Glade",
+  "Head & Shoulders", "H. Shoulders", "Imédia", "Isla", "Maguro", "Martinazzo", "Monbijou",
   "Nutriplan",
-  "Omo", "Oral-B", "Plax", "QBoa", "Q.Boa", "Qutil", "Rexona", "Ruvolo", "Saif", "Sanremo",
-  "São Marquense", "Schmidt", "Sensus", "Softta", "Tinindo", "Top Home", "Ypê", "Zanotto", "Lux", "Mili",
+  "Omo", "Oral-B", "Plax", "QBoa", "Q.Boa", "Qutil", "Rexona", "Ruvolo", "Saif",
+  "Sensus", "Softta", "Top Home", "Ypê", "Zanotto", "Mili",
   // Emitentes das notas de exemplo
   "Supermercado Modelo", "Cooperativa Santa Clara",
   // Comuns de mercado
   "Coca-Cola", "Pepsi", "Guaraná Antarctica", "Antarctica", "Fanta", "Kuat", "Schweppes", "Brahma", "Skol",
   "Heineken", "Ambev", "Itaipava", "Del Valle", "Ades", "Toddy", "Toddynho", "Danone", "Activia",
-  "Danoninho", "Itambé", "Elegê", "Parmalat", "Italac", "Tirol", "Polenghi", "Catupiry", "Quaker",
+  "Danoninho", "Itambé", "Elegê", "Parmalat", "Italac", "Polenghi", "Catupiry", "Quaker",
   "Kellogg's", "Kelloggs", "Sucrilhos", "Ovomaltine", "Bauducco", "Visconti", "Piraquê", "Trakinas", "Oreo",
-  "Kit Kat", "Baton", "Kinder", "Nutella", "Ferrero", "Hershey's",
+  "Kit Kat", "Baton", "Nutella", "Ferrero", "Hershey's",
   "M&M's", "Mentos", "Halls", "Trident", "Fini", "Ruffles", "Doritos", "Cheetos", "Fandangos", "Elma Chips",
-  "Pringles", "Lay's", "Pepsico", "Miojo", "Liza", "Camil", "Kicaldo", "Qualitá", "Carrefour",
-  "Pão de Açúcar", "Assaí", "Atacadão", "Walmart", "Zaffari", "Bourbon", "Swift", "Friboi", "Doriana",
-  "Becel", "Bombril", "Assolan", "Limpol", "Minuano", "Ajax", "Pinho Sol", "Comfort", "Ariel", "Tixan",
-  "Scott", "Always", "Pampers", "Huggies", "Nivea", "Palmolive", "Protex", "Johnson's", "Pantene",
-  "Listerine", "Kolynos", "Unilever", "Mondelez", "Kraft", "Arisco", "Kitano", "Predilecta", "Pomarola",
-  "Bonduelle", "Três Corações", "Café do Ponto", "Matte Leão", "Lipton", "Red Bull", "Monster",
-  "Powerade", "Ypióca", "McDonald's", "Burger King", "iFood", "Bis",
+  "Pringles", "Lay's", "Pepsico", "Miojo", "Camil", "Kicaldo", "Qualitá", "Carrefour",
+  "Assaí", "Walmart", "Zaffari", "Friboi", "Doriana",
+  "Becel", "Bombril", "Assolan", "Limpol", "Pinho Sol", "Tixan",
+  "Pampers", "Huggies", "Nivea", "Palmolive", "Protex", "Johnson's", "Pantene",
+  "Listerine", "Kolynos", "Unilever", "Mondelez", "Arisco", "Kitano", "Predilecta", "Pomarola",
+  "Bonduelle", "Café do Ponto", "Matte Leão", "Lipton", "Red Bull",
+  "Powerade", "Ypióca", "McDonald's", "Burger King", "iFood",
 ]);
 
 /**
- * Marcas que também são palavras comuns ("veja", "neve", "sorriso"): barradas
+ * Marcas que também são palavras comuns ("veja", "neve", "sorriso"), nomes de
+ * pessoa ou lugares ("Beatriz", "Santa Clara"): barradas
  * só no id e no nome do produto, onde nunca são necessárias; num texto
  * educativo, "veja o preço" continua valendo.
  */
 export const MARCAS_PALAVRA_COMUM = Object.freeze([
+  // Palavras comuns
   "Veja", "Neve", "Sorriso", "Origem", "Nativa", "Prenda", "Clear", "Shot", "Fofo", "Gina", "Duetto",
   "Kitchen", "Maxim", "Nordeste", "Justina", "Nugget", "Supreme", "Seda", "Personal", "União", "Leão",
   "Talento", "Quero", "Brilhante", "Sempre Livre", "Delícia",
   "Gula", "Garoto", "Vigor", "Elefante", "Cisne", "Prestígio", "Passatempo", "Legítimo", "Patroa",
   "Coqueiro", "Florestal", "Ninho", "Pilão", "Seara", "Mais Sabor", "Coco Bom", "Bom Frango", "Casa Velha",
   "Da Barra",
+  // Nomes de pessoa
+  "Beatriz", "Tio João", "Isabela", "Mara", "Maria Inês", "Aurora", "Zezé", "Rosane", "Rosina", "Rosani",
+  "Frida", "Scott", "Ariel", "Liza", "Sinhá", "Dori", "Werner", "Gallo", "Schmidt", "Nono Honório",
+  "Guimarães",
+  // Lugares
+  "Iguaçu", "Pão de Açúcar", "Três Corações", "Santa Clara", "S. Clara", "Parati", "Cajamar",
+  "Bom Princípio", "Santa Justina", "Tirol", "Sanremo", "Marsala", "São Marquense", "Albany",
+  // Palavras de dicionário, em português ou em outra língua
+  "Sadia", "Kraft", "Minuano", "Orquídea", "Bis", "Royal", "Atacadão", "Ouro Branco", "Diamante Negro",
+  "Prato Fino", "Do Chalé", "Da Bisa", "Delícias e Sabores", "Havaianas", "Tinindo", "Lux", "Bourbon",
+  "Elan", "Duralex", "Swift", "Monster", "Comfort", "Kinder", "Ajax", "Always", "Crystal",
 ]);
 
 const preparar = (marcas) => marcas.map((marca) => ({ marca, chave: normalizar(marca) }));
