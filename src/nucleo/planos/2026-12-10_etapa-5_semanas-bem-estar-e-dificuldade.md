@@ -27,8 +27,9 @@ O que já existe (renda, contas, cartão, reserva, casa) continua valendo. As re
 10. **Progresso salvo.** Dado o início de um mês, quando é serializado, então vira o texto `{ "versao": 1, "inicio": ... }` para a chave `corrida-do-carrinho.progresso.v1`, e lido de volta dá o mesmo início, com a dificuldade, o bem-estar e a casa; e dado um texto com JSON inválido, campo fora do formato, outra versão ou uma chave de versão antiga, quando é lido, então devolve "recomeçar" com um aviso claro e a lista de chaves a apagar, sem lançar erro; e dado um início inválido, quando se tenta serializar, então é recusado.
 11. **Robôs em cada dificuldade.** Dados os robôs do mês (6 meses) e os da casa (24 meses), 50 sementes, em cada dificuldade, quando os meses fecham, então:
     - em todas, quem guarda e planeja termina melhor: o patrimônio do poupador passa o do gastador, e o patrimônio mais a casa do paciente passa o do apressado, na média;
-    - na apertada, quem planeja fica no azul com esforço (o equilibrado e o poupador nunca fecham o mês no negativo e o paciente nunca usa o cartão, comprando menos de 100% da cesta) e quem parcela tudo afunda (o gastador fecha no negativo em todas as sementes; o apressado tem menos patrimônio mais casa e menos saúde que o paciente e passa meses com a parcela fora do saldo);
-    - na tranquila, há folga: o gastador não fecha no negativo e o equilibrado compra a cesta inteira;
+    - em todas, o equilibrado e o poupador nunca fecham um mês no negativo, o paciente nunca usa o cartão (nem com o imprevisto de R$ 600,00 no mês 6), o apressado paga em juros mais de 60% do que parcelou e tem menos bem-estar que o paciente no mês 12;
+    - na apertada, quem planeja fica no azul com esforço (o equilibrado, o poupador e o paciente compram menos que a cesta inteira, na média) e quem parcela tudo afunda (o gastador fecha o sexto mês no negativo em todas as sementes; o apressado deve mais do que tem no mês 12 em todas as sementes, come abaixo de 70% da cesta no primeiro ano, perde saúde pela cesta e tem menos patrimônio mais casa no mês 24 que o paciente em todas as sementes e menos saúde no mês 12, na média); e o limite do cartão impede o apressado de parcelar a casa toda no mês 1;
+    - na tranquila, há folga: o gastador nunca fecha um mês no negativo e o equilibrado compra a cesta inteira todo mês, mas o gastador termina o sexto mês com menos patrimônio que o equilibrado;
     - a normal dá os mesmos números de dinheiro da etapa 4.
 12. **Eval por dificuldade.** Dado o eval do núcleo, quando roda, então traz métricas por dificuldade com limite na metade do valor de hoje (ou fração 1 para os invariantes), e as mutações dos robôs que quebram a lição numa dificuldade reprovam a conferência (`tests/unidade/evals.test.js`), sem gravar nada em `evals/`.
 13. **O que as etapas 2 a 4 garantiram continua.** Dados os testes das etapas 2 a 4, quando rodam com as regras novas, então passam, com as mudanças de número que as regras desta etapa explicam (a energia da semana no lugar da do mês, a cesta abaixo de 70% e a recuperação com teto), registradas neste plano.
@@ -68,18 +69,19 @@ Tudo o que mexe no bem-estar conta no teto de ±20 do mês, na ordem em que acon
 
 | | Tranquila | Normal | Apertada |
 |---|---|---|---|
-| Salário (renda da família) | R$ 3.800,00 | R$ 3.000,00 | R$ 2.600,00 |
+| Salário (renda da família) | R$ 3.800,00 | R$ 3.000,00 | R$ 2.800,00 |
 | Dinheiro inicial | R$ 500,00 | R$ 0,00 | R$ 0,00 |
 | Reserva inicial | R$ 1.000,00 | R$ 0,00 | R$ 0,00 |
 | Casa inicial | Geladeira nova e fogão | Vazia (geladeira velha, fora do catálogo) | Vazia |
-| Limite do cartão | R$ 8.000,00 | R$ 6.000,00 | R$ 1.500,00 |
+| Limite do cartão | R$ 8.000,00 | R$ 6.000,00 | R$ 3.000,00 |
 | Eventos: chance por semana | 5% | 10% | 15% |
 | Eventos: intensidade (sobre o custo de referência) | 75% | 100% | 125% |
-| Contas fixas, juros, preços, cesta | Os da etapa 2 e 3 | Os da etapa 2 e 3 | Os da etapa 2 e 3 |
+| Contas fixas, juros, preços, cesta | Os das etapas 2 e 3 | Os das etapas 2 e 3 | Os das etapas 2 e 3 |
 
 - **Normal = o jogo de hoje:** dois salários mínimos menos o INSS (R$ 3.000,00), casa vazia e nada guardado. O limite de R$ 6.000,00 (duas rendas) cabe a casa toda parcelada no mês 1 (R$ 5.078,00): os robôs da etapa 4 jogam igual.
 - **Tranquila:** uns 2,5 salários mínimos menos o INSS (R$ 3.800,00). A sobra do mês (R$ 2.205,00) cobre a cesta mais cara do sorteio (125%, R$ 1.594) com os lanches e o passeio do gastador: há folga.
-- **Apertada:** uns 1,75 salário mínimo menos o INSS (R$ 2.600,00). A sobra (R$ 1.005,00) cobre uns 73% da cesta média sorteada: quem planeja compra pouco acima do mínimo de 70%, sem cartão, e quem guarda 10% fica abaixo dele (esforço). O limite de R$ 1.500,00, comum num primeiro cartão de quem ganha pouco, deixa o apressado parcelar só a horta e o fogão no mês 1.
+- **Apertada:** uns 1,85 salário mínimo menos o INSS (R$ 2.800,00). A sobra (R$ 1.205,00) cobre uns 88% da cesta média sorteada: quem planeja fica no azul comendo menos que a cesta inteira, e quem guarda 10% compra uns 68% (esforço). O limite de R$ 3.000,00 (uma renda, a metade da normal) deixa o apressado parcelar quatro melhorias no mês 1, não a geladeira junto.
+- **Calibração da apertada (proposta inicial R$ 2.600,00 e limite R$ 1.500,00):** com R$ 2.600,00, o poupador comia 55% da cesta e o paciente terminava o mês 12 com saúde 47,6, atrás do apressado (67,1): guardar 10% custava mais saúde que parcelar, e a lição se invertia na saúde. Com R$ 2.700,00, empatavam (63,6 contra 64,8). Com R$ 2.800,00 o paciente fica à frente (83,3 contra 80,8). O limite de R$ 1.500,00 segurava tanto o apressado (só a horta e o fogão) que ele quase não parcelava: com R$ 3.000,00 ele parcela como "quem parcela tudo" e afunda (deve mais do que tem no mês 12 em todas as sementes).
 - **Eventos:** só o parâmetro, para a etapa 6 calibrar com o catálogo do conteúdo (pontos-base: chance 500, 1000 e 1500 por semana; intensidade 7500, 10000 e 12500).
 - **O limite do cartão** vale para compras novas (melhorias parceladas): o que passa do limite disponível não é comprado. O negativo do fim do mês vai para o cartão mesmo acima do limite (é a fatura, e o jogo ainda não tem outra dívida), e o limite disponível fica zero até a dívida baixar.
 - O bem-estar inicial é 60 nas três; a saúde inicial (60) e a energia inicial (100) também.
@@ -118,11 +120,73 @@ Balanço: os campos do mês, mais `cestaDoMes`, `bemEstarFinal`, `faixaBemEstar`
 
 ## Números dos robôs
 
-A preencher com os números medidos.
+50 sementes (1 a 50), médias, com as partidas de recuperação, pelas regras desta etapa (semanas, equilíbrio da saúde e bem-estar). Robôs do mês: 6 meses; robôs da casa: 24 meses, sem imprevisto (e com o imprevisto de R$ 600,00 no mês 6, onde indicado).
+
+**Robôs do mês, no sexto mês:**
+
+| Dificuldade | Robô | Patrimônio | Fecha o mês 6 no negativo | Cesta comprada | Saúde | Bem-estar |
+|---|---|---|---|---|---|---|
+| Tranquila | Gastador | R$ 4.004,75 | 0 de 50 | 100% | 53,3 | 72 |
+| Tranquila | Equilibrado | R$ 5.769,31 | 0 de 50 | 100% | 84,0 | 72 |
+| Tranquila | Poupador | R$ 6.718,75 | 0 de 50 | 100% | 84,0 | 60 |
+| Normal | Gastador | −R$ 3.612,99 | 50 de 50 | 100% | 47,3 | 52 |
+| Normal | Equilibrado | R$ 75,70 | 0 de 50 | 97,9% | 77,3 | 63,7 |
+| Normal | Poupador | R$ 1.831,77 | 0 de 50 | 80,8% | 71,0 | 60 |
+| Apertada | Gastador | −R$ 5.211,26 | 50 de 50 | 100% | 47,3 | 52 |
+| Apertada | Equilibrado | R$ 8,07 | 0 de 50 | 88,0% | 74,3 | 60 |
+| Apertada | Poupador | R$ 1.709,66 | 0 de 50 | 67,7% | 66,9 | 60 |
+
+**Robôs da casa:**
+
+| Dificuldade | Robô | Patrimônio + casa no mês 24 (com imprevisto) | Patrimônio no mês 12 | Juros em 24 meses | Cesta no 1º ano | Saúde no mês 12 | Bem-estar no mês 12 |
+|---|---|---|---|---|---|---|---|
+| Tranquila | Apressado | R$ 24.807,25 (R$ 24.207,25) | R$ 9.115,17 | R$ 1.206,80 | 100% | 100 | 60 |
+| Tranquila | Paciente | **R$ 26.520,93** (R$ 25.920,93) | R$ 10.370,74 | zero | 100% | 100 | 80 |
+| Normal | Apressado | R$ 6.018,92 (R$ 6.018,92) | −R$ 664,00 | R$ 3.647,53 | 57,0% | 65,7 | 60 |
+| Normal | Paciente | **R$ 7.415,57** (R$ 6.794,12) | R$ 1.088,41 | zero | 81,5% | 92,5 | 68 |
+| Apertada | Apressado | R$ 5.078,00 (R$ 5.078,00) | −R$ 2.836,20 | R$ 3.647,53 | 64,4% | 80,8 | 60 |
+| Apertada | Paciente | **R$ 6.924,36** (R$ 6.302,53) | R$ 849,55 | zero | 68,4% | 83,3 | 66 |
+
+- **A lição vale nas três:** o poupador termina o sexto mês com mais patrimônio que o gastador em todas as sementes, e o paciente termina o mês 24 com mais patrimônio mais casa que o apressado, sem e com o imprevisto. Na normal, os números de dinheiro são os da etapa 4 (o limite de R$ 6.000,00 não segura ninguém).
+- **Apertada:** o gastador fecha o sexto mês no negativo em todas as sementes; o equilibrado fica no azul comendo 88% da cesta e o poupador, 68% (esforço); o apressado deve mais do que tem no mês 12 em todas as sementes, come 64% da cesta no primeiro ano, perde saúde pela cesta e fica atrás do paciente no mês 24 em todas as sementes. A diferença de saúde no mês 12 é pequena (2,5 pontos): guardar 10% também aperta a comida. Ela fica só acompanhada no eval.
+- **Tranquila:** ninguém fecha no negativo, todos compram a cesta inteira e a saúde dos robôs da casa chega a 100 (folga). A lição aparece no dinheiro (o paciente à frente em 0,45 renda no mês 24) e no bem-estar (80 contra 60: a dívida pesa).
+- **Bem-estar:** só a mesa, a dívida e o passeio dos robôs (lazer, +2) mexem nele por enquanto; o gastador perde 4 por mês no rotativo e ganha 2 no passeio; o apressado perde 2 por mês com as parcelas e ganha 2 com a mesa. As consequências do bem-estar e os minijogos que mexem nele vêm depois.
+
+**Métricas novas no eval do núcleo**, com o prefixo `dificuldade_<id>_`, limite na metade do valor de hoje ou fração 1 e contagem 0 para os invariantes:
+
+| Métrica | Tranquila | Normal | Apertada |
+|---|---|---|---|
+| `poupador_menos_gastador_patrimonio_sobre_renda` | 0,714 (mín. 0,35) | 1,815 (mín. 0,9) | 2,472 (mín. 1,23) |
+| `planejadores_meses_negativos` | 0 (máx. 0) | 0 (máx. 0) | 0 (máx. 0) |
+| `casa_paciente_sem_cartao_fracao` | 1 (mín. 1) | 1 (mín. 1) | 1 (mín. 1) |
+| `casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda` | 0,451 (mín. 0,22) | 0,466 (mín. 0,23) | 0,659 (mín. 0,32) |
+| `casa_patrimonio_com_casa_mes24_com_imprevisto_paciente_menos_apressado_sobre_renda` | 0,451 (mín. 0,22) | 0,258 (mín. 0,12) | 0,437 (mín. 0,21) |
+| `casa_apressado_juros_sobre_preco_minimo` | 0,718 (mín. 0,36) | 0,718 (mín. 0,36) | 0,718 (mín. 0,36) |
+| `casa_paciente_menos_apressado_bem_estar_mes12` | 20 (mín. 10) | 8 (mín. 4) | 6 (mín. 3) |
+| `casa_paciente_menos_apressado_saude_mes12` | 0 (só acompanhada) | 26,86 (só acompanhada) | 2,46 (só acompanhada) |
+| `gastador_negativo_fracao` | — | — | 1 (mín. 1) |
+| `casa_apressado_deve_mais_que_tem_mes12_fracao` | — | — | 1 (mín. 1) |
+| `casa_apressado_cesta_primeiro_ano` | — | — | 64,37 (máx. 70) |
+| `gastador_meses_negativos` | 0 (máx. 0) | — | — |
+| `equilibrado_cesta_completa_fracao` | 1 (mín. 1) | — | — |
+
+As métricas do equilíbrio da saúde (do PR #17) também entram: `casa_paciente_menos_apressado_saude_mes12` (26,86; mín. 13), `casa_paciente_bonus_de_saude_da_casa_24m` (14,48; mín. 7) e `casa_apressado_saude_perdida_pela_cesta_24m` (23,48; mín. 11). O limite de `poupador_menos_gastador_saude_media` passa de 25 para 12: o valor caiu de 50,2 para 23,66 porque antes vinha da saturação em 100, que o equilíbrio da saúde acabou; o novo limite é a metade do valor de hoje, como os outros.
+
+**Mutações** (`tests/unidade/evals.test.js`), cada uma reprova a conferência:
+- os robôs do mês ignoram a dificuldade (todos jogam a normal);
+- o apressado só parcela a horta (nunca afunda);
+- o apressado ignora o limite do cartão (a compra é recusada e o eval falha).
+
+## Mudanças de número nos testes das etapas 2 a 4
+
+- **A energia chega por semana:** o mês que começa com energia 100 tem 25 para gastar na semana 1 (`energia`), e o total do mês fica em `energiaDoMes`. Os testes que liam a energia do mês passaram a ler `energiaDoMes`; o que jogava 3 partidas com energia 60 avança até a semana 4 antes; o estado do minijogo traz a energia da semana (25, ou 10 de um mês com 42).
+- **A cesta abaixo de 70% tira saúde e a recuperação tem teto** (do PR #17): os testes que mediam outra coisa compram a cesta de referência para não perder saúde no fechamento; o mês sem compras perde 10; o equilibrado sem dinheiro fecha com −10; o poupador fica entre regular e boa (energia 80 ou 100), não sempre em 100.
+- **O início e o balanço ganharam campos:** `iniciarPartida` e `inicioDoProximoMes` trazem `dificuldade`, `bemEstar` e `quebradosSemConserto`; `oQuePesou` traz `bemEstar`.
+- **Os robôs recebem a renda e o limite na casa:** o paciente e o poupador guardam 10% da renda da dificuldade (`reservaDoPoupador`); o apressado só parcela o que cabe no limite. As mutações dos testes dos evals seguem o código novo.
 
 ## Pronto quando
 
-- [ ] Cada critério de aceite tem teste.
+- [x] Cada critério de aceite tem teste.
 - [ ] Gates passando localmente e no CI.
 
 ## Como cada critério é verificado
