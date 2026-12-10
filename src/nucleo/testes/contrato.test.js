@@ -95,6 +95,13 @@ describe("validarResultado", () => {
     ]);
   });
 
+  // Núcleo 2, critério 5 (Limite de saúde por partida): ±10, fechado no plano da etapa 2.
+  it("o limite por partida é 10: 11 e -11 são recusados, 10 e -10 aceitos", () => {
+    expect(LIMITE_VARIACAO_SAUDE).toBe(10);
+    for (const valor of [11, -11]) expect(validarResultado({ ...resultadoValido(), variacaoSaude: valor }).ok).toBe(false);
+    for (const valor of [10, -10]) expect(validarResultado({ ...resultadoValido(), variacaoSaude: valor }).ok).toBe(true);
+  });
+
   it("aceita a variação de saúde no limite", () => {
     expect(validarResultado({ ...resultadoValido(), variacaoSaude: LIMITE_VARIACAO_SAUDE }).ok).toBe(true);
     expect(validarResultado({ ...resultadoValido(), variacaoSaude: -LIMITE_VARIACAO_SAUDE }).ok).toBe(true);
