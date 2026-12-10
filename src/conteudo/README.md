@@ -21,5 +21,4 @@ Os dados que todos os minijogos usam: produtos, preços, textos educativos e imp
 |---|---|
 | `README.md` | Este subíndice |
 | `ROADMAP.md` | Etapas do conteúdo |
-
-Ainda sem dados: a etapa 1 cria os produtos, o schema e os testes.
+| `planos/` | Planos das etapas; os concluídos vão para `planos/concluidos/` |

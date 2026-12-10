@@ -4,7 +4,7 @@ Os dados que todos os minijogos usam, em JSON validado por schema.
 
 | Etapa | Entrega | Depende de | Status | Plano |
 |---|---|---|---|---|
-| 1 | Produtos com nome genérico (sem marca), categoria e grupo NOVA, a partir do conjunto de avaliação do Monitor de NFC-e; gate que barra marca e dado pessoal | Base técnica | A fazer | — |
+| 1 | Produtos com nome genérico (sem marca), categoria e grupo NOVA, a partir do conjunto de avaliação do Monitor de NFC-e; gate que barra marca e dado pessoal | Base técnica | Em andamento | [Etapa 1](planos/2026-12-10_etapa-1_produtos.md) |
 | 2 | Preços de referência com data (dezembro de 2026), arredondados, a partir das notas reais anonimizadas | Etapa 1 | A fazer | — |
 | 3 | Textos educativos com fonte: Guia Alimentar para a População Brasileira e materiais de educação financeira do Banco Central | Base técnica | A fazer | — |
 | 4 | Imprevistos e eventos do mês (conta extra, remédio, promoção relâmpago) | Etapa 3 | A fazer | — |
