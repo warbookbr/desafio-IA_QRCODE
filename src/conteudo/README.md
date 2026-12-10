@@ -15,10 +15,29 @@ Os dados que todos os minijogos usam: produtos, preços, textos educativos e imp
 - Preços: notas reais anonimizadas da branch `main` (`tests/fixtures/`).
 - Textos: Guia Alimentar para a População Brasileira e materiais de educação financeira do Banco Central.
 
+## Produtos
+
+`dados/produtos.json` tem 79 produtos com nome genérico, tirados do conjunto de avaliação do Monitor de NFC-e: a categoria de gasto e o grupo NOVA são os de lá; o nome foi reescrito à mão, sem marca, tamanho nem código. O preço vem na etapa 2.
+
+| Campo | Regra |
+|---|---|
+| `id` | `minusculas_com_sublinhado`, único e estável: os minijogos se referem ao produto por ele (os ids da versão 1 estão gravados no teste) |
+| `nome` | Nome para a tela, de 2 a 40 caracteres, só letras, espaço e hífen; único sem diferença de maiúscula ou acento |
+| `categoria` | `alimentacao_basica`, `carnes_proteinas`, `hortifruti`, `laticinios_padaria`, `bebidas`, `lanches_doces`, `limpeza_higiene` ou `utilidades_outros` (as do Monitor; rótulos em `CATEGORIAS`) |
+| `grupoNova` | `in_natura`, `ingrediente_culinario`, `processado`, `ultraprocessado` ou `nao_alimento` (só em limpeza e utilidades, que só aceitam ele) |
+| `unidade` | `kg`, `unidade`, `duzia`, `pacote`, `bandeja`, `caixa`, `lata`, `pote`, `garrafa` ou `litro` |
+
+**Gate de conteúdo** (`verificarConteudo` em `regras/produtos.js`, rodado por `testes/produtos.test.js` dentro do `npm run gates:rapido`): formato, marca e dado pessoal. As marcas barradas ficam em `regras/marcas_barradas.js`, em duas listas: `MARCAS_BARRADAS` vale para qualquer texto; `MARCAS_PALAVRA_COMUM` ("Veja", "Neve", "Casa Velha"...) só para o id e o nome do produto, para não barrar "veja o preço" num texto educativo. A busca é por palavra inteira, sem acento e sem diferença de maiúscula. Marca nova encontrada numa fonte entra na lista antes do produto.
+
 ## Arquivos
 
 | Arquivo | O que é |
 |---|---|
 | `README.md` | Este subíndice |
 | `ROADMAP.md` | Etapas do conteúdo |
+| `dados/produtos.json` | Os produtos do jogo: id, nome genérico, categoria, grupo NOVA e unidade |
+| `regras/produtos.js` | Formato dos produtos (categorias, grupos NOVA, unidades), `validarProdutos` e o gate de conteúdo `verificarConteudo` |
+| `regras/marcas_barradas.js` | Marcas barradas (as do conjunto de avaliação, os emitentes das notas de exemplo e as comuns de mercado) e a busca por palavra inteira |
+| `regras/dados_pessoais.js` | Busca de CPF, CNPJ, e-mail, telefone e número longo |
+| `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste`: formato e arquivo real (`produtos.test.js`), marca e dado pessoal (`gate_conteudo.test.js`) |
 | `planos/` | Planos das etapas; os concluídos vão para `planos/concluidos/` |

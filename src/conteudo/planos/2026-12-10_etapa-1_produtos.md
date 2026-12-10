@@ -48,5 +48,114 @@ Criar a lista de produtos que os minijogos usam (compras em cartões, corrida do
 
 ## Pronto quando
 
-- [ ] Cada critério de aceite tem teste.
+- [x] Cada critério de aceite tem teste.
 - [ ] Gates passando localmente e no CI.
+
+## Como cada critério é verificado
+
+| Critério | Teste |
+|---|---|
+| 1. Formato validado | `testes/produtos.test.js`, "validarProdutos: formato" (arquivo correto aceito e congelado; campo faltando, campo desconhecido, tipo errado, valor fora da lista e nome com número ou sinal recusados com o produto e o campo) |
+| 2. Id estável e único | `testes/produtos.test.js`, "id estável e único" (id fora do formato, id repetido, nome repetido sem diferença de maiúscula ou acento; os 79 ids da versão 1 gravados no teste) |
+| 3. Sem marca | `testes/gate_conteudo.test.js`, "procurarMarcas" (com e sem acento, maiúscula, hífen e espaço; "óleo" não vira "Olé"; marca que é palavra comum só no id e no nome; o gate aponta produto, campo e marca) |
+| 4. Sem dado pessoal | `testes/gate_conteudo.test.js`, "procurarDadosPessoais" (CPF com e sem pontuação, CNPJ, e-mail, telefone, número longo; texto comum não é acusado; o gate aponta o campo e o tipo) |
+| 5. Coerência da categoria | `testes/produtos.test.js`, "coerência da categoria" |
+| 6. Cobertura para os minijogos | `testes/produtos.test.js`, "cobre os grupos NOVA e as categorias dos minijogos" |
+| 7. Conteúdo real passa no gate | `testes/produtos.test.js`, "passa no gate de conteúdo" (`verificarConteudo(dados)` sem nenhum problema), dentro do `npm run gates:rapido` |
+
+## Decisões
+
+- **79 produtos:** 33 in natura, 7 ingredientes culinários, 9 processados, 20 ultraprocessados e 10 não alimentos (8 de limpeza e higiene, 2 de utilidades). Ficam de fora os itens com "rótulo incerto" no CSV (creme de leite, leite condensado, torresmo, salgados de padaria), bebida alcoólica e os que pedem a marca para fazer sentido.
+- **Categoria e grupo NOVA são os do CSV, sem reclassificar.** Os casos que o autor já decidiu no Monitor seguem a decisão de lá: massa com ovos e café torrado ficam em in natura.
+- **Reaproveita os validadores do contrato** (`src/nucleo/contrato/validacao.js`): mesma forma de mensagem e de cópia congelada, sem duplicar código. O gate de arquitetura aceita, porque o contrato é pasta pura.
+- **Duas listas de marcas:** `MARCAS_BARRADAS` vale para todo texto; `MARCAS_PALAVRA_COMUM` (marcas que são palavra do dia a dia, como "Veja", "Neve", "Casa Velha", "Garoto") só para o id e o nome do produto, para os textos educativos da etapa 3 poderem dizer "veja o preço".
+- **Nome de consumidor não tem formato:** o nome do produto só aceita letras, espaço e hífen, e a revisão dos nomes é feita à mão; o gate procura CPF, CNPJ, e-mail, telefone e número longo em todo texto.
+- **Nome de empresa contratante:** não consta nos arquivos lidos; se houver um, entra em `MARCAS_BARRADAS`.
+
+## Revisão dos nomes
+
+Todos os 79 produtos foram revisados item a item. Para cada um, um script de conferência (fora do repositório) procurou no CSV de origem as linhas do mesmo produto e confirmou que todas têm a mesma categoria e o mesmo grupo NOVA do JSON; nenhuma divergência sobrou (a busca de biscoito recheado pegava um recheio congelado e foi corrigida). O nome foi escrito à mão a partir da descrição, tirando marca, linha comercial, tamanho, código e abreviação. A mesma lista de marcas, passada nas 421 descrições do CSV, acha marca em todas, menos em 37: frutas, legumes e cortes de carne por quilo, utensílios sem marca e uma cerveja do estilo malzbier (estilo, não marca). Dois nomes que podem ou não ser marca ("G. Caseiro" e "Pitanga Black") entraram na lista por precaução.
+
+Na tabela, um exemplo de descrição de origem para cada produto, com a marca trocada por `[marca]` e sem linha comercial nem código:
+
+| Id | Nome no jogo | Exemplo de descrição de origem | Linhas no CSV |
+|---|---|---|---|
+| `banana` | Banana | BANANA CATURRA KG | 2 |
+| `laranja` | Laranja | LARANJA VALENCIA KG | 1 |
+| `manga` | Manga | MANGA KG | 3 |
+| `maca` | Maçã | MACA FUJI KG | 1 |
+| `morango` | Morango | MORANGUINHO BANDEJA | 1 |
+| `batata` | Batata | BATATA INGLESA BCA KG | 1 |
+| `batata_doce` | Batata-doce | BATATA DOCE ROSA KG | 1 |
+| `beterraba` | Beterraba | BETERRABA KG | 1 |
+| `cebola` | Cebola | CEBOLA KG NACIONAL | 1 |
+| `cenoura` | Cenoura | CENOURA KG | 1 |
+| `tomate` | Tomate | TOMATE LONGA VIDA KG | 1 |
+| `repolho` | Repolho | REPOLHO VERDE KG | 1 |
+| `abobora` | Abóbora cabotiá | MORANGA KG CABOTIA | 1 |
+| `pepino` | Pepino | PEPINO SALADA KG | 1 |
+| `alho` | Alho | ALHO 200G [marca] | 1 |
+| `ovos` | Ovos de galinha | OVOS GALINHA [marca] 12UND VERMELHO | 2 |
+| `peito_de_frango` | Filé de peito de frango | FILE DE PEITO DE FRANGO BDJ 700G [marca] | 1 |
+| `coxa_de_frango` | Coxa e sobrecoxa de frango | COXA S COXA FRANGO CONG KG | 1 |
+| `carne_moida` | Carne moída | CARNE DE GADO MOIDA KG | 1 |
+| `patinho` | Patinho bovino | CARNE PATINHO GADO KG | 1 |
+| `costela_suina` | Costela suína | COSTELA SUINA KG | 1 |
+| `figado_de_frango` | Fígado de frango | FIGADO FRANGO BDJ 700G [marca] | 1 |
+| `arroz_branco` | Arroz branco | ARROZ [marca] 5KG BRANCO T1 | 3 |
+| `lentilha` | Lentilha | LENTILHA [marca] 400G TP2 | 1 |
+| `farinha_de_trigo` | Farinha de trigo | FARINHA TRIGO [marca] 1KG ESPECIAL | 3 |
+| `farinha_de_mandioca` | Farinha de mandioca | FARINHA MANDIOCA [marca] 500G CRUA | 1 |
+| `macarrao` | Macarrão com ovos | MASSA OVOS [marca] 500G CONCHA | 11 |
+| `leite` | Leite integral | LEITE UHT [marca] TP 1L INTEGRAL | 1 |
+| `agua_mineral` | Água mineral | AGUA MINERAL [marca] 500ML S GAS | 2 |
+| `agua_de_coco` | Água de coco | AGUA DE COCO [marca] TP 1L C POLP | 3 |
+| `cafe` | Café torrado e moído | CAFE [marca] CX 500G TRADICIONAL | 1 |
+| `erva_mate` | Erva-mate | ERVA MATE [marca] GROSSA 500 G | 4 |
+| `cha_de_camomila` | Chá de camomila | CHA [marca] CX 10SCH CAMOMILA | 1 |
+| `acucar` | Açúcar cristal | ACUCAR CRISTAL [marca] 2KG | 2 |
+| `sal` | Sal refinado | SAL [marca] 1K REFINADO | 1 |
+| `oleo_de_soja` | Óleo de soja | OLEO [marca] FS 900ML SOJA | 2 |
+| `azeite` | Azeite de oliva | AZEITE OLIVA [marca] VD 250ML EX VIRGEM AC | 2 |
+| `vinagre` | Vinagre de maçã | VINAGRE [marca] 500ML MACA | 2 |
+| `manteiga` | Manteiga | MANTEIGA [marca] PT 200G C SAL | 2 |
+| `fermento_biologico` | Fermento biológico seco | FERMENTO [marca] 125G SECO | 1 |
+| `extrato_de_tomate` | Extrato de tomate | EXTRATO DE TOMATE [marca] PT 300G | 3 |
+| `milho_em_conserva` | Milho verde em conserva | MILHO VERDE [marca] SCH 170G | 1 |
+| `pepino_em_conserva` | Pepino em conserva | PEPINO CONSERVA [marca] VD 300 | 1 |
+| `azeitona` | Azeitona verde | AZEITONA [marca] SACHE 110G VERDE C CARO | 1 |
+| `sardinha` | Sardinha em óleo | SARDINHA [marca] 125G EM OLEO | 2 |
+| `queijo_mucarela` | Queijo muçarela | QUEIJO [marca] KG MUSSARELA PECA INTEIRA | 1 |
+| `doce_de_leite` | Doce de leite | DOCE DE LEITE [marca] POTE 400G | 1 |
+| `castanha_de_caju` | Castanha de caju com sal | CASTANHA CAJU [marca] 80G C SAL | 1 |
+| `pao_de_forma` | Pão de forma da padaria | PAO DE FORMA [marca] PCT 500G | 1 |
+| `refrigerante` | Refrigerante | REFRI [marca] LIMAO 2 L | 5 |
+| `refresco_em_po` | Refresco em pó | REFRESCO [marca] 18G LIMAO | 15 |
+| `achocolatado` | Achocolatado em pó | ACHOC PO [marca] LT 350G | 1 |
+| `biscoito_recheado` | Biscoito recheado | BISCOITO [marca] 280G RECH CHO | 4 |
+| `biscoito_salgado` | Biscoito salgado | BISCOITO [marca] 106G REQUEIJAO | 4 |
+| `salgadinho` | Salgadinho de pacote | SALGADINHO [marca] 160G | 1 |
+| `bala_de_goma` | Bala de goma | BALA DE GOMA [marca] 150G | 1 |
+| `chocolate` | Chocolate em barra | CHOC [marca] 130G P B | 5 |
+| `macarrao_instantaneo` | Macarrão instantâneo | MASSA INST [marca] CP 70G YAKISSOBA | 3 |
+| `caldo_em_tablete` | Caldo em tablete | CALDO [marca] TBL 114G GALINHA MENOS SODIO | 3 |
+| `tempero_pronto` | Tempero pronto em pó | TEMPERO [marca] PCT 60G VERMELHO | 2 |
+| `maionese` | Maionese | MAIONESE [marca] FS 390G | 5 |
+| `ketchup` | Ketchup | CATCHUP [marca] PICANTE 397G | 1 |
+| `margarina` | Margarina | MARGARINA [marca] 500G C SAL | 1 |
+| `salsicha` | Salsicha | SALSICHA [marca] 500G VIENA C COR | 1 |
+| `mortadela` | Mortadela | MORTADELA MINI S TOUCINHO [marca] 400G | 3 |
+| `nuggets` | Empanado de frango | NUGGETS [marca] 300G FRANGO TRADICIONAL | 1 |
+| `pizza_congelada` | Pizza congelada | PIZZA [marca] CALABRESA 460 G | 4 |
+| `iogurte` | Iogurte de morango | IOGURTE [marca] 110G MORANGO | 1 |
+| `mistura_para_bolo` | Mistura para bolo | MISTURA P BOLO [marca] 400G CHOCOLATE | 1 |
+| `agua_sanitaria` | Água sanitária | AGUA SANITARIA [marca] 1 L | 3 |
+| `detergente` | Detergente | DETERGENTE [marca] 500ML | 2 |
+| `sabao_liquido` | Sabão líquido para roupa | LAVA ROUPA LIQ [marca] FS 5L | 2 |
+| `amaciante` | Amaciante | AMACIANTE [marca] 1 5L CONC FLOR DE BAUNIL | 4 |
+| `sabonete` | Sabonete | SABONETE [marca] 85G | 8 |
+| `creme_dental` | Creme dental | CREME DENTAL [marca] 90G M MINT | 5 |
+| `papel_higienico` | Papel higiênico | PAPEL HIG [marca] COMP L16P15 FOLHA DUPLA | 2 |
+| `esponja` | Esponja de louça | ESPONJA [marca] MULTI USO L4P3 | 1 |
+| `saco_para_congelar` | Saco para congelar | EMBAL [marca] RL 100UN CONG 5K | 1 |
+| `papel_aluminio` | Papel-alumínio | FOLHA ALUM [marca] 45CM X7 5M | 1 |
