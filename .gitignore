@@ -1,0 +1,20 @@
+# Dependências e build
+node_modules/
+dist/
+
+# Screenshots e relatórios do harness (tools/inspecionar.mjs)
+inspecao/
+
+# Arquivos temporários dos testes
+.tmp/
+
+# Caches e sistema
+.vite/
+*.log
+.DS_Store
+Thumbs.db
+
+# Segredos e configurações locais
+.env
+.env.*
+.claude/settings.local.json
