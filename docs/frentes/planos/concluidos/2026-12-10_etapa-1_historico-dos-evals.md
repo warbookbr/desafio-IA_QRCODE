@@ -1,6 +1,6 @@
 # Plano: Evals, etapa 1: histórico dos evals
 
-**Status:** Em andamento
+**Status:** Concluído (PR #12)
 **Frente:** Evals · **Etapa:** 1
 
 ## Objetivo
