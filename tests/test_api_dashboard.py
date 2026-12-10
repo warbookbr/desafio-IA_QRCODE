@@ -288,6 +288,21 @@ def test_modo_de_exemplo_le_a_nota_de_exemplo_sem_a_leitura_real():
     assert "Texto reescrito pela IA externa a partir dos números do app." in resumo
 
 
+def test_ajustes_da_revisao_exploratoria_da_interface():
+    """Dica do histórico some com a nota aberta; trocar a forma de leitura limpa a mensagem;
+    erro no link marca o campo; voltar ao perfil salvo limpa os erros."""
+    css = (PASTA_STATIC / "notas.css").read_text(encoding="utf-8")
+    assert "#historico-card:has(details[open]) #dica-historico { display: none; }" in css
+    html = (PASTA_STATIC / "index.html").read_text(encoding="utf-8")
+    assert 'id="dica-historico"' in html and 'aria-describedby="status-msg"' in html
+    leitura = (PASTA_STATIC / "leitura.js").read_text(encoding="utf-8")
+    assert 'campo.setAttribute("aria-invalid", "true")' in leitura
+    assert leitura.count("marcarLinkInvalido(") >= 4
+    perfil = (PASTA_STATIC / "perfil.js").read_text(encoding="utf-8")
+    inicio = perfil.index("function encerrarSimulacao()")
+    assert "limparMensagens();" in perfil[inicio : perfil.index("}", inicio)]
+
+
 def test_leitura_real_sempre_tem_caminho_visivel():
     """O "Ler nota" do cabeçalho fica em todas as áreas, e no modo de exemplo a área de
     leitura oferece sair dos exemplos direto para a leitura de uma nota real."""

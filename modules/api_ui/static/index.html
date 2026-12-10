@@ -194,7 +194,7 @@
           <fieldset id="scan-campos">
             <div id="painel-link" role="tabpanel" aria-labelledby="aba-link" class="leitura-link">
               <label class="campo campo-largo" for="url-input">Link do QR Code
-                <input id="url-input" type="text" inputmode="url" autocomplete="off"
+                <input id="url-input" type="text" inputmode="url" autocomplete="off" aria-describedby="status-msg"
                        placeholder="https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx?p=..." />
               </label>
               <button type="submit" id="btn-submit" class="botao botao-principal">Buscar na SEFAZ</button>
@@ -232,7 +232,7 @@
           </div>
           <div id="historico-lista" class="historico-lista"></div>
         </div>
-        <p class="texto-apoio">Abra uma nota para ver o detalhe dela.</p>
+        <p id="dica-historico" class="texto-apoio">Abra uma nota para ver o detalhe dela.</p>
         <p id="descontos" class="texto-apoio hidden"></p>
       </section>
     </section>

@@ -136,6 +136,7 @@ async function simular() {
 
 function encerrarSimulacao() {
   estado.simulacao = null;
+  limparMensagens();
   desenharResultado(ultimaSalva, false);
 }
 

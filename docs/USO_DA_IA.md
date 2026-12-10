@@ -9,6 +9,14 @@ Para a IA que roda dentro do app (o modelo próprio, a IA externa opcional e o a
 - **Claude Code**, o agente de programação de terminal da Anthropic, escreveu o código, os testes, os planos e a documentação. Quase todos os commits têm o Claude Code como autor. A linha `Co-Authored-By` de cada commit registra o modelo usado: o Claude Opus 5.5 na maior parte, e o Claude Fable 5.2 no rascunho inicial e no experimento com a DESCMERC.
 - **Agentes em paralelo e worktrees:** partes do trabalho foram feitas em branches separadas e juntadas por merge (por exemplo, `fase3-painel`, `fase3-ajustes`, `fase36-interface` e `fase4-ia-externa`). Depois, a regra ficou escrita em [`docs/plans/README.md`](plans/README.md): no máximo dois planos ativos ao mesmo tempo, de fases que não dependem uma da outra, cada um feito por um agente numa worktree e branch próprias. Foi assim que a Fase 4 (IA externa) e a Fase 5a (agente de terminal) andaram juntas.
 - **Skills para agentes** em `.agents/skills/`: uma para operar o app pelo terminal (`operar-app-terminal`) e uma receita para mudar a interface (`ajustar-interface`). Foram pensadas para o Claude Code e para outros agentes de terminal, como o Antigravity.
+- **Antigravity**, com um modelo Gemini, foi usado pelo autor na etapa final como segunda ferramenta, independente do Claude Code, para revisão e testes exploratórios no papel de avaliador:
+  - leu a documentação principal e comparou o repositório com o enunciado do desafio;
+  - criou o ambiente do zero só com o `requirements.txt` e rodou o app;
+  - testou o painel no tamanho de computador e de celular (navegação, ajudas, seções recolhíveis, entradas inválidas, console e rede sem erros);
+  - tentou burlar a API: links para fora da SEFAZ (`127.0.0.1`, `::1`, domínios falsos com `.gov.br`, `javascript:`, `file://`), arquivo inválido, `/api/scan-html` fora da demonstração e parâmetros inválidos. Segundo o relatório da ferramenta, todas as tentativas foram recusadas;
+  - rodou o fluxo do agente de terminal (`ler-nota --exemplo`, `revisar` e `resumo`) num banco temporário.
+
+  Ele apontou cinco detalhes de interface. O Claude Code conferiu cada um no código e no navegador: quatro eram reais e foram corrigidos (dica do histórico visível com uma nota aberta, erro do link que continuava ao trocar a forma de leitura, erros do perfil que ficavam ao voltar ao perfil salvo e o campo de link sem a marcação de inválido para leitores de tela); o quinto (cursor do botão desabilitado) não se confirmou.
 
 ## Como o trabalho foi organizado
 

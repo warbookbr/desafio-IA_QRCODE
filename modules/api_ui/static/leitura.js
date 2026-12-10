@@ -18,6 +18,7 @@ async function lerNota(caminho, opcoes) {
   const resposta = await api(caminho, { method: "POST", ...opcoes });
   if (!resposta.ok) {
     setStatus(`Erro: ${mensagemDeErro(resposta.dados, "Falha ao processar a nota.")}`);
+    marcarLinkInvalido(!estado.exemplo && abaAtiva() === "link");
     return;
   }
   const nota = resposta.dados.nota;
@@ -92,7 +93,19 @@ function abaAtiva() {
   return ABAS.find((aba) => porId(`aba-${aba}`).getAttribute("aria-selected") === "true");
 }
 
+// Erro no link: o campo fica marcado para leitores de tela, como no Perfil da casa.
+function marcarLinkInvalido(invalido) {
+  const campo = porId("url-input");
+  if (invalido) campo.setAttribute("aria-invalid", "true");
+  else campo.removeAttribute("aria-invalid");
+}
+
 function escolherAba(escolhida, focar = false) {
+  // A mensagem da forma de leitura anterior não vale para a nova.
+  if (escolhida !== abaAtiva()) {
+    setStatus("");
+    marcarLinkInvalido(false);
+  }
   for (const aba of ABAS) {
     const botao = porId(`aba-${aba}`);
     const ativa = aba === escolhida;
@@ -137,6 +150,7 @@ export function ligarLeitura(depoisDeSalvar) {
   porId("btn-ler-exemplo").addEventListener("click", lerNotaDeExemplo);
   porId("leitura-abas").addEventListener("keydown", teclaNasAbas);
   porId("file-input").addEventListener("change", aoEscolherFoto);
+  porId("url-input").addEventListener("input", () => marcarLinkInvalido(false));
 
   porId("scan-form").addEventListener("submit", async (evento) => {
     evento.preventDefault();
@@ -153,6 +167,7 @@ export function ligarLeitura(depoisDeSalvar) {
       const url = porId("url-input").value.trim();
       if (!url) {
         setStatus("Cole o link do QR Code da nota.");
+        marcarLinkInvalido(true);
         return;
       }
       formulario.append("url", url);
