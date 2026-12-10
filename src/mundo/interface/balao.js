@@ -1,0 +1,113 @@
+// Balão ancorado ao objeto: título, nível (nos melhoráveis), uma ou duas linhas,
+// até três botões e fechar. Segue o objeto na tela a cada mudança de vista
+// (posição em regras/balao.js). Esc fecha (tratado em iniciar.js).
+import { espacoQueFalta, posicionarBalao } from "../regras/balao.js";
+import { BALOES } from "../regras/exemplos.js";
+import { dinheiro } from "../regras/formato.js";
+import { objetoPorId } from "../regras/objetos.js";
+import { ofertaDeMelhoria } from "../regras/tela.js";
+import { el } from "./dom.js";
+import { icone } from "./icones.js";
+
+const SETA = 14;
+
+function botao(texto, { primario = false, desligado = false, iconeNome = null, detalhe = null, aoClicar }) {
+  return el(
+    "button",
+    { type: "button", class: `botao ${primario ? "botao-primario" : "botao-secundario"}`, disabled: desligado, onclick: aoClicar },
+    iconeNome ? icone(iconeNome) : null,
+    el("span", { class: "botao-textos" }, el("span", { texto }), detalhe ? el("span", { class: "botao-detalhe", texto: detalhe }) : null),
+  );
+}
+
+function pips(nivel) {
+  return el("span", { class: "nivel-pips", "aria-hidden": "true" }, [1, 2, 3].map((n) => el("span", { class: n <= nivel ? "cheio" : "" })));
+}
+
+function conteudoMelhoria(estado, objeto, alvo, acoes) {
+  const oferta = ofertaDeMelhoria(estado, objeto.id, alvo);
+  const partes = [
+    el("p", { class: "balao-nivel" }, pips(oferta.nivel), el("span", { texto: `Nível ${oferta.nivel} de 3 · ${oferta.nomeNivel}` })),
+    el("p", { class: "balao-texto", texto: oferta.texto }),
+  ];
+  const botoes = [];
+  const opcao = (o, rotulo, iconeNome, primario, aoClicar) =>
+    botao(`${rotulo} (${dinheiro(o.preco)})`, { primario, iconeNome, desligado: o.falta > 0, detalhe: o.falta > 0 ? `Faltam ${dinheiro(o.falta)}` : `Nível ${o.nivel}: ${oferta.nomes[o.nivel - 1]}`, aoClicar });
+  if (oferta.este) botoes.push(opcao(oferta.este, objeto.grupo ? "Melhorar este" : "Melhorar", "melhorar", true, () => acoes.melhorarEste(objeto.id, alvo)));
+  if (oferta.todos && objeto.grupo) botoes.push(opcao(oferta.todos, "Melhorar todos", "todos", !oferta.este, () => acoes.melhorarTodos(objeto.id)));
+  if (!oferta.este && !oferta.todos) partes.push(el("p", { class: "balao-maximo" }, icone("estrela"), el("span", { texto: "Nível máximo" })));
+  botoes.push(botao("Fechar", { aoClicar: acoes.fechar }));
+  return { titulo: objeto.nome, partes, botoes };
+}
+
+function conteudoSimples(objeto, acoes) {
+  const balao = BALOES[objeto.id];
+  const botoes = balao.escolhas.map((escolha, i) => botao(escolha, { primario: i === 0 && escolha !== "Fechar", aoClicar: () => (escolha === "Fechar" ? acoes.fechar() : acoes.escolher(objeto.id, i)) }));
+  return { titulo: balao.titulo, partes: [el("p", { class: "balao-texto", texto: balao.texto })], botoes };
+}
+
+/**
+ * Monta o balão. `ancora(objeto, alvo)` devolve o ponto do objeto na tela
+ * ({ x, y }); `limites()` devolve { topo, base } livres da barra e dos botões.
+ */
+export function montarBalao(raiz, { ancora, limites, acoes }) {
+  const titulo = el("h2", { id: "balao-titulo", class: "balao-titulo" });
+  const corpo = el("div", { class: "balao-corpo" });
+  const botoes = el("div", { class: "balao-botoes" });
+  const fechar = el("button", { type: "button", class: "botao-icone botao-fechar", "aria-label": "Fechar o balão", onclick: acoes.fechar }, icone("fechar"));
+  const seta = el("span", { class: "balao-seta", "aria-hidden": "true" });
+  const caixa = el("section", { class: "balao", role: "dialog", "aria-labelledby": "balao-titulo", hidden: true }, el("div", { class: "balao-cabeca" }, titulo, fechar), corpo, botoes, seta);
+  raiz.append(caixa);
+
+  let aberto = null;
+  let chave = "";
+
+  function posicionar() {
+    if (!aberto) return;
+    const ponto = ancora(aberto.objeto, aberto.alvo);
+    const tela = { largura: window.innerWidth, altura: window.innerHeight };
+    const medida = { largura: caixa.offsetWidth, altura: caixa.offsetHeight };
+    const { topo, base } = limites();
+    const p = posicionarBalao(ponto, medida, tela, { topo, base, margem: 10, seta: SETA });
+    caixa.style.transform = `translate(${Math.round(p.esquerda)}px, ${Math.round(p.topo)}px)`;
+    caixa.dataset.lado = p.lado;
+    seta.style.left = `${Math.round(p.setaX)}px`;
+    seta.hidden = p.fora;
+  }
+
+  // Ao abrir, o mundo desce o necessário para o balão caber acima do objeto, sem cobri-lo.
+  function abrirEspaco() {
+    if (!acoes.descerMundo) return;
+    // A âncora fica acima do chão, então o arrasto não é exato: até 3 voltas.
+    for (let volta = 0; volta < 3; volta++) {
+      const ponto = ancora(aberto.objeto, aberto.alvo);
+      const { topo, base } = limites();
+      const falta = espacoQueFalta(ponto, { altura: caixa.offsetHeight }, { topo, seta: SETA, limiteY: window.innerHeight - base - 24 });
+      if (falta < 1) return;
+      acoes.descerMundo(falta);
+    }
+  }
+
+  function atualizar(estado) {
+    const balao = estado.balao;
+    const novaChave = balao ? `${balao.objeto}|${balao.alvo}|${JSON.stringify(estado.niveis)}|${estado.medidores.dinheiro}` : "";
+    if (novaChave === chave) return;
+    const abriuAgora = balao && (!aberto || aberto.objeto !== balao.objeto || aberto.alvo !== balao.alvo);
+    chave = novaChave;
+    aberto = balao;
+    caixa.hidden = !balao;
+    if (!balao) return;
+    const tinhaFoco = caixa.contains(document.activeElement);
+    const objeto = objetoPorId(balao.objeto);
+    const conteudo = objeto.melhoravel ? conteudoMelhoria(estado, objeto, balao.alvo, acoes) : conteudoSimples(objeto, acoes);
+    titulo.textContent = conteudo.titulo;
+    caixa.dataset.objeto = objeto.id;
+    corpo.replaceChildren(...conteudo.partes);
+    botoes.replaceChildren(...conteudo.botoes);
+    if (abriuAgora) abrirEspaco();
+    posicionar();
+    if (abriuAgora || tinhaFoco) (botoes.querySelector("button:not([disabled])") ?? fechar).focus({ preventScroll: true });
+  }
+
+  return { elemento: caixa, atualizar, posicionar, aberto: () => aberto };
+}

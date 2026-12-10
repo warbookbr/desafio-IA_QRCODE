@@ -1,0 +1,46 @@
+/* Planta 2D (sem WebGL): o lote visto de cima, as peças tocáveis e a lista de
+   objetos (ao lado no computador, embaixo no celular). Fica atrás da barra. */
+.planta { position: absolute; inset: 0; z-index: -1; }
+.planta-folha { position: absolute; left: 0; top: 0; width: 2080px; height: 1830px; transform-origin: 0 0; }
+.planta-peca { position: absolute; border-radius: 10px; }
+.planta-patio { border-radius: 50px; box-shadow: 0 0 0 8px rgb(44 43 45 / 0.12); }
+.planta-casa-jogador { border-radius: 15px; box-shadow: inset 0 0 0 14px var(--cor-texto-suave), 0 15px 50px rgb(44 43 45 / 0.25); }
+.planta-arvore, .planta-arbusto { border-radius: 50%; opacity: 0.85; }
+.planta-carro-velho, .planta-cama, .planta-sofa, .planta-mesa, .planta-geladeira, .planta-fogao { border-radius: 12px; box-shadow: 0 0 0 4px rgb(44 43 45 / 0.35); }
+
+.planta-alvos { position: absolute; inset: 0; pointer-events: none; }
+.planta-alvo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.planta-alvo:hover { box-shadow: inset 0 0 0 2px var(--cor-foco); }
+.planta-alvo.em-foco { box-shadow: 0 0 0 2px var(--cor-foco-halo), 0 0 0 5px var(--cor-destaque); }
+
+.planta-nav {
+  position: absolute;
+  overflow: auto;
+  padding: var(--esp-2);
+  border-radius: var(--raio-m);
+  background: var(--vidro);
+  box-shadow: var(--sombra-1);
+}
+.planta-lista { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.planta-nav.ao-lado .planta-lista { display: grid; grid-template-columns: 1fr 1fr; }
+.planta-botao {
+  min-height: var(--alvo);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cor-superficie-suave);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: var(--t-pequeno);
+  font-weight: 800;
+  cursor: pointer;
+}
+.planta-nav.ao-lado .planta-botao { width: 100%; text-align: left; }
+.planta-botao:hover, .planta-botao.em-foco { background: var(--cor-destaque); }
