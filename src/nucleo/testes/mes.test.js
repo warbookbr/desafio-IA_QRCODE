@@ -1,5 +1,6 @@
 // Núcleo 2, critérios 2 (Início do mês), 3 (Estado para o minijogo),
-// 4 (Resultado aplicado), 8 (Mês seguinte) e 9 (Regras puras e reproduzíveis).
+// 4 (Resultado aplicado), 8 (Mês seguinte) e 9 (Regras puras e reproduzíveis);
+// núcleo 3, critérios 8 (Energia pela saúde) e 9 (o que a etapa 2 garantiu continua).
 import { describe, expect, it } from "vitest";
 import { LIMITE_VARIACAO_SAUDE_MES, VERSAO_CONTRATO, validarEstadoDoMes } from "../contrato/index.js";
 import { aplicarResultado, estadoParaMinijogo, fecharMes, iniciarMes, iniciarPartida, inicioDoProximoMes } from "../regras/mes.js";
@@ -8,7 +9,16 @@ import { VALORES_DO_MES, totalContasCentavos } from "../regras/valores_do_mes.js
 const RENDA = VALORES_DO_MES.renda.valorCentavos;
 const CONTAS = totalContasCentavos(VALORES_DO_MES);
 
-const inicio = (mudanca = {}) => ({ mes: 1, semente: 2026, saldoCentavos: 5000, saude: 60, energia: 100, ...mudanca });
+const inicio = (mudanca = {}) => ({
+  mes: 1,
+  semente: 2026,
+  saldoCentavos: 5000,
+  saude: 60,
+  energia: 100,
+  reservaCentavos: 0,
+  dividaCartaoCentavos: 0,
+  ...mudanca,
+});
 
 const resultado = (mudanca = {}) => ({
   minijogo: "compras-em-cartoes",
@@ -64,8 +74,16 @@ describe("início do mês", () => {
     expect(() => iniciarMes(inicio(), { ...VALORES_DO_MES, ...mudanca })).toThrow(campo);
   });
 
-  it("a partida começa no mês 1, sem saldo, com saúde 60 e energia 100", () => {
-    expect(iniciarPartida({ semente: 7 })).toEqual({ mes: 1, semente: 7, saldoCentavos: 0, saude: 60, energia: 100 });
+  it("a partida começa no mês 1, sem saldo, reserva nem dívida, com saúde 60 e energia 100", () => {
+    expect(iniciarPartida({ semente: 7 })).toEqual({
+      mes: 1,
+      semente: 7,
+      saldoCentavos: 0,
+      saude: 60,
+      energia: 100,
+      reservaCentavos: 0,
+      dividaCartaoCentavos: 0,
+    });
   });
 
   it.each([
@@ -219,10 +237,18 @@ describe("mês fechado e resultado repetido", () => {
 });
 
 describe("mês seguinte", () => {
-  it("herda o saldo final, a saúde final e a energia, com o mês mais um", () => {
+  it("herda o saldo final, a saúde final, a reserva e a dívida, com o mês mais um; a energia vem da saúde", () => {
     const mes = aplicar(iniciarMes(inicio({ mes: 4, energia: 37 })), resultado());
     const proximo = inicioDoProximoMes(fecharMes(mes));
-    expect(proximo).toEqual({ mes: 5, semente: 2026, saldoCentavos: mes.saldoCentavos, saude: 64, energia: 37 });
+    expect(proximo).toEqual({
+      mes: 5,
+      semente: 2026,
+      saldoCentavos: mes.saldoCentavos,
+      saude: 64,
+      energia: 80,
+      reservaCentavos: 0,
+      dividaCartaoCentavos: 0,
+    });
   });
 
   it("saldo negativo e saúde 0 não encerram o jogo", () => {
@@ -234,6 +260,7 @@ describe("mês seguinte", () => {
     expect(mes.mes).toBe(13);
     expect(mes.saude).toBe(0);
     expect(mes.saldoCentavos).toBeLessThan(0);
+    expect(mes.energia).toBe(60);
     expect(validarEstadoDoMes(estadoParaMinijogo(mes)).ok).toBe(true);
   });
 });

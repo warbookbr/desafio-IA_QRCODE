@@ -1,10 +1,14 @@
 // O mês em regras puras: entra a renda, vencem as contas fixas, os resultados
 // dos minijogos mexem no saldo e na saúde e o fim do mês vira o balanço, que
 // abre o mês seguinte. Tudo devolvido congelado; nada do que entra é alterado.
-// Valores e regras no plano da etapa 2 do núcleo.
-import { ESCALA, LIMITE_VARIACAO_SAUDE_MES, VERSAO_CONTRATO, validarEstadoDoMes, validarResultado } from "../contrato/index.js";
+// As consequências (etapa 3) entram aqui: no começo do mês, os juros do cartão
+// e o rendimento da reserva; durante o mês, guardar na reserva, imprevistos e o
+// custo de energia das partidas; no fechamento, a reserva cobre o negativo
+// antes do cartão. Valores e regras nos planos das etapas 2 e 3 do núcleo.
+import { ESCALA, LIMITE_VARIACAO_SAUDE_MES, TAMANHO_MAXIMO_RESUMO, VERSAO_CONTRATO, validarEstadoDoMes, validarResultado } from "../contrato/index.js";
 import { centavos, criarValidacao, inteiro, lista, objeto, texto } from "../contrato/validacao.js";
 import { montarBalanco } from "./balanco.js";
+import { fecharNegativo, jurosDoCartao, rendimentoDaReserva } from "./consequencias.js";
 import { somarSaude } from "./saude.js";
 import { ENERGIA_INICIAL, SAUDE_INICIAL, VALORES_DO_MES } from "./valores_do_mes.js";
 
@@ -16,8 +20,17 @@ const validarInicio = criarValidacao(
     saldoCentavos: centavos(),
     saude: inteiro(ESCALA),
     energia: inteiro(ESCALA),
+    reservaCentavos: centavos({ minimo: 0 }),
+    dividaCartaoCentavos: centavos({ minimo: 0 }),
   }),
 );
+
+const validarGuardar = criarValidacao("valorCentavos", centavos({ minimo: 1 }));
+const validarImprevisto = criarValidacao(
+  "imprevisto",
+  objeto({ descricao: texto({ maximo: TAMANHO_MAXIMO_RESUMO }), valorCentavos: centavos({ minimo: 1 }) }),
+);
+const validarOpcoes = criarValidacao("opcoes", objeto({ custoEnergia: inteiro(ESCALA) }));
 
 const esquemaValor = objeto({ nome: texto({ maximo: 120 }), valorCentavos: centavos({ minimo: 0 }), origem: texto() });
 const validarValores = criarValidacao("valoresDoMes", objeto({ renda: esquemaValor, contas: lista(esquemaValor) }));
@@ -52,9 +65,17 @@ function registrar(mes, cadeia) {
   return mes;
 }
 
-/** Começo da partida: mês 1, sem saldo, com a saúde e a energia iniciais. */
+/** Começo da partida: mês 1, sem saldo, reserva nem dívida, com a saúde e a energia iniciais. */
 export function iniciarPartida({ semente }) {
-  return congelar({ mes: 1, semente, saldoCentavos: 0, saude: SAUDE_INICIAL, energia: ENERGIA_INICIAL });
+  return congelar({
+    mes: 1,
+    semente,
+    saldoCentavos: 0,
+    saude: SAUDE_INICIAL,
+    energia: ENERGIA_INICIAL,
+    reservaCentavos: 0,
+    dividaCartaoCentavos: 0,
+  });
 }
 
 /**
@@ -71,14 +92,15 @@ export function sementeDoMes(semente, mes) {
 }
 
 /**
- * Começa o mês: o saldo anterior recebe a renda e paga as contas fixas.
- * Lança RangeError, com mensagem em português, se o início ou os valores
+ * Começa o mês: a dívida do cartão recebe os juros do rotativo, a reserva
+ * rende, o saldo anterior recebe a renda, paga as contas fixas e a fatura do
+ * cartão (dívida mais juros). Lança RangeError, com mensagem em português, se o início ou os valores
  * (renda e contas em centavos inteiros) forem inválidos.
  */
 export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
   const validado = validarInicio(inicio);
   if (!validado.ok) throw new RangeError(`Início do mês inválido:\n${validado.erros.join("\n")}`);
-  const { mes, semente, saldoCentavos, saude, energia } = validado.valor;
+  const { mes, semente, saldoCentavos, saude, energia, reservaCentavos, dividaCartaoCentavos } = validado.valor;
   const valoresValidados = validarValores(valoresDoMes);
   if (!valoresValidados.ok) throw new RangeError(`Valores do mês inválidos:\n${valoresValidados.erros.join("\n")}`);
   const valores = valoresValidados.valor;
@@ -86,8 +108,17 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
     { tipo: "renda", descricao: valores.renda.nome, valorCentavos: valores.renda.valorCentavos },
     ...valores.contas.map((conta) => ({ tipo: "conta", descricao: conta.nome, valorCentavos: -conta.valorCentavos })),
   ];
+  const jurosCartaoCentavos = jurosDoCartao(dividaCartaoCentavos);
+  if (dividaCartaoCentavos > 0) {
+    lancamentos.push(
+      { tipo: "cartao", descricao: "Juros do cartão (rotativo, 15% ao mês)", valorCentavos: -jurosCartaoCentavos },
+      { tipo: "cartao", descricao: "Fatura do cartão: dívida do mês anterior", valorCentavos: -dividaCartaoCentavos },
+    );
+  }
+  const rendimentoReservaCentavos = rendimentoDaReserva(reservaCentavos);
+  const reservaDepois = reservaCentavos + rendimentoReservaCentavos;
   const saldoDepois = lancamentos.reduce((saldo, l) => saldo + l.valorCentavos, saldoCentavos);
-  if (!Number.isSafeInteger(saldoDepois)) {
+  if (!Number.isSafeInteger(saldoDepois) || !Number.isSafeInteger(reservaDepois)) {
     throw new RangeError(`Início do mês inválido: o saldo ficaria grande demais para ser exato em centavos (${saldoDepois}).`);
   }
   return registrar(congelar({
@@ -98,6 +129,12 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
     saudeInicial: saude,
     saude,
     energia,
+    reservaInicialCentavos: reservaCentavos,
+    rendimentoReservaCentavos,
+    reservaCentavos: reservaDepois,
+    guardadoNaReservaCentavos: 0,
+    jurosCartaoCentavos,
+    faturaCartaoCentavos: dividaCartaoCentavos + jurosCartaoCentavos,
     renda: { nome: valores.renda.nome, valorCentavos: valores.renda.valorCentavos },
     contas: valores.contas.map(({ nome, valorCentavos }) => ({ nome, valorCentavos })),
     lancamentos,
@@ -121,66 +158,131 @@ export function estadoParaMinijogo(mes) {
 }
 
 /**
- * Aplica o resultado de um minijogo ao mês. Devolve `{ ok: true, mes }` com o
- * mês novo ou `{ ok: false, erros }`; com `ok: false` o mês não muda.
+ * Confere se o mês pode receber mais uma ação (resultado, reserva ou
+ * imprevisto): ele precisa ser conhecido, aberto e a versão mais recente, e o
+ * objeto da ação não pode ter sido aplicado antes. Devolve o controle ou os erros.
  */
-export function aplicarResultado(mes, resultado) {
+function conferirAcao(mes, acao) {
   const controle = controleDe(mes);
-  if (!controle) return { ok: false, erros: [MES_DESCONHECIDO] };
+  if (!controle) return { erros: [MES_DESCONHECIDO] };
   if (controle.cadeia.fechado) {
-    return { ok: false, erros: [`O mês ${mes.mes} já foi fechado: o resultado precisa ir para o mês seguinte.`] };
+    return { erros: [`O mês ${mes.mes} já foi fechado: o que acontece agora precisa ir para o mês seguinte.`] };
   }
-  if (controle.usado) return { ok: false, erros: [SO_O_MAIS_RECENTE] };
-  const ehObjeto = resultado !== null && typeof resultado === "object";
-  if (ehObjeto && controle.cadeia.aplicados.has(resultado)) {
-    return { ok: false, erros: [`Este resultado já foi aplicado no mês ${mes.mes}; cada partida conta uma vez só.`] };
+  if (controle.usado) return { erros: [SO_O_MAIS_RECENTE] };
+  if (acao !== null && typeof acao === "object" && controle.cadeia.aplicados.has(acao)) {
+    return { erros: [`Isto já foi aplicado no mês ${mes.mes}; cada partida ou imprevisto conta uma vez só.`] };
   }
-  const validado = validarResultado(resultado);
-  if (!validado.ok) return { ok: false, erros: validado.erros };
-  const { minijogo, variacaoDinheiroCentavos, variacaoSaude, resumo } = validado.valor;
-  const saldoCentavos = mes.saldoCentavos + variacaoDinheiroCentavos;
+  return { controle };
+}
+
+/** Segue a linha do mês: marca a versão como usada e devolve a nova, congelada. */
+function avancar(mes, controle, acao, mudanca) {
+  const saldoCentavos = mudanca.saldoCentavos ?? mes.saldoCentavos;
   if (!Number.isSafeInteger(saldoCentavos)) {
     return { ok: false, erros: [`O saldo ficaria grande demais para ser exato em centavos (${saldoCentavos}).`] };
   }
+  controle.usado = true;
+  if (acao !== null && typeof acao === "object") controle.cadeia.aplicados.add(acao);
+  return { ok: true, mes: registrar(congelar({ ...mes, ...mudanca }), controle.cadeia) };
+}
+
+/**
+ * Aplica o resultado de um minijogo ao mês. Devolve `{ ok: true, mes }` com o
+ * mês novo ou `{ ok: false, erros }`; com `ok: false` o mês não muda.
+ * `opcoes.custoEnergia` (de 0 a 100, padrão 0) é a energia que a partida gasta;
+ * se a energia do mês não cobre, o resultado é recusado.
+ */
+export function aplicarResultado(mes, resultado, opcoes = {}) {
+  const { controle, erros } = conferirAcao(mes, resultado);
+  if (!controle) return { ok: false, erros };
+  const validado = validarResultado(resultado);
+  if (!validado.ok) return { ok: false, erros: validado.erros };
+  const opcoesValidadas = validarOpcoes({ custoEnergia: 0, ...opcoes });
+  if (!opcoesValidadas.ok) return { ok: false, erros: opcoesValidadas.erros };
+  const { custoEnergia } = opcoesValidadas.valor;
+  if (custoEnergia > mes.energia) {
+    return { ok: false, erros: [`Sem energia para esta partida: ela custa ${custoEnergia} e restam ${mes.energia} no mês ${mes.mes}.`] };
+  }
+  const { minijogo, variacaoDinheiroCentavos, variacaoSaude, resumo } = validado.valor;
   // Teto do mês: a soma das variações aplicadas fica em ±LIMITE_VARIACAO_SAUDE_MES,
   // na ordem em que os resultados chegam; o que passa é cortado.
   const variacaoSaudeDoMes = Math.min(LIMITE_VARIACAO_SAUDE_MES, Math.max(-LIMITE_VARIACAO_SAUDE_MES, mes.variacaoSaudeDoMes + variacaoSaude));
   const variacaoSaudeAplicada = variacaoSaudeDoMes - mes.variacaoSaudeDoMes;
-  controle.usado = true;
-  if (ehObjeto) controle.cadeia.aplicados.add(resultado);
-  return {
-    ok: true,
-    mes: registrar(congelar({
-      ...mes,
-      saldoCentavos,
-      saude: somarSaude(mes.saude, variacaoSaudeAplicada),
-      variacaoSaudeDoMes,
-      lancamentos: [...mes.lancamentos, { tipo: "minijogo", descricao: resumo, valorCentavos: variacaoDinheiroCentavos }],
-      resultados: [...mes.resultados, { minijogo, variacaoDinheiroCentavos, variacaoSaude, variacaoSaudeAplicada, resumo }],
-    }), controle.cadeia),
-  };
+  return avancar(mes, controle, resultado, {
+    saldoCentavos: mes.saldoCentavos + variacaoDinheiroCentavos,
+    saude: somarSaude(mes.saude, variacaoSaudeAplicada),
+    energia: mes.energia - custoEnergia,
+    variacaoSaudeDoMes,
+    lancamentos: [...mes.lancamentos, { tipo: "minijogo", descricao: resumo, valorCentavos: variacaoDinheiroCentavos }],
+    resultados: [...mes.resultados, { minijogo, variacaoDinheiroCentavos, variacaoSaude, variacaoSaudeAplicada, resumo }],
+  });
 }
 
 /**
- * Fecha o mês e devolve o balanço (formato em balanco.js). Depois disso, o mês
- * (todas as versões dele) recusa resultados. Fechar de novo devolve o mesmo balanço.
- * Lança erro para um mês desconhecido ou que não é o mais recente.
+ * Guarda dinheiro do saldo na reserva de emergência. O valor é um inteiro de
+ * centavos a partir de 1 e não passa do saldo (não se guarda o que não se tem).
+ * Devolve `{ ok: true, mes }` ou `{ ok: false, erros }`, sem mudar o mês.
+ */
+export function guardarNaReserva(mes, valorCentavos) {
+  const { controle, erros } = conferirAcao(mes, null);
+  if (!controle) return { ok: false, erros };
+  const validado = validarGuardar(valorCentavos);
+  if (!validado.ok) return { ok: false, erros: validado.erros };
+  const valor = validado.valor;
+  if (valor > mes.saldoCentavos) {
+    return { ok: false, erros: [`valorCentavos: não dá para guardar mais que o saldo do mês (${mes.saldoCentavos}); recebi ${valor}.`] };
+  }
+  return avancar(mes, controle, null, {
+    saldoCentavos: mes.saldoCentavos - valor,
+    reservaCentavos: mes.reservaCentavos + valor,
+    guardadoNaReservaCentavos: mes.guardadoNaReservaCentavos + valor,
+    lancamentos: [...mes.lancamentos, { tipo: "reserva", descricao: "Guardado na reserva de emergência", valorCentavos: -valor }],
+  });
+}
+
+/**
+ * Aplica um imprevisto `{ descricao, valorCentavos }`: uma despesa que sai do
+ * saldo. Se o saldo não cobre, o fechamento usa a reserva antes do cartão.
+ * Devolve `{ ok: true, mes }` ou `{ ok: false, erros }`, sem mudar o mês.
+ */
+export function aplicarImprevisto(mes, imprevisto) {
+  const { controle, erros } = conferirAcao(mes, imprevisto);
+  if (!controle) return { ok: false, erros };
+  const validado = validarImprevisto(imprevisto);
+  if (!validado.ok) return { ok: false, erros: validado.erros };
+  const { descricao, valorCentavos } = validado.valor;
+  return avancar(mes, controle, imprevisto, {
+    saldoCentavos: mes.saldoCentavos - valorCentavos,
+    lancamentos: [...mes.lancamentos, { tipo: "imprevisto", descricao, valorCentavos: -valorCentavos }],
+  });
+}
+
+/**
+ * Fecha o mês e devolve o balanço (formato em balanco.js), com o fechamento:
+ * se o saldo é negativo, a reserva cobre primeiro e o resto vai para o cartão.
+ * Depois disso, o mês (todas as versões dele) recusa resultados. Fechar de novo
+ * devolve o mesmo balanço. Lança erro para um mês desconhecido ou que não é o mais recente.
  */
 export function fecharMes(mes) {
   const controle = controleDe(mes);
   if (!controle) throw new Error(MES_DESCONHECIDO);
   if (controle.usado) throw new Error(SO_O_MAIS_RECENTE);
   controle.cadeia.fechado = true;
-  return congelar(montarBalanco(mes));
+  return congelar(montarBalanco(mes, fecharNegativo(mes)));
 }
 
-/** Início do mês seguinte a partir do balanço: herda saldo, saúde e energia. */
+/**
+ * Início do mês seguinte a partir do balanço: herda o saldo que sobrou (nunca
+ * negativo), a saúde, a reserva e a dívida do cartão; a energia vem da faixa de saúde.
+ */
 export function inicioDoProximoMes(balanco) {
   return congelar({
     mes: balanco.mes + 1,
     semente: balanco.semente,
-    saldoCentavos: balanco.saldoFinalCentavos,
+    saldoCentavos: balanco.saldoSeguinteCentavos,
     saude: balanco.saudeFinal,
-    energia: balanco.energia,
+    energia: balanco.energiaDoProximoMes,
+    reservaCentavos: balanco.reservaFinalCentavos,
+    dividaCartaoCentavos: balanco.foiParaOCartaoCentavos,
   });
 }

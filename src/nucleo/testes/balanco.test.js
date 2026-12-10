@@ -16,7 +16,7 @@ const resultado = (minijogo, variacaoDinheiroCentavos, variacaoSaude, resumo) =>
 });
 
 function mesCom(inicio, resultados) {
-  let mes = iniciarMes({ mes: 2, semente: 11, saldoCentavos: 0, saude: 50, energia: 80, ...inicio });
+  let mes = iniciarMes({ mes: 2, semente: 11, saldoCentavos: 0, saude: 50, energia: 80, reservaCentavos: 0, dividaCartaoCentavos: 0, ...inicio });
   for (const r of resultados) mes = aplicarResultado(mes, r).mes;
   return mes;
 }
