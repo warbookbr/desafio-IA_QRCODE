@@ -1,6 +1,6 @@
 # Plano: Sons, etapa 1: runtime de som
 
-**Status:** Em andamento
+**Status:** Concluído (PR #7)
 **Frente:** Sons · **Etapa:** 1
 
 ## Objetivo
