@@ -55,3 +55,11 @@ Preparar o repositório para várias frentes em paralelo: pastas por módulo, co
 - **Limite de variação de saúde provisório (20):** o valor final sai do plano da etapa 2, com os valores do mês.
 - **Índice:** só a primeira coluna das tabelas conta (no README do módulo, só a seção "Arquivos"); uma linha de pasta cobre tudo dentro dela. Regras completas no `INDEX.md`.
 - **Lista dos minijogos do jogo** em `src/nucleo/minijogos.js`, vazia; o orquestrador acrescenta cada minijogo no merge.
+- **Revisão do PR #4 (11 achados, todos corrigidos com teste):**
+  - pasta pura só importa outra pasta pura (qualquer `regras/` ou o contrato), JSON ou pacote de uma lista permitida, hoje vazia;
+  - `import.meta.glob` e `new URL(..., import.meta.url)` são proibidos em minijogos e pastas puras;
+  - import da pasta de outro minijogo é apontado, e nome declarado no arquivo não conta como global;
+  - o contrato copia (leitura única, lista por índice) e valida a cópia, e o registro nunca rejeita;
+  - `README.md` dentro de pasta de apoio (`planos/`, `testes/`, `dados/`...) não cria módulo;
+  - `src/compartilhado/som/` já tem subíndice e linha no `INDEX.md`;
+  - o gate dos planos procura dado, quando e então em ordem, depois do título.
