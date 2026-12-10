@@ -1,6 +1,6 @@
 # Plano: Núcleo, etapa 1: fundação
 
-**Status:** Em andamento
+**Status:** Concluído (PR #4)
 **Frente:** Núcleo · **Etapa:** 1
 
 ## Objetivo
