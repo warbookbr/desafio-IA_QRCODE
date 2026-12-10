@@ -120,6 +120,45 @@ describe("validarResultado", () => {
     ]);
   });
 
+  // Revisão do PR #4, achado 5: posição vazia numa lista não passa.
+  it.each([
+    ["lista só de buracos", () => new Array(3), "resultado.itens[0]"],
+    // eslint-disable-next-line no-sparse-arrays
+    ["buraco antes de um item válido", () => [, { produto: "Leite", quantidade: 1, precoUnitarioCentavos: 500 }], "resultado.itens[0]"],
+  ])("recusa %s", (_nome, itens, trecho) => {
+    recusa(validarResultado({ ...resultadoValido(), itens: itens() }), [trecho, "precisa ser um objeto"]);
+  });
+
+  // Revisão do PR #4, achado 10: a validação e a cópia veem o mesmo valor.
+  it("recusa campo obrigatório não enumerável (ele não iria para a cópia)", () => {
+    const resultado = resultadoValido();
+    delete resultado.itens;
+    Object.defineProperty(resultado, "itens", { value: [], enumerable: false });
+    recusa(validarResultado(resultado), ["resultado.itens: campo obrigatório faltando"]);
+  });
+
+  it("lê cada campo uma vez só: um getter que muda de valor não engana a validação", () => {
+    let leituras = 0;
+    const resultado = resultadoValido();
+    Object.defineProperty(resultado, "variacaoDinheiroCentavos", {
+      enumerable: true,
+      get: () => (leituras++ === 0 ? -100 : 0.5),
+    });
+    const validacao = validarResultado(resultado);
+    expect(validacao.ok).toBe(true);
+    expect(validacao.valor.variacaoDinheiroCentavos).toBe(-100);
+    expect(leituras).toBe(1);
+  });
+
+  it("recusa, sem lançar erro, um objeto que não deixa ler as chaves", () => {
+    const traicoeiro = new Proxy(resultadoValido(), {
+      ownKeys() {
+        throw new Error("sem chaves");
+      },
+    });
+    recusa(validarResultado(traicoeiro), ["resultado: não foi possível ler o valor", "sem chaves"]);
+  });
+
   it.each([null, undefined, [], "texto", 10])("recusa o que não é um objeto: %j", (valor) => {
     recusa(validarResultado(valor), ["resultado: precisa ser um objeto"]);
   });

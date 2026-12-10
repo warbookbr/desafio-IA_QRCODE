@@ -96,22 +96,53 @@ export function objeto(campos) {
   };
 }
 
-/** Cópia profunda congelada de um valor já validado (só objetos, listas e primitivos). */
-export function copiaCongelada(valor) {
-  if (Array.isArray(valor)) return Object.freeze(valor.map(copiaCongelada));
-  if (valor !== null && typeof valor === "object") {
-    return Object.freeze(Object.fromEntries(Object.entries(valor).map(([chave, item]) => [chave, copiaCongelada(item)])));
+// Listas maiores que isso nem são copiadas (o contrato aceita bem menos).
+const MAXIMO_COPIA = 10_000;
+
+/**
+ * Cópia profunda congelada, feita ANTES de validar: cada campo é lido uma vez só
+ * (um getter não muda de valor entre a validação e a cópia), só os campos
+ * próprios e enumeráveis de objetos simples entram, e uma lista é lida por
+ * índice (posição vazia vira undefined e é recusada). Outros objetos ficam como
+ * estão, para a validação recusá-los.
+ */
+function copiaCongelada(valor) {
+  if (Array.isArray(valor)) {
+    if (valor.length > MAXIMO_COPIA) throw new RangeError(`lista com ${valor.length} posições`);
+    const copia = [];
+    for (let indice = 0; indice < valor.length; indice += 1) copia.push(copiaCongelada(valor[indice]));
+    return Object.freeze(copia);
+  }
+  if (ehObjetoSimples(valor)) {
+    const copia = {};
+    for (const chave of Object.keys(valor)) copia[chave] = copiaCongelada(valor[chave]);
+    return Object.freeze(copia);
   }
   return valor;
 }
 
+const textoDoErro = (erro) => {
+  try {
+    return String(erro?.message ?? erro);
+  } catch {
+    return "erro sem descrição";
+  }
+};
+
 /**
- * Cria a função de validação pública de um formato.
- * Devolve `{ ok: true, valor }` (cópia congelada) ou `{ ok: false, erros }`.
+ * Cria a função de validação pública de um formato: copia o valor e valida a
+ * cópia. Devolve `{ ok: true, valor }` (a cópia, congelada) ou
+ * `{ ok: false, erros }`; nunca lança erro.
  */
 export function criarValidacao(nome, validar) {
   return (valor) => {
-    const erros = validar(valor, nome);
-    return erros.length === 0 ? { ok: true, valor: copiaCongelada(valor) } : { ok: false, erros };
+    let copia;
+    try {
+      copia = copiaCongelada(valor);
+    } catch (erro) {
+      return { ok: false, erros: [`${nome}: não foi possível ler o valor (${textoDoErro(erro)}).`] };
+    }
+    const erros = validar(copia, nome);
+    return erros.length === 0 ? { ok: true, valor: copia } : { ok: false, erros };
   };
 }

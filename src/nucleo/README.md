@@ -48,7 +48,7 @@ Um minijogo é um objeto `{ id, nome, jogar(estadoDoMes) }`; `id` é o nome da p
 | `README.md` | Este subíndice |
 | `ROADMAP.md` | Etapas do núcleo |
 | `contrato/index.js` | Contrato dos minijogos: formatos do estado do mês e do resultado, limites e validação |
-| `contrato/validacao.js` | Validadores próprios (inteiro, centavos, texto, lista, objeto) com mensagens em português |
+| `contrato/validacao.js` | Validadores próprios (inteiro, centavos, texto, lista, objeto) com mensagens em português; copia o valor (leitura única) e valida a cópia |
 | `regras/registro.js` | Registro dos minijogos: registra, lista e executa com o contrato |
 | `minijogos.js` | Lista dos minijogos do jogo (vazia até o primeiro minijogo) |
 | `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste`; `minijogo_exemplo.js` é o minijogo usado só nos testes |
