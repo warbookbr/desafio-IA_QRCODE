@@ -45,15 +45,15 @@ Um minijogo é um objeto `{ id, nome, jogar(estadoDoMes) }`; `id` é o nome da p
 
 Regras puras em `regras/`, valores e justificativas no [plano da etapa 2](planos/2026-12-10_etapa-2_o-mes.md). Dinheiro em centavos inteiros.
 
-1. `iniciarPartida({ semente })`: mês 1, saldo 0, saúde 60, energia 100, reserva 0 e dívida do cartão 0.
-2. `iniciarMes(inicio)`: a reserva rende, o saldo anterior (nunca negativo) recebe a renda (R$ 3.000,00), paga as contas fixas (R$ 1.595,00: aluguel, energia, água, gás, internet e celular, transporte) e o cartão (juros, fatura do rotativo e parcela; o que não couber vira parcelamento); cada movimento vira um lançamento. Início inválido lança `RangeError` com mensagem em português.
+1. `iniciarPartida({ semente })`: mês 1, saldo 0, saúde 60, energia 100, reserva 0, dívida do cartão 0 e a casa vazia.
+2. `iniciarMes(inicio)`: a reserva rende, o saldo anterior (nunca negativo) recebe a renda (R$ 3.000,00), paga as contas fixas (R$ 1.595,00: aluguel, energia, água, gás, internet e celular, transporte), recebe as vantagens da casa e paga o cartão (juros, fatura do rotativo e parcela; o que não couber vira parcelamento); cada movimento vira um lançamento. Início inválido lança `RangeError` com mensagem em português.
 3. `estadoParaMinijogo(mes)`: o estado do contrato, com uma semente própria do mês (`sementeDoMes`).
 4. `aplicarResultado(mes, resultado, { custoEnergia })`: valida pelo contrato e devolve `{ ok: true, mes }` com saldo, saúde e energia novos (a saúde fica entre 0 e 100, e a soma das variações do mês em ±20: o que passa é cortado e aparece no balanço) ou `{ ok: false, erros }`, sem mudar o mês. `custoEnergia` (padrão 0) é a energia que a partida gasta; sem energia para ela, o resultado é recusado.
-5. `guardarNaReserva(mes, valorCentavos)`: tira do saldo e põe na reserva de emergência (no máximo o saldo). `aplicarImprevisto(mes, { descricao, valorCentavos })`: uma despesa que sai do saldo. Os dois devolvem `{ ok, mes }` ou `{ ok: false, erros }`.
-6. `fecharMes(mes)`: fecha o mês e devolve o balanço (renda, contas, juros e fatura do cartão, gastos, ganhos, saldo final e situação, reserva, imprevistos, o fechamento, saúde e faixa, energia, o que mais pesou, resumos e lançamentos). Se o saldo final é negativo, a reserva cobre primeiro e só o resto vai para o cartão; a situação é `positivo`, `zerado`, `coberto_pela_reserva` ou `negativo`, com uma frase em `mensagemSituacao`.
-7. `inicioDoProximoMes(balanco)`: o mês seguinte herda o saldo que sobrou (nunca negativo), a saúde, a reserva e a dívida do cartão; a energia vem da faixa de saúde. Saldo negativo e saúde 0 não encerram o jogo.
+5. `guardarNaReserva(mes, valorCentavos)`: tira do saldo e põe na reserva de emergência (no máximo o saldo). `retirarDaReserva(mes, valorCentavos)`: o contrário, sem custo (no máximo a reserva). `aplicarImprevisto(mes, { descricao, valorCentavos })`: uma despesa que sai do saldo. `comprarMelhoria(mes, { id, forma })`: compra uma melhoria da casa à vista (`"a_vista"`, com o saldo) ou parcelada no cartão (`"parcelado"`). Todos devolvem `{ ok, mes }` ou `{ ok: false, erros }`.
+6. `fecharMes(mes)`: fecha o mês e devolve o balanço (renda, contas, juros e fatura do cartão, gastos, ganhos, saldo final e situação, reserva e retirado dela, imprevistos, o fechamento, saúde e faixa, energia, a casa (`melhorias`, `melhoriasCompradas`, `vantagensDaCasa` aplicadas, `parcelamentosDaCasa`, `parceladoDaCasaCentavos`, juros e parcelas da casa, `valorDasMelhoriasCentavos`), o que mais pesou, resumos e lançamentos). Se o saldo final é negativo, a reserva cobre primeiro e só o resto vai para o cartão; a situação é `positivo`, `zerado`, `coberto_pela_reserva` ou `negativo`, com uma frase em `mensagemSituacao`.
+7. `inicioDoProximoMes(balanco)`: o mês seguinte herda o saldo que sobrou (nunca negativo), a saúde, a reserva, a dívida do cartão, as melhorias da casa e os planos de parcelamento delas; a energia vem da faixa de saúde. Saldo negativo e saúde 0 não encerram o jogo.
 
-O mês segue em linha: cada versão do mês recebe uma ação só (resultado, reserva ou imprevisto) (o próximo vai para o mês devolvido), um mês fechado recusa resultados em qualquer versão e o mesmo resultado não é aplicado duas vezes. A aplicação é identificada pelo próprio objeto do resultado (cada partida gera um objeto novo, como a cópia que o registro devolve); o controle fica num `WeakMap` em `regras/mes.js`, fora do mês congelado, e um mês que não veio de `iniciarMes` ou `aplicarResultado` é recusado.
+O mês segue em linha: cada versão do mês recebe uma ação só (resultado, reserva, imprevisto ou compra) (o próximo vai para o mês devolvido), um mês fechado recusa resultados em qualquer versão e o mesmo resultado não é aplicado duas vezes. A aplicação é identificada pelo próprio objeto do resultado (cada partida gera um objeto novo, como a cópia que o registro devolve); o controle fica num `WeakMap` em `regras/mes.js`, fora do mês congelado, e um mês que não veio de `iniciarMes` ou `aplicarResultado` é recusado.
 
 Faixas de saúde: 0 a 39 ruim, 40 a 69 regular, 70 a 100 boa. Tudo o que as regras devolvem é congelado.
 
@@ -66,6 +66,24 @@ Regras puras em `regras/consequencias.js`, valores com fonte em `regras/valores_
 | Juros do cartão | O negativo que a reserva não cobre vira dívida do rotativo; no mês seguinte ela paga 15% (taxa média do rotativo, Banco Central, SGS 25477, outubro de 2026: 15,19% a.m.), arredondados para cima ao centavo, e a fatura é paga com o saldo. O rotativo dura um mês: o que não couber vira parcelamento a 9,5% ao mês (SGS 25478: 9,42%) em 12 parcelas fixas. Juros e encargos de uma dívida param em 100% do valor original (Lei 14.690/2023). Os pagamentos do cartão nunca deixam o saldo negativo. Se o mês fecha negativo de novo, a dívida nova já contém os juros: juros sobre juros |
 | Reserva de emergência | O jogador guarda do saldo; ela rende 0,7% ao mês (poupança, SGS 195, dezembro de 2026: 0,67%), para baixo ao centavo, e cobre o saldo negativo e os imprevistos antes do cartão |
 | Energia pela saúde | A faixa de saúde do fim do mês define a energia do mês seguinte: ruim 60, regular 80, boa 100. Uma partida de recuperação custa 20: cabem 3, 4 e 5 partidas |
+
+## A casa
+
+Regras puras em `regras/casa.js`, catálogo com a origem de cada número em `regras/valores_da_casa.js` e no [plano da etapa 4](planos/concluidos/2026-12-10_etapa-4_a-casa.md). O id de cada melhoria é o nome da âncora da peça 3D no nos-modelar.
+
+| Id | Melhoria | Preço | Vantagem por mês |
+|---|---|---|---|
+| `ancora-horta` | Horta em vasos | R$ 180,00 | R$ 20,00 a menos em verduras e temperos |
+| `ancora-fogao` | Fogão de 4 bocas com forno | R$ 899,00 | Saúde +1 (cozinhar em casa, Guia Alimentar) |
+| `ancora-mesa` | Mesa com 4 cadeiras | R$ 650,00 | Saúde +1 (comer em companhia, Guia Alimentar) |
+| `ancora-cama` | Colchão de casal novo | R$ 850,00 | Energia +20, até 100 |
+| `ancora-geladeira` | Geladeira frost-free duplex, classe A na etiqueta do Inmetro | R$ 2.499,00 | R$ 30,00 a menos (R$ 20,00 de energia e R$ 10,00 de comida que não estraga, estimativa) |
+
+- A vantagem vale do mês seguinte à compra em diante, no começo do mês: a economia é um lançamento `casa` (antes do cartão), a saúde e a energia não passam de 100 e só o bônus aplicado de fato aparece em `vantagensDaCasa` e conta no teto de ±20 do mês. Tetos por mês (`TETOS_DA_CASA`): R$ 50,00, saúde +2 e energia +20.
+- À vista: a compra não deixa o saldo negativo na hora (a regra vale no momento da ação; um gasto depois pode levar o mês ao vermelho, como qualquer gasto). Para pagar com a reserva, retira-se antes.
+- Parcelado: cada compra abre um plano próprio de 12 parcelas a 9,5% ao mês (`parcelamentosDaCasa`), sem mudar os outros planos nem o parcelamento da fatura; os juros de cada plano param em 100% do preço dele (Lei 14.690/2023, por dívida) e a 12ª parcela quita o que resta. A parcela que o saldo não cobre vai para o parcelamento da fatura da etapa 3. `custoDoParcelamento(preco)` mostra a parcela, a última, o total e os juros como o cartão cobra.
+- Retirar da reserva e guardar com parcelas pendentes são permitidos, sem custo; guardar tudo e gastar no vermelho dá o mesmo patrimônio de não guardar.
+- O balanço traz `melhorias`, `melhoriasCompradas`, `vantagensDaCasa`, os planos e os juros da casa, `retiradoDaReservaCentavos` e `valorDasMelhoriasCentavos`; o patrimônio continua financeiro e desconta o parcelado da casa.
 
 ## Arquivos
 
@@ -81,9 +99,12 @@ Regras puras em `regras/consequencias.js`, valores com fonte em `regras/valores_
 | `regras/balanco.js` | Balanço do fim do mês: entradas, saídas, cartão, reserva, imprevistos, saldo, situação, fechamento, saúde, energia e o que mais pesou |
 | `regras/valores_das_consequencias.js` | Juros do rotativo, rendimento da reserva, energia por faixa e custo da partida, com a origem de cada número |
 | `regras/consequencias.js` | Juros do cartão e rendimento da reserva em centavos inteiros, energia pela saúde, partidas que cabem e o fechamento do negativo (reserva antes do cartão) |
+| `regras/valores_da_casa.js` | Catálogo da casa (id da âncora, preço e vantagem de cada melhoria, com a origem) e os tetos das vantagens |
+| `regras/casa.js` | Vantagens da casa com os tetos, conferência das melhorias e dos planos, compra à vista ou parcelada, cobrança das parcelas por plano e custo do parcelamento |
 | `regras/saude.js` | Escala da saúde (0 a 100, sem passar dos limites) e faixas ruim, regular e boa |
-| `robos/robos_do_mes.js` | Robôs do mês (gastador sem planejamento, equilibrado e poupador): recebem os mesmos sorteios e só a regra de decisão muda; jogam vários meses com semente, com imprevistos opcionais por mês; o poupador guarda a reserva; depois das compras, jogam as partidas de recuperação que a energia permite; eval em `testes/robos_do_mes.test.js` |
-| `robos/eval.js` | Eval do núcleo para `npm run evals` (`tools/evals.mjs`): adaptador fino sobre os robôs do mês (e `sementeDoMes`, para ler os sorteios) que mede os invariantes do teste dos robôs com limites em contagem de meses, fração de partidas e margem em fração da renda |
+| `robos/robos_do_mes.js` | Robôs do mês (gastador sem planejamento, equilibrado e poupador): recebem os mesmos sorteios e só a regra de decisão muda; jogam vários meses com semente, com imprevistos opcionais por mês; o poupador guarda a reserva; depois das compras, jogam as partidas de recuperação que a energia permite; o robô também recebe a casa e pode retirar da reserva e comprar melhorias; `imprevistoDoMes` troca a geladeira quebrada por outro imprevisto enquanto a geladeira está na garantia; eval em `testes/robos_do_mes.test.js` |
+| `robos/robos_da_casa.js` | Robôs da casa (apressado, que compra tudo no cartão no mês 1, e paciente, que junta e compra à vista) e os de controle (cartão sem a geladeira, uma por mês, à vista sem reserva, não guarda e não compra); eval em `testes/robos_da_casa.test.js`, numa grade de cenários de 24 meses |
+| `robos/eval.js` | Eval do núcleo para `npm run evals` (`tools/evals.mjs`): adaptador fino sobre os robôs do mês (e `sementeDoMes`, para ler os sorteios) que mede os invariantes do teste dos robôs com limites em contagem de meses, fração de partidas e margem em fração da renda, e as métricas de dinheiro dos robôs da casa (juros sobre o preço, cesta comprada, patrimônio mais a casa no mês 24) |
 | `minijogos.js` | Lista dos minijogos do jogo (vazia até o primeiro minijogo) |
 | `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste`; `minijogo_exemplo.js` é o minijogo usado só nos testes |
 | `planos/` | Planos das etapas; os concluídos vão para `planos/concluidos/` |

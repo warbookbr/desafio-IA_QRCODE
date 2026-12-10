@@ -13,16 +13,23 @@
 // (guardarNaReserva), o negativo do gastador vira dívida do cartão com juros, a
 // saúde de cada um define a energia do mês seguinte e `jogarMeses` aceita
 // imprevistos por mês, para mostrar a reserva evitando o cartão.
+//
+// Com a casa (etapa 4), o robô também recebe a casa (reserva e melhorias) e pode
+// devolver ações da casa (retirar da reserva e comprar melhorias), feitas depois
+// de guardar e antes das compras; os robôs da casa ficam em robos_da_casa.js.
 import { criarAleatorio } from "../../compartilhado/regras/aleatorio.js";
 import {
   aplicarImprevisto,
   aplicarResultado,
+  comprarMelhoria,
   estadoParaMinijogo,
   fecharMes,
   guardarNaReserva,
   iniciarMes,
   iniciarPartida,
   inicioDoProximoMes,
+  retirarDaReserva,
+  sementeDoMes,
 } from "../regras/mes.js";
 import { partidasQueCabem } from "../regras/consequencias.js";
 import { VALORES_DAS_CONSEQUENCIAS } from "../regras/valores_das_consequencias.js";
@@ -62,7 +69,7 @@ function resultado(produto, valorCentavos, variacaoSaude, resumo) {
 }
 
 /** Cesta comprada: a saúde vai de -3 (nada) a +3 (cesta completa), pela parte comprada. */
-function cesta(pagoCentavos, precoCestaCentavos) {
+export function cesta(pagoCentavos, precoCestaCentavos) {
   const parte = pagoCentavos / precoCestaCentavos;
   const porcento = Math.round(parte * 100);
   return resultado("Cesta do mês", pagoCentavos, Math.round(parte * 6) - 3, `Comprou ${porcento}% da cesta do mês.`);
@@ -92,8 +99,36 @@ function recuperacao() {
 /** Imprevisto do cenário dos robôs: um eletrodoméstico quebrado, exemplo do Caderno de Educação Financeira do Banco Central. */
 export const IMPREVISTO_DOS_ROBOS = Object.freeze({ descricao: "A geladeira quebrou.", valorCentavos: 60000 });
 
-// Cada robô devolve { guardarCentavos, resultados }: quanto guarda na reserva
-// antes de comprar e os resultados das compras, na ordem.
+/** Imprevistos de mesmo valor para quando a geladeira quebrada não cabe (geladeira nova, na garantia). */
+export const IMPREVISTOS_NO_LUGAR_DA_GELADEIRA = Object.freeze(
+  [
+    { descricao: "O telhado precisou de conserto.", valorCentavos: 60000 },
+    { descricao: "Remédio que o posto de saúde não tinha.", valorCentavos: 60000 },
+    { descricao: "O celular de trabalho quebrou.", valorCentavos: 60000 },
+  ].map((i) => Object.freeze(i)),
+);
+
+/** Meses em que uma geladeira comprada não quebra: a garantia comum de fábrica, de um ano. */
+export const GARANTIA_DA_GELADEIRA_MESES = 12;
+
+/**
+ * O imprevisto que de fato acontece no mês: "a geladeira quebrou" não cai em
+ * quem comprou a geladeira há menos de 12 meses; no lugar, um dos outros, de
+ * forma determinística pela semente do mês. `compradasNoMes` é `{ id: mês }`.
+ */
+export function imprevistoDoMes(imprevisto, { semente, mes, compradasNoMes }) {
+  const compra = compradasNoMes["ancora-geladeira"];
+  const naGarantia = compra !== undefined && mes - compra < GARANTIA_DA_GELADEIRA_MESES;
+  if (imprevisto.descricao !== IMPREVISTO_DOS_ROBOS.descricao || !naGarantia) return { ...imprevisto };
+  const opcoes = IMPREVISTOS_NO_LUGAR_DA_GELADEIRA;
+  return { ...opcoes[Math.abs(sementeDoMes(semente, mes)) % opcoes.length] };
+}
+
+// Cada robô recebe (estado do minijogo, sorteio do mês, casa) e devolve
+// { guardarCentavos, resultados, acoesDaCasa? }: quanto guarda na reserva antes
+// de comprar, os resultados das compras, na ordem, e as ações da casa
+// ({ retirarCentavos } ou { comprar: { id, forma } }). A casa é
+// { reservaCentavos, melhorias }, no começo do mês.
 
 /** Compra a cesta inteira, todos os lanches e o passeio, sem olhar o saldo. */
 function gastador(_estado, sorteio) {
@@ -135,27 +170,36 @@ function exigir(aplicado) {
  * `saldoInicialCentavos` muda o saldo antes da primeira renda,
  * `dividaInicialCentavos` começa a partida com dívida no cartão, `valores` troca a renda e as contas e `imprevistos` traz um
  * imprevisto por número do mês (`{ 4: IMPREVISTO_DOS_ROBOS }`), que chega depois
- * das compras. Depois das compras, o robô joga as partidas de recuperação que a
- * energia do mês permite, pagando o custo de energia. Lança erro se alguma ação do robô for recusada.
+ * das compras (a geladeira na garantia não quebra: imprevistoDoMes). Depois das compras, o robô joga as partidas de recuperação que a
+ * energia do mês permite, pagando o custo de energia; com `comRecuperacao: false`,
+ * não joga (o eval da casa usa para medir a saúde que vem só do dinheiro). Lança erro se alguma ação do robô for recusada.
  */
 export function jogarMeses(
   robo,
-  { semente, meses, saldoInicialCentavos = 0, dividaInicialCentavos = 0, valores = VALORES_DO_MES, imprevistos = {} },
+  { semente, meses, saldoInicialCentavos = 0, dividaInicialCentavos = 0, valores = VALORES_DO_MES, imprevistos = {}, comRecuperacao = true },
 ) {
   const balancos = [];
+  const compradasNoMes = {};
   let inicio = { ...iniciarPartida({ semente }), saldoCentavos: saldoInicialCentavos };
   if (dividaInicialCentavos > 0) inicio = { ...inicio, dividaCartaoCentavos: dividaInicialCentavos, dividaOriginalCentavos: dividaInicialCentavos };
   for (let i = 0; i < meses; i += 1) {
     let mes = iniciarMes(inicio, valores);
     const estado = estadoParaMinijogo(mes);
-    const { guardarCentavos, resultados } = robo(estado, sortearMes(estado.semente));
+    const casa = { reservaCentavos: mes.reservaCentavos, melhorias: mes.melhorias };
+    const { guardarCentavos, resultados, acoesDaCasa = [] } = robo(estado, sortearMes(estado.semente), casa);
     if (guardarCentavos > 0) mes = exigir(guardarNaReserva(mes, guardarCentavos));
+    for (const acao of acoesDaCasa) {
+      mes = exigir(acao.comprar ? comprarMelhoria(mes, { ...acao.comprar }) : retirarDaReserva(mes, acao.retirarCentavos));
+    }
     for (const resultado of resultados) mes = exigir(aplicarResultado(mes, resultado));
     const { custoEnergia } = PARTIDA_DE_RECUPERACAO;
-    for (let partida = partidasQueCabem(mes.energia, custoEnergia); partida > 0; partida -= 1) {
+    for (let partida = comRecuperacao ? partidasQueCabem(mes.energia, custoEnergia) : 0; partida > 0; partida -= 1) {
       mes = exigir(aplicarResultado(mes, recuperacao(), { custoEnergia }));
     }
-    if (Object.hasOwn(imprevistos, mes.mes)) mes = exigir(aplicarImprevisto(mes, { ...imprevistos[mes.mes] }));
+    for (const compra of mes.melhoriasCompradas) compradasNoMes[compra.id] = mes.mes;
+    if (Object.hasOwn(imprevistos, mes.mes)) {
+      mes = exigir(aplicarImprevisto(mes, imprevistoDoMes(imprevistos[mes.mes], { semente, mes: mes.mes, compradasNoMes })));
+    }
     const balanco = fecharMes(mes);
     balancos.push(balanco);
     inicio = inicioDoProximoMes(balanco);
