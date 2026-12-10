@@ -61,7 +61,7 @@ html.tela-mundo #jogo canvas { cursor: grab; touch-action: none; }
 .icone svg { width: 100%; height: 100%; }
 
 /* Botões */
-.interface button { font: inherit; color: inherit; -webkit-user-select: none; user-select: none; }
+:where(.interface) button { font: inherit; color: inherit; -webkit-user-select: none; user-select: none; }
 .botao {
   display: inline-flex;
   align-items: center;
@@ -160,8 +160,8 @@ html.tela-mundo #jogo canvas { cursor: grab; touch-action: none; }
   position: absolute;
   left: 0;
   top: 0;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: 3px solid var(--cor-superficie);
   border-radius: 50% 50% 50% 8px;
   background: var(--cor-destaque);

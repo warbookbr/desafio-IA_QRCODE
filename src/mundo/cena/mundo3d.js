@@ -223,7 +223,7 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   async function remontar(id, nivel) {
     const encaixe = encaixePorId(id);
     const grupo = grupos.get(id);
-    if (modelos) await modelos.montar(grupo, encaixe, nivel, niveisAtuais);
+    if (modelos) await modelos(grupo, encaixe, nivel, niveisAtuais);
     else {
       for (const antigo of [...grupo.children]) grupo.remove(antigo);
       grupo.add(criarForma(encaixe, nivel, niveisAtuais));

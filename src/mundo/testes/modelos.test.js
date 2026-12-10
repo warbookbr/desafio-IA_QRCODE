@@ -14,7 +14,7 @@ const glbFalso = (nomeDoMaterial) => {
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 };
 
-const MANIFESTO = { versao: 1, pecas: [{ peca: "jogo-cerca-n2" }, { peca: "jogo-carro-velho" }, { peca: "jogo-casa-jogador" }] };
+const MANIFESTO = { versao: 1, pecas: [{ peca: "jogo-cerca-n2" }, { peca: "jogo-carro-n1" }, { peca: "jogo-casa-jogador" }] };
 
 function preparar() {
   const buscar = vi.fn(async (arquivo) => glbFalso(arquivo.startsWith("casa") ? "parede-interna" : "madeira"));
@@ -30,7 +30,7 @@ const malhas = (objeto) => {
 describe("troca pelo GLB", () => {
   it("a cerca de nível 2 e o carro trocam pelo GLB no mesmo lugar e giro", async () => {
     const { carregar, disponiveis } = preparar();
-    for (const [id, nivel, arquivo] of [["cerca-direita-03", 2, "cerca-n2.glb"], ["carro", 1, "carro-velho.glb"]]) {
+    for (const [id, nivel, arquivo] of [["cerca-direita-03", 2, "cerca-n2.glb"], ["carro", 1, "carro-n1.glb"]]) {
       const encaixe = encaixePorId(id);
       const grupo = criarEncaixe(encaixe, nivel);
       const fonte = await montarConteudo(grupo, encaixe, nivel, { disponiveis, carregar });
@@ -85,7 +85,7 @@ describe("troca pelo GLB", () => {
     const encaixe = encaixePorId("carro");
     const grupo = criarEncaixe(encaixe);
     const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const fonte = await montarConteudo(grupo, encaixe, 1, { disponiveis: new Set(["carro-velho.glb"]), carregar: async () => Promise.reject(new Error("falhou")) });
+    const fonte = await montarConteudo(grupo, encaixe, 1, { disponiveis: new Set(["carro-n1.glb"]), carregar: async () => Promise.reject(new Error("falhou")) });
     expect(fonte).toBe("forma-simples");
     expect(grupo.children[0].name).toBe("forma-simples");
     aviso.mockRestore();

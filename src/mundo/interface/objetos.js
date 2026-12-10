@@ -51,7 +51,7 @@ export function montarObjetos(raiz, { retangulo, aoAbrir, aoFocar, ancora }) {
     }
     for (const marcador of marcadores.children) {
       const p = ancora(marcador.dataset.objeto);
-      marcador.style.transform = `translate(${Math.round(p.x - 18)}px, ${Math.round(p.y - 52)}px)`;
+      marcador.style.transform = `translate(${Math.round(p.x - 22)}px, ${Math.round(p.y - 60)}px)`;
     }
   }
 

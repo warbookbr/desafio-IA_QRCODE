@@ -13,8 +13,8 @@ const REGIAO = { x: [-10.4, 10.4], z: [-8.4, 9.9] };
 const CORES = {
   patio: "grama", "casa-jogador": "branco-quente", cerca: "madeira", "cerca-canto": "madeira", portao: "azul",
   caminho: "pedra-clara", calcada: "pedra-clara", "canteiro-vazio": "terra", "canteiro-horta": "folha",
-  "carro-velho": "amarelo", arvore: "folha-escura", arbusto: "folha-escura", geladeira: "eletro-velho", fogao: "eletro-velho-sombra",
-  mesa: "madeira-clara", cama: "lilas", sofa: "bege", porta: "madeira", janela: "agua",
+  carro: "amarelo", "carro-velho": "amarelo", arvore: "folha-escura", arbusto: "folha-escura", geladeira: "eletro-velho", fogao: "eletro-velho-sombra",
+  mesa: "madeira-clara", cama: "lilas", sofa: "bege", porta: "madeira", janela: "agua", "janela-pequena": "agua",
 };
 const LISTA_AO_LADO = 320;
 

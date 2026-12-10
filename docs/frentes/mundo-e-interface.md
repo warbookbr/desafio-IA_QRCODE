@@ -9,4 +9,6 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | 3 | Menu, começo do jogo com dificuldade, metas e tutorial do primeiro mês | Etapa 2, Núcleo 7 | A fazer | — |
 | 4 | Peças finais do Modelar nos encaixes, animações e efeitos (peça nova aparecendo, mês virando) | Etapa 2, Modelos 3D 2 | A fazer | — |
 
+**Guia de interface:** [mundo-e-interface-guia.md](mundo-e-interface-guia.md) (tipografia, cores, botões, balões e ícones; os minijogos seguem o mesmo guia).
+
 **Pronta quando:** o jogador entende o que fazer sem ler instrução longa, tudo cabe na tela sem rolagem no celular e no computador, e trocar a forma simples pela peça final não muda nada além do visual.

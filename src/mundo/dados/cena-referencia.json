@@ -173,7 +173,7 @@
   },
   {
    "id": "carro",
-   "peca": "carro-velho.glb",
+   "peca": "carro-n1.glb",
    "pos": [
     7.0,
     0,
@@ -181,11 +181,11 @@
    ],
    "rotY": 0,
    "tamanho": [
-    1.6,
-    1.45,
-    3.6
+    1.84,
+    1.51,
+    4.11
    ],
-   "nota": "frente para +z, estacionado no lado direito do pátio",
+   "nota": "frente para +z; carro-n1/n2/n3.glb pelo gerador carro-lowpoly; n1 1,84 x 4,11 m, altura 1,51 m",
    "grupo": "casa"
   },
   {

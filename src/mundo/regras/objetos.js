@@ -24,7 +24,7 @@ const DEFINICOES = [
   { id: "janelas", nome: "Janelas", alvos: idsQueComecamCom("janela-"), grupo: true, foco: "janela-1" },
   { id: "parede-interna", nome: "Paredes de dentro", alvos: ["parede-interna"], ponto: [0, 2.3, -2.55], interior: true },
   { id: "piso", nome: "Piso", alvos: ["piso"], ponto: [1.6, 0.1, 1.2], interior: true },
-  { id: "rodape", nome: "Rodapé", alvos: ["rodape"], ponto: [-3.3, 0.2, -1.6] },
+  { id: "rodape", nome: "Rodapé", alvos: ["rodape"], ponto: [-3.3, 0.2, 0.2] },
   { id: "canteiro", nome: "Canteiro", alvos: ["canteiro-1", "canteiro-2"], foco: "canteiro-2", melhoravel: false },
   { id: "carro", nome: "Carro", alvos: ["carro"], melhoravel: false },
   { id: "cerca", nome: "Cerca", alvos: [...idsQueComecamCom("cerca-")], grupo: true, foco: "cerca-frente-09" },

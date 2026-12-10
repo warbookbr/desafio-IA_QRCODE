@@ -1,0 +1,76 @@
+# Guia de interface do jogo
+
+Como a interface do jogo se parece e se comporta. Vale para a tela do mundo (`src/mundo/`) e para os minijogos, que seguem este guia para parecerem o mesmo jogo. As cores saem todas da paleta v2 do Modelar (`src/mundo/dados/paleta-v2.json`); os valores vivem em código, num lugar só: `src/mundo/regras/tema.js` (cores) e `src/mundo/interface/estilos/base.css` (medidas). Se mudar algo aqui, mude lá também, e o contrário.
+
+Regra geral: **o mundo ocupa a tela inteira e a interface fica por cima dele, pequena e arredondada**. Nada de página com rolagem: tudo cabe na tela de 360x640 até 1920x1080.
+
+## Tipografia
+
+- Fonte: **Nunito** 700 e 800 (SIL Open Font License 1.1), copiada em `src/mundo/interface/fontes/nunito/` com `LICENSE` e `terceiros.json` (regra 10 do AGENTS). Se ela não carregar, a pilha cai em `ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`.
+- Pesos: 800 em títulos, números e botões; 700 no texto corrido. Não use peso abaixo de 700 por cima do mundo (fica fino sobre a cena).
+
+| Uso | Variável | Tamanho |
+|---|---|---|
+| Detalhe de botão, legenda, aviso pequeno | `--t-pequeno` | 13 px |
+| Texto de balão e de botão | `--t-base` | 15 px |
+| Números da barra no celular | `--t-medio` | 17 px |
+| Título de balão e de cartão | `--t-titulo` | 20 px |
+| Título de diálogo grande | `--t-grande` | 24 px |
+
+## Cores
+
+Todas da paleta v2, menos o branco puro (`#FFFFFF`) do texto sobre azul e do anel de foco. Texto sobre fundo tem contraste de pelo menos 4,5:1; o teste `src/mundo/testes/cores.test.js` confere cada par.
+
+| Papel | Variável CSS | Cor da paleta | Hex |
+|---|---|---|---|
+| Fundo de balão, barra e cartão | `--cor-superficie` | branco-quente | `#F5F2EB` |
+| Fundo de botão secundário, faixas | `--cor-superficie-suave` | creme | `#E9E0CE` |
+| Borda | `--cor-borda` | bege | `#D3C2A3` |
+| Texto | `--cor-texto` | carvao | `#2C2B2D` |
+| Texto de apoio (nível, detalhe) | `--cor-texto-suave` | madeira-escura | `#634632` |
+| Botão primário | `--cor-primario` / `--cor-primario-escuro` | azul / azul-escuro | `#3D6FC4` / `#2E4C80` |
+| Urgente | `--cor-urgente` | telha-escura | `#86453A` |
+| Destaque (objeto em foco, lembrete) | `--cor-destaque` | amarelo | `#DDB04E` |
+| Ganho / perda | `--cor-positivo` / `--cor-negativo` | folha-escura / vermelho | `#3A5A38` / `#BE544F` |
+| Medidores: dinheiro, saúde, energia, bem-estar, reserva | `--cor-dinheiro` ... | folha, vermelho, amarelo, lilas, azul | |
+
+Nunca use cor fora da paleta. Para um tom mais claro, use a cor clara vizinha da paleta (creme, agua-clara, grama-clara), não uma transparência inventada; a única transparência é o vidro da barra (`--vidro`, branco-quente a 92%).
+
+## Cantos, sombras e espaços
+
+- Cantos: `--raio-p` 12 px (chips, alvos da planta), `--raio-m` 16 px (botões, caixas internas), `--raio-g` 22 px (balões, barra, diálogos). Pílula (`999px`) só em chip e contador.
+- Sombras: `--sombra-1` (barra, botões flutuantes, chips) e `--sombra-2` (balão, diálogo). Sombra sempre para baixo, em carvão com pouca opacidade.
+- Espaços: passos de 4 px (`--esp-1` 4, `--esp-2` 8, `--esp-3` 12, `--esp-4` 16, `--esp-5` 24). Margem da tela: 12 px no celular, 16 px no computador.
+- Alvo de toque: no mínimo **44 x 44 px** (`--alvo`), inclusive ícones e o marcador "!".
+
+## Botões
+
+- **Primário**: fundo azul, texto branco, sombra interna azul-escuro embaixo (parece apertável). Um por balão ou diálogo, para a ação principal ("Melhorar", "Começar o mês 2").
+- **Secundário**: fundo creme, texto carvão, borda bege. Para as outras escolhas e "Fechar".
+- **Ícone**: 44 px, fundo transparente ou creme; sempre com `aria-label`.
+- **Avançar semana**: o maior botão da tela, embaixo à direita, primário, com uma linha de detalhe ("Para a semana 3"). Desligado enquanto o jogo está pausado.
+- Texto do botão: verbo + objeto e, se custa, o preço entre parênteses: "Melhorar todos (R$ 900)". A segunda linha explica o que acontece ("Nível 2: Reta e pintada") ou o que falta ("Faltam R$ 1.200").
+- Foco do teclado: anel duplo (branco 3 px + carvão 3 px, `--anel-foco`), visível sobre qualquer fundo.
+
+## Balões
+
+- **Balão de objeto**: preso ao objeto, com a seta apontando para ele, e segue o objeto quando a câmera anda. Abre acima do objeto; se não couber, o mundo desce o necessário (na hora, sem animação com movimento reduzido). Tem título, uma ou duas linhas, até três botões e o "x" de fechar. Objetos melhoráveis mostram o nível ("Nível 1 de 3 · Velha", com três tracinhos) e, em grupos (cerca, janelas), "Melhorar este" e "Melhorar todos".
+- **Urgente**: no centro, por cima de um véu escuro, com a etiqueta "Urgente · o jogo está pausado" em telha-escura. Não fecha com Esc nem tocando fora: só escolhendo. O jogo para enquanto ele está aberto.
+- **Cartão** (balanço do mês): no centro, com as linhas de dinheiro, três medidores e uma frase curta; um botão primário para seguir.
+- Esc fecha balão, menu e cartão; o foco volta para quem abriu.
+
+## Ícones
+
+Ícones próprios em SVG (`src/mundo/interface/icones.js`), traço de 2 px arredondado, 24 px, na cor do texto ou branco sobre um círculo da cor do medidor. Um ícone por medidor (cifrão, coração, raio, rosto, cofre), mais calendário, menu, sino, som, fechar, avançar e melhorar. Ícone sozinho sempre tem nome acessível.
+
+## Barra do topo
+
+Uma faixa fina e arredondada: à esquerda "Mês 1 · Semana 2" com quatro pontinhos das semanas, no meio os cinco medidores (ícone + número, com barrinha nos de 0 a 100), à direita menu e som. No celular vira duas linhas (tempo e botões em cima, medidores embaixo). Os números ficam numa região `aria-live` para o leitor de tela ouvir o que mudou. O sino dos lembretes fica logo abaixo, à esquerda, com o contador.
+
+## Sem WebGL
+
+O mundo vira uma planta vista de cima, com as mesmas peças e os mesmos objetos tocáveis, e uma lista de objetos (ao lado no computador, embaixo no celular). A barra, os balões e os diálogos são os mesmos. Uma faixa avisa "Sem gráficos 3D (WebGL)".
+
+## Exemplos
+
+Capturas em 2x, fora do git (geradas na etapa 1 do mundo, na pasta de rascunho da sessão): visão geral, balão da geladeira, balão da cerca, urgente, balanço e menu, no computador (1280x720) e no celular (390x844), e as mesmas telas sem WebGL. Para gerar de novo, suba o build (`npm run build` e `npx vite preview`) e abra nos dois tamanhos.

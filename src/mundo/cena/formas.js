@@ -22,6 +22,7 @@ const CONSTRUTORES = {
   patio,
   "canteiro-vazio": (t, n, o) => canteiro(t, n, { ...o, horta: false }),
   "canteiro-horta": (t, n, o) => canteiro(t, n, { ...o, horta: true }),
+  carro,
   "carro-velho": carro,
   arvore,
   arbusto,
@@ -35,6 +36,7 @@ const CONSTRUTORES = {
   sofa,
   porta,
   janela,
+  "janela-pequena": janela,
   rodape,
 };
 
