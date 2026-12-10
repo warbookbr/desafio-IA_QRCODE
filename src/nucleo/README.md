@@ -104,6 +104,8 @@ Regras puras em `regras/casa.js`, catálogo com a origem de cada número em `reg
 | `regras/valores_do_equilibrio.js` | Parte mínima da cesta (70% da referência) e a saúde que o mês perde sem comida, com a origem (núcleo 5) |
 | `regras/equilibrio_da_saude.js` | Equilíbrio da saúde: a recuperação só devolve o que o mês tirou e a cesta abaixo de 70% da referência tira saúde |
 | `regras/semanas.js` | As 4 semanas do mês e a energia do mês dividida em parcelas semanais (núcleo 5) |
+| `regras/valores_do_bem_estar.js` | Bem-estar inicial e os efeitos do começo do mês (mesa, dívida do cartão, coisa quebrada sem conserto), com a origem (núcleo 5) |
+| `regras/bem_estar.js` | Bem-estar: faixas, soma sem sair da escala e o que o começo do mês faz nele |
 | `regras/saude.js` | Escala da saúde (0 a 100, sem passar dos limites) e faixas ruim, regular e boa |
 | `robos/robos_do_mes.js` | Robôs do mês (gastador sem planejamento, equilibrado e poupador): recebem os mesmos sorteios e só a regra de decisão muda; jogam vários meses com semente, com imprevistos opcionais por mês; o poupador guarda a reserva; depois das compras, jogam as partidas de recuperação que a energia permite; o robô também recebe a casa e pode retirar da reserva e comprar melhorias; `imprevistoDoMes` troca a geladeira quebrada por outro imprevisto enquanto a geladeira está na garantia; eval em `testes/robos_do_mes.test.js` |
 | `robos/robos_da_casa.js` | Robôs da casa (apressado, que compra tudo no cartão no mês 1, e paciente, que junta e compra à vista) e os de controle (cartão sem a geladeira, uma por mês, à vista sem reserva, não guarda e não compra); eval em `testes/robos_da_casa.test.js`, numa grade de cenários de 24 meses |

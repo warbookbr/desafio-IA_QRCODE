@@ -10,15 +10,17 @@
 // 5) também: a partida de recuperação (a que gasta energia) só devolve o que o
 // mês tirou, e no fechamento a cesta abaixo de 70% da referência tira saúde
 // (regras em equilibrio_da_saude.js), sempre dentro do teto de ±20 do mês.
-import { ESCALA, LIMITE_VARIACAO_SAUDE_MES, TAMANHO_MAXIMO_RESUMO, VERSAO_CONTRATO, validarEstadoDoMes, validarResultado } from "../contrato/index.js";
+import { ESCALA, LIMITE_VARIACAO_BEM_ESTAR_MES, LIMITE_VARIACAO_SAUDE_MES, TAMANHO_MAXIMO_RESUMO, VERSAO_CONTRATO, validarEstadoDoMes, validarResultado } from "../contrato/index.js";
 import { centavos, criarValidacao, inteiro, lista, objeto, texto } from "../contrato/validacao.js";
 import { montarBalanco } from "./balanco.js";
+import { bemEstarNoComecoDoMes, somarBemEstar } from "./bem_estar.js";
 import { cobrarParcelasDaCasa, compraDeMelhoria, errosDasMelhorias, errosDosParcelamentos, vantagensDaCasa } from "./casa.js";
 import { CESTA_DE_REFERENCIA_CENTAVOS, cestaMinimaCentavos, ganhoDaRecuperacao, saudePelaCesta, valorDosItens } from "./equilibrio_da_saude.js";
 import { cobrarCartao, fecharNegativo, parcelaDoParcelamento, percentual, rendimentoDaReserva } from "./consequencias.js";
 import { energiaDasSemanas, SEMANAS_DO_MES } from "./semanas.js";
 import { somarSaude } from "./saude.js";
 import { VALORES_DAS_CONSEQUENCIAS } from "./valores_das_consequencias.js";
+import { BEM_ESTAR_INICIAL, VALORES_DO_BEM_ESTAR } from "./valores_do_bem_estar.js";
 import { ENERGIA_INICIAL, SAUDE_INICIAL, VALORES_DO_MES } from "./valores_do_mes.js";
 
 const validarInicio = criarValidacao(
@@ -31,6 +33,9 @@ const validarInicio = criarValidacao(
     saldoCentavos: centavos({ minimo: 0 }),
     saude: inteiro(ESCALA),
     energia: inteiro(ESCALA),
+    // Bem-estar e coisas quebradas sem conserto (núcleo 5); opcionais no início.
+    bemEstar: inteiro(ESCALA),
+    quebradosSemConserto: inteiro({ minimo: 0, maximo: VALORES_DO_BEM_ESTAR.quebrado.maximo }),
     reservaCentavos: centavos({ minimo: 0 }),
     dividaCartaoCentavos: centavos({ minimo: 0 }),
     parceladoCentavos: centavos({ minimo: 0 }),
@@ -70,6 +75,12 @@ function errosDoCartao({ dividaCartaoCentavos, parceladoCentavos, parcelaCentavo
   if (parceladoCentavos > 0 && parcelaCentavos === 0) erros.push("cartão: há parcelado sem parcela.");
   return erros;
 }
+
+/** Teto do mês: a soma das variações de saúde aplicadas fica em ±LIMITE_VARIACAO_SAUDE_MES; o que passa é cortado. */
+const noTetoDoMes = (variacao) => Math.min(LIMITE_VARIACAO_SAUDE_MES, Math.max(-LIMITE_VARIACAO_SAUDE_MES, variacao));
+
+/** O mesmo teto para o bem-estar (núcleo 5): ±LIMITE_VARIACAO_BEM_ESTAR_MES. */
+const noTetoDoBemEstar = (variacao) => Math.min(LIMITE_VARIACAO_BEM_ESTAR_MES, Math.max(-LIMITE_VARIACAO_BEM_ESTAR_MES, variacao));
 
 const validarGuardar = criarValidacao("valorCentavos", centavos({ minimo: 1 }));
 const validarImprevisto = criarValidacao(
@@ -121,6 +132,8 @@ export function iniciarPartida({ semente }) {
     saldoCentavos: 0,
     saude: SAUDE_INICIAL,
     energia: ENERGIA_INICIAL,
+    bemEstar: BEM_ESTAR_INICIAL,
+    quebradosSemConserto: 0,
     reservaCentavos: 0,
     dividaCartaoCentavos: 0,
     parceladoCentavos: 0,
@@ -153,9 +166,10 @@ export function sementeDoMes(semente, mes) {
  * (renda e contas em centavos inteiros) forem inválidos.
  */
 export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
-  const validado = validarInicio({ melhorias: [], parcelamentosDaCasa: [], ...inicio });
+  const validado = validarInicio({ melhorias: [], parcelamentosDaCasa: [], bemEstar: BEM_ESTAR_INICIAL, quebradosSemConserto: 0, ...inicio });
   if (!validado.ok) throw new RangeError(`Início do mês inválido:\n${validado.erros.join("\n")}`);
-  const { mes, semente, saldoCentavos, saude, energia, reservaCentavos, melhorias, parcelamentosDaCasa, ...cartaoAntes } = validado.valor;
+  const { mes, semente, saldoCentavos, saude, energia, bemEstar, quebradosSemConserto, reservaCentavos, melhorias, parcelamentosDaCasa, ...cartaoAntes } =
+    validado.valor;
   const errosCartao = [...errosDoCartao(cartaoAntes), ...errosDasMelhorias(melhorias), ...errosDosParcelamentos(parcelamentosDaCasa, melhorias)];
   if (errosCartao.length > 0) throw new RangeError(`Início do mês inválido:\n${errosCartao.join("\n")}`);
   const valoresValidados = validarValores(valoresDoMes);
@@ -199,6 +213,10 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
   if (!Number.isSafeInteger(saldoDepois) || !Number.isSafeInteger(reservaDepois)) {
     throw new RangeError(`Início do mês inválido: o saldo ficaria grande demais para ser exato em centavos (${saldoDepois}).`);
   }
+  // O bem-estar do começo do mês, pelo estado que chegou (antes de pagar o
+  // cartão): a mesa, a dívida e as coisas quebradas, dentro do teto do mês.
+  const comeco = bemEstarNoComecoDoMes({ melhorias, parcelamentosDaCasa, quebradosSemConserto, ...cartaoAntes });
+  const bemEstarDepois = somarBemEstar(bemEstar, noTetoDoBemEstar(comeco.total));
   // A energia do mês chega em 4 parcelas, uma por semana (semanas.js).
   const energiaPorSemana = energiaDasSemanas(energiaComCasa);
   return registrar(congelar({
@@ -213,6 +231,13 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
     energiaPorSemana,
     energia: energiaPorSemana[0],
     energiaGasta: 0,
+    bemEstarInicial: bemEstar,
+    bemEstar: bemEstarDepois,
+    // Como na saúde, só o aplicado de fato conta no teto do mês.
+    variacaoBemEstarDoMes: bemEstarDepois - bemEstar,
+    bemEstarNoComecoDoMes: { casa: comeco.casa, divida: comeco.divida, quebrados: comeco.quebrados },
+    bemEstarNoComecoAplicado: bemEstarDepois - bemEstar,
+    quebradosSemConserto,
     reservaInicialCentavos: reservaCentavos,
     rendimentoReservaCentavos,
     reservaCentavos: reservaDepois,
@@ -304,8 +329,6 @@ function avancar(mes, controle, acao, mudanca) {
   return { ok: true, mes: registrar(congelar({ ...mes, ...mudanca }), controle.cadeia) };
 }
 
-/** Teto do mês: a soma das variações de saúde aplicadas fica em ±LIMITE_VARIACAO_SAUDE_MES; o que passa é cortado. */
-const noTetoDoMes = (variacao) => Math.min(LIMITE_VARIACAO_SAUDE_MES, Math.max(-LIMITE_VARIACAO_SAUDE_MES, variacao));
 
 /**
  * Aplica o resultado de um minijogo ao mês. Devolve `{ ok: true, mes }` com o
@@ -336,16 +359,25 @@ export function aplicarResultado(mes, resultado, opcoes = {}) {
   const pedida = recuperacao ? ganhoDaRecuperacao(mes.saude, mes.saudeMaximaDaRecuperacao, variacaoSaude) : variacaoSaude;
   const variacaoSaudeDoMes = noTetoDoMes(mes.variacaoSaudeDoMes + pedida);
   const variacaoSaudeAplicada = variacaoSaudeDoMes - mes.variacaoSaudeDoMes;
+  // Bem-estar (núcleo 5): o campo é opcional no contrato e vale 0 se faltar.
+  const variacaoBemEstar = validado.valor.variacaoBemEstar ?? 0;
+  const variacaoBemEstarDoMes = noTetoDoBemEstar(mes.variacaoBemEstarDoMes + variacaoBemEstar);
+  const variacaoBemEstarAplicada = variacaoBemEstarDoMes - mes.variacaoBemEstarDoMes;
   return avancar(mes, controle, resultado, {
     saldoCentavos: mes.saldoCentavos + variacaoDinheiroCentavos,
     saude: somarSaude(mes.saude, variacaoSaudeAplicada),
     energia: mes.energia - custoEnergia,
     energiaGasta: mes.energiaGasta + custoEnergia,
     variacaoSaudeDoMes,
+    bemEstar: somarBemEstar(mes.bemEstar, variacaoBemEstarAplicada),
+    variacaoBemEstarDoMes,
     saudeCortadaPelaRecuperacao: mes.saudeCortadaPelaRecuperacao + (variacaoSaude - pedida),
     comidaCompradaCentavos: mes.comidaCompradaCentavos + valorDosItens(itens),
     lancamentos: [...mes.lancamentos, { tipo: "minijogo", descricao: resumo, valorCentavos: variacaoDinheiroCentavos }],
-    resultados: [...mes.resultados, { minijogo, semana: mes.semana, variacaoDinheiroCentavos, variacaoSaude, variacaoSaudeAplicada, recuperacao, resumo }],
+    resultados: [
+      ...mes.resultados,
+      { minijogo, semana: mes.semana, variacaoDinheiroCentavos, variacaoSaude, variacaoSaudeAplicada, variacaoBemEstar, variacaoBemEstarAplicada, recuperacao, resumo },
+    ],
   });
 }
 
@@ -481,6 +513,8 @@ export function inicioDoProximoMes(balanco) {
     saldoCentavos: balanco.saldoSeguinteCentavos,
     saude: balanco.saudeFinal,
     energia: balanco.energiaDoProximoMes,
+    bemEstar: balanco.bemEstarFinal,
+    quebradosSemConserto: balanco.quebradosSemConserto,
     reservaCentavos: balanco.reservaFinalCentavos,
     dividaCartaoCentavos: balanco.foiParaOCartaoCentavos,
     parceladoCentavos: balanco.parceladoCentavos,

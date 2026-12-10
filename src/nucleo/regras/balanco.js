@@ -5,6 +5,7 @@ import { valorDasMelhorias } from "./casa.js";
 
 /** Soma dos saldos dos planos de parcelamento das melhorias. */
 const parceladoDaCasa = (planos) => planos.reduce((soma, p) => soma + p.saldoCentavos, 0);
+import { faixaDoBemEstar } from "./bem_estar.js";
 import { energiaPelaSaude } from "./consequencias.js";
 import { faixaDaSaude } from "./saude.js";
 import { SEMANAS_DO_MES } from "./semanas.js";
@@ -112,6 +113,15 @@ export function montarBalanco(mes, fechamento, cesta) {
     saudeCortadaPelaRecuperacao: mes.saudeCortadaPelaRecuperacao,
     saudeMaximaDaRecuperacao: mes.saudeMaximaDaRecuperacao,
     cestaDoMes: { ...cesta },
+    bemEstarInicial: mes.bemEstarInicial,
+    bemEstarFinal: mes.bemEstar,
+    faixaBemEstar: faixaDoBemEstar(mes.bemEstar),
+    variacaoBemEstarDoMes: mes.variacaoBemEstarDoMes,
+    bemEstarNoComecoDoMes: { ...mes.bemEstarNoComecoDoMes },
+    // O pedido inclui o que o começo do mês aplicou, que entra no teto do mês.
+    bemEstarCortadoPeloTeto:
+      mes.resultados.reduce((soma, r) => soma + r.variacaoBemEstar, mes.bemEstarNoComecoAplicado) - mes.variacaoBemEstarDoMes,
+    quebradosSemConserto: mes.quebradosSemConserto,
     energiaDoMes: mes.energiaDoMes,
     energiaGasta: mes.energiaGasta,
     // A energia do mês que não foi gasta (inclusive a das semanas que não chegaram): se perde.
@@ -120,6 +130,7 @@ export function montarBalanco(mes, fechamento, cesta) {
     oQuePesou: {
       dinheiro: maioresEfeitos(mes.resultados, "variacaoDinheiroCentavos", "valorCentavos"),
       saude: maioresEfeitos(mes.resultados, "variacaoSaude", "variacao"),
+      bemEstar: maioresEfeitos(mes.resultados, "variacaoBemEstar", "variacao"),
     },
     melhorias: [...mes.melhorias],
     melhoriasCompradas: mes.melhoriasCompradas.map((c) => ({ ...c })),

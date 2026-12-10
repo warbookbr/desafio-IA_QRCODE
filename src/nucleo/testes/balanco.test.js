@@ -90,7 +90,7 @@ describe("balanço do mês", () => {
 
   it("o que não mexeu em nada não pesa", () => {
     const b = fecharMes(mesCom({}, [resultado("corredor-da-feira", 0, 0, "Só passeou.")]));
-    expect(b.oQuePesou).toEqual({ dinheiro: [], saude: [] });
+    expect(b.oQuePesou).toEqual({ dinheiro: [], saude: [], bemEstar: [] });
   });
 
   it("guarda o resumo de cada minijogo na ordem em que foram jogados", () => {

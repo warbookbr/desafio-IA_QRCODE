@@ -1,0 +1,42 @@
+// Bem-estar (núcleo 5): o medidor de 0 a 100, as faixas e o que ele recebe no
+// começo do mês (a mesa, a dívida do cartão e as coisas quebradas sem
+// conserto). Os resultados dos minijogos mexem nele por `variacaoBemEstar`;
+// quem aplica, dentro do teto de ±20 do mês, é mes.js. Valores em
+// valores_do_bem_estar.js.
+import { ESCALA } from "../contrato/index.js";
+import { VALORES_DO_BEM_ESTAR } from "./valores_do_bem_estar.js";
+
+export const FAIXAS_BEM_ESTAR = Object.freeze([
+  Object.freeze({ nome: "baixo", minimo: 0, maximo: 39 }),
+  Object.freeze({ nome: "medio", minimo: 40, maximo: 69 }),
+  Object.freeze({ nome: "alto", minimo: 70, maximo: 100 }),
+]);
+
+/** "baixo", "medio" ou "alto". Lança RangeError fora da escala. */
+export function faixaDoBemEstar(bemEstar) {
+  if (!Number.isInteger(bemEstar) || bemEstar < ESCALA.minimo || bemEstar > ESCALA.maximo) {
+    throw new RangeError(`O bem-estar precisa ser um inteiro de ${ESCALA.minimo} a ${ESCALA.maximo}; recebi ${String(bemEstar)}.`);
+  }
+  return FAIXAS_BEM_ESTAR.find((faixa) => bemEstar >= faixa.minimo && bemEstar <= faixa.maximo).nome;
+}
+
+/** Soma uma variação ao bem-estar sem sair da escala (o excesso se perde). */
+export function somarBemEstar(bemEstar, variacao) {
+  return Math.min(ESCALA.maximo, Math.max(ESCALA.minimo, bemEstar + variacao));
+}
+
+/**
+ * O que o começo do mês faz no bem-estar, pelo estado que chega do mês
+ * anterior: `{ casa, divida, quebrados, total }`. A dívida conta uma vez:
+ * o rotativo (o vermelho do mês anterior) ou, sem ele, as parcelas em aberto.
+ */
+export function bemEstarNoComecoDoMes({ melhorias, dividaCartaoCentavos, parceladoCentavos, parcelamentosDaCasa, quebradosSemConserto }) {
+  const { mesa, rotativo, parcelas, quebrado } = VALORES_DO_BEM_ESTAR;
+  const casa = melhorias.includes(mesa.id) ? mesa.valor : 0;
+  let divida = 0;
+  if (dividaCartaoCentavos > 0) divida = rotativo.valor;
+  else if (parceladoCentavos > 0 || parcelamentosDaCasa.length > 0) divida = parcelas.valor;
+  const quantos = Math.min(quebradosSemConserto, quebrado.maximo);
+  const quebrados = quantos === 0 ? 0 : quantos * quebrado.valor;
+  return { casa, divida, quebrados, total: casa + divida + quebrados };
+}
