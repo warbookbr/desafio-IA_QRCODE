@@ -48,6 +48,7 @@ export const ASSUNTOS = Object.freeze({
   poupanca: Object.freeze({ tema: "financas", rotulo: "Poupança" }),
   imprevistos: Object.freeze({ tema: "financas", rotulo: "Imprevistos" }),
   juros_compostos: Object.freeze({ tema: "financas", rotulo: "Juros compostos" }),
+  cartao_de_credito: Object.freeze({ tema: "financas", rotulo: "Cartão de crédito" }),
   juros_do_rotativo: Object.freeze({ tema: "financas", rotulo: "Rotativo do cartão" }),
   parcelamento: Object.freeze({ tema: "financas", rotulo: "Parcelamento" }),
   teto_dos_juros: Object.freeze({ tema: "financas", rotulo: "Limite dos juros do cartão" }),
@@ -120,17 +121,25 @@ function cadastroDeFontes(valor, caminho) {
   return ids.flatMap((id) => [...ID(id, `${caminho} (id ${JSON.stringify(id)})`), ...validarFonte(valor[id], `${caminho}.${id}`)]);
 }
 
-// Página ("p. 47", "p. 110-111") ou artigo ("Art. 28").
-const LOCAL = /(?:^|[\s,(])(?:p\. \d+(?:-\d+)?|Art\. \d+)/u;
+// Página ("p. 47", "p. 110-111") ou artigo ("Art. 28", "Arts. 1º e 2º").
+const LOCAL = /(?:^|[\s,(])(?:p\. \d+|Arts?\. \d+)/u;
 const validarLocal = texto({ maximo: 60, formato: LOCAL, explicacaoDoFormato: 'a página ("p. 47") ou o artigo ("Art. 28") na fonte' });
 
 // Fim de frase: ponto, interrogação, exclamação ou reticências seguidos de
-// espaço ou do fim do texto.
-const FIM_DE_FRASE = /[.?!…]+(?=\s|$)/u;
+// espaço (o fim do texto não abre frase nova).
+const FIM_DE_FRASE = /[.?!…]+(?=\s)/u;
 
 const validarTamanho = texto({ maximo: TAMANHO_MAXIMO_TEXTO });
 
-/** O texto de uma dica: tamanho, até duas frases e sem algarismo. */
+// Um ano solto, de quatro algarismos: o único número aceito, e só se for o ano
+// da fonte do texto (conferido na lista, que conhece as fontes).
+const ANO_NO_TEXTO = /(?<!\d)\d{4}(?!\d)/g;
+
+/**
+ * O texto de uma dica: tamanho, até duas frases, frase bem formada (maiúscula
+ * no começo, ponto, interrogação ou reticências no fim, sem quebra de linha, sem
+ * espaço nas pontas e sem frases coladas) e sem algarismo além de um ano.
+ */
 function textoDaDica(valor, caminho) {
   const erros = validarTamanho(valor, caminho);
   if (erros.length > 0) return erros;
@@ -138,7 +147,11 @@ function textoDaDica(valor, caminho) {
   const problemas = [];
   const quantasFrases = valor.split(new RegExp(FIM_DE_FRASE, "gu")).filter((trecho) => trecho.trim() !== "").length;
   if (quantasFrases > MAXIMO_DE_FRASES) problemas.push(`${caminho}: pode ter no máximo duas frases; recebi ${quantasFrases}.`);
-  if (/\d/.test(valor)) {
+  if (!/^\p{Lu}/u.test(valor) || !/[.?…]$/u.test(valor) || /\n/.test(valor)) {
+    problemas.push(`${caminho}: precisa começar com maiúscula, terminar com ponto (ou interrogação ou reticências) e ficar numa linha só.`);
+  }
+  if (/[.?!…;:,]\p{L}/u.test(valor)) problemas.push(`${caminho}: tem pontuação colada na palavra seguinte; ponha um espaço.`);
+  if (/\d/.test(valor.replace(ANO_NO_TEXTO, ""))) {
     problemas.push(`${caminho}: não pode ter algarismo; taxas e valores ficam no núcleo, com a fonte e a data deles.`);
   }
   return problemas;
@@ -171,6 +184,11 @@ function listaDeTextos(valor, caminho, fontes) {
     }
     if (ehObjetoSimples(fontes) && !Object.hasOwn(fontes, item.fonte.id)) {
       erros.push(`${onde}.fonte.id: precisa ser uma das fontes de "fontes" (${Object.keys(fontes).join(", ")}); recebi ${descrever(item.fonte.id)}.`);
+    } else if (ehObjetoSimples(fontes)) {
+      const ano = fontes[item.fonte.id]?.ano;
+      for (const [achado] of item.texto.matchAll(ANO_NO_TEXTO)) {
+        if (Number(achado) !== ano) erros.push(`${onde}.texto: o ano ${achado} não é o da fonte (${ano}); o único número aceito é o ano da fonte.`);
+      }
     }
     if (ids.has(item.id)) erros.push(`${onde}.id: repete o id de textos[${ids.get(item.id)}].`);
     else ids.set(item.id, indice);

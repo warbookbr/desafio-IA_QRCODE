@@ -257,5 +257,5 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
     for (const v of violacoes) console.error(`  ${v.arquivo}:${v.linha} ${v.motivo}`);
     process.exit(1);
   }
-  console.log("Arquitetura: regras/, contrato e robos/ puros; minijogos independentes.");
+  console.log("Arquitetura: regras/, contrato e robos/ puros; minijogos independentes; gate de conteúdo só nos testes.");
 }

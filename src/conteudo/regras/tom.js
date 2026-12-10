@@ -1,62 +1,54 @@
 // Tom dos textos educativos: calmo, sem sermão e sem culpa (docs/JOGO.md:
-// "sem tom de sermão"). Lista de palavras e expressões que deixam o texto com
-// cara de bronca, procuradas por palavra inteira, sem acento e sem diferença de
-// maiúscula ("devedor" passa, "deve" não). Usada pelo gate de conteúdo.
+// "sem tom de sermão"). Padrões de cobrança e de julgamento dirigidos ao
+// jogador, não palavras soltas (revisão do PR #16, achado 4): "Quem deve no
+// rotativo", "Consumir não é errado", "nem mocinho nem vilão", "sem culpa",
+// "menos comida no lixo" e "tem de ser mais vantajoso" passam. A lista é uma
+// rede: o tom continua sendo revisado na leitura. Usada pelo gate de conteúdo.
 // JavaScript puro: roda no navegador e nos testes, sem DOM.
 import { normalizar } from "./normalizar.js";
 
-/** Palavras e expressões de sermão, já normalizadas (sem acento, minúsculas). */
-export const PALAVRAS_DE_SERMAO = Object.freeze([
-  // Ordem e obrigação
-  "voce deveria",
-  "voce precisa",
-  "voce tem que",
-  "deveria",
-  "deveriam",
-  "deve",
-  "devem",
-  "devia",
-  "tem que",
-  "tem de",
-  "obrigatorio",
-  "obrigatoria",
-  "proibido",
-  "proibida",
-  "proibidos",
-  "proibidas",
-  "evite",
-  "evitem",
-  "nao coma",
-  "nao compre",
-  "pare de",
-  "nunca",
-  "jamais",
-  // Culpa e julgamento
-  "culpa",
-  "vergonha",
-  "errado",
-  "errada",
-  "errados",
-  "erradas",
-  "irresponsavel",
-  "irresponsaveis",
-  "fracasso",
-  "pecado",
-  "vilao",
+/**
+ * Padrões de sermão: [nome para a mensagem, expressão sobre o texto
+ * normalizado (sem acento, minúsculo, palavras separadas por um espaço)]. Cada
+ * padrão casa com palavras inteiras.
+ */
+export const PADROES_DE_SERMAO = Object.freeze([
+  // Ordem e cobrança dirigidas ao jogador
+  ["você deve", "voce (?:nao )?dev(?:e|em|eria|eriam|ia|era)"],
+  ["você precisa", "voce (?:nao )?precisa"],
+  ["você tem que", "voce (?:nao )?tem (?:que|de)"],
+  ["você não pode", "voce nao pode"],
+  ["é preciso", "e preciso"],
+  ["devemos", "dev(?:emos|eriamos|iamos)"],
+  ["não gaste", "nao gast(?:e|em)"],
+  ["fuja", "fuj(?:a|am)"],
+  ["evite", "evit(?:e|em)"],
+  ["não compre", "(?:nao|nunca|jamais) compr(?:e|em)"],
+  ["não coma", "(?:nao|nunca|jamais) com(?:a|am)"],
+  ["pare de", "parem? de"],
+  // Julgamento e culpa
+  ["é errado", "(?<!nao )(?:e|esta|sao|estao) errad(?:o|a|os|as)"],
+  ["culpa sua", "(?:culpa (?:sua|de voce)|sua culpa)"],
+  ["vergonha", "(?:que|e uma|da|de) vergonha"],
+  ["irresponsável", "(?:irresponsave(?:l|is)|irresponsabilidade)"],
+  ["burrice", "burrices?"],
+  ["proibido", "(?:e|sao|esta|estao) proibid(?:o|a|os|as)"],
   // Comida demonizada (docs/JOGO.md: sem demonizar comida nem quem come)
-  "veneno",
-  "lixo",
-  "porcaria",
-  "besteira",
-  "engorda",
+  ["porcaria", "porcarias?"],
+  ["vilão", "(?<!nem )(?<!nem o )vil(?:ao|oes)"],
+  ["é lixo", "(?:e|sao) (?:um |uma )?lixo"],
+  ["veneno", "venenos?"],
+  ["engorda", "engordam?"],
 ]);
 
+const EXPRESSOES = PADROES_DE_SERMAO.map(([nome, padrao]) => [nome, new RegExp(`(?<= )(?:${padrao})(?= )`)]);
+
 /**
- * Palavras de sermão encontradas no texto, na ordem da lista; o ponto de
- * exclamação também conta (tom de bronca), e aparece como "!".
+ * Nomes dos padrões de sermão encontrados no texto, na ordem da lista; o ponto
+ * de exclamação também conta (tom de bronca), e aparece como "!".
  */
 export function procurarSermao(texto) {
   const normalizado = normalizar(texto);
-  const achadas = PALAVRAS_DE_SERMAO.filter((palavra) => normalizado.includes(` ${palavra} `));
-  return texto.includes("!") ? [...achadas, "!"] : achadas;
+  const achados = EXPRESSOES.filter(([, expressao]) => expressao.test(normalizado)).map(([nome]) => nome);
+  return texto.includes("!") ? [...achados, "!"] : achados;
 }
