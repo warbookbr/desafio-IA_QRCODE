@@ -124,6 +124,9 @@ describe("procurarDadosPessoais (critério 4)", () => {
     ["tel 51 9 9876-5432", "telefone"],
     ["tel +55 51 99876-5432", "telefone"],
     ["tel 99876.5432", "telefone"],
+    // Revisão do PR #10, achado 7: chave de acesso impressa em grupos de 4 dígitos (fictícia)
+    ["chave 4326 1212 3456 7800 0199 6500 1000 0012 3410 0001 2345", "chave de acesso"],
+    ["chave 4326 1212 3456 7800", "chave de acesso"],
   ])("acha %s", (texto, tipo) => {
     expect(procurarDadosPessoais(texto)).toContain(tipo);
   });
@@ -132,6 +135,7 @@ describe("procurarDadosPessoais (critério 4)", () => {
     const textos = ["Arroz branco", "Leite integral", "Versão 1 de 2026", "Feijão 1 kg"];
     // Revisão do PR #6, achado 5: intervalo de anos ou de valores não é telefone
     textos.push("POF 2017-2018", "safra 2025-2026", "de 1000-2000 reais", "lido em 2026-12-10", "Guia Alimentar, 2014");
+    textos.push("entre 2025 e 2026", "R$ 1 275", "de 2024 2025");
     for (const texto of textos) {
       expect(procurarDadosPessoais(texto), texto).toEqual([]);
     }
