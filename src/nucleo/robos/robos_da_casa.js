@@ -1,7 +1,9 @@
-// Robôs da casa: dois jogadores automáticos com a mesma regra de comida e a
-// mesma lista de desejos (as melhorias na ordem do catálogo). São o eval da
-// casa (testes/robos_da_casa.test.js): juntar antes e comprar à vista precisa
-// terminar melhor, em patrimônio e em saúde, que comprar cedo no cartão.
+// Robôs da casa: jogadores automáticos com a mesma regra de comida e a mesma
+// lista de desejos (as melhorias na ordem do catálogo). São o eval da casa
+// (testes/robos_da_casa.test.js), que mede a lição de dinheiro numa grade de
+// cenários: quem parcela paga juros, a parcela come a cesta e, no mês 24, quem
+// juntou e comprou à vista tem mais patrimônio somado ao valor da casa. A
+// saúde é só acompanhada, não é critério (plano da etapa 4).
 //
 // O apressado compra tudo o que quer assim que pode: no mês 1, todas as
 // melhorias da lista, parceladas no cartão, e não guarda reserva. O paciente guarda 10% da renda ("pague-se primeiro") e
@@ -46,3 +48,35 @@ function paciente(estado, sorteio, casa) {
 }
 
 export const ROBOS_DA_CASA = Object.freeze({ apressado, paciente });
+
+/** Compra no cartão, no mês 1, as quatro melhorias mais baratas (todas menos a geladeira). */
+function cartaoSemGeladeira(estado, sorteio, casa) {
+  const quer = desejadas(casa.melhorias).filter((id) => id !== "ancora-geladeira");
+  return { guardarCentavos: 0, acoesDaCasa: quer.map((id) => ({ comprar: { id, forma: "parcelado" } })), resultados: comida(estado.saldoCentavos, sorteio) };
+}
+
+/** Compra no cartão uma melhoria por mês, na ordem da lista. */
+function umaPorMes(estado, sorteio, casa) {
+  const [id] = desejadas(casa.melhorias);
+  return { guardarCentavos: 0, acoesDaCasa: id ? [{ comprar: { id, forma: "parcelado" } }] : [], resultados: comida(estado.saldoCentavos, sorteio) };
+}
+
+/** Sem reserva: compra à vista com o saldo do mês assim que ele cobre a próxima melhoria e come o resto. */
+function aVistaSemReserva(estado, sorteio, casa) {
+  const [id] = desejadas(casa.melhorias);
+  const preco = id ? melhoriaPeloId(id).precoCentavos : 0;
+  const compra = id && preco <= estado.saldoCentavos;
+  return {
+    guardarCentavos: 0,
+    acoesDaCasa: compra ? [{ comprar: { id, forma: "a_vista" } }] : [],
+    resultados: comida(estado.saldoCentavos - (compra ? preco : 0), sorteio),
+  };
+}
+
+/** Não guarda e não compra: só a cesta até onde o dinheiro cobre. */
+function naoGuardaNaoCompra(estado, sorteio) {
+  return { guardarCentavos: 0, resultados: comida(estado.saldoCentavos, sorteio) };
+}
+
+/** Robôs de controle da grade de cenários: variantes do apressado e quem não compra. */
+export const ROBOS_DE_CONTROLE_DA_CASA = Object.freeze({ cartaoSemGeladeira, umaPorMes, aVistaSemReserva, naoGuardaNaoCompra });

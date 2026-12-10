@@ -10,8 +10,8 @@
 import { ESCALA, LIMITE_VARIACAO_SAUDE_MES, TAMANHO_MAXIMO_RESUMO, VERSAO_CONTRATO, validarEstadoDoMes, validarResultado } from "../contrato/index.js";
 import { centavos, criarValidacao, inteiro, lista, objeto, texto } from "../contrato/validacao.js";
 import { montarBalanco } from "./balanco.js";
-import { compraDeMelhoria, errosDasMelhorias, vantagensDaCasa } from "./casa.js";
-import { cobrarCartao, fecharNegativo, percentual, rendimentoDaReserva } from "./consequencias.js";
+import { cobrarParcelasDaCasa, compraDeMelhoria, errosDasMelhorias, errosDosParcelamentos, vantagensDaCasa } from "./casa.js";
+import { cobrarCartao, fecharNegativo, parcelaDoParcelamento, percentual, rendimentoDaReserva } from "./consequencias.js";
 import { somarSaude } from "./saude.js";
 import { VALORES_DAS_CONSEQUENCIAS } from "./valores_das_consequencias.js";
 import { ENERGIA_INICIAL, SAUDE_INICIAL, VALORES_DO_MES } from "./valores_do_mes.js";
@@ -34,6 +34,18 @@ const validarInicio = criarValidacao(
     encargosCartaoCentavos: centavos({ minimo: 0 }),
     // Ids das melhorias da casa (catálogo em valores_da_casa.js); opcional no início.
     melhorias: lista(texto({ maximo: 60 }), { maximo: 50 }),
+    // Um plano de 12 parcelas por melhoria comprada parcelada (casa.js); opcional no início.
+    parcelamentosDaCasa: lista(
+      objeto({
+        id: texto({ maximo: 60 }),
+        precoCentavos: centavos({ minimo: 1 }),
+        saldoCentavos: centavos({ minimo: 1 }),
+        parcelaCentavos: centavos({ minimo: 1 }),
+        parcelasRestantes: inteiro({ minimo: 1, maximo: VALORES_DAS_CONSEQUENCIAS.parcelasDoParcelamento.valor }),
+        encargosCentavos: centavos({ minimo: 0 }),
+      }),
+      { maximo: 50 },
+    ),
   }),
 );
 
@@ -78,7 +90,8 @@ function controleDe(mes) {
   return mes !== null && typeof mes === "object" ? controles.get(mes) : undefined;
 }
 
-const MES_DESCONHECIDO = "Mês desconhecido: use o mês devolvido por iniciarMes ou pela última aplicação de resultado.";
+const MES_DESCONHECIDO =
+  "Mês desconhecido: use o mês devolvido por iniciarMes ou pela última ação no mês (resultado, reserva, imprevisto ou compra).";
 const SO_O_MAIS_RECENTE = "Este mês já recebeu um resultado: use o mês mais recente, o devolvido pela última aplicação.";
 
 /** Congela o objeto e tudo o que ele contém. */
@@ -110,6 +123,7 @@ export function iniciarPartida({ semente }) {
     dividaOriginalCentavos: 0,
     encargosCartaoCentavos: 0,
     melhorias: [],
+    parcelamentosDaCasa: [],
   });
 }
 
@@ -134,10 +148,10 @@ export function sementeDoMes(semente, mes) {
  * (renda e contas em centavos inteiros) forem inválidos.
  */
 export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
-  const validado = validarInicio({ melhorias: [], ...inicio });
+  const validado = validarInicio({ melhorias: [], parcelamentosDaCasa: [], ...inicio });
   if (!validado.ok) throw new RangeError(`Início do mês inválido:\n${validado.erros.join("\n")}`);
-  const { mes, semente, saldoCentavos, saude, energia, reservaCentavos, melhorias, ...cartaoAntes } = validado.valor;
-  const errosCartao = [...errosDoCartao(cartaoAntes), ...errosDasMelhorias(melhorias)];
+  const { mes, semente, saldoCentavos, saude, energia, reservaCentavos, melhorias, parcelamentosDaCasa, ...cartaoAntes } = validado.valor;
+  const errosCartao = [...errosDoCartao(cartaoAntes), ...errosDasMelhorias(melhorias), ...errosDosParcelamentos(parcelamentosDaCasa, melhorias)];
   if (errosCartao.length > 0) throw new RangeError(`Início do mês inválido:\n${errosCartao.join("\n")}`);
   const valoresValidados = validarValores(valoresDoMes);
   if (!valoresValidados.ok) throw new RangeError(`Valores do mês inválidos:\n${valoresValidados.erros.join("\n")}`);
@@ -164,6 +178,16 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
   for (const [descricao, valor] of pagamentos) {
     if (valor > 0) lancamentos.push({ tipo: "cartao", descricao, valorCentavos: -valor });
   }
+  // Depois da fatura, as parcelas das melhorias, cada plano com as suas. A
+  // parcela que o saldo não cobre fica na fatura: vai para o parcelamento da
+  // fatura (etapa 3), como dívida nova, refeito em 12 parcelas.
+  const pagoFatura = cartao.pagoJurosCartaoCentavos + cartao.pagoDividaCartaoCentavos + cartao.parcelaPagaCentavos;
+  const casa = cobrarParcelasDaCasa(parcelamentosDaCasa, disponivelCentavos - pagoFatura);
+  lancamentos.push(...casa.lancamentos);
+  const naoPaga = casa.naoPagasCentavos;
+  const parceladoDepois = cartao.parceladoCentavos + naoPaga;
+  const saudeComCasa = somarSaude(saude, vantagens.saude);
+  const energiaComCasa = Math.min(ESCALA.maximo, energia + vantagens.energia);
   const rendimentoReservaCentavos = rendimentoDaReserva(reservaCentavos);
   const reservaDepois = reservaCentavos + rendimentoReservaCentavos;
   const saldoDepois = lancamentos.reduce((saldo, l) => saldo + l.valorCentavos, saldoCentavos);
@@ -176,8 +200,8 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
     saldoInicialCentavos: saldoCentavos,
     saldoCentavos: saldoDepois,
     saudeInicial: saude,
-    saude: somarSaude(saude, vantagens.saude),
-    energia: Math.min(ESCALA.maximo, energia + vantagens.energia),
+    saude: saudeComCasa,
+    energia: energiaComCasa,
     reservaInicialCentavos: reservaCentavos,
     rendimentoReservaCentavos,
     reservaCentavos: reservaDepois,
@@ -186,20 +210,25 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
     faturaCartaoCentavos: cartaoAntes.dividaCartaoCentavos + cartao.jurosCartaoCentavos,
     jurosParceladoCentavos: cartao.jurosParceladoCentavos,
     parcelaPagaCentavos: cartao.parcelaPagaCentavos,
-    pagoAoCartaoCentavos: cartao.pagoJurosCartaoCentavos + cartao.pagoDividaCartaoCentavos + cartao.parcelaPagaCentavos,
-    parceladoNoMesCentavos: cartao.parceladoNoMesCentavos,
-    parceladoCentavos: cartao.parceladoCentavos,
-    parcelaCentavos: cartao.parcelaCentavos,
-    dividaOriginalCentavos: cartao.dividaOriginalCentavos,
+    pagoAoCartaoCentavos: pagoFatura + casa.pagasCentavos,
+    parceladoNoMesCentavos: cartao.parceladoNoMesCentavos + naoPaga,
+    parceladoCentavos: parceladoDepois,
+    parcelaCentavos: naoPaga > 0 ? parcelaDoParcelamento(parceladoDepois) : cartao.parcelaCentavos,
+    dividaOriginalCentavos: cartao.dividaOriginalCentavos + naoPaga,
     encargosCartaoCentavos: cartao.encargosCartaoCentavos,
     renda: { nome: valores.renda.nome, valorCentavos: valores.renda.valorCentavos },
     contas: valores.contas.map(({ nome, valorCentavos }) => ({ nome, valorCentavos })),
     lancamentos,
     resultados: [],
-    variacaoSaudeDoMes: vantagens.saude,
+    // Só o bônus aplicado de fato conta no teto do mês (com saúde 100, nada).
+    variacaoSaudeDoMes: saudeComCasa - saude,
     melhorias,
     melhoriasCompradas: [],
-    vantagensDaCasa: { economiaCentavos: vantagens.economiaCentavos, saude: vantagens.saude, energia: vantagens.energia },
+    vantagensDaCasa: { economiaCentavos: vantagens.economiaCentavos, saude: saudeComCasa - saude, energia: energiaComCasa - energia },
+    parcelamentosDaCasa: casa.planos,
+    jurosDaCasaCentavos: casa.jurosCentavos,
+    parcelasDaCasaPagasCentavos: casa.pagasCentavos,
+    parcelasDaCasaNaoPagasCentavos: naoPaga,
     retiradoDaReservaCentavos: 0,
   }), { fechado: false, aplicados: new WeakSet() });
 }
@@ -405,5 +434,6 @@ export function inicioDoProximoMes(balanco) {
     dividaOriginalCentavos: balanco.dividaOriginalCentavos + balanco.foiParaOCartaoCentavos,
     encargosCartaoCentavos: balanco.encargosCartaoCentavos,
     melhorias: balanco.melhorias,
+    parcelamentosDaCasa: balanco.parcelamentosDaCasa,
   });
 }

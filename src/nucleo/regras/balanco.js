@@ -2,6 +2,9 @@
 // Recebe o mês de regras/mes.js e o fechamento (consequencias.js, fecharNegativo)
 // e devolve um objeto novo (quem congela é o mês).
 import { valorDasMelhorias } from "./casa.js";
+
+/** Soma dos saldos dos planos de parcelamento das melhorias. */
+const parceladoDaCasa = (planos) => planos.reduce((soma, p) => soma + p.saldoCentavos, 0);
 import { energiaPelaSaude } from "./consequencias.js";
 import { faixaDaSaude } from "./saude.js";
 
@@ -86,7 +89,11 @@ export function montarBalanco(mes, fechamento) {
     reservaFinalCentavos: fechamento.reservaFinalCentavos,
     saldoSeguinteCentavos: fechamento.saldoSeguinteCentavos,
     patrimonioCentavos:
-      fechamento.saldoSeguinteCentavos + fechamento.reservaFinalCentavos - fechamento.foiParaOCartaoCentavos - mes.parceladoCentavos,
+      fechamento.saldoSeguinteCentavos +
+      fechamento.reservaFinalCentavos -
+      fechamento.foiParaOCartaoCentavos -
+      mes.parceladoCentavos -
+      parceladoDaCasa(mes.parcelamentosDaCasa),
     saudeInicial: mes.saudeInicial,
     saudeFinal: mes.saude,
     faixaSaude: faixaDaSaude(mes.saude),
@@ -104,6 +111,11 @@ export function montarBalanco(mes, fechamento) {
     vantagensDaCasa: { ...mes.vantagensDaCasa },
     retiradoDaReservaCentavos: mes.retiradoDaReservaCentavos,
     valorDasMelhoriasCentavos: valorDasMelhorias(mes.melhorias),
+    parcelamentosDaCasa: mes.parcelamentosDaCasa.map((p) => ({ ...p })),
+    parceladoDaCasaCentavos: parceladoDaCasa(mes.parcelamentosDaCasa),
+    jurosDaCasaCentavos: mes.jurosDaCasaCentavos,
+    parcelasDaCasaPagasCentavos: mes.parcelasDaCasaPagasCentavos,
+    parcelasDaCasaNaoPagasCentavos: mes.parcelasDaCasaNaoPagasCentavos,
     resumos: mes.resultados.map((r) => r.resumo),
     lancamentos: mes.lancamentos.map((l) => ({ ...l })),
   };
