@@ -55,6 +55,7 @@
 .escolha:hover { background: var(--cor-borda); }
 .escolha-texto { font-size: var(--t-medio); font-weight: 800; }
 .escolha-detalhe { color: var(--cor-texto-suave); font-size: var(--t-pequeno); font-weight: 800; }
+.escolha-trabalho { color: var(--cor-texto); font-size: var(--t-pequeno); font-weight: 700; }
 
 .balanco-linhas { display: grid; gap: 2px; margin: 0; padding: 10px 14px; border-radius: var(--raio-m); background: var(--cor-superficie-suave); }
 .balanco-linha { display: flex; justify-content: space-between; gap: var(--esp-3); padding: 3px 0; font-weight: 700; }

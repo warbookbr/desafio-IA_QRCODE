@@ -26,7 +26,8 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | `cena/formas.js` | Forma simples de cada encaixe, pelo nome da peça, ajustada ao tamanho |
 | `cena/formas_casa.js` | Casa, fachada, telhado, portas, janelas e rodapé |
 | `cena/formas_moveis.js` | Geladeira, fogão, mesa, cama e sofá, em três níveis |
-| `cena/formas_patio.js` | Grama, cerca (três níveis), portão, caminho, canteiros, carro, árvore, arbusto, calçada e rua |
+| `cena/formas_patio.js` | Grama, cerca (três níveis), portão, canteiros, carro, árvore, arbusto, calçada e rua |
+| `cena/formas_terreno.js` | Placa de grama, tufo de grama alta, terreno baldio, caminho com curva, árvore seca e portão de carro (cena v3) |
 | `cena/formas_vizinhos.js` | Vizinha simples e os dois sobrados chiques |
 | `cena/modelos.js` | Troca da forma simples pelo GLB do Modelar, com os materiais do guia v2 |
 | `cena/mundo3d.js` | O mundo em Three.js: renderizador, luz e ambiente do guia, encaixes, destaque, telhado que some, toque e desenho sob demanda |

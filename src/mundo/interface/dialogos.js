@@ -25,7 +25,7 @@ export function montarDialogos(raiz, { aoEscolherUrgente, aoFecharCartao }) {
       "div",
       { class: "escolhas" },
       URGENTE.escolhas.map((escolha, i) =>
-        el("button", { type: "button", class: "escolha", onclick: () => aoEscolherUrgente(i) }, el("span", { class: "escolha-texto", texto: escolha.texto }), el("span", { class: "escolha-detalhe", texto: escolha.detalhe })),
+        el("button", { type: "button", class: "escolha", onclick: () => aoEscolherUrgente(i) }, el("span", { class: "escolha-texto", texto: escolha.texto }), el("span", { class: "escolha-detalhe", texto: escolha.detalhe }), el("span", { class: "escolha-trabalho", texto: escolha.trabalho })),
       ),
     ),
   );

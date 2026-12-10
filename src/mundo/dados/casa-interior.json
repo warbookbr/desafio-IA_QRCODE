@@ -1,5 +1,5 @@
 {
-  "descricao": "Peças de dentro da casa e presas a ela, em coordenadas locais da casa (encaixe 'casa' do cena-referencia.json): metros, y para cima, +z para a rua, origem no centro da pegada da casa, no chão. pos vem das âncoras de casa-jogador.glb (e de casa-jogador-fachada.glb, que fica 0,6 m acima e 0,125 m para a frente); tamanho é o do GLB nível 1. As âncoras vêm sem giro; as janelas das paredes laterais (x = ±3,375) giram 90 graus aqui. O sofá e o rodapé ainda não têm âncora na casa do Modelar: ficam em posição provisória. 'some_com' diz que a peça some junto com a fachada quando a câmera olha para dentro.",
+  "descricao": "Peças de dentro da casa e presas a ela, em coordenadas locais da casa (encaixe 'casa' do cena-referencia.json): metros, y para cima, +z para a rua, origem no centro da pegada da casa, no chão. pos vem das âncoras de casa-jogador.glb (e de casa-jogador-fachada.glb, que fica 0,6 m acima e 0,125 m para a frente); tamanho é o do GLB nível 1. O giro (rotY) também vem das âncoras. O rodapé ainda não tem âncora na casa do Modelar (é parte da malha da casa): fica como peça provisória. 'some_com' diz que a peça some junto com a fachada quando a câmera olha para dentro.",
   "casa": "casa",
   "materiais_por_nivel": {
     "parede-interna": [
@@ -83,11 +83,11 @@
       "peca": "sofa.glb",
       "ancora": "ancora-sofa",
       "pos": [
-        0.4,
+        2.8,
         0.1,
-        1.6
+        0.2
       ],
-      "rotY": 180,
+      "rotY": 270,
       "tamanho": [
         1.8,
         0.8,
@@ -135,7 +135,7 @@
         1.0,
         -2.625
       ],
-      "rotY": 0,
+      "rotY": 180,
       "tamanho": [
         1.6,
         1.2,
@@ -151,7 +151,7 @@
         1.3,
         -1.5
       ],
-      "rotY": 90,
+      "rotY": -90,
       "tamanho": [
         0.8,
         0.8,

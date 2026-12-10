@@ -5,7 +5,8 @@ import { Group } from "three";
 import { nomeBase } from "../regras/encaixes.js";
 import { casa, fachada, janela, porta, rodape, telhado } from "./formas_casa.js";
 import { cama, fogao, geladeira, mesa, sofa } from "./formas_moveis.js";
-import { arbusto, arvore, calcada, caminho, canteiro, carro, cerca, cercaCanto, patio, portao, rua } from "./formas_patio.js";
+import { arbusto, arvore, calcada, canteiro, carro, cerca, cercaCanto, patio, portao, rua } from "./formas_patio.js";
+import { arvoreSeca, caminhoCurvo, gramaAlta, placaDeGrama, portaoCarro, terrenoBaldio } from "./formas_terreno.js";
 import { vizinhaChique1, vizinhaChique2, vizinhaSimples } from "./formas_vizinhos.js";
 import { ajustarAoTamanho, juntar } from "./pecas.js";
 
@@ -16,7 +17,17 @@ const CONSTRUTORES = {
   cerca,
   "cerca-canto": cercaCanto,
   portao,
-  caminho,
+  caminho: caminhoCurvo,
+  "portao-carro": portaoCarro,
+  "patio-placa": placaDeGrama,
+  "grama-alta-a": gramaAlta,
+  "grama-alta-b": gramaAlta,
+  "grama-alta-c": gramaAlta,
+  "terreno-baldio-a": terrenoBaldio,
+  "terreno-baldio-b": terrenoBaldio,
+  "arvore-seca": arvoreSeca,
+  "carro-vizinho-1": carro,
+  "carro-vizinho-2": carro,
   calcada,
   rua,
   patio,
@@ -41,7 +52,7 @@ const CONSTRUTORES = {
 };
 
 // Só recebem sombra (o chão e o que é rente a ele).
-const SO_RECEBEM_SOMBRA = new Set(["patio", "rua", "calcada", "caminho"]);
+const SO_RECEBEM_SOMBRA = new Set(["patio", "patio-placa", "terreno-baldio-a", "terreno-baldio-b", "rua", "calcada", "caminho"]);
 
 /** Se existe forma simples para a peça. */
 export const temForma = (peca) => Object.hasOwn(CONSTRUTORES, nomeBase(peca));

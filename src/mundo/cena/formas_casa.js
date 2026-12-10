@@ -10,8 +10,9 @@ export function casa(_tamanho, _nivel, { niveis = {} } = {}) {
   const parede = materialDeNivel("parede-interna", niveis["parede-interna"] ?? 1);
   const piso = materialDeNivel("piso", niveis.piso ?? 1);
   const partes = [
-    bloco("pedra", [7.08, 0.06, 5.58], [0, 0, 0], 0.02),
-    bloco(piso, [6.68, 0.04, 5.18], [0, 0.06, 0], 0.01),
+    // O piso fica acima das placas de grama do lote (0,16 m), que passam por baixo da casa.
+    bloco("pedra", [7.08, 0.13, 5.58], [0, 0, 0], 0.02),
+    bloco(piso, [6.68, 0.04, 5.18], [0, 0.13, 0], 0.01),
     // Paredes de fora: inteiras atrás e à esquerda; muretas na frente e à direita.
     bloco("creme", [7.08, 2.6, 0.2], [0, 0.1, -2.69], 0.03),
     bloco("creme", [0.2, 2.6, 5.18], [-3.44, 0.1, 0], 0.03),

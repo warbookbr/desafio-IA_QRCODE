@@ -33,8 +33,10 @@ describe("formas simples nas medidas do arquivo", () => {
   it.each(ENCAIXES.map((e) => [e.id, e]))("%s", (_id, encaixe) => {
     const grupo = criarEncaixe(encaixe);
     expect(grupo.rotation.y).toBeCloseTo((encaixe.rotY * Math.PI) / 180, 9);
-    const caixa = caixaNoMundo(grupo);
-    const esperada = caixaEsperada(encaixe);
+    // Giro fora de múltiplo de 90 graus (os tufos de grama): a caixa vale antes do giro.
+    const reto = Math.abs(encaixe.rotY % 90) < 1e-9;
+    const caixa = reto ? caixaNoMundo(grupo) : caixaNoMundo(grupo.children[0]);
+    const esperada = reto ? caixaEsperada(encaixe) : caixaEsperada({ ...encaixe, pos: [0, 0, 0], rotY: 0 });
     for (let i = 0; i < 3; i++) {
       const eixo = ["x", "y", "z"][i];
       expect(caixa.min[eixo], `${encaixe.id} min ${eixo}`).toBeCloseTo(esperada.min[i], 2);

@@ -1,5 +1,5 @@
 // Formas simples do pátio e da rua: grama, cerca (três níveis), canto, portão,
-// caminho, canteiros, carro, árvore, arbusto, calçada e rua.
+// canteiros, carro, árvore, arbusto, calçada e rua.
 import { criarAleatorio } from "../../compartilhado/regras/aleatorio.js";
 import { bloco, cilindro, esfera, grupo, tubo } from "./pecas.js";
 
@@ -72,18 +72,6 @@ export function portao([l, a, p]) {
   const diagonal = tubo("azul-escuro", [-l / 2 + 0.12, 0.2, -0.02], [l / 2 - 0.12, a - 0.22, -0.02], 0.025);
   partes.push(diagonal);
   return grupo(partes);
-}
-
-export function caminho([l, a, p]) {
-  const pedras = [];
-  const passos = 9;
-  for (let i = 0; i < passos; i++) {
-    const z = -p / 2 + 0.38 + (i * (p - 0.76)) / (passos - 1);
-    const x = i % 2 === 0 ? -0.12 : 0.12;
-    pedras.push(bloco(i % 3 === 1 ? "pedra" : "pedra-clara", [0.8, a, 0.62], [x, 0, z], 0.03));
-  }
-  pedras.push(bloco("pedra-clara", [l, a * 0.6, 0.4], [0, 0, p / 2 - 0.2], 0.03), bloco("pedra-clara", [l, a * 0.6, 0.4], [0, 0, -p / 2 + 0.2], 0.03));
-  return grupo(pedras);
 }
 
 export function canteiro([l, a, p], _nivel, { horta = false } = {}) {

@@ -78,7 +78,7 @@ export const MELHORIAS = Object.freeze({
 export const BALOES = Object.freeze({
   portao: { titulo: "Sair de casa", texto: "Para onde a família vai esta semana?", escolhas: ["Mercado", "Feira", "Trabalho extra"] },
   carro: { titulo: "Carro", texto: "Carro antigo. A revisão está atrasada.", escolhas: ["Fazer revisão (R$ 320)", "Fechar"] },
-  canteiro: { titulo: "Canteiro", texto: "A horta está crescendo. O canteiro do fundo está vazio.", escolhas: ["Plantar (R$ 180)", "Colher", "Fechar"] },
+  grama: { titulo: "Grama alta", texto: "O quintal está cheio de tufos de grama alta.", escolhas: ["Cortar a grama no sábado", "Fechar"] },
 });
 
 export const LEMBRETES = Object.freeze([
@@ -88,11 +88,11 @@ export const LEMBRETES = Object.freeze([
 export const URGENTE = Object.freeze({
   id: "carro-quebrou",
   titulo: "O carro quebrou",
-  texto: "O carro não liga. Sem ele, o caminho para o trabalho fica mais longo.",
+  texto: "O carro não liga, e amanhã tem trabalho. Como você vai?",
   escolhas: Object.freeze([
-    Object.freeze({ texto: "Levar ao mecânico", detalhe: "R$ 650 agora", custo: 65000, bemEstar: 0 }),
-    Object.freeze({ texto: "Deixar parado", detalhe: "Sem custo agora · bem-estar −5", custo: 0, bemEstar: -5 }),
-    Object.freeze({ texto: "Ir de ônibus este mês", detalhe: "R$ 180 de passagem · energia −10", custo: 18000, bemEstar: 0, energia: -10 }),
+    Object.freeze({ texto: "Levar ao mecânico", detalhe: "R$ 650 agora; ônibus R$ 45 até o carro voltar na semana seguinte", trabalho: "Vai de ônibus esta semana e volta de carro na próxima.", custo: 69500 }),
+    Object.freeze({ texto: "Mecânico mais barato", detalhe: "R$ 350; pode quebrar de novo", trabalho: "Vai de ônibus esta semana (R$ 45) e volta de carro na próxima.", custo: 39500 }),
+    Object.freeze({ texto: "Deixar parado e ir de ônibus", detalhe: "R$ 180 por mês e energia −10 por mês até consertar", trabalho: "Vai de ônibus todo dia até consertar o carro.", custo: 18000, energia: -10 }),
   ]),
 });
 

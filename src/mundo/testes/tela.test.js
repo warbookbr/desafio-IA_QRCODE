@@ -109,6 +109,19 @@ describe("evento urgente pausa o jogo", () => {
   });
 });
 
+describe("o carro quebrou: cada opção diz como a pessoa vai ao trabalho", () => {
+  it("são as três opções pedidas, cada uma com preço e com o caminho para o trabalho", () => {
+    expect(URGENTE.escolhas.map((e) => e.texto)).toEqual(["Levar ao mecânico", "Mecânico mais barato", "Deixar parado e ir de ônibus"]);
+    expect(URGENTE.escolhas.map((e) => e.detalhe)).toEqual([
+      "R$ 650 agora; ônibus R$ 45 até o carro voltar na semana seguinte",
+      "R$ 350; pode quebrar de novo",
+      "R$ 180 por mês e energia −10 por mês até consertar",
+    ]);
+    for (const escolha of URGENTE.escolhas) expect(escolha.trabalho).toMatch(/ônibus|carro/);
+    expect(URGENTE.escolhas.every((e) => e.custo > 0)).toBe(true);
+  });
+});
+
 describe("cartão do balanço", () => {
   it("avançar na semana 4 abre o cartão; fechar começa o mês seguinte", () => {
     let estado = escolherUrgente(avancarSemana(criarEstadoInicial()), 1);

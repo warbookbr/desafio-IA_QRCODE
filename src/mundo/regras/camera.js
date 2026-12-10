@@ -118,7 +118,7 @@ export function interiorVisivel(camera, { focoInterior }) {
 }
 
 // Peças que o enquadramento do computador mostra inteiras; no celular, só a casa.
-const FOCO_PAISAGEM = ["casa", "arvore", "carro", "canteiro-1", "canteiro-2", "portao", "arbusto-1", "arbusto-2"];
+const FOCO_PAISAGEM = ["casa", "arvore-seca", "carro", "portao", "portao-carro", "arbusto-1", "arbusto-2"];
 
 const VIZINHAS_DOS_LADOS = ["vizinha-chique-1", "vizinha-chique-2"];
 const PEDACO_DA_VIZINHA = 2.5;
@@ -145,7 +145,8 @@ function pontosDeFoco(retrato) {
   const pontos = [...casa, ...FOCO_PAISAGEM.slice(1).flatMap((id) => cantos(encaixePorId(id))), ...vizinhas];
   // A casa fica no centro; as vizinhas aparecem em diagonal, uma de cada lado.
   const xs = vizinhas.map((p) => p[0]);
-  return { pontos, alvo: [(Math.min(...xs) + Math.max(...xs)) / 2, ENCAIXE_DA_CASA.pos[2]], fixo: true };
+  // O alvo fica entre a casa e o meio das duas chiques: a casa perto do centro, uma chique de cada lado.
+  return { pontos, alvo: [(ENCAIXE_DA_CASA.pos[0] + (Math.min(...xs) + Math.max(...xs)) / 2) / 2, ENCAIXE_DA_CASA.pos[2]], fixo: true };
 }
 
 function cabe(camera, pontos, tela, area) {
