@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import produtos from "../../../conteudo/dados/produtos.json";
-import precos from "../../../conteudo/dados/precos.json";
+import produtos from "../../../conteudo/dados/produtos.json" with { type: "json" };
+import precos from "../../../conteudo/dados/precos.json" with { type: "json" };
 import { NECESSIDADES } from "../regras/necessidades.js";
 import { TAMANHO_DA_LISTA, montarLista, orcamentoSugerido, custoPlanejado } from "../regras/lista.js";
 import { SEMENTES } from "./apoio.js";

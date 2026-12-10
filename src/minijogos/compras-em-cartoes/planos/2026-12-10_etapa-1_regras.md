@@ -60,6 +60,8 @@ As regras da compra em cartões, em JavaScript puro e sem tela: a partida recebe
 
 O eval joga as 200 sementes de 1 a 200 com o mesmo estado do mês. `robos/eval.js` segue a convenção da frente de Evals (`avaliar({ semente })` devolve `{ metricas }`, cada métrica com `valor`, limites opcionais, `melhor` e `descricao`): a fração de sementes em que o robô da promoção fica com no máximo 1 estrela e a do comparador com 3 estrelas têm mínimo 1; as médias de estrelas e de saúde de cada robô e a ordem do aleatório entre os dois são acompanhadas.
 
+**Números dos robôs** (estrelas 0/1/2/3 e saúde média, sementes 1 a 20.000; o eval usa 1 a 200): promoção 0/20.000/0/0 e -9,06; comparador 0/0/0/20.000 e +10; aleatório 0/13.932/4.377/1.691 e +0,35.
+
 ## Como fazer
 
 1. `regras/necessidades.js`: o catálogo e a ordem dos grupos NOVA.
@@ -71,7 +73,7 @@ O eval joga as 200 sementes de 1 a 200 com o mesmo estado do mês. `robos/eval.j
 
 ## Pronto quando
 
-- [ ] Cada critério de aceite tem teste.
+- [x] Cada critério de aceite tem teste.
 - [ ] Gates passando localmente e no CI.
 
 ## Como cada critério é verificado
