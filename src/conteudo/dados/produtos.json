@@ -287,7 +287,7 @@
       "nome": "Extrato de tomate",
       "categoria": "alimentacao_basica",
       "grupoNova": "processado",
-      "unidade": "pacote"
+      "unidade": "pote"
     },
     {
       "id": "milho_em_conserva",
@@ -427,7 +427,7 @@
       "nome": "Maionese",
       "categoria": "alimentacao_basica",
       "grupoNova": "ultraprocessado",
-      "unidade": "pacote"
+      "unidade": "pote"
     },
     {
       "id": "ketchup",

@@ -155,6 +155,14 @@ describe("arquivo de produtos", () => {
     expect(produtos.filter((produto) => produto.categoria === "limpeza_higiene").length).toBeGreaterThanOrEqual(5);
   });
 
+  it("usa a unidade da embalagem de origem (revisão do PR #6, achado 10)", () => {
+    const unidade = (id) => dados.produtos.find((produto) => produto.id === id)?.unidade;
+    expect(unidade("extrato_de_tomate")).toBe("pote");
+    expect(unidade("maionese")).toBe("pote");
+    expect(unidade("manteiga")).toBe("pote");
+    expect(unidade("ketchup")).toBe("garrafa");
+  });
+
   it("passa no gate de conteúdo: formato, marca e dado pessoal (critério 7)", () => {
     expect(verificarConteudo(dados)).toEqual([]);
   });
