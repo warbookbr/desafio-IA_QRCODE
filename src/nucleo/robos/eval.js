@@ -10,7 +10,14 @@
 // barrar um robô quebrado (o teste tests/unidade/evals.test.js aplica as
 // mutações que o teste dos robôs barra e exige que a conferência reprove).
 // Patrimônio e saúde médios entram sem limite, só para acompanhar a evolução.
-import { ROBOS_DO_MES, jogarMeses, sortearMes, RESERVA_DO_POUPADOR_CENTAVOS } from "./robos_do_mes.js";
+//
+// A casa (núcleo 4) entra com as métricas robustas do eval da casa
+// (testes/robos_da_casa.test.js): o apressado e o paciente por 24 meses, sem
+// e com o imprevisto do mês 6, com limites na metade do valor de hoje ou em
+// fração de partidas (mínimo 1). A saúde da casa entra sem limite: com as
+// partidas de recuperação ela satura em 100 (decisão para a etapa 5).
+import { ROBOS_DO_MES, jogarMeses, sortearMes, RESERVA_DO_POUPADOR_CENTAVOS, IMPREVISTO_DOS_ROBOS } from "./robos_do_mes.js";
+import { ROBOS_DA_CASA } from "./robos_da_casa.js";
 import { sementeDoMes } from "../regras/mes.js";
 
 const SEMENTES = 50;
@@ -32,6 +39,60 @@ function jogarTodos(semente, opcoes) {
       Array.from({ length: SEMENTES }, (_, i) => jogarMeses(robo, { semente: semente + i, meses: MESES, ...opcoes })),
     ]),
   );
+}
+
+const MESES_DA_CASA = 24;
+const MES_DO_IMPREVISTO_DA_CASA = 6;
+
+/** Métricas da casa: o apressado (casa toda no cartão no mês 1) contra o paciente (junta e compra à vista). */
+function metricasDaCasa(semente, renda) {
+  const jogar = (robo, opcoes) => Array.from({ length: SEMENTES }, (_, i) => jogarMeses(robo, { semente: semente + i, meses: MESES_DA_CASA, ...opcoes }));
+  const normal = { apressado: jogar(ROBOS_DA_CASA.apressado, {}), paciente: jogar(ROBOS_DA_CASA.paciente, {}) };
+  const comImprevisto = jogar(ROBOS_DA_CASA.paciente, { imprevistos: { [MES_DO_IMPREVISTO_DA_CASA]: IMPREVISTO_DOS_ROBOS } });
+  const juros = (bs) => soma(bs.map((b) => b.jurosCartaoCentavos + b.jurosParceladoCentavos + b.jurosDaCasaCentavos));
+  const parcelado = (bs) => soma(bs.flatMap((b) => b.melhoriasCompradas).filter((c) => c.forma === "parcelado").map((c) => c.precoCentavos));
+  const jurosSobrePreco = normal.apressado.map((bs) => (parcelado(bs) === 0 ? 0 : juros(bs) / parcelado(bs)));
+  const cesta = (bs) => media(bs.slice(0, 12).map((b) => Number(b.resumos.find((r) => r.includes("cesta"))?.match(/(\d+)%/)?.[1] ?? 0)));
+  const comACasa = (bs) => bs.at(-1).patrimonioCentavos + bs.at(-1).valorDasMelhoriasCentavos;
+  const usouCartao = (bs) => bs.some((b) => juros([b]) + b.foiParaOCartaoCentavos + b.parceladoCentavos + b.parceladoDaCasaCentavos > 0);
+  const saude12 = (nome) => centesimos(media(normal[nome].map((bs) => bs[11].saudeFinal)));
+  return {
+    casa_apressado_juros_sobre_preco_minimo: {
+      valor: milesimos(Math.min(...jurosSobrePreco)),
+      // Hoje perto de 0,72 (12 parcelas a 9,5% ao mês); o mínimo é a metade.
+      minimo: 0.36,
+      melhor: "maior",
+      descricao: "Menor razão, entre as sementes, entre os juros que o apressado paga em 24 meses e o preço das melhorias que parcelou.",
+    },
+    casa_paciente_sem_cartao_fracao: {
+      valor: fracao([...normal.paciente, ...comImprevisto], (bs) => !usouCartao(bs)),
+      minimo: 1,
+      melhor: "maior",
+      descricao: "Partidas (sem e com o imprevisto do mês 6) em que o paciente nunca usa o cartão em 24 meses.",
+    },
+    casa_reserva_do_paciente_cobre_imprevisto_fracao: {
+      valor: fracao(comImprevisto, (bs) => bs[MES_DO_IMPREVISTO_DA_CASA - 1].foiParaOCartaoCentavos === 0 && bs[MES_DO_IMPREVISTO_DA_CASA - 1].reservaCobriuCentavos > 0),
+      minimo: 1,
+      melhor: "maior",
+      descricao: "Partidas em que a reserva do paciente cobre o imprevisto de R$ 600,00 do mês 6 sem ir para o cartão.",
+    },
+    casa_cesta_paciente_menos_apressado: {
+      valor: centesimos(media(normal.paciente.map(cesta)) - media(normal.apressado.map(cesta))),
+      // Hoje perto de 24 pontos (81% contra 57% da cesta no primeiro ano); o mínimo é a metade.
+      minimo: 12,
+      melhor: "maior",
+      descricao: "Parte média da cesta comprada no primeiro ano pelo paciente menos a do apressado, em pontos percentuais: a parcela come a comida.",
+    },
+    casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda: {
+      valor: milesimos((media(normal.paciente.map(comACasa)) - media(normal.apressado.map(comACasa))) / renda),
+      // Hoje perto de 0,47; o mínimo é a metade.
+      minimo: 0.23,
+      melhor: "maior",
+      descricao: "Patrimônio mais o valor da casa no mês 24, médio, do paciente menos o do apressado, em fração da renda.",
+    },
+    casa_apressado_saude_mes12: { valor: saude12("apressado"), descricao: "Saúde média do apressado no mês 12 (sem limite: satura em 100 com a recuperação)." },
+    casa_paciente_saude_mes12: { valor: saude12("paciente"), descricao: "Saúde média do paciente no mês 12 (sem limite: satura em 100 com a recuperação)." },
+  };
 }
 
 // Leituras do balanço de um mês.
@@ -161,6 +222,7 @@ export function avaliar({ semente }) {
       gastador_saude_media: { valor: saude.gastador, descricao: "Saúde final média do gastador (sem dívida)." },
       equilibrado_saude_media: { valor: saude.equilibrado, descricao: "Saúde final média do equilibrado (sem dívida)." },
       poupador_saude_media: { valor: saude.poupador, descricao: "Saúde final média do poupador (sem dívida)." },
+      ...metricasDaCasa(semente, renda),
     },
   };
 }
