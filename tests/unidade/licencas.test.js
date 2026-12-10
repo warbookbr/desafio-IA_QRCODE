@@ -1,8 +1,9 @@
 // Critério 7 (Licenças de terceiros): THIRD-PARTY-NOTICES.md lista, com a
-// licença completa, as dependências que vão no build; se estiver desatualizado,
-// os gates falham e dizem o comando que o regenera.
+// licença completa, os pacotes que entraram de fato no bundle (de onde quer que
+// venham no package.json); se estiver desatualizado, os gates falham e dizem o
+// comando que o regenera. Os projetos de exemplo ficam numa pasta temporária.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,67 +20,78 @@ const SCRIPT = join(RAIZ_REPO, "tools", "licencas.mjs");
 
 let raiz;
 
-function pacote(nome, versao, { licenca = "MIT", textoLicenca, dependencias = {} } = {}) {
-  const pasta = join(raiz, "node_modules", nome);
-  mkdirSync(pasta, { recursive: true });
-  writeFileSync(
-    join(pasta, "package.json"),
-    JSON.stringify({ name: nome, version: versao, license: licenca, dependencies: dependencias }),
-  );
-  if (textoLicenca) writeFileSync(join(pasta, "LICENSE"), textoLicenca);
+function escrever(caminho, conteudo) {
+  mkdirSync(dirname(join(raiz, caminho)), { recursive: true });
+  writeFileSync(join(raiz, caminho), conteudo);
+}
+
+/** Pacote ESM em `pasta` (relativa à raiz), com código e licença opcionais. */
+function pacote(pasta, nome, versao, { licenca = "MIT", textoLicenca, codigo = "export const x = 1;\n" } = {}) {
+  escrever(join(pasta, "package.json"), JSON.stringify({ name: nome, version: versao, license: licenca, type: "module", main: "index.js" }));
+  escrever(join(pasta, "index.js"), codigo);
+  if (textoLicenca) escrever(join(pasta, "LICENSE"), textoLicenca);
 }
 
 beforeEach(() => {
   raiz = mkdtempSync(join(tmpdir(), "licencas-"));
-  writeFileSync(
-    join(raiz, "package.json"),
-    JSON.stringify({ dependencies: { motor: "^1.0.0" }, devDependencies: { ferramenta: "^1.0.0" } }),
-  );
-  pacote("motor", "1.2.3", { textoLicenca: "Texto completo da licença do motor.\n", dependencias: { ajudante: "^2.0.0" } });
-  pacote("ajudante", "2.0.0", { licenca: "ISC", textoLicenca: "Licença ISC do ajudante.\n" });
-  pacote("ferramenta", "9.9.9", { textoLicenca: "Licença da ferramenta de desenvolvimento.\n" });
+  // "motor" está em devDependencies, mas o código importa: vai no bundle.
+  escrever("package.json", JSON.stringify({ type: "module", devDependencies: { motor: "^1.0.0", ferramenta: "^1.0.0" } }));
+  escrever("index.html", '<!doctype html><script type="module" src="/main.js"></script>\n');
+  escrever("main.js", 'import { motor } from "motor";\nconsole.log(motor());\n');
+  pacote("node_modules/motor", "motor", "1.2.3", {
+    textoLicenca: "Texto completo da licença do motor.\n",
+    codigo: 'import { ajuda } from "ajudante";\nexport const motor = () => ajuda() + 1;\n',
+  });
+  // O motor usa a versão aninhada do ajudante, não a da raiz.
+  pacote("node_modules/motor/node_modules/ajudante", "ajudante", "3.0.0", {
+    licenca: "ISC",
+    textoLicenca: "Licença ISC do ajudante 3.\n",
+    codigo: "export const ajuda = () => Math.random();\n",
+  });
+  pacote("node_modules/ajudante", "ajudante", "2.0.0", { textoLicenca: "Licença do ajudante 2.\n" });
+  pacote("node_modules/ferramenta", "ferramenta", "9.9.9", { textoLicenca: "Licença da ferramenta.\n" });
 });
 
 afterEach(() => rmSync(raiz, { recursive: true, force: true }));
 
 describe("licencas", () => {
-  it("lista só as dependências de produção, com as transitivas, em ordem", () => {
-    const nomes = listarDependenciasDoBuild(raiz).map((d) => `${d.nome}@${d.versao}`);
-    expect(nomes).toEqual(["ajudante@2.0.0", "motor@1.2.3"]);
+  it("lista os pacotes que entraram no bundle, mesmo de devDependencies e aninhados", async () => {
+    const nomes = (await listarDependenciasDoBuild(raiz)).map((d) => `${d.nome}@${d.versao}`);
+    expect(nomes).toEqual(["ajudante@3.0.0", "motor@1.2.3"]);
   });
 
-  it("gera o arquivo com nome, versão, licença e texto completo de cada dependência", () => {
-    const texto = gerarAvisos(raiz);
-    expect(texto).toContain("motor 1.2.3");
-    expect(texto).toContain("MIT");
+  it("gera o arquivo com nome, versão, licença e texto completo de cada pacote", async () => {
+    const texto = await gerarAvisos(raiz);
+    expect(texto).toContain("## motor 1.2.3");
+    expect(texto).toContain("Licença: ISC");
     expect(texto).toContain("Texto completo da licença do motor.");
-    expect(texto).toContain("Licença ISC do ajudante.");
+    expect(texto).toContain("Licença ISC do ajudante 3.");
+    expect(texto).not.toContain("ajudante 2");
     expect(texto).not.toContain("ferramenta");
   });
 
-  it("falha quando o arquivo não existe, dizendo o comando que o regenera", () => {
-    const resultado = conferirAvisos(raiz);
+  it("falha quando o arquivo não existe, dizendo o comando que o regenera", async () => {
+    const resultado = await conferirAvisos(raiz);
     expect(resultado.ok).toBe(false);
     expect(resultado.mensagem).toContain("npm run licencas:gerar");
   });
 
-  it("falha quando o arquivo está desatualizado", () => {
-    writeFileSync(join(raiz, ARQUIVO_AVISOS), gerarAvisos(raiz));
-    pacote("motor", "1.3.0", { textoLicenca: "Texto completo da licença do motor.\n" });
-    const resultado = conferirAvisos(raiz);
+  it("falha quando o código passa a usar um pacote novo", async () => {
+    writeFileSync(join(raiz, ARQUIVO_AVISOS), await gerarAvisos(raiz));
+    escrever("main.js", 'import { motor } from "motor";\nimport { x } from "ferramenta";\nconsole.log(motor(), x);\n');
+    const resultado = await conferirAvisos(raiz);
     expect(resultado.ok).toBe(false);
     expect(resultado.mensagem).toContain("npm run licencas:gerar");
   });
 
-  it("passa quando está atualizado, mesmo com quebras de linha do Windows", () => {
-    writeFileSync(join(raiz, ARQUIVO_AVISOS), gerarAvisos(raiz).replace(/\n/g, "\r\n"));
-    expect(conferirAvisos(raiz).ok).toBe(true);
+  it("passa quando está atualizado, mesmo com quebras de linha do Windows", async () => {
+    writeFileSync(join(raiz, ARQUIVO_AVISOS), (await gerarAvisos(raiz)).replace(/\n/g, "\r\n"));
+    expect((await conferirAvisos(raiz)).ok).toBe(true);
   });
 
-  it("falha quando uma dependência não traz o texto da licença", () => {
-    pacote("motor", "1.2.3", { dependencias: {} });
-    rmSync(join(raiz, "node_modules", "motor", "LICENSE"), { force: true });
-    expect(() => gerarAvisos(raiz)).toThrow(/motor/);
+  it("falha quando um pacote do bundle não traz o texto da licença", async () => {
+    rmSync(join(raiz, "node_modules", "motor", "LICENSE"));
+    await expect(gerarAvisos(raiz)).rejects.toThrow(/motor/);
   });
 
   it("pela linha de comando, --gerar escreve e --conferir passa", () => {
@@ -100,9 +112,25 @@ describe("licencas", () => {
     expect(saida).toContain("npm run licencas:gerar");
   });
 
-  it("o repositório lista three com a licença completa", () => {
-    const nomes = listarDependenciasDoBuild(RAIZ_REPO).map((d) => d.nome);
+  it("o repositório lista three com a licença completa, e o arquivo está atualizado", async () => {
+    const nomes = (await listarDependenciasDoBuild(RAIZ_REPO)).map((d) => d.nome);
     expect(nomes).toContain("three");
-    expect(conferirAvisos(RAIZ_REPO)).toMatchObject({ ok: true });
+    expect(await conferirAvisos(RAIZ_REPO)).toMatchObject({ ok: true });
+  });
+
+  it("mover three para devDependencies não esvazia a lista", async () => {
+    const pacoteDoRepo = JSON.parse(readFileSync(join(RAIZ_REPO, "package.json"), "utf8"));
+    const { three, ...outras } = pacoteDoRepo.dependencies;
+    escrever(
+      "package.json",
+      JSON.stringify({ ...pacoteDoRepo, dependencies: outras, devDependencies: { ...pacoteDoRepo.devDependencies, three } }),
+    );
+    escrever("main.js", 'import { REVISION } from "three";\nconsole.log(REVISION);\n');
+    pacote("node_modules/three", "three", "0.187.0", {
+      textoLicenca: readFileSync(join(RAIZ_REPO, "node_modules", "three", "LICENSE"), "utf8"),
+      codigo: 'export const REVISION = "187";\n',
+    });
+    const nomes = (await listarDependenciasDoBuild(raiz)).map((d) => d.nome);
+    expect(nomes).toContain("three");
   });
 });
