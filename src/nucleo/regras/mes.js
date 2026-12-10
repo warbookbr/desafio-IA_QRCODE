@@ -4,10 +4,13 @@
 // As consequências (etapa 3) entram aqui: no começo do mês, os juros do cartão
 // e o rendimento da reserva; durante o mês, guardar na reserva, imprevistos e o
 // custo de energia das partidas; no fechamento, a reserva cobre o negativo
-// antes do cartão. Valores e regras nos planos das etapas 2 e 3 do núcleo.
+// antes do cartão. A casa (etapa 4) também: no começo do mês, as vantagens das
+// melhorias; durante o mês, comprar melhorias e retirar da reserva. Valores e
+// regras nos planos das etapas 2, 3 e 4 do núcleo.
 import { ESCALA, LIMITE_VARIACAO_SAUDE_MES, TAMANHO_MAXIMO_RESUMO, VERSAO_CONTRATO, validarEstadoDoMes, validarResultado } from "../contrato/index.js";
 import { centavos, criarValidacao, inteiro, lista, objeto, texto } from "../contrato/validacao.js";
 import { montarBalanco } from "./balanco.js";
+import { compraDeMelhoria, errosDasMelhorias, vantagensDaCasa } from "./casa.js";
 import { cobrarCartao, fecharNegativo, percentual, rendimentoDaReserva } from "./consequencias.js";
 import { somarSaude } from "./saude.js";
 import { VALORES_DAS_CONSEQUENCIAS } from "./valores_das_consequencias.js";
@@ -29,6 +32,8 @@ const validarInicio = criarValidacao(
     parcelaCentavos: centavos({ minimo: 0 }),
     dividaOriginalCentavos: centavos({ minimo: 0 }),
     encargosCartaoCentavos: centavos({ minimo: 0 }),
+    // Ids das melhorias da casa (catálogo em valores_da_casa.js); opcional no início.
+    melhorias: lista(texto({ maximo: 60 }), { maximo: 50 }),
   }),
 );
 
@@ -54,6 +59,7 @@ const validarImprevisto = criarValidacao(
   "imprevisto",
   objeto({ descricao: texto({ maximo: TAMANHO_MAXIMO_RESUMO }), valorCentavos: centavos({ minimo: 1 }) }),
 );
+const validarPedido = criarValidacao("pedido", objeto({ id: texto({ maximo: 60 }), forma: texto({ maximo: 20 }) }));
 const validarOpcoes = criarValidacao("opcoes", objeto({ custoEnergia: inteiro(ESCALA) }));
 
 const esquemaValor = objeto({ nome: texto({ maximo: 120 }), valorCentavos: centavos({ minimo: 0 }), origem: texto() });
@@ -103,6 +109,7 @@ export function iniciarPartida({ semente }) {
     parcelaCentavos: 0,
     dividaOriginalCentavos: 0,
     encargosCartaoCentavos: 0,
+    melhorias: [],
   });
 }
 
@@ -127,10 +134,10 @@ export function sementeDoMes(semente, mes) {
  * (renda e contas em centavos inteiros) forem inválidos.
  */
 export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
-  const validado = validarInicio(inicio);
+  const validado = validarInicio({ melhorias: [], ...inicio });
   if (!validado.ok) throw new RangeError(`Início do mês inválido:\n${validado.erros.join("\n")}`);
-  const { mes, semente, saldoCentavos, saude, energia, reservaCentavos, ...cartaoAntes } = validado.valor;
-  const errosCartao = errosDoCartao(cartaoAntes);
+  const { mes, semente, saldoCentavos, saude, energia, reservaCentavos, melhorias, ...cartaoAntes } = validado.valor;
+  const errosCartao = [...errosDoCartao(cartaoAntes), ...errosDasMelhorias(melhorias)];
   if (errosCartao.length > 0) throw new RangeError(`Início do mês inválido:\n${errosCartao.join("\n")}`);
   const valoresValidados = validarValores(valoresDoMes);
   if (!valoresValidados.ok) throw new RangeError(`Valores do mês inválidos:\n${valoresValidados.erros.join("\n")}`);
@@ -139,6 +146,10 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
     { tipo: "renda", descricao: valores.renda.nome, valorCentavos: valores.renda.valorCentavos },
     ...valores.contas.map((conta) => ({ tipo: "conta", descricao: conta.nome, valorCentavos: -conta.valorCentavos })),
   ];
+  // As vantagens das melhorias que já estavam na casa: a economia entra antes do
+  // cartão; o bônus de saúde conta no teto de saúde do mês.
+  const vantagens = vantagensDaCasa(melhorias);
+  lancamentos.push(...vantagens.lancamentos);
   const disponivelCentavos = lancamentos.reduce((saldo, l) => saldo + l.valorCentavos, saldoCentavos);
   if (!Number.isSafeInteger(disponivelCentavos)) {
     throw new RangeError(`Início do mês inválido: o saldo ficaria grande demais para ser exato em centavos (${disponivelCentavos}).`);
@@ -165,8 +176,8 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
     saldoInicialCentavos: saldoCentavos,
     saldoCentavos: saldoDepois,
     saudeInicial: saude,
-    saude,
-    energia,
+    saude: somarSaude(saude, vantagens.saude),
+    energia: Math.min(ESCALA.maximo, energia + vantagens.energia),
     reservaInicialCentavos: reservaCentavos,
     rendimentoReservaCentavos,
     reservaCentavos: reservaDepois,
@@ -185,7 +196,11 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
     contas: valores.contas.map(({ nome, valorCentavos }) => ({ nome, valorCentavos })),
     lancamentos,
     resultados: [],
-    variacaoSaudeDoMes: 0,
+    variacaoSaudeDoMes: vantagens.saude,
+    melhorias,
+    melhoriasCompradas: [],
+    vantagensDaCasa: { economiaCentavos: vantagens.economiaCentavos, saude: vantagens.saude, energia: vantagens.energia },
+    retiradoDaReservaCentavos: 0,
   }), { fechado: false, aplicados: new WeakSet() });
 }
 
@@ -221,7 +236,13 @@ function conferirAcao(mes, acao) {
   return { controle };
 }
 
-const NOMES_DOS_VALORES = Object.freeze({ saldoCentavos: "O saldo", reservaCentavos: "A reserva", guardadoNaReservaCentavos: "O guardado na reserva" });
+const NOMES_DOS_VALORES = Object.freeze({
+  saldoCentavos: "O saldo",
+  reservaCentavos: "A reserva",
+  guardadoNaReservaCentavos: "O guardado na reserva",
+  retiradoDaReservaCentavos: "O retirado da reserva",
+  dividaOriginalCentavos: "A dívida original do cartão",
+});
 
 /**
  * Segue a linha do mês: confere que todo valor em centavos que muda continua
@@ -294,6 +315,47 @@ export function guardarNaReserva(mes, valorCentavos) {
 }
 
 /**
+ * Tira dinheiro da reserva de emergência e põe no saldo, por vontade do
+ * jogador (para pagar uma melhoria à vista, por exemplo). Sem custo: o
+ * rendimento do mês já foi pago no começo. O valor é um inteiro de centavos a
+ * partir de 1 e não passa da reserva. Devolve `{ ok: true, mes }` ou
+ * `{ ok: false, erros }`, sem mudar o mês.
+ */
+export function retirarDaReserva(mes, valorCentavos) {
+  const { controle, erros } = conferirAcao(mes, null);
+  if (!controle) return { ok: false, erros };
+  const validado = validarGuardar(valorCentavos);
+  if (!validado.ok) return { ok: false, erros: validado.erros };
+  const valor = validado.valor;
+  if (valor > mes.reservaCentavos) {
+    return { ok: false, erros: [`valorCentavos: não dá para tirar mais que a reserva (${mes.reservaCentavos}); recebi ${valor}.`] };
+  }
+  return avancar(mes, controle, null, {
+    saldoCentavos: mes.saldoCentavos + valor,
+    reservaCentavos: mes.reservaCentavos - valor,
+    retiradoDaReservaCentavos: mes.retiradoDaReservaCentavos + valor,
+    lancamentos: [...mes.lancamentos, { tipo: "reserva", descricao: "Retirado da reserva de emergência", valorCentavos: valor }],
+  });
+}
+
+/**
+ * Compra uma melhoria da casa: `pedido` é `{ id, forma }`, com o id do
+ * catálogo e a forma `"a_vista"` (sai do saldo, que precisa cobrir o preço) ou
+ * `"parcelado"` (vai para o parcelado do cartão, com juros a partir do mês
+ * seguinte). A vantagem vale do mês seguinte em diante. Devolve
+ * `{ ok: true, mes }` ou `{ ok: false, erros }`, sem mudar o mês.
+ */
+export function comprarMelhoria(mes, pedido) {
+  const { controle, erros } = conferirAcao(mes, null);
+  if (!controle) return { ok: false, erros };
+  const validado = validarPedido(pedido);
+  if (!validado.ok) return { ok: false, erros: validado.erros };
+  const compra = compraDeMelhoria(mes, validado.valor);
+  if (compra.erros) return { ok: false, erros: compra.erros };
+  return avancar(mes, controle, null, compra.mudanca);
+}
+
+/**
  * Aplica um imprevisto `{ descricao, valorCentavos }`: uma despesa que sai do
  * saldo. Se o saldo não cobre, o fechamento usa a reserva antes do cartão.
  * Devolve `{ ok: true, mes }` ou `{ ok: false, erros }`, sem mudar o mês.
@@ -342,5 +404,6 @@ export function inicioDoProximoMes(balanco) {
     // A dívida nova do fechamento é valor original para o teto de encargos.
     dividaOriginalCentavos: balanco.dividaOriginalCentavos + balanco.foiParaOCartaoCentavos,
     encargosCartaoCentavos: balanco.encargosCartaoCentavos,
+    melhorias: balanco.melhorias,
   });
 }

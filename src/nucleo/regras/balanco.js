@@ -1,6 +1,7 @@
 // Balanço do fim do mês: o que entrou, o que saiu, a saúde e o que mais pesou.
 // Recebe o mês de regras/mes.js e o fechamento (consequencias.js, fecharNegativo)
 // e devolve um objeto novo (quem congela é o mês).
+import { valorDasMelhorias } from "./casa.js";
 import { energiaPelaSaude } from "./consequencias.js";
 import { faixaDaSaude } from "./saude.js";
 
@@ -90,13 +91,19 @@ export function montarBalanco(mes, fechamento) {
     saudeFinal: mes.saude,
     faixaSaude: faixaDaSaude(mes.saude),
     variacaoSaudeDoMes: mes.variacaoSaudeDoMes,
-    saudeCortadaPeloTeto: mes.resultados.reduce((soma, r) => soma + r.variacaoSaude, 0) - mes.variacaoSaudeDoMes,
+    // O pedido inclui o bônus de saúde da casa, que entra no teto do mês.
+    saudeCortadaPeloTeto: mes.resultados.reduce((soma, r) => soma + r.variacaoSaude, mes.vantagensDaCasa.saude) - mes.variacaoSaudeDoMes,
     energia: mes.energia,
     energiaDoProximoMes: energiaPelaSaude(mes.saude),
     oQuePesou: {
       dinheiro: maioresEfeitos(mes.resultados, "variacaoDinheiroCentavos", "valorCentavos"),
       saude: maioresEfeitos(mes.resultados, "variacaoSaude", "variacao"),
     },
+    melhorias: [...mes.melhorias],
+    melhoriasCompradas: mes.melhoriasCompradas.map((c) => ({ ...c })),
+    vantagensDaCasa: { ...mes.vantagensDaCasa },
+    retiradoDaReservaCentavos: mes.retiradoDaReservaCentavos,
+    valorDasMelhoriasCentavos: valorDasMelhorias(mes.melhorias),
     resumos: mes.resultados.map((r) => r.resumo),
     lancamentos: mes.lancamentos.map((l) => ({ ...l })),
   };
