@@ -45,8 +45,10 @@ export function criarMotorDeSom({ criarContexto = contextoDoNavegador, armazenam
   let barramento = null;
   const ouvintes = new Set();
 
+  // O motor guarda a intenção (`ligado`) e nunca decide por `contexto.state`,
+  // que no navegador só muda quando a promessa de suspend/resume resolve.
   // Só é chamada com o som ligado: o contexto nasce no gesto que liga o som ou
-  // no primeiro som tocado, e é retomado se o navegador o criou suspenso.
+  // no primeiro som tocado, e é sempre retomado (resume em contexto rodando é inócuo).
   function contextoPronto() {
     if (!contexto) {
       contexto = criarContexto();
@@ -55,8 +57,14 @@ export function criarMotorDeSom({ criarContexto = contextoDoNavegador, armazenam
       barramento.gain.value = 1;
       barramento.connect(contexto.destination);
     }
-    if (contexto.state === "suspended") contexto.resume().catch(() => {});
-    return contexto;
+    const ctx = contexto;
+    // Se o som foi desligado enquanto o resume corria, suspende de novo.
+    ctx.resume().then(() => { if (!ligado) suspender(ctx); }, () => {});
+    return ctx;
+  }
+
+  function suspender(ctx) {
+    ctx.suspend().catch(() => {});
   }
 
   function mudar(novo) {
@@ -64,7 +72,7 @@ export function criarMotorDeSom({ criarContexto = contextoDoNavegador, armazenam
     ligado = novo;
     salvar(armazenamento, ligado);
     if (ligado) contextoPronto();
-    else if (contexto && contexto.state !== "suspended") contexto.suspend().catch(() => {});
+    else if (contexto) suspender(contexto);
     for (const ouvinte of ouvintes) ouvinte(ligado);
   }
 

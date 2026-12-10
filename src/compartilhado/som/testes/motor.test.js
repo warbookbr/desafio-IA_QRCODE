@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { criarMotorDeSom } from "../motor.js";
 import { CHAVE_PREFERENCIA } from "../regras/preferencia.js";
 import { RECEITA_EXEMPLO } from "../receitas.js";
-import { armazenamentoQuebrado, criarArmazenamentoFalso, criarFabricaDeAudioFalso } from "./audio_falso.js";
+import { armazenamentoQuebrado, criarArmazenamentoFalso, criarFabricaDeAudioFalso, esperarEstado } from "./audio_falso.js";
 
 function montar(inicial) {
   const audio = criarFabricaDeAudioFalso();
@@ -20,7 +20,7 @@ describe("som desligado (critério 1)", () => {
     expect(audio.contextos).toHaveLength(0);
   });
 
-  it("desligado pelo botão, suspende o contexto e não cria nem inicia nó novo", () => {
+  it("desligado pelo botão, suspende o contexto e não cria nem inicia nó novo", async () => {
     const { audio, motor } = montar();
     motor.ligar();
     motor.tocar(RECEITA_EXEMPLO);
@@ -29,6 +29,7 @@ describe("som desligado (critério 1)", () => {
     const iniciadas = ctx.iniciadas.length;
 
     motor.desligar();
+    await esperarEstado();
     expect(ctx.state).toBe("suspended");
     expect(motor.tocar(RECEITA_EXEMPLO)).toBeNull();
     expect(ctx.nos).toHaveLength(nos);
@@ -51,15 +52,46 @@ describe("começa desligado (critério 2)", () => {
     expect(audio.contextos).toHaveLength(0);
   });
 
-  it("o contexto nasce no gesto que liga o som, e uma vez só", () => {
+  it("o contexto nasce no gesto que liga o som, e uma vez só", async () => {
     const { audio, motor } = montar();
     motor.ligar();
     expect(audio.contextos).toHaveLength(1);
+    await esperarEstado();
     motor.desligar();
+    await esperarEstado();
     motor.ligar();
+    await esperarEstado();
     expect(audio.contextos).toHaveLength(1);
     expect(audio.contextos[0].state).toBe("running");
-    expect(audio.contextos[0].retomadas).toBe(1);
+  });
+
+  it("liga e desliga rápido, sem esperar o navegador: termina suspenso e sem som", async () => {
+    const { audio, motor } = montar();
+    motor.ligar();
+    const [ctx] = audio.contextos;
+    ctx.state = "suspended"; // como o navegador cria o contexto antes do gesto valer
+    motor.desligar();
+    motor.ligar();
+    motor.tocar(RECEITA_EXEMPLO);
+    motor.desligar();
+    const iniciadas = ctx.iniciadas.length;
+    expect(motor.tocar(RECEITA_EXEMPLO)).toBeNull();
+    await esperarEstado();
+    expect(motor.ligado).toBe(false);
+    expect(ctx.state).toBe("suspended");
+    expect(ctx.iniciadas).toHaveLength(iniciadas);
+  });
+
+  it("a partir de ligado, três trocas rápidas terminam desligado e suspenso", async () => {
+    const { audio, motor } = montar();
+    motor.ligar();
+    await esperarEstado();
+    motor.alternar();
+    motor.alternar();
+    motor.alternar();
+    await esperarEstado();
+    expect(motor.ligado).toBe(false);
+    expect(audio.contextos[0].state).toBe("suspended");
   });
 
   it("com a preferência ligado salva, o contexto só nasce quando algo toca", () => {
@@ -70,11 +102,12 @@ describe("começa desligado (critério 2)", () => {
     expect(audio.contextos).toHaveLength(1);
   });
 
-  it("um contexto que nasce suspenso é retomado ao tocar", () => {
+  it("um contexto que nasce suspenso é retomado ao tocar", async () => {
     const audio = criarFabricaDeAudioFalso();
     const criarSuspenso = () => Object.assign(audio.criarContexto(), { state: "suspended" });
-    const motor = criarMotorDeSom({ criarContexto: criarSuspenso, armazenamento: criarArmazenamentoFalso() });
-    motor.ligar();
+    const motor = criarMotorDeSom({ criarContexto: criarSuspenso, armazenamento: criarArmazenamentoFalso({ [CHAVE_PREFERENCIA]: "ligado" }) });
+    motor.tocar(RECEITA_EXEMPLO);
+    await esperarEstado();
     expect(audio.contextos[0].state).toBe("running");
   });
 });

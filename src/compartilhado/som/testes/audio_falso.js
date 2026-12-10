@@ -12,6 +12,9 @@ function parametroFalso(valor = 0) {
   };
 }
 
+/** Espera as trocas de estado pendentes do contexto falso. */
+export const esperarEstado = () => new Promise((resolver) => setTimeout(resolver, 5));
+
 export function criarFabricaDeAudioFalso() {
   const contextos = [];
 
@@ -25,10 +28,17 @@ export function criarFabricaDeAudioFalso() {
       ligacoes: [],
       suspensoes: 0,
       retomadas: 0,
-      suspend() { ctx.state = "suspended"; ctx.suspensoes += 1; return Promise.resolve(); },
-      resume() { ctx.state = "running"; ctx.retomadas += 1; return Promise.resolve(); },
+      // Como no navegador, o estado só troca quando a promessa resolve (numa
+      // tarefa seguinte), na ordem em que suspend e resume foram pedidos.
+      suspend() { ctx.suspensoes += 1; return mudarDepois("suspended"); },
+      resume() { ctx.retomadas += 1; return mudarDepois("running"); },
     };
     ctx.destination = { tipo: "destino" };
+    const mudarDepois = (estado) =>
+      new Promise((resolver) => setTimeout(() => {
+        ctx.state = estado;
+        resolver();
+      }, 0));
 
     const no = (tipo, extra = {}) => {
       const criado = {
