@@ -180,14 +180,19 @@ describe("arquivo de preços: origem de cada preço (critério 4)", () => {
 describe("gate de conteúdo dos preços (critério 5)", () => {
   const comOrigem = (descricao) => completo({ origem: { tipo: "nota_real", descricao } });
 
+  // Revisão do PR #10, achado 1: loja e CNPJ fictícios (o CNPJ tem dígitos
+  // verificadores válidos, mas não é de nenhuma loja das notas de origem).
   it("barra marca, nome de loja e dado pessoal na origem, dizendo o preço e o campo", () => {
-    expect(verificarPrecos(comOrigem("Nota fiscal real da Cooperativa Santa Clara."), PRODUTOS).join("\n")).toContain(
-      'precos.precos[0] ("banana").origem.descricao: contém a marca "Cooperativa Santa Clara"',
+    expect(verificarPrecos(comOrigem("Nota fiscal real do Supermercado Modelo."), PRODUTOS).join("\n")).toContain(
+      'precos.precos[0] ("banana").origem.descricao: contém a marca "Supermercado Modelo"',
     );
-    expect(verificarPrecos(comOrigem("Nota de CNPJ 88.587.357/0089-09."), PRODUTOS).join("\n")).toContain(
+    expect(verificarPrecos(comOrigem("Nota de CNPJ 11.222.333/0001-81."), PRODUTOS).join("\n")).toContain(
       '("banana").origem.descricao: parece conter CNPJ',
     );
     expect(verificarPrecos(comOrigem("Consumidor de CPF 123.456.789-09."), PRODUTOS).join("\n")).toContain("parece conter CPF");
+    expect(verificarPrecos(comOrigem("Chave 4326 1212 3456 7800 0199 6500 1000 0012 3410 0001 2345."), PRODUTOS).join("\n")).toContain(
+      "parece conter chave de acesso",
+    );
   });
 
   it("barra marca na embalagem e na fonte", () => {
@@ -199,8 +204,29 @@ describe("gate de conteúdo dos preços (critério 5)", () => {
     );
   });
 
-  it("usa a lista geral de marcas: palavra comum na origem passa", () => {
-    expect(verificarPrecos(comOrigem("Nota fiscal real: veja o preço do kg."), PRODUTOS)).toEqual([]);
+  // Revisão do PR #10, achado 2: as marcas das três notas de origem, também as
+  // que são palavra comum, barradas na origem, na embalagem e na fonte.
+  it.each([
+    ["Nota fiscal real de Goiás: mistura Fleischmann de 390 g.", "Fleischmann"],
+    ["Nota fiscal real de Goiás: lava-roupas Tuff de 3 litros.", "Tuff"],
+    ["Nota fiscal real de Goiás: papel-alumínio Wyda.", "Wyda"],
+    ["Nota fiscal real de Goiás: papel higiênico Clara.", "Clara"],
+    ["Nota fiscal real de Goiás: manteiga Cagel.", "Cagel"],
+    ["Nota fiscal real de Goiás: energético Baly.", "Baly"],
+    ["Nota fiscal real de Goiás: molho Ajinoshoyu.", "Ajinoshoyu"],
+    ["Nota fiscal real de Goiás: pão de queijo da Vovó.", "Da Vovó"],
+    ["Nota fiscal real do RS: pizza Sadia de 460 g.", "Sadia"],
+    ["Nota fiscal real do RS: bala Dori.", "Dori"],
+    ["Nota fiscal real do RS: pão Gula.", "Gula"],
+    ["Nota fiscal real do RS: linguiça Werner.", "Werner"],
+    ["Nota fiscal real do RS: frango Bom Frango.", "Bom Frango"],
+  ])("barra a marca de nota de origem em %s", (descricao, marca) => {
+    expect(verificarPrecos(comOrigem(descricao), PRODUTOS).join("\n")).toContain(`contém a marca ${JSON.stringify(marca)}`);
+  });
+
+  it("usa também as palavras comuns na embalagem e na fonte", () => {
+    expect(verificarPrecos(completo({ embalagem: "pacote Aurora" }), PRODUTOS).join("\n")).toContain('embalagem: contém a marca "Aurora"');
+    expect(verificarPrecos({ ...completo(), fonte: "Notas com Sadia" }, PRODUTOS).join("\n")).toContain('precos.fonte: contém a marca "Sadia"');
   });
 
   it("junta os problemas de formato", () => {

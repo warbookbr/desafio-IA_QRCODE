@@ -7,7 +7,7 @@ import { procurarMarcas } from "./marcas_barradas.js";
 import { validarPrecos } from "./precos.js";
 import { CAMPOS_DO_PRODUTO, caminhoDoProduto, validarProdutos } from "./produtos.js";
 
-/** Textos do arquivo de produtos para o gate: [caminho, texto, éIdOuNome]. */
+/** Textos do arquivo de produtos para o gate: [caminho, texto, comPalavrasComuns]. */
 function textosDosProdutos(dados) {
   const textos = [];
   if (typeof dados?.fonte === "string") textos.push(["produtos.fonte", dados.fonte, false]);
@@ -24,17 +24,18 @@ function textosDosProdutos(dados) {
 
 /**
  * Textos do arquivo de preços para o gate: a fonte, a embalagem e a descrição
- * da origem de cada preço. Nenhum é id ou nome: vale a lista geral de marcas,
- * para "veja o preço" continuar valendo numa descrição.
+ * da origem de cada preço. Todos passam também pelas marcas que são palavra
+ * comum: a origem é copiada de nota fiscal, onde a marca vem junto do produto,
+ * e não precisa de "veja" nem de personagem (revisão do PR #10, achado 2).
  */
 function textosDosPrecos(dados) {
   const textos = [];
-  if (typeof dados?.fonte === "string") textos.push(["precos.fonte", dados.fonte, false]);
+  if (typeof dados?.fonte === "string") textos.push(["precos.fonte", dados.fonte, true]);
   if (Array.isArray(dados?.precos)) {
     dados.precos.forEach((preco, indice) => {
       const onde = caminhoDoProduto("precos.precos", indice, preco);
-      if (typeof preco?.embalagem === "string") textos.push([`${onde}.embalagem`, preco.embalagem, false]);
-      if (typeof preco?.origem?.descricao === "string") textos.push([`${onde}.origem.descricao`, preco.origem.descricao, false]);
+      if (typeof preco?.embalagem === "string") textos.push([`${onde}.embalagem`, preco.embalagem, true]);
+      if (typeof preco?.origem?.descricao === "string") textos.push([`${onde}.origem.descricao`, preco.origem.descricao, true]);
     });
   }
   return textos;
@@ -43,8 +44,8 @@ function textosDosPrecos(dados) {
 /** Marca e dado pessoal em cada texto. */
 function procurarNosTextos(textos) {
   const problemas = [];
-  for (const [caminho, valor, ehIdOuNome] of textos) {
-    for (const marca of procurarMarcas(valor, { incluirPalavrasComuns: ehIdOuNome })) {
+  for (const [caminho, valor, comPalavrasComuns] of textos) {
+    for (const marca of procurarMarcas(valor, { incluirPalavrasComuns: comPalavrasComuns })) {
       problemas.push(`${caminho}: contém a marca ${JSON.stringify(marca)}; use um nome genérico.`);
     }
     for (const tipo of procurarDadosPessoais(valor)) {
