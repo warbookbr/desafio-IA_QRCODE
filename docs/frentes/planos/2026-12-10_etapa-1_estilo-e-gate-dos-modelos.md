@@ -1,6 +1,6 @@
 # Plano: Modelos 3D, etapa 1: estilo e gate dos modelos
 
-**Status:** Aprovado, aguardando a Núcleo etapa 1
+**Status:** Em andamento
 **Frente:** Modelos 3D · **Etapa:** 1
 
 ## Objetivo
