@@ -26,6 +26,8 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `src/minijogos/corredor-da-feira/` | Corrida sem fim pela feira | [`README.md`](src/minijogos/corredor-da-feira/README.md) |
 | `src/minijogos/jogo-da-memoria/` | Pares de produto e grupo NOVA ou preço | [`README.md`](src/minijogos/jogo-da-memoria/README.md) |
 | `src/minijogos/tabuleiro-de-financas/` | Tabuleiro com contas, imprevistos e investimentos | [`README.md`](src/minijogos/tabuleiro-de-financas/README.md) |
+| `src/minijogos/cortar-grama/` | Cortar a grama de casa e dos vizinhos | [`README.md`](src/minijogos/cortar-grama/README.md) |
+| `src/minijogos/ferias/` | Férias da família, conforme o dinheiro juntado | [`README.md`](src/minijogos/ferias/README.md) |
 
 ## Entrada da página
 
@@ -48,7 +50,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `docs/FLUXO.md` | Fluxo de cada etapa: plano, PR, revisão e práticas |
 | `docs/USO_DA_IA.md` | O que o autor decidiu e o que a IA fez, etapa a etapa |
 | `docs/decisoes/` | Mudanças de escopo com motivo |
-| `docs/frentes/` | Roadmaps micro das frentes que não são módulo de código: modelos 3D, sons, evals e vitrine |
+| `docs/frentes/` | Roadmaps micro das frentes que não são módulo de código: mundo e interface, modelos 3D, sons, evals e vitrine |
 | `docs/plans/` | Modelo de plano e o plano concluído da base técnica |
 
 ## Gates, testes e ferramentas
