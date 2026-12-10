@@ -436,8 +436,26 @@ describe("eval do núcleo pelos robôs que já existem (critério 7)", () => {
       "casa_reserva_do_paciente_cobre_imprevisto_fracao",
       "casa_cesta_paciente_menos_apressado",
       "casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda",
+      // Núcleo 5: o equilíbrio da saúde e as dificuldades.
+      "casa_paciente_menos_apressado_saude_mes12",
+      "casa_paciente_bonus_de_saude_da_casa_24m",
+      "casa_apressado_saude_perdida_pela_cesta_24m",
+      ...["tranquila", "normal", "apertada"].flatMap((d) => [
+        `dificuldade_${d}_poupador_menos_gastador_patrimonio_sobre_renda`,
+        `dificuldade_${d}_planejadores_meses_negativos`,
+        `dificuldade_${d}_casa_paciente_sem_cartao_fracao`,
+        `dificuldade_${d}_casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda`,
+        `dificuldade_${d}_casa_patrimonio_com_casa_mes24_com_imprevisto_paciente_menos_apressado_sobre_renda`,
+        `dificuldade_${d}_casa_apressado_juros_sobre_preco_minimo`,
+        `dificuldade_${d}_casa_paciente_menos_apressado_bem_estar_mes12`,
+      ]),
+      "dificuldade_apertada_gastador_negativo_fracao",
+      "dificuldade_apertada_casa_apressado_deve_mais_que_tem_mes12_fracao",
+      "dificuldade_apertada_casa_apressado_cesta_primeiro_ano",
+      "dificuldade_tranquila_gastador_meses_negativos",
+      "dificuldade_tranquila_equilibrado_cesta_completa_fracao",
     ]));
-    // A saúde da casa só é acompanhada: com a recuperação ela satura em 100 (núcleo 4).
+    // A saúde de cada robô da casa no mês 12 só é acompanhada; a diferença entre eles tem limite (núcleo 5).
     expect(metricas.casa_paciente_saude_mes12.minimo ?? null).toBeNull();
     expect(metricas.gastador_negativo_fracao.minimo).toBe(1);
     expect(metricas.equilibrado_meses_acima_da_sobra.maximo).toBe(0);
@@ -453,11 +471,13 @@ describe("o eval do núcleo barra robôs quebrados (achado 5 da revisão do PR #
     ["gastador sem passeio", "      ...sorteio.tentacoesCentavos.map(lanche),\n      passeio(sorteio.passeioCentavos),\n", "      ...sorteio.tentacoesCentavos.map(lanche),\n"],
     ["gastador com um lanche só", "...sorteio.tentacoesCentavos.map(lanche),", "...sorteio.tentacoesCentavos.slice(0, 1).map(lanche),"],
     ["equilibrado que compra lanche", "const resultados = [cesta(compras, sorteio.precoCestaCentavos)];", "const resultados = [cesta(compras, sorteio.precoCestaCentavos), lanche(sorteio.tentacoesCentavos[0])];"],
-    ["poupador com reserva de 1 centavo", "export const RESERVA_DO_POUPADOR_CENTAVOS = Math.round(VALORES_DO_MES.renda.valorCentavos / 10);", "export const RESERVA_DO_POUPADOR_CENTAVOS = 1;"],
+    ["poupador com reserva de 1 centavo", "export const reservaDoPoupador = (rendaCentavos) => Math.round(rendaCentavos / 10);", "export const reservaDoPoupador = () => 1;"],
     ["poupador que compra meia cesta", "cesta(Math.min(sorteio.precoCestaCentavos, disponivel), sorteio.precoCestaCentavos)", "cesta(Math.round(Math.min(sorteio.precoCestaCentavos, disponivel) / 2), sorteio.precoCestaCentavos)"],
     ["poupador que não compra nada", "cesta(Math.min(sorteio.precoCestaCentavos, disponivel), sorteio.precoCestaCentavos)", "cesta(0, sorteio.precoCestaCentavos)"],
     ["de 1 a 2 tentações por mês", "const quantidade = aleatorio.inteiro(3, 6);", "const quantidade = aleatorio.inteiro(1, 2);"],
     ["sorteio constante (todas as sementes iguais)", "const aleatorio = criarAleatorio(sementeDoMes);", "const aleatorio = criarAleatorio(1);"],
+    // Núcleo 5: os robôs que não jogam a dificuldade pedida (todos jogariam a normal).
+    ["robôs que ignoram a dificuldade", "let inicio = iniciarPartida({ semente, dificuldade });", "let inicio = iniciarPartida({ semente });"],
   ];
   const ROBOS = join("src", "nucleo", "robos", "robos_do_mes.js");
   const original = readFileSync(join(RAIZ_REPO, ROBOS), "utf8");
@@ -501,7 +521,10 @@ describe("o eval do núcleo barra robôs da casa quebrados (revisão do PR #14)"
     ["paciente que parcela", 'forma: "a_vista" }', 'forma: "parcelado" }'],
     ["paciente sem reserva mínima", ">= RESERVA_MINIMA_CENTAVOS;", ">= 0;"],
     ["paciente que compra meia cesta", "resultados: comida(estado.saldoCentavos - guardarCentavos, sorteio),", "resultados: comida(Math.round((estado.saldoCentavos - guardarCentavos) / 2), sorteio),"],
-    ["apressado que compra à vista", 'acoesDaCasa: desejadas(casa.melhorias).map((id) => ({ comprar: { id, forma: "parcelado" } })),', "acoesDaCasa: [],"],
+    ["apressado que compra à vista", 'acoesDaCasa: cabemNoLimite(desejadas(casa.melhorias), casa.limiteDisponivelCentavos).map((id) => ({ comprar: { id, forma: "parcelado" } })),', "acoesDaCasa: [],"],
+    // Núcleo 5: o apressado que só parcela a horta (nunca afunda) e o que ignora o limite (a compra é recusada).
+    ["apressado que só parcela a horta", "cabemNoLimite(desejadas(casa.melhorias), casa.limiteDisponivelCentavos).map(", 'cabemNoLimite(desejadas(casa.melhorias), casa.limiteDisponivelCentavos).filter((id) => id === "ancora-horta").map('],
+    ["apressado que ignora o limite do cartão", "if (preco > disponivel) return false;", ""],
   ];
   const ROBOS = join("src", "nucleo", "robos", "robos_da_casa.js");
   const original = readFileSync(join(RAIZ_REPO, ROBOS), "utf8");

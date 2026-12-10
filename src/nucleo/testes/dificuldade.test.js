@@ -32,7 +32,7 @@ describe("as três dificuldades (critério 5)", () => {
     expect(tabela).toEqual({
       tranquila: [380000, 50000, 100000, ["ancora-fogao", "ancora-geladeira"], 800000, 500, 7500],
       normal: [300000, 0, 0, [], 600000, 1000, 10000],
-      apertada: [260000, 0, 0, [], 150000, 1500, 12500],
+      apertada: [280000, 0, 0, [], 300000, 1500, 12500],
     });
   });
 
@@ -113,27 +113,27 @@ describe("a partida em cada dificuldade (critério 5)", () => {
 });
 
 describe("limite do cartão (critério 6)", () => {
-  const apertada = () => iniciarMes(iniciarPartida({ semente: 3, dificuldade: "apertada" }));
+  const apertada = (saldoCentavos = 0) => iniciarMes({ ...iniciarPartida({ semente: 3, dificuldade: "apertada" }), saldoCentavos });
 
   it("o limite disponível é o limite menos o parcelado da fatura e os planos da casa", () => {
     let mes = apertada();
-    expect(limiteDisponivelCentavos(mes)).toBe(150000);
+    expect(limiteDisponivelCentavos(mes)).toBe(300000);
     mes = ok(comprarMelhoria(mes, { id: "ancora-fogao", forma: "parcelado" }));
-    expect(limiteDisponivelCentavos(mes)).toBe(150000 - 89900);
+    expect(limiteDisponivelCentavos(mes)).toBe(300000 - 89900);
     const comFatura = iniciarMes({ ...iniciarPartida({ semente: 3, dificuldade: "apertada" }), parceladoCentavos: 100000, parcelaCentavos: 14000, dividaOriginalCentavos: 100000 });
-    expect(limiteDisponivelCentavos(comFatura)).toBeLessThan(150000 - 80000);
+    expect(limiteDisponivelCentavos(comFatura)).toBeLessThan(300000 - 80000);
   });
 
   it("a compra parcelada que passa do disponível é recusada, com o disponível na mensagem, e o mês não muda", () => {
-    let mes = ok(comprarMelhoria(apertada(), { id: "ancora-fogao", forma: "parcelado" }));
-    mes = ok(comprarMelhoria(mes, { id: "ancora-horta", forma: "parcelado" }));
+    let mes = apertada(300000);
+    for (const id of ["ancora-fogao", "ancora-mesa", "ancora-cama", "ancora-horta"]) mes = ok(comprarMelhoria(mes, { id, forma: "parcelado" }));
     const copia = structuredClone(mes);
-    const recusa = comprarMelhoria(mes, { id: "ancora-mesa", forma: "parcelado" });
+    const recusa = comprarMelhoria(mes, { id: "ancora-geladeira", forma: "parcelado" });
     expect(recusa.ok).toBe(false);
-    expect(recusa.erros.join("\n")).toMatch(/limite do cartão.*R\$ 421,00/);
+    expect(recusa.erros.join("\n")).toMatch(/limite do cartão.*R\$ 421,00 de R\$ 3\.000,00/);
     expect(mes).toEqual(copia);
     // À vista, o limite não conta.
-    expect(ok(comprarMelhoria(mes, { id: "ancora-mesa", forma: "a_vista" })).melhorias).toContain("ancora-mesa");
+    expect(ok(comprarMelhoria(mes, { id: "ancora-geladeira", forma: "a_vista" })).melhorias).toContain("ancora-geladeira");
   });
 
   it("na normal, a casa toda parcelada no mês 1 cabe no limite, como na etapa 4", () => {
@@ -143,9 +143,9 @@ describe("limite do cartão (critério 6)", () => {
   });
 
   it("o negativo do fim do mês vai para o cartão mesmo acima do limite e bloqueia compras novas até baixar", () => {
-    const mes = ok(aplicarResultado(apertada(), gasto(400000)));
+    const mes = ok(aplicarResultado(apertada(), gasto(500000)));
     const b = fecharMes(mes);
-    expect(b.foiParaOCartaoCentavos).toBeGreaterThan(150000);
+    expect(b.foiParaOCartaoCentavos).toBeGreaterThan(300000);
     expect(b.limiteDisponivelCentavos).toBe(0);
     const seguinte = iniciarMes(inicioDoProximoMes(b));
     expect(limiteDisponivelCentavos(seguinte)).toBe(0);

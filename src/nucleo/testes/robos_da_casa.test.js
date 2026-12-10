@@ -140,10 +140,10 @@ describe("robôs da casa", () => {
     const estado = { saldoCentavos: 140500 };
     const sorteio = { precoCestaCentavos: 127500 };
     const guardar = 30000;
-    const exata = { reservaCentavos: RESERVA_MINIMA_CENTAVOS + 18000 - guardar, melhorias: [] };
+    const exata = { reservaCentavos: RESERVA_MINIMA_CENTAVOS + 18000 - guardar, melhorias: [], rendaCentavos: 300000 };
     expect(ROBOS_DA_CASA.paciente(estado, sorteio, exata).acoesDaCasa).toEqual([{ retirarCentavos: 18000 }, { comprar: { id: "ancora-horta", forma: "a_vista" } }]);
     expect(ROBOS_DA_CASA.paciente(estado, sorteio, { ...exata, reservaCentavos: exata.reservaCentavos - 1 }).acoesDaCasa).toEqual([]);
-    const rica = { reservaCentavos: 10_000_000, melhorias: [] };
+    const rica = { reservaCentavos: 10_000_000, melhorias: [], rendaCentavos: 300000 };
     expect(ROBOS_DA_CASA.paciente(estado, sorteio, rica).acoesDaCasa.filter((a) => a.comprar)).toHaveLength(1);
     for (const balancos of normal.paciente) expect(balancos.every((b) => b.melhoriasCompradas.length <= 1)).toBe(true);
     for (const nome of ["apressado", ...Object.keys(ROBOS_DE_CONTROLE_DA_CASA)]) {

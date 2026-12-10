@@ -18,7 +18,9 @@
 // saúde da casa também tem limite: o paciente à frente do apressado no mês 12,
 // o bônus de saúde da casa que o paciente recebe e a saúde que a cesta tira do
 // apressado, na metade do valor de hoje. A saúde de cada um no mês 12 segue só
-// acompanhada.
+// acompanhada. As dificuldades (núcleo 5) entram com métricas próprias, com o
+// prefixo dificuldade_<id>_: a lição (quem guarda e planeja termina melhor) em
+// cada uma, o aperto da apertada e a folga da tranquila.
 import { ROBOS_DO_MES, jogarMeses, sortearMes, RESERVA_DO_POUPADOR_CENTAVOS, IMPREVISTO_DOS_ROBOS } from "./robos_do_mes.js";
 import { ROBOS_DA_CASA } from "./robos_da_casa.js";
 import { sementeDoMes } from "../regras/mes.js";
@@ -119,6 +121,117 @@ function metricasDaCasa(semente, renda) {
     casa_apressado_saude_mes12: { valor: saude12("apressado"), descricao: "Saúde média do apressado no mês 12 (só acompanhada)." },
     casa_paciente_saude_mes12: { valor: saude12("paciente"), descricao: "Saúde média do paciente no mês 12 (só acompanhada)." },
   };
+}
+
+const DIFICULDADES = ["tranquila", "normal", "apertada"];
+
+/**
+ * Métricas por dificuldade (núcleo 5): os robôs do mês por 6 meses e os da
+ * casa por 24 meses, sem e com o imprevisto do mês 6, em cada dificuldade.
+ * Limites na metade do valor de hoje, ou fração e contagem para os
+ * invariantes: quem guarda e planeja termina melhor em todas; na apertada, o
+ * gastador e o apressado afundam; na tranquila, há folga. A renda vem do
+ * balanço (a da dificuldade).
+ */
+function metricasPorDificuldade(semente) {
+  const metricas = {};
+  for (const dificuldade of DIFICULDADES) {
+    const jogar = (robo, meses, opcoes = {}) =>
+      Array.from({ length: SEMENTES }, (_, i) => jogarMeses(robo, { semente: semente + i, meses, dificuldade, ...opcoes }));
+    const mes = Object.fromEntries(Object.entries(ROBOS_DO_MES).map(([nome, robo]) => [nome, jogar(robo, MESES)]));
+    const imprevisto = { imprevistos: { [MES_DO_IMPREVISTO_DA_CASA]: IMPREVISTO_DOS_ROBOS } };
+    const casa = {
+      apressado: jogar(ROBOS_DA_CASA.apressado, MESES_DA_CASA),
+      paciente: jogar(ROBOS_DA_CASA.paciente, MESES_DA_CASA),
+      apressadoComImprevisto: jogar(ROBOS_DA_CASA.apressado, MESES_DA_CASA, imprevisto),
+      pacienteComImprevisto: jogar(ROBOS_DA_CASA.paciente, MESES_DA_CASA, imprevisto),
+    };
+    const renda = mes.gastador[0][0].rendaCentavos;
+    const juros = (b) => b.jurosCartaoCentavos + b.jurosParceladoCentavos + b.jurosDaCasaCentavos;
+    const usouCartao = (bs) => bs.some((b) => juros(b) + b.foiParaOCartaoCentavos + b.parceladoCentavos + b.parceladoDaCasaCentavos > 0);
+    const comACasa = (bs) => bs.at(-1).patrimonioCentavos + bs.at(-1).valorDasMelhoriasCentavos;
+    const patrimonio6 = (nome) => media(mes[nome].map((bs) => bs.at(-1).patrimonioCentavos));
+    const noMes12 = (lista, campo) => media(lista.map((bs) => bs[11][campo]));
+    const parcelado = (bs) => soma(bs.flatMap((b) => b.melhoriasCompradas).filter((c) => c.forma === "parcelado").map((c) => c.precoCentavos));
+    const parteDaCesta = (b) => Number(b.resumos.find((r) => r.includes("cesta"))?.match(/(\d+)%/)?.[1] ?? 0);
+    const metrica = (nome, campos) => (metricas[`dificuldade_${dificuldade}_${nome}`] = { melhor: campos.maximo === undefined ? "maior" : "menor", ...campos });
+    const diferencaComCasa = (a, b) => milesimos((media(casa[a].map(comACasa)) - media(casa[b].map(comACasa))) / renda);
+    // Valores de hoje (semente 1) ao lado de cada limite; o limite é a metade.
+    const hoje = {
+      tranquila: { poupador: 0.715, casa: 0.451, casaImprevisto: 0.451, bemEstar: 20 },
+      normal: { poupador: 1.815, casa: 0.466, casaImprevisto: 0.258, bemEstar: 8 },
+      apertada: { poupador: 2.473, casa: 0.659, casaImprevisto: 0.437, bemEstar: 6 },
+    }[dificuldade];
+    metrica("poupador_menos_gastador_patrimonio_sobre_renda", {
+      valor: milesimos((patrimonio6("poupador") - patrimonio6("gastador")) / renda),
+      minimo: Math.floor((hoje.poupador / 2) * 100) / 100,
+      descricao: `Patrimônio médio do poupador menos o do gastador no sexto mês, em fração da renda, na dificuldade ${dificuldade} (hoje perto de ${hoje.poupador}).`,
+    });
+    metrica("planejadores_meses_negativos", {
+      valor: contar([...mes.equilibrado, ...mes.poupador].flat(), (b) => b.saldoFinalCentavos < 0),
+      maximo: 0,
+      descricao: `Meses em que o equilibrado ou o poupador fecharam no negativo, na dificuldade ${dificuldade}: quem planeja fica no azul.`,
+    });
+    metrica("casa_paciente_sem_cartao_fracao", {
+      valor: fracao([...casa.paciente, ...casa.pacienteComImprevisto], (bs) => !usouCartao(bs)),
+      minimo: 1,
+      descricao: `Partidas (sem e com o imprevisto do mês 6) em que o paciente nunca usa o cartão em 24 meses, na dificuldade ${dificuldade}.`,
+    });
+    metrica("casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda", {
+      valor: diferencaComCasa("paciente", "apressado"),
+      minimo: Math.floor((hoje.casa / 2) * 100) / 100,
+      descricao: `Patrimônio mais a casa no mês 24, médio, do paciente menos o do apressado, em fração da renda, na dificuldade ${dificuldade} (hoje perto de ${hoje.casa}).`,
+    });
+    metrica("casa_patrimonio_com_casa_mes24_com_imprevisto_paciente_menos_apressado_sobre_renda", {
+      valor: diferencaComCasa("pacienteComImprevisto", "apressadoComImprevisto"),
+      minimo: Math.floor((hoje.casaImprevisto / 2) * 100) / 100,
+      descricao: `O mesmo, com o imprevisto de R$ 600,00 no mês 6, na dificuldade ${dificuldade} (hoje perto de ${hoje.casaImprevisto}).`,
+    });
+    metrica("casa_apressado_juros_sobre_preco_minimo", {
+      valor: milesimos(Math.min(...casa.apressado.map((bs) => (parcelado(bs) === 0 ? 0 : soma(bs.map(juros)) / parcelado(bs))))),
+      minimo: 0.36,
+      descricao: `Menor razão, entre as sementes, entre os juros do apressado em 24 meses e o preço que parcelou, na dificuldade ${dificuldade} (hoje perto de 0,72).`,
+    });
+    metrica("casa_paciente_menos_apressado_bem_estar_mes12", {
+      valor: centesimos(noMes12(casa.paciente, "bemEstarFinal") - noMes12(casa.apressado, "bemEstarFinal")),
+      minimo: hoje.bemEstar / 2,
+      descricao: `Bem-estar médio do paciente menos o do apressado no mês 12, na dificuldade ${dificuldade}: a dívida pesa (hoje perto de ${hoje.bemEstar}).`,
+    });
+    metricas[`dificuldade_${dificuldade}_casa_paciente_menos_apressado_saude_mes12`] = {
+      valor: centesimos(noMes12(casa.paciente, "saudeFinal") - noMes12(casa.apressado, "saudeFinal")),
+      descricao: `Saúde média do paciente menos a do apressado no mês 12, na dificuldade ${dificuldade} (só acompanhada).`,
+    };
+    if (dificuldade === "apertada") {
+      metrica("gastador_negativo_fracao", {
+        valor: fracao(mes.gastador, (bs) => bs.at(-1).saldoFinalCentavos < 0),
+        minimo: 1,
+        descricao: "Partidas em que o gastador fecha o sexto mês no negativo, na apertada.",
+      });
+      metrica("casa_apressado_deve_mais_que_tem_mes12_fracao", {
+        valor: fracao(casa.apressado, (bs) => bs[11].patrimonioCentavos < 0),
+        minimo: 1,
+        descricao: "Partidas em que o apressado deve mais do que tem no mês 12, na apertada: quem parcela tudo afunda.",
+      });
+      metrica("casa_apressado_cesta_primeiro_ano", {
+        valor: centesimos(media(casa.apressado.flatMap((bs) => bs.slice(0, 12)).map(parteDaCesta))),
+        maximo: 70,
+        descricao: "Parte média da cesta que o apressado compra no primeiro ano, na apertada: abaixo de 70% a saúde cai (hoje perto de 64).",
+      });
+    }
+    if (dificuldade === "tranquila") {
+      metrica("gastador_meses_negativos", {
+        valor: contar(mes.gastador.flat(), (b) => b.saldoFinalCentavos < 0),
+        maximo: 0,
+        descricao: "Meses em que o gastador fecha no negativo, na tranquila: há folga.",
+      });
+      metrica("equilibrado_cesta_completa_fracao", {
+        valor: fracao(mes.equilibrado.flat(), (b) => parteDaCesta(b) === 100),
+        minimo: 1,
+        descricao: "Meses em que o equilibrado compra a cesta inteira, na tranquila: há folga.",
+      });
+    }
+  }
+  return metricas;
 }
 
 // Leituras do balanço de um mês.
@@ -251,6 +364,7 @@ export function avaliar({ semente }) {
       equilibrado_saude_media: { valor: saude.equilibrado, descricao: "Saúde final média do equilibrado (sem dívida)." },
       poupador_saude_media: { valor: saude.poupador, descricao: "Saúde final média do poupador (sem dívida)." },
       ...metricasDaCasa(semente, renda),
+      ...metricasPorDificuldade(semente),
     },
   };
 }

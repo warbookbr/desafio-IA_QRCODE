@@ -6,13 +6,14 @@
 // saúde é só acompanhada, não é critério (plano da etapa 4).
 //
 // O apressado compra tudo o que quer assim que pode: no mês 1, todas as
-// melhorias da lista, parceladas no cartão, e não guarda reserva. O paciente guarda 10% da renda ("pague-se primeiro") e
+// melhorias da lista que cabem no limite do cartão, parceladas, e as outras
+// assim que o limite deixar (núcleo 5); não guarda reserva. O paciente guarda 10% da renda ("pague-se primeiro") e
 // só compra à vista, com a reserva, quando sobra nela pelo menos a reserva
 // mínima (o imprevisto dos robôs, R$ 600,00). Os dois compram a cesta até onde
 // o dinheiro do mês cobre, sem lanches nem passeio. Plano da etapa 4 do núcleo.
 import { melhoriaPeloId } from "../regras/casa.js";
 import { CATALOGO_DA_CASA } from "../regras/valores_da_casa.js";
-import { IMPREVISTO_DOS_ROBOS, RESERVA_DO_POUPADOR_CENTAVOS, cesta } from "./robos_do_mes.js";
+import { IMPREVISTO_DOS_ROBOS, cesta, reservaDoPoupador } from "./robos_do_mes.js";
 
 /** Ordem em que os dois robôs querem as melhorias. */
 export const LISTA_DE_DESEJOS = Object.freeze(CATALOGO_DA_CASA.map((m) => m.id));
@@ -25,18 +26,32 @@ const desejadas = (melhorias) => LISTA_DE_DESEJOS.filter((id) => !melhorias.incl
 /** A cesta até onde o dinheiro cobre. */
 const comida = (disponivelCentavos, sorteio) => [cesta(Math.min(sorteio.precoCestaCentavos, Math.max(0, disponivelCentavos)), sorteio.precoCestaCentavos)];
 
-/** Compra no cartão, parceladas, todas as melhorias que ainda não tem; não guarda reserva. */
+/**
+ * As melhorias que ainda faltam e cabem no limite do cartão que sobra, na
+ * ordem da lista: o que passa do limite fica para um mês em que caiba (núcleo 5).
+ */
+function cabemNoLimite(ids, limiteDisponivelCentavos) {
+  let disponivel = limiteDisponivelCentavos;
+  return ids.filter((id) => {
+    const preco = melhoriaPeloId(id).precoCentavos;
+    if (preco > disponivel) return false;
+    disponivel -= preco;
+    return true;
+  });
+}
+
+/** Compra no cartão, parceladas, todas as melhorias que ainda não tem e que o limite deixa; não guarda reserva. */
 function apressado(estado, sorteio, casa) {
   return {
     guardarCentavos: 0,
-    acoesDaCasa: desejadas(casa.melhorias).map((id) => ({ comprar: { id, forma: "parcelado" } })),
+    acoesDaCasa: cabemNoLimite(desejadas(casa.melhorias), casa.limiteDisponivelCentavos).map((id) => ({ comprar: { id, forma: "parcelado" } })),
     resultados: comida(estado.saldoCentavos, sorteio),
   };
 }
 
 /** Guarda 10% da renda e compra à vista, com a reserva, quando sobra a reserva mínima. */
 function paciente(estado, sorteio, casa) {
-  const guardarCentavos = Math.min(RESERVA_DO_POUPADOR_CENTAVOS, Math.max(0, estado.saldoCentavos));
+  const guardarCentavos = Math.min(reservaDoPoupador(casa.rendaCentavos), Math.max(0, estado.saldoCentavos));
   const [id] = desejadas(casa.melhorias);
   const preco = id ? melhoriaPeloId(id).precoCentavos : 0;
   const podeComprar = id && casa.reservaCentavos + guardarCentavos - preco >= RESERVA_MINIMA_CENTAVOS;
