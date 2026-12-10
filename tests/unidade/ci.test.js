@@ -1,6 +1,8 @@
 // Critério 1 (Build publicado): o CI roda os gates antes de publicar o build
 // do Vite no Pages, só em push na branch jogo, com o caminho certo.
 // A cena abrindo com esse caminho é conferida pelo harness (npm run inspecionar).
+// Sem parser de YAML (nenhuma dependência nova): o texto é lido por blocos de
+// indentação, e qualquer forma de ignorar a falha de um passo é recusada.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,29 +12,87 @@ import configVite, { CAMINHO_BASE } from "../../vite.config.js";
 const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ler = (caminho) => readFileSync(join(RAIZ_REPO, caminho), "utf8").replace(/\r\n/g, "\n");
 
+/** Linhas de um bloco YAML: da chave `nome:` com `recuo` espaços até a próxima chave no mesmo recuo. */
+function bloco(texto, nome, recuo) {
+  const linhas = texto.split("\n");
+  const inicio = linhas.findIndex((l) => l === `${" ".repeat(recuo)}${nome}:` || l.startsWith(`${" ".repeat(recuo)}${nome}: `));
+  expect(inicio, `falta o bloco "${nome}"`).toBeGreaterThanOrEqual(0);
+  const fim = linhas.findIndex((l, i) => i > inicio && l.trim() !== "" && l.search(/\S/) <= recuo);
+  return linhas.slice(inicio, fim === -1 ? undefined : fim).join("\n").replace(/\n+$/, "");
+}
+
+/** Passos de um job, cada um como texto. */
+function passos(textoDoJob) {
+  return textoDoJob.split(/\n(?= {6}- )/).slice(1);
+}
+
+const FORMAS_DE_IGNORAR_FALHA = [
+  /continue-on-error/,
+  /\|\|\s*(true|:|exit 0)/,
+  /;\s*(true|:|exit 0)\s*$/m,
+  /set \+e/,
+];
+
+function semIgnorarFalha(texto) {
+  for (const forma of FORMAS_DE_IGNORAR_FALHA) expect(texto).not.toMatch(forma);
+}
+
+function passoDosGates(textoDoJob) {
+  const encontrados = passos(textoDoJob).filter((p) => /run:.*npm run gates/.test(p));
+  expect(encontrados).toHaveLength(1);
+  const [passo] = encontrados;
+  expect(passo).toMatch(/^ {8}run: npm run gates$/m);
+  expect(passo).not.toMatch(/^ {8}if:/m);
+  return passo;
+}
+
 function posicao(texto, trecho) {
   const indice = texto.indexOf(trecho);
   expect(indice, `falta "${trecho}"`).toBeGreaterThanOrEqual(0);
   return indice;
 }
 
+describe("detecção de falha ignorada (o próprio teste)", () => {
+  it.each([
+    "        run: npm run gates || true",
+    "        run: npm run gates\n        continue-on-error: true",
+    "        run: npm run gates; true",
+    "        run: |\n          set +e\n          npm run gates",
+  ])("recusa %j", (trecho) => {
+    expect(() => semIgnorarFalha(trecho)).toThrow();
+  });
+});
+
 describe("publicação no Pages", () => {
   const pages = ler(".github/workflows/pages.yml");
+  const construir = bloco(pages, "construir", 2);
+  const publicar = bloco(pages, "publicar", 2);
 
   it("roda só em push na branch jogo", () => {
-    expect(pages).toMatch(/on:\n {2}push:\n {4}branches: \[jogo\]\n/);
-    expect(pages).not.toMatch(/pull_request|workflow_dispatch/);
+    expect(bloco(pages, "on", 0)).toMatch(/^on:\n {2}push:\n {4}branches: \[jogo\]$/);
   });
 
-  it("instala, passa os gates e só depois publica dist/", () => {
-    const instalar = posicao(pages, "run: npm ci");
-    const gates = posicao(pages, "run: npm run gates");
-    const enviar = posicao(pages, "actions/upload-pages-artifact");
-    const publicar = posicao(pages, "actions/deploy-pages");
+  it("não ignora falha em nenhum passo", () => {
+    semIgnorarFalha(pages);
+  });
+
+  it("o job de build roda os gates com só contents: read e envia dist/", () => {
+    expect(pages).toMatch(/^permissions: \{\}$/m);
+    expect(bloco(construir, "permissions", 4)).toBe("    permissions:\n      contents: read");
+    const instalar = posicao(construir, "run: npm ci");
+    const gates = posicao(construir, passoDosGates(construir));
+    const enviar = posicao(construir, "actions/upload-pages-artifact");
     expect(instalar).toBeLessThan(gates);
     expect(gates).toBeLessThan(enviar);
-    expect(enviar).toBeLessThan(publicar);
-    expect(pages.slice(enviar)).toMatch(/path: dist\b/);
+    expect(construir.slice(enviar)).toMatch(/path: dist\b/);
+    expect(construir).not.toMatch(/pages: write|id-token/);
+  });
+
+  it("o job de publicação só recebe o artefato, depois do build", () => {
+    expect(publicar).toMatch(/^ {4}needs: construir$/m);
+    expect(bloco(publicar, "permissions", 4)).toBe("    permissions:\n      pages: write\n      id-token: write");
+    const usados = passos(publicar).map((p) => p.match(/uses: (\S+)/)?.[1] ?? p);
+    expect(usados).toEqual(["actions/deploy-pages@v4"]);
   });
 
   it("o Vite gera os caminhos para https://warbookbr.github.io/desafio-IA_QRCODE/", () => {
@@ -43,18 +103,31 @@ describe("publicação no Pages", () => {
 
 describe("workflow de gates", () => {
   const gates = ler(".github/workflows/gates.yml");
+  const job = bloco(gates, "gates", 2);
 
-  it("roda em push e pull request para jogo e nas branches de fase", () => {
-    expect(gates).toMatch(/push:\n {4}branches: \[jogo, "fase-\*"\]/);
-    expect(gates).toMatch(/pull_request:\n {4}branches: \[jogo\]/);
+  it("roda nas branches de fase e em pull request para jogo (o push na jogo é coberto pelo Pages)", () => {
+    expect(bloco(gates, "on", 0)).toBe('on:\n  push:\n    branches: ["fase-*"]\n  pull_request:\n    branches: [jogo]');
+  });
+
+  it("não ignora falha em nenhum passo", () => {
+    semIgnorarFalha(gates);
   });
 
   it("usa Node 22, instala o Chromium do Playwright e roda todos os gates", () => {
-    expect(gates).toMatch(/node-version: 22/);
-    const instalar = posicao(gates, "run: npm ci");
-    const chromium = posicao(gates, "npx playwright install --with-deps chromium");
-    const rodar = posicao(gates, "run: npm run gates");
+    expect(job).toMatch(/node-version: 22/);
+    const instalar = posicao(job, "run: npm ci");
+    const chromium = posicao(job, "run: npx playwright install --with-deps chromium");
+    const rodar = posicao(job, passoDosGates(job));
     expect(instalar).toBeLessThan(chromium);
     expect(chromium).toBeLessThan(rodar);
+  });
+});
+
+describe("scripts dos gates", () => {
+  const { scripts } = JSON.parse(ler("package.json"));
+
+  it.each(["gates", "gates:rapido"])("%s não ignora falha", (nome) => {
+    semIgnorarFalha(scripts[nome]);
+    expect(scripts[nome]).not.toMatch(/(^|[^&])&([^&]|$)/);
   });
 });

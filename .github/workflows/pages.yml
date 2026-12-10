@@ -1,24 +1,23 @@
 name: Publicar no Pages
 
+# Em push na jogo, este workflow é o único que roda os gates (o gates.yml
+# não roda nessa branch, para não repetir o trabalho).
 on:
   push:
     branches: [jogo]
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  publicar:
+  # Instala dependências e roda os gates sem nenhum poder de publicação.
+  construir:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,9 +31,20 @@ jobs:
       # Nada é publicado com gate falhando; o build sai daqui (npm run build).
       - name: Rodar todos os gates
         run: npm run gates
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+  # Só recebe o artefato pronto e publica; não roda código do repositório.
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
