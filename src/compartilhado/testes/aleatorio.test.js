@@ -1,6 +1,7 @@
-// Critério 5 (Semente fixa): a mesma semente gera sempre a mesma sequência.
+// Base técnica, critério 5 (Semente fixa): a mesma semente gera sempre a mesma
+// sequência. Núcleo 1, critério 9 (Semente preservada): valores conhecidos.
 import { describe, expect, it } from "vitest";
-import { criarAleatorio } from "../../src/regras/aleatorio.js";
+import { criarAleatorio } from "../regras/aleatorio.js";
 
 function sequencia(semente, quantidade) {
   const aleatorio = criarAleatorio(semente);
@@ -32,6 +33,20 @@ describe("criarAleatorio", () => {
     const [primeiro, segundo] = sequencia(1, 2);
     expect(primeiro).toBeCloseTo(0.6270739405881613, 12);
     expect(segundo).toBeCloseTo(0.002735721180215478, 12);
+  });
+
+  // Núcleo 1, critério 9 (Semente preservada): números gerados antes da troca
+  // de pasta (src/regras/ para src/compartilhado/regras/), com sementes variadas.
+  it.each([
+    [42, [0.6011037519201636, 0.44829055899754167, 0.8524657934904099, 0.6697340414393693, 0.17481389874592423]],
+    [-7, [0.43306733411736786, 0.32539576734416187, 0.5442695003002882]],
+  ])("com a semente %i, gera os mesmos números de antes da mudança de pasta", (semente, esperados) => {
+    expect(sequencia(semente, esperados.length)).toEqual(esperados);
+  });
+
+  it("com a semente 2026, sorteia os mesmos dados de antes da mudança de pasta", () => {
+    const aleatorio = criarAleatorio(2026);
+    expect(Array.from({ length: 12 }, () => aleatorio.inteiro(1, 6))).toEqual([3, 2, 4, 4, 1, 2, 5, 5, 2, 1, 1, 4]);
   });
 
   it("sorteia inteiros entre mínimo e máximo, inclusive", () => {
