@@ -1,6 +1,6 @@
 # Plano: Conteúdo, etapa 2: preços
 
-**Status:** Em andamento
+**Status:** Concluído (PR #10)
 **Frente:** Conteúdo · **Etapa:** 2
 
 ## Objetivo

@@ -33,7 +33,7 @@ A validação reaproveita os validadores de `src/nucleo/contrato/validacao.js` (
 
 ## Preços
 
-`dados/precos.json` dá a cada produto um preço de referência de dezembro de 2026 (`dataReferencia: "2026-12"`), validado por `validarPrecos(dados, produtos)` em `regras/precos.js`. Fontes, prioridade e decisões no [plano da etapa 2](planos/2026-12-10_etapa-2_precos.md).
+`dados/precos.json` dá a cada produto um preço de referência de dezembro de 2026 (`dataReferencia: "2026-12"`), validado por `validarPrecos(dados, produtos)` em `regras/precos.js`. Fontes, prioridade e decisões no [plano da etapa 2](planos/concluidos/2026-12-10_etapa-2_precos.md).
 
 | Campo | Regra |
 |---|---|
