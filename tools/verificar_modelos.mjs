@@ -12,7 +12,8 @@
 // 3. Cores: a cor de cada material (baseColorFactor, em linear) e, quando há
 //    COLOR_0, a cor final de cada vértice (fator vezes cor do vértice) estão na
 //    paleta (src/compartilhado/visual/paleta.json), com a tolerância de
-//    src/compartilhado/visual/regras/cores.js. O atributo NORMAL é opcional.
+//    src/compartilhado/visual/regras/cores.js. Sem o atributo NORMAL: o jogo
+//    desenha com flatShading, que ignora as normais, e elas só pesariam.
 // 4. Sem extensão do glTF (EXTENSOES_PERMITIDAS, hoje vazia).
 // 5. Opaco: sem alfa menor que 1 nem alphaMode diferente de OPAQUE.
 // 6. Sem imagem nem textura, e sem buffer externo: a peça é um GLB só. Fora os
@@ -140,6 +141,7 @@ function problemasDoConteudo(json, bin) {
   if (temTextura) problemas.push("tem imagem ou textura embutida; as peças usam só cor de material da paleta");
 
   const vistas = new Set();
+  const normais = new Set();
   const conferir = (linear, onde) => {
     const hex = linearParaHex(linear);
     if (vistas.has(`${onde}${hex}`)) return;
@@ -153,6 +155,9 @@ function problemasDoConteudo(json, bin) {
       const material = json.materials?.[primitiva.material];
       const nomeMaterial = material ? `material "${material.name ?? primitiva.material}"` : "material padrão (sem material)";
       const fator = material?.pbrMetallicRoughness?.baseColorFactor ?? [1, 1, 1, 1];
+      if (primitiva.attributes?.NORMAL !== undefined) {
+        normais.add(malha.name ?? "?");
+      }
       const corVertice = primitiva.attributes?.COLOR_0;
       if (corVertice === undefined) {
         conferir(fator, nomeMaterial);
@@ -166,6 +171,10 @@ function problemasDoConteudo(json, bin) {
         problemas.push(erro.message);
       }
     }
+  }
+  if (normais.size > 0) {
+    const nomes = [...normais].map((nome) => `"${nome}"`).join(", ");
+    problemas.push(`${normais.size} malha(s) com o atributo NORMAL (${nomes}); as peças saem sem normais (o jogo usa flatShading, que as ignora)`);
   }
   return { problemas, cores };
 }

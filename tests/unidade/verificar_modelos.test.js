@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { arquivoDaPeca, contarTriangulos, lerGlb, verificarModelos } from "../../tools/verificar_modelos.mjs";
 import { hexParaLinear, linearParaHex, PALETA } from "../../src/compartilhado/visual/regras/cores.js";
+import orcamentoDoRepositorio from "../../src/compartilhado/visual/orcamento.json" with { type: "json" };
 import { criarGlb } from "../../src/compartilhado/visual/testes/glb_minimo.js";
 
 const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -292,6 +293,21 @@ describe("verificar_modelos", () => {
   it("aceita alphaMode OPAQUE escrito", () => {
     gravarManifesto([gravarPeca("jogo-produtos/caixa", { cor: COR_A, ajustarJson: (json) => (json.materials[0].alphaMode = "OPAQUE") })]);
     expect(mensagens(verificarModelos(pasta))).toBe("");
+  });
+
+  // Revisão, achado 4: peças sem normais (o flatShading as ignora) e 300 KB no total.
+  it("reprova GLB com o atributo NORMAL, apontando o modelo", () => {
+    gravarManifesto([gravarPeca("jogo-produtos/caixa", { cor: COR_A, normais: true })]);
+    expect(mensagens(verificarModelos(pasta))).toMatch(/caixa\.glb.*NORMAL.*sem normais/);
+  });
+
+  it("o orçamento do repositório: 300 KB no total e o carrinho até 2.500 triângulos e 100 KB", () => {
+    expect(orcamentoDoRepositorio.totalKb).toBe(300);
+    expect(orcamentoDoRepositorio.excecoes["jogo-carrinho"]).toMatchObject({ triangulos: 2500, kb: 100 });
+    const pecas = ["a", "b", "c"].map((nome) => gravarPeca(`jogo-carrinho-${nome}`, { cor: COR_A, bytesExtras: 101 * 1024 }));
+    gravarManifesto(pecas);
+    const orcamento = { ...orcamentoDoRepositorio, prefixos: { "jogo-carrinho-": "cenario" } };
+    expect(mensagens(verificarModelos(pasta, { orcamento }))).toMatch(/conjunto.*30\d\.\d+ KB.*limite de 300 KB/);
   });
 
   // Revisão, achado 7: JSON fora do esperado vira problema da peça, e as outras seguem conferidas.

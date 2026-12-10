@@ -11,7 +11,7 @@ Definir o estilo visual das peças 3D e garantir, por gate, que todo modelo que 
 
 - **Cartoon low poly:** formas simples e arredondadas, cantos chanfrados, proporções levemente exageradas, clima calmo de fazendinha.
 - **Cor só por material, sem textura**, sempre de uma paleta fixa de 16 cores em tons pastel quentes (14 iniciais mais branco quente #FBF7F0 e preto suave #2E2E2E). Ultraprocessados usam as cores mais saturadas da paleta, para serem reconhecidos pelo visual.
-- **Sombreamento cartoon no jogo:** ao carregar, cada material vira `MeshToonMaterial` com a mesma cor, `flatShading` e um degradê de 3 faixas; por isso o GLB pode vir sem normais. O contorno fica para depois, se o peso permitir.
+- **Sombreamento cartoon no jogo:** ao carregar, cada material vira `MeshToonMaterial` com a mesma cor, `flatShading` e um degradê de 3 faixas; que ignora as normais; por isso as peças saem sem o atributo `NORMAL`. O contorno fica para depois, se o peso permitir.
 - **Escala em metros**, origem no chão, frente da peça no eixo +Z (o padrão do glTF e do `lookAt` do Three.js), medida real de mercado, com o exagero cartoon na espessura e nos arredondamentos.
 - **Sem marcas, logotipos ou textos legíveis.**
 
@@ -23,7 +23,7 @@ Definir o estilo visual das peças 3D e garantir, por gate, que todo modelo que 
 | Objeto (carrinho, prateleira, caixa, móvel) | até 2.000 | até 80 KB |
 | Cenário (casa, barraca) | até 5.000 | até 200 KB |
 
-Exceção por peça: o carrinho vai até 2.500 triângulos e 100 KB. Todos os modelos juntos: até 400 KB, para o build seguir abaixo de 1 MB. Produtos repetidos são desenhados com instâncias (uma malha, várias cópias).
+Exceção por peça: o carrinho vai até 2.500 triângulos e 100 KB. Todos os modelos juntos: até 300 KB. A página com o carregador (`GLTFLoader`, cerca de 84 KB) fica perto de 630 KB; com 300 KB de modelos, perto de 930 KB do limite de 1 MB. Produtos repetidos são desenhados com instâncias (uma malha, várias cópias).
 
 ## Divisão com o nos-modelar
 
@@ -37,7 +37,7 @@ O jogo diz **o que** precisa (estilo, paleta, orçamento) e confere o que recebe
 2. **Paleta única.** Dado o arquivo da paleta em `src/compartilhado/visual/paleta.json`, quando o jogo e o gate a usam, então os dois leem o mesmo arquivo, sem cores repetidas em outro lugar.
 3. **Manifesto.** Dado um GLB em `public/modelos/`, quando os gates rodam, então ele precisa estar em `public/modelos/manifesto.json`, no formato de entrega do nos-modelar (peça, receita de origem, commit, triângulos, KB, cores, âncoras); um GLB fora do manifesto, ou uma entrada sem arquivo, reprova apontando o nome.
 4. **Triângulos.** Dado um GLB acima do limite de triângulos da sua categoria (ou da exceção da peça), quando os gates rodam, então eles falham dizendo o modelo, a contagem e o limite.
-5. **Tamanho.** Dado um GLB acima do limite de tamanho da categoria (ou da exceção da peça), ou o conjunto acima de 400 KB, quando os gates rodam, então eles falham dizendo o modelo, o tamanho e o limite.
+5. **Tamanho.** Dado um GLB acima do limite de tamanho da categoria (ou da exceção da peça), ou o conjunto acima de 300 KB, quando os gates rodam, então eles falham dizendo o modelo, o tamanho e o limite.
 6. **Cores da paleta.** Dado um GLB com uma cor de material ou de vértice fora da paleta (com tolerância pequena para a conversão entre sRGB e linear), quando os gates rodam, então eles falham dizendo o modelo e a cor.
 7. **Sem textura.** Dado um GLB com imagem ou textura embutida, quando os gates rodam, então eles falham apontando o modelo.
 8. **Carregamento cartoon.** Dado um GLB válido, quando o jogo o carrega com a função de carregamento de `src/compartilhado/`, então cada material vira `MeshToonMaterial` com a cor original, `flatShading` e o mesmo degradê de 3 faixas compartilhado entre os modelos.
@@ -45,6 +45,8 @@ O jogo diz **o que** precisa (estilo, paleta, orçamento) e confere o que recebe
 ## Ajustes decididos durante a etapa
 
 Em 2026-12-10, pelo orquestrador: (1) o carregamento cartoon usa `flatShading: true` e o gate aceita GLB sem o atributo `NORMAL`, para o nos-modelar poder exportar sem normais e reduzir o tamanho; (2) o orçamento ganha exceção por peça, na tabela do gate (`src/compartilhado/visual/orcamento.json`), e o carrinho vai até 2.500 triângulos e 100 KB, com o total de 400 KB mantido.
+
+Depois da revisão do PR #9, pelo orquestrador: (3) o total dos modelos passa a 300 KB, porque a conta "400 KB mantêm o build abaixo de 1 MB" não fechava com o carregador (a página com o `GLTFLoader` fica perto de 630 KB); (4) as peças saem sem `NORMAL` e o gate reprova quem o tiver, porque o `flatShading` as ignora (o pedido vai ao nos-modelar); (5) o gate também reprova buffer externo, arquivo da pasta que não seja GLB do manifesto, `manifesto.json` ou `.gitkeep`, extensão do glTF fora da lista permitida (hoje vazia), alfa menor que 1 e `alphaMode` diferente de `OPAQUE`, e confere que triângulos, KB (2 casas), cores e âncoras do manifesto batem com o arquivo; JSON do GLB fora do formato vira problema da peça, sem derrubar o gate.
 
 Decisões de implementação: o manifesto da entrega não diz o arquivo nem a categoria da peça. O arquivo é o último pedaço do nome sem o prefixo `jogo-` (`jogo-produtos/caixa` é `caixa.glb`), ou o campo opcional `arquivo`; a categoria vem de `orcamento.json` (nome exato ou prefixo), para o manifesto ser copiado da entrega sem mudança. A cor gravada pelo nos-modelar é `baseColorFactor` em linear, sem `COLOR_0`; o gate cobre os dois.
 
@@ -70,7 +72,7 @@ Decisões de implementação: o manifesto da entrega não diz o arquivo nem a ca
 | 7. Sem textura | `tests/unidade/verificar_modelos.test.js` (imagem embutida) |
 | 8. Carregamento cartoon | `src/compartilhado/visual/testes/carregar_modelo.test.js` (GLB sem normais) |
 
-O gate roda em `npm run gates` (`npm run verificar:modelos`) e passou também sobre a entrega real de `entregas/jogo/` do nos-modelar (8 peças, 214 KB), sem copiá-la.
+O gate roda em `npm run gates` (`npm run verificar:modelos`). Sobre a entrega real de `entregas/jogo/` do nos-modelar (9 GLB, 311 KB com normais), sem copiá-la, as 9 peças reprovam só pelo atributo `NORMAL` (98 KB do total) e o conjunto passa de 300 KB; o resto (paleta, orçamento por peça, manifesto, âncoras, sem textura nem extensão) passa. Sem as normais, o conjunto fica perto de 213 KB.
 
 ## Pronto quando
 

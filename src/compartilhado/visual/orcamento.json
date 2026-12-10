@@ -1,6 +1,6 @@
 {
-  "explicacao": "Orçamento dos modelos 3D (guia em docs/frentes/modelos-3d-estilo.md). KB = bytes/1024, como no nos-modelar. A categoria de cada peça do manifesto vem de 'pecas' (nome exato) ou, se não estiver lá, do primeiro prefixo de 'prefixos' que casar; 'excecoes' troca o limite de uma peça só. O total de todos os GLB de public/modelos/ não passa de totalKb.",
-  "totalKb": 400,
+  "explicacao": "Orçamento dos modelos 3D (guia em docs/frentes/modelos-3d-estilo.md). KB = bytes/1024, como no nos-modelar. A categoria de cada peça do manifesto vem de 'pecas' (nome exato) ou, se não estiver lá, do primeiro prefixo de 'prefixos' que casar; 'excecoes' troca o limite de uma peça só. O total de todos os GLB de public/modelos/ não passa de totalKb: a página com o carregador (GLTFLoader, cerca de 84 KB) fica perto de 630 KB, e 300 KB de modelos a deixam perto de 930 KB do limite de 1 MB (peso.config.json).",
+  "totalKb": 300,
   "categorias": {
     "produto": { "triangulos": 200, "kb": 20, "descricao": "Produto (embalagem)" },
     "fruta": { "triangulos": 150, "kb": 20, "descricao": "Produto (fruta)" },
