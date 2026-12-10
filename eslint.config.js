@@ -8,10 +8,21 @@ export default [
   js.configs.recommended,
   {
     files: ["src/**/*.js"],
+    ignores: ["src/regras/**"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
       globals: globals.browser,
+    },
+  },
+  {
+    // Regras são JavaScript puro: sem globais de navegador, o no-undef acusa
+    // localStorage, navigator, AudioContext etc. (ver tools/verificar_arquitetura.mjs).
+    files: ["src/regras/**/*.js"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      globals: {},
     },
   },
   {

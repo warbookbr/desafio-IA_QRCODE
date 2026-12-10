@@ -1,13 +1,17 @@
 // Verificação de arquitetura: src/regras/ é JavaScript puro.
 // Não pode importar three, módulos de src/cena/, src/interface/ ou src/som/,
-// nem usar document/window. Uso: node tools/verificar_arquitetura.mjs [raiz]
+// nem usar document/window/self/globalThis, nem import dinâmico de caminho
+// calculado. As demais APIs do navegador (localStorage, navigator, AudioContext...)
+// são pegas pelo no-undef do ESLint, que não dá globais de navegador a src/regras/.
+// Uso: node tools/verificar_arquitetura.mjs [raiz]
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as espree from "espree";
 
 const PASTAS_PROIBIDAS = ["cena", "interface", "som"];
-const GLOBAIS_PROIBIDOS = new Set(["document", "window"]);
+// globalThis e self dão acesso a tudo por propriedade (globalThis["document"]).
+const GLOBAIS_PROIBIDOS = new Set(["document", "window", "self", "globalThis"]);
 
 function listarArquivos(pasta) {
   let entradas;
@@ -35,8 +39,11 @@ function percorrer(no, pai, visitar) {
 
 function motivoDoImport(origem, arquivo, raiz) {
   if (origem === "three" || origem.startsWith("three/")) return `importa "${origem}" (Three.js)`;
-  if (!origem.startsWith(".")) return null;
-  const destino = resolve(dirname(arquivo), origem);
+  let destino;
+  // O Vite resolve "/src/..." a partir da raiz do projeto.
+  if (origem.startsWith("/")) destino = join(raiz, origem);
+  else if (origem.startsWith(".")) destino = resolve(dirname(arquivo), origem);
+  else return null;
   for (const pasta of PASTAS_PROIBIDAS) {
     const proibida = join(raiz, "src", pasta);
     if (destino === proibida || destino.startsWith(proibida + sep)) {
@@ -67,19 +74,15 @@ function verificarArquivo(arquivo, raiz) {
 
   percorrer(ast, null, (no, pai) => {
     const comOrigem = ["ImportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration", "ImportExpression"];
-    if (comOrigem.includes(no.type) && no.source?.type === "Literal" && typeof no.source.value === "string") {
-      const motivo = motivoDoImport(no.source.value, arquivo, raiz);
-      if (motivo) registrar(no, motivo);
+    if (comOrigem.includes(no.type) && no.source) {
+      if (no.source.type === "Literal" && typeof no.source.value === "string") {
+        const motivo = motivoDoImport(no.source.value, arquivo, raiz);
+        if (motivo) registrar(no, motivo);
+      } else {
+        registrar(no, "usa import dinâmico com caminho calculado (não dá para conferir o destino)");
+      }
     } else if (no.type === "Identifier" && GLOBAIS_PROIBIDOS.has(no.name) && ehUsoDoGlobal(no, pai)) {
-      registrar(no, `usa "${no.name}" (DOM do navegador)`);
-    } else if (
-      no.type === "MemberExpression" &&
-      no.object.type === "Identifier" &&
-      no.object.name === "globalThis" &&
-      !no.computed &&
-      GLOBAIS_PROIBIDOS.has(no.property.name)
-    ) {
-      registrar(no, `usa "globalThis.${no.property.name}" (DOM do navegador)`);
+      registrar(no, `usa "${no.name}" (objeto global do navegador)`);
     }
   });
   return violacoes;
@@ -95,7 +98,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const raiz = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
   const violacoes = verificarArquitetura(raiz);
   if (violacoes.length > 0) {
-    console.error("Arquitetura: src/regras/ deve ser JavaScript puro (sem three, cena, interface, som ou DOM).");
+    console.error("Arquitetura: src/regras/ deve ser JavaScript puro (sem three, cena, interface, som ou objetos do navegador).")
     for (const v of violacoes) console.error(`  ${v.arquivo}:${v.linha} ${v.motivo}`);
     process.exit(1);
   }
