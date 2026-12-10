@@ -37,7 +37,10 @@ function rodar(script) {
 
 beforeEach(() => {
   raiz = mkdtempSync(join(tmpdir(), "testes-modulo-"));
-  for (const arquivo of ["package.json", "vite.config.js"]) copyFileSync(join(RAIZ_REPO, arquivo), join(raiz, arquivo));
+  mkdirSync(join(raiz, "tests", "unidade"), { recursive: true });
+  for (const arquivo of ["package.json", "vite.config.js", "tests/unidade/limpar_ambiente_git.js"]) {
+    copyFileSync(join(RAIZ_REPO, arquivo), join(raiz, arquivo));
+  }
   symlinkSync(join(RAIZ_REPO, "node_modules"), join(raiz, "node_modules"), "junction");
   escrever("tests/unidade/base.test.js", teste("teste das ferramentas", true));
   escrever("tests/navegador/lento.test.js", teste("teste de navegador", false));
