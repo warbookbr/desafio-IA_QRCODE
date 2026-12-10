@@ -89,7 +89,51 @@ async function conferirCena(pagina, problemas, espera) {
     return;
   }
   if (await pagina.locator("#carregando").isVisible()) problemas.push("a tela de carregamento não sumiu");
-  if (!(await pagina.locator("canvas").isVisible())) problemas.push("a cena (canvas) não está visível");
+  const canvas = pagina.locator("canvas").first();
+  if (!(await canvas.isVisible())) {
+    problemas.push("a cena (canvas) não está visível");
+    return;
+  }
+  const cores = await analisarImagem(pagina, await canvas.screenshot());
+  if (cores.distintas < 2 || cores.topo === cores.baixo) {
+    problemas.push(
+      `o canvas está em branco: a cena não mostra chão e luz (${cores.distintas} cor(es); topo ${cores.topo}, baixo ${cores.baixo})`,
+    );
+  }
+}
+
+// Decodifica o PNG no próprio navegador (sem dependência nova) e devolve quantas
+// cores distintas há (em 4 bits por canal) e a cor mais comum no topo (céu) e no
+// quarto de baixo (chão). Uma cena com chão e luz tem as duas diferentes.
+/* global Image, OffscreenCanvas -- usados dentro de pagina.evaluate, no navegador */
+async function analisarImagem(pagina, png) {
+  return pagina.evaluate(async (base64) => {
+    const imagem = new Image();
+    imagem.src = `data:image/png;base64,${base64}`;
+    await imagem.decode();
+    const tela = new OffscreenCanvas(imagem.width, imagem.height);
+    const contexto = tela.getContext("2d");
+    contexto.drawImage(imagem, 0, 0);
+    const { data, width, height } = contexto.getImageData(0, 0, imagem.width, imagem.height);
+    const corEm = (x, y) => {
+      const i = (y * width + x) * 4;
+      return ((data[i] >> 4) << 8) | ((data[i + 1] >> 4) << 4) | (data[i + 2] >> 4);
+    };
+    const maisComum = (y0, y1) => {
+      const contagem = new Map();
+      for (let y = y0; y < y1; y += 2) {
+        for (let x = 0; x < width; x += 2) contagem.set(corEm(x, y), (contagem.get(corEm(x, y)) ?? 0) + 1);
+      }
+      return [...contagem].sort((a, b) => b[1] - a[1])[0][0].toString(16).padStart(3, "0");
+    };
+    const distintas = new Set();
+    for (let y = 0; y < height; y += 2) for (let x = 0; x < width; x += 2) distintas.add(corEm(x, y));
+    return {
+      distintas: distintas.size,
+      topo: maisComum(0, Math.max(1, Math.floor(height * 0.1))),
+      baixo: maisComum(Math.floor(height * 0.75), height),
+    };
+  }, png.toString("base64"));
 }
 
 async function conferirSemWebgl(pagina, problemas, espera) {
