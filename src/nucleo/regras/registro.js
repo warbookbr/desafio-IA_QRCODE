@@ -3,9 +3,15 @@
 // Um resultado recusado não muda nada: quem aplica o resultado ao mês é o núcleo,
 // e só com `ok: true`.
 //
-// Um minijogo é um objeto { id, nome, jogar(estadoDoMes) }, em que `jogar`
+// Um minijogo é um objeto { id, nome, jogar(estadoDoMes), tipo? }, em que `jogar`
 // devolve o resultado (ou uma promessa dele) no formato de src/nucleo/contrato/.
+// `tipo` (núcleo 5) diz se é o minijogo das compras do mês ("compras", sem
+// custo de energia) ou de recuperação ("recuperacao", o padrão, que gasta energia).
 import { FORMATO_ID_MINIJOGO, validarEstadoDoMes, validarResultado } from "../contrato/index.js";
+
+/** Tipos de minijogo: as compras do mês e as partidas de recuperação. */
+export const TIPOS_DE_MINIJOGO = Object.freeze(["compras", "recuperacao"]);
+const TIPO_PADRAO = "recuperacao";
 
 function conferirMinijogo(minijogo) {
   if (minijogo === null || typeof minijogo !== "object") {
@@ -20,6 +26,9 @@ function conferirMinijogo(minijogo) {
   }
   if (typeof jogar !== "function") {
     throw new TypeError(`Minijogo "${id}" inválido: falta a função jogar(estadoDoMes).`);
+  }
+  if (minijogo.tipo !== undefined && !TIPOS_DE_MINIJOGO.includes(minijogo.tipo)) {
+    throw new TypeError(`Minijogo "${id}" inválido: o tipo precisa ser "compras" ou "recuperacao"; recebi ${JSON.stringify(minijogo.tipo)}.`);
   }
 }
 
@@ -43,9 +52,9 @@ export function criarRegistro() {
     minijogos.set(minijogo.id, minijogo);
   }
 
-  /** Minijogos registrados, na ordem de registro. */
+  /** Minijogos registrados, na ordem de registro, com o tipo. */
   function listar() {
-    return [...minijogos.values()].map(({ id, nome }) => ({ id, nome }));
+    return [...minijogos.values()].map(({ id, nome, tipo = TIPO_PADRAO }) => ({ id, nome, tipo }));
   }
 
   /**

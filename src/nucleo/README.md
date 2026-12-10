@@ -39,7 +39,7 @@ Todos os campos são obrigatórios e campo desconhecido é recusado (pega erro d
 
 ## Registro dos minijogos
 
-Um minijogo é um objeto `{ id, nome, jogar(estadoDoMes) }`; `id` é o nome da pasta e `jogar` devolve o resultado (ou uma promessa dele). `criarRegistro()` (em `regras/registro.js`) registra e executa: `executar(id, estadoDoMes)` valida o estado, entrega ao minijogo uma cópia congelada, valida o resultado e confere que o `minijogo` do resultado é o mesmo `id`. Devolve `{ ok: true, resultado }` ou `{ ok: false, erros }`; com `ok: false` nada do mês muda. Os minijogos do jogo ficam em `minijogos.js`, e quem acrescenta cada um é o orquestrador, no merge da frente.
+Um minijogo é um objeto `{ id, nome, jogar(estadoDoMes), tipo? }`; `id` é o nome da pasta, `jogar` devolve o resultado (ou uma promessa dele) e `tipo` (núcleo 5) é `"compras"` (as compras do mês, sem custo de energia, uma vez por mês na tela) ou `"recuperacao"` (o padrão: cada partida gasta 20 de energia e só devolve a saúde que o mês tirou). `listar()` devolve `{ id, nome, tipo }`. `criarRegistro()` (em `regras/registro.js`) registra e executa: `executar(id, estadoDoMes)` valida o estado, entrega ao minijogo uma cópia congelada, valida o resultado e confere que o `minijogo` do resultado é o mesmo `id`. Devolve `{ ok: true, resultado }` ou `{ ok: false, erros }`; com `ok: false` nada do mês muda. Os minijogos do jogo ficam em `minijogos.js`, e quem acrescenta cada um é o orquestrador, no merge da frente.
 
 ## O mês
 
