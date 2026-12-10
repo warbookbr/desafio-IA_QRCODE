@@ -1,9 +1,10 @@
 name: Gates
 
-# Em push na jogo os gates rodam no pages.yml, antes de publicar.
+# Em push nas branches de fase e de frente (frente/<frente>-etapa-<n>) e em PR
+# para a jogo. Em push na jogo os gates rodam no pages.yml, antes de publicar.
 on:
   push:
-    branches: ["fase-*"]
+    branches: ["fase-*", "frente/**"]
   pull_request:
     branches: [jogo]
 

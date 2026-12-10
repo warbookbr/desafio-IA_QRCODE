@@ -105,8 +105,8 @@ describe("workflow de gates", () => {
   const gates = ler(".github/workflows/gates.yml");
   const job = bloco(gates, "gates", 2);
 
-  it("roda nas branches de fase e em pull request para jogo (o push na jogo é coberto pelo Pages)", () => {
-    expect(bloco(gates, "on", 0)).toBe('on:\n  push:\n    branches: ["fase-*"]\n  pull_request:\n    branches: [jogo]');
+  it("roda nas branches de fase e de frente e em pull request para jogo (o push na jogo é coberto pelo Pages)", () => {
+    expect(bloco(gates, "on", 0)).toBe('on:\n  push:\n    branches: ["fase-*", "frente/**"]\n  pull_request:\n    branches: [jogo]');
   });
 
   it("não ignora falha em nenhum passo", () => {
