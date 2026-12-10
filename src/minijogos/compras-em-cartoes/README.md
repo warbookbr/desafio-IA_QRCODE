@@ -9,7 +9,7 @@ Andamento em [`ROADMAP.md`](ROADMAP.md).
 | Pasta | O que guarda |
 |---|---|
 | `regras/` | Regras do minijogo em JavaScript puro, testadas sem navegador |
-| `cena/` ou `interface/` | O que o jogador vê e os controles |
+| `cena/` ou `interface/` | O que o jogador vê e os controles (aqui, `interface/`: DOM e CSS, sem Three.js) |
 | `robos/` | Robôs jogadores com estratégias fixas (eval de equilíbrio) |
 | `testes/` | Testes do módulo |
 | `planos/` | Planos das etapas; os concluídos em `planos/concluidos/` |
@@ -42,6 +42,14 @@ Regras puras em `regras/`, valores e motivos no [plano da etapa 1](planos/conclu
 | `regras/tela.js` | Estado da tela: item atual, foco com volta nas pontas, escolha ou pulo, fim, painel de gasto e orçamento e a lista com o que já foi escolhido |
 | `regras/rotulos.js` | Textos de cada cartão (nome, quanto leva, preço no caixa, promoção, por unidade, pela lista e nome acessível), das estrelas e dos critérios |
 | `regras/explicacoes.js` | Frase curta de cada escolha (grupo NOVA, conta da promoção, cartão mais barato do mesmo nível) e formato em reais |
+| `interface/compras.js` | Tela da compra: `montarCompras(conteiner, partida, { motor, receitas, aoTerminar })` devolve `{ terminou, desmontar }`; painel de gasto e orçamento (`aria-live`), lista, teclado (Tab, setas, Home, End, Enter, Espaço), toque e sons de escolha, pulo e fim |
+| `interface/cartoes.js` | Desenho do item: título "Item n de N", os três cartões (botões com foco itinerante e nome acessível) e "Pular este item" |
+| `interface/fim.js` | Desenho do fim: estrelas, critérios, resumo e a explicação de cada escolha, com "Concluir" |
+| `interface/cores.js` | Paleta de `src/compartilhado/visual/paleta.json` como variáveis CSS `--cor-*` |
+| `interface/dom.js` | Ajudante que cria elementos com atributos e filhos |
+| `interface/compras.css` | Estilo calmo e cartoon (só cores da paleta), 360 px em coluna e 3 colunas a partir de 40rem, foco visível, alvos de 44 px e `prefers-reduced-motion` |
+| `interface/demo.html` | Página de demonstração fora do fluxo do jogo (`npm run dev`, depois `/desafio-IA_QRCODE/src/minijogos/compras-em-cartoes/interface/demo.html?semente=7`); é a página dos testes de navegador |
+| `interface/demo.js` | Monta a demonstração: partida pela semente da URL, botão e motor de som e o resultado em `window.__resultado` |
 | `robos/robos_compras.js` | Robôs jogadores (promoção, comparador, evita promoção e aleatório), `jogarComRobo` e `jogarComEstrategia` |
 | `robos/eval.js` | Eval do minijogo para o executor dos evals: `avaliar({ semente })` e `metricasDosJogos`, com as métricas dos robôs em 200 sementes |
 | `testes/apoio.js` | Estado do mês de exemplo e sementes dos testes |
@@ -50,5 +58,6 @@ Regras puras em `regras/`, valores e motivos no [plano da etapa 1](planos/conclu
 | `testes/partida.test.js` | Resultado válido pelo contrato, saúde, estrelas, estouro do orçamento e regras puras |
 | `testes/explicacoes.test.js` | Explicação de cada escolha e formato em reais |
 | `testes/tela.test.js` | Estado da tela (foco, escolha, fim, regras puras), painel e textos dos cartões |
+| `testes/navegador/interface.test.js` | Tela no Chromium (servidor de desenvolvimento do Vite): mesmos cartões, teclado, toque em 360 px, resultado igual ao das regras, 3 estrelas do comparador, `aria-live`, som desligado, explicações e movimento reduzido; `COMPRAS_SCREENSHOTS=<pasta>` salva screenshots |
 | `testes/robos.test.js` | Robôs com limites fixos em 200 sementes, robôs de controle e o `robos/eval.js` (valores e limites que falham) |
 | `planos/` | Planos das etapas; os concluídos vão para `planos/concluidos/` |

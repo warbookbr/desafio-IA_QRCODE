@@ -1,0 +1,176 @@
+/* Tela da compra em cartões: calma e cartoon, só com as cores da paleta
+   (variáveis --cor-* postas por cores.js a partir de paleta.json). */
+
+.compras {
+  --borda: 3px solid var(--cor-preto-suave);
+  --sombra: 0 0.3rem 0 var(--cor-madeira-escura);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 0.75rem 2rem;
+  color: var(--cor-preto-suave);
+  font-family: system-ui, sans-serif;
+  line-height: 1.4;
+}
+
+.compras *, .compras *::before, .compras *::after { box-sizing: border-box; }
+
+/* O painel fica sempre à vista (sticky) e deixa livre o canto do botão de som,
+   que é fixo no canto superior direito da página. */
+.compras-painel {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0 -0.75rem 1rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--cor-creme);
+  border-bottom: var(--borda);
+}
+
+.compras-titulo { display: flex; align-items: center; min-height: 2.75rem; margin: 0; padding-right: 8.5rem; font-size: 1.25rem; }
+
+.compras-gasto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  margin: 0;
+  padding: 0.3rem 0.8rem;
+  border: var(--borda);
+  border-radius: 1rem;
+  background: var(--cor-branco-quente);
+  font-weight: 700;
+}
+
+@media (min-width: 40rem) {
+  .compras-painel { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-right: 9.5rem; }
+  .compras-titulo { padding-right: 0; }
+}
+
+.compras-estourou .compras-gasto { background: var(--cor-rosa); }
+
+.compras-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.compras-lista-item {
+  padding: 0.2rem 0.6rem;
+  border: 2px solid var(--cor-madeira-clara);
+  border-radius: 999px;
+  background: var(--cor-branco-quente);
+}
+
+.compras-lista-escolhido { background: var(--cor-verde-folha); border-color: var(--cor-verde-escuro); }
+.compras-lista-pulado { background: var(--cor-cinza-claro); border-color: var(--cor-grafite); }
+.compras-lista-atual { border: var(--borda); font-weight: 700; }
+
+.compras-item-titulo, .compras-fim-titulo { margin: 0 0 0.25rem; font-size: 1.4rem; }
+.compras-dica { margin: 0 0 0.75rem; color: var(--cor-grafite); }
+
+.compras-cartoes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+@media (min-width: 40rem) {
+  .compras-cartoes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.compras-cartao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.75rem 0.9rem 0.85rem;
+  border: var(--borda);
+  border-radius: 1.25rem;
+  background: var(--cor-branco-quente);
+  box-shadow: var(--sombra);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out;
+}
+
+.compras-cartao:hover, .compras-cartao:focus-visible { transform: translateY(-0.2rem); box-shadow: 0 0.5rem 0 var(--cor-madeira-escura); }
+.compras-cartao:active { transform: translateY(0.1rem); box-shadow: 0 0.1rem 0 var(--cor-madeira-escura); }
+.compras-cartao-destaque { background: var(--cor-creme); }
+
+.compras-etiquetas { display: flex; flex-wrap: wrap; gap: 0.3rem; min-height: 0; }
+
+.compras-etiqueta {
+  padding: 0.1rem 0.55rem;
+  border: 2px solid var(--cor-preto-suave);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.compras-etiqueta-destaque { background: var(--cor-laranja); }
+.compras-etiqueta-promocao { background: var(--cor-amarelo); }
+
+.compras-cartao-nome { font-size: 1.15rem; font-weight: 700; }
+.compras-cartao-leva, .compras-cartao-unidade, .compras-cartao-lista { font-size: 0.9rem; color: var(--cor-grafite); }
+.compras-cartao-preco { font-size: 1.3rem; font-weight: 800; }
+
+.compras-pular, .compras-concluir {
+  min-width: 44px;
+  min-height: 2.9rem;
+  margin-top: 1rem;
+  padding: 0.6rem 1.2rem;
+  border: var(--borda);
+  border-radius: 999px;
+  box-shadow: var(--sombra);
+  color: var(--cor-preto-suave);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.compras-pular { background: var(--cor-cinza-claro); }
+.compras-concluir { background: var(--cor-verde-folha); }
+.compras-concluir:disabled { cursor: default; opacity: 0.7; }
+
+.compras :focus-visible { outline: 4px solid var(--cor-azul); outline-offset: 3px; }
+.compras-fim-titulo:focus { outline: none; }
+.compras-fim-titulo:focus-visible { outline: 4px solid var(--cor-azul); }
+
+.compras-estrelas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0.5rem 0; }
+.compras-estrelas-desenho { font-size: 2.5rem; color: var(--cor-madeira-escura); letter-spacing: 0.2rem; }
+.compras-estrelas-texto { font-weight: 700; }
+
+.compras-criterios { margin: 0 0 1rem; padding: 0; list-style: none; }
+.compras-criterios li { display: flex; gap: 0.5rem; padding: 0.15rem 0; }
+.compras-criterio-icone { color: var(--cor-madeira-escura); }
+.compras-criterio-faltou { color: var(--cor-grafite); }
+
+.compras-resumo {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: var(--borda);
+  border-radius: 1rem;
+  background: var(--cor-creme);
+  overflow-wrap: anywhere;
+}
+
+.compras-explicacoes-titulo { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.compras-explicacoes { margin: 0; padding-left: 1.4rem; }
+.compras-explicacoes li { margin-bottom: 0.4rem; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  .compras-cartao { transition: none; }
+  .compras-cartao:hover, .compras-cartao:focus-visible, .compras-cartao:active { transform: none; }
+}
