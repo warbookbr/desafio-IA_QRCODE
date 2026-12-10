@@ -8,8 +8,9 @@
 import { ESCALA, LIMITE_VARIACAO_SAUDE_MES, TAMANHO_MAXIMO_RESUMO, VERSAO_CONTRATO, validarEstadoDoMes, validarResultado } from "../contrato/index.js";
 import { centavos, criarValidacao, inteiro, lista, objeto, texto } from "../contrato/validacao.js";
 import { montarBalanco } from "./balanco.js";
-import { fecharNegativo, jurosDoCartao, rendimentoDaReserva } from "./consequencias.js";
+import { fecharNegativo, jurosDoCartao, percentual, rendimentoDaReserva } from "./consequencias.js";
 import { somarSaude } from "./saude.js";
+import { VALORES_DAS_CONSEQUENCIAS } from "./valores_das_consequencias.js";
 import { ENERGIA_INICIAL, SAUDE_INICIAL, VALORES_DO_MES } from "./valores_do_mes.js";
 
 const validarInicio = criarValidacao(
@@ -113,8 +114,8 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
   const jurosCartaoCentavos = jurosDoCartao(dividaCartaoCentavos);
   if (dividaCartaoCentavos > 0) {
     lancamentos.push(
-      { tipo: "cartao", descricao: "Juros do cartão (rotativo, 15% ao mês)", valorCentavos: -jurosCartaoCentavos },
-      { tipo: "cartao", descricao: "Fatura do cartão: dívida do mês anterior", valorCentavos: -dividaCartaoCentavos },
+      { tipo: "cartao", descricao: `Juros do cartão (rotativo, ${percentual(VALORES_DAS_CONSEQUENCIAS.jurosCartao.pontosBase)} ao mês)`, valorCentavos: -jurosCartaoCentavos },
+      { tipo: "cartao", descricao: "Pagamento da dívida do cartão", valorCentavos: -dividaCartaoCentavos },
     );
   }
   const rendimentoReservaCentavos = rendimentoDaReserva(reservaCentavos);

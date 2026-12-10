@@ -22,6 +22,13 @@ function aplicarTaxa(valorCentavos, pontosBase, paraCima) {
   return (produto - resto) / PONTOS_BASE_POR_INTEIRO + (paraCima && resto > 0 ? 1 : 0);
 }
 
+/** Taxa em pontos-base escrita para o jogador: 1500 é "15%", 950 é "9,5%". */
+export function percentual(pontosBase) {
+  const inteiro = Math.trunc(pontosBase / 100);
+  const fracao = String(pontosBase % 100).padStart(2, "0").replace(/0+$/, "");
+  return fracao === "" ? `${inteiro}%` : `${inteiro},${fracao}%`;
+}
+
 /** Juros de um mês do rotativo sobre a dívida, arredondados para cima ao centavo. */
 export function jurosDoCartao(dividaCentavos) {
   return aplicarTaxa(dividaCentavos, VALORES_DAS_CONSEQUENCIAS.jurosCartao.pontosBase, true);

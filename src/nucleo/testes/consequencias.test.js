@@ -6,6 +6,7 @@ import {
   fecharNegativo,
   jurosDoCartao,
   partidasQueCabem,
+  percentual,
   rendimentoDaReserva,
 } from "../regras/consequencias.js";
 import {
@@ -129,9 +130,17 @@ describe("juros do cartão no começo do mês", () => {
     expect(mes.faturaCartaoCentavos).toBe(46805);
     expect(mes.saldoCentavos).toBe(SOBRA - 46805);
     const doCartao = mes.lancamentos.filter((l) => l.tipo === "cartao");
-    expect(doCartao.map((l) => l.valorCentavos)).toEqual([-6105, -40700]);
-    expect(doCartao[0].descricao).toMatch(/[Jj]uros/);
-    expect(doCartao[1].descricao).toMatch(/[Ff]atura/);
+    expect(doCartao).toEqual([
+      { tipo: "cartao", descricao: "Juros do cartão (rotativo, 15% ao mês)", valorCentavos: -6105 },
+      { tipo: "cartao", descricao: "Pagamento da dívida do cartão", valorCentavos: -40700 },
+    ]);
+    // A fatura do balanço é o principal mais os juros: a soma dos dois lançamentos.
+    expect(fecharMes(mes).faturaCartaoCentavos).toBe(-doCartao.reduce((soma, l) => soma + l.valorCentavos, 0));
+  });
+
+  it("o percentual do texto vem dos valores, não fica fixo", () => {
+    expect(percentual(VALORES_DAS_CONSEQUENCIAS.jurosCartao.pontosBase)).toBe("15%");
+    expect([950, 70, 1, 1525].map(percentual)).toEqual(["9,5%", "0,7%", "0,01%", "15,25%"]);
   });
 
   it("sem dívida, não há juros nem lançamento do cartão", () => {

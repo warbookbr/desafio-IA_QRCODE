@@ -11,7 +11,7 @@ O que acontece no fim de um mês pesa no mês seguinte, em regras puras e sem te
 
 1. **Valores das consequências.** Dados os valores da etapa, quando são conferidos, então a taxa do rotativo é de 15% ao mês, o rendimento da reserva é de 0,7% ao mês, a energia por faixa é 60 (ruim), 80 (regular) e 100 (boa), uma partida custa 20 de energia, e cada valor tem nome e origem.
 2. **Saldo negativo vira dívida do cartão.** Dado um mês que fecha com saldo negativo e sem reserva, quando o mês fecha, então o balanço mostra que o mês fechou negativo, o valor inteiro vai para o cartão e o mês seguinte começa sem saldo negativo e com essa dívida.
-3. **Juros do cartão.** Dada uma dívida do cartão no começo do mês, quando o mês começa, então ela recebe 15% de juros, arredondados para cima ao centavo inteiro, e a fatura (dívida mais juros) é paga com a renda do mês, com um lançamento para os juros e outro para a fatura; e dado um saldo que fica negativo de novo, quando o mês fecha, então a nova dívida já inclui os juros pagos, e os juros do mês seguinte incidem sobre ela (juros sobre juros).
+3. **Juros do cartão.** Dada uma dívida do cartão no começo do mês, quando o mês começa, então ela recebe 15% de juros, arredondados para cima ao centavo inteiro, e a fatura (dívida mais juros) é paga com a renda do mês, com um lançamento "Juros do cartão" (o percentual no texto vem dos valores) e outro "Pagamento da dívida do cartão" (o principal), e `faturaCartaoCentavos` é a soma dos dois; e dado um saldo que fica negativo de novo, quando o mês fecha, então a nova dívida já inclui os juros pagos, e os juros do mês seguinte incidem sobre ela (juros sobre juros).
 4. **Reserva de emergência.** Dado um mês em andamento, quando o jogador guarda dinheiro na reserva, então o saldo cai e a reserva sobe no mesmo valor, com um lançamento; e quando o valor é fração de centavo, zero, negativo ou maior que o saldo, então é recusado com mensagem em português e o mês não muda.
 5. **Rendimento da reserva.** Dada uma reserva no começo do mês, quando o mês começa, então ela rende 0,7%, arredondados para baixo ao centavo inteiro, e o balanço mostra o rendimento.
 6. **Reserva antes do cartão.** Dado um mês que fecha negativo com reserva, quando o mês fecha, então a reserva cobre o negativo primeiro e só o que faltar vai para o cartão; com reserva suficiente, então nada vai para o cartão.
@@ -53,7 +53,7 @@ Ordem no começo do mês (`iniciarMes`), para o início `{ mes, semente, saldoCe
 1. Juros do cartão sobre a dívida (para cima).
 2. Rendimento da reserva (para baixo).
 3. Renda e contas fixas, como na etapa 2.
-4. Fatura do cartão (dívida mais juros), paga com o saldo: lançamentos `juros do cartão` e `fatura do cartão`. A dívida zera.
+4. Fatura do cartão (dívida mais juros), paga com o saldo: lançamentos "Juros do cartão (rotativo, 15% ao mês)", com o percentual montado a partir dos valores, e "Pagamento da dívida do cartão" (o principal). `faturaCartaoCentavos` é principal mais juros.
 
 Durante o mês: resultados de minijogo (com custo de energia opcional), `guardarNaReserva(mes, valorCentavos)` e `aplicarImprevisto(mes, { descricao, valorCentavos })`. Todos seguem a linha do mês da etapa 2 (uma ação por versão, mês fechado recusa).
 
