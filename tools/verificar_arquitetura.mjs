@@ -1,21 +1,27 @@
 // Verificação de arquitetura por módulo, em todo o src/:
 // 1. Pastas puras: todo arquivo dentro de uma pasta regras/ (em qualquer módulo)
-//    e o contrato do núcleo (src/nucleo/contrato/) são JavaScript puro. Não
-//    importam three nem pastas cena/, interface/ ou som/, não usam
-//    document/window/self/globalThis e não fazem import dinâmico de caminho
-//    calculado. As demais APIs do navegador (localStorage, navigator,
+//    e o contrato do núcleo (src/nucleo/contrato/) são JavaScript puro. Só
+//    importam outra pasta pura, JSON ou um pacote de PACOTES_PERMITIDOS (hoje
+//    nenhum; three nunca), não usam document/window/self/globalThis (salvo nome
+//    declarado no próprio arquivo) e não fazem import de caminho calculado,
+//    import.meta.glob nem new URL(..., import.meta.url). As demais APIs do navegador (localStorage, navigator,
 //    AudioContext...) são pegas pelo no-undef do ESLint, que não dá globais de
 //    navegador a essas pastas (eslint.config.js).
 // 2. Minijogos independentes: um arquivo de src/minijogos/<nome>/ não importa
-//    outro minijogo nem nada do núcleo além de src/nucleo/contrato/.
+//    outro minijogo (nem a pasta dele) nem nada do núcleo além de
+//    src/nucleo/contrato/, e não usa import.meta.glob nem
+//    new URL(..., import.meta.url), cujo destino não dá para conferir.
 // Uso: node tools/verificar_arquitetura.mjs [raiz]
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as espree from "espree";
 
-// Pastas de tela e som: nenhuma pasta pura pode importar algo dentro delas.
+// Pastas de tela e som: citadas na mensagem quando uma pasta pura importa delas.
 const PASTAS_DE_TELA = new Set(["cena", "interface", "som"]);
+// Pacotes do npm que uma pasta pura pode importar. Acrescentar um exige motivo
+// (o pacote não pode usar DOM nem APIs do navegador).
+const PACOTES_PERMITIDOS = new Set([]);
 const CONTRATO = "src/nucleo/contrato";
 // globalThis e self dão acesso a tudo por propriedade (globalThis["document"]).
 const GLOBAIS_PROIBIDOS = new Set(["document", "window", "self", "globalThis"]);
@@ -59,6 +65,12 @@ function minijogoDe(caminho) {
   return partes[0] === "src" && partes[1] === "minijogos" && partes.length > 3 ? partes[2] : null;
 }
 
+/** Minijogo de um destino de import, que pode ser a própria pasta (src/minijogos/<nome>). */
+function minijogoDoDestino(destino) {
+  const partes = destino.split("/");
+  return partes[0] === "src" && partes[1] === "minijogos" && partes.length >= 3 && partes[2] !== "" ? partes[2] : null;
+}
+
 /** Caminho do destino do import, relativo à raiz e com "/", ou null se for um pacote. */
 function destinoDoImport(origem, arquivo, raiz) {
   // O Vite resolve "/src/..." a partir da raiz do projeto.
@@ -71,13 +83,21 @@ function motivosDoImport(origem, arquivo, caminho, raiz) {
   const motivos = [];
   const destino = destinoDoImport(origem, arquivo, raiz);
   if (ehPuro(caminho)) {
-    if (origem === "three" || origem.startsWith("three/")) motivos.push(`importa "${origem}" (Three.js)`);
-    const pasta = destino?.split("/").slice(0, -1).find((parte) => PASTAS_DE_TELA.has(parte));
-    if (pasta) motivos.push(`importa "${origem}" (pasta ${pasta}/; regras e contrato são JavaScript puro)`);
+    if (destino === null) {
+      const pacote = origem.startsWith("@") ? origem.split("/").slice(0, 2).join("/") : origem.split("/")[0];
+      if (pacote === "three") motivos.push(`importa "${origem}" (Three.js)`);
+      else if (!PACOTES_PERMITIDOS.has(pacote)) {
+        motivos.push(`importa o pacote "${origem}", fora da lista de pacotes permitidos em regras/ e no contrato`);
+      }
+    } else if (!ehPuro(destino) && !destino.endsWith(".json")) {
+      const pasta = destino.split("/").slice(0, -1).find((parte) => PASTAS_DE_TELA.has(parte));
+      const onde = pasta ? `pasta ${pasta}/` : "arquivo fora de regras/ e do contrato";
+      motivos.push(`importa "${origem}" (${onde}; regras e contrato só importam outra pasta regras/, o contrato ou JSON)`);
+    }
   }
   const minijogo = minijogoDe(caminho);
   if (minijogo && destino) {
-    const outro = minijogoDe(destino);
+    const outro = minijogoDoDestino(destino);
     if (outro && outro !== minijogo) motivos.push(`importa "${origem}" (outro minijogo: ${outro})`);
     if (dentroDe(destino, "src/nucleo") && !dentroDe(destino, CONTRATO)) {
       motivos.push(`importa "${origem}" (do núcleo, o minijogo só usa ${CONTRATO}/)`);
@@ -94,18 +114,57 @@ function ehUsoDoGlobal(no, pai) {
   return true;
 }
 
+/** Nomes declarados no arquivo (variáveis, parâmetros, funções, classes, imports). */
+function nomesDeclarados(ast) {
+  const nomes = new Set();
+  const doPadrao = (padrao) => {
+    if (!padrao) return;
+    if (padrao.type === "Identifier") nomes.add(padrao.name);
+    else if (padrao.type === "ObjectPattern") padrao.properties.forEach((p) => doPadrao(p.type === "RestElement" ? p : p.value));
+    else if (padrao.type === "ArrayPattern") padrao.elements.forEach(doPadrao);
+    else if (padrao.type === "RestElement") doPadrao(padrao.argument);
+    else if (padrao.type === "AssignmentPattern") doPadrao(padrao.left);
+  };
+  percorrer(ast, null, (no) => {
+    if (no.type === "VariableDeclarator") doPadrao(no.id);
+    else if (/^(FunctionDeclaration|FunctionExpression|ArrowFunctionExpression)$/.test(no.type)) {
+      doPadrao(no.id);
+      no.params.forEach(doPadrao);
+    } else if (no.type === "ClassDeclaration" || no.type === "ClassExpression") doPadrao(no.id);
+    else if (no.type === "CatchClause") doPadrao(no.param);
+    else if (/^Import(Default|Namespace)?Specifier$/.test(no.type)) doPadrao(no.local);
+  });
+  return nomes;
+}
+
+const ehImportMeta = (no) => no?.type === "MetaProperty" && no.meta.name === "import" && no.property.name === "meta";
+
+/** Motivo de import.meta.glob ou new URL(..., import.meta.url), ou null. */
+function motivoDoImportMeta(no) {
+  if (no.type === "MemberExpression" && ehImportMeta(no.object) && !no.computed && /^glob/.test(no.property.name)) {
+    return "usa import.meta.glob (não dá para conferir o destino; importe cada arquivo pelo caminho)";
+  }
+  const urlDoModulo = (arg) => arg?.type === "MemberExpression" && ehImportMeta(arg.object) && arg.property.name === "url";
+  if (no.type === "NewExpression" && no.callee.type === "Identifier" && no.callee.name === "URL" && urlDoModulo(no.arguments[1])) {
+    return "usa new URL(..., import.meta.url) (não dá para conferir o destino; importe o arquivo pelo caminho)";
+  }
+  return null;
+}
+
 function verificarArquivo(arquivo, raiz) {
   const caminho = paraPosix(relative(raiz, arquivo));
   const puro = ehPuro(caminho);
   const codigo = readFileSync(arquivo, "utf8");
   const ast = espree.parse(codigo, { ecmaVersion: "latest", sourceType: "module", loc: true });
+  const locais = nomesDeclarados(ast);
+  const vistas = new Set();
   const violacoes = [];
-  const registrar = (no, motivo) =>
-    violacoes.push({
-      arquivo: caminho,
-      linha: no.loc.start.line,
-      motivo,
-    });
+  const registrar = (no, motivo) => {
+    const chave = `${no.loc.start.line} ${motivo}`;
+    if (vistas.has(chave)) return;
+    vistas.add(chave);
+    violacoes.push({ arquivo: caminho, linha: no.loc.start.line, motivo });
+  };
 
   percorrer(ast, null, (no, pai) => {
     const comOrigem = ["ImportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration", "ImportExpression"];
@@ -115,8 +174,17 @@ function verificarArquivo(arquivo, raiz) {
       } else if (puro || minijogoDe(caminho)) {
         registrar(no, "usa import dinâmico com caminho calculado (não dá para conferir o destino)");
       }
-    } else if (puro && no.type === "Identifier" && GLOBAIS_PROIBIDOS.has(no.name) && ehUsoDoGlobal(no, pai)) {
+    } else if (
+      puro &&
+      no.type === "Identifier" &&
+      GLOBAIS_PROIBIDOS.has(no.name) &&
+      !locais.has(no.name) &&
+      ehUsoDoGlobal(no, pai)
+    ) {
       registrar(no, `usa "${no.name}" (objeto global do navegador)`);
+    } else if (puro || minijogoDe(caminho)) {
+      const motivo = motivoDoImportMeta(no);
+      if (motivo) registrar(no, motivo);
     }
   });
   return violacoes;

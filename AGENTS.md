@@ -25,8 +25,8 @@ Dentro de um módulo, as pastas seguem o mesmo padrão: `regras/` (JavaScript pu
 ## Regras
 
 1. **Especificação antes do código:** toda etapa tem plano na pasta `planos/` da frente com critérios de aceite "dado, quando, então" (gate `verificar:planos`), e cada critério tem teste ou eval.
-2. **Regras separadas da cena:** tudo que decide um resultado fica numa pasta `regras/`, em JavaScript puro, testado sem navegador. Vale para toda pasta `regras/` de `src/` e para `src/nucleo/contrato/` (gate de arquitetura e ESLint sem globais de navegador).
-3. **Minijogos independentes:** um minijogo não importa outro minijogo e, do núcleo, só importa `src/nucleo/contrato/` (gate de arquitetura). O resultado dele passa pela validação do contrato; **dinheiro sempre em centavos inteiros**.
+2. **Regras separadas da cena:** tudo que decide um resultado fica numa pasta `regras/`, em JavaScript puro, testado sem navegador. Vale para toda pasta `regras/` de `src/` e para `src/nucleo/contrato/`: elas só importam outra pasta `regras/`, o contrato ou JSON (gate de arquitetura e ESLint sem globais de navegador).
+3. **Minijogos independentes:** um minijogo não importa outro minijogo e, do núcleo, só importa `src/nucleo/contrato/`; `import.meta.glob` e `new URL(..., import.meta.url)` são proibidos em minijogos e pastas puras, porque o destino não dá para conferir (gate de arquitetura). O resultado dele passa pela validação do contrato; **dinheiro sempre em centavos inteiros**.
 4. **Todo arquivo tem dono no índice:** cada arquivo versionado aparece no `README.md` do seu módulo (seção "Arquivos") ou no `INDEX.md` (gate `verificar:indice`; regras no próprio `INDEX.md`). Ao criar, mover ou apagar um arquivo, atualize o índice dono.
 5. **Nomes em português**, como no projeto principal.
 6. **Sem dado pessoal e sem marca real:** só descrições genéricas de produtos.
