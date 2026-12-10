@@ -18,6 +18,18 @@ describe("pre-commit (critério 9)", () => {
     expect(scripts["gates:rapido"]).toMatch(/npm run teste\b/);
   });
 
+  it("sai do git sempre com LF, mesmo com core.autocrlf no Windows", () => {
+    // Com CRLF, o sh sai com código 2 mesmo com o gate passando.
+    const atributos = execFileSync("git", ["check-attr", "text", "eol", "--", ".githooks/pre-commit", "scripts/x.sh"], {
+      cwd: RAIZ_REPO,
+      encoding: "utf8",
+    });
+    expect(atributos).toContain(".githooks/pre-commit: text: set");
+    expect(atributos).toContain(".githooks/pre-commit: eol: lf");
+    expect(atributos).toContain("scripts/x.sh: eol: lf");
+    expect(readFileSync(PRE_COMMIT, "utf8")).not.toContain("\r");
+  });
+
   it.runIf(posix)("é executável", () => {
     expect(statSync(PRE_COMMIT).mode & 0o111).not.toBe(0);
   });
