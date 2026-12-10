@@ -12,8 +12,8 @@ import { montarLista, orcamentoSugerido } from "./lista.js";
 /** Identificador do minijogo no contrato: o nome da pasta. */
 export const ID_MINIJOGO = "compras-em-cartoes";
 
-/** Teto dos ultraprocessados para a estrela: parte do gasto em comida. */
-export const PARTE_MAXIMA_ULTRAPROCESSADOS = 0.2;
+/** Teto dos ultraprocessados para a estrela, em % do gasto em comida (inclusive). */
+export const PORCENTO_MAXIMO_ULTRAPROCESSADOS = 20;
 
 /** Pontos de saúde de um item de comida pelo grupo NOVA do escolhido. */
 export const PONTOS_DE_SAUDE = Object.freeze({ in_natura: 1, ingrediente_culinario: 1, processado: 0, ultraprocessado: -1 });
@@ -25,11 +25,12 @@ const validarOrcamento = criarValidacao("orcamentoCentavos", centavos({ minimo: 
 /**
  * Cria a partida. Devolve `{ ok: true, partida }` ou `{ ok: false, erros }` com as
  * mensagens do contrato. Sem `orcamentoCentavos`, usa o orçamento sugerido da lista.
+ * `lojaSemPromocao` monta a mesma lista sem nenhuma promoção (controle do eval).
  */
-export function criarPartida(estadoDoMes, { orcamentoCentavos } = {}) {
+export function criarPartida(estadoDoMes, { orcamentoCentavos, lojaSemPromocao = false } = {}) {
   const estado = validarEstadoDoMes(estadoDoMes);
   if (!estado.ok) return { ok: false, erros: estado.erros };
-  const lista = montarLista(estado.valor.semente);
+  const lista = montarLista(estado.valor.semente, { lojaSemPromocao });
   let orcamento = orcamentoSugerido(lista);
   if (orcamentoCentavos !== undefined) {
     const validado = validarOrcamento(orcamentoCentavos);
@@ -66,8 +67,14 @@ function saudeDaCompra(pares) {
   const comida = pares.filter(({ item }) => item.tipo === "comida");
   if (comida.length === 0) return 0;
   const soma = comida.reduce((total, { cartao }) => total + (cartao === null ? PONTOS_ITEM_PULADO : PONTOS_DE_SAUDE[cartao.grupoNova]), 0);
-  const variacao = Math.round((LIMITE_VARIACAO_SAUDE * soma) / comida.length);
-  return variacao === 0 ? 0 : variacao; // sem -0
+  // Arredondamento simétrico: +2 e -2 na soma dão o mesmo tamanho de variação.
+  // soma 0 dá 0 (Math.sign(0) é 0); fora disso, o resultado é ±1 ou mais, nunca -0.
+  return Math.sign(soma) * Math.round((LIMITE_VARIACAO_SAUDE * Math.abs(soma)) / comida.length);
+}
+
+/** Estrela dos ultraprocessados: comprou comida e eles ficaram até 20% desse gasto (conta inteira). */
+export function poucoUltraprocessado(gastoComidaCentavos, gastoUltraprocessadoCentavos) {
+  return gastoComidaCentavos > 0 && gastoUltraprocessadoCentavos * 100 <= PORCENTO_MAXIMO_ULTRAPROCESSADOS * gastoComidaCentavos;
 }
 
 /** Avaliação da partida: gasto, estouro, saúde, estrelas e explicações, congelada. */
@@ -80,10 +87,12 @@ export function avaliarPartida(partida) {
   const gastoComidaCentavos = soma(comida);
   const gastoUltraprocessadoCentavos = soma(comida.filter(({ cartao }) => cartao.grupoNova === "ultraprocessado"));
   const parteUltraprocessado = gastoComidaCentavos === 0 ? 0 : gastoUltraprocessadoCentavos / gastoComidaCentavos;
+  const listaCompleta = comprados.length === pares.length;
   const criterios = Object.freeze({
-    listaCompleta: comprados.length === pares.length,
-    dentroDoOrcamento: gastoCentavos <= partida.orcamentoCentavos,
-    poucoUltraprocessado: gastoComidaCentavos > 0 && parteUltraprocessado <= PARTE_MAXIMA_ULTRAPROCESSADOS,
+    listaCompleta,
+    // Comprar menos não é caber no orçamento: a estrela exige a lista completa.
+    dentroDoOrcamento: listaCompleta && gastoCentavos <= partida.orcamentoCentavos,
+    poucoUltraprocessado: poucoUltraprocessado(gastoComidaCentavos, gastoUltraprocessadoCentavos),
   });
   return Object.freeze({
     gastoCentavos,

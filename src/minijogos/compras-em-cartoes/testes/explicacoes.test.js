@@ -1,17 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { TAMANHO_MAXIMO_EXPLICACAO, formatarReais } from "../regras/explicacoes.js";
+import { nivelDe } from "../regras/necessidades.js";
+import { DESCRICAO_DO_GRUPO, TAMANHO_MAXIMO_EXPLICACAO, formatarReais } from "../regras/explicacoes.js";
 import { avaliarPartida, criarPartida, escolher } from "../regras/partida.js";
 import { SEMENTES, estadoDeTeste } from "./apoio.js";
 
-const NOME_DO_GRUPO = {
-  in_natura: "in natura",
-  ingrediente_culinario: "ingrediente culinário",
-  processado: "processado",
-  ultraprocessado: "ultraprocessado",
-  nao_alimento: "limpeza",
-};
 // Palavras de sermão ou de culpa que as frases não usam.
 const SERMAO = /\b(nunca|deveria|deve|errad[oa]|proibid[oa]|vilão|veneno|péssim[oa]|ruim|culpa|cuidado)\b|!/i;
+
+/** Todas as frases das sementes, escolhendo sempre o cartão 0, 1, 2 ou pulando. */
+function todasAsFrases(sementes) {
+  const frases = [];
+  for (const semente of sementes) {
+    for (const indiceCartao of [0, 1, 2, null]) {
+      let partida = criarPartida(estadoDeTeste(semente)).partida;
+      partida.lista.itens.forEach((_, i) => (partida = escolher(partida, i, indiceCartao)));
+      avaliarPartida(partida).explicacoes.forEach((explicacao, i) => {
+        const item = partida.lista.itens[i];
+        frases.push({ item, cartao: indiceCartao === null ? null : item.cartoes[indiceCartao], explicacao });
+      });
+    }
+  }
+  return frases;
+}
+
+const FRASES = todasAsFrases(SEMENTES.slice(0, 80));
 
 describe("formatar reais", () => {
   it("mostra centavos como reais", () => {
@@ -23,42 +35,70 @@ describe("formatar reais", () => {
 });
 
 describe("explicação de cada escolha (critério 8)", () => {
-  it("cada item tem uma frase curta, sem sermão, com o grupo NOVA e a conta da promoção", () => {
-    let comPromocao = 0;
-    let comMaisBarato = 0;
-    for (const semente of SEMENTES.slice(0, 80)) {
-      for (const indiceCartao of [0, 1, 2, null]) {
-        let partida = criarPartida(estadoDeTeste(semente)).partida;
-        partida.lista.itens.forEach((_, i) => (partida = escolher(partida, i, indiceCartao)));
-        const { explicacoes } = avaliarPartida(partida);
-        expect(explicacoes).toHaveLength(partida.lista.itens.length);
-        explicacoes.forEach((explicacao, i) => {
-          const item = partida.lista.itens[i];
-          expect(explicacao.necessidade).toBe(item.necessidade);
-          expect(explicacao.texto.length).toBeLessThanOrEqual(TAMANHO_MAXIMO_EXPLICACAO);
-          expect(explicacao.texto).not.toMatch(SERMAO);
-          if (indiceCartao === null) {
-            expect(explicacao.texto).toMatch(/ficou fora/i);
-            return;
-          }
-          const cartao = item.cartoes[indiceCartao];
-          expect(explicacao.texto).toContain(NOME_DO_GRUPO[cartao.grupoNova]);
-          if (cartao.promocao) {
-            comPromocao += 1;
-            expect(explicacao.texto).toContain(formatarReais(cartao.custoCentavos));
-            expect(explicacao.texto).toContain(formatarReais(cartao.custoDaListaCentavos));
-          } else {
-            const maisBarato = Math.min(...item.cartoes.map((c) => c.custoCentavos));
-            if (maisBarato < cartao.custoCentavos) {
-              comMaisBarato += 1;
-              expect(explicacao.texto).toContain(formatarReais(maisBarato));
-            }
-          }
-        });
+  it("cada item tem uma frase curta, sem sermão, que começa pelo nome e diz o grupo NOVA", () => {
+    expect(TAMANHO_MAXIMO_EXPLICACAO).toBe(160);
+    for (const { item, cartao, explicacao } of FRASES) {
+      expect(explicacao.necessidade).toBe(item.necessidade);
+      expect(explicacao.texto.length).toBeLessThanOrEqual(TAMANHO_MAXIMO_EXPLICACAO);
+      expect(explicacao.texto).not.toMatch(SERMAO);
+      if (cartao === null) {
+        expect(explicacao.texto).toBe(`${item.nome} ficou fora desta compra.`);
+        continue;
+      }
+      // Nome e dois-pontos: a frase concorda com qualquer produto ("Ovos de galinha: ...").
+      expect(explicacao.texto.startsWith(`${cartao.nome}: `)).toBe(true);
+      expect(explicacao.texto).not.toMatch(/ é (in natura|ultraprocessado|processado|ingrediente)/);
+      expect(explicacao.texto).toContain(DESCRICAO_DO_GRUPO[cartao.grupoNova]);
+    }
+  });
+
+  it("o grupo 1 aparece como in natura ou minimamente processado, e o alho como tempero natural", () => {
+    expect(DESCRICAO_DO_GRUPO.in_natura).toBe("in natura ou minimamente processado");
+    const arroz = FRASES.find(({ cartao }) => cartao?.produto === "arroz_branco");
+    expect(arroz.explicacao.texto).toMatch(/^Arroz branco: in natura ou minimamente processado\./);
+    const alho = FRASES.find(({ cartao }) => cartao?.produto === "alho");
+    expect(alho.explicacao.texto).toMatch(/^Alho: tempero natural, in natura ou minimamente processado\./);
+    const tempero = FRASES.find(({ cartao }) => cartao?.produto === "tempero_pronto");
+    expect(tempero.explicacao.texto).not.toContain("tempero natural");
+  });
+
+  it("a conta da promoção vem certa: triplo da lista no leve 3, porcentagem exata no desconto", () => {
+    const vistas = { armadilha: 0, estoque: 0, desconto: 0 };
+    for (const { item, cartao, explicacao } of FRASES.filter(({ cartao }) => cartao?.promocao)) {
+      const texto = explicacao.texto;
+      expect(texto).toContain(formatarReais(cartao.custoCentavos));
+      if (cartao.promocao.tipo === "desconto") {
+        vistas.desconto += 1;
+        expect(texto).toContain(`Com ${cartao.promocao.porcentagem}% de desconto, saiu ${formatarReais(cartao.custoCentavos)} em vez de ${formatarReais(cartao.custoDaListaCentavos)}`);
+        expect(texto.includes("no cartão menos processado")).toBe(nivelDe(cartao) === 0 && cartao.grupoNova !== "nao_alimento");
+      } else if (nivelDe(cartao) === 0 && item.estocavel) {
+        vistas.estoque += 1;
+        expect(texto).toContain(`Leve 3 pague 2: ${formatarReais(cartao.custoCentavos)} pelo triplo da lista, ${formatarReais(cartao.precoPorUnidadeLevadaCentavos)} cada`);
+        expect(texto).toContain("estoque");
+      } else {
+        vistas.armadilha += 1;
+        expect(texto).toContain(`Leve 3 pague 2: ${formatarReais(cartao.custoCentavos)} pelo triplo da lista; só a lista saía ${formatarReais(cartao.custoDaListaCentavos)}.`);
       }
     }
-    expect(TAMANHO_MAXIMO_EXPLICACAO).toBe(160);
-    expect(comPromocao).toBeGreaterThan(0);
-    expect(comMaisBarato).toBeGreaterThan(0);
+    for (const quantas of Object.values(vistas)) expect(quantas).toBeGreaterThan(0);
+  });
+
+  it("o cartão mais barato só aparece se for do mesmo nível ou menos processado, com o nome", () => {
+    let citados = 0;
+    for (const { item, cartao, explicacao } of FRASES.filter(({ cartao }) => cartao && !cartao.promocao)) {
+      const candidatos = item.cartoes
+        .filter((c) => c !== cartao && nivelDe(c) <= nivelDe(cartao) && c.custoPelaListaCentavos < cartao.custoPelaListaCentavos)
+        .sort((a, b) => a.custoPelaListaCentavos - b.custoPelaListaCentavos);
+      if (candidatos.length === 0) {
+        expect(explicacao.texto).not.toMatch(/ saía /);
+      } else {
+        citados += 1;
+        expect(explicacao.texto).toContain(`${candidatos[0].nome} saía ${formatarReais(candidatos[0].custoPelaListaCentavos)}.`);
+      }
+      for (const outro of item.cartoes.filter((c) => nivelDe(c) > nivelDe(cartao))) {
+        expect(explicacao.texto).not.toContain(`${outro.nome} saía`);
+      }
+    }
+    expect(citados).toBeGreaterThan(0);
   });
 });

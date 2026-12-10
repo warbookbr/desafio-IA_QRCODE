@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import produtos from "../../../conteudo/dados/produtos.json" with { type: "json" };
 import precos from "../../../conteudo/dados/precos.json" with { type: "json" };
-import { NECESSIDADES } from "../regras/necessidades.js";
-import { TAMANHO_DA_LISTA, montarLista, orcamentoSugerido, custoPlanejado } from "../regras/lista.js";
+import { NECESSIDADES, nivelDe } from "../regras/necessidades.js";
+import { FOLGA_DO_ORCAMENTO_PORCENTO, TAMANHO_DA_LISTA, montarLista, orcamentoSugerido } from "../regras/lista.js";
 import { SEMENTES } from "./apoio.js";
 
 const produtoPorId = new Map(produtos.produtos.map((p) => [p.id, p]));
@@ -21,6 +21,23 @@ describe("mesma semente, mesma lista (critério 1)", () => {
     expect(formas.size).toBeGreaterThan(40);
     expect(new Set(listas.map((l) => l.itens.length))).toEqual(new Set([6, 7, 8]));
     expect(TAMANHO_DA_LISTA).toEqual({ minimo: 6, maximo: 8 });
+  });
+
+  it("sorteia as necessidades: todas aparecem e a primeira da lista varia", () => {
+    const listas = SEMENTES.map((s) => montarLista(s));
+    const vistas = new Set(listas.flatMap((l) => l.itens.map((i) => i.necessidade)));
+    expect(vistas).toEqual(new Set(NECESSIDADES.map((n) => n.id)));
+    const primeiras = new Set(listas.map((l) => l.itens[0].necessidade));
+    expect(primeiras.size).toBe(NECESSIDADES.length);
+  });
+
+  it("embaralha os cartões: o destaque cai em todas as posições, perto de um terço em cada", () => {
+    const posicoes = [0, 0, 0];
+    for (const semente of SEMENTES) {
+      for (const item of montarLista(semente).itens) posicoes[item.cartoes.findIndex((c) => c.destaque)] += 1;
+    }
+    const total = posicoes.reduce((a, b) => a + b, 0);
+    for (const quantas of posicoes) expect(quantas / total).toBeGreaterThan(0.25);
   });
 
   it("recusa semente que não é inteira", () => {
@@ -45,11 +62,20 @@ describe("opções coerentes com o conteúdo (critério 2)", () => {
       if (necessidade.tipo === "comida") {
         expect(grupos.some((g) => COMIDA_BOA.has(g)), necessidade.id).toBe(true);
         expect(grupos).not.toContain("nao_alimento");
+        // O destaque de comida é o mais processado: é nele que cai a armadilha.
+        expect(produtoPorId.get(necessidade.destaque).grupoNova).not.toBe("in_natura");
+        expect(COMIDA_BOA.has(produtoPorId.get(necessidade.destaque).grupoNova)).toBe(false);
       } else {
         expect(necessidade.tipo).toBe("limpeza");
         for (const id of ids) expect(produtoPorId.get(id).categoria).toBe("limpeza_higiene");
       }
     }
+  });
+
+  it("só o que não estraga é estocável: arroz ou massa e limpeza", () => {
+    expect(NECESSIDADES.filter((n) => n.estocavel).map((n) => n.id)).toEqual(["base_do_prato", "limpeza"]);
+    const base = NECESSIDADES.find((n) => n.id === "base_do_prato");
+    for (const cartao of base.cartoes) expect(produtoPorId.get(cartao.produto).categoria).toBe("alimentacao_basica");
   });
 
   it("cada lista traz nome, grupo e preço do conteúdo, sem repetir necessidade, com um destaque por item", () => {
@@ -67,19 +93,35 @@ describe("opções coerentes com o conteúdo (critério 2)", () => {
           expect(cartao.grupoNova).toBe(produto.grupoNova);
           expect(cartao.precoUnitarioCentavos).toBe(precoPorId.get(cartao.produto).precoCentavos);
           expect(cartao.custoDaListaCentavos).toBe(cartao.quantidade * cartao.precoUnitarioCentavos);
+          expect(cartao.precoPorUnidadeLevadaCentavos).toBe(Math.round(cartao.custoCentavos / cartao.quantidadeLevada));
+          expect(cartao.custoPelaListaCentavos).toBe(Math.round((cartao.custoCentavos * cartao.quantidade) / cartao.quantidadeLevada));
         }
       }
     }
   });
 
-  it("o orçamento sugerido é o custo planejado com 10% de folga, arredondado para cima ao real", () => {
+  it("a loja sem promoção monta a mesma lista, sem nenhuma promoção", () => {
+    for (const semente of SEMENTES.slice(0, 50)) {
+      const com = montarLista(semente);
+      const sem = montarLista(semente, { lojaSemPromocao: true });
+      expect(sem.itens.map((i) => i.cartoes.map((c) => c.produto))).toEqual(com.itens.map((i) => i.cartoes.map((c) => c.produto)));
+      for (const item of sem.itens) for (const cartao of item.cartoes) expect(cartao.promocao).toBeNull();
+    }
+  });
+
+  it("o orçamento sugerido é a média dos cartões menos processados a preço cheio, mais 10%, e não depende das promoções", () => {
+    expect(FOLGA_DO_ORCAMENTO_PORCENTO).toBe(10);
     for (const semente of SEMENTES) {
       const lista = montarLista(semente);
-      const planejado = custoPlanejado(lista);
+      const base = lista.itens.reduce((total, item) => {
+        const menos = item.cartoes.filter((c) => nivelDe(c) === 0);
+        return total + menos.reduce((s, c) => s + c.custoDaListaCentavos, 0) / menos.length;
+      }, 0);
       const orcamento = orcamentoSugerido(lista);
       expect(orcamento % 100).toBe(0);
-      expect(orcamento * 100).toBeGreaterThanOrEqual(planejado * 110);
-      expect(orcamento * 100 - planejado * 110).toBeLessThan(100 * 100);
+      expect(orcamento).toBeGreaterThanOrEqual(base * 1.1 - 1e-6);
+      expect(orcamento).toBeLessThan(base * 1.1 + 100);
+      expect(orcamentoSugerido(montarLista(semente, { lojaSemPromocao: true }))).toBe(orcamento);
     }
   });
 
