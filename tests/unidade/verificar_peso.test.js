@@ -52,6 +52,18 @@ describe("verificar_peso", () => {
     expect(resultado.mensagem).toMatch(/npm run build/);
   });
 
+  it.each([[Number.NaN], [undefined], [0], [-5], [10.5], ["4000"]])("falha com limite inválido (%s)", (limite) => {
+    const resultado = verificarPeso(pasta, limite);
+    expect(resultado.ok).toBe(false);
+    expect(resultado.mensagem).toMatch(/limite.*inteiro positivo/);
+  });
+
+  it("pela linha de comando, sai com erro quando o limite não é número", () => {
+    const { codigo, saida } = rodar(["--pasta", pasta, "--limite", "abc"]);
+    expect(codigo).not.toBe(0);
+    expect(saida).toMatch(/inteiro positivo/);
+  });
+
   it("pela linha de comando, sai com erro acima do limite", () => {
     const { codigo, saida } = rodar(["--pasta", pasta, "--limite", "100"]);
     expect(codigo).not.toBe(0);

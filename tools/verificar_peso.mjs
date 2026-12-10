@@ -19,6 +19,12 @@ export function medirPasta(pasta) {
 const emKb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
 
 export function verificarPeso(pasta, limiteBytes) {
+  if (!Number.isInteger(limiteBytes) || limiteBytes <= 0) {
+    return {
+      ok: false,
+      mensagem: `Peso: o limite precisa ser um inteiro positivo de bytes; recebi ${String(limiteBytes)}. Veja limiteBytes em peso.config.json.`,
+    };
+  }
   let total;
   try {
     total = medirPasta(pasta);
