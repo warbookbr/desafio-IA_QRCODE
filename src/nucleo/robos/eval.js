@@ -14,8 +14,11 @@
 // A casa (núcleo 4) entra com as métricas robustas do eval da casa
 // (testes/robos_da_casa.test.js): o apressado e o paciente por 24 meses, sem
 // e com o imprevisto do mês 6, com limites na metade do valor de hoje ou em
-// fração de partidas (mínimo 1). A saúde da casa entra sem limite: com as
-// partidas de recuperação ela satura em 100 (decisão para a etapa 5).
+// fração de partidas (mínimo 1). Com o equilíbrio da saúde (núcleo 5), a
+// saúde da casa também tem limite: o paciente à frente do apressado no mês 12,
+// o bônus de saúde da casa que o paciente recebe e a saúde que a cesta tira do
+// apressado, na metade do valor de hoje. A saúde de cada um no mês 12 segue só
+// acompanhada.
 import { ROBOS_DO_MES, jogarMeses, sortearMes, RESERVA_DO_POUPADOR_CENTAVOS, IMPREVISTO_DOS_ROBOS } from "./robos_do_mes.js";
 import { ROBOS_DA_CASA } from "./robos_da_casa.js";
 import { sementeDoMes } from "../regras/mes.js";
@@ -56,6 +59,8 @@ function metricasDaCasa(semente, renda) {
   const comACasa = (bs) => bs.at(-1).patrimonioCentavos + bs.at(-1).valorDasMelhoriasCentavos;
   const usouCartao = (bs) => bs.some((b) => juros([b]) + b.foiParaOCartaoCentavos + b.parceladoCentavos + b.parceladoDaCasaCentavos > 0);
   const saude12 = (nome) => centesimos(media(normal[nome].map((bs) => bs[11].saudeFinal)));
+  const bonusDaCasa = (bs) => soma(bs.map((b) => b.vantagensDaCasa.saude));
+  const perdidaPelaCesta = (bs) => -soma(bs.map((b) => b.cestaDoMes.saude));
   return {
     casa_apressado_juros_sobre_preco_minimo: {
       valor: milesimos(Math.min(...jurosSobrePreco)),
@@ -90,8 +95,29 @@ function metricasDaCasa(semente, renda) {
       melhor: "maior",
       descricao: "Patrimônio mais o valor da casa no mês 24, médio, do paciente menos o do apressado, em fração da renda.",
     },
-    casa_apressado_saude_mes12: { valor: saude12("apressado"), descricao: "Saúde média do apressado no mês 12 (sem limite: satura em 100 com a recuperação)." },
-    casa_paciente_saude_mes12: { valor: saude12("paciente"), descricao: "Saúde média do paciente no mês 12 (sem limite: satura em 100 com a recuperação)." },
+    casa_paciente_menos_apressado_saude_mes12: {
+      valor: centesimos(saude12("paciente") - saude12("apressado")),
+      // Hoje perto de 27 pontos (92,5 contra 65,7); o mínimo é a metade.
+      minimo: 13,
+      melhor: "maior",
+      descricao: "Saúde média do paciente menos a do apressado no mês 12, em pontos: a recuperação só devolve o que o mês tirou e a cesta abaixo de 70% tira saúde.",
+    },
+    casa_paciente_bonus_de_saude_da_casa_24m: {
+      valor: centesimos(media(normal.paciente.map(bonusDaCasa))),
+      // Hoje perto de 14,5 pontos (antes do núcleo 5, 0,3: a saúde saturava); o mínimo é a metade.
+      minimo: 7,
+      melhor: "maior",
+      descricao: "Bônus de saúde da casa (fogão e mesa) aplicado de fato ao paciente em 24 meses, na média: a casa não é anulada pela saturação.",
+    },
+    casa_apressado_saude_perdida_pela_cesta_24m: {
+      valor: centesimos(media(normal.apressado.map(perdidaPelaCesta))),
+      // Hoje perto de 23,5 pontos; o mínimo é a metade.
+      minimo: 11,
+      melhor: "maior",
+      descricao: "Saúde que a cesta abaixo de 70% da referência tira do apressado em 24 meses, na média: a parcela que come a comida pesa na saúde.",
+    },
+    casa_apressado_saude_mes12: { valor: saude12("apressado"), descricao: "Saúde média do apressado no mês 12 (só acompanhada)." },
+    casa_paciente_saude_mes12: { valor: saude12("paciente"), descricao: "Saúde média do paciente no mês 12 (só acompanhada)." },
   };
 }
 
@@ -200,15 +226,17 @@ export function avaliar({ semente }) {
       },
       poupador_menos_gastador_saude_media: {
         valor: centesimos(saude.poupador - saude.gastador),
-        minimo: 25,
+        // Até o núcleo 4, perto de 50 com a saturação em 100; com o equilíbrio
+        // da saúde (núcleo 5), perto de 23,7. O mínimo é a metade de hoje.
+        minimo: 12,
         melhor: "maior",
-        descricao: "Saúde final média do poupador menos a do gastador (sem dívida), em pontos (hoje perto de 50; o mínimo é a metade).",
+        descricao: "Saúde final média do poupador menos a do gastador (sem dívida), em pontos (hoje perto de 23,7; o mínimo é a metade).",
       },
       equilibrado_menos_gastador_saude_media: {
         valor: centesimos(saude.equilibrado - saude.gastador),
         minimo: 25,
         melhor: "maior",
-        descricao: "Saúde final média do equilibrado menos a do gastador (sem dívida), em pontos (hoje perto de 50; o mínimo é a metade).",
+        descricao: "Saúde final média do equilibrado menos a do gastador (sem dívida), em pontos (hoje perto de 30; até o núcleo 4, perto de 50).",
       },
       sementes_com_resultado_distinto_fracao: {
         valor: new Set(finaisNormais("gastador").map((b) => b.patrimonioCentavos)).size / SEMENTES,

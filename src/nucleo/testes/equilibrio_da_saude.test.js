@@ -1,0 +1,180 @@
+// Núcleo 5, critérios 1 (Recuperação só devolve o que o mês tirou) e 2 (Cesta
+// abaixo de 70% tira saúde): a decisão do orquestrador sobre o equilíbrio da
+// saúde, pendente da etapa 4 (plano da etapa 5).
+import { describe, expect, it } from "vitest";
+import { LIMITE_VARIACAO_SAUDE_MES } from "../contrato/index.js";
+import { CESTA_DE_REFERENCIA_CENTAVOS, cestaMinimaCentavos, ganhoDaRecuperacao, saudePelaCesta, valorDosItens } from "../regras/equilibrio_da_saude.js";
+import { aplicarResultado, fecharMes, iniciarMes, inicioDoProximoMes } from "../regras/mes.js";
+import { VALORES_DAS_CONSEQUENCIAS } from "../regras/valores_das_consequencias.js";
+import { COMPRAS_PLANEJADAS_CENTAVOS } from "../regras/valores_do_mes.js";
+
+const CUSTO = VALORES_DAS_CONSEQUENCIAS.custoEnergiaPartida.valor;
+const MINIMA = cestaMinimaCentavos();
+
+function inicio(mudanca = {}) {
+  return {
+    mes: 3,
+    semente: 7,
+    saldoCentavos: 0,
+    saude: 50,
+    energia: 100,
+    reservaCentavos: 0,
+    dividaCartaoCentavos: 0,
+    parceladoCentavos: 0,
+    parcelaCentavos: 0,
+    dividaOriginalCentavos: 0,
+    encargosCartaoCentavos: 0,
+    ...mudanca,
+  };
+}
+
+/** Compras que gastam `centavos` e levam um item desse valor. */
+const compras = (centavos, variacaoSaude = 0) => ({
+  minijogo: "compras-em-cartoes",
+  variacaoDinheiroCentavos: -centavos,
+  variacaoSaude,
+  itens: centavos > 0 ? [{ produto: "Cesta do mês", quantidade: 1, precoUnitarioCentavos: centavos }] : [],
+  resumo: "Compras do mês.",
+});
+const partida = (variacaoSaude) => ({ minijogo: "corredor-da-feira", variacaoDinheiroCentavos: 0, variacaoSaude, itens: [], resumo: "Correu pela feira." });
+
+function ok(aplicado) {
+  expect(aplicado.erros).toBeUndefined();
+  return aplicado.mes;
+}
+const recuperar = (mes, variacao) => ok(aplicarResultado(mes, partida(variacao), { custoEnergia: CUSTO }));
+const cheia = (mes) => ok(aplicarResultado(mes, compras(CESTA_DE_REFERENCIA_CENTAVOS)));
+
+describe("valores do equilíbrio", () => {
+  it("a cesta de referência é a das compras planejadas e a mínima é 70% dela, com origem", () => {
+    expect(CESTA_DE_REFERENCIA_CENTAVOS).toBe(COMPRAS_PLANEJADAS_CENTAVOS);
+    expect(MINIMA).toBe(89250);
+    expect(VALORES_DAS_CONSEQUENCIAS.cestaMinima.pontosBase).toBe(7000);
+    expect(VALORES_DAS_CONSEQUENCIAS.saudeSemCesta.valor).toBe(10);
+    for (const chave of ["cestaMinima", "saudeSemCesta"]) expect(VALORES_DAS_CONSEQUENCIAS[chave].origem.length).toBeGreaterThan(40);
+  });
+
+  it("o valor dos itens soma quantidade vezes preço; item de graça não conta", () => {
+    expect(valorDosItens([])).toBe(0);
+    expect(
+      valorDosItens([
+        { produto: "a", quantidade: 3, precoUnitarioCentavos: 899 },
+        { produto: "b", quantidade: 2, precoUnitarioCentavos: 0 },
+      ]),
+    ).toBe(2697);
+  });
+});
+
+describe("recuperação só devolve o que o mês tirou (critério 1)", () => {
+  it("o ganho não passa da saúde do começo do mês: perdas passam inteiras", () => {
+    expect(ganhoDaRecuperacao(50, 50, 5)).toBe(0);
+    expect(ganhoDaRecuperacao(44, 50, 5)).toBe(5);
+    expect(ganhoDaRecuperacao(47, 50, 5)).toBe(3);
+    expect(ganhoDaRecuperacao(50, 50, -4)).toBe(-4);
+    expect(ganhoDaRecuperacao(55, 50, 2)).toBe(0); // as compras já subiram a saúde: a recuperação não soma
+  });
+
+  it("num mês sem perdas, a partida de recuperação não dá saúde e o corte aparece no mês", () => {
+    let mes = cheia(iniciarMes(inicio()));
+    mes = recuperar(mes, 5);
+    expect(mes.saude).toBe(50);
+    expect(mes.saudeCortadaPelaRecuperacao).toBe(5);
+    expect(mes.variacaoSaudeDoMes).toBe(0);
+    expect(mes.resultados.at(-1)).toMatchObject({ recuperacao: true, variacaoSaude: 5, variacaoSaudeAplicada: 0 });
+    const b = fecharMes(mes);
+    expect(b).toMatchObject({ saudeFinal: 50, saudeCortadaPelaRecuperacao: 5, saudeCortadaPeloTeto: 0, saudeMaximaDaRecuperacao: 50 });
+  });
+
+  it("devolve o que as compras tiraram, até a saúde do começo do mês", () => {
+    let mes = ok(aplicarResultado(iniciarMes(inicio()), compras(CESTA_DE_REFERENCIA_CENTAVOS, -8)));
+    expect(mes.saude).toBe(42);
+    mes = recuperar(mes, 5);
+    expect(mes.saude).toBe(47);
+    mes = recuperar(mes, 5);
+    expect(mes.saude).toBe(50);
+    expect(mes.saudeCortadaPelaRecuperacao).toBe(2);
+    mes = recuperar(mes, -3);
+    expect(mes.saude).toBe(47); // perder numa partida de recuperação continua possível
+    expect(fecharMes(mes).saudeFinal).toBe(47);
+  });
+
+  it("o teto da recuperação inclui o bônus de saúde da casa aplicado no começo do mês", () => {
+    const comCasa = iniciarMes(inicio({ melhorias: ["ancora-fogao", "ancora-mesa"] }));
+    expect([comCasa.saude, comCasa.saudeMaximaDaRecuperacao]).toEqual([52, 52]);
+    let mes = ok(aplicarResultado(comCasa, compras(CESTA_DE_REFERENCIA_CENTAVOS, -6)));
+    mes = recuperar(recuperar(mes, 4), 4);
+    expect(mes.saude).toBe(52);
+    const cheio = iniciarMes(inicio({ saude: 99, melhorias: ["ancora-fogao", "ancora-mesa"] }));
+    expect(cheio.saudeMaximaDaRecuperacao).toBe(100);
+  });
+
+  it("as compras (sem custo de energia) continuam subindo a saúde, só com o teto de ±20", () => {
+    let mes = ok(aplicarResultado(iniciarMes(inicio()), compras(CESTA_DE_REFERENCIA_CENTAVOS, 10)));
+    mes = ok(aplicarResultado(mes, compras(1000, 10)));
+    mes = ok(aplicarResultado(mes, compras(1000, 10)));
+    expect(mes.saude).toBe(50 + LIMITE_VARIACAO_SAUDE_MES);
+    expect(mes.resultados.every((r) => r.recuperacao === false)).toBe(true);
+    expect(fecharMes(mes).saudeCortadaPeloTeto).toBe(10);
+  });
+
+  it("no mês seguinte, o teto da recuperação é a saúde do começo dele", () => {
+    const b = fecharMes(ok(aplicarResultado(iniciarMes(inicio()), compras(CESTA_DE_REFERENCIA_CENTAVOS, 6))));
+    const seguinte = iniciarMes(inicioDoProximoMes(b));
+    expect(seguinte.saudeMaximaDaRecuperacao).toBe(56);
+  });
+});
+
+describe("cesta abaixo de 70% tira saúde (critério 2)", () => {
+  it.each([
+    [CESTA_DE_REFERENCIA_CENTAVOS, 0],
+    [MINIMA, 0],
+    [MINIMA - 1, -1],
+    [Math.round(MINIMA / 2), -5],
+    [1, -10],
+    [0, -10],
+  ])("comida de %i centavos: saúde %i", (comprada, saude) => {
+    expect(saudePelaCesta(comprada)).toBe(saude);
+  });
+
+  it("no fechamento, a comida abaixo da mínima tira saúde e o balanço mostra a cesta", () => {
+    const mes = ok(aplicarResultado(iniciarMes(inicio()), compras(Math.round(MINIMA / 2))));
+    const b = fecharMes(mes);
+    expect(b.saudeFinal).toBe(45);
+    expect(b.variacaoSaudeDoMes).toBe(-5);
+    expect(b.cestaDoMes).toEqual({
+      compradaCentavos: Math.round(MINIMA / 2),
+      referenciaCentavos: CESTA_DE_REFERENCIA_CENTAVOS,
+      minimaCentavos: MINIMA,
+      saudePedida: -5,
+      saude: -5,
+    });
+  });
+
+  it("soma os itens de todos os resultados do mês", () => {
+    let mes = ok(aplicarResultado(iniciarMes(inicio()), compras(MINIMA - 10000)));
+    mes = ok(aplicarResultado(mes, compras(10000)));
+    expect(fecharMes(mes).cestaDoMes).toMatchObject({ compradaCentavos: MINIMA, saude: 0 });
+  });
+
+  it("entra no teto de ±20 do mês: depois de -20, a cesta não tira mais nada, e o corte aparece", () => {
+    let mes = iniciarMes(inicio());
+    mes = ok(aplicarResultado(mes, compras(0, -10)));
+    mes = ok(aplicarResultado(mes, compras(0, -10)));
+    const b = fecharMes(mes);
+    expect(b.saudeFinal).toBe(30);
+    expect(b.cestaDoMes).toMatchObject({ saudePedida: -10, saude: 0 });
+    expect(b.saudeCortadaPeloTeto).toBe(-10);
+  });
+
+  it("a recuperação no mesmo mês não devolve o que a cesta tira, que vem no fechamento", () => {
+    let mes = iniciarMes(inicio());
+    for (let i = 0; i < 5; i += 1) mes = recuperar(mes, 1);
+    const b = fecharMes(mes);
+    expect(b.saudeFinal).toBe(40);
+    expect(b.saudeCortadaPelaRecuperacao).toBe(5);
+  });
+
+  it("a saúde não sai da escala: com saúde 3 e nada comprado, termina em 0", () => {
+    expect(fecharMes(iniciarMes(inicio({ saude: 3 }))).saudeFinal).toBe(0);
+  });
+});

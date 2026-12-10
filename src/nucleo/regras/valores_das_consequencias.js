@@ -42,4 +42,16 @@ export const VALORES_DAS_CONSEQUENCIAS = Object.freeze({
     valor: 20,
     origem: "Decisão de jogo: um quinto da escala, para caberem 5, 4 e 3 partidas nas faixas boa, regular e ruim.",
   }),
+  cestaMinima: Object.freeze({
+    nome: "Parte mínima da cesta de referência comprada no mês para a saúde não cair",
+    pontosBase: 7000,
+    origem:
+      "Decisão do orquestrador na etapa 5 do núcleo (revisão do PR #14): abaixo de 70% da cesta de referência (as compras planejadas, 1,5 cesta básica do DIEESE), a parcela que come a comida tem consequência na saúde.",
+  }),
+  saudeSemCesta: Object.freeze({
+    nome: "Saúde que o mês perde quando nada da cesta é comprado",
+    valor: 10,
+    origem:
+      "Decisão de jogo na etapa 5 do núcleo: o mesmo que a pior partida de um minijogo (LIMITE_VARIACAO_SAUDE); abaixo da parte mínima, a perda é proporcional ao que faltou, arredondada para cima, e conta no teto de ±20 do mês.",
+  }),
 });

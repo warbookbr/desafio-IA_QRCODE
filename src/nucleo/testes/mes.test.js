@@ -3,6 +3,7 @@
 // núcleo 3, critérios 8 (Energia pela saúde) e 9 (o que a etapa 2 garantiu continua).
 import { describe, expect, it } from "vitest";
 import { LIMITE_VARIACAO_SAUDE_MES, VERSAO_CONTRATO, validarEstadoDoMes } from "../contrato/index.js";
+import { CESTA_DE_REFERENCIA_CENTAVOS } from "../regras/equilibrio_da_saude.js";
 import { aplicarResultado, estadoParaMinijogo, fecharMes, iniciarMes, iniciarPartida, inicioDoProximoMes } from "../regras/mes.js";
 import { VALORES_DO_MES, totalContasCentavos } from "../regras/valores_do_mes.js";
 
@@ -35,6 +36,14 @@ const resultado = (mudanca = {}) => ({
   resumo: "Compras da semana com lista.",
   ...mudanca,
 });
+
+/** A cesta de referência inteira: com ela, o fechamento não tira saúde pela cesta (núcleo 5). */
+const cesta = () =>
+  resultado({
+    variacaoDinheiroCentavos: -CESTA_DE_REFERENCIA_CENTAVOS,
+    variacaoSaude: 0,
+    itens: [{ produto: "Cesta do mês", quantidade: 1, precoUnitarioCentavos: CESTA_DE_REFERENCIA_CENTAVOS }],
+  });
 
 function aplicar(mes, ...resultados) {
   for (const r of resultados) {
@@ -203,7 +212,7 @@ describe("teto de saúde por mês", () => {
   });
 
   it("o teto vale por mês: o mês seguinte começa de novo", () => {
-    let mes = aplicar(iniciarMes(inicio({ saude: 0 })), mais10(), mais10(), mais10());
+    let mes = aplicar(iniciarMes(inicio({ saude: 0 })), cesta(), mais10(), mais10(), mais10());
     mes = aplicar(iniciarMes(inicioDoProximoMes(fecharMes(mes))), mais10(), mais10(), mais10());
     expect(mes.saude).toBe(40);
   });
@@ -252,7 +261,7 @@ describe("mês fechado e resultado repetido", () => {
 
 describe("mês seguinte", () => {
   it("herda o saldo final, a saúde final, a reserva e a dívida, com o mês mais um; a energia vem da saúde", () => {
-    const mes = aplicar(iniciarMes(inicio({ mes: 4, energia: 37 })), resultado());
+    const mes = aplicar(iniciarMes(inicio({ mes: 4, energia: 37, saldoCentavos: 100000 })), resultado(), cesta());
     const proximo = inicioDoProximoMes(fecharMes(mes));
     expect(proximo).toEqual({
       mes: 5,
