@@ -2,12 +2,17 @@
 // minúsculo, só letras e números. Não conhece a lista de marcas.
 // JavaScript puro: roda no navegador e nos testes, sem DOM.
 
-/** Texto sem acento, minúsculo, só letras e números separados por um espaço, com espaço nas pontas. */
+/**
+ * Texto sem acento, minúsculo, só letras e números separados por um espaço, com
+ * espaço nas pontas; letra e número colados viram palavras separadas ("omo5kg"
+ * vira " omo 5 kg ").
+ */
 export function normalizar(texto) {
   const limpo = texto
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
+    .replace(/([a-z])(?=[0-9])|([0-9])(?=[a-z])/g, "$1$2 ")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
   return ` ${limpo} `;

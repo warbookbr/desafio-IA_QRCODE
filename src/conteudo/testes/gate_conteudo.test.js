@@ -29,6 +29,33 @@ describe("procurarMarcas (critério 3)", () => {
     expect(procurarMarcas("Beba água pedra")).toEqual(["Água Pedra"]);
   });
 
+  it("acha marca colada a número", () => {
+    expect(procurarMarcas("sabão omo5kg")).toEqual(["Omo"]);
+    expect(procurarMarcas("OMO1L")).toEqual(["Omo"]);
+    expect(procurarMarcas("Nescau350g")).toEqual(["Nescau"]);
+  });
+
+  it.each([
+    ["refri cocacola", "Coca-Cola"],
+    ["kitkat", "Kit Kat"],
+    ["redbull", "Red Bull"],
+    ["closeup", "Close-Up"],
+    ["oralb", "Oral-B"],
+    ["bandaid", "Band-Aid"],
+    ["McDonalds", "McDonald's"],
+    ["Johnsons", "Johnson's"],
+    ["Hersheys", "Hershey's"],
+    ["batata Lays", "Lay's"],
+    ["Coca Cola Zero", "Coca-Cola"],
+    ["Elma-Chips", "Elma Chips"],
+  ])("acha a marca escrita junta ou separada: %s", (texto, marca) => {
+    expect(procurarMarcas(texto)).toContain(marca);
+  });
+
+  it.each(["sabao_omo2", "omo5kg", "nescau2"])("o gate acha marca no id com número: %s", (id) => {
+    expect(verificarConteudo(arquivoCom({ id })).join("\n")).toContain("contém a marca");
+  });
+
   it("não barra palavra comum que só contém a marca por dentro", () => {
     for (const texto of ["Óleo de soja", "Sal refinado", "Leite condensado", "Tomate", "Manteiga", "Lentilha", "Chocolate"]) {
       expect(procurarMarcas(texto), texto).toEqual([]);

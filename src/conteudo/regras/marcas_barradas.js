@@ -85,20 +85,59 @@ export const MARCAS_PALAVRA_COMUM = Object.freeze([
   "Elan", "Duralex", "Swift", "Monster", "Comfort", "Kinder", "Ajax", "Always", "Crystal",
 ]);
 
-const preparar = (marcas) => marcas.map((marca) => ({ marca, chave: normalizar(marca) }));
+const preparar = (marcas) =>
+  marcas.map((marca) => {
+    const chave = normalizar(marca);
+    return { marca, chave, junta: chave.replace(/ /g, ""), palavras: chave.trim().split(" ").length };
+  });
+
+// Junções de várias palavras do texto só valem contra marcas de 5 letras ou
+// mais: "o mo" não vira "omo".
+const MINIMO_JUNCAO = 5;
+const MAXIMO_PALAVRAS = 4;
+
+/**
+ * Formas juntas de um trecho normalizado: cada palavra sozinha e cada
+ * sequência de 2 a 4 palavras sem espaço ("coca cola" vira "cocacola"), para
+ * achar "cocacola", "kitkat" e "McDonalds" quando a marca tem separador.
+ */
+function juncoes(trecho) {
+  const palavras = trecho.trim().split(" ");
+  const formas = new Map(); // forma → quantas palavras juntou
+  for (let inicio = 0; inicio < palavras.length; inicio += 1) {
+    for (let fim = inicio + 1; fim <= Math.min(palavras.length, inicio + MAXIMO_PALAVRAS); fim += 1) {
+      const forma = palavras.slice(inicio, fim).join("");
+      if (!formas.has(forma)) formas.set(forma, fim - inicio);
+    }
+  }
+  return formas;
+}
+
+function casa({ chave, junta, palavras }, trecho, formas) {
+  if (trecho.includes(chave)) return true;
+  if (!formas.has(junta)) return false;
+  const juntadas = formas.get(junta);
+  // Uma palavra só do texto contra marca de várias palavras ("kitkat"), ou
+  // várias palavras do texto contra a marca sem espaço ("coca cola zero").
+  return juntadas === 1 ? palavras > 1 : junta.length >= MINIMO_JUNCAO;
+}
 const PRINCIPAIS = preparar(MARCAS_BARRADAS);
 const COMUNS = preparar(MARCAS_PALAVRA_COMUM);
 
 /**
  * Marcas encontradas no texto, por palavra inteira (sem acento e sem diferença
- * de maiúscula) e dentro da mesma frase (marca composta não atravessa pontuação), na ordem da lista e sem repetição. Com
+ * de maiúscula) e dentro da mesma frase (marca composta não atravessa pontuação),
+ * também escrita junta ou colada a número ("cocacola", "omo5kg"), na ordem da lista e sem repetição. Com
  * `incluirPalavrasComuns`, procura também as de MARCAS_PALAVRA_COMUM.
  */
 export function procurarMarcas(texto, { incluirPalavrasComuns = false } = {}) {
-  const trechos = frases(texto).map(normalizar);
+  const trechos = frases(texto).map((frase) => {
+    const trecho = normalizar(frase);
+    return { trecho, formas: juncoes(trecho) };
+  });
   const candidatas = incluirPalavrasComuns ? [...PRINCIPAIS, ...COMUNS] : PRINCIPAIS;
   const achadas = candidatas
-    .filter(({ chave }) => chave.trim() !== "" && trechos.some((trecho) => trecho.includes(chave)))
+    .filter((marca) => marca.junta !== "" && trechos.some(({ trecho, formas }) => casa(marca, trecho, formas)))
     .map(({ marca }) => marca);
   return [...new Set(achadas)];
 }
