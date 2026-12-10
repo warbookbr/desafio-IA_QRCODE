@@ -1,0 +1,8 @@
+#!/bin/sh
+# Gate rápido antes de cada commit: lint e testes de unidade.
+# Ative uma vez por clone: git config core.hooksPath .githooks
+# Nunca pule com --no-verify.
+npm run gates:rapido || {
+  echo "pre-commit: o gate rápido falhou (npm run gates:rapido). Corrija antes de commitar." >&2
+  exit 1
+}
