@@ -74,16 +74,27 @@ export function lista(validarItem, { maximo } = {}) {
   };
 }
 
+/**
+ * Campo opcional de um objeto: se faltar, não há erro (quem lê decide o
+ * padrão); se vier, segue `validar`.
+ */
+export function opcional(validar) {
+  const validador = (valor, caminho) => validar(valor, caminho);
+  validador.opcional = true;
+  return validador;
+}
+
 const ehObjetoSimples = (valor) =>
   valor !== null && typeof valor === "object" && !Array.isArray(valor) && Object.getPrototypeOf(valor) === Object.prototype;
 
-/** Objeto com exatamente os campos de `campos` (todos obrigatórios; nenhum a mais). */
+/** Objeto com exatamente os campos de `campos` (obrigatórios, menos os `opcional`; nenhum a mais). */
 export function objeto(campos) {
   return (valor, caminho) => {
     if (!ehObjetoSimples(valor)) return [erro(caminho, "precisa ser um objeto", valor)];
     const erros = [];
     for (const [nome, validar] of Object.entries(campos)) {
       if (!Object.hasOwn(valor, nome) || valor[nome] === undefined) {
+        if (validar.opcional) continue;
         erros.push(`${caminho}.${nome}: campo obrigatório faltando.`);
       } else {
         erros.push(...validar(valor[nome], `${caminho}.${nome}`));

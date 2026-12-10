@@ -3,6 +3,8 @@
 // centavos ou variação de saúde fora do limite é recusado com mensagem clara.
 import { describe, expect, it } from "vitest";
 import {
+  LIMITE_VARIACAO_BEM_ESTAR,
+  LIMITE_VARIACAO_BEM_ESTAR_MES,
   LIMITE_VARIACAO_SAUDE,
   VERSAO_CONTRATO,
   validarEstadoDoMes,
@@ -175,6 +177,42 @@ describe("validarResultado", () => {
     expect(validacao.ok).toBe(false);
     expect(validacao.erros.length).toBeGreaterThanOrEqual(4);
     for (const erro of validacao.erros) expect(erro).toMatch(/^resultado[.[\w\]]*: .+\.$/);
+  });
+});
+
+// Núcleo 5, critério 4: o bem-estar entra no resultado como campo opcional,
+// compatível com os minijogos que já existem (sem ele, vale 0).
+describe("variacaoBemEstar no resultado (núcleo 5)", () => {
+  it("o campo é opcional: o resultado sem ele continua válido e a cópia não ganha o campo", () => {
+    const validacao = validarResultado(resultadoValido());
+    expect(validacao.ok).toBe(true);
+    expect(Object.hasOwn(validacao.valor, "variacaoBemEstar")).toBe(false);
+  });
+
+  it("a versão do contrato continua 1 e os limites são os da saúde: 10 por partida e 20 por mês", () => {
+    expect(VERSAO_CONTRATO).toBe(1);
+    expect(LIMITE_VARIACAO_BEM_ESTAR).toBe(10);
+    expect(LIMITE_VARIACAO_BEM_ESTAR_MES).toBe(20);
+  });
+
+  it.each([-10, -1, 0, 3, 10])("aceita %i", (variacao) => {
+    const validacao = validarResultado({ ...resultadoValido(), variacaoBemEstar: variacao });
+    expect(validacao.ok).toBe(true);
+    expect(validacao.valor.variacaoBemEstar).toBe(variacao);
+  });
+
+  it.each([
+    [11, "entre -10 e 10"],
+    [-11, "entre -10 e 10"],
+    [1.5, "número inteiro"],
+    ["2", "número inteiro"],
+    [null, "número inteiro"],
+  ])("recusa %s com o caminho do campo", (variacao, trecho) => {
+    recusa(validarResultado({ ...resultadoValido(), variacaoBemEstar: variacao }), ["resultado.variacaoBemEstar", trecho]);
+  });
+
+  it("um campo desconhecido parecido continua recusado (erro de digitação)", () => {
+    recusa(validarResultado({ ...resultadoValido(), variacaoBemestar: 2 }), ["resultado.variacaoBemestar", "campo desconhecido"]);
   });
 });
 
