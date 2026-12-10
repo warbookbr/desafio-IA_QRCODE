@@ -44,6 +44,10 @@ describe("ler o progresso (critério 10)", () => {
     expect(lerProgresso({ texto: null })).toEqual({ inicio: null, aviso: null, apagar: [] });
   });
 
+  it("sem argumento, também começa um jogo novo, sem lançar erro (revisão do PR #20, achado 15)", () => {
+    expect(lerProgresso()).toEqual({ inicio: null, aviso: null, apagar: [] });
+  });
+
   it("o que foi gravado volta igual e congelado: o mesmo mês começa com o mesmo saldo, saúde, energia, reserva, cartão e casa", () => {
     const inicio = inicioDoMes3();
     const lido = lerProgresso({ texto: gravarProgresso(inicio) });

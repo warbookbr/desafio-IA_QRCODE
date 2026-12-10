@@ -1,19 +1,19 @@
 // Balanço do fim do mês: o que entrou, o que saiu, a saúde e o que mais pesou.
 // Recebe o mês de regras/mes.js e o fechamento (consequencias.js, fecharNegativo)
 // e devolve um objeto novo (quem congela é o mês).
+import { faixaDoBemEstar } from "./bem_estar.js";
 import { valorDasMelhorias } from "./casa.js";
+import { energiaPelaSaude } from "./consequencias.js";
+import { dividaNoLimiteCentavos } from "./dificuldade.js";
+import { emReais } from "./dinheiro.js";
+import { faixaDaSaude } from "./saude.js";
+import { SEMANAS_DO_MES } from "./semanas.js";
 
 // emReais mora em dinheiro.js (núcleo 5, a casa também usa); continua exportado daqui.
-export { emReais } from "./dinheiro.js";
+export { emReais };
 
 /** Soma dos saldos dos planos de parcelamento das melhorias. */
 const parceladoDaCasa = (planos) => planos.reduce((soma, p) => soma + p.saldoCentavos, 0);
-import { faixaDoBemEstar } from "./bem_estar.js";
-import { emReais } from "./dinheiro.js";
-import { energiaPelaSaude } from "./consequencias.js";
-import { dividaNoLimiteCentavos } from "./dificuldade.js";
-import { faixaDaSaude } from "./saude.js";
-import { SEMANAS_DO_MES } from "./semanas.js";
 
 /** Quantos resultados aparecem em "o que mais pesou". */
 export const MAXIMO_O_QUE_PESOU = 3;

@@ -329,6 +329,8 @@ export function estadoParaMinijogo(mes) {
     saldoCentavos: mes.saldoCentavos,
     saude: mes.saude,
     energia: mes.energia,
+    bemEstar: mes.bemEstar,
+    semana: mes.semana,
   });
   if (!validado.ok) throw new RangeError(`Estado do mês inválido:\n${validado.erros.join("\n")}`);
   return validado.valor;

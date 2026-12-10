@@ -55,7 +55,7 @@ const ehObjeto = (valor) => valor !== null && typeof valor === "object" && !Arra
  * `{ inicio, aviso, apagar }`: o início do mês (congelado) ou null para um
  * jogo novo, o aviso para o jogador (ou null) e as chaves a apagar.
  */
-export function lerProgresso({ texto, chavesAntigas = [] }) {
+export function lerProgresso({ texto, chavesAntigas = [] } = {}) {
   const antigas = [...chavesAntigas];
   if (texto === null || texto === undefined) {
     return { inicio: null, aviso: antigas.length > 0 ? AVISO_PROGRESSO_ANTIGO : null, apagar: antigas };

@@ -4,10 +4,10 @@
 // sobra no fim do mês se perde. Assim quem joga toda partida que cabe faz o
 // mesmo número de partidas que no mês de antes das semanas (3, 4 ou 5), e a
 // energia nunca passa de 100. Números e justificativa no plano da etapa 5.
-import { ESCALA } from "../contrato/index.js";
+import { ESCALA, SEMANAS_DO_MES } from "../contrato/index.js";
 
-/** Semanas de um mês. */
-export const SEMANAS_DO_MES = 4;
+/** Semanas de um mês (o número mora no contrato, que entrega a semana ao minijogo). */
+export { SEMANAS_DO_MES };
 
 /**
  * A energia do mês dividida nas semanas, em inteiros que somam o total: a

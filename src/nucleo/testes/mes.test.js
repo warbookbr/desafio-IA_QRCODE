@@ -148,6 +148,12 @@ describe("estado para o minijogo", () => {
     const outraPartida = estadoParaMinijogo(iniciarMes(inicio({ semente: 2027 }))).semente;
     expect(outraPartida).not.toBe(estadoParaMinijogo(iniciarMes(inicio())).semente);
   });
+
+  it("traz o bem-estar e a semana do mês (núcleo 5, campos opcionais do contrato)", () => {
+    const mes = iniciarMes(inicio({ bemEstar: 45 }));
+    expect(estadoParaMinijogo(mes)).toMatchObject({ bemEstar: mes.bemEstar, semana: 1 });
+    expect(estadoParaMinijogo(aplicar(mes, resultado({ variacaoBemEstar: 5 })))).toMatchObject({ bemEstar: mes.bemEstar + 5 });
+  });
 });
 
 describe("resultado aplicado", () => {

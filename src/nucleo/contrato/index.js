@@ -34,6 +34,9 @@ export const LIMITE_VARIACAO_BEM_ESTAR = 10;
 /** Teto da soma das variações de bem-estar de um mês, como o da saúde: o núcleo corta o que passar. */
 export const LIMITE_VARIACAO_BEM_ESTAR_MES = 20;
 
+/** Semanas de um mês (núcleo 5): o estado do minijogo pode trazer a semana, de 1 a 4. */
+export const SEMANAS_DO_MES = 4;
+
 /** Tamanho máximo do resumo que aparece no balanço do mês. */
 export const TAMANHO_MAXIMO_RESUMO = 200;
 
@@ -51,6 +54,10 @@ const esquemaEstadoDoMes = objeto({
   saldoCentavos: centavos(),
   saude: inteiro(ESCALA),
   energia: inteiro(ESCALA),
+  // Núcleo 5, opcionais (a versão continua 1): o bem-estar e a semana do mês,
+  // para os minijogos de lazer e de férias.
+  bemEstar: opcional(inteiro(ESCALA)),
+  semana: opcional(inteiro({ minimo: 1, maximo: SEMANAS_DO_MES })),
 });
 
 const esquemaItem = objeto({

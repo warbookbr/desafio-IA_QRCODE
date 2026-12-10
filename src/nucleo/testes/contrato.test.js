@@ -259,6 +259,15 @@ describe("validarEstadoDoMes", () => {
     recusa(validarEstadoDoMes({ ...estadoValido(), [campo]: valor }), [`estadoDoMes.${campo}`, trecho]);
   });
 
+  it("bemEstar e semana são opcionais (núcleo 5): sem eles o estado continua válido, e com eles vêm validados", () => {
+    expect(validarEstadoDoMes(estadoValido()).ok).toBe(true);
+    const estado = { ...estadoValido(), bemEstar: 72, semana: 4 };
+    expect(validarEstadoDoMes(estado)).toEqual({ ok: true, valor: estado });
+    recusa(validarEstadoDoMes({ ...estadoValido(), bemEstar: 101 }), ["estadoDoMes.bemEstar", "entre 0 e 100"]);
+    recusa(validarEstadoDoMes({ ...estadoValido(), semana: 5 }), ["estadoDoMes.semana", "entre 1 e 4"]);
+    recusa(validarEstadoDoMes({ ...estadoValido(), semana: 0 }), ["estadoDoMes.semana", "entre 1 e 4"]);
+  });
+
   it("recusa campo faltando", () => {
     const estado = estadoValido();
     delete estado.semente;
