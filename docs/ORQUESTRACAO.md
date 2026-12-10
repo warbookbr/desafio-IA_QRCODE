@@ -24,6 +24,7 @@ Os **pontos quentes** são arquivos que várias frentes precisariam mudar. Neles
 | `package.json` e `package-lock.json` | Conflito certo entre duas branches | Pede a dependência no relatório, com o motivo e o peso |
 | `tools/` e configuração de gates | Afeta todas as frentes | Pede o gate novo no relatório; as etapas de fundação podem criar |
 | `docs/USO_DA_IA.md`, `AGENTS.md`, `docs/JOGO.md` | Registro e regras do projeto todo | Diz no relatório o que decidiu e o que precisa registrar |
+| `evals/` (histórico e relatório dos evals) | Duas frentes que gravam rodada conflitam sempre, e a ordem do merge decidiria qual é a "rodada anterior" | O agente não grava rodada: roda só a conferência (`node tools/evals.mjs --conferir`, dentro de `npm run gates`). Depois de cada merge na `jogo`, o orquestrador roda `npm run evals` lá e faz o commit da rodada |
 | Registro de minijogos no núcleo | Toda frente de minijogo se registraria | Diz no relatório; o orquestrador registra no merge |
 
 Uma etapa que cria um tipo novo de coisa (um formato de dado, um tipo de arquivo, uma regra de "Nunca") traz o gate que a confere. Se o gate for compartilhado, ela é uma etapa de fundação e roda sozinha.
@@ -62,5 +63,5 @@ O briefing traz sempre:
 | Minijogos (cada um) | `src/minijogos/<nome>/` | Contrato (núcleo 1) e conteúdo | Robôs jogadores do minijogo | O registro no núcleo é feito pelo orquestrador |
 | Modelos 3D | `public/modelos/`, `docs/frentes/` | Peças criadas no repositório nos-modelar | Peso por modelo, crítico visual | Esta sessão só lê o nos-modelar: criar peças lá exige acesso de escrita dado pelo autor |
 | Sons | `src/compartilhado/som/`, `docs/frentes/` | Runtime e receitas do nos-sonorizar (MIT) | Som desligado não toca; licença dos arquivos copiados | O aviso de licenças hoje lê só pacotes do npm: arquivos copiados precisam entrar nele |
-| Evals | `evals/`, `tools/` | — | Histórico, desempenho, tarefas de manutenção | Mexe em `tools/`: alinhar com o orquestrador |
+| Evals | `evals/`, `tools/` | — | Histórico, desempenho, tarefas de manutenção | Mexe em `tools/`: alinhar com o orquestrador. `robos/` roda no Node puro: segue as regras das pastas puras e importa JSON com `with { type: "json" }` |
 | Vitrine | `README.md` daqui e o da `main` | Permissão do autor para mudar a `main` | — | Só depois do marco 1 |
