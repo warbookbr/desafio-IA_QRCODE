@@ -403,9 +403,13 @@ describe("eval do núcleo pelos robôs que já existem (critério 7)", () => {
     expect(validarRodada(repo.rodada)).toEqual([]);
   });
 
-  it("só importa os robôs do mês e a semente do mês das regras, sem regra nova", () => {
+  it("só importa os robôs do mês, os robôs da casa e a semente do mês das regras, sem regra nova", () => {
     const importados = [...codigo.matchAll(/^import (.*) from "(.+)";$/gm)].map((m) => `${m[1]} from ${m[2]}`);
-    expect(importados).toEqual(["{ ROBOS_DO_MES, jogarMeses, sortearMes, RESERVA_DO_POUPADOR_CENTAVOS } from ./robos_do_mes.js", "{ sementeDoMes } from ../regras/mes.js"]);
+    expect(importados).toEqual([
+      "{ ROBOS_DO_MES, jogarMeses, sortearMes, RESERVA_DO_POUPADOR_CENTAVOS, IMPREVISTO_DOS_ROBOS } from ./robos_do_mes.js",
+      "{ ROBOS_DA_CASA } from ./robos_da_casa.js",
+      "{ sementeDoMes } from ../regras/mes.js",
+    ]);
   });
 
   it("declara os invariantes do equilíbrio do mês e fica dentro dos limites com a semente padrão", () => {
@@ -427,7 +431,14 @@ describe("eval do núcleo pelos robôs que já existem (critério 7)", () => {
       "poupador_menos_gastador_saude_media",
       "equilibrado_menos_gastador_saude_media",
       "sementes_com_resultado_distinto_fracao",
+      "casa_apressado_juros_sobre_preco_minimo",
+      "casa_paciente_sem_cartao_fracao",
+      "casa_reserva_do_paciente_cobre_imprevisto_fracao",
+      "casa_cesta_paciente_menos_apressado",
+      "casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda",
     ]));
+    // A saúde da casa só é acompanhada: com a recuperação ela satura em 100 (núcleo 4).
+    expect(metricas.casa_paciente_saude_mes12.minimo ?? null).toBeNull();
     expect(metricas.gastador_negativo_fracao.minimo).toBe(1);
     expect(metricas.equilibrado_meses_acima_da_sobra.maximo).toBe(0);
     expect(foraDoLimite(repo.rodada)).toEqual([]);
@@ -449,6 +460,50 @@ describe("o eval do núcleo barra robôs quebrados (achado 5 da revisão do PR #
     ["sorteio constante (todas as sementes iguais)", "const aleatorio = criarAleatorio(sementeDoMes);", "const aleatorio = criarAleatorio(1);"],
   ];
   const ROBOS = join("src", "nucleo", "robos", "robos_do_mes.js");
+  const original = readFileSync(join(RAIZ_REPO, ROBOS), "utf8");
+
+  function conferirAsync(raiz) {
+    return new Promise((resolver) => {
+      const filho = spawn(process.execPath, [SCRIPT, "--raiz", raiz, "--conferir"], { env: AMBIENTE_GIT });
+      let saida = "";
+      filho.stdout.on("data", (d) => (saida += d));
+      filho.stderr.on("data", (d) => (saida += d));
+      filho.on("close", (codigo) => resolver({ codigo, saida }));
+    });
+  }
+
+  function copiaComRobos(codigo) {
+    const raiz = criarRaiz({});
+    cpSync(join(RAIZ_REPO, "src", "nucleo"), join(raiz, "src", "nucleo"), { recursive: true });
+    cpSync(join(RAIZ_REPO, "src", "compartilhado", "regras"), join(raiz, "src", "compartilhado", "regras"), { recursive: true });
+    writeFileSync(join(raiz, ROBOS), codigo);
+    mkdirSync(join(raiz, "evals"));
+    writeFileSync(join(raiz, "evals", "RELATORIO.md"), gerarRelatorio([]));
+    return raiz;
+  }
+
+  it("cada mutação ainda se aplica ao robô de hoje", () => {
+    for (const [nome, de] of MUTACOES) expect(original.includes(de), nome).toBe(true);
+  });
+
+  it("a cópia sem mutação passa e cada mutação reprova a conferência", async () => {
+    const casos = [["original", original], ...MUTACOES.map(([nome, de, para]) => [nome, original.replace(de, para)])];
+    const resultados = await Promise.all(casos.map(([, codigo]) => conferirAsync(copiaComRobos(codigo))));
+    const resumo = Object.fromEntries(casos.map(([nome], i) => [nome, resultados[i].codigo]));
+    expect(resumo).toEqual(Object.fromEntries(casos.map(([nome]) => [nome, nome === "original" ? 0 : 1])));
+  }, 60000);
+});
+
+// Núcleo 4 (revisão do PR #14, item 10): as mutações nos robôs da casa que
+// testes/robos_da_casa.test.js barra também reprovam a conferência do eval.
+describe("o eval do núcleo barra robôs da casa quebrados (revisão do PR #14)", () => {
+  const MUTACOES = [
+    ["paciente que parcela", 'forma: "a_vista" }', 'forma: "parcelado" }'],
+    ["paciente sem reserva mínima", ">= RESERVA_MINIMA_CENTAVOS;", ">= 0;"],
+    ["paciente que compra meia cesta", "resultados: comida(estado.saldoCentavos - guardarCentavos, sorteio),", "resultados: comida(Math.round((estado.saldoCentavos - guardarCentavos) / 2), sorteio),"],
+    ["apressado que compra à vista", 'acoesDaCasa: desejadas(casa.melhorias).map((id) => ({ comprar: { id, forma: "parcelado" } })),', "acoesDaCasa: [],"],
+  ];
+  const ROBOS = join("src", "nucleo", "robos", "robos_da_casa.js");
   const original = readFileSync(join(RAIZ_REPO, ROBOS), "utf8");
 
   function conferirAsync(raiz) {
@@ -597,7 +652,14 @@ describe("só a jogo grava rodada (achado 2 da revisão do PR #12)", () => {
     const base = mergeBase.stdout.trim();
     const naBase = spawnSync("git", ["show", `${base}:evals/historico.jsonl`], { cwd: RAIZ_REPO, encoding: "utf8" });
     const daBase = naBase.status === 0 ? naBase.stdout : "";
-    expect(readFileSync(join(RAIZ_REPO, "evals", "historico.jsonl"), "utf8").replace(/\r\n/g, "\n")).toBe(daBase.replace(/\r\n/g, "\n"));
+    // Durante o merge da jogo na frente (antes do commit do merge), a base ainda
+    // é a antiga, e o histórico que veio da jogo é o da própria origin/jogo:
+    // igual a ele também vale, porque a frente não acrescentou rodada.
+    const naJogo = spawnSync("git", ["show", "origin/jogo:evals/historico.jsonl"], { cwd: RAIZ_REPO, encoding: "utf8" });
+    const daJogo = naJogo.status === 0 ? naJogo.stdout.replace(/\r\n/g, "\n") : null;
+    const atual = readFileSync(join(RAIZ_REPO, "evals", "historico.jsonl"), "utf8").replace(/\r\n/g, "\n");
+    if (atual === daJogo) return;
+    expect(atual).toBe(daBase.replace(/\r\n/g, "\n"));
   });
 });
 

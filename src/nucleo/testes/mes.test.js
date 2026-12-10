@@ -95,6 +95,8 @@ describe("início do mês", () => {
       parcelaCentavos: 0,
       dividaOriginalCentavos: 0,
       encargosCartaoCentavos: 0,
+      melhorias: [],
+      parcelamentosDaCasa: [],
     });
   });
 
@@ -264,6 +266,8 @@ describe("mês seguinte", () => {
       parcelaCentavos: 0,
       dividaOriginalCentavos: 0,
       encargosCartaoCentavos: 0,
+      melhorias: [],
+      parcelamentosDaCasa: [],
     });
   });
 
