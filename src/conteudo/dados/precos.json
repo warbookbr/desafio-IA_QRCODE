@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "dataReferencia": "2026-12",
-  "fonte": "Preços de referência de dezembro de 2026, arredondados a R$ 0,10: notas fiscais reais anonimizadas do Monitor de NFC-e (branch main), a cesta básica DIEESE/Conab de novembro de 2026 e estimativas marcadas.",
+  "fonte": "Preços de referência de dezembro de 2026, arredondados a R$ 0,10: notas fiscais reais anonimizadas do Monitor de NFC-e (branch main), a cesta básica DIEESE/Conab de novembro de 2026, a pesquisa Procon-SP/DIEESE de outubro de 2026 e estimativas marcadas.",
   "precos": [
     {
       "id": "banana",
@@ -85,12 +85,12 @@
     },
     {
       "id": "cebola",
-      "precoCentavos": 500,
+      "precoCentavos": 840,
       "unidade": "kg",
       "embalagem": "1 kg",
       "origem": {
-        "tipo": "estimativa",
-        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: legume a granel."
+        "tipo": "pesquisa",
+        "descricao": "Pesquisa Procon-SP/DIEESE da cesta básica de São Paulo, preço médio de outubro de 2026: R$ 8,36 o kg."
       }
     },
     {
@@ -265,12 +265,12 @@
     },
     {
       "id": "macarrao",
-      "precoCentavos": 550,
+      "precoCentavos": 350,
       "unidade": "pacote",
       "embalagem": "500 g",
       "origem": {
-        "tipo": "estimativa",
-        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: massa com ovos, pacote de 500 g."
+        "tipo": "pesquisa",
+        "descricao": "Pesquisa Procon-SP/DIEESE da cesta básica de São Paulo, preço médio de outubro de 2026: macarrão com ovos a R$ 3,45 o pacote de 500 g."
       }
     },
     {
@@ -535,12 +535,12 @@
     },
     {
       "id": "biscoito_salgado",
-      "precoCentavos": 500,
+      "precoCentavos": 310,
       "unidade": "pacote",
       "embalagem": "200 g",
       "origem": {
-        "tipo": "estimativa",
-        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: pacote de 200 g."
+        "tipo": "pesquisa",
+        "descricao": "Pesquisa Procon-SP/DIEESE da cesta básica de São Paulo, preço médio de outubro de 2026: biscoito de água e sal a R$ 3,12 o pacote de 200 g."
       }
     },
     {
@@ -725,12 +725,12 @@
     },
     {
       "id": "amaciante",
-      "precoCentavos": 1400,
+      "precoCentavos": 870,
       "unidade": "garrafa",
       "embalagem": "2 litros",
       "origem": {
-        "tipo": "estimativa",
-        "descricao": "Estimativa para dezembro de 2026, sem preço nas notas nem no DIEESE: frasco de 2 litros."
+        "tipo": "pesquisa",
+        "descricao": "Pesquisa Procon-SP/DIEESE da cesta básica de São Paulo, preço médio de outubro de 2026: R$ 8,74 o frasco de 2 litros."
       }
     },
     {

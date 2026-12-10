@@ -16,10 +16,15 @@ export const DATA_REFERENCIA = "2026-12";
 /** Todo preço é múltiplo disto: arredondado a R$ 0,10. */
 export const ARREDONDAMENTO_CENTAVOS = 10;
 
-/** De onde vem o preço (id → rótulo), na ordem de prioridade das fontes. */
+/**
+ * De onde vem o preço (id → rótulo). Prioridade das fontes no plano da etapa 2;
+ * `pesquisa` é preço médio publicado por um órgão público (revisão do PR #10,
+ * achado 3), diferente da estimativa, que não tem fonte de preço.
+ */
 export const ORIGENS = Object.freeze({
   nota_real: "Nota fiscal real anonimizada",
   dieese: "Cesta básica DIEESE/Conab",
+  pesquisa: "Pesquisa de preço pública (Procon-SP/DIEESE)",
   estimativa: "Estimativa",
 });
 

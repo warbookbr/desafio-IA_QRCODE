@@ -62,9 +62,9 @@ describe("validarPrecos: formato (critério 1)", () => {
 
   it("recusa tipo de origem fora da lista", () => {
     recusa(validarPrecos(completo({ origem: { tipo: "palpite", descricao: "x" } }), PRODUTOS), [
-      '("banana").origem.tipo: precisa ser um destes valores: nota_real, dieese, estimativa',
+      '("banana").origem.tipo: precisa ser um destes valores: nota_real, dieese, pesquisa, estimativa',
     ]);
-    expect(Object.keys(ORIGENS)).toEqual(["nota_real", "dieese", "estimativa"]);
+    expect(Object.keys(ORIGENS)).toEqual(["nota_real", "dieese", "pesquisa", "estimativa"]);
   });
 
   it("recusa embalagem longa e descrição de origem longa", () => {
@@ -148,9 +148,12 @@ const FONTE = {
     farinha_de_mandioca: [738, 1 / 2], leite: [712], cafe: [5575, 1 / 2], acucar: [364, 2], oleo_de_soja: [850],
     manteiga: [6103, 1 / 5],
   },
+  // Pesquisa Procon-SP/DIEESE da cesta básica paulistana, preço médio de
+  // outubro de 2026 (revisão do PR #10, achado 3).
+  pesquisa: { cebola: [836], macarrao: [345], biscoito_salgado: [312], amaciante: [874] },
   estimativa: { banana: [937, 1 / 1.8] },
 };
-const TIPOS_COM_FONTE = new Set(["nota_real", "dieese"]);
+const TIPOS_COM_FONTE = new Set(["nota_real", "dieese", "pesquisa"]);
 
 const emReais = (centavos) => `R$ ${(centavos / 100).toFixed(2).replace(".", ",")}`;
 
@@ -196,7 +199,12 @@ describe("arquivo de preços: origem de cada preço (critérios 4 e 8 da revisã
   });
 
   it("a descrição diz de onde veio o número", () => {
-    const comeco = { nota_real: /^Nota fiscal real d/, dieese: /DIEESE\/Conab de novembro de 2026/, estimativa: /^Estimativa/ };
+    const comeco = {
+      nota_real: /^Nota fiscal real d/,
+      dieese: /DIEESE\/Conab de novembro de 2026/,
+      pesquisa: /^Pesquisa Procon-SP\/DIEESE .* outubro de 2026/,
+      estimativa: /^Estimativa/,
+    };
     for (const preco of precos) expect(preco.origem.descricao, preco.id).toMatch(comeco[preco.origem.tipo]);
   });
 });
