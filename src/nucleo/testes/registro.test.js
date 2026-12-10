@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { VERSAO_CONTRATO } from "../contrato/index.js";
 import { MINIJOGOS, criarRegistroDoJogo } from "../minijogos.js";
-import { criarRegistro } from "../regras/registro.js";
+import { TIPOS_DE_MINIJOGO, criarRegistro } from "../regras/registro.js";
 import { criarMinijogoDeExemplo } from "./minijogo_exemplo.js";
 
 const estadoDoMes = () => ({
@@ -130,15 +130,26 @@ describe("registro de minijogos", () => {
   it("lista os minijogos registrados", () => {
     const registro = registroCom(criarMinijogoDeExemplo(), criarMinijogoDeExemplo({ id: "outro", nome: "Outro" }));
     expect(registro.listar()).toEqual([
-      { id: "exemplo", nome: "Minijogo de exemplo" },
-      { id: "outro", nome: "Outro" },
+      { id: "exemplo", nome: "Minijogo de exemplo", tipo: "recuperacao" },
+      { id: "outro", nome: "Outro", tipo: "recuperacao" },
     ]);
+  });
+
+  // Núcleo 5, critério 9 (Tipo do minijogo): a tela usa o tipo para o custo de energia.
+  it("lista o tipo de cada minijogo: compras ou recuperação (sem tipo, recuperação)", () => {
+    const registro = registroCom({ ...criarMinijogoDeExemplo({ id: "mercado" }), tipo: "compras" }, { ...criarMinijogoDeExemplo({ id: "feira" }), tipo: "recuperacao" });
+    expect(registro.listar().map((m) => [m.id, m.tipo])).toEqual([
+      ["mercado", "compras"],
+      ["feira", "recuperacao"],
+    ]);
+    expect(TIPOS_DE_MINIJOGO).toEqual(["compras", "recuperacao"]);
   });
 
   it.each([
     ["sem jogar", { jogar: undefined }, /jogar/],
     ["id fora do formato", { id: "Meu Jogo" }, /id/],
     ["sem nome", { nome: "" }, /nome/],
+    ["de tipo desconhecido", { tipo: "corrida" }, /tipo.*compras.*recuperacao/],
   ])("recusa registrar minijogo %s", (_nome, mudanca, mensagem) => {
     const minijogo = { ...criarMinijogoDeExemplo(), ...mudanca };
     expect(() => criarRegistro().registrar(minijogo)).toThrow(mensagem);
