@@ -31,5 +31,27 @@ Preparar o repositório para várias frentes em paralelo: pastas por módulo, co
 
 ## Pronto quando
 
-- [ ] Cada critério de aceite tem teste ou verificação automática.
-- [ ] Gates passando localmente e no CI.
+- [x] Cada critério de aceite tem teste ou verificação automática.
+- [x] Gates passando localmente e no CI.
+
+## Como cada critério é verificado
+
+| Critério | Teste ou verificação |
+|---|---|
+| 1. Pastas por módulo | `tests/unidade/estrutura.test.js` (pastas antigas não existem, base técnica em `src/compartilhado/`, em `src/` só `main.js` e os módulos) e `npm run inspecionar` (computador, celular e sem WebGL sem erros) |
+| 2. Regras puras em qualquer módulo | `tests/unidade/verificar_arquitetura.test.js` (16 tipos de impureza em cinco pastas puras de módulos diferentes, inclusive `src/nucleo/contrato/`), `npm run verificar:arquitetura` e o ESLint sem globais de navegador em `src/**/regras/**` e no contrato (`no-undef`) |
+| 3. Minijogos independentes | `tests/unidade/verificar_arquitetura.test.js` (import de outro minijogo, relativo, absoluto do Vite e nos testes; import do núcleo fora do contrato, inclusive dinâmico e do registro; import de caminho calculado) e `npm run verificar:arquitetura` |
+| 4. Contrato validado | `src/nucleo/testes/contrato.test.js` (resultado correto aceito; cada campo faltando, tipo errado, dinheiro fracionado/`NaN`/infinito/inexato, preço negativo, saúde fora do limite, campo desconhecido e texto vazio recusados com mensagem em português) |
+| 5. Registro de minijogos | `src/nucleo/testes/registro.test.js` (minijogo de exemplo de `src/nucleo/testes/minijogo_exemplo.js` executado com o estado do mês; resultado inválido, minijogo que lança erro ou tenta mudar o estado e estado inválido recusados sem alterar o estado do mês) |
+| 6. Testes por módulo | `tests/unidade/testes_por_modulo.test.js` (numa cópia temporária do projeto, um teste novo em `src/<módulo>/testes/` roda no `npm run teste` e, se falha, derruba o comando; `teste:navegador` não o roda) |
+| 7. Índice completo | `tests/unidade/verificar_indice.test.js` (arquivo fora do subíndice do módulo, fora do `INDEX.md`, listado só no índice errado, módulo sem linha, entrada que não existe) e `npm run verificar:indice` |
+| 8. Plano com critérios | `tests/unidade/verificar_planos.test.js` (sem a seção, seção vazia, critério sem "então", fora de ordem, palavras dentro de outras; planos de `docs/frentes/planos/`; concluídos ignorados) e `npm run verificar:planos` |
+| 9. Semente preservada | `src/compartilhado/testes/aleatorio.test.js` (sequências das sementes 42, -7 e 2026 gravadas antes da mudança de pasta, mais os valores da semente 1 da base técnica) |
+
+## Decisões
+
+- **Validação própria, sem biblioteca** (`src/nucleo/contrato/validacao.js`, cerca de 120 linhas): os formatos são pequenos e as mensagens precisam ser em português; uma biblioteca de schema somaria peso ao build sem ganho.
+- **O contrato também é puro:** `src/nucleo/contrato/` segue as regras de `regras/`, porque as regras dos minijogos o importam.
+- **Limite de variação de saúde provisório (20):** o valor final sai do plano da etapa 2, com os valores do mês.
+- **Índice:** só a primeira coluna das tabelas conta (no README do módulo, só a seção "Arquivos"); uma linha de pasta cobre tudo dentro dela. Regras completas no `INDEX.md`.
+- **Lista dos minijogos do jogo** em `src/nucleo/minijogos.js`, vazia; o orquestrador acrescenta cada minijogo no merge.
