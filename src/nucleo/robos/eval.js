@@ -11,7 +11,7 @@ import { ROBOS_DO_MES, jogarMeses } from "./robos_do_mes.js";
 
 const SEMENTES = 50;
 const MESES = 6;
-const DIVIDA_CENTAVOS = -100000; // R$ 1.000,00 de saldo negativo antes da primeira renda, como no teste dos robôs
+const DIVIDA_CENTAVOS = 100000; // R$ 1.000,00 de dívida do cartão antes da primeira renda, como no teste dos robôs
 
 const media = (valores) => valores.reduce((a, b) => a + b, 0) / valores.length;
 const fracao = (lista, condicao) => lista.filter(condicao).length / lista.length;
@@ -29,12 +29,12 @@ function jogarTodos(semente, opcoes) {
 
 export function avaliar({ semente }) {
   const normal = jogarTodos(semente, {});
-  const comDivida = jogarTodos(semente, { saldoInicialCentavos: DIVIDA_CENTAVOS });
+  const comDivida = jogarTodos(semente, { dividaInicialCentavos: DIVIDA_CENTAVOS });
   const finais = (nome) => [...normal[nome], ...comDivida[nome]].map((balancos) => balancos.at(-1));
   const finaisNormais = (nome) => normal[nome].map((balancos) => balancos.at(-1));
-  const saldoMedio = (nome) => Math.round(media(finaisNormais(nome).map((b) => b.saldoFinalCentavos)));
+  const saldoMedio = (nome) => Math.round(media(finaisNormais(nome).map((b) => b.patrimonioCentavos)));
   const saudeMedia = (nome) => centesimos(media(finaisNormais(nome).map((b) => b.saudeFinal)));
-  const disponivel = (b) => b.saldoInicialCentavos + b.rendaCentavos - b.contasCentavos;
+  const disponivel = (b) => b.saldoInicialCentavos + b.rendaCentavos - b.contasCentavos - b.pagoAoCartaoCentavos;
   const mesesAcimaDaSobra = [...normal.equilibrado, ...comDivida.equilibrado].flat().filter((b) => -b.gastosCentavos > Math.max(0, disponivel(b))).length;
 
   const saldo = { gastador: saldoMedio("gastador"), equilibrado: saldoMedio("equilibrado"), poupador: saldoMedio("poupador") };
@@ -55,7 +55,7 @@ export function avaliar({ semente }) {
         descricao: "Partidas (com e sem dívida) em que o equilibrado termina o sexto mês sem saldo negativo.",
       },
       poupador_positivo_fracao: {
-        valor: fracao(finais("poupador"), (b) => b.saldoFinalCentavos > 0),
+        valor: fracao(finais("poupador"), (b) => b.patrimonioCentavos > 0),
         minimo: 1,
         melhor: "maior",
         descricao: "Partidas (com e sem dívida) em que o poupador termina o sexto mês positivo.",
