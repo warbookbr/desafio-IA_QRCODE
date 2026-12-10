@@ -1,12 +1,19 @@
 // Balanço do fim do mês: o que entrou, o que saiu, a saúde e o que mais pesou.
 // Recebe o mês de regras/mes.js e o fechamento (consequencias.js, fecharNegativo)
 // e devolve um objeto novo (quem congela é o mês).
+import { faixaDoBemEstar } from "./bem_estar.js";
 import { valorDasMelhorias } from "./casa.js";
+import { energiaPelaSaude } from "./consequencias.js";
+import { dividaNoLimiteCentavos } from "./dificuldade.js";
+import { emReais } from "./dinheiro.js";
+import { faixaDaSaude } from "./saude.js";
+import { SEMANAS_DO_MES } from "./semanas.js";
+
+// emReais mora em dinheiro.js (núcleo 5, a casa também usa); continua exportado daqui.
+export { emReais };
 
 /** Soma dos saldos dos planos de parcelamento das melhorias. */
 const parceladoDaCasa = (planos) => planos.reduce((soma, p) => soma + p.saldoCentavos, 0);
-import { energiaPelaSaude } from "./consequencias.js";
-import { faixaDaSaude } from "./saude.js";
 
 /** Quantos resultados aparecem em "o que mais pesou". */
 export const MAXIMO_O_QUE_PESOU = 3;
@@ -21,13 +28,6 @@ function situacaoDoSaldo(saldo, fechamento) {
   return fechamento.foiParaOCartaoCentavos === 0 ? "coberto_pela_reserva" : "negativo";
 }
 
-/** Centavos em reais para o jogador: 123456 é "R$ 1.234,56". */
-export function emReais(centavos) {
-  const sinal = centavos < 0 ? "-" : "";
-  const absoluto = Math.abs(centavos);
-  const reais = String(Math.trunc(absoluto / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  return `${sinal}R$ ${reais},${String(absoluto % 100).padStart(2, "0")}`;
-}
 
 /** Uma frase que explica a situação do mês, inclusive quando a reserva foi usada. */
 function mensagemDaSituacao(situacao, saldo, fechamento) {
@@ -54,13 +54,20 @@ function maioresEfeitos(resultados, campo, nomeDoValor) {
     .map(({ r }) => ({ minijogo: r.minijogo, resumo: r.resumo, [nomeDoValor]: r[campo] }));
 }
 
-export function montarBalanco(mes, fechamento) {
+export function montarBalanco(mes, fechamento, cesta) {
   const situacao = situacaoDoSaldo(mes.saldoCentavos, fechamento);
   const variacoes = mes.resultados.map((r) => r.variacaoDinheiroCentavos);
   const somaDoTipo = (tipo) => mes.lancamentos.filter((l) => l.tipo === tipo).reduce((soma, l) => soma + l.valorCentavos, 0);
   return {
     mes: mes.mes,
     semente: mes.semente,
+    dificuldade: mes.dificuldade,
+    limiteCartaoCentavos: mes.limiteCartaoCentavos,
+    // Depois do fechamento: o negativo que foi para o cartão também ocupa o limite.
+    limiteDisponivelCentavos: Math.max(0, mes.limiteCartaoCentavos - dividaNoLimiteCentavos({ ...mes, dividaCartaoCentavos: fechamento.foiParaOCartaoCentavos })),
+    // A semana em que o mês fechou: as que faltavam passaram sem partidas.
+    semana: mes.semana,
+    resultadosPorSemana: Array.from({ length: SEMANAS_DO_MES }, (_, i) => mes.resultados.filter((r) => r.semana === i + 1).length),
     saldoInicialCentavos: mes.saldoInicialCentavos,
     rendaCentavos: mes.renda.valorCentavos,
     contas: mes.contas.map(({ nome, valorCentavos }) => ({ nome, valorCentavos })),
@@ -98,13 +105,34 @@ export function montarBalanco(mes, fechamento) {
     saudeFinal: mes.saude,
     faixaSaude: faixaDaSaude(mes.saude),
     variacaoSaudeDoMes: mes.variacaoSaudeDoMes,
-    // O pedido inclui o bônus de saúde da casa, que entra no teto do mês.
-    saudeCortadaPeloTeto: mes.resultados.reduce((soma, r) => soma + r.variacaoSaude, mes.vantagensDaCasa.saude) - mes.variacaoSaudeDoMes,
-    energia: mes.energia,
+    // O pedido inclui o bônus de saúde da casa e a saúde pela cesta, que entram
+    // no teto do mês; o que a recuperação não devolveu (acima da saúde do começo
+    // do mês) fica em saudeCortadaPelaRecuperacao.
+    saudeCortadaPeloTeto:
+      mes.resultados.reduce((soma, r) => soma + r.variacaoSaude, mes.vantagensDaCasa.saude + cesta.saudePedida) -
+      mes.saudeCortadaPelaRecuperacao -
+      mes.variacaoSaudeDoMes,
+    saudeCortadaPelaRecuperacao: mes.saudeCortadaPelaRecuperacao,
+    saudeMaximaDaRecuperacao: mes.saudeMaximaDaRecuperacao,
+    cestaDoMes: { ...cesta },
+    bemEstarInicial: mes.bemEstarInicial,
+    bemEstarFinal: mes.bemEstar,
+    faixaBemEstar: faixaDoBemEstar(mes.bemEstar),
+    variacaoBemEstarDoMes: mes.variacaoBemEstarDoMes,
+    bemEstarNoComecoDoMes: { ...mes.bemEstarNoComecoDoMes },
+    // O pedido inclui o que o começo do mês aplicou, que entra no teto do mês.
+    bemEstarCortadoPeloTeto:
+      mes.resultados.reduce((soma, r) => soma + r.variacaoBemEstar, mes.bemEstarNoComecoAplicado) - mes.variacaoBemEstarDoMes,
+    quebradosSemConserto: mes.quebradosSemConserto,
+    energiaDoMes: mes.energiaDoMes,
+    energiaGasta: mes.energiaGasta,
+    // A energia do mês que não foi gasta (inclusive a das semanas que não chegaram): se perde.
+    energia: mes.energiaDoMes - mes.energiaGasta,
     energiaDoProximoMes: energiaPelaSaude(mes.saude),
     oQuePesou: {
       dinheiro: maioresEfeitos(mes.resultados, "variacaoDinheiroCentavos", "valorCentavos"),
       saude: maioresEfeitos(mes.resultados, "variacaoSaude", "variacao"),
+      bemEstar: maioresEfeitos(mes.resultados, "variacaoBemEstar", "variacao"),
     },
     melhorias: [...mes.melhorias],
     melhoriasCompradas: mes.melhoriasCompradas.map((c) => ({ ...c })),

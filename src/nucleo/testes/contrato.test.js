@@ -3,6 +3,8 @@
 // centavos ou variação de saúde fora do limite é recusado com mensagem clara.
 import { describe, expect, it } from "vitest";
 import {
+  LIMITE_VARIACAO_BEM_ESTAR,
+  LIMITE_VARIACAO_BEM_ESTAR_MES,
   LIMITE_VARIACAO_SAUDE,
   VERSAO_CONTRATO,
   validarEstadoDoMes,
@@ -178,6 +180,68 @@ describe("validarResultado", () => {
   });
 });
 
+// Núcleo 5, critério 4: o bem-estar entra no resultado como campo opcional,
+// compatível com os minijogos que já existem (sem ele, vale 0).
+describe("variacaoBemEstar no resultado (núcleo 5)", () => {
+  it("o campo é opcional: o resultado sem ele continua válido e a cópia não ganha o campo", () => {
+    const validacao = validarResultado(resultadoValido());
+    expect(validacao.ok).toBe(true);
+    expect(Object.hasOwn(validacao.valor, "variacaoBemEstar")).toBe(false);
+  });
+
+  it("a versão do contrato continua 1 e os limites são os da saúde: 10 por partida e 20 por mês", () => {
+    expect(VERSAO_CONTRATO).toBe(1);
+    expect(LIMITE_VARIACAO_BEM_ESTAR).toBe(10);
+    expect(LIMITE_VARIACAO_BEM_ESTAR_MES).toBe(20);
+  });
+
+  it.each([-10, -1, 0, 3, 10])("aceita %i", (variacao) => {
+    const validacao = validarResultado({ ...resultadoValido(), variacaoBemEstar: variacao });
+    expect(validacao.ok).toBe(true);
+    expect(validacao.valor.variacaoBemEstar).toBe(variacao);
+  });
+
+  it.each([
+    [11, "entre -10 e 10"],
+    [-11, "entre -10 e 10"],
+    [1.5, "número inteiro"],
+    ["2", "número inteiro"],
+    [null, "número inteiro"],
+  ])("recusa %s com o caminho do campo", (variacao, trecho) => {
+    recusa(validarResultado({ ...resultadoValido(), variacaoBemEstar: variacao }), ["resultado.variacaoBemEstar", trecho]);
+  });
+
+  it("um campo desconhecido parecido continua recusado (erro de digitação)", () => {
+    recusa(validarResultado({ ...resultadoValido(), variacaoBemestar: 2 }), ["resultado.variacaoBemestar", "campo desconhecido"]);
+  });
+});
+
+// Revisão do PR #20, achado 1: o minijogo de compras informa a parte da lista
+// que comprou (de 0 a 1), e a cesta do mês passa a ser medida por ela.
+describe("coberturaDaCesta no resultado (núcleo 5)", () => {
+  it("o campo é opcional: sem ele o resultado continua válido e a cópia não ganha o campo", () => {
+    const validacao = validarResultado(resultadoValido());
+    expect(Object.hasOwn(validacao.valor, "coberturaDaCesta")).toBe(false);
+  });
+
+  it.each([0, 0.5, 5 / 7, 1])("aceita %f", (cobertura) => {
+    const validacao = validarResultado({ ...resultadoValido(), coberturaDaCesta: cobertura });
+    expect(validacao.ok).toBe(true);
+    expect(validacao.valor.coberturaDaCesta).toBe(cobertura);
+  });
+
+  it.each([
+    [-0.1, "entre 0 e 1"],
+    [1.01, "entre 0 e 1"],
+    [Number.NaN, "número"],
+    [Number.POSITIVE_INFINITY, "número"],
+    ["0.5", "número"],
+    [null, "número"],
+  ])("recusa %s com o caminho do campo", (cobertura, trecho) => {
+    recusa(validarResultado({ ...resultadoValido(), coberturaDaCesta: cobertura }), ["resultado.coberturaDaCesta", trecho]);
+  });
+});
+
 describe("validarEstadoDoMes", () => {
   it("aceita um estado correto, com saldo negativo", () => {
     const estado = { ...estadoValido(), saldoCentavos: -3000 };
@@ -193,6 +257,15 @@ describe("validarEstadoDoMes", () => {
     ["versaoContrato", 99, `precisa ser ${VERSAO_CONTRATO}`],
   ])("recusa %s inválido", (campo, valor, trecho) => {
     recusa(validarEstadoDoMes({ ...estadoValido(), [campo]: valor }), [`estadoDoMes.${campo}`, trecho]);
+  });
+
+  it("bemEstar e semana são opcionais (núcleo 5): sem eles o estado continua válido, e com eles vêm validados", () => {
+    expect(validarEstadoDoMes(estadoValido()).ok).toBe(true);
+    const estado = { ...estadoValido(), bemEstar: 72, semana: 4 };
+    expect(validarEstadoDoMes(estado)).toEqual({ ok: true, valor: estado });
+    recusa(validarEstadoDoMes({ ...estadoValido(), bemEstar: 101 }), ["estadoDoMes.bemEstar", "entre 0 e 100"]);
+    recusa(validarEstadoDoMes({ ...estadoValido(), semana: 5 }), ["estadoDoMes.semana", "entre 1 e 4"]);
+    recusa(validarEstadoDoMes({ ...estadoValido(), semana: 0 }), ["estadoDoMes.semana", "entre 1 e 4"]);
   });
 
   it("recusa campo faltando", () => {
