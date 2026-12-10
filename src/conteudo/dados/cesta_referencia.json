@@ -1,14 +1,58 @@
 {
   "versao": 1,
-  "descricao": "Compras de comida de um mês para a família do núcleo, montadas com os preços de referência de dezembro de 2026: base de alimentos in natura e ingredientes culinários, como pede o Guia Alimentar, perto das compras planejadas (1,5 cesta básica do DIEESE).",
+  "descricao": "Compras de comida de um mês para a família do núcleo (dois adultos e uma criança), com os preços de referência de dezembro de 2026: arroz e feijão, carnes e ovos, leite e pão, 36 kg de frutas e legumes (400 g por pessoa por dia, OMS). Orçamento apertado, perto de 1,5 cesta básica do DIEESE.",
   "itens": [
+    {
+      "id": "banana",
+      "quantidade": 9
+    },
+    {
+      "id": "laranja",
+      "quantidade": 8
+    },
+    {
+      "id": "repolho",
+      "quantidade": 3
+    },
+    {
+      "id": "abobora",
+      "quantidade": 3
+    },
+    {
+      "id": "cenoura",
+      "quantidade": 3
+    },
+    {
+      "id": "cebola",
+      "quantidade": 2
+    },
+    {
+      "id": "beterraba",
+      "quantidade": 2
+    },
+    {
+      "id": "pepino",
+      "quantidade": 1
+    },
+    {
+      "id": "tomate",
+      "quantidade": 3
+    },
+    {
+      "id": "manga",
+      "quantidade": 1
+    },
+    {
+      "id": "maca",
+      "quantidade": 1
+    },
     {
       "id": "arroz_branco",
       "quantidade": 2
     },
     {
-      "id": "lentilha",
-      "quantidade": 6
+      "id": "feijao",
+      "quantidade": 7
     },
     {
       "id": "farinha_de_trigo",
@@ -24,7 +68,7 @@
     },
     {
       "id": "patinho",
-      "quantidade": 4
+      "quantidade": 3
     },
     {
       "id": "carne_moida",
@@ -52,7 +96,7 @@
     },
     {
       "id": "pao_caseiro_de_milho",
-      "quantidade": 3
+      "quantidade": 5
     },
     {
       "id": "manteiga",
@@ -63,52 +107,12 @@
       "quantidade": 1
     },
     {
-      "id": "tomate",
-      "quantidade": 5
-    },
-    {
       "id": "batata",
-      "quantidade": 6
-    },
-    {
-      "id": "cebola",
-      "quantidade": 3
-    },
-    {
-      "id": "cenoura",
-      "quantidade": 2
-    },
-    {
-      "id": "abobora",
-      "quantidade": 2
-    },
-    {
-      "id": "repolho",
-      "quantidade": 2
-    },
-    {
-      "id": "beterraba",
-      "quantidade": 1
+      "quantidade": 5
     },
     {
       "id": "alho",
       "quantidade": 1
-    },
-    {
-      "id": "banana",
-      "quantidade": 6
-    },
-    {
-      "id": "laranja",
-      "quantidade": 5
-    },
-    {
-      "id": "manga",
-      "quantidade": 2
-    },
-    {
-      "id": "maca",
-      "quantidade": 2
     },
     {
       "id": "cafe",

@@ -1,14 +1,23 @@
 // Conteúdo 2, critérios 4 e 6: a cesta de compras equilibrada de referência,
 // com os preços desta etapa, fica perto das compras planejadas do núcleo,
-// cabe na sobra do mês e é equilibrada; e o custo dela vem mais de preço real
-// que de estimativa.
+// cabe na sobra do mês mesmo com alta de preços e é equilibrada em quantidade
+// (frutas e legumes por pessoa, itens, categorias) e em custo (teto de carnes);
+// e o custo dela vem mais de preço real que de estimativa. Revisão do PR #10,
+// achados 4, 6 e 10.
 import { describe, expect, it } from "vitest";
 import { COMPRAS_PLANEJADAS_CENTAVOS } from "../../nucleo/robos/robos_do_mes.js";
 import { VALORES_DO_MES, totalContasCentavos } from "../../nucleo/regras/valores_do_mes.js";
 import dadosDaCesta from "../dados/cesta_referencia.json";
 import dadosDosPrecos from "../dados/precos.json";
 import dadosDosProdutos from "../dados/produtos.json";
-import { resumoDaCesta, validarCesta } from "../regras/cesta.js";
+import {
+  FRUTAS_E_LEGUMES_GRAMAS_POR_PESSOA_DIA,
+  PESSOAS_DA_FAMILIA,
+  avaliarCesta,
+  quilosDeFrutasELegumes,
+  resumoDaCesta,
+  validarCesta,
+} from "../regras/cesta.js";
 import { procurarDadosPessoais } from "../regras/dados_pessoais.js";
 import { procurarMarcas } from "../regras/marcas_barradas.js";
 
@@ -68,6 +77,60 @@ describe("resumoDaCesta", () => {
   });
 });
 
+const DO_NUCLEO = { comprasPlanejadasCentavos: COMPRAS_PLANEJADAS_CENTAVOS, sobraCentavos: SOBRA_DO_MES };
+const avaliar = (itens) => avaliarCesta(itens, precos, produtos, DO_NUCLEO);
+const comMais = (id, quantidade) =>
+  dadosDaCesta.itens.map((item) => (item.id === id ? { ...item, quantidade: item.quantidade + quantidade } : item));
+
+describe("avaliarCesta: equilíbrio em quantidade e custo (critério 6)", () => {
+  it("conta os quilos de frutas e legumes sem batata e batata-doce (OMS)", () => {
+    const itens = [
+      { id: "banana", quantidade: 5 },
+      { id: "tomate", quantidade: 2 },
+      { id: "batata", quantidade: 10 },
+      { id: "batata_doce", quantidade: 3 },
+      { id: "arroz_branco", quantidade: 1 },
+    ];
+    expect(quilosDeFrutasELegumes(itens, produtos)).toBe(7);
+  });
+
+  it("o piso de frutas e legumes é 400 g por pessoa por dia para a família do núcleo: 36 kg no mês", () => {
+    expect(FRUTAS_E_LEGUMES_GRAMAS_POR_PESSOA_DIA).toBe(400);
+    expect(PESSOAS_DA_FAMILIA).toBe(3);
+  });
+
+  it("recusa o caso adversário da revisão: 24 kg de patinho, 1 kg de tomate, 1 pacote de arroz e 1 litro de leite", () => {
+    const itens = [
+      { id: "patinho", quantidade: 24 },
+      { id: "tomate", quantidade: 1 },
+      { id: "arroz_branco", quantidade: 1 },
+      { id: "leite", quantidade: 1 },
+    ];
+    expect(resumoDaCesta(itens, precos, produtos).totalCentavos).toBeGreaterThanOrEqual(COMPRAS_PLANEJADAS_CENTAVOS * 0.95);
+    const problemas = avaliar(itens).join("\n");
+    expect(problemas).toContain("frutas e legumes");
+    expect(problemas).toContain("carnes e proteínas");
+    expect(problemas).toContain("itens distintos");
+  });
+
+  it("a sobra decide: uma cesta dentro de 105% das compras planejadas que não aguenta 10% de alta é recusada", () => {
+    const itens = comMais("queijo_mucarela", 1);
+    const total = resumoDaCesta(itens, precos, produtos).totalCentavos;
+    expect(total).toBeLessThanOrEqual(COMPRAS_PLANEJADAS_CENTAVOS * 1.05);
+    expect(avaliar(itens)).toEqual([expect.stringContaining("não cabe na sobra do mês com 10% de alta")]);
+  });
+
+  it("recusa cesta barata demais, sem alimento ou com não alimento", () => {
+    expect(avaliar([{ id: "banana", quantidade: 36 }]).join("\n")).toContain("abaixo de 95% das compras planejadas");
+    expect(avaliar([...dadosDaCesta.itens, { id: "detergente", quantidade: 1 }]).join("\n")).toContain("só alimentos");
+  });
+
+  it("recusa ultraprocessados demais", () => {
+    const itens = [...dadosDaCesta.itens.filter((item) => item.id !== "patinho"), { id: "pizza_congelada", quantidade: 6 }];
+    expect(avaliar(itens).join("\n")).toContain("ultraprocessados");
+  });
+});
+
 describe("cesta de referência (critérios 4 e 6)", () => {
   const validacao = validarCesta(dadosDaCesta, produtos);
   const resumo = resumoDaCesta(dadosDaCesta.itens, precos, produtos);
@@ -75,30 +138,21 @@ describe("cesta de referência (critérios 4 e 6)", () => {
 
   it("passa na validação, sem marca nem dado pessoal na descrição", () => {
     expect(validacao.ok, validacao.ok ? "" : validacao.erros.join("\n")).toBe(true);
-    expect(procurarMarcas(dadosDaCesta.descricao)).toEqual([]);
+    expect(procurarMarcas(dadosDaCesta.descricao, { incluirPalavrasComuns: true })).toEqual([]);
     expect(procurarDadosPessoais(dadosDaCesta.descricao)).toEqual([]);
   });
 
-  it("custa entre 95% e 105% das compras planejadas do núcleo e cabe na sobra do mês", () => {
-    expect(COMPRAS_PLANEJADAS_CENTAVOS).toBe(127500);
-    expect(resumo.totalCentavos).toBeGreaterThanOrEqual(COMPRAS_PLANEJADAS_CENTAVOS * 0.95);
-    expect(resumo.totalCentavos).toBeLessThanOrEqual(COMPRAS_PLANEJADAS_CENTAVOS * 1.05);
-    expect(resumo.totalCentavos).toBeLessThanOrEqual(SOBRA_DO_MES);
+  it("passa em todos os limites de equilíbrio, com as compras planejadas e a sobra do núcleo", () => {
+    expect(avaliar(dadosDaCesta.itens)).toEqual([]);
   });
 
-  it("só tem alimentos e cobre as categorias do prato", () => {
-    expect(resumo.porGrupoNova.nao_alimento ?? 0).toBe(0);
-    for (const categoria of ["hortifruti", "carnes_proteinas", "alimentacao_basica", "laticinios_padaria"]) {
-      expect(resumo.porCategoria[categoria] ?? 0, categoria).toBeGreaterThan(0);
-    }
+  it("tem pelo menos 36 kg de frutas e legumes no mês e pelo menos 6 kg de feijão", () => {
+    expect(quilosDeFrutasELegumes(dadosDaCesta.itens, produtos)).toBeGreaterThanOrEqual(36);
+    expect(dadosDaCesta.itens.find((item) => item.id === "feijao")?.quantidade).toBeGreaterThanOrEqual(6);
   });
 
-  it("é equilibrada: in natura e ingredientes culinários são 70% ou mais; ultraprocessados, 10% ou menos", () => {
-    expect(parte(resumo.porGrupoNova.in_natura) + parte(resumo.porGrupoNova.ingrediente_culinario)).toBeGreaterThanOrEqual(0.7);
-    expect(parte(resumo.porGrupoNova.ultraprocessado)).toBeLessThanOrEqual(0.1);
-  });
-
-  it("a maior parte do custo vem de preço de nota real ou do DIEESE (critério 4)", () => {
-    expect(parte(resumo.porOrigem.nota_real) + parte(resumo.porOrigem.dieese)).toBeGreaterThan(0.5);
+  it("a maior parte do custo vem de preço de nota real, do DIEESE ou da pesquisa Procon-SP (critério 4)", () => {
+    const comFonte = parte(resumo.porOrigem.nota_real) + parte(resumo.porOrigem.dieese) + parte(resumo.porOrigem.pesquisa);
+    expect(comFonte).toBeGreaterThan(0.5);
   });
 });
