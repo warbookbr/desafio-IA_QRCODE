@@ -65,12 +65,12 @@ Decisões de implementação: o manifesto da entrega não diz o arquivo nem a ca
 |---|---|
 | 1. Guia de estilo | `src/compartilhado/visual/testes/paleta.test.js` ("guia de estilo") |
 | 2. Paleta única | `src/compartilhado/visual/testes/paleta.test.js` ("paleta") |
-| 3. Manifesto | `tests/unidade/verificar_modelos.test.js` (fora do manifesto, entrada sem arquivo, campos da entrega, falta do manifesto) |
-| 4. Triângulos | `tests/unidade/verificar_modelos.test.js` (acima do limite, no limite e a exceção do carrinho) |
-| 5. Tamanho | `tests/unidade/verificar_modelos.test.js` (por modelo e o conjunto) |
-| 6. Cores da paleta | `tests/unidade/verificar_modelos.test.js` (material, vértice em float e em byte, sRGB sem converter) |
-| 7. Sem textura | `tests/unidade/verificar_modelos.test.js` (imagem embutida) |
-| 8. Carregamento cartoon | `src/compartilhado/visual/testes/carregar_modelo.test.js` (GLB sem normais) |
+| 3. Manifesto | `tests/unidade/verificar_modelos.test.js` (fora do manifesto, entrada sem arquivo, cada campo da entrega, arquivo repetido, manifesto que não bate com o arquivo, falta do manifesto, arquivo não permitido na pasta, buffer externo) |
+| 4. Triângulos | `tests/unidade/verificar_modelos.test.js` (acima do limite, no limite, a exceção do carrinho, tiras, leques, linhas e instâncias) |
+| 5. Tamanho | `tests/unidade/verificar_modelos.test.js` (por modelo e o conjunto de 300 KB) |
+| 6. Cores da paleta | `tests/unidade/verificar_modelos.test.js` (material, vértice em float, byte e short, byteStride, fator vezes vértice, sRGB sem converter, alfa e alphaMode) |
+| 7. Sem textura | `tests/unidade/verificar_modelos.test.js` (imagem, textura e referência no material, cada uma isolada; extensões do glTF; atributo NORMAL) |
+| 8. Carregamento cartoon | `src/compartilhado/visual/testes/carregar_modelo.test.js` (GLB sem normais, material compartilhado, lista de materiais, cópia das propriedades e descarte do antigo) |
 
 O gate roda em `npm run gates` (`npm run verificar:modelos`). Sobre a entrega real de `entregas/jogo/` do nos-modelar (9 GLB, 311 KB com normais), sem copiá-la, as 9 peças reprovam só pelo atributo `NORMAL` (98 KB do total) e o conjunto passa de 300 KB; o resto (paleta, orçamento por peça, manifesto, âncoras, sem textura nem extensão) passa. Sem as normais, o conjunto fica perto de 213 KB.
 

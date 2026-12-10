@@ -325,6 +325,92 @@ describe("verificar_modelos", () => {
     expect(mensagens(resultado)).toMatch(/lata\.glb.*#FF00FF/);
   });
 
+  // Revisão, achado 5: cada regra tem um teste que falharia sem ela.
+  describe("textura, cada caminho isolado", () => {
+    it.each([
+      ["só imagem, sem uso", (json) => (json.images = [{ uri: "data:image/png;base64,AAAA" }])],
+      ["só textura, sem uso", (json) => (json.textures = [{ source: 0 }])],
+      ["só referência no material", (json) => (json.materials[0].normalTexture = { index: 0 })],
+    ])("reprova %s", (_caso, ajustarJson) => {
+      gravarManifesto([gravarPeca("jogo-produtos/caixa", { cor: COR_A, ajustarJson })]);
+      expect(mensagens(verificarModelos(pasta))).toMatch(/caixa\.glb.*textura/);
+    });
+  });
+
+  describe("contagem de triângulos", () => {
+    it.each([
+      [5, "tira", 9],
+      [6, "leque", 7],
+      [4, "soltos", 4],
+    ])("modo %i (%s): %i triângulos", (modo, _nome, triangulos) => {
+      expect(contarTriangulos(lerGlb(criarGlb({ modo, triangulos })).json)).toBe(triangulos);
+      expect(contarTriangulos(lerGlb(criarGlb({ modo, triangulos, indexado: true })).json)).toBe(triangulos);
+    });
+
+    it.each([0, 1, 2, 3])("modo %i (pontos e linhas) não conta triângulo", (modo) => {
+      expect(contarTriangulos(lerGlb(criarGlb({ triangulos: 4, ajustarJson: (json) => (json.meshes[0].primitives[0].mode = modo) })).json)).toBe(0);
+    });
+
+    it("cada nó que usa a malha conta de novo, e o limite vale para a soma", () => {
+      expect(contarTriangulos(lerGlb(criarGlb({ triangulos: 10, instancias: 3 })).json)).toBe(30);
+      gravarManifesto([gravarPeca("jogo-produtos/caixa", { triangulos: 70, instancias: 3, cor: COR_A })]);
+      expect(mensagens(verificarModelos(pasta))).toMatch(/caixa\.glb: 210 triângulos.*limite.*200/);
+    });
+
+    it("tira no limite passa e um a mais reprova", () => {
+      gravarManifesto([gravarPeca("jogo-produtos/caixa", { modo: 5, triangulos: 200, cor: COR_A })]);
+      expect(mensagens(verificarModelos(pasta))).toBe("");
+      gravarManifesto([gravarPeca("jogo-produtos/caixa", { modo: 6, triangulos: 201, cor: COR_A })]);
+      expect(mensagens(verificarModelos(pasta))).toMatch(/caixa\.glb: 201 triângulos/);
+    });
+  });
+
+  describe("cor de vértice", () => {
+    it("respeita o byteStride (elementos intercalados com lixo)", () => {
+      gravarManifesto([
+        gravarPeca("jogo-produtos/caixa", { coresVertice: [COR_B], passoCorVertice: 16 }, { cores: [PALETA[7].cor] }),
+        gravarPeca("jogo-produtos/lata", { coresVertice: [COR_B], tipoCorVertice: "byte", passoCorVertice: 8 }, { cores: [PALETA[7].cor] }),
+      ]);
+      expect(mensagens(verificarModelos(pasta))).toBe("");
+    });
+
+    it("lê UNSIGNED_SHORT normalizado: da paleta passa, fora reprova", () => {
+      gravarManifesto([gravarPeca("jogo-produtos/caixa", { coresVertice: [COR_B], tipoCorVertice: "short" }, { cores: [PALETA[7].cor] })]);
+      expect(mensagens(verificarModelos(pasta))).toBe("");
+      gravarManifesto([gravarPeca("jogo-produtos/caixa", { coresVertice: [[0, 1, 0]], tipoCorVertice: "short" }, { cores: ["#00FF00"] })]);
+      expect(mensagens(verificarModelos(pasta))).toMatch(/caixa\.glb.*vértice.*#00FF00/);
+    });
+
+    it("a cor final é o fator do material vezes a cor do vértice", () => {
+      gravarManifesto([gravarPeca("jogo-produtos/caixa", { cor: COR_A, coresVertice: [[1, 1, 1]] }, { cores: [PALETA[0].cor] })]);
+      expect(mensagens(verificarModelos(pasta))).toBe("");
+      gravarManifesto([gravarPeca("jogo-produtos/caixa", { cor: COR_A, coresVertice: [COR_B] }, { cores: [PALETA[7].cor] })]);
+      expect(mensagens(verificarModelos(pasta))).toMatch(/caixa\.glb.*vértice.*fora da paleta/);
+    });
+  });
+
+  describe("campos do manifesto", () => {
+    it.each([
+      ["peca", ""],
+      ["receita", ""],
+      ["commit", "xyz"],
+      ["triangulos", 1.5],
+      ["kb", "1"],
+      ["cores", ["vermelho"]],
+      ["ancoras", ["base"]],
+    ])("reprova %s inválido (%j)", (campo, valor) => {
+      const peca = gravarPeca("jogo-produtos/caixa", { cor: COR_A });
+      gravarManifesto([{ ...peca, [campo]: valor }]);
+      expect(mensagens(verificarModelos(pasta))).toMatch(new RegExp(`manifesto\\.json: peça .*inválido\\(s\\): ${campo}\\.$`, "m"));
+    });
+
+    it("reprova duas peças com o mesmo arquivo", () => {
+      const peca = gravarPeca("jogo-produtos/caixa", { cor: COR_A });
+      gravarManifesto([peca, { ...peca, peca: "jogo-caixa" }]);
+      expect(mensagens(verificarModelos(pasta))).toMatch(/peça jogo-caixa: o arquivo caixa\.glb já é de outra peça/);
+    });
+  });
+
   it("pela linha de comando, sai com erro e diz o problema", () => {
     gravar("caixa.glb", criarGlb({ cor: FORA_DA_PALETA }));
     gravarManifesto([entrada("jogo-produtos/caixa")]);
