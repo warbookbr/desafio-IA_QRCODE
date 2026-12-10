@@ -268,6 +268,16 @@ describe("verificar_modelos", () => {
     expect(texto).not.toMatch(/^caixa\.glb/m);
   });
 
+  // Revisão, achado 2: nenhuma extensão do glTF é permitida hoje.
+  it.each([
+    ["extensionsUsed", "KHR_lights_punctual"],
+    ["extensionsUsed", "EXT_meshopt_compression"],
+    ["extensionsRequired", "KHR_draco_mesh_compression"],
+  ])("reprova %s com %s, apontando o modelo e a extensão", (campo, extensao) => {
+    gravarManifesto([gravarPeca("jogo-produtos/caixa", { cor: COR_A, ajustarJson: (json) => (json[campo] = [extensao]) })]);
+    expect(mensagens(verificarModelos(pasta))).toMatch(new RegExp(`caixa\\.glb.*extensão ${extensao}.*não permitida`));
+  });
+
   // Revisão, achado 7: JSON fora do esperado vira problema da peça, e as outras seguem conferidas.
   it.each([
     ["baseColorFactor que não é lista", (json) => (json.materials[0].pbrMetallicRoughness.baseColorFactor = 5)],

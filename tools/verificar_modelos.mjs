@@ -13,10 +13,11 @@
 //    COLOR_0, a cor final de cada vértice (fator vezes cor do vértice) estão na
 //    paleta (src/compartilhado/visual/paleta.json), com a tolerância de
 //    src/compartilhado/visual/regras/cores.js. O atributo NORMAL é opcional.
-// 4. Sem imagem nem textura, e sem buffer externo: a peça é um GLB só. Fora os
+// 4. Sem extensão do glTF (EXTENSOES_PERMITIDAS, hoje vazia).
+// 5. Sem imagem nem textura, e sem buffer externo: a peça é um GLB só. Fora os
 //    GLB do manifesto, o manifesto.json e .gitkeep, nenhum arquivo, em nenhum
 //    nível da pasta.
-// 5. O manifesto bate com o arquivo: triângulos, KB (2 casas), o conjunto de
+// 6. O manifesto bate com o arquivo: triângulos, KB (2 casas), o conjunto de
 //    cores usadas e o conjunto de nós "ancora-*".
 // Uso: node tools/verificar_modelos.mjs [pasta]   (padrão: public/modelos)
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -30,6 +31,10 @@ const MANIFESTO = "manifesto.json";
 const MAGICO = 0x46546c67;
 const BLOCO_JSON = 0x4e4f534a;
 const BLOCO_BIN = 0x004e4942;
+// Extensões do glTF aceitas. Hoje nenhuma: compressão (Draco, meshopt) pede
+// decodificador no jogo, e luzes ou variantes mudariam a cena. Acrescentar uma
+// exige motivo no plano da frente.
+const EXTENSOES_PERMITIDAS = new Set([]);
 const COMPONENTES = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 const LEITORES = {
   5126: { bytes: 4, ler: (v, o) => v.getFloat32(o, true) },
@@ -111,6 +116,9 @@ function coresDoAcessor(json, bin, indice) {
 function problemasDoConteudo(json, bin) {
   const problemas = [];
   const cores = new Set();
+  for (const extensao of new Set([...(json.extensionsUsed ?? []), ...(json.extensionsRequired ?? [])])) {
+    if (!EXTENSOES_PERMITIDAS.has(extensao)) problemas.push(`usa a extensão ${extensao}, não permitida (o jogo carrega só glTF sem extensões)`);
+  }
   for (const buffer of json.buffers ?? []) {
     if (buffer.uri !== undefined) {
       problemas.push(`usa buffer externo (uri "${String(buffer.uri).slice(0, 60)}"); a peça precisa ser um GLB só, com tudo dentro`);
