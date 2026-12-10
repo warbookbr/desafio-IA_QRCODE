@@ -86,6 +86,17 @@ const noTetoDoMes = (variacao) => Math.min(LIMITE_VARIACAO_SAUDE_MES, Math.max(-
 /** O mesmo teto para o bem-estar (núcleo 5): ±LIMITE_VARIACAO_BEM_ESTAR_MES. */
 const noTetoDoBemEstar = (variacao) => Math.min(LIMITE_VARIACAO_BEM_ESTAR_MES, Math.max(-LIMITE_VARIACAO_BEM_ESTAR_MES, variacao));
 
+/**
+ * Aplica uma variação a um medidor (saúde ou bem-estar) dentro do teto do mês
+ * e da escala de 0 a 100. Só o que entra de fato conta no teto (revisão do PR
+ * #20, achado 4): em 100, um +10 não aplica nada e não gasta o teto. Devolve
+ * `{ valor, aplicada, doMes }`.
+ */
+function aplicarNoTeto(atual, variacaoDoMes, pedida, noTeto, somar) {
+  const valor = somar(atual, noTeto(variacaoDoMes + pedida) - variacaoDoMes);
+  return { valor, aplicada: valor - atual, doMes: variacaoDoMes + valor - atual };
+}
+
 const validarGuardar = criarValidacao("valorCentavos", centavos({ minimo: 1 }));
 const validarImprevisto = criarValidacao(
   "imprevisto",
@@ -378,20 +389,20 @@ export function aplicarResultado(mes, resultado, opcoes = {}) {
   // A partida que gasta energia é de recuperação: só devolve o que o mês tirou.
   const recuperacao = custoEnergia > 0;
   const pedida = recuperacao ? ganhoDaRecuperacao(mes.saude, mes.saudeMaximaDaRecuperacao, variacaoSaude) : variacaoSaude;
-  const variacaoSaudeDoMes = noTetoDoMes(mes.variacaoSaudeDoMes + pedida);
-  const variacaoSaudeAplicada = variacaoSaudeDoMes - mes.variacaoSaudeDoMes;
+  const saude = aplicarNoTeto(mes.saude, mes.variacaoSaudeDoMes, pedida, noTetoDoMes, somarSaude);
   // Bem-estar (núcleo 5): o campo é opcional no contrato e vale 0 se faltar.
   const variacaoBemEstar = validado.valor.variacaoBemEstar ?? 0;
-  const variacaoBemEstarDoMes = noTetoDoBemEstar(mes.variacaoBemEstarDoMes + variacaoBemEstar);
-  const variacaoBemEstarAplicada = variacaoBemEstarDoMes - mes.variacaoBemEstarDoMes;
+  const bemEstar = aplicarNoTeto(mes.bemEstar, mes.variacaoBemEstarDoMes, variacaoBemEstar, noTetoDoBemEstar, somarBemEstar);
+  const variacaoSaudeAplicada = saude.aplicada;
+  const variacaoBemEstarAplicada = bemEstar.aplicada;
   return avancar(mes, controle, resultado, {
     saldoCentavos: mes.saldoCentavos + variacaoDinheiroCentavos,
-    saude: somarSaude(mes.saude, variacaoSaudeAplicada),
+    saude: saude.valor,
     energia: mes.energia - custoEnergia,
     energiaGasta: mes.energiaGasta + custoEnergia,
-    variacaoSaudeDoMes,
-    bemEstar: somarBemEstar(mes.bemEstar, variacaoBemEstarAplicada),
-    variacaoBemEstarDoMes,
+    variacaoSaudeDoMes: saude.doMes,
+    bemEstar: bemEstar.valor,
+    variacaoBemEstarDoMes: bemEstar.doMes,
     saudeCortadaPelaRecuperacao: mes.saudeCortadaPelaRecuperacao + (variacaoSaude - pedida),
     comidaCompradaCentavos: mes.comidaCompradaCentavos + valorDosItens(itens),
     lancamentos: [...mes.lancamentos, { tipo: "minijogo", descricao: resumo, valorCentavos: variacaoDinheiroCentavos }],
@@ -510,8 +521,8 @@ export function fecharMes(mes) {
   controle.cadeia.fechado = true;
   // A cesta do mês: abaixo da parte mínima, a saúde cai, dentro do teto do mês.
   const pedidaPelaCesta = saudePelaCesta(mes.comidaCompradaCentavos);
-  const variacaoSaudeDoMes = noTetoDoMes(mes.variacaoSaudeDoMes + pedidaPelaCesta);
-  const aplicadaPelaCesta = variacaoSaudeDoMes - mes.variacaoSaudeDoMes;
+  const pelaCesta = aplicarNoTeto(mes.saude, mes.variacaoSaudeDoMes, pedidaPelaCesta, noTetoDoMes, somarSaude);
+  const aplicadaPelaCesta = pelaCesta.aplicada;
   const cesta = {
     compradaCentavos: mes.comidaCompradaCentavos,
     referenciaCentavos: CESTA_DE_REFERENCIA_CENTAVOS,
@@ -519,7 +530,7 @@ export function fecharMes(mes) {
     saudePedida: pedidaPelaCesta,
     saude: aplicadaPelaCesta,
   };
-  const fechado = { ...mes, saude: somarSaude(mes.saude, aplicadaPelaCesta), variacaoSaudeDoMes };
+  const fechado = { ...mes, saude: pelaCesta.valor, variacaoSaudeDoMes: pelaCesta.doMes };
   return congelar(montarBalanco(fechado, fecharNegativo(fechado), cesta));
 }
 

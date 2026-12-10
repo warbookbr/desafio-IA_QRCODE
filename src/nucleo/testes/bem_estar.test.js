@@ -147,3 +147,35 @@ describe("bem-estar pelos resultados", () => {
     expect([seguinte.bemEstar, seguinte.variacaoBemEstarDoMes]).toEqual([76, -2]);
   });
 });
+
+describe("o teto do mês conta só o que entrou de fato (revisão do PR #20, achado 4)", () => {
+  it("com o medidor em 100, dois +10 não gastam o teto e o mês não cai mais de 20", () => {
+    let mes = iniciarMes(inicio({ bemEstar: 100 }));
+    for (const v of [10, 10, -10, -10, -10, -10]) mes = ok(aplicarResultado(mes, resultado(v)));
+    expect(mes.resultados.slice(2).map((r) => r.variacaoBemEstarAplicada)).toEqual([-10, -10, 0, 0]);
+    const b = fecharMes(mes);
+    expect(b.variacaoBemEstarDoMes).toBe(-LIMITE_VARIACAO_BEM_ESTAR_MES);
+    expect(b.bemEstarFinal).toBe(b.bemEstarInicial - LIMITE_VARIACAO_BEM_ESTAR_MES);
+  });
+
+  it("perto de 100, o +10 aplica só o que cabe na escala e o resto aparece como cortado", () => {
+    const mes = iniciarMes(inicio({ bemEstar: 95 }));
+    const antes = mes.bemEstar;
+    expect(antes).toBeGreaterThan(90);
+    const depois = ok(aplicarResultado(mes, resultado(10)));
+    expect(depois.bemEstar).toBe(100);
+    expect(depois.resultados[0]).toMatchObject({ variacaoBemEstar: 10, variacaoBemEstarAplicada: 100 - antes });
+    expect(depois.variacaoBemEstarDoMes).toBe(mes.variacaoBemEstarDoMes + 100 - antes);
+    expect(fecharMes(depois).bemEstarCortadoPeloTeto).toBe(10 - (100 - antes));
+  });
+
+  it("com o medidor em 0, dois -10 não gastam o teto e o mês não sobe mais de 20", () => {
+    let mes = iniciarMes(inicio({ bemEstar: 0 }));
+    const comeco = mes.bemEstar;
+    for (const v of [-10, -10, 10, 10, 10, 10]) mes = ok(aplicarResultado(mes, resultado(v)));
+    const b = fecharMes(mes);
+    expect(b.bemEstarFinal - b.bemEstarInicial).toBe(b.variacaoBemEstarDoMes);
+    expect(b.variacaoBemEstarDoMes).toBe(LIMITE_VARIACAO_BEM_ESTAR_MES);
+    expect(b.bemEstarFinal).toBeLessThanOrEqual(comeco + LIMITE_VARIACAO_BEM_ESTAR_MES);
+  });
+});

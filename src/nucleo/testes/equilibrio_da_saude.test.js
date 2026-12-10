@@ -186,3 +186,33 @@ describe("cesta abaixo de 70% tira saúde (critério 8)", () => {
     expect(fecharMes(iniciarMes(inicio({ saude: 3 }))).saudeFinal).toBe(0);
   });
 });
+
+describe("o teto do mês conta só a saúde que entrou de fato (revisão do PR #20, achado 4)", () => {
+  it("com saúde 100, dois +10 não gastam o teto e o mês não cai mais de 20", () => {
+    let mes = cheia(iniciarMes(inicio({ saude: 100 })));
+    for (const v of [10, 10, -10, -10, -10, -10]) mes = ok(aplicarResultado(mes, compras(100, v)));
+    expect(mes.resultados.map((r) => r.variacaoSaudeAplicada)).toEqual([0, 0, 0, -10, -10, 0, 0]);
+    const b = fecharMes(mes);
+    expect(b).toMatchObject({ saudeFinal: 80, variacaoSaudeDoMes: -20 });
+  });
+
+  it("com saúde 0, dois -10 não gastam o teto e o mês não sobe mais de 20", () => {
+    let mes = cheia(iniciarMes(inicio({ saude: 0 })));
+    for (const v of [-10, -10, 10, 10, 10, 10]) mes = ok(aplicarResultado(mes, compras(100, v)));
+    const b = fecharMes(mes);
+    expect(b).toMatchObject({ saudeFinal: 20, variacaoSaudeDoMes: 20 });
+  });
+
+  it("com saúde 95, o +10 aplica 5 e o resto aparece como cortado", () => {
+    const mes = ok(aplicarResultado(cheia(iniciarMes(inicio({ saude: 95 }))), compras(100, 10)));
+    expect(mes.resultados.at(-1).variacaoSaudeAplicada).toBe(5);
+    expect(mes.variacaoSaudeDoMes).toBe(5);
+    expect(fecharMes(mes)).toMatchObject({ saudeFinal: 100, saudeCortadaPeloTeto: 5 });
+  });
+
+  it("a cesta do fechamento também: em saúde 0, o que ela pede não ocupa o teto", () => {
+    const b = fecharMes(iniciarMes(inicio({ saude: 0 })));
+    expect(b).toMatchObject({ saudeFinal: 0, variacaoSaudeDoMes: 0 });
+    expect(b.cestaDoMes).toMatchObject({ saudePedida: -10, saude: 0 });
+  });
+});
