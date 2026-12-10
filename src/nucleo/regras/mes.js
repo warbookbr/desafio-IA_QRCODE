@@ -22,6 +22,22 @@ const validarInicio = criarValidacao(
 const esquemaValor = objeto({ nome: texto({ maximo: 120 }), valorCentavos: centavos({ minimo: 0 }), origem: texto() });
 const validarValores = criarValidacao("valoresDoMes", objeto({ renda: esquemaValor, contas: lista(esquemaValor) }));
 
+// Controle de cada mês, fora do objeto congelado (WeakMap: some com o mês).
+// Todas as versões de um mês (a de iniciarMes e as de cada aplicarResultado)
+// dividem a mesma "cadeia": fechada por fecharMes, com os resultados já
+// aplicados. Uma aplicação é identificada pelo próprio objeto do resultado: o
+// mesmo objeto não entra duas vezes no mesmo mês (cada partida de um minijogo
+// gera um objeto novo, como a cópia que o registro devolve). E cada versão do
+// mês recebe um resultado só: o mês segue em linha, sem dois balanços.
+const controles = new WeakMap();
+
+function controleDe(mes) {
+  return mes !== null && typeof mes === "object" ? controles.get(mes) : undefined;
+}
+
+const MES_DESCONHECIDO = "Mês desconhecido: use o mês devolvido por iniciarMes ou pela última aplicação de resultado.";
+const SO_O_MAIS_RECENTE = "Este mês já recebeu um resultado: use o mês mais recente, o devolvido pela última aplicação.";
+
 /** Congela o objeto e tudo o que ele contém. */
 function congelar(valor) {
   if (valor !== null && typeof valor === "object" && !Object.isFrozen(valor)) {
@@ -29,6 +45,11 @@ function congelar(valor) {
     Object.freeze(valor);
   }
   return valor;
+}
+
+function registrar(mes, cadeia) {
+  controles.set(mes, { cadeia, usado: false });
+  return mes;
 }
 
 /** Começo da partida: mês 1, sem saldo, com a saúde e a energia iniciais. */
@@ -69,7 +90,7 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
   if (!Number.isSafeInteger(saldoDepois)) {
     throw new RangeError(`Início do mês inválido: o saldo ficaria grande demais para ser exato em centavos (${saldoDepois}).`);
   }
-  return congelar({
+  return registrar(congelar({
     mes,
     semente,
     saldoInicialCentavos: saldoCentavos,
@@ -82,7 +103,7 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
     lancamentos,
     resultados: [],
     variacaoSaudeDoMes: 0,
-  });
+  }), { fechado: false, aplicados: new WeakSet() });
 }
 
 /** Estado que o núcleo entrega ao minijogo, no formato do contrato (validado e congelado). */
@@ -104,6 +125,16 @@ export function estadoParaMinijogo(mes) {
  * mês novo ou `{ ok: false, erros }`; com `ok: false` o mês não muda.
  */
 export function aplicarResultado(mes, resultado) {
+  const controle = controleDe(mes);
+  if (!controle) return { ok: false, erros: [MES_DESCONHECIDO] };
+  if (controle.cadeia.fechado) {
+    return { ok: false, erros: [`O mês ${mes.mes} já foi fechado: o resultado precisa ir para o mês seguinte.`] };
+  }
+  if (controle.usado) return { ok: false, erros: [SO_O_MAIS_RECENTE] };
+  const ehObjeto = resultado !== null && typeof resultado === "object";
+  if (ehObjeto && controle.cadeia.aplicados.has(resultado)) {
+    return { ok: false, erros: [`Este resultado já foi aplicado no mês ${mes.mes}; cada partida conta uma vez só.`] };
+  }
   const validado = validarResultado(resultado);
   if (!validado.ok) return { ok: false, erros: validado.erros };
   const { minijogo, variacaoDinheiroCentavos, variacaoSaude, resumo } = validado.valor;
@@ -115,21 +146,31 @@ export function aplicarResultado(mes, resultado) {
   // na ordem em que os resultados chegam; o que passa é cortado.
   const variacaoSaudeDoMes = Math.min(LIMITE_VARIACAO_SAUDE_MES, Math.max(-LIMITE_VARIACAO_SAUDE_MES, mes.variacaoSaudeDoMes + variacaoSaude));
   const variacaoSaudeAplicada = variacaoSaudeDoMes - mes.variacaoSaudeDoMes;
+  controle.usado = true;
+  if (ehObjeto) controle.cadeia.aplicados.add(resultado);
   return {
     ok: true,
-    mes: congelar({
+    mes: registrar(congelar({
       ...mes,
       saldoCentavos,
       saude: somarSaude(mes.saude, variacaoSaudeAplicada),
       variacaoSaudeDoMes,
       lancamentos: [...mes.lancamentos, { tipo: "minijogo", descricao: resumo, valorCentavos: variacaoDinheiroCentavos }],
       resultados: [...mes.resultados, { minijogo, variacaoDinheiroCentavos, variacaoSaude, variacaoSaudeAplicada, resumo }],
-    }),
+    }), controle.cadeia),
   };
 }
 
-/** Fecha o mês e devolve o balanço (formato em balanco.js). */
+/**
+ * Fecha o mês e devolve o balanço (formato em balanco.js). Depois disso, o mês
+ * (todas as versões dele) recusa resultados. Fechar de novo devolve o mesmo balanço.
+ * Lança erro para um mês desconhecido ou que não é o mais recente.
+ */
 export function fecharMes(mes) {
+  const controle = controleDe(mes);
+  if (!controle) throw new Error(MES_DESCONHECIDO);
+  if (controle.usado) throw new Error(SO_O_MAIS_RECENTE);
+  controle.cadeia.fechado = true;
   return congelar(montarBalanco(mes));
 }
 

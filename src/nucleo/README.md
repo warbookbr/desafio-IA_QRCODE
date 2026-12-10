@@ -49,8 +49,10 @@ Regras puras em `regras/`, valores e justificativas no [plano da etapa 2](planos
 2. `iniciarMes(inicio)`: o saldo anterior recebe a renda (R$ 3.000,00) e paga as contas fixas (R$ 1.595,00: aluguel, energia, água, gás, internet e celular, transporte); cada movimento vira um lançamento. Início inválido lança `RangeError` com mensagem em português.
 3. `estadoParaMinijogo(mes)`: o estado do contrato, com uma semente própria do mês (`sementeDoMes`).
 4. `aplicarResultado(mes, resultado)`: valida pelo contrato e devolve `{ ok: true, mes }` com saldo e saúde novos (a saúde fica entre 0 e 100, e a soma das variações do mês em ±20: o que passa é cortado e aparece no balanço) ou `{ ok: false, erros }`, sem mudar o mês.
-5. `fecharMes(mes)`: o balanço (renda, contas, gastos, ganhos, saldo final e situação, saúde e faixa, o que mais pesou, resumos e lançamentos).
+5. `fecharMes(mes)`: fecha o mês e devolve o balanço (renda, contas, gastos, ganhos, saldo final e situação, saúde e faixa, o que mais pesou, resumos e lançamentos).
 6. `inicioDoProximoMes(balanco)`: o mês seguinte herda saldo, saúde e energia. Saldo negativo e saúde 0 não encerram o jogo.
+
+O mês segue em linha: cada versão do mês recebe um resultado só (o próximo vai para o mês devolvido), um mês fechado recusa resultados em qualquer versão e o mesmo resultado não é aplicado duas vezes. A aplicação é identificada pelo próprio objeto do resultado (cada partida gera um objeto novo, como a cópia que o registro devolve); o controle fica num `WeakMap` em `regras/mes.js`, fora do mês congelado, e um mês que não veio de `iniciarMes` ou `aplicarResultado` é recusado.
 
 Faixas de saúde: 0 a 39 ruim, 40 a 69 regular, 70 a 100 boa. Tudo o que as regras devolvem é congelado.
 

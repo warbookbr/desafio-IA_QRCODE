@@ -177,6 +177,47 @@ describe("teto de saúde por mês", () => {
   });
 });
 
+describe("mês fechado e resultado repetido", () => {
+  it("depois de fechado, o mês recusa resultados com mensagem clara", () => {
+    const mes = aplicar(iniciarMes(inicio({ mes: 3 })), resultado());
+    const balanco = fecharMes(mes);
+    const aplicado = aplicarResultado(mes, resultado());
+    expect(aplicado.ok).toBe(false);
+    expect(aplicado.erros[0]).toMatch(/mês 3 já foi fechado/);
+    expect(fecharMes(mes)).toEqual(balanco);
+  });
+
+  it("fechar vale para o mês inteiro: uma versão anterior do mesmo mês também recusa", () => {
+    const comeco = iniciarMes(inicio());
+    fecharMes(aplicar(comeco, resultado()));
+    expect(aplicarResultado(comeco, resultado()).erros[0]).toMatch(/já foi fechado/);
+  });
+
+  it("o mesmo resultado não é aplicado duas vezes no mesmo mês", () => {
+    const r = resultado();
+    const mes = aplicar(iniciarMes(inicio()), r);
+    const repetido = aplicarResultado(mes, r);
+    expect(repetido.ok).toBe(false);
+    expect(repetido.erros[0]).toMatch(/já foi aplicado/);
+    expect(aplicarResultado(mes, resultado()).ok).toBe(true);
+  });
+
+  it("um mês que já recebeu resultado não recebe outro: só o mais recente segue", () => {
+    const comeco = iniciarMes(inicio());
+    aplicar(comeco, resultado());
+    const outro = aplicarResultado(comeco, resultado({ variacaoDinheiroCentavos: -100000 }));
+    expect(outro.ok).toBe(false);
+    expect(outro.erros[0]).toMatch(/mais recente/);
+    expect(() => fecharMes(comeco)).toThrow(/mais recente/);
+  });
+
+  it("recusa um mês que não veio de iniciarMes nem de aplicarResultado", () => {
+    const copia = structuredClone(iniciarMes(inicio()));
+    expect(aplicarResultado(copia, resultado()).erros[0]).toMatch(/desconhecido/);
+    expect(() => fecharMes(copia)).toThrow(/desconhecido/);
+  });
+});
+
 describe("mês seguinte", () => {
   it("herda o saldo final, a saúde final e a energia, com o mês mais um", () => {
     const mes = aplicar(iniciarMes(inicio({ mes: 4, energia: 37 })), resultado());
