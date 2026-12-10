@@ -28,7 +28,7 @@ export const MARCAS_BARRADAS = Object.freeze([
   "Nicolini", "Nissin", "Cup Noodles", "Oderich", "Oetker", "Dr. Oetker", "Olé",
   "Pacokinha", "Palatinho", "Palu", "Panine", "Perdigão",
   "Pien", "Piloti", "Pinati", "Piracanjuba", "Ponche Verde", "President", "Primo Palato",
-  "Pullman", "Qualicau", "Qualicoco", "Qualy", "Rabaiolli", "Sabadin",
+  "Pullman", "Qualicau", "Qualicoco", "Qualy", "Rabaiolli", "S-Instant", "Pink Lady", "Sabadin",
   "Sazón", "Saziare", "Senhor do Malte",
   "Sonho de Valsa", "Soya", "Sprite", "Stiksy", "Sukita", "Tang", "Tebaldi",
   "Tortuguita", "Três Oliveiras", "Tricks", "Trink", "Água Pedra", "Weinmann", "Yoki",

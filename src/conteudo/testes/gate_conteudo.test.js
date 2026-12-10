@@ -29,6 +29,11 @@ describe("procurarMarcas (critério 3)", () => {
     expect(procurarMarcas("Beba água pedra")).toEqual(["Água Pedra"]);
   });
 
+  it("acha o nome comercial do fermento da fonte, com e sem hífen", () => {
+    expect(procurarMarcas("FERMENTO S-INSTANT 125G SECO")).toEqual(["S-Instant"]);
+    expect(procurarMarcas("fermento sinstant")).toEqual(["S-Instant"]);
+  });
+
   it("acha marca colada a número", () => {
     expect(procurarMarcas("sabão omo5kg")).toEqual(["Omo"]);
     expect(procurarMarcas("OMO1L")).toEqual(["Omo"]);
