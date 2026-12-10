@@ -68,6 +68,25 @@ describe("verificarPlanos", () => {
     expect(problemas[0].mensagem).toMatch(mensagem);
   });
 
+  // Revisão do PR #4, achado 8: "quando" ou "então" no título em negrito, ou
+  // antes do "dado", não atrapalham; a busca segue a ordem a partir da palavra anterior.
+  it.each([
+    "1. **Saldo quando a conta vence.** Dado um mês com contas, quando o mês fecha, então o saldo desconta as contas.",
+    "1. **E então o balanço.** Dado um mês, quando ele fecha, então aparece o balanço.",
+    "1. **Dado repetido.** Dado um mês em que, quando chove, a feira fecha, e dado o saldo, quando o mês fecha, então aparece o balanço.",
+  ])("aceita %j", (criterio) => {
+    escrever("src/minijogos/x/planos/2026-12-11_etapa-1_titulo.md", plano(`## Critérios de aceite\n\n${criterio}\n\n`));
+    expect(verificarPlanos(raiz)).toEqual([]);
+  });
+
+  it("recusa quando o \"dado\" só aparece no título em negrito", () => {
+    escrever(
+      "src/minijogos/x/planos/2026-12-11_etapa-1_titulo.md",
+      plano("## Critérios de aceite\n\n1. **Dado viciado.** Quando o mês fecha, então aparece o balanço.\n\n"),
+    );
+    expect(verificarPlanos(raiz)).toHaveLength(1);
+  });
+
   it("confere também os planos das frentes em docs/frentes/planos/", () => {
     escrever("docs/frentes/planos/2026-12-12_etapa-1_sons.md", plano(""));
     expect(verificarPlanos(raiz).map((p) => p.plano)).toEqual(["docs/frentes/planos/2026-12-12_etapa-1_sons.md"]);

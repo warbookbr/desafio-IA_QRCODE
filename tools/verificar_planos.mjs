@@ -2,7 +2,8 @@
 // Plano ativo é todo .md direto numa pasta planos/ (de qualquer módulo ou de
 // docs/frentes/), fora de planos/concluidos/ e sem contar um README.md. Ele
 // precisa da seção "## Critérios de aceite" com ao menos um item numerado, e
-// cada item traz "dado" (ou dada, dados, dadas), "quando" e "então", nessa ordem.
+// cada item traz "dado" (ou dada, dados, dadas), "quando" e "então", nessa ordem,
+// depois do título em negrito.
 // Uso: node tools/verificar_planos.mjs [raiz]
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -44,11 +45,20 @@ function criterios(texto) {
   return itens;
 }
 
+/**
+ * "dado", "quando" e "então" em ordem: cada palavra é procurada a partir do fim
+ * da anterior, começando depois do título em negrito (**Título.**), que pode
+ * conter qualquer uma delas.
+ */
 function temFormato(texto) {
-  const dado = texto.search(DADO);
-  const quando = texto.search(QUANDO);
-  const entao = texto.search(ENTAO);
-  return dado !== -1 && quando > dado && entao > quando;
+  const titulo = texto.match(/^\s*\*\*.*?\*\*/);
+  let posicao = titulo ? titulo[0].length : 0;
+  for (const palavraProcurada of [DADO, QUANDO, ENTAO]) {
+    const achada = texto.slice(posicao).match(palavraProcurada);
+    if (!achada) return false;
+    posicao += achada.index + achada[0].length;
+  }
+  return true;
 }
 
 /** Problemas dos planos ativos: { plano, mensagem }. */
