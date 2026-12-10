@@ -29,7 +29,15 @@ beforeAll(async () => {
 </body></html>`,
   );
   try {
-    const { stdout, stderr } = await promisify(execFile)(process.execPath, [SCRIPT, "--pasta", pasta, "--saida", saida]);
+    const { stdout, stderr } = await promisify(execFile)(process.execPath, [
+      SCRIPT,
+      "--pasta",
+      pasta,
+      "--saida",
+      saida,
+      "--espera",
+      "2000",
+    ]);
     resultado = { codigo: 0, saida: stdout + stderr };
   } catch (erro) {
     resultado = { codigo: erro.code, saida: erro.stdout + erro.stderr };

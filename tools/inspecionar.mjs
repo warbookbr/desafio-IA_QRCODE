@@ -2,7 +2,7 @@
 // celular e sem WebGL), salva screenshots, lista erros do console e requisições
 // com falha e confere a tela de carregamento, a cena e a mensagem sem WebGL.
 // Sai com código 1 se houver qualquer problema.
-// Uso: node tools/inspecionar.mjs [--pasta dist] [--saida inspecao]
+// Uso: node tools/inspecionar.mjs [--pasta dist] [--saida inspecao] [--espera ms]
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Chromium já instalado no ambiente dos agentes; no CI, o do Playwright.
 const CHROMIUM_LOCAL = "/opt/pw-browsers/chromium";
 const ARGS_SEM_WEBGL = ["--disable-webgl", "--disable-webgl2", "--disable-3d-apis"];
-const ESPERA_MS = 15_000;
+const ESPERA_PADRAO_MS = 15_000;
 
 const { defaultBrowserType: _tipo, ...IPHONE } = devices["iPhone 15"];
 const CENARIOS = [
@@ -57,7 +57,7 @@ function observar(pagina, problemas) {
 
 // Segura os scripts até ver a tela de carregamento, para provar que ela aparece
 // antes da cena ficar pronta (critério 3).
-async function conferirCarregamento(pagina, url, problemas) {
+async function conferirCarregamento(pagina, url, problemas, espera) {
   let liberar;
   const liberado = new Promise((resolver) => (liberar = resolver));
   await pagina.route("**/*.js", async (rota) => {
@@ -66,7 +66,7 @@ async function conferirCarregamento(pagina, url, problemas) {
   });
   await pagina.goto(url, { waitUntil: "commit" });
   try {
-    await pagina.locator("#carregando").waitFor({ state: "visible", timeout: 5_000 });
+    await pagina.locator("#carregando").waitFor({ state: "visible", timeout: Math.min(espera, 5_000) });
   } catch {
     problemas.push("a tela de carregamento (#carregando) não apareceu antes da cena");
   }
@@ -74,17 +74,17 @@ async function conferirCarregamento(pagina, url, problemas) {
   await pagina.unrouteAll({ behavior: "wait" });
 }
 
-async function esperarEstado(pagina, estado) {
+async function esperarEstado(pagina, estado, espera) {
   try {
-    await pagina.waitForSelector(`html[data-estado="${estado}"]`, { timeout: ESPERA_MS });
+    await pagina.waitForSelector(`html[data-estado="${estado}"]`, { timeout: espera });
     return true;
   } catch {
     return false;
   }
 }
 
-async function conferirCena(pagina, problemas) {
-  if (!(await esperarEstado(pagina, "pronta"))) {
+async function conferirCena(pagina, problemas, espera) {
+  if (!(await esperarEstado(pagina, "pronta", espera))) {
     problemas.push('a cena não desenhou o primeiro quadro (html[data-estado="pronta"] não apareceu)');
     return;
   }
@@ -92,8 +92,8 @@ async function conferirCena(pagina, problemas) {
   if (!(await pagina.locator("canvas").isVisible())) problemas.push("a cena (canvas) não está visível");
 }
 
-async function conferirSemWebgl(pagina, problemas) {
-  if (!(await esperarEstado(pagina, "sem-webgl"))) {
+async function conferirSemWebgl(pagina, problemas, espera) {
+  if (!(await esperarEstado(pagina, "sem-webgl", espera))) {
     problemas.push('sem WebGL, a página não mostrou o aviso (html[data-estado="sem-webgl"] não apareceu)');
     return;
   }
@@ -104,14 +104,15 @@ async function conferirSemWebgl(pagina, problemas) {
   if ((await pagina.locator("canvas").count()) > 0) problemas.push("sem WebGL, a página ainda criou um canvas");
 }
 
-async function inspecionarCenario(navegador, cenario, url, saida) {
+async function inspecionarCenario(navegador, cenario, { url, saida, espera }) {
   const problemas = [];
   const contexto = await navegador.newContext(cenario.contexto);
   const pagina = await contexto.newPage();
   observar(pagina, problemas);
   try {
-    await conferirCarregamento(pagina, url, problemas);
-    await (cenario.webgl ? conferirCena(pagina, problemas) : conferirSemWebgl(pagina, problemas));
+    await conferirCarregamento(pagina, url, problemas, espera);
+    const conferir = cenario.webgl ? conferirCena : conferirSemWebgl;
+    await conferir(pagina, problemas, espera);
     await pagina.waitForTimeout(500); // pega erros que chegam logo depois do primeiro quadro
     await pagina.screenshot({ path: join(saida, `${cenario.nome}.png`) });
   } catch (erro) {
@@ -122,7 +123,7 @@ async function inspecionarCenario(navegador, cenario, url, saida) {
   return { cenario: cenario.nome, problemas };
 }
 
-export async function inspecionar({ pasta, saida }) {
+export async function inspecionar({ pasta, saida, espera = ESPERA_PADRAO_MS }) {
   mkdirSync(saida, { recursive: true });
   const { servidor, url } = await servir(pasta);
   const executablePath = caminhoDoChromium();
@@ -132,7 +133,7 @@ export async function inspecionar({ pasta, saida }) {
       const navegador = await chromium.launch({ executablePath, args: comWebgl ? [] : ARGS_SEM_WEBGL });
       try {
         for (const cenario of CENARIOS.filter((c) => c.webgl === comWebgl)) {
-          resultados.push(await inspecionarCenario(navegador, cenario, url, saida));
+          resultados.push(await inspecionarCenario(navegador, cenario, { url, saida, espera }));
         }
       } finally {
         await navegador.close();
@@ -146,14 +147,17 @@ export async function inspecionar({ pasta, saida }) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { values } = parseArgs({ options: { pasta: { type: "string" }, saida: { type: "string" } } });
+  const { values } = parseArgs({
+    options: { pasta: { type: "string" }, saida: { type: "string" }, espera: { type: "string" } },
+  });
   const pasta = resolve(values.pasta ?? join(RAIZ, "dist"));
   const saida = resolve(values.saida ?? join(RAIZ, "inspecao"));
   if (!existsSync(join(pasta, "index.html"))) {
     console.error(`Inspeção: ${pasta}/index.html não existe. Rode \`npm run build\` antes.`);
     process.exit(1);
   }
-  const resultados = await inspecionar({ pasta, saida });
+  const espera = values.espera ? Number(values.espera) : ESPERA_PADRAO_MS;
+  const resultados = await inspecionar({ pasta, saida, espera });
   let total = 0;
   for (const { cenario, problemas } of resultados) {
     total += problemas.length;
