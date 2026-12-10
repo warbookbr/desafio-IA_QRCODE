@@ -1,0 +1,51 @@
+# Plano: Evals, etapa 1: histórico dos evals
+
+**Status:** Em andamento
+**Frente:** Evals · **Etapa:** 1
+
+## Objetivo
+
+Um comando, `npm run evals`, roda os evals de cada módulo (hoje só os robôs do mês; depois os robôs de cada minijogo) e guarda o resultado de cada rodada em `evals/historico.jsonl`, uma linha por rodada. O relatório `evals/RELATORIO.md` mostra a evolução de cada métrica e aponta o que piorou em relação à rodada anterior. Os gates conferem, sem gravar nada, que toda métrica está dentro do limite que o próprio módulo declara. Determinístico (semente fixa), sem internet e rápido.
+
+## Critérios de aceite
+
+1. **Formato do histórico.** Dado o arquivo `evals/historico.jsonl`, quando o executor o lê, então cada linha é um objeto JSON com `versao` (1), `data` (ISO 8601), `commit` (40 caracteres hexadecimais), `alterado` (booleano: havia mudança fora de `evals/` sem commit), `semente` (inteiro), `ok` (booleano) e `modulos`, com cada métrica `{ valor, minimo, maximo, melhor }`; e uma linha que não é JSON, que tem campo faltando, a mais ou de tipo errado é recusada com o número da linha e o campo.
+2. **Rodada reproduzível.** Dados a mesma semente e o mesmo commit, quando a rodada é feita duas vezes, então os módulos e as métricas são idênticos (só a data muda); e com outra semente, então as métricas dos robôs do mês mudam.
+3. **Regressão apontada.** Dadas duas rodadas seguidas, quando uma métrica com direção (`melhor`: `"maior"` ou `"menor"`) piora, então o relatório e a saída do comando marcam a regressão com o valor anterior e o novo; e quando uma métrica aparece, some ou tem o limite afrouxado (mínimo menor ou máximo maior), então isso também é apontado.
+4. **Módulo novo sem mudar o executor.** Dado um arquivo novo `src/<módulo>/robos/eval.js` que exporta `avaliar({ semente })`, quando o executor roda, então o módulo entra na rodada com o nome da pasta, sem nenhuma mudança no executor; e quando o `avaliar` devolve algo fora do formato (valor que não é número finito, limite trocado, nome de métrica inválido) ou lança erro, então a rodada reprova citando o módulo e o problema.
+5. **Métrica fora do limite reprova.** Dada uma métrica com valor abaixo do `minimo` ou acima do `maximo` declarado pelo módulo, quando a conferência roda (`node tools/evals.mjs --conferir`, dentro de `npm run gates`), então ela sai com código 1 e cita o módulo, a métrica, o valor e o limite; e dentro do limite, então sai com código 0.
+6. **O CI só confere.** Dada a conferência dos gates, quando ela roda (no CI ou local), então nada é gravado em `evals/`; ela recusa um histórico fora do formato e um relatório que não bate com o histórico; e só `npm run evals`, rodado de propósito, acrescenta uma linha e regenera o relatório.
+7. **Eval do núcleo pelos robôs que já existem.** Dados os robôs do mês (`src/nucleo/robos/robos_do_mes.js`), quando o eval do núcleo (`src/nucleo/robos/eval.js`) roda com a semente padrão, então ele só chama `ROBOS_DO_MES` e `jogarMeses`, sem regra nova, devolve as métricas do equilíbrio do mês (os mesmos invariantes do teste dos robôs: gastador negativo, equilibrado nunca negativo, poupador positivo, ordem dos saldos médios e saúde do gastador abaixo) com limites declarados por ele, e todas ficam dentro dos limites.
+
+## Decisões
+
+- **Interface por convenção.** Todo `src/**/robos/eval.js` é um eval. O módulo é o caminho entre `src/` e `/robos` (`nucleo`, `minijogos/corrida-do-carrinho`). O arquivo exporta `avaliar({ semente })`, que devolve (ou promete) `{ metricas }`: um objeto `nome → { valor, minimo?, maximo?, melhor?, descricao }`. Nome em minúsculas com `_`; `valor` número finito; `minimo` e `maximo` opcionais (limites inclusivos, `minimo <= maximo`); `melhor` diz para que lado a métrica melhora e é o que define regressão. Sem `melhor`, a métrica só é acompanhada.
+- **Limites vêm do módulo, em forma de proporção e diferença.** O núcleo está em correção em paralelo e os números do mês podem mudar. Por isso o eval do núcleo declara limites que não dependem dos valores de renda e contas: frações de sementes (o gastador fecha negativo em 100% delas) e diferenças (saldo médio do poupador menos o do equilibrado acima de zero). Os saldos e a saúde média entram como métricas sem limite, só para acompanhar a evolução.
+- **O CI só confere, não grava.** Gravar no CI faria o histórico crescer a cada push, sem commit que o guarde, e duas branches brigariam pelo mesmo arquivo. A rodada que entra no histórico é a feita por quem mexeu no jogo, com `npm run evals`, e vai no commit dela. A conferência dos gates roda os evals e compara com a última rodada guardada só para mostrar na saída.
+- **Regressão aponta, limite barra.** Uma métrica que piora sem sair do limite pode ser uma troca consciente (o núcleo mudou um valor); ela aparece no relatório e na saída, e quem decide é a revisão. O que barra é sair do limite declarado. Afrouxar um limite aparece no relatório, para a revisão ver (regra 11 do `AGENTS.md`).
+- **Semente padrão 1**, a mesma do teste dos robôs (sementes 1 a 50); `--semente N` troca. O commit é o `HEAD`; `alterado` marca a rodada feita com mudanças fora de `evals/` sem commit, que não é reproduzível pelo commit.
+- **Relatório sem hora de geração:** ele é função só do histórico, para a conferência poder exigir que bata com ele. Mostra as últimas 10 rodadas de cada módulo.
+
+## Como fazer
+
+1. Teste que falha primeiro em `tests/unidade/evals.test.js`, com raízes temporárias que têm módulos de eval falsos.
+2. `tools/evals.mjs`: descobre os evals, roda cada um com a semente, valida a saída, monta a rodada, valida o histórico, compara com a rodada anterior, gera o relatório e tem três modos: `npm run evals` (roda e grava), `npm run evals:relatorio` (só regenera o relatório) e `--conferir` (roda e confere, sem gravar; entra em `npm run gates`).
+3. `src/nucleo/robos/eval.js`: adaptador fino sobre `ROBOS_DO_MES` e `jogarMeses`; linha no `README.md` do núcleo.
+4. Primeira rodada em `evals/historico.jsonl` e `evals/RELATORIO.md`; linhas de `tools/evals.mjs` e `evals/` no `INDEX.md`; etapa em andamento em `docs/frentes/evals.md`.
+
+## Pronto quando
+
+- [ ] Cada critério de aceite tem teste.
+- [ ] Gates passando localmente e no CI.
+
+## Como cada critério é verificado
+
+| Critério | Teste |
+|---|---|
+| 1. Formato do histórico | `tests/unidade/evals.test.js` |
+| 2. Rodada reproduzível | `tests/unidade/evals.test.js` |
+| 3. Regressão apontada | `tests/unidade/evals.test.js` |
+| 4. Módulo novo sem mudar o executor | `tests/unidade/evals.test.js` |
+| 5. Métrica fora do limite reprova | `tests/unidade/evals.test.js` |
+| 6. O CI só confere | `tests/unidade/evals.test.js` |
+| 7. Eval do núcleo pelos robôs que já existem | `tests/unidade/evals.test.js` |
