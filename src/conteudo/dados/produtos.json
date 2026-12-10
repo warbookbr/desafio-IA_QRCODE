@@ -1,0 +1,559 @@
+{
+  "versao": 1,
+  "fonte": "Conjunto de avaliação do Monitor de NFC-e (tests/fixtures/avaliacao_itens_reais.csv na branch main), lido em 2026-12-10; categoria e grupo NOVA de lá, nome genérico revisado à mão",
+  "produtos": [
+    {
+      "id": "banana",
+      "nome": "Banana",
+      "categoria": "hortifruti",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "laranja",
+      "nome": "Laranja",
+      "categoria": "hortifruti",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "manga",
+      "nome": "Manga",
+      "categoria": "hortifruti",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "maca",
+      "nome": "Maçã",
+      "categoria": "hortifruti",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "morango",
+      "nome": "Morango",
+      "categoria": "hortifruti",
+      "grupoNova": "in_natura",
+      "unidade": "bandeja"
+    },
+    {
+      "id": "batata",
+      "nome": "Batata",
+      "categoria": "hortifruti",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "batata_doce",
+      "nome": "Batata-doce",
+      "categoria": "hortifruti",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "beterraba",
+      "nome": "Beterraba",
+      "categoria": "hortifruti",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "cebola",
+      "nome": "Cebola",
+      "categoria": "hortifruti",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "cenoura",
+      "nome": "Cenoura",
+      "categoria": "hortifruti",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "tomate",
+      "nome": "Tomate",
+      "categoria": "hortifruti",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "repolho",
+      "nome": "Repolho",
+      "categoria": "hortifruti",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "abobora",
+      "nome": "Abóbora cabotiá",
+      "categoria": "hortifruti",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "pepino",
+      "nome": "Pepino",
+      "categoria": "hortifruti",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "alho",
+      "nome": "Alho",
+      "categoria": "hortifruti",
+      "grupoNova": "in_natura",
+      "unidade": "pacote"
+    },
+    {
+      "id": "ovos",
+      "nome": "Ovos de galinha",
+      "categoria": "carnes_proteinas",
+      "grupoNova": "in_natura",
+      "unidade": "duzia"
+    },
+    {
+      "id": "peito_de_frango",
+      "nome": "Filé de peito de frango",
+      "categoria": "carnes_proteinas",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "coxa_de_frango",
+      "nome": "Coxa e sobrecoxa de frango",
+      "categoria": "carnes_proteinas",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "carne_moida",
+      "nome": "Carne moída",
+      "categoria": "carnes_proteinas",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "patinho",
+      "nome": "Patinho bovino",
+      "categoria": "carnes_proteinas",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "costela_suina",
+      "nome": "Costela suína",
+      "categoria": "carnes_proteinas",
+      "grupoNova": "in_natura",
+      "unidade": "kg"
+    },
+    {
+      "id": "figado_de_frango",
+      "nome": "Fígado de frango",
+      "categoria": "carnes_proteinas",
+      "grupoNova": "in_natura",
+      "unidade": "bandeja"
+    },
+    {
+      "id": "arroz_branco",
+      "nome": "Arroz branco",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "in_natura",
+      "unidade": "pacote"
+    },
+    {
+      "id": "lentilha",
+      "nome": "Lentilha",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "in_natura",
+      "unidade": "pacote"
+    },
+    {
+      "id": "farinha_de_trigo",
+      "nome": "Farinha de trigo",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "in_natura",
+      "unidade": "pacote"
+    },
+    {
+      "id": "farinha_de_mandioca",
+      "nome": "Farinha de mandioca",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "in_natura",
+      "unidade": "pacote"
+    },
+    {
+      "id": "macarrao",
+      "nome": "Macarrão com ovos",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "in_natura",
+      "unidade": "pacote"
+    },
+    {
+      "id": "leite",
+      "nome": "Leite integral",
+      "categoria": "laticinios_padaria",
+      "grupoNova": "in_natura",
+      "unidade": "litro"
+    },
+    {
+      "id": "agua_mineral",
+      "nome": "Água mineral",
+      "categoria": "bebidas",
+      "grupoNova": "in_natura",
+      "unidade": "garrafa"
+    },
+    {
+      "id": "agua_de_coco",
+      "nome": "Água de coco",
+      "categoria": "bebidas",
+      "grupoNova": "in_natura",
+      "unidade": "litro"
+    },
+    {
+      "id": "cafe",
+      "nome": "Café torrado e moído",
+      "categoria": "bebidas",
+      "grupoNova": "in_natura",
+      "unidade": "pacote"
+    },
+    {
+      "id": "erva_mate",
+      "nome": "Erva-mate",
+      "categoria": "bebidas",
+      "grupoNova": "in_natura",
+      "unidade": "pacote"
+    },
+    {
+      "id": "cha_de_camomila",
+      "nome": "Chá de camomila",
+      "categoria": "bebidas",
+      "grupoNova": "in_natura",
+      "unidade": "caixa"
+    },
+    {
+      "id": "acucar",
+      "nome": "Açúcar cristal",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "ingrediente_culinario",
+      "unidade": "pacote"
+    },
+    {
+      "id": "sal",
+      "nome": "Sal refinado",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "ingrediente_culinario",
+      "unidade": "pacote"
+    },
+    {
+      "id": "oleo_de_soja",
+      "nome": "Óleo de soja",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "ingrediente_culinario",
+      "unidade": "garrafa"
+    },
+    {
+      "id": "azeite",
+      "nome": "Azeite de oliva",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "ingrediente_culinario",
+      "unidade": "garrafa"
+    },
+    {
+      "id": "vinagre",
+      "nome": "Vinagre de maçã",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "ingrediente_culinario",
+      "unidade": "garrafa"
+    },
+    {
+      "id": "manteiga",
+      "nome": "Manteiga",
+      "categoria": "laticinios_padaria",
+      "grupoNova": "ingrediente_culinario",
+      "unidade": "pote"
+    },
+    {
+      "id": "fermento_biologico",
+      "nome": "Fermento biológico seco",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "ingrediente_culinario",
+      "unidade": "pacote"
+    },
+    {
+      "id": "extrato_de_tomate",
+      "nome": "Extrato de tomate",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "processado",
+      "unidade": "pote"
+    },
+    {
+      "id": "milho_em_conserva",
+      "nome": "Milho verde em conserva",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "processado",
+      "unidade": "pacote"
+    },
+    {
+      "id": "pepino_em_conserva",
+      "nome": "Pepino em conserva",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "processado",
+      "unidade": "pote"
+    },
+    {
+      "id": "azeitona",
+      "nome": "Azeitona verde",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "processado",
+      "unidade": "pacote"
+    },
+    {
+      "id": "sardinha",
+      "nome": "Sardinha em óleo",
+      "categoria": "carnes_proteinas",
+      "grupoNova": "processado",
+      "unidade": "lata"
+    },
+    {
+      "id": "queijo_mucarela",
+      "nome": "Queijo muçarela",
+      "categoria": "laticinios_padaria",
+      "grupoNova": "processado",
+      "unidade": "kg"
+    },
+    {
+      "id": "doce_de_leite",
+      "nome": "Doce de leite",
+      "categoria": "lanches_doces",
+      "grupoNova": "processado",
+      "unidade": "pote"
+    },
+    {
+      "id": "castanha_de_caju",
+      "nome": "Castanha de caju com sal",
+      "categoria": "lanches_doces",
+      "grupoNova": "processado",
+      "unidade": "pacote"
+    },
+    {
+      "id": "pao_caseiro_de_milho",
+      "nome": "Pão caseiro de milho",
+      "categoria": "laticinios_padaria",
+      "grupoNova": "processado",
+      "unidade": "kg"
+    },
+    {
+      "id": "refrigerante",
+      "nome": "Refrigerante",
+      "categoria": "bebidas",
+      "grupoNova": "ultraprocessado",
+      "unidade": "garrafa"
+    },
+    {
+      "id": "refresco_em_po",
+      "nome": "Refresco em pó",
+      "categoria": "bebidas",
+      "grupoNova": "ultraprocessado",
+      "unidade": "pacote"
+    },
+    {
+      "id": "achocolatado",
+      "nome": "Achocolatado em pó",
+      "categoria": "bebidas",
+      "grupoNova": "ultraprocessado",
+      "unidade": "lata"
+    },
+    {
+      "id": "biscoito_recheado",
+      "nome": "Biscoito recheado",
+      "categoria": "lanches_doces",
+      "grupoNova": "ultraprocessado",
+      "unidade": "pacote"
+    },
+    {
+      "id": "biscoito_salgado",
+      "nome": "Biscoito salgado",
+      "categoria": "lanches_doces",
+      "grupoNova": "ultraprocessado",
+      "unidade": "pacote"
+    },
+    {
+      "id": "salgadinho",
+      "nome": "Salgadinho de pacote",
+      "categoria": "lanches_doces",
+      "grupoNova": "ultraprocessado",
+      "unidade": "pacote"
+    },
+    {
+      "id": "bala_de_goma",
+      "nome": "Bala de goma",
+      "categoria": "lanches_doces",
+      "grupoNova": "ultraprocessado",
+      "unidade": "pacote"
+    },
+    {
+      "id": "chocolate",
+      "nome": "Chocolate em barra",
+      "categoria": "lanches_doces",
+      "grupoNova": "ultraprocessado",
+      "unidade": "unidade"
+    },
+    {
+      "id": "macarrao_instantaneo",
+      "nome": "Macarrão instantâneo",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "ultraprocessado",
+      "unidade": "unidade"
+    },
+    {
+      "id": "caldo_em_tablete",
+      "nome": "Caldo em tablete",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "ultraprocessado",
+      "unidade": "caixa"
+    },
+    {
+      "id": "tempero_pronto",
+      "nome": "Tempero pronto em pó",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "ultraprocessado",
+      "unidade": "pacote"
+    },
+    {
+      "id": "maionese",
+      "nome": "Maionese",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "ultraprocessado",
+      "unidade": "pote"
+    },
+    {
+      "id": "ketchup",
+      "nome": "Ketchup",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "ultraprocessado",
+      "unidade": "garrafa"
+    },
+    {
+      "id": "margarina",
+      "nome": "Margarina",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "ultraprocessado",
+      "unidade": "pote"
+    },
+    {
+      "id": "salsicha",
+      "nome": "Salsicha",
+      "categoria": "carnes_proteinas",
+      "grupoNova": "ultraprocessado",
+      "unidade": "pacote"
+    },
+    {
+      "id": "mortadela",
+      "nome": "Mortadela",
+      "categoria": "carnes_proteinas",
+      "grupoNova": "ultraprocessado",
+      "unidade": "pacote"
+    },
+    {
+      "id": "nuggets",
+      "nome": "Empanado de frango",
+      "categoria": "carnes_proteinas",
+      "grupoNova": "ultraprocessado",
+      "unidade": "pacote"
+    },
+    {
+      "id": "pizza_congelada",
+      "nome": "Pizza congelada",
+      "categoria": "lanches_doces",
+      "grupoNova": "ultraprocessado",
+      "unidade": "unidade"
+    },
+    {
+      "id": "iogurte",
+      "nome": "Iogurte de morango",
+      "categoria": "laticinios_padaria",
+      "grupoNova": "ultraprocessado",
+      "unidade": "unidade"
+    },
+    {
+      "id": "mistura_para_bolo",
+      "nome": "Mistura para bolo",
+      "categoria": "lanches_doces",
+      "grupoNova": "ultraprocessado",
+      "unidade": "pacote"
+    },
+    {
+      "id": "agua_sanitaria",
+      "nome": "Água sanitária",
+      "categoria": "limpeza_higiene",
+      "grupoNova": "nao_alimento",
+      "unidade": "garrafa"
+    },
+    {
+      "id": "detergente",
+      "nome": "Detergente",
+      "categoria": "limpeza_higiene",
+      "grupoNova": "nao_alimento",
+      "unidade": "garrafa"
+    },
+    {
+      "id": "sabao_liquido",
+      "nome": "Sabão líquido para roupa",
+      "categoria": "limpeza_higiene",
+      "grupoNova": "nao_alimento",
+      "unidade": "garrafa"
+    },
+    {
+      "id": "amaciante",
+      "nome": "Amaciante",
+      "categoria": "limpeza_higiene",
+      "grupoNova": "nao_alimento",
+      "unidade": "garrafa"
+    },
+    {
+      "id": "sabonete",
+      "nome": "Sabonete",
+      "categoria": "limpeza_higiene",
+      "grupoNova": "nao_alimento",
+      "unidade": "unidade"
+    },
+    {
+      "id": "creme_dental",
+      "nome": "Creme dental",
+      "categoria": "limpeza_higiene",
+      "grupoNova": "nao_alimento",
+      "unidade": "unidade"
+    },
+    {
+      "id": "papel_higienico",
+      "nome": "Papel higiênico",
+      "categoria": "limpeza_higiene",
+      "grupoNova": "nao_alimento",
+      "unidade": "pacote"
+    },
+    {
+      "id": "esponja",
+      "nome": "Esponja de louça",
+      "categoria": "limpeza_higiene",
+      "grupoNova": "nao_alimento",
+      "unidade": "pacote"
+    },
+    {
+      "id": "saco_para_congelar",
+      "nome": "Saco para congelar",
+      "categoria": "utilidades_outros",
+      "grupoNova": "nao_alimento",
+      "unidade": "pacote"
+    },
+    {
+      "id": "papel_aluminio",
+      "nome": "Papel-alumínio",
+      "categoria": "utilidades_outros",
+      "grupoNova": "nao_alimento",
+      "unidade": "unidade"
+    }
+  ]
+}
