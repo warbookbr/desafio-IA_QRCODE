@@ -1,0 +1,150 @@
+{
+  "versao": 1,
+  "descricao": "Compras de comida de um mês para a família do núcleo (dois adultos e uma criança), com os preços de referência de dezembro de 2026: arroz e feijão, carnes e ovos, leite e pão, 36 kg de frutas e legumes (400 g por pessoa por dia, OMS). Orçamento apertado, perto de 1,5 cesta básica do DIEESE.",
+  "itens": [
+    {
+      "id": "banana",
+      "quantidade": 9
+    },
+    {
+      "id": "laranja",
+      "quantidade": 8
+    },
+    {
+      "id": "repolho",
+      "quantidade": 3
+    },
+    {
+      "id": "abobora",
+      "quantidade": 3
+    },
+    {
+      "id": "cenoura",
+      "quantidade": 3
+    },
+    {
+      "id": "cebola",
+      "quantidade": 2
+    },
+    {
+      "id": "beterraba",
+      "quantidade": 2
+    },
+    {
+      "id": "pepino",
+      "quantidade": 1
+    },
+    {
+      "id": "tomate",
+      "quantidade": 3
+    },
+    {
+      "id": "manga",
+      "quantidade": 1
+    },
+    {
+      "id": "maca",
+      "quantidade": 1
+    },
+    {
+      "id": "arroz_branco",
+      "quantidade": 2
+    },
+    {
+      "id": "feijao",
+      "quantidade": 7
+    },
+    {
+      "id": "farinha_de_trigo",
+      "quantidade": 2
+    },
+    {
+      "id": "macarrao",
+      "quantidade": 4
+    },
+    {
+      "id": "farinha_de_mandioca",
+      "quantidade": 1
+    },
+    {
+      "id": "patinho",
+      "quantidade": 3
+    },
+    {
+      "id": "carne_moida",
+      "quantidade": 3
+    },
+    {
+      "id": "coxa_de_frango",
+      "quantidade": 5
+    },
+    {
+      "id": "peito_de_frango",
+      "quantidade": 2
+    },
+    {
+      "id": "ovos",
+      "quantidade": 4
+    },
+    {
+      "id": "sardinha",
+      "quantidade": 2
+    },
+    {
+      "id": "leite",
+      "quantidade": 16
+    },
+    {
+      "id": "pao_caseiro_de_milho",
+      "quantidade": 5
+    },
+    {
+      "id": "manteiga",
+      "quantidade": 2
+    },
+    {
+      "id": "queijo_mucarela",
+      "quantidade": 1
+    },
+    {
+      "id": "batata",
+      "quantidade": 5
+    },
+    {
+      "id": "alho",
+      "quantidade": 1
+    },
+    {
+      "id": "cafe",
+      "quantidade": 2
+    },
+    {
+      "id": "acucar",
+      "quantidade": 1
+    },
+    {
+      "id": "oleo_de_soja",
+      "quantidade": 2
+    },
+    {
+      "id": "sal",
+      "quantidade": 1
+    },
+    {
+      "id": "extrato_de_tomate",
+      "quantidade": 2
+    },
+    {
+      "id": "vinagre",
+      "quantidade": 1
+    },
+    {
+      "id": "biscoito_salgado",
+      "quantidade": 2
+    },
+    {
+      "id": "iogurte",
+      "quantidade": 4
+    }
+  ]
+}
