@@ -3,10 +3,15 @@
 // e devolve um objeto novo (quem congela é o mês).
 import { valorDasMelhorias } from "./casa.js";
 
+// emReais mora em dinheiro.js (núcleo 5, a casa também usa); continua exportado daqui.
+export { emReais } from "./dinheiro.js";
+
 /** Soma dos saldos dos planos de parcelamento das melhorias. */
 const parceladoDaCasa = (planos) => planos.reduce((soma, p) => soma + p.saldoCentavos, 0);
 import { faixaDoBemEstar } from "./bem_estar.js";
+import { emReais } from "./dinheiro.js";
 import { energiaPelaSaude } from "./consequencias.js";
+import { dividaNoLimiteCentavos } from "./dificuldade.js";
 import { faixaDaSaude } from "./saude.js";
 import { SEMANAS_DO_MES } from "./semanas.js";
 
@@ -23,13 +28,6 @@ function situacaoDoSaldo(saldo, fechamento) {
   return fechamento.foiParaOCartaoCentavos === 0 ? "coberto_pela_reserva" : "negativo";
 }
 
-/** Centavos em reais para o jogador: 123456 é "R$ 1.234,56". */
-export function emReais(centavos) {
-  const sinal = centavos < 0 ? "-" : "";
-  const absoluto = Math.abs(centavos);
-  const reais = String(Math.trunc(absoluto / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  return `${sinal}R$ ${reais},${String(absoluto % 100).padStart(2, "0")}`;
-}
 
 /** Uma frase que explica a situação do mês, inclusive quando a reserva foi usada. */
 function mensagemDaSituacao(situacao, saldo, fechamento) {
@@ -63,6 +61,10 @@ export function montarBalanco(mes, fechamento, cesta) {
   return {
     mes: mes.mes,
     semente: mes.semente,
+    dificuldade: mes.dificuldade,
+    limiteCartaoCentavos: mes.limiteCartaoCentavos,
+    // Depois do fechamento: o negativo que foi para o cartão também ocupa o limite.
+    limiteDisponivelCentavos: Math.max(0, mes.limiteCartaoCentavos - dividaNoLimiteCentavos({ ...mes, dividaCartaoCentavos: fechamento.foiParaOCartaoCentavos })),
     // A semana em que o mês fechou: as que faltavam passaram sem partidas.
     semana: mes.semana,
     resultadosPorSemana: Array.from({ length: SEMANAS_DO_MES }, (_, i) => mes.resultados.filter((r) => r.semana === i + 1).length),

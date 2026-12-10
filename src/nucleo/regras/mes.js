@@ -17,17 +17,21 @@ import { bemEstarNoComecoDoMes, somarBemEstar } from "./bem_estar.js";
 import { cobrarParcelasDaCasa, compraDeMelhoria, errosDasMelhorias, errosDosParcelamentos, vantagensDaCasa } from "./casa.js";
 import { CESTA_DE_REFERENCIA_CENTAVOS, cestaMinimaCentavos, ganhoDaRecuperacao, saudePelaCesta, valorDosItens } from "./equilibrio_da_saude.js";
 import { cobrarCartao, fecharNegativo, parcelaDoParcelamento, percentual, rendimentoDaReserva } from "./consequencias.js";
+import { dificuldadePeloId, valoresDoMesDaDificuldade } from "./dificuldade.js";
 import { energiaDasSemanas, SEMANAS_DO_MES } from "./semanas.js";
 import { somarSaude } from "./saude.js";
 import { VALORES_DAS_CONSEQUENCIAS } from "./valores_das_consequencias.js";
 import { BEM_ESTAR_INICIAL, VALORES_DO_BEM_ESTAR } from "./valores_do_bem_estar.js";
-import { ENERGIA_INICIAL, SAUDE_INICIAL, VALORES_DO_MES } from "./valores_do_mes.js";
+import { DIFICULDADE_PADRAO } from "./valores_da_dificuldade.js";
+import { ENERGIA_INICIAL, SAUDE_INICIAL } from "./valores_do_mes.js";
 
 const validarInicio = criarValidacao(
   "inicioDoMes",
   objeto({
     mes: inteiro({ minimo: 1 }),
     semente: inteiro(),
+    // A dificuldade da partida (núcleo 5); opcional no início, a normal.
+    dificuldade: texto({ maximo: 20 }),
     // O saldo que passa de um mês para o outro nunca é negativo: o negativo
     // vira dívida do cartão (dividaCartaoCentavos), que paga juros.
     saldoCentavos: centavos({ minimo: 0 }),
@@ -124,23 +128,30 @@ function registrar(mes, cadeia) {
   return mes;
 }
 
-/** Começo da partida: mês 1, sem saldo, reserva nem dívida, com a saúde e a energia iniciais. */
-export function iniciarPartida({ semente }) {
+/**
+ * Começo da partida: mês 1, sem dívida, com a saúde, a energia e o bem-estar
+ * iniciais, e o saldo, a reserva e a casa da dificuldade (a normal, sem
+ * saldo, reserva nem melhorias, se não for dita). Lança RangeError para uma
+ * dificuldade desconhecida.
+ */
+export function iniciarPartida({ semente, dificuldade = DIFICULDADE_PADRAO }) {
+  const d = dificuldadePeloId(dificuldade);
   return congelar({
     mes: 1,
     semente,
-    saldoCentavos: 0,
+    dificuldade,
+    saldoCentavos: d.saldoInicialCentavos,
     saude: SAUDE_INICIAL,
     energia: ENERGIA_INICIAL,
     bemEstar: BEM_ESTAR_INICIAL,
     quebradosSemConserto: 0,
-    reservaCentavos: 0,
+    reservaCentavos: d.reservaInicialCentavos,
     dividaCartaoCentavos: 0,
     parceladoCentavos: 0,
     parcelaCentavos: 0,
     dividaOriginalCentavos: 0,
     encargosCartaoCentavos: 0,
-    melhorias: [],
+    melhorias: [...d.melhoriasIniciais],
     parcelamentosDaCasa: [],
   });
 }
@@ -165,14 +176,22 @@ export function sementeDoMes(semente, mes) {
  * consequencias.js, cobrarCartao). Lança RangeError, com mensagem em português, se o início ou os valores
  * (renda e contas em centavos inteiros) forem inválidos.
  */
-export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
-  const validado = validarInicio({ melhorias: [], parcelamentosDaCasa: [], bemEstar: BEM_ESTAR_INICIAL, quebradosSemConserto: 0, ...inicio });
+export function iniciarMes(inicio, valoresDoMes = undefined) {
+  const padrao = { dificuldade: DIFICULDADE_PADRAO, melhorias: [], parcelamentosDaCasa: [], bemEstar: BEM_ESTAR_INICIAL, quebradosSemConserto: 0 };
+  const validado = validarInicio({ ...padrao, ...inicio });
   if (!validado.ok) throw new RangeError(`Início do mês inválido:\n${validado.erros.join("\n")}`);
-  const { mes, semente, saldoCentavos, saude, energia, bemEstar, quebradosSemConserto, reservaCentavos, melhorias, parcelamentosDaCasa, ...cartaoAntes } =
+  let limiteCartaoCentavos;
+  try {
+    limiteCartaoCentavos = dificuldadePeloId(validado.valor.dificuldade).limiteCartaoCentavos;
+  } catch (erro) {
+    throw new RangeError(`Início do mês inválido:\ninicioDoMes.dificuldade: ${erro.message}`, { cause: erro });
+  }
+  const { mes, semente, dificuldade, saldoCentavos, saude, energia, bemEstar, quebradosSemConserto, reservaCentavos, melhorias, parcelamentosDaCasa, ...cartaoAntes } =
     validado.valor;
   const errosCartao = [...errosDoCartao(cartaoAntes), ...errosDasMelhorias(melhorias), ...errosDosParcelamentos(parcelamentosDaCasa, melhorias)];
   if (errosCartao.length > 0) throw new RangeError(`Início do mês inválido:\n${errosCartao.join("\n")}`);
-  const valoresValidados = validarValores(valoresDoMes);
+  // Sem valores dados à mão, a renda da dificuldade e as contas de sempre.
+  const valoresValidados = validarValores(valoresDoMes ?? valoresDoMesDaDificuldade(dificuldade));
   if (!valoresValidados.ok) throw new RangeError(`Valores do mês inválidos:\n${valoresValidados.erros.join("\n")}`);
   const valores = valoresValidados.valor;
   const lancamentos = [
@@ -222,6 +241,8 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
   return registrar(congelar({
     mes,
     semente,
+    dificuldade,
+    limiteCartaoCentavos,
     semana: 1,
     saldoInicialCentavos: saldoCentavos,
     saldoCentavos: saldoDepois,
@@ -510,6 +531,7 @@ export function inicioDoProximoMes(balanco) {
   return congelar({
     mes: balanco.mes + 1,
     semente: balanco.semente,
+    dificuldade: balanco.dificuldade,
     saldoCentavos: balanco.saldoSeguinteCentavos,
     saude: balanco.saudeFinal,
     energia: balanco.energiaDoProximoMes,

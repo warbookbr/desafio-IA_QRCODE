@@ -3,6 +3,8 @@
 // planos de parcelamento de cada compra e o custo do parcelamento. Valores em
 // valores_da_casa.js; quem segue a linha do mês é mes.js. Plano da etapa 4 do núcleo.
 import { jurosDoParcelado, parcelaDoParcelamento, percentual } from "./consequencias.js";
+import { limiteDisponivelCentavos } from "./dificuldade.js";
+import { emReais } from "./dinheiro.js";
 import { VALORES_DAS_CONSEQUENCIAS } from "./valores_das_consequencias.js";
 import { CATALOGO_DA_CASA, FORMAS_DE_PAGAMENTO, TETOS_DA_CASA } from "./valores_da_casa.js";
 
@@ -177,6 +179,13 @@ export function compraDeMelhoria(mes, { id, forma }, catalogo = CATALOGO_DA_CASA
         saldoCentavos: mes.saldoCentavos - preco,
         lancamentos: [...mes.lancamentos, { tipo: "melhoria", descricao: `Compra à vista: ${melhoria.nome}`, valorCentavos: -preco }],
       },
+    };
+  }
+  // Parcelado: só o que cabe no limite do cartão que sobra (núcleo 5).
+  const disponivel = limiteDisponivelCentavos(mes);
+  if (preco > disponivel) {
+    return {
+      erros: [`${melhoria.nome} (${emReais(preco)}) passa do limite do cartão que sobra (${emReais(disponivel)} de ${emReais(mes.limiteCartaoCentavos)}): o que passa do limite não é comprado no cartão.`],
     };
   }
   return { mudanca: { ...casa, parcelamentosDaCasa: [...mes.parcelamentosDaCasa, novoPlano(id, preco)] } };

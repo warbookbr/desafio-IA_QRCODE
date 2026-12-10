@@ -96,6 +96,7 @@ describe("início do mês", () => {
     expect(iniciarPartida({ semente: 7 })).toEqual({
       mes: 1,
       semente: 7,
+      dificuldade: "normal",
       saldoCentavos: 0,
       saude: 60,
       energia: 100,
@@ -270,6 +271,7 @@ describe("mês seguinte", () => {
     expect(proximo).toEqual({
       mes: 5,
       semente: 2026,
+      dificuldade: "normal",
       saldoCentavos: mes.saldoCentavos,
       saude: 64,
       energia: 80,
