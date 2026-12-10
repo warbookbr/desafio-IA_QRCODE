@@ -1,0 +1,126 @@
+// Núcleo 1, critério 5 (Registro de minijogos): um minijogo registrado é
+// executado com o estado do mês e o resultado volta validado; um minijogo que
+// devolve resultado inválido é recusado sem alterar o estado do mês.
+import { describe, expect, it } from "vitest";
+import { VERSAO_CONTRATO } from "../contrato/index.js";
+import { MINIJOGOS, criarRegistroDoJogo } from "../minijogos.js";
+import { criarRegistro } from "../regras/registro.js";
+import { criarMinijogoDeExemplo } from "./minijogo_exemplo.js";
+
+const estadoDoMes = () => ({
+  versaoContrato: VERSAO_CONTRATO,
+  mes: 3,
+  semente: 2026,
+  saldoCentavos: 180000,
+  saude: 60,
+  energia: 75,
+});
+
+function registroCom(...minijogos) {
+  const registro = criarRegistro();
+  for (const minijogo of minijogos) registro.registrar(minijogo);
+  return registro;
+}
+
+describe("registro de minijogos", () => {
+  it("executa o minijogo com o estado do mês e devolve o resultado validado", async () => {
+    const exemplo = criarMinijogoDeExemplo();
+    const registro = registroCom(exemplo);
+    const execucao = await registro.executar("exemplo", estadoDoMes());
+    expect(execucao.ok).toBe(true);
+    expect(execucao.resultado).toMatchObject({ minijogo: "exemplo", variacaoSaude: 2 });
+    expect(Object.isFrozen(execucao.resultado)).toBe(true);
+    expect(exemplo.recebidos).toEqual([estadoDoMes()]);
+  });
+
+  it("o mesmo estado (mesma semente) gera o mesmo resultado", async () => {
+    const registro = registroCom(criarMinijogoDeExemplo());
+    const [a, b] = [await registro.executar("exemplo", estadoDoMes()), await registro.executar("exemplo", estadoDoMes())];
+    expect(a).toEqual(b);
+  });
+
+  it("entrega ao minijogo um estado congelado, que ele não consegue alterar", async () => {
+    const estado = estadoDoMes();
+    const antes = structuredClone(estado);
+    const trapaceiro = criarMinijogoDeExemplo({
+      id: "trapaceiro",
+      jogar: (recebido) => {
+        recebido.saldoCentavos = 99_999_999;
+        return {};
+      },
+    });
+    const execucao = await registroCom(trapaceiro).executar("trapaceiro", estado);
+    expect(execucao.ok).toBe(false);
+    expect(execucao.erros.join("\n")).toMatch(/^O minijogo "trapaceiro" falhou/);
+    expect(estado).toEqual(antes);
+  });
+
+  it.each([
+    ["dinheiro em reais com fração", { variacaoDinheiroCentavos: -159.9 }, "número inteiro de centavos"],
+    ["saúde fora do limite", { variacaoSaude: 50 }, "resultado.variacaoSaude"],
+    ["campo faltando", { resumo: undefined }, "resultado.resumo: campo obrigatório faltando"],
+    ["identificador de outro minijogo", { minijogo: "outro-jogo" }, 'precisa ser "exemplo"'],
+  ])("recusa resultado inválido (%s) sem alterar o estado do mês", async (_nome, mudanca, trecho) => {
+    const estado = estadoDoMes();
+    const antes = structuredClone(estado);
+    const invalido = criarMinijogoDeExemplo({ mudanca });
+    const execucao = await registroCom(invalido).executar("exemplo", estado);
+    expect(execucao.ok).toBe(false);
+    expect(execucao.resultado).toBeUndefined();
+    expect(execucao.erros.join("\n")).toContain(trecho);
+    expect(execucao.erros[0]).toMatch(/^O minijogo "exemplo" devolveu um resultado inválido/);
+    expect(estado).toEqual(antes);
+  });
+
+  it("recusa o minijogo que lança erro (promessa rejeitada)", async () => {
+    const quebrado = criarMinijogoDeExemplo({
+      jogar: async () => {
+        throw new Error("faltou a cena");
+      },
+    });
+    const execucao = await registroCom(quebrado).executar("exemplo", estadoDoMes());
+    expect(execucao).toEqual({ ok: false, erros: ['O minijogo "exemplo" falhou: faltou a cena.'] });
+  });
+
+  it("recusa estado do mês inválido sem chamar o minijogo", async () => {
+    const exemplo = criarMinijogoDeExemplo();
+    const execucao = await registroCom(exemplo).executar("exemplo", { ...estadoDoMes(), saldoCentavos: 10.5 });
+    expect(execucao.ok).toBe(false);
+    expect(execucao.erros.join("\n")).toContain("estadoDoMes.saldoCentavos");
+    expect(exemplo.recebidos).toEqual([]);
+  });
+
+  it("recusa executar um minijogo que não está registrado", async () => {
+    const execucao = await criarRegistro().executar("fantasma", estadoDoMes());
+    expect(execucao).toEqual({ ok: false, erros: ['O minijogo "fantasma" não está registrado.'] });
+  });
+
+  it("lista os minijogos registrados", () => {
+    const registro = registroCom(criarMinijogoDeExemplo(), criarMinijogoDeExemplo({ id: "outro", nome: "Outro" }));
+    expect(registro.listar()).toEqual([
+      { id: "exemplo", nome: "Minijogo de exemplo" },
+      { id: "outro", nome: "Outro" },
+    ]);
+  });
+
+  it.each([
+    ["sem jogar", { jogar: undefined }, /jogar/],
+    ["id fora do formato", { id: "Meu Jogo" }, /id/],
+    ["sem nome", { nome: "" }, /nome/],
+  ])("recusa registrar minijogo %s", (_nome, mudanca, mensagem) => {
+    const minijogo = { ...criarMinijogoDeExemplo(), ...mudanca };
+    expect(() => criarRegistro().registrar(minijogo)).toThrow(mensagem);
+  });
+
+  it("recusa registrar dois minijogos com o mesmo id", () => {
+    const registro = registroCom(criarMinijogoDeExemplo());
+    expect(() => registro.registrar(criarMinijogoDeExemplo())).toThrow(/já está registrado/);
+  });
+});
+
+describe("minijogos do jogo (src/nucleo/minijogos.js)", () => {
+  it("todos se registram sem erro e com id único", () => {
+    const registro = criarRegistroDoJogo();
+    expect(registro.listar().map((m) => m.id)).toEqual(MINIJOGOS.map((m) => m.id));
+  });
+});
