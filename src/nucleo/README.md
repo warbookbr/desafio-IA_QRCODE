@@ -31,7 +31,7 @@ Fica em `contrato/` e é a única parte do núcleo que um minijogo pode importar
 |---|---|---|
 | `minijogo` | texto | Identificador do minijogo: o nome da pasta em `src/minijogos/` |
 | `variacaoDinheiroCentavos` | inteiro | Negativo quando gastou, positivo quando ganhou |
-| `variacaoSaude` | inteiro | De `-LIMITE_VARIACAO_SAUDE` a `+LIMITE_VARIACAO_SAUDE` (hoje 10, fechado na etapa 2) |
+| `variacaoSaude` | inteiro | De `-LIMITE_VARIACAO_SAUDE` a `+LIMITE_VARIACAO_SAUDE` (hoje 10, fechado na etapa 2). No mês, a soma das variações aplicadas fica em ±`LIMITE_VARIACAO_SAUDE_MES` (20): o núcleo corta o que passar |
 | `itens` | lista | Cada item: `produto` (texto), `quantidade` (inteiro a partir de 1) e `precoUnitarioCentavos` (inteiro a partir de 0); pode ser vazia |
 | `resumo` | texto | Uma frase para o balanço do mês, até 200 caracteres |
 
@@ -48,7 +48,7 @@ Regras puras em `regras/`, valores e justificativas no [plano da etapa 2](planos
 1. `iniciarPartida({ semente })`: mês 1, saldo 0, saúde 60 e energia 100.
 2. `iniciarMes(inicio)`: o saldo anterior recebe a renda (R$ 3.000,00) e paga as contas fixas (R$ 1.595,00: aluguel, energia, água, gás, internet e celular, transporte); cada movimento vira um lançamento. Início inválido lança `RangeError` com mensagem em português.
 3. `estadoParaMinijogo(mes)`: o estado do contrato, com uma semente própria do mês (`sementeDoMes`).
-4. `aplicarResultado(mes, resultado)`: valida pelo contrato e devolve `{ ok: true, mes }` com saldo e saúde novos (a saúde fica entre 0 e 100) ou `{ ok: false, erros }`, sem mudar o mês.
+4. `aplicarResultado(mes, resultado)`: valida pelo contrato e devolve `{ ok: true, mes }` com saldo e saúde novos (a saúde fica entre 0 e 100, e a soma das variações do mês em ±20: o que passa é cortado e aparece no balanço) ou `{ ok: false, erros }`, sem mudar o mês.
 5. `fecharMes(mes)`: o balanço (renda, contas, gastos, ganhos, saldo final e situação, saúde e faixa, o que mais pesou, resumos e lançamentos).
 6. `inicioDoProximoMes(balanco)`: o mês seguinte herda saldo, saúde e energia. Saldo negativo e saúde 0 não encerram o jogo.
 

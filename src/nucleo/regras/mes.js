@@ -2,7 +2,7 @@
 // dos minijogos mexem no saldo e na saúde e o fim do mês vira o balanço, que
 // abre o mês seguinte. Tudo devolvido congelado; nada do que entra é alterado.
 // Valores e regras no plano da etapa 2 do núcleo.
-import { ESCALA, VERSAO_CONTRATO, validarEstadoDoMes, validarResultado } from "../contrato/index.js";
+import { ESCALA, LIMITE_VARIACAO_SAUDE_MES, VERSAO_CONTRATO, validarEstadoDoMes, validarResultado } from "../contrato/index.js";
 import { centavos, criarValidacao, inteiro, lista, objeto, texto } from "../contrato/validacao.js";
 import { montarBalanco } from "./balanco.js";
 import { somarSaude } from "./saude.js";
@@ -81,6 +81,7 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
     contas: valores.contas.map(({ nome, valorCentavos }) => ({ nome, valorCentavos })),
     lancamentos,
     resultados: [],
+    variacaoSaudeDoMes: 0,
   });
 }
 
@@ -110,14 +111,19 @@ export function aplicarResultado(mes, resultado) {
   if (!Number.isSafeInteger(saldoCentavos)) {
     return { ok: false, erros: [`O saldo ficaria grande demais para ser exato em centavos (${saldoCentavos}).`] };
   }
+  // Teto do mês: a soma das variações aplicadas fica em ±LIMITE_VARIACAO_SAUDE_MES,
+  // na ordem em que os resultados chegam; o que passa é cortado.
+  const variacaoSaudeDoMes = Math.min(LIMITE_VARIACAO_SAUDE_MES, Math.max(-LIMITE_VARIACAO_SAUDE_MES, mes.variacaoSaudeDoMes + variacaoSaude));
+  const variacaoSaudeAplicada = variacaoSaudeDoMes - mes.variacaoSaudeDoMes;
   return {
     ok: true,
     mes: congelar({
       ...mes,
       saldoCentavos,
-      saude: somarSaude(mes.saude, variacaoSaude),
+      saude: somarSaude(mes.saude, variacaoSaudeAplicada),
+      variacaoSaudeDoMes,
       lancamentos: [...mes.lancamentos, { tipo: "minijogo", descricao: resumo, valorCentavos: variacaoDinheiroCentavos }],
-      resultados: [...mes.resultados, { minijogo, variacaoDinheiroCentavos, variacaoSaude, resumo }],
+      resultados: [...mes.resultados, { minijogo, variacaoDinheiroCentavos, variacaoSaude, variacaoSaudeAplicada, resumo }],
     }),
   };
 }

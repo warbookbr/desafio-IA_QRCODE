@@ -37,6 +37,8 @@ export function montarBalanco(mes) {
     saudeInicial: mes.saudeInicial,
     saudeFinal: mes.saude,
     faixaSaude: faixaDaSaude(mes.saude),
+    variacaoSaudeDoMes: mes.variacaoSaudeDoMes,
+    saudeCortadaPeloTeto: mes.resultados.reduce((soma, r) => soma + r.variacaoSaude, 0) - mes.variacaoSaudeDoMes,
     energia: mes.energia,
     oQuePesou: {
       dinheiro: maioresEfeitos(mes.resultados, "variacaoDinheiroCentavos", "valorCentavos"),

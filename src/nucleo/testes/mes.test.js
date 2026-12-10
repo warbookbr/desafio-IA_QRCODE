@@ -1,7 +1,7 @@
 // Núcleo 2, critérios 2 (Início do mês), 3 (Estado para o minijogo),
 // 4 (Resultado aplicado), 8 (Mês seguinte) e 9 (Regras puras e reproduzíveis).
 import { describe, expect, it } from "vitest";
-import { VERSAO_CONTRATO, validarEstadoDoMes } from "../contrato/index.js";
+import { LIMITE_VARIACAO_SAUDE_MES, VERSAO_CONTRATO, validarEstadoDoMes } from "../contrato/index.js";
 import { aplicarResultado, estadoParaMinijogo, fecharMes, iniciarMes, iniciarPartida, inicioDoProximoMes } from "../regras/mes.js";
 import { VALORES_DO_MES, totalContasCentavos } from "../regras/valores_do_mes.js";
 
@@ -146,6 +146,34 @@ describe("resultado aplicado", () => {
     const aplicado = aplicarResultado(mes, resultado({ variacaoDinheiroCentavos: Number.MAX_SAFE_INTEGER }));
     expect(aplicado.ok).toBe(false);
     expect(aplicado.erros[0]).toMatch(/saldo/);
+  });
+});
+
+describe("teto de saúde por mês", () => {
+  const mais10 = () => resultado({ variacaoDinheiroCentavos: 0, variacaoSaude: 10 });
+  const menos10 = () => resultado({ variacaoDinheiroCentavos: 0, variacaoSaude: -10 });
+
+  it("a soma das variações de saúde de um mês fica entre -20 e +20", () => {
+    expect(LIMITE_VARIACAO_SAUDE_MES).toBe(20);
+    expect(aplicar(iniciarMes(inicio({ saude: 0 })), ...Array.from({ length: 10 }, mais10)).saude).toBe(20);
+    expect(aplicar(iniciarMes(inicio({ saude: 80 })), ...Array.from({ length: 5 }, menos10)).saude).toBe(60);
+  });
+
+  it("o que passa do teto é cortado na ordem em que os resultados chegam", () => {
+    const mes = aplicar(iniciarMes(inicio({ saude: 50 })), mais10(), mais10(), mais10(), menos10());
+    expect(mes.saude).toBe(60);
+    expect(mes.resultados.map((r) => [r.variacaoSaude, r.variacaoSaudeAplicada])).toEqual([
+      [10, 10],
+      [10, 10],
+      [10, 0],
+      [-10, -10],
+    ]);
+  });
+
+  it("o teto vale por mês: o mês seguinte começa de novo", () => {
+    let mes = aplicar(iniciarMes(inicio({ saude: 0 })), mais10(), mais10(), mais10());
+    mes = aplicar(iniciarMes(inicioDoProximoMes(fecharMes(mes))), mais10(), mais10(), mais10());
+    expect(mes.saude).toBe(40);
   });
 });
 

@@ -59,6 +59,14 @@ describe("balanço do mês", () => {
     }
   });
 
+  it("mostra a variação de saúde do mês e o que o teto de ±20 cortou", () => {
+    expect(balanco).toMatchObject({ variacaoSaudeDoMes: 8, saudeCortadaPeloTeto: 0 });
+    const mais = () => resultado("corredor-da-feira", 0, 10, "Correu pela feira.");
+    const menos = () => resultado("corrida-do-carrinho", 0, -10, "Levou promoções.");
+    expect(fecharMes(mesCom({}, [mais(), mais(), mais()]))).toMatchObject({ variacaoSaudeDoMes: 20, saudeCortadaPeloTeto: 10 });
+    expect(fecharMes(mesCom({}, [menos(), menos(), menos(), menos()]))).toMatchObject({ variacaoSaudeDoMes: -20, saudeCortadaPeloTeto: -20 });
+  });
+
   it("o que mais pesou: até três resultados por efeito absoluto, no dinheiro e na saúde", () => {
     expect(balanco.oQuePesou.dinheiro).toEqual([
       { minijogo: "compras-em-cartoes", resumo: "Compras do mês com lista.", valorCentavos: -98000 },
