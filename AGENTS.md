@@ -8,22 +8,24 @@ Jogo 3D no navegador (Three.js e Vite), publicado no GitHub Pages a partir desta
 
 ## Pastas
 
+O jogo é organizado em **frentes** (ver `docs/ROADMAP.md`). Cada módulo de código tem o seu `ROADMAP.md` e a sua pasta `planos/`.
+
 | Pasta | Faz | Não faz |
 |---|---|---|
-| `src/regras/` | Regras da partida: lista, orçamento, saúde, tempo, pontuação e nota final. JavaScript puro | Não importa Three.js, DOM nem áudio |
-| `src/cena/` | Cena 3D, carrinho, câmera e colisões | Não decide pontuação nem preço |
-| `src/interface/` | Placar, menus, nota final e controles por toque | Não contém regra de jogo |
-| `src/som/` | Runtime do nos-sonorizar e as receitas de som | Não decide quando um evento acontece |
-| `src/dados/` | Produtos, preços, grupos NOVA e o mapa do mercado, em JSON validado | Nada de dado pessoal |
+| `src/nucleo/` | O mês e a casa: renda, contas, balanço, consequências, melhorias e o contrato dos minijogos | Não sabe como um minijogo funciona por dentro |
+| `src/minijogos/<nome>/` | Um minijogo completo: `regras/` (JavaScript puro), cena ou interface, testes e robôs jogadores | Não importa outro minijogo; fala com o núcleo só pelo contrato |
+| `src/conteudo/` | Produtos, preços, textos educativos e imprevistos, em JSON validado | Nada de dado pessoal nem marca real |
+| `src/compartilhado/` | O que mais de um módulo usa (sorteio com semente, carregador de modelos, runtime de som) | Não contém regra de um minijogo |
 | `public/modelos/` | Modelos 3D exportados do nos-modelar (GLB) | Não guarda a receita do modelo |
-| `tests/` | Testes de unidade e de navegador | |
-| `evals/` | Robôs jogadores, tarefas de manutenção e conferências visuais | |
-| `tools/` | Harness: jogar uma partida sem tela, screenshots, erros do console | Não faz parte do jogo publicado |
+| `docs/frentes/` | Roadmaps micro das frentes que não são um módulo de código (modelos, sons, evals, vitrine) | |
+| `tools/` | Gates e harness: jogar sem tela, screenshots, erros do console | Não faz parte do jogo publicado |
+
+**Estado atual:** a base técnica ainda usa `src/regras/`, `src/cena/` e `src/interface/`. A troca para a estrutura acima é a etapa 1 do núcleo; até lá, as pastas novas têm só o `ROADMAP.md`.
 
 ## Regras
 
 1. **Especificação antes do código:** toda fase tem plano em `docs/plans/` com critérios de aceite "dado, quando, então", e cada critério tem teste ou eval.
-2. **Regras separadas da cena:** tudo que decide o resultado da partida fica em `src/regras/` e é testado sem navegador.
+2. **Regras separadas da cena:** tudo que decide um resultado fica numa pasta `regras/`, em JavaScript puro, testado sem navegador.
 3. **Nomes em português**, como no projeto principal.
 4. **Sem dado pessoal e sem marca real:** só descrições genéricas de produtos.
 5. **Peso limitado:** a página publicada tem limite de tamanho, conferido no gate.

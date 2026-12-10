@@ -1,14 +1,21 @@
 # Planos
 
-Um plano por fase do [roadmap](../ROADMAP.md). Nome: `NNN_AAAA-MM-DD_nome.md`.
+Cada etapa de uma frente tem um plano. O plano fica na pasta `planos/` ao lado do roadmap micro da frente (por exemplo `src/nucleo/planos/`; nas frentes de `docs/frentes/`, em `docs/frentes/planos/`). Concluído, vai para `planos/concluidos/`.
+
+Nome: `AAAA-MM-DD_etapa-N_nome.md`. Esta pasta guarda só o plano da base técnica, já concluído, e este modelo.
+
+## Regras
+
+- Um plano ativo por frente e até três frentes ativas ao mesmo tempo, cada uma numa worktree e branch próprias.
+- Todo plano tem critérios de aceite "dado, quando, então" antes do código.
 
 ## Modelo
 
 ```markdown
-# Plano NNN: Título
+# Plano: Frente, etapa N: título
 
 **Status:** Em andamento
-**Fase do roadmap:** N
+**Frente:** nome · **Etapa:** N
 
 ## Objetivo
 

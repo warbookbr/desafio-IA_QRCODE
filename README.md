@@ -1,14 +1,15 @@
-# Corrida do Carrinho
+# Jogo da casa (nome provisório)
 
-Jogo 3D curto, divertido e educativo sobre saúde financeira e alimentar. O jogador pilota um carrinho por um mercado, com tempo e orçamento limitados, para comprar a lista da semana. No caixa, a partida vira uma nota fiscal com o resumo do que foi gasto e de quanto da compra foi ultraprocessado.
+Jogo calmo e educativo sobre saúde financeira e alimentar. Cada rodada é um mês: o jogador recebe a renda, paga as contas, faz as compras e, no fim do mês, vê o balanço da casa, com consequências no mês seguinte. Minijogos curtos movimentam o dinheiro e a saúde: a corrida do carrinho no mercado, uma corrida pela feira, um jogo da memória e um tabuleiro de finanças.
 
 É um extra do projeto [Monitor de NFC-e](https://github.com/warbookbr/desafio-IA_QRCODE) e fica só nesta branch (`jogo`), fora do pacote de entrega. Roda no GitHub Pages, sem servidor.
 
-> Em construção. O estado de cada fase está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> Em construção. O andamento de cada frente está em [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Por onde começar
 
 - O que o jogo é e as regras: [`docs/JOGO.md`](docs/JOGO.md).
+- O que falta e o que anda em paralelo: [`docs/ROADMAP.md`](docs/ROADMAP.md), com um roadmap em cada frente.
 - Como o jogo é construído e mantido por agentes de IA: [`docs/FLUXO.md`](docs/FLUXO.md).
 - Regras para quem trabalha no código: [`AGENTS.md`](AGENTS.md).
 

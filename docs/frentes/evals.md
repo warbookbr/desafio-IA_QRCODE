@@ -1,0 +1,12 @@
+# Frente: Evals e manutenção
+
+Os robôs jogadores de cada minijogo e do mês ficam nos próprios módulos. Esta frente cuida do que mede o jogo como um todo e a manutenção por agentes.
+
+| Etapa | Entrega | Depende de | Status | Plano |
+|---|---|---|---|---|
+| 1 | Histórico dos evals: cada rodada guarda o resultado para ver a evolução | Núcleo 2 | A fazer | — |
+| 2 | Desempenho: quadros por segundo num celular simulado | Corrida do carrinho 2 | A fazer | — |
+| 3 | Crítico visual: agente sem contexto compara screenshots com a referência | Modelos 3D 2 | A fazer | — |
+| 4 | Tarefas de manutenção para agentes (acrescentar produto, mudar uma regra, trocar um modelo) com resultado conferido por teste | Marco 1 | A fazer | — |
+
+**Pronta quando:** um agente novo, sem esta conversa, faz as tarefas de manutenção e os evals confirmam que nada quebrou.
