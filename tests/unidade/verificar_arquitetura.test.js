@@ -1,10 +1,14 @@
-// Critério 4 (Regras separadas): src/regras/ não importa three, cena,
-// interface nem som, e não usa document/window. Os exemplos que violam a regra
-// são criados numa pasta temporária, fora do repositório.
+// Base técnica, critério 4, generalizado pelo Núcleo 1, critérios 2 e 3:
+// - toda pasta regras/ dentro de src/ (e o contrato do núcleo) é JavaScript
+//   puro: não importa three nem pastas cena/, interface/ ou som/, e não usa
+//   document/window;
+// - um minijogo não importa outro minijogo nem nada do núcleo além do contrato.
+// Os exemplos que violam as regras são criados numa pasta temporária, fora do
+// repositório.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -21,53 +25,199 @@ function escrever(caminho, conteudo) {
   writeFileSync(completo, conteudo);
 }
 
+/** Caminho relativo de `de` (arquivo) até `para`, no formato de import. */
+function relativo(de, para) {
+  const caminho = posix.relative(posix.dirname(de), para);
+  return caminho.startsWith(".") ? caminho : `./${caminho}`;
+}
+
 beforeEach(() => {
   raiz = mkdtempSync(join(tmpdir(), "arquitetura-"));
-  escrever("src/regras/limpo.js", "export const dobro = (n) => n * 2;\n");
-  escrever("src/cena/cena.js", "export const x = 1;\n");
+  escrever("src/compartilhado/regras/limpo.js", "export const dobro = (n) => n * 2;\n");
+  escrever("src/compartilhado/cena/cena.js", "export const x = 1;\n");
+  escrever("src/nucleo/contrato/index.js", "export const versao = 1;\n");
+  escrever("src/nucleo/regras/mes.js", "export const mes = 1;\n");
+  escrever("src/minijogos/jogo-da-memoria/regras/pares.js", "export const pares = 1;\n");
 });
 
 afterEach(() => rmSync(raiz, { recursive: true, force: true }));
 
-describe("verificarArquitetura", () => {
-  it("aceita regras sem dependência de cena, interface ou navegador", () => {
+const ARQUIVOS_PUROS = [
+  "src/compartilhado/regras/sub/ruim.js",
+  "src/nucleo/regras/ruim.js",
+  "src/nucleo/contrato/ruim.js",
+  "src/minijogos/corrida-do-carrinho/regras/ruim.js",
+  "src/conteudo/regras/ruim.js",
+];
+
+// Cada caso recebe o arquivo e devolve o código.
+const IMPUREZAS = [
+  ["import de three", () => 'import { Vector3 } from "three";'],
+  ["import de submódulo de three", () => 'import { OrbitControls } from "three/addons/controls/OrbitControls.js";'],
+  ["import de uma pasta cena/", (a) => `import { x } from "${relativo(a, "src/compartilhado/cena/cena.js")}";`],
+  ["import de uma pasta interface/", (a) => `import "${relativo(a, "src/compartilhado/interface/placar.js")}";`],
+  ["import de uma pasta som/", (a) => `export * from "${relativo(a, "src/compartilhado/som/tocar.js")}";`],
+  ["import da cena de um minijogo", (a) => `import "${relativo(a, "src/minijogos/x/cena/pista.js")}";`],
+  ["import dinâmico da cena", (a) => `export const c = () => import("${relativo(a, "src/compartilhado/cena/cena.js")}");`],
+  ["import absoluto do Vite da cena", () => 'import { x } from "/src/compartilhado/cena/cena.js";'],
+  ["import absoluto do Vite da interface", () => 'import "/src/nucleo/interface/casa.js";'],
+  ["import dinâmico com template", () => 'export const d = () => import(`../../cena/${"cena"}.js`);'],
+  ["import dinâmico com variável", () => "export const d = (modulo) => import(modulo);"],
+  ["uso de document", () => "export const t = () => document.title;"],
+  ["uso de window", () => "export const l = () => window.innerWidth;"],
+  ["uso de globalThis.document", () => "export const d = () => globalThis.document;"],
+  ["uso de globalThis por propriedade calculada", () => 'export const d = () => globalThis["document"].title;'],
+  ["uso de self", () => "export const s = () => self.innerWidth;"],
+];
+
+describe("regras puras em qualquer módulo (Núcleo 1, critério 2)", () => {
+  it("aceita regras e contrato sem dependência de cena, interface ou navegador", () => {
     expect(verificarArquitetura(raiz)).toEqual([]);
   });
 
-  it.each([
-    ["import de three", 'import { Vector3 } from "three";'],
-    ["import de submódulo de three", 'import { OrbitControls } from "three/addons/controls/OrbitControls.js";'],
-    ["import da cena", 'import { x } from "../../cena/cena.js";'],
-    ["import da interface", 'import "../../interface/placar.js";'],
-    ["import do som", 'export * from "../../som/tocar.js";'],
-    ["import dinâmico da cena", 'export const carregar = () => import("../../cena/cena.js");'],
-    ["uso de document", "export const t = () => document.title;"],
-    ["uso de window", "export const l = () => window.innerWidth;"],
-    ["uso de globalThis.document", "export const d = () => globalThis.document;"],
-    ["uso de globalThis por propriedade calculada", 'export const d = () => globalThis["document"].title;'],
-    ["uso de self", "export const s = () => self.innerWidth;"],
-    ["import absoluto do Vite da cena", 'import { x } from "/src/cena/cena.js";'],
-    ["import absoluto do Vite da interface", 'import "/src/interface/placar.js";'],
-    ["import dinâmico com template", 'export const d = () => import(`../../cena/${"cena"}.js`);'],
-    ["import dinâmico com variável", "export const d = (modulo) => import(modulo);"],
-  ])("aponta o arquivo quando há %s", (_nome, codigo) => {
-    escrever("src/regras/sub/ruim.js", `${codigo}\n`);
+  const casos = ARQUIVOS_PUROS.flatMap((arquivo) => IMPUREZAS.map(([nome, codigo]) => [arquivo, nome, codigo]));
+  it.each(casos)("em %s, aponta o arquivo quando há %s", (arquivo, _nome, codigo) => {
+    escrever(arquivo, `${codigo(arquivo)}\n`);
+    // Num minijogo, importar a cena de outro minijogo quebra as duas regras.
     const violacoes = verificarArquitetura(raiz);
-    expect(violacoes).toHaveLength(1);
-    expect(violacoes[0].arquivo).toBe("src/regras/sub/ruim.js");
-    expect(violacoes[0].linha).toBe(1);
+    expect(violacoes.length).toBeGreaterThanOrEqual(1);
+    expect(violacoes.map((v) => `${v.arquivo}:${v.linha}`)).toEqual(violacoes.map(() => `${arquivo}:1`));
   });
 
   it("não confunde propriedade ou chave de objeto com o global", () => {
     escrever(
-      "src/regras/ok.js",
+      "src/nucleo/regras/ok.js",
       "export const f = (o) => o.document + o.window;\nexport const g = { window: 1, document: 2 };\n",
     );
     expect(verificarArquitetura(raiz)).toEqual([]);
   });
 
-  it("pela linha de comando, falha e mostra o arquivo", () => {
-    escrever("src/regras/ruim.js", 'import * as THREE from "three";\nexport default THREE;\n');
+  it("aceita import entre regras, do contrato e absoluto do Vite para outras regras", () => {
+    escrever("src/nucleo/regras/ok.js", 'import { dobro } from "/src/compartilhado/regras/limpo.js";\nexport const q = dobro;\n');
+    escrever("src/minijogos/jogo-da-memoria/regras/ok.js", 'import { versao } from "../../../nucleo/contrato/index.js";\nexport const v = versao;\n');
+    expect(verificarArquitetura(raiz)).toEqual([]);
+  });
+
+  // Revisão do PR #4, achado 3: pasta pura só importa pacote permitido, outra
+  // pasta pura (qualquer regras/ ou o contrato) ou JSON.
+  it.each([
+    ["arquivo impuro fora de cena/interface/som", "src/minijogos/a/regras/x.js", 'import { t } from "../tela.js";'],
+    ["o index.js do próprio minijogo", "src/minijogos/a/regras/x.js", 'import jogo from "../index.js";'],
+    ["a lista de minijogos do núcleo", "src/nucleo/regras/x.js", 'import { MINIJOGOS } from "../minijogos.js";'],
+    ["a entrada da página", "src/compartilhado/regras/x.js", 'import "/src/main.js";'],
+    ["um pacote fora da lista", "src/nucleo/contrato/x.js", 'import { z } from "zod";'],
+  ])("em pasta pura, aponta import de %s", (_nome, arquivo, codigo) => {
+    escrever("src/minijogos/a/tela.js", 'import * as THREE from "three";\nexport const t = () => document.title + THREE.REVISION;\n');
+    escrever(arquivo, `${codigo}\n`);
+    const violacoes = verificarArquitetura(raiz);
+    expect(violacoes).toHaveLength(1);
+    expect(violacoes[0]).toMatchObject({ arquivo, linha: 1 });
+    expect(violacoes[0].motivo).toMatch(/regras\/|contrato|JSON|pacote/);
+  });
+
+  // Revisão do PR #4, achado 4: regras/ dentro de som/, cena/ ou interface/
+  // importa o arquivo ao lado; JSON (com ou sem atributo) também é aceito.
+  it("aceita regras/ dentro de som/ e de cena/ importando o arquivo ao lado, e JSON", () => {
+    escrever("src/compartilhado/som/regras/notas.js", "export const n = 1;\n");
+    escrever("src/compartilhado/som/regras/receitas.js", 'import { n } from "./notas.js";\nexport const r = n;\n');
+    escrever("src/minijogos/a/cena/regras/vetor.js", "export const n = 1;\n");
+    escrever("src/minijogos/a/cena/regras/fisica.js", 'import { n } from "./vetor.js";\nexport const r = n;\n');
+    escrever(
+      "src/minijogos/a/regras/x.js",
+      'import p from "../../../conteudo/dados/produtos.json" with { type: "json" };\nimport q from "/src/conteudo/dados/precos.json";\nexport default [p, q];\n',
+    );
+    expect(verificarArquitetura(raiz)).toEqual([]);
+  });
+
+  // Revisão do PR #4, achado 11: nome declarado no arquivo não é o global, e a
+  // mesma violação na mesma linha aparece uma vez só.
+  it("ignora parâmetro, variável ou função local chamada self, window ou document", () => {
+    escrever(
+      "src/nucleo/regras/local.js",
+      [
+        "export function f(self) { return self.a; }",
+        "export const g = ({ window }) => window.x;",
+        "export function document() { return 1; }",
+        "export const h = () => { const [globalThis] = [1]; return globalThis; };",
+      ].join("\n"),
+    );
+    expect(verificarArquitetura(raiz)).toEqual([]);
+  });
+
+  it("não repete a mesma violação na mesma linha", () => {
+    escrever("src/nucleo/regras/dupla.js", "export const t = () => document.title + document.body;\n");
+    expect(verificarArquitetura(raiz)).toHaveLength(1);
+  });
+
+  it("deixa cena e interface usarem three e o navegador", () => {
+    escrever("src/minijogos/x/cena/pista.js", 'import * as THREE from "three";\nexport const p = () => document.title + THREE.REVISION;\n');
+    escrever("src/compartilhado/interface/aviso.js", "export const a = () => window.innerWidth;\n");
+    expect(verificarArquitetura(raiz)).toEqual([]);
+  });
+});
+
+describe("minijogos independentes (Núcleo 1, critério 3)", () => {
+  const PASTA = "src/minijogos/corrida-do-carrinho";
+
+  it.each([
+    ["regras/ruim.js", "outro minijogo", (a) => `import { pares } from "${relativo(a, "src/minijogos/jogo-da-memoria/regras/pares.js")}";`],
+    ["cena/ruim.js", "outro minijogo, absoluto do Vite", () => 'import "/src/minijogos/jogo-da-memoria/cena/cartas.js";'],
+    ["testes/ruim.test.js", "outro minijogo, nos testes", (a) => `import "${relativo(a, "src/minijogos/jogo-da-memoria/index.js")}";`],
+    ["interface/ruim.js", "o núcleo fora do contrato", (a) => `import { mes } from "${relativo(a, "src/nucleo/regras/mes.js")}";`],
+    ["cena/ruim.js", "o núcleo fora do contrato, dinâmico", () => 'export const c = () => import("/src/nucleo/interface/casa.js");'],
+    ["index.js", "o registro do núcleo", (a) => `export * from "${relativo(a, "src/nucleo/minijogos.js")}";`],
+    ["cena/ruim.js", "caminho calculado", () => "export const c = (nome) => import(nome);"],
+    // Revisão do PR #4, achado 1: import da pasta de outro minijogo (o Vite resolve o index.js).
+    ["index.js", "a pasta de outro minijogo", () => 'import x from "../jogo-da-memoria";\nexport default x;'],
+    ["index.js", "a pasta de outro minijogo, com barra", () => 'import "../jogo-da-memoria/";'],
+    ["cena/ruim.js", "a pasta de outro minijogo, absoluto do Vite", () => 'import "/src/minijogos/jogo-da-memoria";'],
+    ["cena/ruim.js", "a pasta do núcleo", () => 'import "../../../nucleo";'],
+    // Revisão do PR #4, achado 2: import.meta.glob e new URL(..., import.meta.url).
+    ["index.js", "outros minijogos por import.meta.glob", () => 'export const t = import.meta.glob("../*/regras/*.js", { eager: true });'],
+    ["cena/ruim.js", "o núcleo por import.meta.glob", () => 'export const n = import.meta.glob("../../../nucleo/regras/*.js");'],
+    ["index.js", "por new URL(..., import.meta.url)", () => 'export const u = new URL("../jogo-da-memoria/regras/pares.js", import.meta.url);'],
+  ])("aponta %s quando importa %s", (sufixo, _nome, codigo) => {
+    const arquivo = `${PASTA}/${sufixo}`;
+    escrever(arquivo, `${codigo(arquivo)}\n`);
+    const violacoes = verificarArquitetura(raiz);
+    expect(violacoes).toHaveLength(1);
+    expect(violacoes[0].arquivo).toBe(arquivo);
+    expect(violacoes[0].linha).toBe(1);
+  });
+
+  it.each([
+    ["import.meta.glob", 'export const t = import.meta.glob("./*.js");'],
+    ["new URL(..., import.meta.url)", 'export const u = new URL("./x.js", import.meta.url);'],
+  ])("em pasta pura, aponta %s", (_nome, codigo) => {
+    escrever("src/nucleo/regras/meta.js", `${codigo}\n`);
+    const violacoes = verificarArquitetura(raiz);
+    expect(violacoes).toHaveLength(1);
+    expect(violacoes[0].motivo).toMatch(/import\.meta/);
+  });
+
+  it("deixa o minijogo usar import.meta.env (caminho base do Vite)", () => {
+    escrever(`${PASTA}/cena/modelo.js`, "export const base = import.meta.env.BASE_URL;\n");
+    expect(verificarArquitetura(raiz)).toEqual([]);
+  });
+
+  it("aceita o minijogo importando o contrato, as próprias pastas e o compartilhado", () => {
+    escrever(
+      `${PASTA}/cena/pista.js`,
+      [
+        'import { versao } from "../../../nucleo/contrato/index.js";',
+        'import { dobro } from "/src/compartilhado/regras/limpo.js";',
+        'import { x } from "../../../compartilhado/cena/cena.js";',
+        'import { r } from "../regras/corrida.js";',
+        "export const tudo = [versao, dobro, x, r];",
+      ].join("\n"),
+    );
+    escrever(`${PASTA}/regras/corrida.js`, "export const r = 1;\n");
+    expect(verificarArquitetura(raiz)).toEqual([]);
+  });
+
+  it("pela linha de comando, falha e mostra o arquivo e o motivo", () => {
+    escrever(`${PASTA}/regras/ruim.js`, 'import "/src/minijogos/jogo-da-memoria/regras/pares.js";\n');
+    escrever("src/nucleo/regras/ruim.js", 'import * as THREE from "three";\nexport default THREE;\n');
     let saida = "";
     let codigo = 0;
     try {
@@ -77,40 +227,46 @@ describe("verificarArquitetura", () => {
       saida = erro.stdout + erro.stderr;
     }
     expect(codigo).not.toBe(0);
-    expect(saida).toContain("src/regras/ruim.js:1");
+    expect(saida).toContain(`${PASTA}/regras/ruim.js:1`);
+    expect(saida).toContain("outro minijogo");
+    expect(saida).toContain("src/nucleo/regras/ruim.js:1");
     expect(saida).toContain("three");
   });
+});
 
-  it("aceita import absoluto do Vite para outro módulo de regras", () => {
-    escrever("src/regras/sub/ok.js", 'import { dobro } from "/src/regras/limpo.js";\nexport const q = dobro;\n');
-    expect(verificarArquitetura(raiz)).toEqual([]);
-  });
-
-  it("passa no próprio repositório", () => {
+describe("no próprio repositório", () => {
+  it("passa", () => {
     expect(verificarArquitetura(RAIZ_REPO)).toEqual([]);
   });
 });
 
-// O ESLint completa a verificação: em src/regras/ não há globais de navegador,
-// então o no-undef pega qualquer API do navegador sem lista mantida à mão.
-describe("ESLint em src/regras/", () => {
+// O ESLint completa a verificação: em regras/ e no contrato não há globais de
+// navegador, então o no-undef pega qualquer API do navegador sem lista mantida à mão.
+describe("ESLint nas pastas puras", () => {
   const eslint = new ESLint({ cwd: RAIZ_REPO });
   const erros = async (codigo, arquivo) => {
     const [resultado] = await eslint.lintText(codigo, { filePath: join(RAIZ_REPO, arquivo) });
     return resultado.messages.map((m) => m.ruleId);
   };
 
-  it.each([
+  const casos = [
     ["localStorage", 'export const a = () => localStorage.getItem("x");'],
     ["navigator", "export const a = () => navigator.userAgent;"],
     ["self", "export const a = () => self.innerWidth;"],
     ["AudioContext", "export const a = () => new AudioContext();"],
     ["requestAnimationFrame", "export const a = (f) => requestAnimationFrame(f);"],
-  ])("acusa %s como global indefinido", async (_nome, codigo) => {
-    expect(await erros(`${codigo}\n`, "src/regras/furo.js")).toContain("no-undef");
-  });
+  ];
+  const pastas = ["src/compartilhado/regras", "src/nucleo/regras", "src/nucleo/contrato", "src/minijogos/x/regras/sub"];
+  it.each(pastas.flatMap((pasta) => casos.map(([nome, codigo]) => [pasta, nome, codigo])))(
+    "em %s, acusa %s como global indefinido",
+    async (pasta, _nome, codigo) => {
+      expect(await erros(`${codigo}\n`, `${pasta}/furo.js`)).toContain("no-undef");
+    },
+  );
 
-  it("continua aceitando APIs do navegador fora de src/regras/", async () => {
-    expect(await erros("export const a = () => navigator.userAgent + window.innerWidth;\n", "src/cena/ok.js")).toEqual([]);
+  it("continua aceitando APIs do navegador fora das pastas puras", async () => {
+    const codigo = "export const a = () => navigator.userAgent + window.innerWidth;\n";
+    expect(await erros(codigo, "src/compartilhado/cena/ok.js")).toEqual([]);
+    expect(await erros(codigo, "src/minijogos/x/interface/ok.js")).toEqual([]);
   });
 });

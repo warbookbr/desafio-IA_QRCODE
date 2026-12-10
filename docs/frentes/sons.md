@@ -1,6 +1,6 @@
 # Frente: Sons
 
-Receitas do [nos-sonorizar](https://github.com/warbookbr/nos-sonorizar) tocadas na hora pelo runtime dele, em `src/som/`.
+Receitas do [nos-sonorizar](https://github.com/warbookbr/nos-sonorizar) tocadas na hora pelo runtime dele, em `src/compartilhado/som/`.
 
 | Etapa | Entrega | Depende de | Status | Plano |
 |---|---|---|---|---|

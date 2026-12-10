@@ -2,11 +2,23 @@
 
 Mapa macro do repositório. Cada módulo tem o seu subíndice no próprio `README.md`, com os arquivos dele; aqui fica uma linha por módulo e os arquivos que não pertencem a nenhum módulo.
 
+## Como o índice funciona
+
+O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nenhum arquivo fica sem dono:
+
+- **Módulo** é toda pasta dentro de `src/` com `README.md` que não esteja dentro de uma pasta de apoio (`planos/`, `concluidos/`, `testes/`, `dados/`, `robos/`, `regras/`, `cena/`, `interface/`, `contrato/`); nessas, o `README.md` é só um documento, coberto pela linha da pasta no módulo. O dono de um arquivo é o `README.md` do módulo mais fundo que o contém; fora de módulo, este `INDEX.md`. Arquivo de módulo listado só aqui não conta.
+- Um arquivo está listado quando a **primeira coluna** de uma tabela do índice dono traz, entre crases, o caminho dele ou de uma **pasta que o contém** (terminada em `/`). Uma linha de pasta cobre tudo dentro dela, inclusive subpastas: use para pastas de arquivos do mesmo tipo (testes, planos, documentos de uma área) e liste um a um os arquivos de código que alguém precisa achar.
+- No `README.md` de um módulo, o caminho é relativo à pasta do módulo e só contam as tabelas da seção `## Arquivos`. Aqui, o caminho parte da raiz e contam todas as tabelas.
+- Todo módulo tem uma linha na tabela de módulos abaixo, e toda entrada da primeira coluna precisa existir.
+- Arquivos conferidos: os do git e os novos que o `.gitignore` não tira.
+
 ## Módulos
 
 | Módulo | O que é | Subíndice |
 |---|---|---|
-| `src/nucleo/` | O mês e a casa, e o contrato dos minijogos | [`README.md`](src/nucleo/README.md) |
+| `src/nucleo/` | O mês e a casa, e o contrato e o registro dos minijogos | [`README.md`](src/nucleo/README.md) |
+| `src/compartilhado/` | O que mais de um módulo usa: sorteio com semente, cena mínima, WebGL e peças da página | [`README.md`](src/compartilhado/README.md) |
+| `src/compartilhado/som/` | Sons: runtime e receitas do nos-sonorizar (frente de sons) | [`README.md`](src/compartilhado/som/README.md) |
 | `src/conteudo/` | Produtos, preços, textos educativos e imprevistos | [`README.md`](src/conteudo/README.md) |
 | `src/minijogos/compras-em-cartoes/` | Compras do mês em cartões, 2D | [`README.md`](src/minijogos/compras-em-cartoes/README.md) |
 | `src/minijogos/corrida-do-carrinho/` | Compras do mês pilotando o carrinho, 3D | [`README.md`](src/minijogos/corrida-do-carrinho/README.md) |
@@ -14,20 +26,13 @@ Mapa macro do repositório. Cada módulo tem o seu subíndice no próprio `READM
 | `src/minijogos/jogo-da-memoria/` | Pares de produto e grupo NOVA ou preço | [`README.md`](src/minijogos/jogo-da-memoria/README.md) |
 | `src/minijogos/tabuleiro-de-financas/` | Tabuleiro com contas, imprevistos e investimentos | [`README.md`](src/minijogos/tabuleiro-de-financas/README.md) |
 
-## Código da base técnica (muda de lugar na etapa 1 do núcleo)
+## Entrada da página
 
 | Arquivo | O que é |
 |---|---|
 | `index.html` | Entrada do Vite |
-| `src/main.js` | Inicia a página: carregamento, WebGL e a cena |
-| `src/regras/aleatorio.js` | Sorteio com semente (mulberry32) |
-| `src/cena/cena_minima.js` | Cena mínima: chão, grade e luz |
-| `src/cena/suporte_webgl.js` | Detecta se o navegador tem WebGL |
-| `src/interface/aviso.js` | Mensagem no lugar da cena (sem WebGL ou erro) |
-| `src/interface/carregando.js` | Tela de carregamento |
-| `src/interface/estado.js` | Marca `data-estado` na página (`pronta`, `sem-webgl`, `erro`) |
-| `src/interface/estilos.css` | Estilos da página |
-| `src/dados/`, `src/som/`, `evals/`, `public/modelos/` | Pastas reservadas, ainda vazias |
+| `src/main.js` | Inicia a página: carregamento, WebGL e a cena (código em `src/compartilhado/`) |
+| `public/modelos/` | Modelos 3D exportados do nos-modelar (GLB); ainda vazia |
 
 ## Documentação
 
@@ -50,17 +55,22 @@ Mapa macro do repositório. Cada módulo tem o seu subíndice no próprio `READM
 | Arquivo | O que é |
 |---|---|
 | `package.json`, `package-lock.json` | Dependências e comandos (`npm run gates`) |
-| `vite.config.js`, `eslint.config.js` | Build e lint |
+| `vite.config.js` | Build e os dois projetos de teste do Vitest (`unidade` e `navegador`) |
+| `eslint.config.js` | Lint; regras e contrato sem globais de navegador |
 | `peso.config.json` | Limite de peso do build, com o motivo |
 | `THIRD-PARTY-NOTICES.md` | Licenças das dependências que vão no build (gerado) |
-| `tools/verificar_arquitetura.mjs` | Regras sem Three.js, DOM ou outro módulo |
+| `tools/verificar_arquitetura.mjs` | Todo `regras/` e o contrato puros; minijogo não importa outro minijogo nem o núcleo fora do contrato |
+| `tools/verificar_indice.mjs` | Todo arquivo versionado no índice do seu módulo ou neste |
+| `tools/verificar_planos.mjs` | Todo plano ativo em `planos/` com critérios de aceite "dado, quando, então" |
 | `tools/verificar_peso.mjs` | Peso do build contra o limite |
 | `tools/licencas.mjs` | Gera e confere os avisos de licença |
 | `tools/inspecionar.mjs` | Harness: abre o jogo sem tela, screenshots, erros |
 | `tools/hook_lint.mjs` | Hook do Claude Code: lint do arquivo editado |
-| `tests/unidade/`, `tests/navegador/` | Testes da base técnica e das ferramentas |
+| `tests/unidade/` | Testes das ferramentas, dos gates e da estrutura (os dos módulos ficam em `src/<módulo>/testes/`) |
+| `tests/navegador/` | Testes lentos, com Chromium (o harness de inspeção) |
+| `evals/` | Evals do jogo todo; ainda vazia |
 | `.githooks/pre-commit` | Gate rápido antes de cada commit |
 | `.claude/settings.json` | Hook do Claude Code |
-| `.github/workflows/gates.yml`, `pages.yml` | CI: gates e publicação no Pages |
+| `.github/workflows/gates.yml`, `.github/workflows/pages.yml` | CI: gates e publicação no Pages |
 | `.gitattributes`, `.gitignore` | Fim de linha e arquivos fora do git |
 | `LICENSE` | Licença MIT |
