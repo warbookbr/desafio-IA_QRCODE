@@ -2,12 +2,13 @@
 // com o sha256 do manifesto e o runtime, desfeita a troca do `== null` (única
 // mudança, pelo eqeqeq do ESLint), volta à assinatura docs/runtime.json de lá.
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const PASTA = join(dirname(fileURLToPath(import.meta.url)), "..", "nos-sonorizar");
+const MODULO = join(dirname(fileURLToPath(import.meta.url)), "..");
+const PASTA = join(MODULO, "nos-sonorizar");
 const manifesto = JSON.parse(readFileSync(join(PASTA, "terceiros.json"), "utf8"));
 const sha256 = (texto) => createHash("sha256").update(texto).digest("hex");
 const ler = (arquivo) => readFileSync(join(PASTA, arquivo));
@@ -69,5 +70,18 @@ describe("cópia do nos-sonorizar", () => {
     const licenca = ler("LICENSE").toString("utf8");
     expect(licenca).toContain("MIT License");
     expect(licenca).toContain("Tiago Marconde Chadeck");
+  });
+});
+
+// Convenção (README do módulo): código de terceiros fica só em pastas com
+// terceiros.json. Uma licença de terceiros solta sem manifesto denuncia a cópia
+// que o aviso de licenças não veria.
+describe("convenção do código de terceiros", () => {
+  it("toda pasta do módulo com arquivo de licença tem terceiros.json", () => {
+    const semManifesto = readdirSync(MODULO, { recursive: true, withFileTypes: true })
+      .filter((entrada) => entrada.isFile() && /^(licen[cs]e|copying)(\.(md|txt))?$/i.test(entrada.name))
+      .map((entrada) => entrada.parentPath)
+      .filter((pasta) => !existsSync(join(pasta, "terceiros.json")));
+    expect(semManifesto).toEqual([]);
   });
 });

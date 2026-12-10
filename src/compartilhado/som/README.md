@@ -21,7 +21,11 @@ Os sons do jogo: o runtime e as receitas do [nos-sonorizar](https://github.com/w
 | `interface/botao_som.js` | Botão de som: `<button>` nativo, nome acessível "Som", estado em `aria-pressed`; ao ligar, toca a bolha |
 | `interface/botao_som.css` | Estilo do botão (canto superior direito, foco visível) |
 | `nos-sonorizar/` | Código copiado do [nos-sonorizar](https://github.com/warbookbr/nos-sonorizar) (MIT): o runtime (`somnucleo.js`, `somweb.js`), a receita `bolha.json`, a `LICENSE` e o manifesto `terceiros.json` (origem, commit, sha256 de cada arquivo), lido por `tools/licencas.mjs` para o `THIRD-PARTY-NOTICES.md`. `somnucleo.js` só troca `x == null` por `(x ?? null) === null`, pelo ESLint |
-| `testes/` | Testes do módulo: `motor.test.js`, `preferencia.test.js`, `botao_som.test.js` (DOM falso), `copia.test.js` (cópia fiel) e o `AudioContext` falso em `audio_falso.js` |
+| `testes/` | Testes do módulo: `motor.test.js`, `preferencia.test.js`, `botao_som.test.js` (DOM falso), `copia.test.js` (cópia fiel e convenção do código de terceiros) e o `AudioContext` falso em `audio_falso.js` |
+
+## Código de terceiros
+
+Código de terceiros fica só em pastas com `terceiros.json` (nome, versao, licenca, origem e arquivos, com o sha256 de cada um) e o `LICENSE` ao lado. A pasta tem exatamente os arquivos listados em `arquivos`, mais `terceiros.json` e `LICENSE` (`copia.test.js`); `tools/licencas.mjs` falha se um módulo do bundle numa pasta copiada não estiver no manifesto ou se faltar campo, e toda pasta deste módulo com arquivo de licença precisa de `terceiros.json`. Código copiado fora de uma pasta assim entraria no jogo como código próprio, sem aviso de licença.
 
 ## Como atualizar o runtime
 
