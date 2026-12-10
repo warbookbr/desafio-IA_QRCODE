@@ -18,7 +18,7 @@ Fala com o núcleo só pelo contrato (ver [`src/nucleo/README.md`](../../nucleo/
 
 ## Regras
 
-Regras puras em `regras/`, valores e motivos no [plano da etapa 1](planos/2026-12-10_etapa-1_regras.md). Dinheiro em centavos inteiros; tudo o que as regras devolvem é congelado.
+Regras puras em `regras/`, valores e motivos no [plano da etapa 1](planos/concluidos/2026-12-10_etapa-1_regras.md). Dinheiro em centavos inteiros; tudo o que as regras devolvem é congelado.
 
 1. `criarPartida(estadoDoMes, { orcamentoCentavos, lojaSemPromocao })`: valida o estado pelo contrato e monta a lista com a `semente` dele. Devolve `{ ok: true, partida }` ou `{ ok: false, erros }`. Sem orçamento, usa o sugerido: por item, a média do custo a preço cheio dos cartões menos processados, mais 10%, arredondado para cima ao real (não depende das promoções nem de como alguém escolhe).
 2. A lista tem de 6 a 8 das 11 necessidades de `regras/necessidades.js`, cada uma com 3 cartões (produto, grupo NOVA e preço de referência do conteúdo, preço por unidade levada e custo da quantidade da lista com a promoção) e um em destaque, o mais processado. Toda lista tem 2 armadilhas ("leve 3 pague 2" nos dois destaques de comida de maior custo: leva o triplo e paga o dobro) e 1 ou 2 promoções boas num cartão menos processado (desconto de 20% ou 30%, ou "leve 3 pague 2" no que não estraga: arroz ou massa e limpeza).

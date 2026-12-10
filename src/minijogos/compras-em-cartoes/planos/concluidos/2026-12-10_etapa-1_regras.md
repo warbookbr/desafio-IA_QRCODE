@@ -1,6 +1,6 @@
 # Plano: Compras em cartões, etapa 1: regras
 
-**Status:** Em andamento
+**Status:** Concluído (PR #13)
 **Frente:** Compras em cartões · **Etapa:** 1
 
 ## Objetivo
