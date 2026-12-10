@@ -1,11 +1,11 @@
-// Formato dos produtos do jogo e o gate de conteúdo (formato, marca e dado
-// pessoal). Validação própria, sem biblioteca, com os mesmos validadores do
+// Formato dos produtos do jogo e a validação deles. O gate de conteúdo (marca e
+// dado pessoal) fica em gate_conteudo.js, para a lista de marcas não ir para o
+// jogo publicado. Validação própria, sem biblioteca, com os mesmos validadores do
 // contrato do núcleo: cada problema vira uma mensagem em português com o
 // caminho do campo, por exemplo `produtos.produtos[3] ("banana").unidade: ...`.
 // JavaScript puro: roda no navegador e nos testes, sem DOM.
 import { criarValidacao, igual, objeto, texto } from "../../nucleo/contrato/validacao.js";
-import { procurarDadosPessoais } from "./dados_pessoais.js";
-import { normalizar, procurarMarcas } from "./marcas_barradas.js";
+import { normalizar } from "./normalizar.js";
 
 export const VERSAO_PRODUTOS = 1;
 
@@ -57,7 +57,7 @@ function umDe(opcoes) {
       : [`${caminho}: precisa ser um destes valores: ${validos.join(", ")}; recebi ${descrever(valor)}.`];
 }
 
-const CAMPOS_DO_PRODUTO = {
+export const CAMPOS_DO_PRODUTO = Object.freeze({
   id: texto({ maximo: 40, formato: /^[a-z0-9]+(?:_[a-z0-9]+)*$/, explicacaoDoFormato: "o formato minusculas_com_sublinhado" }),
   nome: texto({
     maximo: 40,
@@ -67,11 +67,11 @@ const CAMPOS_DO_PRODUTO = {
   categoria: umDe(CATEGORIAS),
   grupoNova: umDe(GRUPOS_NOVA),
   unidade: umDe(UNIDADES),
-};
+});
 const validarCamposDoProduto = objeto(CAMPOS_DO_PRODUTO);
 
 /** Caminho de um produto na mensagem: posição e, se houver, o id. */
-const caminhoDoProduto = (caminho, indice, produto) =>
+export const caminhoDoProduto = (caminho, indice, produto) =>
   typeof produto?.id === "string" ? `${caminho}[${indice}] (${JSON.stringify(produto.id)})` : `${caminho}[${indice}]`;
 
 function coerencia(produto, caminho) {
@@ -115,37 +115,3 @@ export const validarProdutos = criarValidacao(
   "produtos",
   objeto({ versao: igual(VERSAO_PRODUTOS), fonte: texto({ maximo: 300 }), produtos: listaDeProdutos }),
 );
-
-/** Textos do arquivo para o gate: [caminho, texto, éIdOuNome]. */
-function textosDoArquivo(dados) {
-  const textos = [];
-  if (typeof dados?.fonte === "string") textos.push(["produtos.fonte", dados.fonte, false]);
-  if (Array.isArray(dados?.produtos)) {
-    dados.produtos.forEach((produto, indice) => {
-      const onde = caminhoDoProduto("produtos.produtos", indice, produto);
-      for (const campo of Object.keys(CAMPOS_DO_PRODUTO)) {
-        if (typeof produto?.[campo] === "string") textos.push([`${onde}.${campo}`, produto[campo], campo === "id" || campo === "nome"]);
-      }
-    });
-  }
-  return textos;
-}
-
-/**
- * Gate de conteúdo dos produtos: problemas de formato, marca (no id e no nome,
- * também as marcas que são palavra comum) e dado pessoal, em qualquer texto.
- * Devolve a lista de mensagens; vazia quando está tudo certo.
- */
-export function verificarConteudo(dados) {
-  const validacao = validarProdutos(dados);
-  const problemas = validacao.ok ? [] : [...validacao.erros];
-  for (const [caminho, valor, ehIdOuNome] of textosDoArquivo(dados)) {
-    for (const marca of procurarMarcas(valor, { incluirPalavrasComuns: ehIdOuNome })) {
-      problemas.push(`${caminho}: contém a marca ${JSON.stringify(marca)}; use um nome genérico.`);
-    }
-    for (const tipo of procurarDadosPessoais(valor)) {
-      problemas.push(`${caminho}: parece conter ${tipo}; tire o dado pessoal.`);
-    }
-  }
-  return problemas;
-}

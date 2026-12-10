@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { procurarDadosPessoais } from "../regras/dados_pessoais.js";
 import { MARCAS_BARRADAS, MARCAS_PALAVRA_COMUM, procurarMarcas } from "../regras/marcas_barradas.js";
-import { verificarConteudo } from "../regras/produtos.js";
+import { verificarConteudo } from "../regras/gate_conteudo.js";
 
 const arquivoCom = (produto) => ({
   versao: 1,

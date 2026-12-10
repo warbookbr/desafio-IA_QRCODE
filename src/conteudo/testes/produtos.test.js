@@ -3,7 +3,8 @@
 // o arquivo real passando no gate de conteúdo.
 import { describe, expect, it } from "vitest";
 import dados from "../dados/produtos.json";
-import { CATEGORIAS, GRUPOS_NOVA, UNIDADES, validarProdutos, verificarConteudo } from "../regras/produtos.js";
+import { verificarConteudo } from "../regras/gate_conteudo.js";
+import { CATEGORIAS, GRUPOS_NOVA, UNIDADES, validarProdutos } from "../regras/produtos.js";
 
 const produtoValido = (extra = {}) => ({
   id: "banana",

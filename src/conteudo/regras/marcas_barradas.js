@@ -4,7 +4,10 @@
 // branch main), os emitentes das notas de exemplo de lá e marcas comuns de
 // mercado. A busca é por palavra inteira, sem acento e sem diferença de
 // maiúscula: "Olé" é barrada, "óleo" não.
+// Só o gate de conteúdo (gate_conteudo.js) importa esta lista; o jogo publicado
+// não a carrega (teste em testes/separacao_gate.test.js).
 // JavaScript puro: roda no navegador e nos testes, sem DOM.
+import { normalizar } from "./normalizar.js";
 
 /** Marcas barradas em qualquer texto do conteúdo. Variações de grafia da nota ficam juntas. */
 export const MARCAS_BARRADAS = Object.freeze([
@@ -68,17 +71,6 @@ export const MARCAS_PALAVRA_COMUM = Object.freeze([
   "Coqueiro", "Florestal", "Ninho", "Pilão", "Seara", "Mais Sabor", "Coco Bom", "Bom Frango", "Casa Velha",
   "Da Barra",
 ]);
-
-/** Texto sem acento, minúsculo, só letras e números separados por um espaço, com espaço nas pontas. */
-export function normalizar(texto) {
-  const limpo = texto
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-  return ` ${limpo} `;
-}
 
 const preparar = (marcas) => marcas.map((marca) => ({ marca, chave: normalizar(marca) }));
 const PRINCIPAIS = preparar(MARCAS_BARRADAS);
