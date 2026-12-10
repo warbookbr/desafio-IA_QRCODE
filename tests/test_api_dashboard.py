@@ -288,6 +288,19 @@ def test_modo_de_exemplo_le_a_nota_de_exemplo_sem_a_leitura_real():
     assert "Texto reescrito pela IA externa a partir dos números do app." in resumo
 
 
+def test_leitura_real_sempre_tem_caminho_visivel():
+    """O "Ler nota" do cabeçalho fica em todas as áreas, e no modo de exemplo a área de
+    leitura oferece sair dos exemplos direto para a leitura de uma nota real."""
+    base = (PASTA_STATIC / "base.css").read_text(encoding="utf-8")
+    assert ".botao-cabecalho { visibility: hidden" not in base
+    html = (PASTA_STATIC / "index.html").read_text(encoding="utf-8")
+    assert 'id="leitura-exemplo-sair"' in html and 'id="btn-ler-minha-nota"' in html
+    leitura = (PASTA_STATIC / "leitura.js").read_text(encoding="utf-8")
+    assert 'mostrar(porId("leitura-exemplo-sair"), exemplo)' in leitura
+    exemplos = (PASTA_STATIC / "exemplos.js").read_text(encoding="utf-8")
+    assert 'sair("notas")' in exemplos
+
+
 def test_detalhe_da_nota_recalcula_destaques_e_frase_tambem_para_nota_antiga(client: TestClient):
     """Nota gravada antes desta versão: texto antigo e itens sem procedência. O detalhe
     recalcula a faixa e a frase dos itens guardados e ordena os itens pelo valor."""

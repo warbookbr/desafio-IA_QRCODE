@@ -479,8 +479,11 @@ def _roteiro_com_notas(pagina, pasta, nome_tela, links, relatorio, prefixo) -> N
     _conferir_ajudas_na_janela(pagina, relatorio, f"{prefixo}[resumo]")
 
     _ir_para(pagina, "notas")
-    if pagina.is_visible("#btn-ler-nota"):
-        relatorio.problemas_de_layout.append(f'{prefixo} "Ler nota" no cabeçalho da área Notas')
+    # O "Ler nota" do cabeçalho fica em todas as áreas: some só se algo o quebrar.
+    if not pagina.is_visible("#btn-ler-nota"):
+        relatorio.problemas_de_layout.append(
+            f'{prefixo} "Ler nota" sumiu do cabeçalho na área Notas'
+        )
     pagina.click("#historico-lista summary")
     _visivel(pagina, "#historico-lista details[open] .numeros-nota")
     _conferir_nota_lida(
@@ -565,6 +568,8 @@ def _roteiro_banco_vazio(pagina, pasta, nome_tela, relatorio, prefixo) -> None:
         problemas.append(f"{prefixo} formulário de leitura real à mostra nos dados de exemplo")
     if pagina.locator(".faixa-exemplo:visible, .aviso:visible").count() != 1:
         problemas.append(f"{prefixo} mais de uma faixa de aviso nos dados de exemplo")
+    if not pagina.is_visible("#btn-ler-minha-nota"):
+        problemas.append(f"{prefixo} sem caminho para ler uma nota real nos dados de exemplo")
     pagina.click("#btn-ler-exemplo")
     _visivel(pagina, "#diagnostico-card")
     _esperar_rede(pagina)

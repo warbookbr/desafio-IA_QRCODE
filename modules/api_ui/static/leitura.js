@@ -123,6 +123,7 @@ export function atualizarLeitura() {
   const exemplo = estado.exemplo;
   porId("scan-campos").disabled = exemplo;
   mostrar(porId("leitura-exemplo"), exemplo);
+  mostrar(porId("leitura-exemplo-sair"), exemplo);
   mostrar(porId("leitura-abas"), !exemplo);
   mostrar(porId("scan-form"), !exemplo);
   if (exemplo) pararCamera();

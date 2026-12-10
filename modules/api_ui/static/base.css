@@ -119,9 +119,6 @@ a:hover { color: var(--cor-destaque-forte); }
   gap: var(--esp-11) var(--esp-12);
 }
 
-/* Na área Notas, o "Ler nota" do cabeçalho seria repetido: some. */
-body[data-area="notas"] .botao-cabecalho { visibility: hidden; }
-
 /* Celular: coluna única, menu logo abaixo do cabeçalho. */
 @media (max-width: 720px) {
   .cabecalho-interno {

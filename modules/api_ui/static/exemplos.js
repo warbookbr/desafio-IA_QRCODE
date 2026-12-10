@@ -34,11 +34,11 @@ async function entrar() {
   }
 }
 
-async function sair() {
+async function sair(destino = "resumo") {
   definirModoExemplo(false);
   atualizarFaixa();
   await aoMudarModo();
-  irPara("resumo");
+  irPara(destino);
 }
 
 // Na abertura: se a aba estava no modo de exemplo, prepara o banco de novo.
@@ -56,5 +56,7 @@ export async function iniciarExemplos() {
 export function ligarExemplos(depoisDeMudar) {
   aoMudarModo = depoisDeMudar;
   porId("btn-exemplos").addEventListener("click", entrar);
-  porId("btn-sair-exemplo").addEventListener("click", sair);
+  porId("btn-sair-exemplo").addEventListener("click", () => sair());
+  // Na área Notas: sai dos exemplos e fica na leitura, com os campos da nota real.
+  porId("btn-ler-minha-nota").addEventListener("click", () => sair("notas"));
 }

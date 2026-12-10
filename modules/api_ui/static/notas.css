@@ -21,6 +21,7 @@
 /* Dados de exemplo: um botão lê a nota da SEFAZ simulada no lugar das abas. */
 .leitura-exemplo { justify-content: space-between; color: var(--cor-texto-suave); }
 .leitura-exemplo > span { flex: 1 1 var(--largura-nome-foto); max-width: var(--largura-texto); }
+#leitura-exemplo-sair { margin: var(--esp-3) 0 0; }
 
 /* Detalhe da nota (nota lida e histórico): faixa de destaques como a do Resumo, a frase no
    estilo do parágrafo de abertura, a linha de quem classificou e a tabela. */
