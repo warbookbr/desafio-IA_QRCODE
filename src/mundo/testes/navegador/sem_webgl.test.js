@@ -1,7 +1,7 @@
 // Mundo 1, critério 9: sem WebGL, a tela vira a planta 2D com os mesmos
 // objetos tocáveis, o aviso fica visível, nada rola e nada quebra.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { abrir, SEM_WEBGL, semRolagem, subir } from "./servidor.js";
+import { abrir, foraDaJanela, SEM_WEBGL, semRolagem, subir } from "./servidor.js";
 
 let ambiente;
 
@@ -27,6 +27,7 @@ describe("mundo sem WebGL", { timeout: 90_000 }, () => {
     expect(await pagina.locator(".planta-botao").count()).toBe(await pagina.locator(".planta-alvo").count());
     await expect(pagina.getByRole("button", { name: "Menu" }).isVisible()).resolves.toBe(true);
     expect(await semRolagem(pagina)).toBe(true);
+    expect(await foraDaJanela(pagina)).toEqual([]);
 
     // Pelo teclado: a geladeira da lista abre o balão; Esc fecha e devolve o foco.
     const geladeira = pagina.locator('.planta-botao[data-objeto="geladeira"]');
@@ -34,6 +35,7 @@ describe("mundo sem WebGL", { timeout: 90_000 }, () => {
     await pagina.keyboard.press("Enter");
     await expect(pagina.getByText("Geladeira velha. Gasta mais energia e estraga comida.").isVisible()).resolves.toBe(true);
     expect(await semRolagem(pagina)).toBe(true);
+    expect(await foraDaJanela(pagina)).toEqual([]);
     await pagina.keyboard.press("Escape");
     expect(await geladeira.evaluate((b) => b === document.activeElement)).toBe(true);
 
@@ -46,6 +48,7 @@ describe("mundo sem WebGL", { timeout: 90_000 }, () => {
     await pagina.getByRole("button", { name: /Avançar semana/ }).click();
     await expect(pagina.getByRole("alertdialog").isVisible()).resolves.toBe(true);
     expect(await semRolagem(pagina)).toBe(true);
+    expect(await foraDaJanela(pagina)).toEqual([]);
     expect(erros).toEqual([]);
     await fechar();
   });

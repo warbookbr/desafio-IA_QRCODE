@@ -164,3 +164,10 @@
   .lembretes-painel { top: calc(max(10px, env(safe-area-inset-top)) + 172px); }
   .botao-lembretes { left: 8px; }
 }
+
+/* Celular estreito (360 px): o som fica só no menu ("Som do jogo") e os medidores ficam compactos. */
+@media (max-width: 420px) {
+  .barra-som { display: none; }
+  .barra-medidores { margin-left: 0; gap: 0; }
+  .medidor { min-width: 0; padding: 4px 0; }
+}

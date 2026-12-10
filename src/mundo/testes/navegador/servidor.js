@@ -56,3 +56,17 @@ export const semRolagem = (pagina) =>
     const raiz = document.scrollingElement;
     return raiz.scrollHeight <= window.innerHeight && raiz.scrollWidth <= window.innerWidth;
   });
+
+/**
+ * O que é interativo ou informa e aparece na tela, mas sai da janela: botões,
+ * medidores, balão e diálogos. Cada um vira "nome x,y largura x altura".
+ */
+export const foraDaJanela = (pagina) =>
+  pagina.evaluate(() => {
+    const seletor = "button, a[href], [role='radio'], .medidor, .barra-tempo, .balao, [role='dialog'], [role='alertdialog']";
+    return [...document.querySelectorAll(seletor)]
+      .filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden" && !e.closest("[hidden]"))
+      .map((e) => ({ nome: e.getAttribute("aria-label") ?? e.className, r: e.getBoundingClientRect() }))
+      .filter(({ r }) => r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5)
+      .map(({ nome, r }) => `${nome} ${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+  });

@@ -4,7 +4,7 @@
 // teclado e leitor de tela, alvos de 44 px, movimento reduzido e enquadramento.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { encaixePorId } from "../../regras/encaixes.js";
-import { abrir, semRolagem, subir } from "./servidor.js";
+import { abrir, foraDaJanela, semRolagem, subir } from "./servidor.js";
 
 let ambiente;
 
@@ -39,24 +39,34 @@ const tocarNoCanvas = (pagina, { x, y }) =>
 const abrirObjeto = (pagina, id) => pagina.locator(`.alvo-objeto[data-objeto="${id}"]`).evaluate((b) => b.click());
 
 describe("mundo na página", { timeout: 90_000 }, () => {
-  it.each(TAMANHOS)("em %ix%i nada rola, nem com balão, menu, urgente ou cartão abertos", async (largura, altura) => {
+  it.each(TAMANHOS)("em %ix%i nada rola e tudo o que se toca cabe na janela, com balão, menu, lembretes, urgente ou cartão", async (largura, altura) => {
     const { pagina, erros, fechar } = await abrir(ambiente, largura, altura);
-    expect(await semRolagem(pagina)).toBe(true);
+    const conferir = async (estado) => {
+      expect(await semRolagem(pagina), estado).toBe(true);
+      expect(await foraDaJanela(pagina), estado).toEqual([]);
+    };
+    await conferir("início");
     await abrirObjeto(pagina, "geladeira");
     await expect(pagina.locator(".balao").isVisible()).resolves.toBe(true);
-    expect(await semRolagem(pagina)).toBe(true);
+    await conferir("balão");
+    await pagina.keyboard.press("Escape");
+    await abrirObjeto(pagina, "cerca");
+    await conferir("balão da cerca");
     await pagina.keyboard.press("Escape");
     await pagina.getByRole("button", { name: "Menu" }).click();
-    expect(await semRolagem(pagina)).toBe(true);
+    await conferir("menu");
+    await pagina.keyboard.press("Escape");
+    await pagina.getByRole("button", { name: /^Lembretes/ }).click();
+    await conferir("lembretes");
     await pagina.keyboard.press("Escape");
     await pagina.getByRole("button", { name: /Avançar semana/ }).click();
     await expect(pagina.getByRole("alertdialog").isVisible()).resolves.toBe(true);
-    expect(await semRolagem(pagina)).toBe(true);
+    await conferir("urgente");
     await pagina.getByRole("button", { name: /^Levar ao mecânico/ }).click();
     await pagina.getByRole("button", { name: /Avançar semana/ }).click();
     await pagina.getByRole("button", { name: /Avançar semana/ }).click();
     await expect(pagina.locator(".dialogo-balanco").isVisible()).resolves.toBe(true);
-    expect(await semRolagem(pagina)).toBe(true);
+    await conferir("cartão");
     expect(erros).toEqual([]);
     await fechar();
   });
