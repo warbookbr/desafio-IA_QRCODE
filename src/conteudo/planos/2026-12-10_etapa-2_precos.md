@@ -70,5 +70,27 @@ Cesta de referência (`dados/cesta_referencia.json`): `{ versao, descricao, iten
 
 ## Pronto quando
 
-- [ ] Cada critério de aceite tem teste.
+- [x] Cada critério de aceite tem teste.
 - [ ] Gates passando localmente e no CI.
+
+## Como cada critério é verificado
+
+| Critério | Teste |
+|---|---|
+| 1. Formato validado | `testes/precos.test.js`, "validarPrecos: formato" (arquivo correto aceito e congelado; campo faltando, desconhecido, tipo errado, preço em fração, origem fora da lista e texto longo recusados com o preço e o campo) |
+| 2. Ligado aos produtos | `testes/precos.test.js`, "ligação com os produtos" (produto sem preço, id repetido, id desconhecido, unidade diferente da do produto) |
+| 3. Arredondado e com data | `testes/precos.test.js`, "arredondado e com data" (1129, 0, -10 e 5 centavos recusados; outra data recusada; `arredondarPreco` meio para cima) |
+| 4. Origem de cada preço | `testes/precos.test.js`, "origem de cada preço" (o arquivo real passa na validação; cada preço de nota real e do DIEESE é o valor da fonte guardado no teste, arredondado; a descrição começa pela fonte); `testes/cesta_referencia.test.js`, "a maior parte do custo vem de preço de nota real ou do DIEESE" |
+| 5. Sem marca nem dado pessoal na origem | `testes/precos.test.js`, "gate de conteúdo dos preços" (marca, nome de loja, CNPJ e CPF na origem, marca na embalagem e na fonte; palavra comum passa; o arquivo real passa); `testes/separacao_gate.test.js` (`precos.js` e `cesta.js` não carregam a lista de marcas) |
+| 6. Cesta coerente com o núcleo | `testes/cesta_referencia.test.js`, "cesta de referência" (custo entre 95% e 105% de `COMPRAS_PLANEJADAS_CENTAVOS`, dentro da sobra calculada de `VALORES_DO_MES`, só alimentos, categorias do prato, 70% ou mais em in natura e ingredientes culinários, 10% ou menos em ultraprocessados) |
+
+## Decisões
+
+- **79 preços:** 20 de nota real (13 das notas do RS, 7 da nota de Goiás), 11 do DIEESE e 48 estimativas. As estimativas são produtos que não aparecem com preço em nenhuma fonte (frutas e legumes fora da cesta do DIEESE, cortes de carne, industrializados e limpeza); cada uma diz na descrição que é estimativa e, quando há, a âncora usada (por exemplo, a carne moída abaixo da carne de primeira do DIEESE).
+- **Média das 27 capitais, como o núcleo.** O DIEESE dá o preço por capital; a média simples das 27 é a mesma base das compras planejadas do núcleo (R$ 849,43 a cesta). Consulta feita em 10/12/2026 no banco de dados da cesta básica do DIEESE (preço médio, novembro de 2026).
+- **Banana por quilo é estimativa.** O DIEESE dá a dúzia (R$ 9,37 na média); o jogo vende banana por quilo, e a conversão (cerca de 1,8 kg por dúzia) é uma suposição, por isso o preço fica como estimativa, com a conta na descrição.
+- **DIEESE antes da nota de Goiás.** Onde as duas fontes têm o produto, vale o DIEESE de novembro de 2026: a data da nota de Goiás foi trocada na anonimização, e o tomate de lá (R$ 9,99 o kg) fica longe do preço médio de novembro de 2026 (R$ 16,61), mês de alta forte do tomate.
+- **Mesma unidade do produto.** O preço é da unidade de venda do produto de `produtos.json`; quando a fonte dá o preço por kg (DIEESE) ou por uma embalagem diferente (muçarela de 150 g), o preço é convertido para a unidade de venda antes de arredondar, e a `embalagem` diz o tamanho.
+- **Sem feijão.** O conjunto de avaliação não tem feijão, então `produtos.json` também não; a cesta de referência usa lentilha no lugar. Acrescentar o feijão (com o preço do DIEESE, R$ 8,84 o kg na média) fica para uma etapa que mexa nos produtos.
+- **Cesta de referência:** 35 produtos, R$ 1.269,50 (99,6% das compras planejadas): base de arroz, lentilha, carnes, ovos, leite, frutas e legumes, como pede o Guia Alimentar, com um pouco de pão, queijo, biscoito salgado e iogurte. A margem do teste (95% a 105%) deixa trocar um item sem refazer a cesta.
+- **Arredondamento a R$ 0,10:** fino o bastante para o preço da nota continuar reconhecível (R$ 11,29 vira R$ 11,30) e grosso o bastante para não parecer etiqueta de uma loja.
