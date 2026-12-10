@@ -32,6 +32,12 @@ Trazer para o jogo o runtime do [nos-sonorizar](https://github.com/warbookbr/nos
 - **Começa desligado.** Os navegadores só deixam o áudio tocar depois de um gesto do usuário (o `AudioContext` criado antes nasce suspenso e o Chrome avisa no console). Começar desligado resolve isso sem truque e combina com o público: o jogo pode ser aberto em sala de aula ou no transporte, e som inesperado assusta. Quem liga o som com o botão faz o gesto que destrava o contexto; a preferência "ligado" fica salva e, na visita seguinte, o contexto só nasce quando algo for tocar (na etapa 2, sons de botões, isto é, também depois de um gesto).
 - **Nome acessível fixo, estado no `aria-pressed`.** Trocar o rótulo junto com o `aria-pressed` faz o leitor de tela anunciar o estado em dobro ou ao contrário; o texto do estado na tela fica `aria-hidden`.
 - **Uma adaptação no runtime copiado.** `somnucleo.js` usa `x == null`, que o ESLint do jogo (`eqeqeq`) recusa, e a configuração do ESLint é ponto quente. A troca por `(x ?? null) === null` tem o mesmo sentido e se desfaz por uma expressão regular; com a linha de aviso no topo, o teste `copia.test.js` desfaz as duas e confere a assinatura do nos-sonorizar. Se o orquestrador preferir a cópia exata, basta um bloco no `eslint.config.js` com `eqeqeq: ["error", "smart"]` para `src/compartilhado/som/nos-sonorizar/`.
+- **Revisão do PR #7 (achados 2 a 7, corrigidos com teste):**
+  - o motor guarda a intenção e não decide por `contexto.state`: desligar sempre suspende, ligar e tocar sempre retomam, e um resume que termina com o som já desligado suspende de novo;
+  - criar o `AudioContext` que lança vale como sem Web Audio, com estado e ouvintes coerentes;
+  - a pasta copiada tem exatamente os arquivos do manifesto; `tools/licencas.mjs` valida o manifesto (nome, versao, licenca, origem, arquivos) e recusa módulo do bundle fora dele, citando a pasta;
+  - convenção: código de terceiros fica só em pastas com `terceiros.json` (README do módulo);
+  - teste de navegador do botão na página e teste do `localStorage` que lança.
 - **Sem `receita.js`.** A validação de receita do nos-sonorizar é opcional pelo contrato; as receitas copiadas já passaram por ela lá. Se o jogo passar a carregar receitas de fora, ela entra numa etapa seguinte.
 
 ## Pronto quando
@@ -43,9 +49,9 @@ Trazer para o jogo o runtime do [nos-sonorizar](https://github.com/warbookbr/nos
 
 | Critério | Teste ou verificação |
 |---|---|
-| 1. Som desligado não toca nada | `src/compartilhado/som/testes/motor.test.js` |
+| 1. Som desligado não toca nada | `src/compartilhado/som/testes/motor.test.js` (o `AudioContext` falso troca de estado só quando a promessa resolve; liga e desliga sem esperar termina suspenso e sem fonte nova; criar o contexto que lança vale como sem Web Audio) |
 | 2. Começa desligado | `src/compartilhado/som/testes/motor.test.js` e `src/compartilhado/som/testes/preferencia.test.js` |
 | 3. Preferência salva só no navegador | `src/compartilhado/som/testes/motor.test.js` e `src/compartilhado/som/testes/preferencia.test.js` |
-| 4. Botão acessível | `src/compartilhado/som/testes/botao_som.test.js` (DOM falso) e conferência manual no Chromium sem tela do build: nome acessível "Som", Tab dá foco, Espaço liga (1 contexto, 1 fonte iniciada, `aria-pressed="true"`), Enter desliga, a preferência volta ao recarregar e, recarregado com som ligado, nenhum contexto existe antes de tocar |
+| 4. Botão acessível | `src/compartilhado/som/testes/botao_som.test.js` (DOM falso) e `tests/navegador/botao_som.test.js` (build no Chromium sem tela: botão de nome "Som" com `aria-pressed`, nenhum `AudioContext` antes do gesto, Tab dá foco, Espaço liga e toca, Enter desliga) |
 | 5. Uma receita de exemplo toca | `src/compartilhado/som/testes/motor.test.js` |
-| 6. Cópia fiel e com licença | `src/compartilhado/som/testes/copia.test.js` e `tests/unidade/licencas.test.js` |
+| 6. Cópia fiel e com licença | `src/compartilhado/som/testes/copia.test.js` (pasta com exatamente os arquivos do manifesto; licença sem manifesto) e `tests/unidade/licencas.test.js` (módulo fora do manifesto e manifesto incompleto falham citando a pasta) |
