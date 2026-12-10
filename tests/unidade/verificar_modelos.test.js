@@ -1,0 +1,225 @@
+// Modelos 3D 1, critérios 3 a 7: o gate de recebimento dos modelos
+// (tools/verificar_modelos.mjs) confere manifesto, triângulos, tamanho, cores da
+// paleta e falta de textura de cada GLB de public/modelos/. Os GLB são mínimos,
+// gerados aqui (src/compartilhado/visual/testes/glb_minimo.js), sem peça real.
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { arquivoDaPeca, contarTriangulos, lerGlb, verificarModelos } from "../../tools/verificar_modelos.mjs";
+import { hexParaLinear, PALETA } from "../../src/compartilhado/visual/regras/cores.js";
+import { criarGlb } from "../../src/compartilhado/visual/testes/glb_minimo.js";
+
+const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const SCRIPT = join(RAIZ_REPO, "tools", "verificar_modelos.mjs");
+
+const COR_A = [...hexParaLinear(PALETA[0].cor), 1];
+const COR_B = hexParaLinear(PALETA[7].cor);
+const FORA_DA_PALETA = [1, 0, 1, 1]; // magenta puro
+
+let pasta;
+
+beforeEach(() => {
+  pasta = mkdtempSync(join(tmpdir(), "modelos-"));
+});
+
+afterEach(() => rmSync(pasta, { recursive: true, force: true }));
+
+function entrada(peca, extra = {}) {
+  return {
+    peca,
+    receita: `procedural/pecas/${peca}/receita.js`,
+    commit: "0123456789abcdef0123456789abcdef01234567",
+    triangulos: 1,
+    kb: 1,
+    cores: [PALETA[0].cor],
+    partes: ["corpo"],
+    ancoras: ["ancora-base"],
+    ...extra,
+  };
+}
+
+function gravar(arquivo, glb) {
+  writeFileSync(join(pasta, arquivo), glb);
+}
+
+function gravarManifesto(pecas) {
+  writeFileSync(join(pasta, "manifesto.json"), JSON.stringify({ versao: 1, pecas }));
+}
+
+function rodar(args) {
+  try {
+    return { codigo: 0, saida: execFileSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8", stdio: "pipe" }) };
+  } catch (erro) {
+    return { codigo: erro.status, saida: erro.stdout + erro.stderr };
+  }
+}
+
+const mensagens = (resultado) => resultado.problemas.join("\n");
+
+describe("leitura do GLB", () => {
+  it("lê o bloco JSON e conta triângulos com e sem índices", () => {
+    expect(contarTriangulos(lerGlb(criarGlb({ triangulos: 7 })).json)).toBe(7);
+    expect(contarTriangulos(lerGlb(criarGlb({ triangulos: 5, indexado: true })).json)).toBe(5);
+  });
+
+  it("recusa arquivo que não é GLB", () => {
+    expect(() => lerGlb(new TextEncoder().encode("não sou glb"))).toThrow(/GLB/);
+  });
+
+  it("o arquivo de uma peça é o último pedaço do nome, sem o prefixo jogo-, ou o campo arquivo", () => {
+    expect(arquivoDaPeca(entrada("jogo-produtos/caixa"))).toBe("caixa.glb");
+    expect(arquivoDaPeca(entrada("jogo-caixa-registradora"))).toBe("caixa-registradora.glb");
+    expect(arquivoDaPeca(entrada("jogo-casa", { arquivo: "casa-v2.glb" }))).toBe("casa-v2.glb");
+  });
+});
+
+describe("verificar_modelos", () => {
+  it("passa com um GLB válido no manifesto (cor no material, sem normais, com âncora)", () => {
+    gravar("caixa.glb", criarGlb({ triangulos: 10, cor: COR_A, ancoras: ["ancora-base"] }));
+    gravarManifesto([entrada("jogo-produtos/caixa")]);
+    const resultado = verificarModelos(pasta);
+    expect(mensagens(resultado)).toBe("");
+    expect(resultado.ok).toBe(true);
+  });
+
+  it("passa com a pasta só com o manifesto vazio", () => {
+    gravarManifesto([]);
+    expect(verificarModelos(pasta).ok).toBe(true);
+  });
+
+  it("passa com cores de vértice (float e byte) da paleta sobre material branco", () => {
+    gravar("lata.glb", criarGlb({ triangulos: 4, cor: [1, 1, 1, 1], coresVertice: [COR_B, COR_A.slice(0, 3)] }));
+    gravar("pacote.glb", criarGlb({ triangulos: 4, cor: null, coresVertice: [COR_B], tipoCorVertice: "byte" }));
+    gravarManifesto([entrada("jogo-produtos/lata"), entrada("jogo-produtos/pacote")]);
+    const resultado = verificarModelos(pasta);
+    expect(mensagens(resultado)).toBe("");
+  });
+
+  // Critério 3 (Manifesto)
+  it("reprova GLB fora do manifesto, apontando o nome", () => {
+    gravar("intruso.glb", criarGlb({ cor: COR_A }));
+    gravarManifesto([]);
+    const resultado = verificarModelos(pasta);
+    expect(resultado.ok).toBe(false);
+    expect(mensagens(resultado)).toMatch(/intruso\.glb.*fora do manifesto/);
+  });
+
+  it("reprova entrada do manifesto sem arquivo, apontando o nome", () => {
+    gravarManifesto([entrada("jogo-produtos/garrafa")]);
+    const resultado = verificarModelos(pasta);
+    expect(resultado.ok).toBe(false);
+    expect(mensagens(resultado)).toMatch(/jogo-produtos\/garrafa.*garrafa\.glb.*não existe/);
+  });
+
+  it("reprova entrada fora do formato de entrega do nos-modelar", () => {
+    gravar("caixa.glb", criarGlb({ cor: COR_A }));
+    const { commit: _c, ancoras: _a, ...semCampos } = entrada("jogo-produtos/caixa");
+    gravarManifesto([semCampos]);
+    const texto = mensagens(verificarModelos(pasta));
+    expect(texto).toMatch(/jogo-produtos\/caixa.*commit/);
+    expect(texto).toMatch(/jogo-produtos\/caixa.*ancoras/);
+  });
+
+  it("reprova a falta do manifesto", () => {
+    gravar("caixa.glb", criarGlb({ cor: COR_A }));
+    const resultado = verificarModelos(pasta);
+    expect(resultado.ok).toBe(false);
+    expect(mensagens(resultado)).toMatch(/manifesto\.json/);
+  });
+
+  it("reprova peça sem categoria no orçamento", () => {
+    gravar("bicicleta.glb", criarGlb({ cor: COR_A }));
+    gravarManifesto([entrada("jogo-bicicleta")]);
+    expect(mensagens(verificarModelos(pasta))).toMatch(/jogo-bicicleta.*categoria/);
+  });
+
+  // Critério 4 (Triângulos)
+  it("reprova GLB acima do limite de triângulos, dizendo o modelo, a contagem e o limite", () => {
+    gravar("caixa.glb", criarGlb({ triangulos: 201, cor: COR_A }));
+    gravar("fruta.glb", criarGlb({ triangulos: 151, indexado: true, cor: COR_A }));
+    gravarManifesto([entrada("jogo-produtos/caixa"), entrada("jogo-produtos/fruta")]);
+    const texto = mensagens(verificarModelos(pasta));
+    expect(texto).toMatch(/caixa\.glb.*201 triângulos.*limite.*200/);
+    expect(texto).toMatch(/fruta\.glb.*151 triângulos.*limite.*150/);
+  });
+
+  it("aceita no limite e usa a exceção de uma peça (carrinho até 2.500 triângulos)", () => {
+    gravar("caixa.glb", criarGlb({ triangulos: 200, cor: COR_A }));
+    gravar("carrinho.glb", criarGlb({ triangulos: 2500, cor: COR_A }));
+    gravarManifesto([entrada("jogo-produtos/caixa"), entrada("jogo-carrinho")]);
+    expect(mensagens(verificarModelos(pasta))).toBe("");
+    gravar("carrinho.glb", criarGlb({ triangulos: 2501, cor: COR_A }));
+    expect(mensagens(verificarModelos(pasta))).toMatch(/carrinho\.glb.*2501 triângulos.*limite.*2500/);
+  });
+
+  // Critério 5 (Tamanho)
+  it("reprova GLB acima do limite de tamanho, dizendo o modelo, o tamanho e o limite", () => {
+    gravar("caixa.glb", criarGlb({ cor: COR_A, bytesExtras: 21 * 1024 }));
+    gravarManifesto([entrada("jogo-produtos/caixa")]);
+    const texto = mensagens(verificarModelos(pasta));
+    expect(texto).toMatch(/caixa\.glb.*2\d\.\d+ KB.*limite.*20 KB/);
+  });
+
+  it("reprova o conjunto acima de 400 KB, dizendo o total e o limite", () => {
+    const pecas = [];
+    for (const nome of ["a", "b", "c"]) {
+      gravar(`${nome}.glb`, criarGlb({ cor: COR_A, bytesExtras: 140 * 1024 }));
+      pecas.push(entrada(`jogo-${nome}`));
+    }
+    gravarManifesto(pecas);
+    const orcamento = { totalKb: 400, categorias: { cenario: { triangulos: 5000, kb: 200 } }, pecas: {}, prefixos: { "jogo-": "cenario" }, excecoes: {} };
+    const texto = mensagens(verificarModelos(pasta, { orcamento }));
+    expect(texto).toMatch(/conjunto.*42\d\.\d+ KB.*limite.*400 KB/);
+  });
+
+  // Critério 6 (Cores da paleta)
+  it("reprova cor de material fora da paleta, dizendo o modelo e a cor", () => {
+    gravar("caixa.glb", criarGlb({ cor: FORA_DA_PALETA }));
+    gravarManifesto([entrada("jogo-produtos/caixa")]);
+    expect(mensagens(verificarModelos(pasta))).toMatch(/caixa\.glb.*#FF00FF.*fora da paleta/);
+  });
+
+  it("reprova material sem cor (branco padrão do glTF), que não é da paleta", () => {
+    gravar("caixa.glb", criarGlb({ cor: null }));
+    gravarManifesto([entrada("jogo-produtos/caixa")]);
+    expect(mensagens(verificarModelos(pasta))).toMatch(/caixa\.glb.*#FFFFFF.*fora da paleta/);
+  });
+
+  it("reprova cor de vértice fora da paleta", () => {
+    gravar("lata.glb", criarGlb({ triangulos: 2, cor: [1, 1, 1, 1], coresVertice: [COR_B, [0, 1, 0]] }));
+    gravarManifesto([entrada("jogo-produtos/lata")]);
+    expect(mensagens(verificarModelos(pasta))).toMatch(/lata\.glb.*vértice.*#00FF00.*fora da paleta/);
+  });
+
+  it("reprova a cor da paleta gravada em sRGB em vez de linear (cor errada na tela)", () => {
+    const valor = Number.parseInt(PALETA[7].cor.slice(1), 16);
+    const semConverter = [16, 8, 0].map((d) => ((valor >> d) & 255) / 255);
+    gravar("caixa.glb", criarGlb({ cor: [...semConverter, 1] }));
+    gravarManifesto([entrada("jogo-produtos/caixa")]);
+    expect(mensagens(verificarModelos(pasta))).toMatch(/caixa\.glb.*fora da paleta/);
+  });
+
+  // Critério 7 (Sem textura)
+  it("reprova GLB com imagem ou textura embutida, apontando o modelo", () => {
+    gravar("caixa.glb", criarGlb({ cor: COR_A, textura: true }));
+    gravarManifesto([entrada("jogo-produtos/caixa")]);
+    expect(mensagens(verificarModelos(pasta))).toMatch(/caixa\.glb.*textura/);
+  });
+
+  it("pela linha de comando, sai com erro e diz o problema", () => {
+    gravar("caixa.glb", criarGlb({ cor: FORA_DA_PALETA }));
+    gravarManifesto([entrada("jogo-produtos/caixa")]);
+    const { codigo, saida } = rodar([pasta]);
+    expect(codigo).not.toBe(0);
+    expect(saida).toMatch(/caixa\.glb.*#FF00FF/);
+  });
+
+  it("pela linha de comando, passa com a pasta do repositório (public/modelos/)", () => {
+    const { codigo, saida } = rodar([]);
+    expect(saida).toMatch(/Modelos:/);
+    expect(codigo).toBe(0);
+  });
+});
