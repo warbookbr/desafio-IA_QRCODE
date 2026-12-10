@@ -1,6 +1,7 @@
 // Revisão do PR #6, achado 6: a lista de marcas reais fica só no gate, que é
-// importado só pelos testes; o formato e a validação dos produtos, dos preços
-// e da cesta, que os minijogos vão importar (e o build publica), não a carregam.
+// importado só pelos testes; o formato e a validação dos produtos, dos preços,
+// da cesta e dos textos educativos (com o tom), que os minijogos vão importar
+// (e o build publica), não a carregam.
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +22,7 @@ function alcancados(arquivo, vistos = new Set()) {
 }
 
 describe("separação do gate", () => {
-  it.each(["produtos.js", "normalizar.js", "precos.js", "cesta.js"])("%s não importa a lista de marcas nem o gate", (arquivo) => {
+  it.each(["produtos.js", "normalizar.js", "precos.js", "cesta.js", "textos.js", "tom.js"])("%s não importa a lista de marcas nem o gate", (arquivo) => {
     const importados = [...alcancados(arquivo)].filter((nome) => ARQUIVOS_DO_GATE.has(nome));
     expect(importados).toEqual([]);
   });

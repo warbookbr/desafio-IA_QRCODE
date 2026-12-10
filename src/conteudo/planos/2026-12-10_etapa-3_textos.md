@@ -92,7 +92,7 @@ O Caderno do Banco Central não detalha o rotativo nem o parcelamento da fatura;
 
 ## Pronto quando
 
-- [ ] Cada critério de aceite tem teste.
+- [x] Cada critério de aceite tem teste.
 - [ ] Gates passando localmente e no CI.
 
 ## Como cada critério é verificado
