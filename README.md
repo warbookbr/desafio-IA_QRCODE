@@ -12,6 +12,14 @@ Jogo 3D curto, divertido e educativo sobre saúde financeira e alimentar. O joga
 - Como o jogo é construído e mantido por agentes de IA: [`docs/FLUXO.md`](docs/FLUXO.md).
 - Regras para quem trabalha no código: [`AGENTS.md`](AGENTS.md).
 
+## Privacidade
+
+O jogo não usa analytics, cookies nem qualquer rastreamento, e não guarda nada fora do próprio navegador.
+
 ## Créditos
 
 Os modelos 3D foram gerados com o [nos-modelar](https://github.com/warbookbr/nos-modelar) e os sons com o [nos-sonorizar](https://github.com/warbookbr/nos-sonorizar). Os produtos e seus grupos NOVA vêm do conjunto de avaliação do Monitor de NFC-e, só com descrições de produtos, sem dados pessoais.
+
+## Licença
+
+Código e documentos sob a licença [MIT](LICENSE). As bibliotecas de terceiros mantêm as suas licenças, listadas em `THIRD-PARTY-NOTICES.md` (gerado a partir da Fase 0b).

@@ -25,9 +25,11 @@ Jogo 3D no navegador (Three.js e Vite), publicado no GitHub Pages a partir desta
 1. **Especificação antes do código:** toda fase tem plano em `docs/plans/` com critérios de aceite "dado, quando, então", e cada critério tem teste ou eval.
 2. **Regras separadas da cena:** tudo que decide o resultado da partida fica em `src/regras/` e é testado sem navegador.
 3. **Nomes em português**, como no projeto principal.
-4. **Sem dado pessoal:** só descrições de produtos.
+4. **Sem dado pessoal e sem marca real:** só descrições genéricas de produtos.
 5. **Peso limitado:** a página publicada tem limite de tamanho, conferido no gate.
-6. **Nunca** pule o gate com `--no-verify` nem afrouxe um eval para ele passar.
+6. **Semente fixa** para tudo que é sorteado.
+7. **Fluxo de cada fase** em `docs/FLUXO.md`: teste que falha primeiro, PR, revisão independente e registro em `docs/USO_DA_IA.md`.
+8. **Nunca** pule o gate com `--no-verify` nem afrouxe um eval para ele passar.
 
 ## Comandos
 
