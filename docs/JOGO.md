@@ -19,6 +19,7 @@ O jogador pilota um carrinho de compras em terceira pessoa por um mercado pequen
 | Produtos com nome genérico, sem marca real | Mostrar uma marca real como vilã ou prejudicial pode trazer problema legal |
 | Personagens, itens e visual próprios | A inspiração em jogos de corrida é de gênero; nada é copiado de um jogo existente |
 | A barra de saúde não encerra a partida | Ela pesa na nota final; o jogo não pune com "game over" por comida |
+| Sem data nem prazo: o roadmap é feito inteiro, fase a fase | Decisão do autor; cada fase entrega algo que funciona, então o jogo pode ser mostrado ao fim de qualquer uma |
 
 ## A partida
 
@@ -57,6 +58,5 @@ Os vilões entram numa fase própria, depois de o carrinho já ser divertido soz
 - Quantos itens tem a lista e quantas opções por item.
 - Tamanho e formato do mercado.
 - Nome definitivo do jogo.
-- Prazo total do jogo, combinado com o autor.
 
 Cada ponto em aberto é fechado no plano da fase que precisa dele, com critério de aceite.
