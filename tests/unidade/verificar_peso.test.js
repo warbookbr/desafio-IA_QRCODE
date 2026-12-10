@@ -1,0 +1,84 @@
+// Critério 6 (Peso): os gates falham quando dist/ passa do limite,
+// informando o tamanho e o limite.
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { medirPasta, verificarPeso } from "../../tools/verificar_peso.mjs";
+
+const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const SCRIPT = join(RAIZ_REPO, "tools", "verificar_peso.mjs");
+
+let pasta;
+
+beforeEach(() => {
+  pasta = mkdtempSync(join(tmpdir(), "peso-"));
+  mkdirSync(join(pasta, "assets"));
+  writeFileSync(join(pasta, "index.html"), "x".repeat(1000));
+  writeFileSync(join(pasta, "assets", "jogo.js"), "y".repeat(3000));
+});
+
+afterEach(() => rmSync(pasta, { recursive: true, force: true }));
+
+function rodar(args) {
+  try {
+    return { codigo: 0, saida: execFileSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8", stdio: "pipe" }) };
+  } catch (erro) {
+    return { codigo: erro.status, saida: erro.stdout + erro.stderr };
+  }
+}
+
+describe("verificar_peso", () => {
+  it("soma o tamanho de todos os arquivos, inclusive em subpastas", () => {
+    expect(medirPasta(pasta)).toBe(4000);
+  });
+
+  it("passa quando o total está dentro do limite", () => {
+    expect(verificarPeso(pasta, 4000).ok).toBe(true);
+  });
+
+  it("falha informando tamanho e limite quando passa do limite", () => {
+    const resultado = verificarPeso(pasta, 3999);
+    expect(resultado.ok).toBe(false);
+    expect(resultado.mensagem).toContain("4000 bytes");
+    expect(resultado.mensagem).toContain("3999 bytes");
+  });
+
+  it("falha quando a pasta do build não existe", () => {
+    const resultado = verificarPeso(join(pasta, "nao-existe"), 1000);
+    expect(resultado.ok).toBe(false);
+    expect(resultado.mensagem).toMatch(/npm run build/);
+  });
+
+  it.each([[Number.NaN], [undefined], [0], [-5], [10.5], ["4000"]])("falha com limite inválido (%s)", (limite) => {
+    const resultado = verificarPeso(pasta, limite);
+    expect(resultado.ok).toBe(false);
+    expect(resultado.mensagem).toMatch(/limite.*inteiro positivo/);
+  });
+
+  it("pela linha de comando, sai com erro quando o limite não é número", () => {
+    const { codigo, saida } = rodar(["--pasta", pasta, "--limite", "abc"]);
+    expect(codigo).not.toBe(0);
+    expect(saida).toMatch(/inteiro positivo/);
+  });
+
+  it("pela linha de comando, sai com erro acima do limite", () => {
+    const { codigo, saida } = rodar(["--pasta", pasta, "--limite", "100"]);
+    expect(codigo).not.toBe(0);
+    expect(saida).toContain("4000 bytes");
+    expect(saida).toContain("100 bytes");
+  });
+
+  it("pela linha de comando, passa dentro do limite", () => {
+    expect(rodar(["--pasta", pasta, "--limite", "5000"]).codigo).toBe(0);
+  });
+
+  it("o limite do repositório está em peso.config.json, com explicação", () => {
+    const config = JSON.parse(readFileSync(join(RAIZ_REPO, "peso.config.json"), "utf8"));
+    expect(Number.isInteger(config.limiteBytes)).toBe(true);
+    expect(config.limiteBytes).toBeGreaterThan(0);
+    expect(config.explicacao.length).toBeGreaterThan(20);
+  });
+});

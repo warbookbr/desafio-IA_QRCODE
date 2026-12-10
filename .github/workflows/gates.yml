@@ -1,0 +1,38 @@
+name: Gates
+
+# Em push na jogo os gates rodam no pages.yml, antes de publicar.
+on:
+  push:
+    branches: ["fase-*"]
+  pull_request:
+    branches: [jogo]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependências
+        run: npm ci
+      - name: Instalar o Chromium do Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Rodar todos os gates
+        run: npm run gates
+      - name: Guardar screenshots da inspeção
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: inspecao
+          path: inspecao/
+          if-no-files-found: ignore

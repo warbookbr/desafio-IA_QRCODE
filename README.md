@@ -12,6 +12,19 @@ Jogo 3D curto, divertido e educativo sobre saúde financeira e alimentar. O joga
 - Como o jogo é construído e mantido por agentes de IA: [`docs/FLUXO.md`](docs/FLUXO.md).
 - Regras para quem trabalha no código: [`AGENTS.md`](AGENTS.md).
 
+## Como rodar
+
+Precisa do Node 22.12 ou mais novo.
+
+```bash
+npm ci                                  # instala as dependências
+git config core.hooksPath .githooks     # ativa o gate rápido no commit (uma vez por clone)
+npm run dev                             # abre o jogo em modo de desenvolvimento
+npm run gates                           # roda todos os gates (lint, testes, build, peso, licenças e inspeção)
+```
+
+Os demais comandos estão no [`AGENTS.md`](AGENTS.md#comandos).
+
 ## Privacidade
 
 O jogo não usa analytics, cookies nem qualquer rastreamento, e não guarda nada fora do próprio navegador.
@@ -22,4 +35,4 @@ Os modelos 3D foram gerados com o [nos-modelar](https://github.com/warbookbr/nos
 
 ## Licença
 
-Código e documentos sob a licença [MIT](LICENSE). As bibliotecas de terceiros mantêm as suas licenças, listadas em `THIRD-PARTY-NOTICES.md` (gerado a partir da Fase 0b).
+Código e documentos sob a licença [MIT](LICENSE). As bibliotecas de terceiros mantêm as suas licenças, listadas em [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) (gerado por `npm run licencas:gerar`).

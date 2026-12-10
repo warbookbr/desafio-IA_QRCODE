@@ -1,0 +1,38 @@
+{
+  "name": "corrida-do-carrinho",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Jogo 3D no navegador sobre saúde financeira e alimentar.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "teste": "vitest run tests/unidade",
+    "teste:navegador": "vitest run tests/navegador",
+    "verificar:arquitetura": "node tools/verificar_arquitetura.mjs",
+    "verificar:peso": "node tools/verificar_peso.mjs",
+    "licencas:gerar": "node tools/licencas.mjs --gerar",
+    "verificar:licencas": "node tools/licencas.mjs --conferir",
+    "inspecionar": "node tools/inspecionar.mjs",
+    "gates:rapido": "npm run lint && npm run teste",
+    "gates": "npm run gates:rapido && npm run verificar:arquitetura && npm run verificar:licencas && npm run build && npm run verificar:peso && npm run teste:navegador && npm run inspecionar"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "espree": "^11.2.0",
+    "globals": "^17.15.0",
+    "playwright": "^1.65.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

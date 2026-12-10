@@ -33,4 +33,19 @@ Jogo 3D no navegador (Three.js e Vite), publicado no GitHub Pages a partir desta
 
 ## Comandos
 
-Ainda não existem; entram na Fase 0b (ver `docs/ROADMAP.md`).
+Node 22.12 ou mais novo. Execute na raiz do repositório.
+
+| Ação | Comando |
+|---|---|
+| Instalar as dependências | `npm ci` |
+| Ativar o hook de pre-commit (uma vez por clone) | `git config core.hooksPath .githooks` |
+| Rodar o jogo em desenvolvimento | `npm run dev` |
+| Gate rápido: lint e testes de unidade (o mesmo do pre-commit) | `npm run gates:rapido` |
+| Todos os gates: lint, testes, arquitetura, licenças, build, peso, teste do harness e inspeção | `npm run gates` |
+| Gerar o build em `dist/` | `npm run build` |
+| Inspecionar o build no Chromium sem tela (screenshots em `inspecao/`) | `npm run inspecionar` |
+| Regenerar `THIRD-PARTY-NOTICES.md` depois de mudar dependências | `npm run licencas:gerar` |
+
+Verificações avulsas: `npm run verificar:arquitetura`, `npm run verificar:licencas`, `npm run verificar:peso` (limite em `peso.config.json`). Sem `/opt/pw-browsers/chromium`, a inspeção usa o Chromium do Playwright (`npx playwright install chromium`); o caminho também pode vir de `CHROMIUM_CAMINHO`.
+
+Hook do Claude Code: `.claude/settings.json` roda o ESLint no arquivo `.js`/`.mjs` editado depois de cada Edit/Write (`tools/hook_lint.mjs`).

@@ -1,0 +1,4 @@
+{
+  "limiteBytes": 1048576,
+  "explicacao": "1 MB (1.048.576 bytes) somando todos os arquivos de dist/ sem compressão. O Three.js com o WebGLRenderer, minificado, ocupa cerca de 520 KB (cerca de 130 KB com gzip, como o Pages entrega). Sobram cerca de 500 KB para o código do jogo, os dados dos produtos e, nas próximas fases, os modelos GLB low poly do nos-modelar e as receitas de som do nos-sonorizar. Com gzip, a página fica perto de 300 KB, o que abre em poucos segundos num celular com 4G fraco. Subir o limite exige registrar o motivo em docs/decisoes/."
+}

@@ -1,0 +1,11 @@
+# Texto com quebra de linha normalizada no repositório.
+* text=auto
+
+# Scripts de shell e hooks do git precisam de LF até no Windows
+# (com CRLF o sh falha mesmo com o gate passando).
+.githooks/* text eol=lf
+*.sh text eol=lf
+
+# Binários
+*.png binary
+*.glb binary
