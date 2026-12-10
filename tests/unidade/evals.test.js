@@ -442,3 +442,54 @@ describe("robustez do comando (achados 3, 9 e 10 da revisão do PR #12)", () => 
     expect(r.stderr).toMatch(/fora do limite/);
   });
 });
+
+describe("rodada validada antes de gravar (achado 4 da revisão do PR #12)", () => {
+  it("pasta de módulo com nome inválido é recusada antes de gravar, citando a pasta", () => {
+    const raiz = criarRaiz({ "minijogos/corrida_do_carrinho": evalFixo(3) }, { git: true });
+    const r = rodarCli([], raiz);
+    expect(r.codigo).toBe(1);
+    expect(r.saida).toMatch(/src\/minijogos\/corrida_do_carrinho\/robos\/eval\.js.*nome de módulo/);
+    expect(existsSync(join(raiz, "evals", "historico.jsonl"))).toBe(false);
+  });
+
+  it("a conferência também recusa a pasta com nome inválido", () => {
+    const raiz = criarRaiz({ alfa: evalFixo(3), "minijogos/corrida_do_carrinho": evalFixo(3) });
+    rodarCli(["--relatorio"], raiz);
+    const r = rodarCli(["--conferir"], raiz);
+    expect(r.codigo).toBe(1);
+    expect(r.saida).toMatch(/corrida_do_carrinho/);
+  });
+
+  it("rodarEvals devolve erro para a pasta inválida e a rodada montada passa por validarRodada", async () => {
+    const raiz = criarRaiz({ alfa: evalFixo(3), Beta: evalFixo(3) });
+    const { rodada: r, erros } = await rodarEvals({ raiz, semente: 1, commit: COMMIT, alterado: false, data: DATA });
+    expect(erros.join("\n")).toMatch(/src\/Beta\/robos\/eval\.js/);
+    expect(Object.keys(r.modulos)).toEqual(["alfa"]);
+    expect(validarRodada(r)).toEqual([]);
+  });
+});
+
+describe("regressão só entre rodadas da mesma semente (achado 7 da revisão do PR #12)", () => {
+  const com = (semente, valor) => rodada({ alfa: { metricas: { acertos: metrica(valor, { minimo: 1, melhor: "maior" }) } } }, { semente });
+
+  it("compararRodadas não compara sementes diferentes", () => {
+    expect(compararRodadas(com(1, 9), com(5, 5))).toEqual([]);
+    expect(compararRodadas(com(1, 9), com(1, 5))).toHaveLength(1);
+  });
+
+  it("o relatório compara cada rodada com a anterior da mesma semente", () => {
+    const relatorio = gerarRelatorio([com(1, 9), com(5, 5), com(1, 8)]);
+    expect(relatorio).not.toMatch(/\b5 \(regressão\)/);
+    expect(relatorio).toMatch(/\b8 \(regressão\)/);
+    expect(relatorio).toMatch(/de 9 para 8/);
+    expect(relatorio).toMatch(/s5/);
+  });
+
+  it("o comando compara com a última rodada guardada da mesma semente", () => {
+    const raiz = criarRaiz({ alfa: evalFixo("semente === 1 ? 9 : 5") }, { git: true });
+    expect(rodarCli([], raiz).codigo).toBe(0);
+    const outra = rodarCli(["--semente", "5"], raiz);
+    expect(outra.saida).not.toMatch(/regressão/);
+    expect(rodarCli(["--conferir"], raiz).saida).not.toMatch(/regressão/);
+  });
+});

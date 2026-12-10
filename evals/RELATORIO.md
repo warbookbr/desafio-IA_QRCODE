@@ -1,18 +1,18 @@
 # Relatório dos evals
 
 Gerado por `npm run evals` (ou `npm run evals:relatorio`) a partir de `evals/historico.jsonl`; não edite à mão.
-Cada coluna é uma rodada (commit e data; `*` = rodada com mudanças sem commit), as últimas 10 de cada módulo.
-Marcas: "(regressão)" piorou em relação à rodada anterior, pela direção da métrica; "(fora do limite)" saiu do limite declarado pelo módulo.
+Cada coluna é uma rodada (commit, data e semente; `*` = rodada com mudanças sem commit), as últimas 10 de cada módulo.
+Marcas: "(regressão)" piorou em relação à rodada anterior da mesma semente, pela direção da métrica; "(fora do limite)" saiu do limite declarado pelo módulo.
 
 ## Última rodada
 
-`bd8036f` 2026-12-10, semente 1: todas as métricas dentro dos limites.
+`bd8036f` 2026-12-10 s1, semente 1: todas as métricas dentro dos limites.
 
-- Primeira rodada.
+- Primeira rodada com esta semente.
 
 ## nucleo
 
-| Métrica | Limite | Melhor | `bd8036f` 2026-12-10 |
+| Métrica | Limite | Melhor | `bd8036f` 2026-12-10 s1 |
 |---|---|---|---|
 | `gastador_negativo_fracao` | mínimo 1 | maior | 1 |
 | `equilibrado_nao_negativo_fracao` | mínimo 1 | maior | 1 |

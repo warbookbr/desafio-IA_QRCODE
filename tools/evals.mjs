@@ -205,6 +205,10 @@ export async function rodarEvals({ raiz, semente = SEMENTE_PADRAO, commit, alter
   const erros = [];
   for (const { modulo, arquivo } of descobrirEvals(raiz)) {
     const onde = `src/${modulo}/robos/eval.js`;
+    if (!NOME_MODULO.test(modulo)) {
+      erros.push(`${onde}: nome de módulo inválido "${modulo}" (pastas em minúsculas, números e hífen, como minijogos/corrida-do-carrinho).`);
+      continue;
+    }
     try {
       const { avaliar } = await import(pathToFileURL(arquivo).href);
       if (typeof avaliar !== "function") {
@@ -234,6 +238,8 @@ export async function rodarEvals({ raiz, semente = SEMENTE_PADRAO, commit, alter
  */
 export function compararRodadas(anterior, atual) {
   const apontamentos = [];
+  // Sementes diferentes são medidas diferentes: não há o que comparar.
+  if (anterior.semente !== atual.semente) return apontamentos;
   const modulos = [...new Set([...Object.keys(anterior.modulos), ...Object.keys(atual.modulos)])].sort();
   for (const modulo of modulos) {
     const antes = anterior.modulos[modulo]?.metricas ?? {};
@@ -276,7 +282,14 @@ export function descreverApontamento({ modulo, metrica, tipo, anterior, atual })
 }
 
 const descreverForaDoLimite = (f) => `fora do limite: ${f.modulo} · ${f.metrica} = ${f.valor} (limite: ${limite(f)})`;
-const rotulo = (r) => `\`${r.commit.slice(0, 7)}\`${r.alterado ? "*" : ""} ${r.data.slice(0, 10)}`;
+const rotulo = (r) => `\`${r.commit.slice(0, 7)}\`${r.alterado ? "*" : ""} ${r.data.slice(0, 10)} s${r.semente}`;
+/** A última rodada antes de `indice` com a mesma semente de rodadas[indice] (e o módulo, se dado), ou null. */
+function anteriorDaMesmaSemente(rodadas, indice, modulo = null) {
+  for (let i = indice - 1; i >= 0; i -= 1) {
+    if (rodadas[i].semente === rodadas[indice].semente && (modulo === null || modulo in rodadas[i].modulos)) return rodadas[i];
+  }
+  return null;
+}
 const celula = (s) => String(s).replace(/\|/g, "\\|");
 
 /** Relatório em Markdown; depende só do histórico (sem hora de geração). */
@@ -285,22 +298,24 @@ export function gerarRelatorio(rodadas) {
     "# Relatório dos evals",
     "",
     "Gerado por `npm run evals` (ou `npm run evals:relatorio`) a partir de `evals/historico.jsonl`; não edite à mão.",
-    `Cada coluna é uma rodada (commit e data; \`*\` = rodada com mudanças sem commit), as últimas ${RODADAS_NO_RELATORIO} de cada módulo.`,
-    "Marcas: \"(regressão)\" piorou em relação à rodada anterior, pela direção da métrica; \"(fora do limite)\" saiu do limite declarado pelo módulo.",
+    `Cada coluna é uma rodada (commit, data e semente; \`*\` = rodada com mudanças sem commit), as últimas ${RODADAS_NO_RELATORIO} de cada módulo.`,
+    "Marcas: \"(regressão)\" piorou em relação à rodada anterior da mesma semente, pela direção da métrica; \"(fora do limite)\" saiu do limite declarado pelo módulo.",
     "",
   ];
   if (rodadas.length === 0) return [...linhas, "Nenhuma rodada guardada ainda.", ""].join("\n");
 
   const ultima = rodadas.at(-1);
   linhas.push(`## Última rodada`, "", `${rotulo(ultima)}, semente ${ultima.semente}: ${ultima.ok ? "todas as métricas dentro dos limites" : "há métrica fora do limite"}.`, "");
-  const mudancas = [...(rodadas.length > 1 ? compararRodadas(rodadas.at(-2), ultima).map(descreverApontamento) : []), ...foraDoLimite(ultima).map(descreverForaDoLimite)];
-  linhas.push(...(mudancas.length > 0 ? mudancas.map((m) => `- ${m}`) : [rodadas.length > 1 ? "- Nada piorou em relação à rodada anterior." : "- Primeira rodada."]), "");
+  const anterior = anteriorDaMesmaSemente(rodadas, rodadas.length - 1);
+  const mudancas = [...(anterior ? compararRodadas(anterior, ultima).map(descreverApontamento) : []), ...foraDoLimite(ultima).map(descreverForaDoLimite)];
+  const semMudancas = anterior ? "- Nada piorou em relação à rodada anterior da mesma semente." : "- Primeira rodada com esta semente.";
+  linhas.push(...(mudancas.length > 0 ? mudancas.map((m) => `- ${m}`) : [semMudancas]), "");
 
   const modulos = [...new Set(rodadas.flatMap((r) => Object.keys(r.modulos)))].sort();
   for (const modulo of modulos) {
     const comModulo = rodadas.filter((r) => modulo in r.modulos);
     const mostradas = comModulo.slice(-RODADAS_NO_RELATORIO);
-    const anteriorA = (i) => (comModulo.length - mostradas.length + i > 0 ? comModulo[comModulo.length - mostradas.length + i - 1] : null);
+    const anteriorA = (i) => anteriorDaMesmaSemente(comModulo, comModulo.length - mostradas.length + i, modulo);
     const recente = mostradas.at(-1).modulos[modulo].metricas;
     const nomes = [...new Set([...Object.keys(recente), ...mostradas.flatMap((r) => Object.keys(r.modulos[modulo].metricas))])];
     linhas.push(`## ${modulo}`, "", `| Métrica | Limite | Melhor | ${mostradas.map(rotulo).join(" | ")} |`, `|---|---|---|${mostradas.map(() => "---|").join("")}`);
@@ -381,12 +396,17 @@ export async function principal(argv, saida = console) {
   const git = modo === "gravar" ? estadoDoGit(raiz) : { commit: "0".repeat(40), alterado: true };
   const { rodada, erros } = await rodarEvals({ raiz, semente, tempoLimiteMs, ...git });
   problemas.push(...erros);
-  if (erros.length === 0) {
-    if (rodadas.length > 0) for (const a of compararRodadas(rodadas.at(-1), rodada)) saida.log(`Evals: ${descreverApontamento(a)} (contra a última rodada guardada).`);
+  // A rodada passa pela mesma validação da leitura: o que for gravado sempre poderá ser lido.
+  const errosDaRodada = erros.length === 0 ? validarRodada(rodada) : [];
+  problemas.push(...errosDaRodada.map((e) => `rodada nova: ${e}`));
+  const rodadaValida = erros.length === 0 && errosDaRodada.length === 0;
+  if (rodadaValida) {
+    const anterior = rodadas.findLast((r) => r.semente === semente);
+    if (anterior) for (const a of compararRodadas(anterior, rodada)) saida.log(`Evals: ${descreverApontamento(a)} (contra a última rodada guardada com a semente ${semente}).`);
     problemas.push(...foraDoLimite(rodada).map(descreverForaDoLimite));
   }
 
-  if (modo === "gravar" && erros.length === 0 && errosDoHistorico.length === 0) {
+  if (modo === "gravar" && rodadaValida && errosDoHistorico.length === 0) {
     mkdirSync(pasta, { recursive: true });
     const anterior = lerArquivo(caminhoHistorico) ?? "";
     const base = anterior.trim() === "" ? "" : anterior.replace(/\n*$/, "\n");
