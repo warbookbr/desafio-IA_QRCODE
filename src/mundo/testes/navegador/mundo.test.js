@@ -3,6 +3,7 @@
 // todos, urgente que pausa, cartão do balanço, nada rola em quatro tamanhos,
 // teclado e leitor de tela, alvos de 44 px, movimento reduzido e enquadramento.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { encaixePorId } from "../../regras/encaixes.js";
 import { abrir, semRolagem, subir } from "./servidor.js";
 
 let ambiente;
@@ -23,6 +24,18 @@ const TAMANHOS = [
 ];
 
 const caixa = (pagina, seletor) => pagina.locator(seletor).first().boundingBox();
+/** Centro de um encaixe projetado na tela. */
+const projetarCentro = (pagina, id) => {
+  const { pos, tamanho } = encaixePorId(id);
+  return pagina.evaluate((ponto) => window.__mundo.projetar(ponto), [pos[0], pos[1] + tamanho[1] / 2, pos[2]]);
+};
+/** Toque curto direto no canvas, mesmo com algo por cima. */
+const tocarNoCanvas = (pagina, { x, y }) =>
+  pagina.locator("canvas").evaluate((canvas, { x, y }) => {
+    const base = { clientX: x, clientY: y, pointerId: 1, pointerType: "mouse", bubbles: true, isPrimary: true, button: 0 };
+    canvas.dispatchEvent(new PointerEvent("pointerdown", base));
+    canvas.dispatchEvent(new PointerEvent("pointerup", base));
+  }, { x, y });
 const abrirObjeto = (pagina, id) => pagina.locator(`.alvo-objeto[data-objeto="${id}"]`).evaluate((b) => b.click());
 
 describe("mundo na página", { timeout: 90_000 }, () => {
@@ -39,7 +52,7 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await pagina.getByRole("button", { name: /Avançar semana/ }).click();
     await expect(pagina.getByRole("alertdialog").isVisible()).resolves.toBe(true);
     expect(await semRolagem(pagina)).toBe(true);
-    await pagina.getByRole("button", { name: /Levar ao mecânico/ }).click();
+    await pagina.getByRole("button", { name: /^Levar ao mecânico/ }).click();
     await pagina.getByRole("button", { name: /Avançar semana/ }).click();
     await pagina.getByRole("button", { name: /Avançar semana/ }).click();
     await expect(pagina.locator(".dialogo-balanco").isVisible()).resolves.toBe(true);
@@ -103,21 +116,91 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await fechar();
   });
 
-  it("o urgente pausa: o toque no mundo não abre nada e Esc não fecha", async () => {
+  it("o toque no canvas abre janela, porta, móveis e cerca; o telhado não abre balão", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    // O telhado (de longe) só reenquadra: nenhum balão abre.
+    await pagina.mouse.move(640, 360);
+    for (let i = 0; i < 6; i++) await pagina.mouse.wheel(0, 200);
+    await pagina.waitForFunction(() => window.__mundo.telhado() === 1);
+    const telhado = await pagina.evaluate(() => window.__mundo.projetar([-4.5, 3.6, -2.4]));
+    await pagina.mouse.click(telhado.x, telhado.y);
+    expect(await pagina.evaluate(() => window.__mundo.estado().balao)).toBe(null);
+    await pagina.waitForFunction(() => window.__mundo.telhado() < 0.05);
+    // A cerca vem primeiro: os balões de dentro descem o mundo para caber e a frente sai da tela.
+    for (const [alvo, objeto] of [
+      ["cerca-frente-05", "cerca"],
+      ["janela-1", "janelas"],
+      ["janela-2", "janelas"],
+      ["porta", "porta"],
+      ["geladeira", "geladeira"],
+      ["fogao", "fogao"],
+    ]) {
+      const p = await projetarCentro(pagina, alvo);
+      await pagina.mouse.click(p.x, p.y);
+      expect(await pagina.evaluate(() => window.__mundo.estado().balao), alvo).toEqual({ objeto, alvo });
+      await pagina.keyboard.press("Escape");
+    }
+    await fechar();
+  });
+
+  it("o urgente pausa: com o mesmo toque que abre a geladeira, nada abre; avançar não anda; Esc não fecha", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    const p = await projetarCentro(pagina, "geladeira");
+    // Controle positivo: sem pausa, o toque no canvas abre a geladeira.
+    await tocarNoCanvas(pagina, p);
+    expect(await pagina.evaluate(() => window.__mundo.estado().balao?.objeto)).toBe("geladeira");
+    await pagina.keyboard.press("Escape");
     await pagina.getByRole("button", { name: /Avançar semana/ }).click();
     const urgente = pagina.getByRole("alertdialog");
     await expect(urgente.isVisible()).resolves.toBe(true);
     await expect(urgente.getByText("O carro quebrou").isVisible()).resolves.toBe(true);
     expect(await pagina.evaluate(() => document.documentElement.dataset.pausado)).toBe("true");
-    const geladeira = await pagina.evaluate(() => window.__mundo.projetar(window.__mundo.pontoDoBalao("geladeira")));
-    await pagina.mouse.click(geladeira.x, geladeira.y + 10);
-    await pagina.keyboard.press("Escape");
+    const semana = await pagina.evaluate(() => window.__mundo.estado().semana);
+    // Controle negativo: o mesmo toque, direto no canvas, não abre nada.
+    await tocarNoCanvas(pagina, p);
     expect(await pagina.evaluate(() => window.__mundo.estado().balao)).toBe(null);
+    await expect(pagina.locator(".botao-avancar").isDisabled()).resolves.toBe(true);
+    await pagina.keyboard.press("Escape");
     await expect(urgente.isVisible()).resolves.toBe(true);
-    await pagina.getByRole("button", { name: /Ir de ônibus/ }).click();
+    expect(await pagina.evaluate(() => window.__mundo.estado().semana)).toBe(semana);
+    await pagina.getByRole("button", { name: /^Deixar parado e ir de ônibus/ }).click();
     await expect(urgente.isVisible()).resolves.toBe(false);
     expect(await pagina.evaluate(() => document.documentElement.dataset.pausado)).toBe("false");
+    expect(await pagina.evaluate(() => window.__mundo.estado().semana)).toBe(semana + 1);
+    await fechar();
+  });
+
+  it("o carro quebrou: cada opção diz na tela como a pessoa vai ao trabalho", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 390, 844);
+    await pagina.getByRole("button", { name: /Avançar semana/ }).click();
+    const opcoes = pagina.getByRole("alertdialog").locator("button.escolha");
+    expect(await opcoes.count()).toBe(3);
+    const textos = await opcoes.allTextContents();
+    expect(textos[0]).toMatch(/^Levar ao mecânico.*R\$ 650 agora.*ônibus R\$ 45/);
+    expect(textos[1]).toMatch(/^Mecânico mais barato.*R\$ 350.*quebrar de novo/);
+    expect(textos[2]).toMatch(/^Deixar parado e ir de ônibus.*R\$ 180 por mês.*energia −10/);
+    for (const texto of textos) expect(texto).toMatch(/Vai de ônibus/);
+    await fechar();
+  });
+
+  it("Esc não tira o foco do urgente e, sem nada aberto, não mexe no foco", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    const som = pagina.locator(".botao-som");
+    await som.focus();
+    await pagina.keyboard.press("Escape");
+    expect(await som.evaluate((b) => b === document.activeElement)).toBe(true);
+    // Menu aberto pelo teclado; depois o urgente: Esc não manda o foco para trás do véu.
+    await pagina.getByRole("button", { name: "Menu" }).focus();
+    await pagina.keyboard.press("Enter");
+    await pagina.locator(".botao-avancar").focus();
+    await pagina.keyboard.press("Enter");
+    const urgente = pagina.getByRole("alertdialog");
+    await expect(urgente.isVisible()).resolves.toBe(true);
+    await pagina.keyboard.press("Escape");
+    await expect(urgente.isVisible()).resolves.toBe(true);
+    expect(await urgente.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+    await pagina.keyboard.press("Tab");
+    expect(await urgente.evaluate((d) => d.contains(document.activeElement))).toBe(true);
     await fechar();
   });
 

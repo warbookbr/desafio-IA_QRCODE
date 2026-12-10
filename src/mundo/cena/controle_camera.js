@@ -21,7 +21,11 @@ export function ligarControles(elemento, mundo, { reduzido, aoTocar, pausado }) 
 
   elemento.addEventListener("pointerdown", (evento) => {
     if (pausado()) return;
-    elemento.setPointerCapture?.(evento.pointerId);
+    try {
+      elemento.setPointerCapture?.(evento.pointerId);
+    } catch {
+      // Ponteiro que o navegador já não acompanha: segue sem captura.
+    }
     ponteiros.set(evento.pointerId, local(evento));
     if (ponteiros.size === 1) {
       inicio = local(evento);

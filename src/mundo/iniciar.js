@@ -57,7 +57,7 @@ async function lerManifesto() {
  * tela está de pé (depois do primeiro quadro, com WebGL).
  */
 export function iniciarMundo({ container, criarMundo, ligarControles, motor, montarSom, aoPronto }) {
-  carregarFontes();
+  const fontes = carregarFontes();
   aplicarTema();
   document.documentElement.classList.add("tela-mundo");
   const camada = el("div", { class: "interface" });
@@ -65,12 +65,16 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
 
   let estado = tela.criarEstadoInicial();
   let voltarFoco = null;
+  /** Aplica uma ação; devolve true se o estado mudou. */
   const despachar = (acao, ...args) => {
     const novo = acao(estado, ...args);
-    if (novo === estado) return;
+    if (novo === estado) return false;
     const anterior = estado;
     estado = novo;
+    // O urgente prende o foco; quem pediu antes (menu, balão) não recebe o foco de volta.
+    if (estado.urgente && !anterior.urgente) voltarFoco = null;
     atualizar(anterior);
+    return true;
   };
 
   const barra = montarBarra(camada, { aoMenu: () => abrirComFoco(tela.alternarMenu, barra.botaoMenu), aoLembretes: () => abrirComFoco(tela.alternarLembretes, barra.botaoLembretes) });
@@ -146,8 +150,10 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
   const avisoRapido = el("p", { class: "aviso-rapido", role: "status", "aria-live": "polite" });
   camada.append(avisoRapido);
 
+  // Só devolve o foco se algo fechou: Esc sem nada aberto, ou com o urgente, não mexe nele.
   function fecharComFoco(acao, ...args) {
-    despachar(acao, ...args);
+    if (!despachar(acao, ...args)) return;
+    if (tela.pausado(estado)) return; // o urgente e o cartão cuidam do próprio foco
     const destino = voltarFoco?.isConnected && voltarFoco.getClientRects().length > 0 ? voltarFoco : avancar;
     voltarFoco = null;
     destino.focus({ preventScroll: true });
@@ -221,9 +227,13 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
   };
 
   if (mundo) {
-    mundo.iniciar(() => {
-      posicionarTudo();
-      aoPronto();
+    // Enquadra com a barra e o botão já medidos, com a fonte certa (ou depois de 1,5 s sem ela).
+    Promise.race([fontes, new Promise((pronto) => setTimeout(pronto, 1500))]).then(() => {
+      mundo.reenquadrar();
+      mundo.iniciar(() => {
+        posicionarTudo();
+        aoPronto();
+      });
     });
     lerManifesto().then(async (manifesto) => {
       const disponiveis = arquivosDoManifesto(manifesto);

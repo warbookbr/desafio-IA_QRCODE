@@ -31,6 +31,9 @@ import { aplicarNiveisDeMaterial, material } from "./materiais.js";
 
 const SOMEM_COM_O_TELHADO = new Set(["telhado", "fachada", ...ENCAIXES.filter((e) => e.someCom === "fachada").map((e) => e.id)]);
 const COR_FUNDO = cor("grama-clara");
+// A casca da casa: o toque passa por ela até o objeto colado atrás (janela na parede, móvel no canto).
+const CASCA = new Set(["casa", "telhado", "fachada"]);
+const ALCANCE_ATRAS_DA_CASCA = 0.6;
 
 function montarLuz(cena) {
   const ceu = new HemisphereLight(0xffffff, new Color(cor("grama")), 0.55);
@@ -163,12 +166,25 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
     return null;
   }
 
-  /** O que está sob um ponto da tela (px): { objeto, alvo }, { casa: true } no telhado, ou null. */
+  /**
+   * O que está sob um ponto da tela (px): { objeto, alvo }, { casa: true } no
+   * telhado ou na fachada, ou null. Paredes, telhado e fachada não escondem o
+   * que está colado neles: se o raio acha uma janela, porta ou móvel logo
+   * depois deles (até ALCANCE_ATRAS_DA_CASCA), vale o objeto.
+   */
   function tocar(x, y) {
+    // A câmera do Three.js segue o estado agora, sem esperar o próximo quadro.
+    aplicarCamera();
+    camera3d.updateMatrixWorld();
     naTela.set((x / tela.largura) * 2 - 1, -(y / tela.altura) * 2 + 1);
     raio.setFromCamera(naTela, camera3d);
-    const achado = raio.intersectObject(raiz, true).find((i) => visivelDeVerdade(i.object));
-    if (!achado) return null;
+    const achados = raio.intersectObject(raiz, true).filter((i) => visivelDeVerdade(i.object));
+    if (achados.length === 0) return null;
+    const primeiro = achados[0];
+    const objetoColado = CASCA.has(encaixeDe(primeiro.object))
+      ? achados.find((i) => !CASCA.has(encaixeDe(i.object)) && i.distance - primeiro.distance <= ALCANCE_ATRAS_DA_CASCA)
+      : null;
+    const achado = objetoColado ?? primeiro;
     const encaixe = encaixeDe(achado.object);
     if (encaixe === "telhado" || encaixe === "fachada") return { casa: true };
     const alvo = encaixe === "casa" && ALVOS_DE_MATERIAL.includes(achado.object.material.name) ? achado.object.material.name : encaixe;
