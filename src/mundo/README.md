@@ -11,3 +11,21 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | `planos/` | Planos das etapas; os concluídos em `planos/concluidos/` |
 | `dados/cena-referencia.json` | Cópia da cena de referência do Modelar: posição, giro e tamanho de cada peça (única fonte das medidas) |
 | `dados/paleta-v2.json` | Cópia da paleta v2 do Modelar: 30 cores com a aspereza de cada uma |
+| `dados/casa-interior.json` | Provisório até a casa nova do Modelar: peças de dentro e presas à casa (móveis, portas, janelas e rodapé) em coordenadas locais da casa, e as cores por nível da parede interna e do piso |
+| `regras/encaixes.js` | Encaixes do mundo (um por peça dos dois arquivos de dados) e a escolha do GLB por nível (`<peça>-n<nível>.glb`, depois `<peça>.glb`) |
+| `regras/objetos.js` | Objetos tocáveis: alvos de cada um, grupos (cerca, janelas, portas), ponto do balão e ordem da lista acessível |
+| `regras/exemplos.js` | Dados de exemplo fixos: medidores, níveis e preços das melhorias, balões, lembrete, evento urgente e balanço |
+| `regras/tela.js` | Estado da tela: balão, foco, menu, lembretes, urgente que pausa, cartão do balanço, semanas e melhorar este ou todos |
+| `regras/camera.js` | Câmera: enquadramento pela tela, arrastar, aproximar, limites, inércia e quando o interior aparece |
+| `regras/balao.js` | Posição do balão ancorado, dentro da tela e abaixo da barra |
+| `regras/paleta.js` | Cor e aspereza por nome da paleta v2 e o contraste entre duas cores |
+| `regras/formato.js` | Dinheiro em texto (`R$ 3.240`) |
+| `cena/materiais.js` | Materiais do guia v2 (MeshStandardMaterial, metal zero) e as cores de nível da parede interna e do piso |
+| `cena/pecas.js` | Peças de montar (caixa arredondada, cilindro com chanfro, esfera, tubo), fusão por material e ajuste ao tamanho do encaixe |
+| `cena/formas.js` | Forma simples de cada encaixe, pelo nome da peça, ajustada ao tamanho |
+| `cena/formas_casa.js` | Casa, fachada, telhado, portas, janelas e rodapé |
+| `cena/formas_moveis.js` | Geladeira, fogão, mesa, cama e sofá, em três níveis |
+| `cena/formas_patio.js` | Grama, cerca (três níveis), portão, caminho, canteiros, carro, árvore, arbusto, calçada e rua |
+| `cena/formas_vizinhos.js` | Vizinha simples e os dois sobrados chiques |
+| `cena/modelos.js` | Troca da forma simples pelo GLB do Modelar, com os materiais do guia v2 |
+| `testes/` | Testes do módulo; os de `testes/navegador/` rodam no projeto `navegador`, com Chromium |
