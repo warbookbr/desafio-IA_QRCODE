@@ -8,7 +8,7 @@ Jogo 3D no navegador (Three.js e Vite), publicado no GitHub Pages a partir desta
 
 ## Pastas
 
-O jogo é organizado em **frentes** (ver `docs/ROADMAP.md`). Cada módulo de código tem o seu `ROADMAP.md` e a sua pasta `planos/`.
+O jogo é organizado em **frentes** (ver `docs/ROADMAP.md`). Cada módulo de código tem o seu `README.md`, que é o subíndice com os arquivos dele, o seu `ROADMAP.md` e a sua pasta `planos/`. O `INDEX.md` da raiz é o índice macro. Quem pode mexer em quê, em paralelo: [`docs/ORQUESTRACAO.md`](docs/ORQUESTRACAO.md).
 
 | Pasta | Faz | Não faz |
 |---|---|---|

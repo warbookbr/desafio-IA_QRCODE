@@ -12,6 +12,7 @@ Jogo calmo e educativo sobre saúde financeira e alimentar. Cada rodada é um m�
 - O que falta e o que anda em paralelo: [`docs/ROADMAP.md`](docs/ROADMAP.md), com um roadmap em cada frente.
 - Como o jogo é construído e mantido por agentes de IA: [`docs/FLUXO.md`](docs/FLUXO.md).
 - Regras para quem trabalha no código: [`AGENTS.md`](AGENTS.md).
+- Mapa dos arquivos: [`INDEX.md`](INDEX.md), com um subíndice no README de cada módulo.
 
 ## Como rodar
 
