@@ -213,6 +213,8 @@ As métricas do equilíbrio da saúde (do PR #17) também entram: `casa_paciente
 
 Continuam cegas ao eval, de propósito (os testes de unidade as barram): o apressado que não volta para comprar a cama na apertada, o limite menor na apertada (só reforça a lição), a parcela que pesa mais (o eval só exige o paciente à frente), o teto que conta o pedido, a recuperação decidida pelo custo de energia e o item sem pagamento contado como comida (os robôs sempre pagam e sempre passam o tipo com o custo).
 
+Mutações das regras contra os testes de unidade (revisão do PR #20, 119 mutações): 116 reprovam. As três que passam não mudam o comportamento: o teto de 3 coisas quebradas (o início da partida já recusa mais de 3), o progresso salvo como lista aceito como objeto (a validação dos campos recusa a lista logo depois) e a troca que só remove um comentário da casa. O piso de 1 ponto da parcela, o arredondamento da cobertura e o teto da parte paga pelo dinheiro ganharam teste direto.
+
 ## Mudanças de número nos testes das etapas 2 a 4
 
 - **A energia chega por semana:** o mês que começa com energia 100 tem 25 para gastar na semana 1 (`energia`), e o total do mês fica em `energiaDoMes`. Os testes que liam a energia do mês passaram a ler `energiaDoMes`; o que jogava 3 partidas com energia 60 avança até a semana 4 antes; o estado do minijogo traz a energia da semana (25, ou 10 de um mês com 42).

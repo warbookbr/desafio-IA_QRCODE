@@ -4,7 +4,14 @@
 // PR #17, fechado sem merge, adaptados às semanas.
 import { describe, expect, it } from "vitest";
 import { LIMITE_VARIACAO_SAUDE_MES } from "../contrato/index.js";
-import { CESTA_DE_REFERENCIA_CENTAVOS, cestaMinimaCentavos, ganhoDaRecuperacao, saudePelaCesta, saudePelaCobertura, valorDosItens } from "../regras/equilibrio_da_saude.js";
+import {
+  CESTA_DE_REFERENCIA_CENTAVOS,
+  CESTA_INTEIRA_PONTOS_BASE,
+  cestaMinimaCentavos,
+  coberturaEmPontosBase,
+  ganhoDaRecuperacao,
+  parteDaCestaPeloDinheiro, saudePelaCesta, saudePelaCobertura, valorDosItens,
+} from "../regras/equilibrio_da_saude.js";
 import { aplicarResultado, avancarSemana, fecharMes, iniciarMes, inicioDoProximoMes } from "../regras/mes.js";
 import { VALORES_DAS_CONSEQUENCIAS } from "../regras/valores_das_consequencias.js";
 import { VALORES_DO_EQUILIBRIO } from "../regras/valores_do_equilibrio.js";
@@ -299,5 +306,18 @@ describe("a cesta pela cobertura da lista (revisão do PR #20, achado 1)", () =>
   it("a cobertura de uma partida de recuperação não conta", () => {
     const mes = ok(aplicarResultado(iniciarMes(inicio()), { ...partida(0), coberturaDaCesta: 1 }, { tipo: "recuperacao" }));
     expect(fecharMes(mes).cestaDoMes).toMatchObject({ medida: "dinheiro", coberturaPontosBase: null, saude: -10 });
+  });
+});
+
+describe("as conversões da cesta em pontos-base", () => {
+  it("a cobertura arredonda para o ponto-base mais perto: 69,996% conta como 70% e não tira saúde", () => {
+    expect(coberturaEmPontosBase(0.69996)).toBe(7000);
+    expect(saudePelaCobertura(coberturaEmPontosBase(0.69996))).toBe(0);
+    expect(coberturaEmPontosBase(0.69994)).toBe(6999);
+  });
+
+  it("a parte paga pelo dinheiro para na cesta inteira, mesmo comprando o dobro", () => {
+    expect(parteDaCestaPeloDinheiro(2 * CESTA_DE_REFERENCIA_CENTAVOS)).toBe(CESTA_INTEIRA_PONTOS_BASE);
+    expect(parteDaCestaPeloDinheiro(CESTA_DE_REFERENCIA_CENTAVOS - 1)).toBe(CESTA_INTEIRA_PONTOS_BASE - 1);
   });
 });

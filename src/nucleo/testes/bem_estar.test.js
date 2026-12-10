@@ -4,7 +4,7 @@
 // saúde (plano da etapa 5). Os minijogos que mexem nele vêm depois.
 import { describe, expect, it } from "vitest";
 import { LIMITE_VARIACAO_BEM_ESTAR_MES } from "../contrato/index.js";
-import { bemEstarNoComecoDoMes, faixaDoBemEstar } from "../regras/bem_estar.js";
+import { bemEstarNoComecoDoMes, faixaDoBemEstar, pesoDasParcelas } from "../regras/bem_estar.js";
 import { aplicarResultado, avancarSemana, fecharMes, iniciarMes, iniciarPartida, inicioDoProximoMes } from "../regras/mes.js";
 import { BEM_ESTAR_INICIAL, VALORES_DO_BEM_ESTAR } from "../regras/valores_do_bem_estar.js";
 
@@ -226,5 +226,12 @@ describe("o teto do mês conta só o que entrou de fato (revisão do PR #20, ach
     expect(b.bemEstarFinal - b.bemEstarInicial).toBe(b.variacaoBemEstarDoMes);
     expect(b.variacaoBemEstarDoMes).toBe(LIMITE_VARIACAO_BEM_ESTAR_MES);
     expect(b.bemEstarFinal).toBeLessThanOrEqual(comeco + LIMITE_VARIACAO_BEM_ESTAR_MES);
+  });
+});
+
+describe("o peso das parcelas tem piso e teto", () => {
+  it("qualquer parcela pesa pelo menos 1 ponto, mesmo com o valor do mês zerado", () => {
+    expect(pesoDasParcelas(0)).toBe(-1);
+    expect(pesoDasParcelas(1)).toBe(-1);
   });
 });
