@@ -2,8 +2,8 @@
 // evals/historico.jsonl e relatório em evals/RELATORIO.md. Os critérios estão no
 // plano docs/frentes/planos/2026-12-10_etapa-1_historico-dos-evals.md.
 // Os módulos falsos ficam em raízes temporárias com git próprio.
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -403,32 +403,84 @@ describe("eval do núcleo pelos robôs que já existem (critério 7)", () => {
     expect(validarRodada(repo.rodada)).toEqual([]);
   });
 
-  it("só importa os robôs do mês, sem regra nova", () => {
-    const importados = [...codigo.matchAll(/^import .* from "(.+)";$/gm)].map((m) => m[1]);
-    expect(importados).toEqual(["./robos_do_mes.js"]);
-    expect(codigo).toMatch(/ROBOS_DO_MES/);
-    expect(codigo).toMatch(/jogarMeses/);
+  it("só importa os robôs do mês e a semente do mês das regras, sem regra nova", () => {
+    const importados = [...codigo.matchAll(/^import (.*) from "(.+)";$/gm)].map((m) => `${m[1]} from ${m[2]}`);
+    expect(importados).toEqual(["{ ROBOS_DO_MES, jogarMeses, sortearMes, RESERVA_DO_POUPADOR_CENTAVOS } from ./robos_do_mes.js", "{ sementeDoMes } from ../regras/mes.js"]);
   });
 
   it("declara os invariantes do equilíbrio do mês e fica dentro dos limites com a semente padrão", () => {
     const { metricas } = repo.rodada.modulos.nucleo;
-    for (const nome of [
+    const comLimite = Object.entries(metricas).filter(([, m]) => m.minimo !== null || m.maximo !== null).map(([nome]) => nome);
+    expect(comLimite).toEqual(expect.arrayContaining([
       "gastador_negativo_fracao",
       "equilibrado_nao_negativo_fracao",
-      "poupador_positivo_fracao",
+      "poupador_patrimonio_positivo_fracao",
       "equilibrado_meses_acima_da_sobra",
-      "poupador_menos_equilibrado_saldo_medio_centavos",
-      "equilibrado_menos_gastador_saldo_medio_centavos",
+      "poupador_meses_acima_do_que_sobra_da_reserva",
+      "gastador_meses_sem_comprar_tudo",
+      "equilibrado_meses_sem_a_cesta_que_cabia",
+      "poupador_meses_sem_a_cesta_que_cabia",
+      "poupador_reserva_final_media_sobre_renda",
+      "gastador_deficit_medio_sobre_renda",
+      "poupador_menos_equilibrado_patrimonio_medio_sobre_renda",
+      "equilibrado_menos_gastador_patrimonio_medio_sobre_renda",
       "poupador_menos_gastador_saude_media",
       "equilibrado_menos_gastador_saude_media",
-    ]) {
-      expect(metricas[nome], nome).toBeDefined();
-      expect(metricas[nome].minimo ?? metricas[nome].maximo, `${nome} tem limite`).not.toBeUndefined();
-    }
+      "sementes_com_resultado_distinto_fracao",
+    ]));
     expect(metricas.gastador_negativo_fracao.minimo).toBe(1);
     expect(metricas.equilibrado_meses_acima_da_sobra.maximo).toBe(0);
     expect(foraDoLimite(repo.rodada)).toEqual([]);
   });
+});
+
+// Achado 5 do PR #12: as mutações nos robôs que testes/robos_do_mes.test.js barra
+// também reprovam a conferência. Cada uma roda numa cópia de src/ numa raiz
+// temporária, em paralelo; o original (controle) passa.
+describe("o eval do núcleo barra robôs quebrados (achado 5 da revisão do PR #12)", () => {
+  const MUTACOES = [
+    ["gastador sem passeio", "      ...sorteio.tentacoesCentavos.map(lanche),\n      passeio(sorteio.passeioCentavos),\n", "      ...sorteio.tentacoesCentavos.map(lanche),\n"],
+    ["gastador com um lanche só", "...sorteio.tentacoesCentavos.map(lanche),", "...sorteio.tentacoesCentavos.slice(0, 1).map(lanche),"],
+    ["equilibrado que compra lanche", "const resultados = [cesta(compras, sorteio.precoCestaCentavos)];", "const resultados = [cesta(compras, sorteio.precoCestaCentavos), lanche(sorteio.tentacoesCentavos[0])];"],
+    ["poupador com reserva de 1 centavo", "export const RESERVA_DO_POUPADOR_CENTAVOS = Math.round(VALORES_DO_MES.renda.valorCentavos / 10);", "export const RESERVA_DO_POUPADOR_CENTAVOS = 1;"],
+    ["poupador que compra meia cesta", "cesta(Math.min(sorteio.precoCestaCentavos, disponivel), sorteio.precoCestaCentavos)", "cesta(Math.round(Math.min(sorteio.precoCestaCentavos, disponivel) / 2), sorteio.precoCestaCentavos)"],
+    ["poupador que não compra nada", "cesta(Math.min(sorteio.precoCestaCentavos, disponivel), sorteio.precoCestaCentavos)", "cesta(0, sorteio.precoCestaCentavos)"],
+    ["de 1 a 2 tentações por mês", "const quantidade = aleatorio.inteiro(3, 6);", "const quantidade = aleatorio.inteiro(1, 2);"],
+    ["sorteio constante (todas as sementes iguais)", "const aleatorio = criarAleatorio(sementeDoMes);", "const aleatorio = criarAleatorio(1);"],
+  ];
+  const ROBOS = join("src", "nucleo", "robos", "robos_do_mes.js");
+  const original = readFileSync(join(RAIZ_REPO, ROBOS), "utf8");
+
+  function conferirAsync(raiz) {
+    return new Promise((resolver) => {
+      const filho = spawn(process.execPath, [SCRIPT, "--raiz", raiz, "--conferir"], { env: AMBIENTE_GIT });
+      let saida = "";
+      filho.stdout.on("data", (d) => (saida += d));
+      filho.stderr.on("data", (d) => (saida += d));
+      filho.on("close", (codigo) => resolver({ codigo, saida }));
+    });
+  }
+
+  function copiaComRobos(codigo) {
+    const raiz = criarRaiz({});
+    cpSync(join(RAIZ_REPO, "src", "nucleo"), join(raiz, "src", "nucleo"), { recursive: true });
+    cpSync(join(RAIZ_REPO, "src", "compartilhado", "regras"), join(raiz, "src", "compartilhado", "regras"), { recursive: true });
+    writeFileSync(join(raiz, ROBOS), codigo);
+    mkdirSync(join(raiz, "evals"));
+    writeFileSync(join(raiz, "evals", "RELATORIO.md"), gerarRelatorio([]));
+    return raiz;
+  }
+
+  it("cada mutação ainda se aplica ao robô de hoje", () => {
+    for (const [nome, de] of MUTACOES) expect(original.includes(de), nome).toBe(true);
+  });
+
+  it("a cópia sem mutação passa e cada mutação reprova a conferência", async () => {
+    const casos = [["original", original], ...MUTACOES.map(([nome, de, para]) => [nome, original.replace(de, para)])];
+    const resultados = await Promise.all(casos.map(([, codigo]) => conferirAsync(copiaComRobos(codigo))));
+    const resumo = Object.fromEntries(casos.map(([nome], i) => [nome, resultados[i].codigo]));
+    expect(resumo).toEqual(Object.fromEntries(casos.map(([nome]) => [nome, nome === "original" ? 0 : 1])));
+  }, 60000);
 });
 
 describe("robustez do comando (achados 3, 9 e 10 da revisão do PR #12)", () => {
