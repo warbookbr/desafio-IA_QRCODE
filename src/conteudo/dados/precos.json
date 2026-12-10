@@ -20,7 +20,7 @@
       "embalagem": "1 kg",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real do RS de 24/11/2026: R$ 5,14 o kg."
+        "descricao": "Nota fiscal real do RS, novembro de 2026: R$ 5,14 o kg."
       }
     },
     {
@@ -30,7 +30,7 @@
       "embalagem": "1 kg",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real do RS de 24/11/2026: R$ 8,23 o kg."
+        "descricao": "Nota fiscal real do RS, novembro de 2026: R$ 8,23 o kg."
       }
     },
     {
@@ -50,7 +50,7 @@
       "embalagem": "bandeja",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real do RS de 03/12/2026: R$ 11,99 a bandeja."
+        "descricao": "Nota fiscal real do RS, dezembro de 2026: R$ 11,99 a bandeja."
       }
     },
     {
@@ -140,7 +140,7 @@
       "embalagem": "1 kg",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real de Goiás (a data foi trocada na anonimização): R$ 5,99 o kg."
+        "descricao": "Nota fiscal real de Goiás, sem data (trocada na anonimização): R$ 5,99 o kg."
       }
     },
     {
@@ -160,7 +160,7 @@
       "embalagem": "dúzia",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real do RS de 03/12/2026: R$ 11,29 a dúzia."
+        "descricao": "Nota fiscal real do RS, dezembro de 2026: R$ 11,29 a dúzia."
       }
     },
     {
@@ -180,7 +180,7 @@
       "embalagem": "1 kg",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real do RS de 03/12/2026: R$ 11,85 o kg, congelada."
+        "descricao": "Nota fiscal real do RS, dezembro de 2026: R$ 11,85 o kg, congelada."
       }
     },
     {
@@ -320,7 +320,7 @@
       "embalagem": "500 g",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real do RS de 24/11/2026: R$ 8,69 o pacote de 500 g."
+        "descricao": "Nota fiscal real do RS, novembro de 2026: R$ 8,69 o pacote de 500 g."
       }
     },
     {
@@ -460,7 +460,7 @@
       "embalagem": "1 kg",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real de Goiás (a data foi trocada na anonimização): R$ 8,39 a peça de 150 g, o que dá R$ 55,93 o kg."
+        "descricao": "Nota fiscal real de Goiás, sem data (trocada na anonimização): R$ 8,39 a peça de 150 g, o que dá R$ 55,93 o kg."
       }
     },
     {
@@ -470,7 +470,7 @@
       "embalagem": "400 g",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real do RS de 03/12/2026: R$ 13,80 o pote de 400 g."
+        "descricao": "Nota fiscal real do RS, dezembro de 2026: R$ 13,80 o pote de 400 g."
       }
     },
     {
@@ -490,7 +490,7 @@
       "embalagem": "1 kg",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real do RS de 24/11/2026: R$ 16,38 o kg."
+        "descricao": "Nota fiscal real do RS, novembro de 2026: R$ 16,38 o kg."
       }
     },
     {
@@ -500,7 +500,7 @@
       "embalagem": "2 litros",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real do RS de 03/12/2026: R$ 9,88 a garrafa de 2 litros."
+        "descricao": "Nota fiscal real do RS, dezembro de 2026: R$ 9,88 a garrafa de 2 litros."
       }
     },
     {
@@ -560,7 +560,7 @@
       "embalagem": "150 g",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real do RS de 03/12/2026: R$ 6,74 o pacote de 150 g."
+        "descricao": "Nota fiscal real do RS, dezembro de 2026: R$ 6,74 o pacote de 150 g."
       }
     },
     {
@@ -650,7 +650,7 @@
       "embalagem": "400 g",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real do RS de 24/11/2026: R$ 7,10 a peça de 400 g."
+        "descricao": "Nota fiscal real do RS, novembro de 2026: R$ 7,10 a peça de 400 g."
       }
     },
     {
@@ -670,7 +670,7 @@
       "embalagem": "460 g",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real do RS de 03/12/2026: R$ 22,89 a pizza de 460 g."
+        "descricao": "Nota fiscal real do RS, dezembro de 2026: R$ 22,89 a pizza de 460 g."
       }
     },
     {
@@ -690,7 +690,7 @@
       "embalagem": "390 g",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real de Goiás (a data foi trocada na anonimização): R$ 9,99 o pacote de 390 g."
+        "descricao": "Nota fiscal real de Goiás, sem data (trocada na anonimização): R$ 9,99 o pacote de 390 g."
       }
     },
     {
@@ -700,7 +700,7 @@
       "embalagem": "1 litro",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real do RS de 24/11/2026: R$ 5,35 a garrafa de 1 litro."
+        "descricao": "Nota fiscal real do RS, novembro de 2026: R$ 5,35 a garrafa de 1 litro."
       }
     },
     {
@@ -710,7 +710,7 @@
       "embalagem": "500 ml",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real de Goiás (a data foi trocada na anonimização): R$ 2,79 o frasco de 500 ml."
+        "descricao": "Nota fiscal real de Goiás, sem data (trocada na anonimização): R$ 2,79 o frasco de 500 ml."
       }
     },
     {
@@ -720,7 +720,7 @@
       "embalagem": "3 litros",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real de Goiás (a data foi trocada na anonimização): R$ 23,79 o frasco de 3 litros."
+        "descricao": "Nota fiscal real de Goiás, sem data (trocada na anonimização): R$ 23,79 o frasco de 3 litros."
       }
     },
     {
@@ -760,7 +760,7 @@
       "embalagem": "12 rolos",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real de Goiás (a data foi trocada na anonimização): R$ 13,99 o pacote de 12 rolos."
+        "descricao": "Nota fiscal real de Goiás, sem data (trocada na anonimização): R$ 13,99 o pacote de 12 rolos."
       }
     },
     {
@@ -790,7 +790,7 @@
       "embalagem": "rolo de 7,5 m",
       "origem": {
         "tipo": "nota_real",
-        "descricao": "Nota fiscal real de Goiás (a data foi trocada na anonimização): R$ 5,89 o rolo de 7,5 m."
+        "descricao": "Nota fiscal real de Goiás, sem data (trocada na anonimização): R$ 5,89 o rolo de 7,5 m."
       }
     }
   ]

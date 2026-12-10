@@ -38,7 +38,7 @@ Dar a cada produto de `dados/produtos.json` um preço de referência de dezembro
       "precoCentavos": 510,
       "unidade": "kg",
       "embalagem": "1 kg",
-      "origem": { "tipo": "nota_real", "descricao": "Nota fiscal real do RS de 24/11/2026: R$ 5,14 o kg." }
+      "origem": { "tipo": "nota_real", "descricao": "Nota fiscal real do RS, novembro de 2026: R$ 5,14 o kg." }
     }
   ]
 }
@@ -59,7 +59,7 @@ Cesta de referência (`dados/cesta_referencia.json`): `{ versao, descricao, iten
 
 | Ordem | Fonte | Data | O que tem |
 |---|---|---|---|
-| 1 | Notas reais da SEFAZ-RS anonimizadas (`tests/fixtures/nfce_rs_6_itens.html` e `nfce_rs_15_itens.html` na `main`) | 24/11/2026 e 03/12/2026 | Preço unitário de 21 itens |
+| 1 | Notas reais da SEFAZ-RS anonimizadas (`tests/fixtures/nfce_rs_6_itens.html` e `nfce_rs_15_itens.html` na `main`) | Novembro e dezembro de 2026 | Preço unitário de 21 itens |
 | 2 | Cesta básica DIEESE/Conab, preço médio de novembro de 2026 por capital (banco de dados do DIEESE, consulta "Preço médio"; análise em `dieese.org.br/analisecestabasica/2026/202611cestabasica.pdf`) | Novembro de 2026 | 13 produtos; média simples das 27 capitais, como o núcleo (total R$ 849,43). Batata e farinha de trigo: média das 11 capitais do Centro-Sul, onde são pesquisadas; farinha de mandioca: média das 16 do Norte e do Nordeste |
 | 3 | Nota real da SEFAZ-GO anonimizada (`tests/fixtures/nfce_go_render.xml`, MIT) | Desconhecida: a data foi trocada na anonimização | Preço unitário de 29 itens |
 | 4 | Estimativa marcada | Dezembro de 2026 | O que nenhuma fonte tem |

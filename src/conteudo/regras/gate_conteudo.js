@@ -65,12 +65,30 @@ export function verificarConteudo(dados) {
   return [...(validacao.ok ? [] : validacao.erros), ...procurarNosTextos(textosDosProdutos(dados))];
 }
 
+// Data com dia ("15/11/2026", "7/10/26", "2026-10-15"): com o preço exato,
+// aponta uma nota específica (revisão do PR #10, achado 9).
+const DATA_EXATA = /(?<!\d)(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})(?!\d)/;
+
+function datasExatasNaOrigem(dados) {
+  if (!Array.isArray(dados?.precos)) return [];
+  return dados.precos.flatMap((preco, indice) =>
+    typeof preco?.origem?.descricao === "string" && DATA_EXATA.test(preco.origem.descricao)
+      ? [`${caminhoDoProduto("precos.precos", indice, preco)}.origem.descricao: tem data exata; use só mês e ano.`]
+      : [],
+  );
+}
+
 /**
- * Gate de conteúdo dos preços: formato e ligação com os produtos, marca (lista
- * geral) e dado pessoal na fonte, na embalagem e na origem de cada preço.
- * Devolve a lista de mensagens; vazia quando está tudo certo.
+ * Gate de conteúdo dos preços: formato e ligação com os produtos, marca (as
+ * duas listas) e dado pessoal na fonte, na embalagem e na origem de cada
+ * preço, e data exata na origem. Devolve a lista de mensagens; vazia quando
+ * está tudo certo.
  */
 export function verificarPrecos(dados, produtos) {
   const validacao = validarPrecos(dados, produtos);
-  return [...(validacao.ok ? [] : validacao.erros), ...procurarNosTextos(textosDosPrecos(dados))];
+  return [
+    ...(validacao.ok ? [] : validacao.erros),
+    ...procurarNosTextos(textosDosPrecos(dados)),
+    ...datasExatasNaOrigem(dados),
+  ];
 }

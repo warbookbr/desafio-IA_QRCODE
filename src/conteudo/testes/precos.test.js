@@ -129,7 +129,7 @@ describe("validarPrecos: arredondado e com data (critério 3)", () => {
 
 // Valor da fonte para a unidade de venda, em centavos (pode ter fração quando
 // vem de preço por kg ou de uma média). O preço do arquivo tem de ser este valor
-// arredondado. Notas reais: as de RS de 24/11/2026 e 03/12/2026 e a de Goiás
+// arredondado. Notas reais: as do RS (novembro e dezembro de 2026) e a de Goiás
 // (tests/fixtures/ da branch main). DIEESE: preço médio de novembro de 2026,
 // média simples das capitais pesquisadas (ver o plano da etapa 2).
 const VALOR_DA_FONTE = {
@@ -222,6 +222,20 @@ describe("gate de conteúdo dos preços (critério 5)", () => {
     ["Nota fiscal real do RS: frango Bom Frango.", "Bom Frango"],
   ])("barra a marca de nota de origem em %s", (descricao, marca) => {
     expect(verificarPrecos(comOrigem(descricao), PRODUTOS).join("\n")).toContain(`contém a marca ${JSON.stringify(marca)}`);
+  });
+
+  // Revisão do PR #10, achado 9: a origem diz só mês e ano, para não apontar uma nota.
+  it.each(["Nota fiscal real do RS de 15/11/2026.", "Nota fiscal real de 7/10/26.", "Nota fiscal real de 2026-10-15."])(
+    "barra data exata na origem: %s",
+    (descricao) => {
+      expect(verificarPrecos(comOrigem(descricao), PRODUTOS).join("\n")).toContain(
+        '("banana").origem.descricao: tem data exata; use só mês e ano',
+      );
+    },
+  );
+
+  it("aceita mês e ano na origem", () => {
+    expect(verificarPrecos(comOrigem("Nota fiscal real do RS, novembro de 2026: R$ 5,14 o kg."), PRODUTOS)).toEqual([]);
   });
 
   it("usa também as palavras comuns na embalagem e na fonte", () => {
