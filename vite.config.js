@@ -27,9 +27,17 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        test: { name: "unidade", include: ["tests/unidade/**/*.test.js", "src/**/testes/**/*.test.js"] },
+        test: {
+          name: "unidade",
+          include: ["tests/unidade/**/*.test.js", "src/**/testes/**/*.test.js"],
+          // Tira GIT_DIR e afins herdados do pre-commit (ver o arquivo).
+          setupFiles: ["tests/unidade/limpar_ambiente_git.js"],
+        },
       },
-      { extends: true, test: { name: "navegador", include: ["tests/navegador/**/*.test.js"] } },
+      {
+        extends: true,
+        test: { name: "navegador", include: ["tests/navegador/**/*.test.js"], setupFiles: ["tests/unidade/limpar_ambiente_git.js"] },
+      },
     ],
   },
 });
