@@ -248,7 +248,7 @@ describe("reserva antes do cartão", () => {
     const balanco = fecharMes(ok(aplicarResultado(mes, resultado(-mes.saldoCentavos - 30000))));
     expect(balanco).toMatchObject({
       saldoFinalCentavos: -30000,
-      situacao: "negativo",
+      situacao: "coberto_pela_reserva",
       reservaCobriuCentavos: 30000,
       foiParaOCartaoCentavos: 0,
       reservaFinalCentavos: 20000,
@@ -256,6 +256,25 @@ describe("reserva antes do cartão", () => {
       patrimonioCentavos: 20000,
     });
     expect(inicioDoProximoMes(balanco)).toMatchObject({ saldoCentavos: 0, reservaCentavos: 20000, dividaCartaoCentavos: 0 });
+  });
+
+  it("a situação diz quando a reserva cobriu o mês, e a mensagem explica", () => {
+    const comReserva = ok(guardarNaReserva(iniciarMes(inicio()), 50000));
+    const coberto = fecharMes(ok(aplicarResultado(comReserva, resultado(-comReserva.saldoCentavos - 30000))));
+    expect(coberto.situacao).toBe("coberto_pela_reserva");
+    expect(coberto.mensagemSituacao).toBe(
+      "O mês fechou R$ 300,00 no vermelho e a reserva de emergência cobriu tudo: nada foi para o cartão. Sobram R$ 200,00 na reserva.",
+    );
+    const parcial = ok(guardarNaReserva(iniciarMes(inicio()), 20000));
+    const negativo = fecharMes(ok(aplicarResultado(parcial, resultado(-parcial.saldoCentavos - 123456))));
+    expect(negativo.situacao).toBe("negativo");
+    expect(negativo.mensagemSituacao).toBe(
+      "O mês fechou R$ 1.234,56 no vermelho. A reserva de emergência cobriu R$ 200,00 e R$ 1.034,56 foram para o cartão, que cobra juros no mês que vem.",
+    );
+    const semReserva = fecharMes(mesTerminandoEm(-500));
+    expect(semReserva.mensagemSituacao).toBe("O mês fechou R$ 5,00 no vermelho e R$ 5,00 foram para o cartão, que cobra juros no mês que vem.");
+    expect(fecharMes(mesTerminandoEm(0)).mensagemSituacao).toBe("O mês fechou zerado: tudo o que entrou saiu.");
+    expect(fecharMes(mesTerminandoEm(12345)).mensagemSituacao).toBe("O mês fechou com R$ 123,45 de sobra.");
   });
 
   it("com reserva menor que o negativo, a reserva zera e só o que falta vai para o cartão", () => {
