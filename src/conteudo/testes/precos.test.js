@@ -146,7 +146,7 @@ const FONTE = {
   dieese: {
     batata: [764], tomate: [1661], patinho: [5119], arroz_branco: [532, 5], farinha_de_trigo: [459],
     farinha_de_mandioca: [738, 1 / 2], leite: [712], cafe: [5575, 1 / 2], acucar: [364, 2], oleo_de_soja: [850],
-    manteiga: [6103, 1 / 5],
+    manteiga: [6103, 1 / 5], feijao: [884],
   },
   // Pesquisa Procon-SP/DIEESE da cesta básica paulistana, preço médio de
   // outubro de 2026 (revisão do PR #10, achado 3).

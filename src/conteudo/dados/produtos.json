@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "fonte": "Conjunto de avaliação do Monitor de NFC-e (tests/fixtures/avaliacao_itens_reais.csv na branch main), lido em 2026-12-10; categoria e grupo NOVA de lá, nome genérico revisado à mão",
+  "fonte": "Conjunto de avaliação do Monitor de NFC-e (tests/fixtures/avaliacao_itens_reais.csv na branch main), lido em 2026-12-10; categoria e grupo NOVA de lá, nome genérico revisado à mão. O feijão, que o conjunto não tem, entrou na etapa 2 com a cesta básica do DIEESE",
   "produtos": [
     {
       "id": "banana",
@@ -159,6 +159,13 @@
     {
       "id": "arroz_branco",
       "nome": "Arroz branco",
+      "categoria": "alimentacao_basica",
+      "grupoNova": "in_natura",
+      "unidade": "pacote"
+    },
+    {
+      "id": "feijao",
+      "nome": "Feijão carioca",
       "categoria": "alimentacao_basica",
       "grupoNova": "in_natura",
       "unidade": "pacote"

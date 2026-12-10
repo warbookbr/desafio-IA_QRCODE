@@ -17,7 +17,7 @@ Os dados que todos os minijogos usam: produtos, preços, textos educativos e imp
 
 ## Produtos
 
-`dados/produtos.json` tem 79 produtos com nome genérico, tirados do conjunto de avaliação do Monitor de NFC-e: a categoria de gasto e o grupo NOVA são os de lá; o nome foi reescrito à mão, sem marca, tamanho nem código.
+`dados/produtos.json` tem 80 produtos com nome genérico. 79 vêm do conjunto de avaliação do Monitor de NFC-e: a categoria de gasto e o grupo NOVA são os de lá; o nome foi reescrito à mão, sem marca, tamanho nem código. A exceção é o feijão carioca, que o conjunto não tem: entrou na etapa 2, com o preço da cesta básica do DIEESE, por ser a base do prato junto com o arroz.
 
 | Campo | Regra |
 |---|---|
@@ -44,7 +44,7 @@ A validação reaproveita os validadores de `src/nucleo/contrato/validacao.js` (
 | `origem.tipo` | `nota_real` (nota fiscal real anonimizada), `dieese` (preço médio da cesta básica DIEESE/Conab de novembro de 2026) ou `estimativa` |
 | `origem.descricao` | De onde veio o número; sem loja, marca, CNPJ nem consumidor |
 
-São 79 preços: 20 de nota real, 11 do DIEESE e 48 estimativas. O teste guarda o valor da fonte de cada preço real e confere o arredondamento.
+São 80 preços: 20 de nota real, 12 do DIEESE, 4 da pesquisa Procon-SP/DIEESE e 44 estimativas. O teste guarda o valor da fonte de cada preço real e confere o arredondamento.
 
 **Cesta de referência** (`dados/cesta_referencia.json`): as compras de comida de um mês da família do núcleo, com 35 produtos. Com os preços de referência custa R$ 1.269,50, perto das compras planejadas do núcleo (R$ 1.275,00; o teste aceita de 95% a 105%) e dentro da sobra do mês (R$ 1.405,00); 88% do custo em in natura e ingredientes culinários, 2% em ultraprocessados, 68% em preço de nota real ou do DIEESE. `resumoDaCesta(itens, precos, produtos)` em `regras/cesta.js` soma o custo por grupo NOVA, categoria e origem.
 

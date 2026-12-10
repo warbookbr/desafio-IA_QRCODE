@@ -234,6 +234,16 @@
       }
     },
     {
+      "id": "feijao",
+      "precoCentavos": 880,
+      "unidade": "pacote",
+      "embalagem": "1 kg",
+      "origem": {
+        "tipo": "dieese",
+        "descricao": "Cesta básica DIEESE/Conab de novembro de 2026: feijão a R$ 8,84 o kg, média das 27 capitais (carioca na maior parte delas, preto no Sul, no Rio de Janeiro e em Vitória); pacote de 1 kg."
+      }
+    },
+    {
       "id": "lentilha",
       "precoCentavos": 800,
       "unidade": "pacote",
