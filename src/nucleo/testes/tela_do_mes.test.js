@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { ANCORAS_DA_CASA, ancorasDaCasa } from "../regras/ancoras_da_casa.js";
 import { CESTA_DE_REFERENCIA_CENTAVOS, cestaMinimaCentavos } from "../regras/equilibrio_da_saude.js";
-import { aplicarImprevisto, aplicarResultado, comprarMelhoria, fecharMes, iniciarMes, iniciarPartida } from "../regras/mes.js";
+import { aplicarImprevisto, aplicarResultado, comprarMelhoria, estadoParaMinijogo, fecharMes, iniciarMes, iniciarPartida, sementeDoMes } from "../regras/mes.js";
 import {
   CUSTO_DA_PARTIDA,
   DICAS_PROVISORIAS,
@@ -12,9 +12,13 @@ import {
   anuncioDoMes,
   calendarioDoMes,
   custoDeEnergia,
+  estadoDaPartida,
   linhasDoBalanco,
   opcoesDaCasa,
   opcoesDeMinijogo,
+  reaisParaCentavos,
+  resumoDoMes,
+  valorDaReserva,
 } from "../regras/tela_do_mes.js";
 import { CATALOGO_DA_CASA } from "../regras/valores_da_casa.js";
 
@@ -99,7 +103,9 @@ describe("decisões do fim do mês (critério 9)", () => {
     expect(opcoes.map((o) => o.id)).toEqual(CATALOGO_DA_CASA.map((m) => m.id));
     const horta = opcoes[0];
     expect(horta).toMatchObject({ comprada: false, precoCentavos: 18000 });
-    expect(horta.vantagem).toMatch(/Verduras/);
+    expect(horta.vantagem).toBe("Verduras e temperos da horta: R$ 20,00 a menos de gasto por mês");
+    expect(opcoes[1].vantagem).toMatch(/\+1 de saúde por mês/);
+    expect(opcoes[3].vantagem).toMatch(/\+20 de energia por mês/);
     expect(horta.aVista).toMatchObject({ possivel: true, motivo: null, sobraDepoisCentavos: mes.saldoCentavos - 18000 });
     expect(horta.aVista.texto).toMatch(/sobram R\$ 1\.225,00 para a comida e o resto do mês/);
     expect(horta.parcelado).toMatchObject({ possivel: true, parcelaCentavos: 2578, jurosCentavos: 12934, totalCentavos: 30934 });
@@ -146,6 +152,18 @@ describe("decisões do fim do mês (critério 9)", () => {
     expect(JSON.stringify(linhas.grupos)).toMatch(/cartão está em dia/);
   });
 
+  it("o resumo do mês traz saldo, saúde, energia, reserva e cartão", () => {
+    expect(resumoDoMes(mesUm())).toEqual([
+      ["Saldo", "R$ 1.405,00"],
+      ["Saúde", "60 (regular)"],
+      ["Energia", "100 (5 partidas)"],
+      ["Reserva", "R$ 0,00"],
+      ["Cartão", "Em dia"],
+    ]);
+    const parcelado = ok(comprarMelhoria(mesUm(), { id: "ancora-horta", forma: "parcelado" }));
+    expect(resumoDoMes(parcelado).at(-1)).toEqual(["Cartão", "R$ 180,00 a pagar"]);
+  });
+
   it("o anúncio do mês resume saldo, saúde e energia", () => {
     expect(anuncioDoMes(mesUm())).toBe("Mês 1: saldo R$ 1.405,00, saúde 60 (regular), energia 100.");
   });
@@ -176,5 +194,42 @@ describe("espaço da dica (critério 19)", () => {
       expect(dica.texto.length).toBeLessThanOrEqual(200);
       expect(dica.fonte.length).toBeGreaterThan(10);
     }
+  });
+});
+
+describe("valores escritos e estado da partida (critério 9)", () => {
+  it.each([
+    ["12", 1200],
+    ["12,5", 1250],
+    ["12,50", 1250],
+    ["1.234,56", 123456],
+    ["R$ 10", 1000],
+    [" 300 ", 30000],
+  ])("%s vira %i centavos", (texto, centavos) => {
+    expect(reaisParaCentavos(texto)).toBe(centavos);
+  });
+
+  it.each(["", "abc", "0", "0,00", "-5", "12,345", "1,2,3", "12.5", "1e3"])("%s é recusado", (texto) => {
+    expect(reaisParaCentavos(texto)).toBeNull();
+  });
+
+  it("cada partida do mês tem semente própria e repetível", () => {
+    const estado = estadoParaMinijogo(mesUm());
+    const [a, b] = [estadoDaPartida(estado, 1), estadoDaPartida(estado, 2)];
+    expect(a.semente).not.toBe(b.semente);
+    expect(estadoDaPartida(estado, 1)).toEqual(a);
+    expect(a.semente).toBe(sementeDoMes(estado.semente, 1));
+    expect({ ...a, semente: estado.semente }).toEqual(estado);
+  });
+});
+
+describe("valor para a reserva (critério 9)", () => {
+  it("aceita até o saldo para guardar e até a reserva para retirar, com mensagem clara no resto", () => {
+    const mes = mesUm();
+    expect(valorDaReserva("guardar", "100", mes)).toEqual({ centavos: 10000 });
+    expect(valorDaReserva("guardar", "1.405,00", mes)).toEqual({ centavos: 140500 });
+    expect(valorDaReserva("guardar", "1.405,01", mes).erro).toBe("Não dá para guardar mais que o saldo do mês (R$ 1.405,00).");
+    expect(valorDaReserva("retirar", "1", mes).erro).toBe("Não dá para retirar mais que a reserva (R$ 0,00).");
+    expect(valorDaReserva("guardar", "abc", mes).erro).toMatch(/Escreva um valor em reais/);
   });
 });

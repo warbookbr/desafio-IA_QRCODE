@@ -9,6 +9,7 @@ O jogo principal: a rodada mensal, o balanço, as consequências, as melhorias d
 | Renda, contas, saldo, saúde, energia, reserva, juros e balanço do mês | Não sabe como um minijogo funciona por dentro |
 | Define o contrato dos minijogos e valida o resultado de cada um | Não guarda dados de produto ou preço (vêm de `src/conteudo/`) |
 | Salva o progresso só no navegador | Não envia nada para fora do navegador |
+| Mostra o mês: a casa, o calendário, a escolha do minijogo e o balanço (a entrada do jogo) | Não desenha a tela de um minijogo |
 
 ## Contrato dos minijogos
 
@@ -96,6 +97,18 @@ Regras puras em `regras/equilibrio_da_saude.js`, valores em `regras/valores_das_
 
 Com as duas regras, no mês 12 o paciente tem saúde 92,5 e o apressado 65,7, na média (antes, os dois tinham 100), e o paciente recebe 14,5 pontos do bônus de saúde da casa em 24 meses (antes, 0,3).
 
+## A tela do mês
+
+A entrada do jogo (`src/main.js`) abre a tela do mês, em `interface/` (DOM), com a cena da casa em `cena/` (Three.js) e todo o estado da tela em regras puras (`regras/tela_do_mes.js`, `regras/progresso.js`, `regras/ancoras_da_casa.js`). Plano e critérios no [plano da etapa 5](planos/2026-12-10_etapa-5_interface-do-mes.md).
+
+- **A casa:** cena 3D provisória (céu, chão, paredes e um marcador por âncora: porta, horta, fogão, mesa, cama e geladeira), desenhada sob demanda, sem laço de animação. A melhoria comprada aparece como peça; a que falta, só o lugar. Sem WebGL, a casa é uma planta em 2D e uma faixa no topo cita o WebGL; o jogo é o mesmo. A legenda diz em texto o que tem na casa.
+- **Ponto de troca do GLB:** quando a frente de Modelos 3D entregar a casa, basta pôr o caminho em `URL_DO_MODELO_DA_CASA` (`cena/casa.js`): o modelo entra por `carregarModeloCartoon` e `trocarPeloModelo` leva os marcadores para as âncoras do GLB, pelo nome (testado com um GLB falso).
+- **Calendário:** um dia de compras (minijogo de tipo `"compras"`, sem custo de energia, uma vez por mês) e um dia por partida de recuperação que a energia permite (20 cada). Cada partida recebe uma semente própria (`estadoDaPartida`). Sem minijogos registrados, a tela diz que eles ainda não existem, e o mês fecha mesmo assim.
+- **Balanço:** situação, dinheiro, cartão (o que foi e os juros do mês que vem), reserva, saúde (com a cesta e os cortes) e a energia do mês que vem. O mês seguinte já começa no balanço: ali o jogador guarda na reserva, retira dela e compra melhorias, à vista (com a sobra para a comida) ou parceladas (com a parcela e os juros); o mesmo painel está na casa.
+- **Progresso:** `{ versao: 1, inicio }` na chave `corrida-do-carrinho.progresso.v1`, gravado no começo de cada mês (recarregar volta ao começo do mês, com os mesmos sorteios). Dado danificado, de outra versão ou numa chave antiga recomeça do mês 1 com aviso e é apagado. "Recomeçar o jogo" pede confirmação num `<dialog>`.
+- **Acessibilidade:** botões e campos nativos, o botão de som no cabeçalho (o primeiro do Tab), foco visível, alvos de 44 px, `aria-live` com o que mudou e `role="alert"` nos erros, sem rolagem horizontal em 360 px e sem animação.
+- **Dica:** um espaço com texto e fonte (`DICAS_PROVISORIAS`), até o conteúdo educativo novo.
+
 ## Arquivos
 
 | Arquivo | O que é |
@@ -120,6 +133,14 @@ Com as duas regras, no mês 12 o paciente tem saúde 92,5 e o apressado 65,7, na
 | `robos/robos_do_mes.js` | Robôs do mês (gastador sem planejamento, equilibrado e poupador): recebem os mesmos sorteios e só a regra de decisão muda; jogam vários meses com semente, com imprevistos opcionais por mês; o poupador guarda a reserva; depois das compras, jogam as partidas de recuperação que a energia permite; o robô também recebe a casa e pode retirar da reserva e comprar melhorias; `imprevistoDoMes` troca a geladeira quebrada por outro imprevisto enquanto a geladeira está na garantia; eval em `testes/robos_do_mes.test.js` |
 | `robos/robos_da_casa.js` | Robôs da casa (apressado, que compra tudo no cartão no mês 1, e paciente, que junta e compra à vista) e os de controle (cartão sem a geladeira, uma por mês, à vista sem reserva, não guarda e não compra); eval em `testes/robos_da_casa.test.js`, numa grade de cenários de 24 meses, com a saúde que não satura (núcleo 5) |
 | `robos/eval.js` | Eval do núcleo para `npm run evals` (`tools/evals.mjs`): adaptador fino sobre os robôs do mês (e `sementeDoMes`, para ler os sorteios) que mede os invariantes do teste dos robôs com limites em contagem de meses, fração de partidas e margem em fração da renda, e as métricas de dinheiro dos robôs da casa (juros sobre o preço, cesta comprada, patrimônio mais a casa no mês 24) e, desde o núcleo 5, de saúde (paciente menos apressado no mês 12, bônus de saúde da casa e saúde perdida pela cesta) |
+| `cena/casa.js` | Cena 3D da casa: céu, chão, casa provisória e marcadores das âncoras, desenho sob demanda e o ponto de troca pelo GLB (`ancorasDoModelo`, `trocarPeloModelo`) |
+| `interface/entrada.js` | Entrada da página: confere o WebGL, liga o jogo com a cena ou a casa em 2D, põe o botão de som e marca o estado da página para a inspeção |
+| `interface/jogo.js` | Controle da tela do mês: mês em andamento, ações pelas regras, progresso no `localStorage`, aviso, anúncio (`aria-live`) e a confirmação de recomeçar |
+| `interface/tela_casa.js` | Tela da casa: resumo do mês, casa (cena ou planta 2D) e legenda, calendário, minijogos, dinheiro, dica e fechamento |
+| `interface/tela_balanco.js` | Tela do balanço: situação, grupos do balanço, dica e o dinheiro do mês seguinte |
+| `interface/painel_dinheiro.js` | Painel do dinheiro: guardar e retirar da reserva e comprar melhorias à vista ou parceladas |
+| `interface/elementos.js` | Ajuda para montar o DOM sem `innerHTML`: elementos, seções com título, listas de definição e a dica |
+| `interface/mes.css` | Estilo da tela do mês com a paleta: 44 px, foco visível, 360 px sem rolagem horizontal, faixa do aviso sem WebGL e movimento reduzido |
 | `minijogos.js` | Lista dos minijogos do jogo (vazia até o primeiro minijogo) |
-| `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste`; `minijogo_exemplo.js` é o minijogo usado só nos testes |
+| `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste`; `minijogo_exemplo.js` é o minijogo usado só nos testes. Os de navegador da tela do mês estão em `tests/navegador/tela_do_mes.test.js` até o projeto `navegador` descobrir `testes/navegador/` |
 | `planos/` | Planos das etapas; os concluídos vão para `planos/concluidos/` |

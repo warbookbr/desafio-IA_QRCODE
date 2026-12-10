@@ -5,6 +5,7 @@ import { emReais } from "./balanco.js";
 import { custoDoParcelamento } from "./casa.js";
 import { jurosDoCartao, partidasQueCabem, percentual, rendimentoDaReserva } from "./consequencias.js";
 import { cestaMinimaCentavos } from "./equilibrio_da_saude.js";
+import { sementeDoMes } from "./mes.js";
 import { faixaDaSaude } from "./saude.js";
 import { CATALOGO_DA_CASA } from "./valores_da_casa.js";
 import { VALORES_DAS_CONSEQUENCIAS } from "./valores_das_consequencias.js";
@@ -78,6 +79,11 @@ function textoAVista(mes, sobra) {
   return `${base}.`;
 }
 
+function efeitoDaVantagem({ tipo, valor }) {
+  if (tipo === "economia") return `${emReais(valor)} a menos de gasto por mês`;
+  return `+${valor} de ${tipo === "saude" ? "saúde" : "energia"} por mês`;
+}
+
 /** As melhorias do catálogo: à vista (com a sobra para a comida) e parcelada (com o custo do cartão). */
 export function opcoesDaCasa(mes) {
   return CATALOGO_DA_CASA.map((m) => {
@@ -91,7 +97,7 @@ export function opcoesDaCasa(mes) {
       id: m.id,
       nome: m.nome,
       precoCentavos: m.precoCentavos,
-      vantagem: m.vantagem.descricao,
+      vantagem: `${m.vantagem.descricao}: ${efeitoDaVantagem(m.vantagem)}`,
       comprada,
       aVista: { possivel: motivo === null, motivo, sobraDepoisCentavos: sobra, texto: motivo ?? textoAVista(mes, sobra) },
       parcelado: {
@@ -174,7 +180,55 @@ export function linhasDoBalanco(balanco) {
   };
 }
 
+/** O mês em pares [rótulo, valor] para o painel da casa: saldo, saúde, energia, reserva e dívida do cartão. */
+export function resumoDoMes(mes) {
+  const divida = mes.parceladoCentavos + mes.parcelamentosDaCasa.reduce((soma, p) => soma + p.saldoCentavos, 0);
+  const partidas = partidasQueCabem(mes.energia, CUSTO_DA_PARTIDA);
+  return [
+    ["Saldo", emReais(mes.saldoCentavos)],
+    ["Saúde", `${mes.saude} (${faixaDaSaude(mes.saude)})`],
+    ["Energia", `${mes.energia} (${partidas} ${partidas === 1 ? "partida" : "partidas"})`],
+    ["Reserva", emReais(mes.reservaCentavos)],
+    ["Cartão", divida > 0 ? `${emReais(divida)} a pagar` : "Em dia"],
+  ];
+}
+
 /** Uma frase com saldo, saúde e energia, para a região aria-live. */
 export function anuncioDoMes(mes) {
   return `Mês ${mes.mes}: saldo ${emReais(mes.saldoCentavos)}, saúde ${mes.saude} (${faixaDaSaude(mes.saude)}), energia ${mes.energia}.`;
+}
+
+/**
+ * Valor em reais escrito pelo jogador ("12", "12,5", "1.234,56", "R$ 10") em
+ * centavos inteiros, ou null se não for um valor positivo com até 2 casas.
+ */
+export function reaisParaCentavos(texto) {
+  const limpo = String(texto).replace(/R\$/i, "").replace(/\s/g, "");
+  if (!/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(limpo)) return null;
+  const [inteiro, fracao = ""] = limpo.replace(/\./g, "").split(",");
+  const centavos = Number(inteiro) * 100 + Number(fracao.padEnd(2, "0"));
+  return Number.isSafeInteger(centavos) && centavos > 0 ? centavos : null;
+}
+
+/**
+ * Estado do contrato para a próxima partida do mês: o do mês, com uma semente
+ * própria da partida (a do mês misturada ao número da partida), para duas
+ * partidas no mesmo mês não sortearem igual e a mesma partida repetir.
+ */
+export function estadoDaPartida(estadoDoMes, numeroDaPartida) {
+  return { ...estadoDoMes, semente: sementeDoMes(estadoDoMes.semente, numeroDaPartida) };
+}
+
+/**
+ * Valor escrito para guardar na reserva ou retirar dela: `{ centavos }` ou
+ * `{ erro }`, com a mensagem para o jogador (antes de chamar as regras do mês).
+ */
+export function valorDaReserva(acao, texto, mes) {
+  const centavos = reaisParaCentavos(texto);
+  if (centavos === null) return { erro: "Escreva um valor em reais maior que zero, como 100 ou 50,00." };
+  if (acao === "guardar" && centavos > mes.saldoCentavos) {
+    return { erro: `Não dá para guardar mais que o saldo do mês (${emReais(Math.max(0, mes.saldoCentavos))}).` };
+  }
+  if (acao === "retirar" && centavos > mes.reservaCentavos) return { erro: `Não dá para retirar mais que a reserva (${emReais(mes.reservaCentavos)}).` };
+  return { centavos };
 }
