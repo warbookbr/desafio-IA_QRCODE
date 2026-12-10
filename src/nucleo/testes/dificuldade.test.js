@@ -3,7 +3,7 @@
 // limite do cartão e o parâmetro dos eventos; juros, contas e preços são os
 // mesmos. A normal é o jogo de hoje (plano da etapa 5).
 import { describe, expect, it } from "vitest";
-import { dificuldadePeloId, limiteDisponivelCentavos, valoresDoMesDaDificuldade } from "../regras/dificuldade.js";
+import { dificuldadePeloId, dividaNoLimiteCentavos, limiteDisponivelCentavos, valoresDoMesDaDificuldade } from "../regras/dificuldade.js";
 import { aplicarResultado, comprarMelhoria, fecharMes, iniciarMes, iniciarPartida, inicioDoProximoMes } from "../regras/mes.js";
 import { DIFICULDADE_PADRAO, DIFICULDADES } from "../regras/valores_da_dificuldade.js";
 import { VALORES_DAS_CONSEQUENCIAS } from "../regras/valores_das_consequencias.js";
@@ -140,6 +140,52 @@ describe("limite do cartão (critério 6)", () => {
     let mes = iniciarMes(iniciarPartida({ semente: 3 }));
     for (const id of ["ancora-horta", "ancora-fogao", "ancora-mesa", "ancora-cama", "ancora-geladeira"]) mes = ok(comprarMelhoria(mes, { id, forma: "parcelado" }));
     expect(limiteDisponivelCentavos(mes)).toBe(600000 - 507800);
+  });
+
+  // Revisão do PR #20, achado 8: as fronteiras do limite.
+  describe("na fronteira do limite", () => {
+    const FOGAO = 89900;
+    /** Mês da apertada com um plano da geladeira cujo saldo devedor deixa `s` de dívida no limite. */
+    const comPlano = (saldoCentavos) =>
+      iniciarMes({
+        ...iniciarPartida({ semente: 3, dificuldade: "apertada" }),
+        saldoCentavos: 300000,
+        melhorias: ["ancora-geladeira"],
+        parcelamentosDaCasa: [{ id: "ancora-geladeira", precoCentavos: 249900, saldoCentavos, parcelaCentavos: 1000, parcelasRestantes: 10, encargosCentavos: 0 }],
+      });
+    /** O mês em que o limite que sobra é exatamente `alvo` (o disponível cai um centavo por centavo de saldo). */
+    function comDisponivel(alvo) {
+      let [baixo, alto] = [1, 249900];
+      while (baixo < alto) {
+        const meio = Math.floor((baixo + alto) / 2);
+        if (limiteDisponivelCentavos(comPlano(meio)) > alvo) baixo = meio + 1;
+        else alto = meio;
+      }
+      const mes = comPlano(baixo);
+      expect(limiteDisponivelCentavos(mes)).toBe(alvo);
+      return mes;
+    }
+
+    it("a compra parcelada de valor igual ao limite que sobra é aceita e zera o disponível", () => {
+      const mes = ok(comprarMelhoria(comDisponivel(FOGAO), { id: "ancora-fogao", forma: "parcelado" }));
+      expect(limiteDisponivelCentavos(mes)).toBe(0);
+    });
+
+    it("um centavo acima do que sobra, a compra parcelada é recusada", () => {
+      const recusa = comprarMelhoria(comDisponivel(FOGAO - 1), { id: "ancora-fogao", forma: "parcelado" });
+      expect(recusa.ok).toBe(false);
+      expect(recusa.erros.join("\n")).toMatch(/limite do cartão.*R\$ 898,99/);
+    });
+
+    it("o plano ocupa o limite pelo saldo devedor, não pelo preço: pagar parcelas devolve limite", () => {
+      const plano = { id: "ancora-geladeira", precoCentavos: 249900, saldoCentavos: 100000, parcelaCentavos: 1000, parcelasRestantes: 10, encargosCentavos: 0 };
+      expect(dividaNoLimiteCentavos({ parceladoCentavos: 0, parcelamentosDaCasa: [plano] })).toBe(100000);
+      let mes = ok(comprarMelhoria(iniciarMes(iniciarPartida({ semente: 3, dificuldade: "apertada" })), { id: "ancora-fogao", forma: "parcelado" }));
+      const antes = limiteDisponivelCentavos(mes);
+      mes = iniciarMes(inicioDoProximoMes(fecharMes(mes)));
+      mes = iniciarMes(inicioDoProximoMes(fecharMes(mes)));
+      expect(limiteDisponivelCentavos(mes)).toBeGreaterThan(antes);
+    });
   });
 
   it("o negativo do fim do mês vai para o cartão mesmo acima do limite e bloqueia compras novas até baixar", () => {

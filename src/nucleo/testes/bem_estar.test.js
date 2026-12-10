@@ -63,6 +63,7 @@ describe("bem-estar no começo do mês", () => {
   it.each([
     ["nada", {}, { casa: 0, divida: 0, quebrados: 0, total: 0 }],
     ["mesa", { melhorias: ["ancora-mesa"] }, { casa: 2, divida: 0, quebrados: 0, total: 2 }],
+    ["outras melhorias, sem a mesa", { melhorias: ["ancora-fogao", "ancora-cama"] }, { casa: 0, divida: 0, quebrados: 0, total: 0 }],
     ["rotativo", { dividaCartaoCentavos: 1000 }, { casa: 0, divida: -4, quebrados: 0, total: -4 }],
     ["rotativo e parcelas: só o rotativo", { dividaCartaoCentavos: 1000, parceladoCentavos: 5000 }, { casa: 0, divida: -4, quebrados: 0, total: -4 }],
     ["parcelamento da fatura", { parceladoCentavos: 5000 }, { casa: 0, divida: -2, quebrados: 0, total: -2 }],
