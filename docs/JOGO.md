@@ -72,7 +72,9 @@ A dificuldade define a frequência e a intensidade. O catálogo de eventos, com 
 
 ## A casa e o patrimônio
 
-- **Melhorias:** horta, fogão, mesa, cama, geladeira e outras (máquina de lavar, cortador de grama), à vista ou parceladas no cartão.
+- **Três níveis em tudo que melhora:** cerca, portão, janelas, paredes e piso, móveis (sofá, mesa, cama) e eletrodomésticos têm nível 1 (simples e gasto, o começo), 2 (bom) e 3 (o melhor, sem chegar ao luxo das vizinhas chiques). Cada nível vale mais que o anterior e se vê no mundo.
+- **Melhorar um ou todos:** o jogador melhora um item por vez ou um grupo inteiro de uma vez (toda a cerca, todas as janelas), pagando a soma, à vista ou parcelado no cartão.
+- **Melhorias novas:** máquina de lavar, cortador de grama e outras, também em níveis.
 - **Expansão de cômodos:** quarto separado, cozinha maior, varanda. Obras caras, boas para ensinar a juntar dinheiro.
 - **Desgaste:** cada eletrodoméstico e o carro têm vida útil; perto do fim surgem eventos de aviso. Consertar custa menos que trocar, até certo ponto.
 - **Carro:** opcional; ajuda em algumas tarefas, tem custo fixo e quebra.
@@ -148,6 +150,7 @@ Na corrida do carrinho, os vilões são táticas de venda que perseguem o carrin
 | Estilo "ícone 3D" com acabamento adulto | Referência do autor (carrinho de plástico arredondado), com saturação moderada e superfície fosca para não ficar infantil; guia v2 do Modelar |
 | Jogo sem fim, com metas | Decisão do autor; as metas dão direção sem encerrar o jogo |
 | Juros e preços iguais em todas as dificuldades | São a parte que ensina; a dificuldade muda o aperto, não a regra |
+| Três níveis por item, melhorando um ou todos | Pedido do autor: a casa melhora aos poucos e de forma visível; cada nível é uma peça com a mesma pegada, trocada no mesmo encaixe |
 | Protótipo com formas simples antes das peças finais | Cada objeto do mundo é um encaixe com nome e medidas; a peça do Modelar entra no mesmo encaixe depois, sem mexer no resto |
 
 ## Experiência do jogador
