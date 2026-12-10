@@ -12,9 +12,10 @@ export const ESCALA = Object.freeze({ minimo: 0, maximo: 100 });
 
 /**
  * Quanto um minijogo pode mudar a saúde numa partida, para mais ou para menos.
- * Provisório: o valor final é proposto no plano da etapa 2 do núcleo (o mês).
+ * Fechado no plano da etapa 2 do núcleo: uma partida move no máximo um décimo da
+ * escala, então nenhum minijogo sozinho compensa um mês ruim.
  */
-export const LIMITE_VARIACAO_SAUDE = 20;
+export const LIMITE_VARIACAO_SAUDE = 10;
 
 /** Tamanho máximo do resumo que aparece no balanço do mês. */
 export const TAMANHO_MAXIMO_RESUMO = 200;

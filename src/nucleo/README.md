@@ -31,7 +31,7 @@ Fica em `contrato/` e é a única parte do núcleo que um minijogo pode importar
 |---|---|---|
 | `minijogo` | texto | Identificador do minijogo: o nome da pasta em `src/minijogos/` |
 | `variacaoDinheiroCentavos` | inteiro | Negativo quando gastou, positivo quando ganhou |
-| `variacaoSaude` | inteiro | De `-LIMITE_VARIACAO_SAUDE` a `+LIMITE_VARIACAO_SAUDE` (hoje 20, provisório até a etapa 2) |
+| `variacaoSaude` | inteiro | De `-LIMITE_VARIACAO_SAUDE` a `+LIMITE_VARIACAO_SAUDE` (hoje 10, fechado na etapa 2) |
 | `itens` | lista | Cada item: `produto` (texto), `quantidade` (inteiro a partir de 1) e `precoUnitarioCentavos` (inteiro a partir de 0); pode ser vazia |
 | `resumo` | texto | Uma frase para o balanço do mês, até 200 caracteres |
 
