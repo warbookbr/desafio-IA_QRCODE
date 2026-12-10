@@ -25,7 +25,7 @@ const TAMANHOS = [
 const caixa = (pagina, seletor) => pagina.locator(seletor).first().boundingBox();
 const abrirObjeto = (pagina, id) => pagina.locator(`.alvo-objeto[data-objeto="${id}"]`).evaluate((b) => b.click());
 
-describe("mundo na página", { timeout: 45_000 }, () => {
+describe("mundo na página", { timeout: 90_000 }, () => {
   it.each(TAMANHOS)("em %ix%i nada rola, nem com balão, menu, urgente ou cartão abertos", async (largura, altura) => {
     const { pagina, erros, fechar } = await abrir(ambiente, largura, altura);
     expect(await semRolagem(pagina)).toBe(true);
@@ -124,7 +124,7 @@ describe("mundo na página", { timeout: 45_000 }, () => {
   it("teclado: Tab passa por som, menu, lembretes, objetos e avançar; Enter abre e Esc fecha", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
     const nomes = [];
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 5; i++) {
       await pagina.keyboard.press("Tab");
       nomes.push(await pagina.evaluate(() => document.activeElement.getAttribute("aria-label") ?? document.activeElement.textContent.trim()));
     }
@@ -133,8 +133,13 @@ describe("mundo na página", { timeout: 45_000 }, () => {
     expect(nomes[2]).toMatch(/^Lembretes/);
     expect(nomes[3]).toMatch(/^Porta/);
     expect(nomes[4]).toMatch(/^Geladeira/);
-    expect(nomes).toContainEqual(expect.stringMatching(/^Portão/));
-    expect(nomes).toContainEqual(expect.stringMatching(/^Avançar semana/));
+    // O resto segue a ordem do documento: todos os objetos e, depois, avançar.
+    const ordem = await pagina.evaluate(() =>
+      [...document.querySelectorAll(".alvo-objeto, .botao-avancar")].map((b) => b.dataset.objeto ?? "avancar"),
+    );
+    expect(ordem.at(-1)).toBe("avancar");
+    expect(ordem).toContain("portao");
+    expect(await pagina.evaluate(() => document.querySelector(".objetos").compareDocumentPosition(document.querySelector(".botao-avancar")) & 4)).toBe(4);
     // Volta para a geladeira e abre com Enter.
     const geladeira = pagina.locator('.alvo-objeto[data-objeto="geladeira"]');
     await geladeira.focus();

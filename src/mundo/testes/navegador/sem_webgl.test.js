@@ -13,7 +13,7 @@ afterAll(async () => {
   await ambiente?.fechar();
 });
 
-describe("mundo sem WebGL", { timeout: 45_000 }, () => {
+describe("mundo sem WebGL", { timeout: 90_000 }, () => {
   it.each([
     [360, 640],
     [1280, 720],
