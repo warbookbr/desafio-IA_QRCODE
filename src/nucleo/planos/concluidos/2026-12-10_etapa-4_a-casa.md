@@ -1,6 +1,6 @@
 # Plano: Núcleo, etapa 4: a casa
 
-**Status:** Em andamento
+**Status:** Concluído (PR #14)
 **Frente:** Núcleo · **Etapa:** 4
 
 ## Objetivo

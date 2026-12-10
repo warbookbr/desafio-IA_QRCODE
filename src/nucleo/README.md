@@ -69,7 +69,7 @@ Regras puras em `regras/consequencias.js`, valores com fonte em `regras/valores_
 
 ## A casa
 
-Regras puras em `regras/casa.js`, catálogo com a origem de cada número em `regras/valores_da_casa.js` e no [plano da etapa 4](planos/2026-12-10_etapa-4_a-casa.md). O id de cada melhoria é o nome da âncora da peça 3D no nos-modelar.
+Regras puras em `regras/casa.js`, catálogo com a origem de cada número em `regras/valores_da_casa.js` e no [plano da etapa 4](planos/concluidos/2026-12-10_etapa-4_a-casa.md). O id de cada melhoria é o nome da âncora da peça 3D no nos-modelar.
 
 | Id | Melhoria | Preço | Vantagem por mês |
 |---|---|---|---|
