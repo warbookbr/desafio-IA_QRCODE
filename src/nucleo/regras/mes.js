@@ -255,8 +255,8 @@ export function iniciarMes(inicio, valoresDoMes = undefined) {
     throw new RangeError(`Início do mês inválido: o saldo ficaria grande demais para ser exato em centavos (${saldoDepois}).`);
   }
   // O bem-estar do começo do mês, pelo estado que chegou (antes de pagar o
-  // cartão): a mesa, a dívida e as coisas quebradas, dentro do teto do mês.
-  const comeco = bemEstarNoComecoDoMes({ melhorias, parcelamentosDaCasa, quebradosSemConserto, ...cartaoAntes });
+  // cartão): a volta para 60, a mesa, a dívida e as coisas quebradas, dentro do teto do mês.
+  const comeco = bemEstarNoComecoDoMes({ bemEstar, melhorias, parcelamentosDaCasa, quebradosSemConserto, ...cartaoAntes });
   const bemEstarDepois = somarBemEstar(bemEstar, noTetoDoBemEstar(comeco.total));
   // A energia do mês chega em 4 parcelas, uma por semana (semanas.js).
   const energiaPorSemana = energiaDasSemanas(energiaComCasa);
@@ -278,7 +278,7 @@ export function iniciarMes(inicio, valoresDoMes = undefined) {
     bemEstar: bemEstarDepois,
     // Como na saúde, só o aplicado de fato conta no teto do mês.
     variacaoBemEstarDoMes: bemEstarDepois - bemEstar,
-    bemEstarNoComecoDoMes: { casa: comeco.casa, divida: comeco.divida, quebrados: comeco.quebrados },
+    bemEstarNoComecoDoMes: { tendencia: comeco.tendencia, casa: comeco.casa, divida: comeco.divida, quebrados: comeco.quebrados },
     bemEstarNoComecoAplicado: bemEstarDepois - bemEstar,
     quebradosSemConserto,
     reservaInicialCentavos: reservaCentavos,

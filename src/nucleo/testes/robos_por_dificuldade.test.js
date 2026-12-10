@@ -66,12 +66,19 @@ describe.each(Object.keys(DIFICULDADES))("dificuldade %s: quem guarda e planeja 
     }
   });
 
-  it("a dívida pesa no bem-estar: no mês 12, o paciente tem mais bem-estar que o apressado, na média", () => {
-    expect(media(r.paciente.map((bs) => bs[11].bemEstarFinal))).toBeGreaterThan(media(r.apressado.map((bs) => bs[11].bemEstarFinal)));
-  });
 });
 
-describe("apertada: quem planeja fica no azul com esforço e quem parcela tudo afunda", () => {
+// A parcela pesa no bem-estar pelo tamanho (revisão do PR #20, achado 7). Na
+// tranquila e na normal, o apressado parcela muito e fica atrás do paciente no
+// mês 12. Na apertada, o limite de R$ 2.000,00 só deixa parcelar parte da
+// casa: a parcela é pequena (-1 por mês) e a mesa chega antes, então o
+// bem-estar dela fica só acompanhado no eval (plano da etapa 5).
+it.each(["tranquila", "normal"])("na %s, a dívida pesa no bem-estar: no mês 12, o paciente tem mais bem-estar que o apressado, na média", (dificuldade) => {
+  const r = jogos[dificuldade];
+  expect(media(r.paciente.map((bs) => bs[11].bemEstarFinal))).toBeGreaterThan(media(r.apressado.map((bs) => bs[11].bemEstarFinal)));
+});
+
+describe("apertada: quem planeja fica no azul com esforço e quem parcela fica para trás", () => {
   const r = jogos.apertada;
 
   it("o gastador fecha o sexto mês no negativo em todas as sementes", () => {
@@ -83,15 +90,17 @@ describe("apertada: quem planeja fica no azul com esforço e quem parcela tudo a
     expect(media(r.paciente.flatMap((bs) => bs.slice(0, 12)).map(parteDaCesta))).toBeLessThan(100);
   });
 
-  it("o apressado afunda: no mês 12 deve mais do que tem em todas as sementes e come abaixo de 70% da cesta no primeiro ano", () => {
-    expect(r.apressado.every((bs) => bs[11].patrimonioCentavos < 0)).toBe(true);
-    expect(media(r.apressado.flatMap((bs) => bs.slice(0, 12)).map(parteDaCesta))).toBeLessThan(70);
-    expect(media(r.apressado.map((bs) => bs.reduce((s, b) => s + b.cestaDoMes.saude, 0)))).toBeLessThan(0);
+  // Revisão do PR #20, achados 2 e 6: na apertada a lição é de dinheiro. A
+  // saúde dela depende da margem sobre a cesta mínima e fica só acompanhada.
+  it("o apressado tem menos patrimônio somado à casa no mês 24 que o paciente em todas as sementes, sem e com o imprevisto", () => {
+    for (let i = 0; i < SEMENTES.length; i += 1) {
+      expect(comACasa(r.apressado[i].at(-1))).toBeLessThan(comACasa(r.paciente[i].at(-1)));
+      expect(comACasa(r.apressadoComImprevisto[i].at(-1))).toBeLessThan(comACasa(r.pacienteComImprevisto[i].at(-1)));
+    }
   });
 
-  it("o apressado tem menos patrimônio somado à casa no mês 24 que o paciente em todas as sementes, e menos saúde no mês 12, na média", () => {
-    for (let i = 0; i < SEMENTES.length; i += 1) expect(comACasa(r.apressado[i].at(-1))).toBeLessThan(comACasa(r.paciente[i].at(-1)));
-    expect(media(r.apressado.map((bs) => bs[11].saudeFinal))).toBeLessThan(media(r.paciente.map((bs) => bs[11].saudeFinal)));
+  it("pela medida da regra (cestaDoMes), o apressado come abaixo de 70% da cesta de referência no primeiro ano, na média", () => {
+    expect(media(r.apressado.flatMap((bs) => bs.slice(0, 12)).map((b) => b.cestaDoMes.partePontosBase))).toBeLessThan(7000);
   });
 
   it("o limite do cartão segura o apressado: no mês 1 ele não compra a casa toda", () => {
