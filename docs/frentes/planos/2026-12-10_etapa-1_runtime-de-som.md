@@ -36,8 +36,8 @@ Trazer para o jogo o runtime do [nos-sonorizar](https://github.com/warbookbr/nos
 
 ## Pronto quando
 
-- [ ] Cada critério de aceite tem teste.
-- [ ] Gates passando localmente e no CI.
+- [x] Cada critério de aceite tem teste.
+- [x] Gates passando localmente e no CI.
 
 ## Como cada critério é verificado
 
@@ -46,6 +46,6 @@ Trazer para o jogo o runtime do [nos-sonorizar](https://github.com/warbookbr/nos
 | 1. Som desligado não toca nada | `src/compartilhado/som/testes/motor.test.js` |
 | 2. Começa desligado | `src/compartilhado/som/testes/motor.test.js` e `src/compartilhado/som/testes/preferencia.test.js` |
 | 3. Preferência salva só no navegador | `src/compartilhado/som/testes/motor.test.js` e `src/compartilhado/som/testes/preferencia.test.js` |
-| 4. Botão acessível | `src/compartilhado/som/testes/botao_som.test.js` (DOM falso) e conferência manual no Chromium sem tela |
+| 4. Botão acessível | `src/compartilhado/som/testes/botao_som.test.js` (DOM falso) e conferência manual no Chromium sem tela do build: nome acessível "Som", Tab dá foco, Espaço liga (1 contexto, 1 fonte iniciada, `aria-pressed="true"`), Enter desliga, a preferência volta ao recarregar e, recarregado com som ligado, nenhum contexto existe antes de tocar |
 | 5. Uma receita de exemplo toca | `src/compartilhado/som/testes/motor.test.js` |
 | 6. Cópia fiel e com licença | `src/compartilhado/som/testes/copia.test.js` e `tests/unidade/licencas.test.js` |
