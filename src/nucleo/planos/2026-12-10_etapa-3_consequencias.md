@@ -47,6 +47,8 @@ Tudo em centavos inteiros e em taxas inteiras em pontos-base (centésimos de pon
 
 ## Regras do mês, com as consequências
 
+O saldo que passa de um mês para o outro nunca é negativo: `iniciarMes` recusa saldo inicial negativo (achado 7 da revisão), porque um negativo sem juros fugiria da regra do cartão. Uma partida que começa devendo começa com `dividaCartaoCentavos`; o cenário "apertado" dos robôs começa com R$ 1.000,00 de dívida do cartão e saldo zero.
+
 Ordem no começo do mês (`iniciarMes`), para o início `{ mes, semente, saldoCentavos, saude, energia, reservaCentavos, dividaCartaoCentavos }`:
 1. Juros do cartão sobre a dívida (para cima).
 2. Rendimento da reserva (para baixo).

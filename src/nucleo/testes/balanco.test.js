@@ -52,9 +52,11 @@ describe("balanço do mês", () => {
   });
 
   it("a conta fecha: saldo inicial + renda - contas + gastos + ganhos = saldo final", () => {
-    for (const inicio of [{}, { saldoCentavos: -250000 }, { saldoCentavos: 123456 }]) {
+    for (const inicio of [{}, { dividaCartaoCentavos: 250000 }, { saldoCentavos: 123456 }]) {
       const b = fecharMes(mesCom(inicio, RESULTADOS));
-      expect(b.saldoInicialCentavos + b.rendaCentavos - b.contasCentavos + b.gastosCentavos + b.ganhosCentavos).toBe(b.saldoFinalCentavos);
+      expect(b.saldoInicialCentavos + b.rendaCentavos - b.contasCentavos - b.faturaCartaoCentavos + b.gastosCentavos + b.ganhosCentavos).toBe(
+        b.saldoFinalCentavos,
+      );
       expect(b.lancamentos.reduce((soma, l) => soma + l.valorCentavos, b.saldoInicialCentavos)).toBe(b.saldoFinalCentavos);
     }
   });
@@ -90,11 +92,12 @@ describe("balanço do mês", () => {
   });
 
   it.each([
-    [{ saldoCentavos: -(RENDA - CONTAS) }, "zerado"],
-    [{ saldoCentavos: -(RENDA - CONTAS) - 1 }, "negativo"],
-    [{ saldoCentavos: -(RENDA - CONTAS) + 1 }, "positivo"],
-  ])("situação pelo saldo final (%j): %s", (inicio, situacao) => {
-    expect(fecharMes(mesCom(inicio, [])).situacao).toBe(situacao);
+    [0, "zerado"],
+    [-1, "negativo"],
+    [1, "positivo"],
+  ])("situação pelo saldo final (%i): %s", (saldoFinal, situacao) => {
+    const gasto = resultado("compras-em-cartoes", saldoFinal - (RENDA - CONTAS), 0, "Compras do mês.");
+    expect(fecharMes(mesCom({}, [gasto])).situacao).toBe(situacao);
   });
 
   it("mês sem minijogos: sem gastos nem ganhos e saúde igual", () => {

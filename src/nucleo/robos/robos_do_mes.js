@@ -112,14 +112,17 @@ function exigir(aplicado) {
 
 /**
  * Joga `meses` meses seguidos com o robô e devolve a lista de balanços.
- * `saldoInicialCentavos` muda o saldo antes da primeira renda (por exemplo, uma
- * dívida), `valores` troca a renda e as contas e `imprevistos` traz um
+ * `saldoInicialCentavos` muda o saldo antes da primeira renda,
+ * `dividaInicialCentavos` começa a partida com dívida no cartão, `valores` troca a renda e as contas e `imprevistos` traz um
  * imprevisto por número do mês (`{ 4: IMPREVISTO_DOS_ROBOS }`), que chega depois
  * das compras. Lança erro se alguma ação do robô for recusada.
  */
-export function jogarMeses(robo, { semente, meses, saldoInicialCentavos = 0, valores = VALORES_DO_MES, imprevistos = {} }) {
+export function jogarMeses(
+  robo,
+  { semente, meses, saldoInicialCentavos = 0, dividaInicialCentavos = 0, valores = VALORES_DO_MES, imprevistos = {} },
+) {
   const balancos = [];
-  let inicio = { ...iniciarPartida({ semente }), saldoCentavos: saldoInicialCentavos };
+  let inicio = { ...iniciarPartida({ semente }), saldoCentavos: saldoInicialCentavos, dividaCartaoCentavos: dividaInicialCentavos };
   for (let i = 0; i < meses; i += 1) {
     let mes = iniciarMes(inicio, valores);
     const estado = estadoParaMinijogo(mes);

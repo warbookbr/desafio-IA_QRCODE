@@ -17,7 +17,9 @@ const validarInicio = criarValidacao(
   objeto({
     mes: inteiro({ minimo: 1 }),
     semente: inteiro(),
-    saldoCentavos: centavos(),
+    // O saldo que passa de um mês para o outro nunca é negativo: o negativo
+    // vira dívida do cartão (dividaCartaoCentavos), que paga juros.
+    saldoCentavos: centavos({ minimo: 0 }),
     saude: inteiro(ESCALA),
     energia: inteiro(ESCALA),
     reservaCentavos: centavos({ minimo: 0 }),

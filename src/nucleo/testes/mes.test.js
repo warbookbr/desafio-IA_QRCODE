@@ -53,8 +53,9 @@ describe("início do mês", () => {
     expect(lancamentos.every((l) => Number.isSafeInteger(l.valorCentavos))).toBe(true);
   });
 
-  it("um saldo anterior negativo continua negativo antes da renda", () => {
-    expect(iniciarMes(inicio({ saldoCentavos: -80000 })).saldoCentavos).toBe(-80000 + RENDA - CONTAS);
+  it("saldo anterior negativo é recusado: dívida entra como dívida do cartão, que paga juros", () => {
+    expect(() => iniciarMes(inicio({ saldoCentavos: -80000 }))).toThrow("inicioDoMes.saldoCentavos");
+    expect(iniciarMes(inicio({ saldoCentavos: 0, dividaCartaoCentavos: 80000 })).jurosCartaoCentavos).toBe(12000);
   });
 
   it("recusa um início em que a renda levaria o saldo a um número inexato", () => {

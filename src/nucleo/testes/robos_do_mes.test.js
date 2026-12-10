@@ -10,7 +10,7 @@ import { IMPREVISTO_DOS_ROBOS, RESERVA_DO_POUPADOR_CENTAVOS, ROBOS_DO_MES, jogar
 const SEMENTES = Array.from({ length: 50 }, (_, i) => i + 1);
 const MESES = 6;
 const SOBRA = VALORES_DO_MES.renda.valorCentavos - totalContasCentavos(VALORES_DO_MES);
-const DIVIDA = -100000; // R$ 1.000,00 de saldo negativo antes da primeira renda
+const DIVIDA = 100000; // R$ 1.000,00 de dívida do cartão antes da primeira renda
 
 function jogarTodos(opcoes = {}) {
   return Object.fromEntries(
@@ -19,7 +19,7 @@ function jogarTodos(opcoes = {}) {
 }
 
 const normal = jogarTodos();
-const apertado = jogarTodos({ saldoInicialCentavos: DIVIDA });
+const apertado = jogarTodos({ dividaInicialCentavos: DIVIDA });
 const comImprevisto = jogarTodos({ imprevistos: { 4: IMPREVISTO_DOS_ROBOS } });
 const finais = (partidas, nome) => partidas[nome].map((balancos) => balancos.at(-1));
 const media = (valores) => valores.reduce((a, b) => a + b, 0) / valores.length;
@@ -80,7 +80,8 @@ describe("robôs do mês", () => {
   it("com saldo apertado, o planejamento decide: a dívida come a cesta do mês 1", () => {
     for (const nome of ["equilibrado", "poupador"]) {
       for (const balancos of apertado[nome]) {
-        expect(-balancos[0].gastosCentavos).toBeLessThan(SOBRA + DIVIDA + 1);
+        expect(balancos[0].jurosCartaoCentavos).toBe(15000);
+        expect(-balancos[0].gastosCentavos).toBeLessThanOrEqual(SOBRA - DIVIDA - 15000);
         expect(balancos[0].saldoFinalCentavos).toBeGreaterThanOrEqual(0);
       }
     }
@@ -105,7 +106,7 @@ describe("robôs do mês", () => {
     expect(gastador).toBeLessThan(equilibrado);
     const [cheio] = jogarMeses(ROBOS_DO_MES.equilibrado, { semente: 5, meses: 1, saldoInicialCentavos: 500000 });
     expect(cheio.variacaoSaudeDoMes).toBe(3);
-    const [vazio] = jogarMeses(ROBOS_DO_MES.equilibrado, { semente: 5, meses: 1, saldoInicialCentavos: -SOBRA });
+    const [vazio] = jogarMeses(ROBOS_DO_MES.equilibrado, { semente: 5, meses: 1, dividaInicialCentavos: 200000 });
     expect(vazio.variacaoSaudeDoMes).toBe(-3);
   });
 
@@ -146,7 +147,8 @@ describe("robôs do mês com as consequências", () => {
       for (const balancos of partidas.poupador) {
         for (const b of balancos) {
           expect(b.foiParaOCartaoCentavos).toBe(0);
-          expect(b.jurosCartaoCentavos).toBe(0);
+          // Com a dívida inicial, só o mês 1 paga juros: depois o poupador nunca usa o cartão.
+          expect(b.jurosCartaoCentavos).toBe(partidas === apertado && b.mes === 1 ? 15000 : 0);
         }
         const reservas = balancos.map((b) => b.reservaFinalCentavos);
         for (let m = 1; m < reservas.length; m += 1) expect(reservas[m]).toBeGreaterThan(reservas[m - 1]);
