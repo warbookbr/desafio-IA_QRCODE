@@ -1,0 +1,152 @@
+[
+  {
+    "nome": "branco-quente",
+    "cor": "#F5F2EB",
+    "aspereza": 0.55
+  },
+  {
+    "nome": "creme",
+    "cor": "#E9E0CE",
+    "aspereza": 0.6
+  },
+  {
+    "nome": "bege",
+    "cor": "#D3C2A3",
+    "aspereza": 0.65
+  },
+  {
+    "nome": "madeira-clara",
+    "cor": "#C49A72",
+    "aspereza": 0.7
+  },
+  {
+    "nome": "madeira",
+    "cor": "#966A4A",
+    "aspereza": 0.7
+  },
+  {
+    "nome": "madeira-escura",
+    "cor": "#634632",
+    "aspereza": 0.7
+  },
+  {
+    "nome": "terra",
+    "cor": "#76583F",
+    "aspereza": 0.9
+  },
+  {
+    "nome": "telha",
+    "cor": "#B05E48",
+    "aspereza": 0.75
+  },
+  {
+    "nome": "telha-escura",
+    "cor": "#86453A",
+    "aspereza": 0.75
+  },
+  {
+    "nome": "grama-clara",
+    "cor": "#9DBB78",
+    "aspereza": 0.85
+  },
+  {
+    "nome": "grama",
+    "cor": "#73985A",
+    "aspereza": 0.85
+  },
+  {
+    "nome": "folha",
+    "cor": "#4E7A47",
+    "aspereza": 0.8
+  },
+  {
+    "nome": "folha-escura",
+    "cor": "#3A5A38",
+    "aspereza": 0.8
+  },
+  {
+    "nome": "agua-clara",
+    "cor": "#A7CFD8",
+    "aspereza": 0.15
+  },
+  {
+    "nome": "agua",
+    "cor": "#5A9DB8",
+    "aspereza": 0.15
+  },
+  {
+    "nome": "azul",
+    "cor": "#3D6FC4",
+    "aspereza": 0.5
+  },
+  {
+    "nome": "azul-escuro",
+    "cor": "#2E4C80",
+    "aspereza": 0.5
+  },
+  {
+    "nome": "amarelo",
+    "cor": "#DDB04E",
+    "aspereza": 0.5
+  },
+  {
+    "nome": "laranja",
+    "cor": "#CE8250",
+    "aspereza": 0.5
+  },
+  {
+    "nome": "vermelho",
+    "cor": "#BE544F",
+    "aspereza": 0.5
+  },
+  {
+    "nome": "rosa",
+    "cor": "#CF9CA6",
+    "aspereza": 0.55
+  },
+  {
+    "nome": "lilas",
+    "cor": "#9387B5",
+    "aspereza": 0.55
+  },
+  {
+    "nome": "eletro-novo",
+    "cor": "#EEF1F3",
+    "aspereza": 0.4
+  },
+  {
+    "nome": "eletro-novo-sombra",
+    "cor": "#BEC7CF",
+    "aspereza": 0.4
+  },
+  {
+    "nome": "eletro-velho",
+    "cor": "#DDD2B4",
+    "aspereza": 0.55
+  },
+  {
+    "nome": "eletro-velho-sombra",
+    "cor": "#AE9F80",
+    "aspereza": 0.55
+  },
+  {
+    "nome": "pedra-clara",
+    "cor": "#CFCAC1",
+    "aspereza": 0.85
+  },
+  {
+    "nome": "pedra",
+    "cor": "#9A948A",
+    "aspereza": 0.85
+  },
+  {
+    "nome": "asfalto",
+    "cor": "#4D5055",
+    "aspereza": 0.95
+  },
+  {
+    "nome": "carvao",
+    "cor": "#2C2B2D",
+    "aspereza": 0.8
+  }
+]

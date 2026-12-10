@@ -4,7 +4,7 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 
 | Etapa | Entrega | Depende de | Status | Plano |
 |---|---|---|---|---|
-| 1 | Protótipo jogável com formas simples: cena com os encaixes nas medidas do Modelar, luz e cores do guia v2, câmera, toque nos objetos, barra do topo, balões e "Avançar semana"; guia de interface (tipografia, ícones, botões, balões) | Núcleo 4 | A fazer | — |
+| 1 | Protótipo jogável com formas simples: cena com os encaixes nas medidas do Modelar, luz e cores do guia v2, câmera, toque nos objetos, barra do topo, balões e "Avançar semana"; guia de interface (tipografia, ícones, botões, balões) | Núcleo 4 | Em andamento | [plano](../../src/mundo/planos/2026-12-10_etapa-1_prototipo.md) |
 | 2 | Ligação ao núcleo: semanas, eventos em balões, melhorias e balanço do mês como cartão; progresso salvo | Etapa 1, Núcleo 5 e 6 | A fazer | — |
 | 3 | Menu, começo do jogo com dificuldade, metas e tutorial do primeiro mês | Etapa 2, Núcleo 7 | A fazer | — |
 | 4 | Peças finais do Modelar nos encaixes, animações e efeitos (peça nova aparecendo, mês virando) | Etapa 2, Modelos 3D 2 | A fazer | — |
