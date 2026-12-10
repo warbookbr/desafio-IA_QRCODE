@@ -16,7 +16,8 @@ const resultado = (minijogo, variacaoDinheiroCentavos, variacaoSaude, resumo) =>
 });
 
 function mesCom(inicio, resultados) {
-  let mes = iniciarMes({ mes: 2, semente: 11, saldoCentavos: 0, saude: 50, energia: 80, reservaCentavos: 0, dividaCartaoCentavos: 0, ...inicio });
+  const base = { mes: 2, semente: 11, saldoCentavos: 0, saude: 50, energia: 80, reservaCentavos: 0, dividaCartaoCentavos: 0, ...inicio };
+  let mes = iniciarMes({ parceladoCentavos: 0, parcelaCentavos: 0, encargosCartaoCentavos: 0, dividaOriginalCentavos: base.dividaCartaoCentavos, ...base });
   for (const r of resultados) mes = aplicarResultado(mes, r).mes;
   return mes;
 }
@@ -54,7 +55,7 @@ describe("balanço do mês", () => {
   it("a conta fecha: saldo inicial + renda - contas + gastos + ganhos = saldo final", () => {
     for (const inicio of [{}, { dividaCartaoCentavos: 250000 }, { saldoCentavos: 123456 }]) {
       const b = fecharMes(mesCom(inicio, RESULTADOS));
-      expect(b.saldoInicialCentavos + b.rendaCentavos - b.contasCentavos - b.faturaCartaoCentavos + b.gastosCentavos + b.ganhosCentavos).toBe(
+      expect(b.saldoInicialCentavos + b.rendaCentavos - b.contasCentavos - b.pagoAoCartaoCentavos + b.gastosCentavos + b.ganhosCentavos).toBe(
         b.saldoFinalCentavos,
       );
       expect(b.lancamentos.reduce((soma, l) => soma + l.valorCentavos, b.saldoInicialCentavos)).toBe(b.saldoFinalCentavos);

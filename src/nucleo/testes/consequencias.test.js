@@ -5,6 +5,8 @@ import {
   energiaPelaSaude,
   fecharNegativo,
   jurosDoCartao,
+  jurosDoParcelado,
+  parcelaDoParcelamento,
   partidasQueCabem,
   percentual,
   rendimentoDaReserva,
@@ -24,16 +26,23 @@ const RENDA = VALORES_DO_MES.renda.valorCentavos;
 const CONTAS = totalContasCentavos(VALORES_DO_MES);
 const SOBRA = RENDA - CONTAS;
 
-const inicio = (mudanca = {}) => ({
-  mes: 2,
-  semente: 31,
-  saldoCentavos: 0,
-  saude: 60,
-  energia: 80,
-  reservaCentavos: 0,
-  dividaCartaoCentavos: 0,
-  ...mudanca,
-});
+/** Início do mês; sem dizer o contrário, a dívida original é a dívida que está no cartão. */
+function inicio(mudanca = {}) {
+  const base = {
+    mes: 2,
+    semente: 31,
+    saldoCentavos: 0,
+    saude: 60,
+    energia: 80,
+    reservaCentavos: 0,
+    dividaCartaoCentavos: 0,
+    parceladoCentavos: 0,
+    parcelaCentavos: 0,
+    encargosCartaoCentavos: 0,
+    ...mudanca,
+  };
+  return { dividaOriginalCentavos: base.dividaCartaoCentavos + base.parceladoCentavos, ...base };
+}
 
 const resultado = (variacaoDinheiroCentavos, mudanca = {}) => ({
   minijogo: "compras-em-cartoes",
@@ -61,6 +70,11 @@ describe("valores das consequências", () => {
     const v = VALORES_DAS_CONSEQUENCIAS;
     expect(v.jurosCartao.pontosBase).toBe(1500);
     expect(v.rendimentoReserva.pontosBase).toBe(70);
+    expect(v.jurosParcelado.pontosBase).toBe(950);
+    expect(v.parcelasDoParcelamento.valor).toBe(12);
+    expect(v.tetoDeEncargos.pontosBase).toBe(10000);
+    expect(v.jurosParcelado.origem).toMatch(/25478/);
+    expect(v.tetoDeEncargos.origem).toMatch(/14\.690/);
     expect(v.energiaPorFaixa.valores).toEqual({ ruim: 60, regular: 80, boa: 100 });
     expect(v.custoEnergiaPartida.valor).toBe(20);
     for (const valor of Object.values(v)) {
@@ -219,8 +233,8 @@ describe("reserva de emergência", () => {
   });
 
   it("com saldo negativo, não dá para guardar", () => {
-    const mes = iniciarMes(inicio({ dividaCartaoCentavos: 200000 }));
-    expect(mes.saldoCentavos).toBeLessThan(0);
+    const mes = ok(aplicarResultado(iniciarMes(inicio()), resultado(-SOBRA - 1)));
+    expect(mes.saldoCentavos).toBe(-1);
     expect(guardarNaReserva(mes, 1).ok).toBe(false);
   });
 });
@@ -424,14 +438,93 @@ describe("a linha do mês vale para reserva e imprevisto", () => {
     mes = ok(aplicarImprevisto(mes, { descricao: "Remédio.", valorCentavos: 4321 }));
     const b = fecharMes(mes);
     expect(b.saldoInicialCentavos + b.lancamentos.reduce((s, l) => s + l.valorCentavos, 0)).toBe(b.saldoFinalCentavos);
-    expect(b.saldoInicialCentavos + b.rendaCentavos - b.contasCentavos - b.faturaCartaoCentavos + b.gastosCentavos + b.ganhosCentavos
+    expect(b.saldoInicialCentavos + b.rendaCentavos - b.contasCentavos - b.pagoAoCartaoCentavos + b.gastosCentavos + b.ganhosCentavos
       - b.guardadoNaReservaCentavos + b.imprevistosCentavos).toBe(b.saldoFinalCentavos);
-    expect(b.patrimonioCentavos).toBe(b.saldoSeguinteCentavos + b.reservaFinalCentavos - b.foiParaOCartaoCentavos);
+    expect(b.patrimonioCentavos).toBe(b.saldoSeguinteCentavos + b.reservaFinalCentavos - b.foiParaOCartaoCentavos - b.parceladoCentavos);
     for (const parte of [b, b.lancamentos, b.lancamentos.at(-1)]) expect(Object.isFrozen(parte)).toBe(true);
   });
 
   it("início com reserva ou dívida negativa ou fracionada é recusado", () => {
     expect(() => iniciarMes(inicio({ reservaCentavos: -1 }))).toThrow("inicioDoMes.reservaCentavos");
     expect(() => iniciarMes(inicio({ dividaCartaoCentavos: 0.5 }))).toThrow("inicioDoMes.dividaCartaoCentavos");
+  });
+});
+
+describe("parcelamento da fatura e teto de juros (Resolução CMN 4.549/2017 e Lei 14.690/2023)", () => {
+  it("juros do parcelado a 9,5%, para cima, e parcela fixa de 12 meses (tabela Price), em inteiros", () => {
+    expect(jurosDoParcelado(89500)).toBe(8503); // 8502,5 vira 8503
+    expect(parcelaDoParcelamento(10000)).toBe(1432);
+    expect(parcelaDoParcelamento(89500)).toBe(12816);
+    expect(parcelaDoParcelamento(100000)).toBe(14319);
+    expect(parcelaDoParcelamento(0)).toBe(0);
+    expect(Number.isSafeInteger(parcelaDoParcelamento(Number.MAX_SAFE_INTEGER))).toBe(true);
+  });
+
+  it("o rotativo dura um mês: o que da fatura não cabe na sobra vira parcelamento, e o saldo fica em zero", () => {
+    const mes = iniciarMes(inicio({ dividaCartaoCentavos: 200000 }));
+    expect(mes.jurosCartaoCentavos).toBe(30000);
+    expect(mes.faturaCartaoCentavos).toBe(230000);
+    expect(mes.saldoCentavos).toBe(0);
+    expect(mes.lancamentos.filter((l) => l.tipo === "cartao").map((l) => l.valorCentavos)).toEqual([-30000, -(SOBRA - 30000)]);
+    const balanco = fecharMes(mes);
+    expect(balanco).toMatchObject({
+      pagoAoCartaoCentavos: SOBRA,
+      parceladoNoMesCentavos: 230000 - SOBRA,
+      parceladoCentavos: 89500,
+      parcelaCentavos: 12816,
+      dividaOriginalCentavos: 200000,
+      encargosCartaoCentavos: 30000,
+      patrimonioCentavos: -89500,
+    });
+    expect(inicioDoProximoMes(balanco)).toMatchObject({ dividaCartaoCentavos: 0, parceladoCentavos: 89500, parcelaCentavos: 12816 });
+  });
+
+  it("no mês seguinte o parcelado paga 9,5% e a parcela fixa sai da sobra", () => {
+    const mes = iniciarMes(inicioDoProximoMes(fecharMes(iniciarMes(inicio({ dividaCartaoCentavos: 200000 })))));
+    expect(mes.jurosParceladoCentavos).toBe(8503);
+    expect(mes.saldoCentavos).toBe(SOBRA - 12816);
+    expect(mes.lancamentos.at(-1)).toEqual({ tipo: "cartao", descricao: "Parcela do cartão (parcelamento, 9,5% ao mês)", valorCentavos: -12816 });
+    expect(fecharMes(mes)).toMatchObject({ parceladoCentavos: 89500 + 8503 - 12816, parcelaCentavos: 12816, encargosCartaoCentavos: 38503 });
+  });
+
+  it("parcela que a sobra não cobre fica no saldo do parcelamento; quando a dívida acaba, o teto zera", () => {
+    const sem = iniciarMes(inicio({ parceladoCentavos: 300000, parcelaCentavos: 200000 }));
+    expect(sem.parcelaPagaCentavos).toBe(SOBRA);
+    expect(fecharMes(sem).parceladoCentavos).toBe(300000 + 28500 - SOBRA);
+    const ultima = fecharMes(iniciarMes(inicio({ parceladoCentavos: 1000, parcelaCentavos: 12816, dividaOriginalCentavos: 5000, encargosCartaoCentavos: 700 })));
+    expect(ultima).toMatchObject({ parcelaPagaCentavos: 1095, parceladoCentavos: 0, parcelaCentavos: 0, dividaOriginalCentavos: 0, encargosCartaoCentavos: 0 });
+  });
+
+  it("teto da lei: os juros de uma dívida param quando os encargos chegam a 100% do valor original", () => {
+    const perto = iniciarMes(inicio({ dividaCartaoCentavos: 0, parceladoCentavos: 500000, parcelaCentavos: 71594, dividaOriginalCentavos: 300000, encargosCartaoCentavos: 290000 }));
+    expect(perto.jurosParceladoCentavos).toBe(10000);
+    const noTeto = iniciarMes(inicio({ dividaCartaoCentavos: 100000, parceladoCentavos: 500000, parcelaCentavos: 71594, dividaOriginalCentavos: 300000, encargosCartaoCentavos: 300000 }));
+    expect([noTeto.jurosCartaoCentavos, noTeto.jurosParceladoCentavos]).toEqual([0, 0]);
+  });
+
+  it("há saída: quem para de gastar paga uma dívida de R$ 20.000,00 e nunca paga mais que o dobro", () => {
+    let proximo = inicio({ dividaCartaoCentavos: 2000000 });
+    let pago = 0;
+    let meses = 0;
+    while (proximo.dividaCartaoCentavos + proximo.parceladoCentavos > 0) {
+      const balanco = fecharMes(iniciarMes(proximo));
+      expect(balanco.encargosCartaoCentavos).toBeLessThanOrEqual(balanco.dividaOriginalCentavos);
+      expect(balanco.foiParaOCartaoCentavos).toBe(0);
+      pago += balanco.pagoAoCartaoCentavos;
+      proximo = inicioDoProximoMes(balanco);
+      meses += 1;
+      expect(meses).toBeLessThan(40);
+    }
+    expect(pago).toBeLessThanOrEqual(2 * 2000000);
+    expect(pago).toBeGreaterThan(2000000);
+  });
+
+  it.each([
+    ["encargos acima da dívida original", { parceladoCentavos: 1000, parcelaCentavos: 100, dividaOriginalCentavos: 1000, encargosCartaoCentavos: 1001 }],
+    ["dívida maior que original mais encargos", { dividaCartaoCentavos: 5000, dividaOriginalCentavos: 1000 }],
+    ["parcelado sem parcela", { parceladoCentavos: 1000, parcelaCentavos: 0 }],
+    ["sem dívida, com original ou encargos", { dividaOriginalCentavos: 1000 }],
+  ])("recusa início do cartão incoerente (%s)", (_nome, mudanca) => {
+    expect(() => iniciarMes(inicio(mudanca))).toThrow(/cartão/);
   });
 });

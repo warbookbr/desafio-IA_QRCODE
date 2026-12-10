@@ -9,16 +9,23 @@ import { VALORES_DO_MES, totalContasCentavos } from "../regras/valores_do_mes.js
 const RENDA = VALORES_DO_MES.renda.valorCentavos;
 const CONTAS = totalContasCentavos(VALORES_DO_MES);
 
-const inicio = (mudanca = {}) => ({
-  mes: 1,
-  semente: 2026,
-  saldoCentavos: 5000,
-  saude: 60,
-  energia: 100,
-  reservaCentavos: 0,
-  dividaCartaoCentavos: 0,
-  ...mudanca,
-});
+/** Início do mês; sem dizer o contrário, a dívida original é a dívida que está no cartão. */
+function inicio(mudanca = {}) {
+  const base = {
+    mes: 1,
+    semente: 2026,
+    saldoCentavos: 5000,
+    saude: 60,
+    energia: 100,
+    reservaCentavos: 0,
+    dividaCartaoCentavos: 0,
+    parceladoCentavos: 0,
+    parcelaCentavos: 0,
+    encargosCartaoCentavos: 0,
+    ...mudanca,
+  };
+  return { dividaOriginalCentavos: base.dividaCartaoCentavos + base.parceladoCentavos, ...base };
+}
 
 const resultado = (mudanca = {}) => ({
   minijogo: "compras-em-cartoes",
@@ -84,6 +91,10 @@ describe("início do mês", () => {
       energia: 100,
       reservaCentavos: 0,
       dividaCartaoCentavos: 0,
+      parceladoCentavos: 0,
+      parcelaCentavos: 0,
+      dividaOriginalCentavos: 0,
+      encargosCartaoCentavos: 0,
     });
   });
 
@@ -249,10 +260,14 @@ describe("mês seguinte", () => {
       energia: 80,
       reservaCentavos: 0,
       dividaCartaoCentavos: 0,
+      parceladoCentavos: 0,
+      parcelaCentavos: 0,
+      dividaOriginalCentavos: 0,
+      encargosCartaoCentavos: 0,
     });
   });
 
-  it("saldo negativo e saúde 0 não encerram o jogo", () => {
+  it("fechar negativo todo mês (dívida no cartão) e saúde 0 não encerram o jogo", () => {
     let mes = iniciarMes(inicio({ saude: 5 }));
     for (let i = 0; i < 12; i += 1) {
       mes = aplicar(mes, resultado({ variacaoDinheiroCentavos: -300000, variacaoSaude: -10 }));
@@ -260,7 +275,8 @@ describe("mês seguinte", () => {
     }
     expect(mes.mes).toBe(13);
     expect(mes.saude).toBe(0);
-    expect(mes.saldoCentavos).toBeLessThan(0);
+    expect(mes.saldoCentavos).toBe(0);
+    expect(mes.parceladoCentavos).toBeGreaterThan(0);
     expect(mes.energia).toBe(60);
     expect(validarEstadoDoMes(estadoParaMinijogo(mes)).ok).toBe(true);
   });

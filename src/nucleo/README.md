@@ -46,7 +46,7 @@ Um minijogo é um objeto `{ id, nome, jogar(estadoDoMes) }`; `id` é o nome da p
 Regras puras em `regras/`, valores e justificativas no [plano da etapa 2](planos/2026-12-10_etapa-2_o-mes.md). Dinheiro em centavos inteiros.
 
 1. `iniciarPartida({ semente })`: mês 1, saldo 0, saúde 60, energia 100, reserva 0 e dívida do cartão 0.
-2. `iniciarMes(inicio)`: a dívida do cartão recebe os juros do rotativo, a reserva rende, o saldo anterior recebe a renda (R$ 3.000,00), paga as contas fixas (R$ 1.595,00: aluguel, energia, água, gás, internet e celular, transporte) e a fatura do cartão (dívida mais juros); cada movimento vira um lançamento. Início inválido lança `RangeError` com mensagem em português.
+2. `iniciarMes(inicio)`: a reserva rende, o saldo anterior (nunca negativo) recebe a renda (R$ 3.000,00), paga as contas fixas (R$ 1.595,00: aluguel, energia, água, gás, internet e celular, transporte) e o cartão (juros, fatura do rotativo e parcela; o que não couber vira parcelamento); cada movimento vira um lançamento. Início inválido lança `RangeError` com mensagem em português.
 3. `estadoParaMinijogo(mes)`: o estado do contrato, com uma semente própria do mês (`sementeDoMes`).
 4. `aplicarResultado(mes, resultado, { custoEnergia })`: valida pelo contrato e devolve `{ ok: true, mes }` com saldo, saúde e energia novos (a saúde fica entre 0 e 100, e a soma das variações do mês em ±20: o que passa é cortado e aparece no balanço) ou `{ ok: false, erros }`, sem mudar o mês. `custoEnergia` (padrão 0) é a energia que a partida gasta; sem energia para ela, o resultado é recusado.
 5. `guardarNaReserva(mes, valorCentavos)`: tira do saldo e põe na reserva de emergência (no máximo o saldo). `aplicarImprevisto(mes, { descricao, valorCentavos })`: uma despesa que sai do saldo. Os dois devolvem `{ ok, mes }` ou `{ ok: false, erros }`.
@@ -63,7 +63,7 @@ Regras puras em `regras/consequencias.js`, valores com fonte em `regras/valores_
 
 | Consequência | Regra |
 |---|---|
-| Juros do cartão | O negativo que a reserva não cobre vira dívida do rotativo; no mês seguinte ela paga 15% (taxa média do rotativo, Banco Central, SGS 25477, outubro de 2026: 15,19% a.m.), arredondados para cima ao centavo, e a fatura é paga com a renda. Se o mês fecha negativo de novo, a dívida nova já contém os juros: juros sobre juros |
+| Juros do cartão | O negativo que a reserva não cobre vira dívida do rotativo; no mês seguinte ela paga 15% (taxa média do rotativo, Banco Central, SGS 25477, outubro de 2026: 15,19% a.m.), arredondados para cima ao centavo, e a fatura é paga com o saldo. O rotativo dura um mês: o que não couber vira parcelamento a 9,5% ao mês (SGS 25478: 9,42%) em 12 parcelas fixas. Juros e encargos de uma dívida param em 100% do valor original (Lei 14.690/2023). Os pagamentos do cartão nunca deixam o saldo negativo. Se o mês fecha negativo de novo, a dívida nova já contém os juros: juros sobre juros |
 | Reserva de emergência | O jogador guarda do saldo; ela rende 0,7% ao mês (poupança, SGS 195, dezembro de 2026: 0,67%), para baixo ao centavo, e cobre o saldo negativo e os imprevistos antes do cartão |
 | Energia pela saúde | A faixa de saúde do fim do mês define a energia do mês seguinte: ruim 60, regular 80, boa 100. Uma partida de recuperação custa 20: cabem 3, 4 e 5 partidas |
 

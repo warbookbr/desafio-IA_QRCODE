@@ -9,6 +9,23 @@ export const VALORES_DAS_CONSEQUENCIAS = Object.freeze({
     origem:
       "Banco Central, série SGS 25477 (taxa média mensal de juros, pessoas físicas, cartão de crédito rotativo): 15,19% a.m. em outubro de 2026, conferida em 10/12/2026; arredondada a 15%.",
   }),
+  jurosParcelado: Object.freeze({
+    nome: "Juros do parcelamento da fatura do cartão, ao mês",
+    pontosBase: 950,
+    origem:
+      "Banco Central, série SGS 25478 (taxa média mensal de juros, pessoas físicas, cartão de crédito parcelado): 9,42% a.m. em outubro de 2026, conferida em 10/12/2026; arredondada a 9,5%. Pela Resolução CMN 4.549/2017, o rotativo só vale até a fatura seguinte; o resto vai para o parcelamento.",
+  }),
+  parcelasDoParcelamento: Object.freeze({
+    nome: "Número de parcelas fixas do parcelamento da fatura",
+    valor: 12,
+    origem: "Decisão de jogo: um ano em parcelas fixas (tabela Price), prazo comum nas ofertas de parcelamento de fatura.",
+  }),
+  tetoDeEncargos: Object.freeze({
+    nome: "Teto dos juros e encargos do cartão, em relação ao valor original da dívida",
+    pontosBase: 10000,
+    origem:
+      "Lei 14.690/2023 (Desenrola), art. 28, e Resolução CMN 5.112/2023: juros e encargos do rotativo e do parcelamento da fatura não passam de 100% do valor original da dívida.",
+  }),
   rendimentoReserva: Object.freeze({
     nome: "Rendimento da reserva de emergência, ao mês",
     pontosBase: 70,

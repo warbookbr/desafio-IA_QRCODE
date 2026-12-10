@@ -23,7 +23,7 @@ const apertado = jogarTodos({ dividaInicialCentavos: DIVIDA });
 const comImprevisto = jogarTodos({ imprevistos: { 4: IMPREVISTO_DOS_ROBOS } });
 const finais = (partidas, nome) => partidas[nome].map((balancos) => balancos.at(-1));
 const media = (valores) => valores.reduce((a, b) => a + b, 0) / valores.length;
-const disponivel = (b) => b.saldoInicialCentavos + b.rendaCentavos - b.contasCentavos - b.faturaCartaoCentavos;
+const disponivel = (b) => b.saldoInicialCentavos + b.rendaCentavos - b.contasCentavos - b.pagoAoCartaoCentavos;
 const precoCesta = (semente, mes) => sortearMes(sementeDoMes(semente, mes)).precoCestaCentavos;
 
 describe("robôs do mês", () => {
@@ -186,6 +186,20 @@ describe("robôs do mês com as consequências", () => {
     for (const balancos of comImprevisto.equilibrado) {
       expect(balancos[3].foiParaOCartaoCentavos).toBeGreaterThan(0);
       expect(balancos[4].jurosCartaoCentavos).toBeGreaterThan(0);
+    }
+  });
+
+  it("partida longa: 240 meses do gastador não quebram, a dívida cresce em linha e os encargos respeitam o teto da lei", () => {
+    for (const semente of [1, 2, 3]) {
+      const balancos = jogarMeses(ROBOS_DO_MES.gastador, { semente, meses: 240 });
+      expect(balancos).toHaveLength(240);
+      for (const b of balancos) {
+        expect(b.encargosCartaoCentavos).toBeLessThanOrEqual(b.dividaOriginalCentavos);
+        expect(Number.isSafeInteger(b.patrimonioCentavos)).toBe(true);
+      }
+      // Sem teto, 9,5% ao mês sobre a dívida inteira passaria de R$ 10 bilhões; com o teto, fica abaixo de R$ 1 milhão.
+      expect(balancos.at(-1).patrimonioCentavos).toBeGreaterThan(-100_000_000);
+      expect(balancos.at(-1).patrimonioCentavos).toBeLessThan(balancos[119].patrimonioCentavos);
     }
   });
 });

@@ -8,7 +8,7 @@
 import { ESCALA, LIMITE_VARIACAO_SAUDE_MES, TAMANHO_MAXIMO_RESUMO, VERSAO_CONTRATO, validarEstadoDoMes, validarResultado } from "../contrato/index.js";
 import { centavos, criarValidacao, inteiro, lista, objeto, texto } from "../contrato/validacao.js";
 import { montarBalanco } from "./balanco.js";
-import { fecharNegativo, jurosDoCartao, percentual, rendimentoDaReserva } from "./consequencias.js";
+import { cobrarCartao, fecharNegativo, percentual, rendimentoDaReserva } from "./consequencias.js";
 import { somarSaude } from "./saude.js";
 import { VALORES_DAS_CONSEQUENCIAS } from "./valores_das_consequencias.js";
 import { ENERGIA_INICIAL, SAUDE_INICIAL, VALORES_DO_MES } from "./valores_do_mes.js";
@@ -25,8 +25,29 @@ const validarInicio = criarValidacao(
     energia: inteiro(ESCALA),
     reservaCentavos: centavos({ minimo: 0 }),
     dividaCartaoCentavos: centavos({ minimo: 0 }),
+    parceladoCentavos: centavos({ minimo: 0 }),
+    parcelaCentavos: centavos({ minimo: 0 }),
+    dividaOriginalCentavos: centavos({ minimo: 0 }),
+    encargosCartaoCentavos: centavos({ minimo: 0 }),
   }),
 );
+
+/** O cartão do início precisa ser coerente; devolve os erros, em português. */
+function errosDoCartao({ dividaCartaoCentavos, parceladoCentavos, parcelaCentavos, dividaOriginalCentavos, encargosCartaoCentavos }) {
+  const divida = dividaCartaoCentavos + parceladoCentavos;
+  const erros = [];
+  if (divida === 0 && (dividaOriginalCentavos > 0 || encargosCartaoCentavos > 0 || parcelaCentavos > 0)) {
+    erros.push("cartão: sem dívida, a dívida original, os encargos e a parcela precisam ser zero.");
+  }
+  if (encargosCartaoCentavos > dividaOriginalCentavos) {
+    erros.push(`cartão: os encargos (${encargosCartaoCentavos}) passam de 100% da dívida original (${dividaOriginalCentavos}).`);
+  }
+  if (divida > dividaOriginalCentavos + encargosCartaoCentavos) {
+    erros.push(`cartão: a dívida (${divida}) é maior que a dívida original mais os encargos (${dividaOriginalCentavos + encargosCartaoCentavos}).`);
+  }
+  if (parceladoCentavos > 0 && parcelaCentavos === 0) erros.push("cartão: há parcelado sem parcela.");
+  return erros;
+}
 
 const validarGuardar = criarValidacao("valorCentavos", centavos({ minimo: 1 }));
 const validarImprevisto = criarValidacao(
@@ -78,6 +99,10 @@ export function iniciarPartida({ semente }) {
     energia: ENERGIA_INICIAL,
     reservaCentavos: 0,
     dividaCartaoCentavos: 0,
+    parceladoCentavos: 0,
+    parcelaCentavos: 0,
+    dividaOriginalCentavos: 0,
+    encargosCartaoCentavos: 0,
   });
 }
 
@@ -95,15 +120,18 @@ export function sementeDoMes(semente, mes) {
 }
 
 /**
- * Começa o mês: a dívida do cartão recebe os juros do rotativo, a reserva
- * rende, o saldo anterior recebe a renda, paga as contas fixas e a fatura do
- * cartão (dívida mais juros). Lança RangeError, com mensagem em português, se o início ou os valores
+ * Começa o mês: a reserva rende, o saldo anterior recebe a renda, paga as
+ * contas fixas e o cartão (juros do rotativo e do parcelado, a fatura do
+ * rotativo e a parcela; o que não couber vira parcelamento, em
+ * consequencias.js, cobrarCartao). Lança RangeError, com mensagem em português, se o início ou os valores
  * (renda e contas em centavos inteiros) forem inválidos.
  */
 export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
   const validado = validarInicio(inicio);
   if (!validado.ok) throw new RangeError(`Início do mês inválido:\n${validado.erros.join("\n")}`);
-  const { mes, semente, saldoCentavos, saude, energia, reservaCentavos, dividaCartaoCentavos } = validado.valor;
+  const { mes, semente, saldoCentavos, saude, energia, reservaCentavos, ...cartaoAntes } = validado.valor;
+  const errosCartao = errosDoCartao(cartaoAntes);
+  if (errosCartao.length > 0) throw new RangeError(`Início do mês inválido:\n${errosCartao.join("\n")}`);
   const valoresValidados = validarValores(valoresDoMes);
   if (!valoresValidados.ok) throw new RangeError(`Valores do mês inválidos:\n${valoresValidados.erros.join("\n")}`);
   const valores = valoresValidados.valor;
@@ -111,12 +139,19 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
     { tipo: "renda", descricao: valores.renda.nome, valorCentavos: valores.renda.valorCentavos },
     ...valores.contas.map((conta) => ({ tipo: "conta", descricao: conta.nome, valorCentavos: -conta.valorCentavos })),
   ];
-  const jurosCartaoCentavos = jurosDoCartao(dividaCartaoCentavos);
-  if (dividaCartaoCentavos > 0) {
-    lancamentos.push(
-      { tipo: "cartao", descricao: `Juros do cartão (rotativo, ${percentual(VALORES_DAS_CONSEQUENCIAS.jurosCartao.pontosBase)} ao mês)`, valorCentavos: -jurosCartaoCentavos },
-      { tipo: "cartao", descricao: "Pagamento da dívida do cartão", valorCentavos: -dividaCartaoCentavos },
-    );
+  const disponivelCentavos = lancamentos.reduce((saldo, l) => saldo + l.valorCentavos, saldoCentavos);
+  if (!Number.isSafeInteger(disponivelCentavos)) {
+    throw new RangeError(`Início do mês inválido: o saldo ficaria grande demais para ser exato em centavos (${disponivelCentavos}).`);
+  }
+  const cartao = cobrarCartao({ disponivelCentavos, ...cartaoAntes });
+  const { jurosCartao, jurosParcelado } = VALORES_DAS_CONSEQUENCIAS;
+  const pagamentos = [
+    [`Juros do cartão (rotativo, ${percentual(jurosCartao.pontosBase)} ao mês)`, cartao.pagoJurosCartaoCentavos],
+    ["Pagamento da dívida do cartão", cartao.pagoDividaCartaoCentavos],
+    [`Parcela do cartão (parcelamento, ${percentual(jurosParcelado.pontosBase)} ao mês)`, cartao.parcelaPagaCentavos],
+  ];
+  for (const [descricao, valor] of pagamentos) {
+    if (valor > 0) lancamentos.push({ tipo: "cartao", descricao, valorCentavos: -valor });
   }
   const rendimentoReservaCentavos = rendimentoDaReserva(reservaCentavos);
   const reservaDepois = reservaCentavos + rendimentoReservaCentavos;
@@ -136,8 +171,16 @@ export function iniciarMes(inicio, valoresDoMes = VALORES_DO_MES) {
     rendimentoReservaCentavos,
     reservaCentavos: reservaDepois,
     guardadoNaReservaCentavos: 0,
-    jurosCartaoCentavos,
-    faturaCartaoCentavos: dividaCartaoCentavos + jurosCartaoCentavos,
+    jurosCartaoCentavos: cartao.jurosCartaoCentavos,
+    faturaCartaoCentavos: cartaoAntes.dividaCartaoCentavos + cartao.jurosCartaoCentavos,
+    jurosParceladoCentavos: cartao.jurosParceladoCentavos,
+    parcelaPagaCentavos: cartao.parcelaPagaCentavos,
+    pagoAoCartaoCentavos: cartao.pagoJurosCartaoCentavos + cartao.pagoDividaCartaoCentavos + cartao.parcelaPagaCentavos,
+    parceladoNoMesCentavos: cartao.parceladoNoMesCentavos,
+    parceladoCentavos: cartao.parceladoCentavos,
+    parcelaCentavos: cartao.parcelaCentavos,
+    dividaOriginalCentavos: cartao.dividaOriginalCentavos,
+    encargosCartaoCentavos: cartao.encargosCartaoCentavos,
     renda: { nome: valores.renda.nome, valorCentavos: valores.renda.valorCentavos },
     contas: valores.contas.map(({ nome, valorCentavos }) => ({ nome, valorCentavos })),
     lancamentos,
@@ -294,5 +337,10 @@ export function inicioDoProximoMes(balanco) {
     energia: balanco.energiaDoProximoMes,
     reservaCentavos: balanco.reservaFinalCentavos,
     dividaCartaoCentavos: balanco.foiParaOCartaoCentavos,
+    parceladoCentavos: balanco.parceladoCentavos,
+    parcelaCentavos: balanco.parcelaCentavos,
+    // A dívida nova do fechamento é valor original para o teto de encargos.
+    dividaOriginalCentavos: balanco.dividaOriginalCentavos + balanco.foiParaOCartaoCentavos,
+    encargosCartaoCentavos: balanco.encargosCartaoCentavos,
   });
 }

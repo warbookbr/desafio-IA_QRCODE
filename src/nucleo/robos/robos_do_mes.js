@@ -122,7 +122,8 @@ export function jogarMeses(
   { semente, meses, saldoInicialCentavos = 0, dividaInicialCentavos = 0, valores = VALORES_DO_MES, imprevistos = {} },
 ) {
   const balancos = [];
-  let inicio = { ...iniciarPartida({ semente }), saldoCentavos: saldoInicialCentavos, dividaCartaoCentavos: dividaInicialCentavos };
+  let inicio = { ...iniciarPartida({ semente }), saldoCentavos: saldoInicialCentavos };
+  if (dividaInicialCentavos > 0) inicio = { ...inicio, dividaCartaoCentavos: dividaInicialCentavos, dividaOriginalCentavos: dividaInicialCentavos };
   for (let i = 0; i < meses; i += 1) {
     let mes = iniciarMes(inicio, valores);
     const estado = estadoParaMinijogo(mes);
