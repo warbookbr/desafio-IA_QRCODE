@@ -95,12 +95,32 @@ describe("procurarDadosPessoais (critério 4)", () => {
     ["contato fulano@exemplo.com", "e-mail"],
     ["ligue (51) 99876-5432", "telefone"],
     ["código 7891000100103", "número longo"],
+    // Revisão do PR #6, achado 4: espaço, ponto ou hífen entre os blocos
+    ["CPF 123 456 789 09", "CPF"],
+    ["CPF 123.456.789 09", "CPF"],
+    ["CPF 123456789-09", "CPF"],
+    ["CPF 123.456.789–09", "CPF"],
+    ["CNPJ 12 345 678 0001 95", "CNPJ"],
+    ["CNPJ 12.345.678/0001 95", "CNPJ"],
+    ["CNPJ 12345678/0001-95", "CNPJ"],
+    ["tel (51) 99876 5432", "telefone"],
+    ["tel (51) 998765432", "telefone"],
+    ["tel 51 99876 5432", "telefone"],
+    ["tel (51) 3333 4444", "telefone"],
+    ["tel (51) 3333.4444", "telefone"],
+    ["tel (51)3333-4444", "telefone"],
+    ["tel 51 9 9876-5432", "telefone"],
+    ["tel +55 51 99876-5432", "telefone"],
+    ["tel 99876.5432", "telefone"],
   ])("acha %s", (texto, tipo) => {
     expect(procurarDadosPessoais(texto)).toContain(tipo);
   });
 
   it("não acusa texto comum", () => {
-    for (const texto of ["Arroz branco", "Leite integral", "Versão 1 de 2026", "Feijão 1 kg"]) {
+    const textos = ["Arroz branco", "Leite integral", "Versão 1 de 2026", "Feijão 1 kg"];
+    // Revisão do PR #6, achado 5: intervalo de anos ou de valores não é telefone
+    textos.push("POF 2017-2018", "safra 2025-2026", "de 1000-2000 reais", "lido em 2026-12-10", "Guia Alimentar, 2014");
+    for (const texto of textos) {
       expect(procurarDadosPessoais(texto), texto).toEqual([]);
     }
   });

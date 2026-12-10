@@ -67,6 +67,12 @@ export const FRASES_EDUCATIVAS = [
   "Banco Central do Brasil",
   "Leia o rótulo: açúcar, sal e gordura em excesso pesam na saúde",
   "Veja o preço por quilo e o grau de processamento",
+  // Fontes, datas e valores (sem dado pessoal)
+  "Segundo a POF 2017-2018 do IBGE, a comida pesa no orçamento das famílias",
+  "Na safra 2025-2026 o feijão ficou mais barato",
+  "Quem ganha de 1000-2000 reais por mês precisa de reserva",
+  "Guia Alimentar para a População Brasileira, 2014, página 49",
+  "Preço de referência de dezembro de 2026: R$ 12,50 o quilo",
   // Pontuação entre duas palavras que, juntas, seriam uma marca
   "Beba água. Pedra no sapato é dívida",
   "Prefira o natural. Brasil tem muita fruta",
