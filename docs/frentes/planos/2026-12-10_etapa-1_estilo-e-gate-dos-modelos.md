@@ -25,6 +25,10 @@ Definir o estilo visual das peças 3D e garantir, por gate, que todo modelo que 
 
 Todos os modelos juntos: até 400 KB, para o build seguir abaixo de 1 MB. Produtos repetidos são desenhados com instâncias (uma malha, várias cópias).
 
+## Divisão com o nos-modelar
+
+O jogo diz **o que** precisa (estilo, paleta, orçamento) e confere o que recebe. **Como** gerar as peças assim é capacidade do nos-modelar: o que faltar lá (por exemplo, cor lisa da paleta no lugar da textura gerada, nível low poly, contagem de triângulos na exportação) vira um plano no próprio nos-modelar, primeiro de forma provisória e depois homologada, conduzido pela sessão do modelador. O gate deste plano é a conferência de recebimento e não depende de como a peça foi feita.
+
 ## Critérios de aceite
 
 1. **Guia de estilo.** Dado um agente que vai pedir uma peça, quando ele lê `docs/frentes/modelos-3d-estilo.md`, então encontra o estilo, a paleta com o nome e o código de cada cor, a tabela de orçamento e o comando de exportação do nos-modelar.
