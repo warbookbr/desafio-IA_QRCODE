@@ -34,7 +34,7 @@ const IDS_DA_VERSAO_1 = [
   "farinha_de_mandioca", "macarrao", "leite", "agua_mineral", "agua_de_coco", "cafe",
   "erva_mate", "cha_de_camomila", "acucar", "sal", "oleo_de_soja", "azeite", "vinagre", "manteiga",
   "fermento_biologico", "extrato_de_tomate", "milho_em_conserva", "pepino_em_conserva", "azeitona", "sardinha",
-  "queijo_mucarela", "doce_de_leite", "castanha_de_caju", "pao_de_forma", "refrigerante",
+  "queijo_mucarela", "doce_de_leite", "castanha_de_caju", "pao_caseiro_de_milho", "refrigerante",
   "refresco_em_po", "achocolatado", "biscoito_recheado", "biscoito_salgado", "salgadinho", "bala_de_goma",
   "chocolate", "macarrao_instantaneo", "caldo_em_tablete", "tempero_pronto", "maionese", "ketchup", "margarina",
   "salsicha", "mortadela", "nuggets", "pizza_congelada", "iogurte", "mistura_para_bolo", "agua_sanitaria",

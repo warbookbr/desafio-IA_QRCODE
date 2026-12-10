@@ -339,11 +339,11 @@
       "unidade": "pacote"
     },
     {
-      "id": "pao_de_forma",
-      "nome": "Pão de forma da padaria",
+      "id": "pao_caseiro_de_milho",
+      "nome": "Pão caseiro de milho",
       "categoria": "laticinios_padaria",
       "grupoNova": "processado",
-      "unidade": "pacote"
+      "unidade": "kg"
     },
     {
       "id": "refrigerante",

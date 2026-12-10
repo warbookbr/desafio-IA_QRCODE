@@ -66,6 +66,7 @@ Criar a lista de produtos que os minijogos usam (compras em cartões, corrida do
 ## Decisões
 
 - **79 produtos:** 33 in natura, 7 ingredientes culinários, 9 processados, 20 ultraprocessados e 10 não alimentos (8 de limpeza e higiene, 2 de utilidades). Ficam de fora os itens com "rótulo incerto" no CSV (creme de leite, leite condensado, torresmo, salgados de padaria), bebida alcoólica e os que pedem a marca para fazer sentido.
+- **Pão de padaria por quilo, não pão de forma** (revisão do PR #6, achado 7): o Guia Alimentar cita os pães de forma industriais entre os ultraprocessados, e a linha de pão de forma embalado do CSV tinha rótulo duvidoso. O pão caseiro de milho vendido por quilo fica como processado, a classificação da origem.
 - **Categoria e grupo NOVA são os do CSV, sem reclassificar.** Os casos que o autor já decidiu no Monitor seguem a decisão de lá: massa com ovos e café torrado ficam em in natura.
 - **Reaproveita os validadores do contrato** (`src/nucleo/contrato/validacao.js`): mesma forma de mensagem e de cópia congelada, sem duplicar código. O gate de arquitetura aceita, porque o contrato é pasta pura.
 - **Duas listas de marcas:** `MARCAS_BARRADAS` vale para todo texto; `MARCAS_PALAVRA_COMUM` (marcas que são palavra do dia a dia, como "Veja", "Neve", "Casa Velha", "Garoto") só para o id e o nome do produto, para os textos educativos da etapa 3 poderem dizer "veja o preço".
@@ -128,7 +129,7 @@ Na tabela, um exemplo de descrição de origem para cada produto, com a marca tr
 | `queijo_mucarela` | Queijo muçarela | QUEIJO [marca] KG MUSSARELA PECA INTEIRA | 1 |
 | `doce_de_leite` | Doce de leite | DOCE DE LEITE [marca] POTE 400G | 1 |
 | `castanha_de_caju` | Castanha de caju com sal | CASTANHA CAJU [marca] 80G C SAL | 1 |
-| `pao_de_forma` | Pão de forma da padaria | PAO DE FORMA [marca] PCT 500G | 1 |
+| `pao_caseiro_de_milho` | Pão caseiro de milho | PAO [marca] CASEIRINHO MILHO KG | 1 |
 | `refrigerante` | Refrigerante | REFRI [marca] LIMAO 2 L | 5 |
 | `refresco_em_po` | Refresco em pó | REFRESCO [marca] 18G LIMAO | 15 |
 | `achocolatado` | Achocolatado em pó | ACHOC PO [marca] LT 350G | 1 |
