@@ -7,6 +7,10 @@
 //    import.meta.glob nem new URL(..., import.meta.url). As demais APIs do navegador (localStorage, navigator,
 //    AudioContext...) são pegas pelo no-undef do ESLint, que não dá globais de
 //    navegador a essas pastas (eslint.config.js).
+//    Pastas robos/ (os robôs e o eval de cada módulo, que o executor dos evals
+//    roda no Node puro) seguem as mesmas regras e podem importar, além de
+//    regras/, do contrato e de JSON, outra pasta robos/. Em pasta pura e em
+//    robos/, import de JSON leva with { type: "json" }, que o Node exige.
 // 2. Minijogos independentes: um arquivo de src/minijogos/<nome>/ não importa
 //    outro minijogo (nem a pasta dele) nem nada do núcleo além de
 //    src/nucleo/contrato/, e não usa import.meta.glob nem
@@ -53,6 +57,15 @@ function percorrer(no, pai, visitar) {
 const dentroDe = (caminho, pasta) => caminho === pasta || caminho.startsWith(`${pasta}/`);
 const paraPosix = (caminho) => caminho.split(sep).join("/");
 
+/** Arquivo de robôs: dentro de uma pasta robos/ de src/ (roda no Node, pelo executor dos evals). */
+export function ehRobo(caminho) {
+  const partes = caminho.split("/");
+  return partes[0] === "src" && partes.slice(1, -1).includes("robos");
+}
+
+/** Arquivo que segue as regras de pasta pura: pasta pura ou robos/. */
+const segueRegrasPuras = (caminho) => ehPuro(caminho) || ehRobo(caminho);
+
 /** Arquivo de pasta pura: dentro de uma pasta regras/ de src/ ou no contrato do núcleo. */
 export function ehPuro(caminho) {
   const partes = caminho.split("/");
@@ -82,17 +95,19 @@ function destinoDoImport(origem, arquivo, raiz) {
 function motivosDoImport(origem, arquivo, caminho, raiz) {
   const motivos = [];
   const destino = destinoDoImport(origem, arquivo, raiz);
-  if (ehPuro(caminho)) {
+  if (segueRegrasPuras(caminho)) {
+    const robo = !ehPuro(caminho);
     if (destino === null) {
       const pacote = origem.startsWith("@") ? origem.split("/").slice(0, 2).join("/") : origem.split("/")[0];
       if (pacote === "three") motivos.push(`importa "${origem}" (Three.js)`);
       else if (!PACOTES_PERMITIDOS.has(pacote)) {
-        motivos.push(`importa o pacote "${origem}", fora da lista de pacotes permitidos em regras/ e no contrato`);
+        motivos.push(`importa o pacote "${origem}", fora da lista de pacotes permitidos em regras/, no contrato e em robos/`);
       }
-    } else if (!ehPuro(destino) && !destino.endsWith(".json")) {
+    } else if (!ehPuro(destino) && !destino.endsWith(".json") && !(robo && ehRobo(destino))) {
       const pasta = destino.split("/").slice(0, -1).find((parte) => PASTAS_DE_TELA.has(parte));
-      const onde = pasta ? `pasta ${pasta}/` : "arquivo fora de regras/ e do contrato";
-      motivos.push(`importa "${origem}" (${onde}; regras e contrato só importam outra pasta regras/, o contrato ou JSON)`);
+      const onde = pasta ? `pasta ${pasta}/` : robo ? "arquivo fora de regras/, do contrato e de robos/" : "arquivo fora de regras/ e do contrato";
+      const regra = robo ? "robos/ só importa regras/, o contrato, outra pasta robos/ ou JSON" : "regras e contrato só importam outra pasta regras/, o contrato ou JSON";
+      motivos.push(`importa "${origem}" (${onde}; ${regra})`);
     }
   }
   const minijogo = minijogoDe(caminho);
@@ -137,6 +152,16 @@ function nomesDeclarados(ast) {
   return nomes;
 }
 
+/** O nó de import ou export traz with { type: "json" }? (no import dinâmico, no segundo argumento) */
+function temAtributoJson(no) {
+  const ehTipoJson = (chave, valor) => (chave?.name ?? chave?.value) === "type" && valor?.type === "Literal" && valor.value === "json";
+  if (no.type === "ImportExpression") {
+    const com = no.options?.type === "ObjectExpression" ? no.options.properties.find((p) => (p.key?.name ?? p.key?.value) === "with") : null;
+    return com?.value?.type === "ObjectExpression" && com.value.properties.some((p) => ehTipoJson(p.key, p.value));
+  }
+  return (no.attributes ?? []).some((a) => ehTipoJson(a.key, a.value));
+}
+
 const ehImportMeta = (no) => no?.type === "MetaProperty" && no.meta.name === "import" && no.property.name === "meta";
 
 /** Motivo de import.meta.glob ou new URL(..., import.meta.url), ou null. */
@@ -153,7 +178,8 @@ function motivoDoImportMeta(no) {
 
 function verificarArquivo(arquivo, raiz) {
   const caminho = paraPosix(relative(raiz, arquivo));
-  const puro = ehPuro(caminho);
+  // Robôs seguem as mesmas regras das pastas puras (globais, import.meta, import calculado).
+  const puro = segueRegrasPuras(caminho);
   const codigo = readFileSync(arquivo, "utf8");
   const ast = espree.parse(codigo, { ecmaVersion: "latest", sourceType: "module", loc: true });
   const locais = nomesDeclarados(ast);
@@ -171,6 +197,9 @@ function verificarArquivo(arquivo, raiz) {
     if (comOrigem.includes(no.type) && no.source) {
       if (no.source.type === "Literal" && typeof no.source.value === "string") {
         for (const motivo of motivosDoImport(no.source.value, arquivo, caminho, raiz)) registrar(no, motivo);
+        if (puro && /\.json$/i.test(no.source.value) && !temAtributoJson(no)) {
+          registrar(no, `importa "${no.source.value}" sem with { type: "json" } (o Node exige o atributo; regras/, o contrato e robos/ rodam fora do Vite)`);
+        }
       } else if (puro || minijogoDe(caminho)) {
         registrar(no, "usa import dinâmico com caminho calculado (não dá para conferir o destino)");
       }
@@ -206,5 +235,5 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
     for (const v of violacoes) console.error(`  ${v.arquivo}:${v.linha} ${v.motivo}`);
     process.exit(1);
   }
-  console.log("Arquitetura: regras/ e contrato puros; minijogos independentes.");
+  console.log("Arquitetura: regras/, contrato e robos/ puros; minijogos independentes.");
 }
