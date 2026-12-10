@@ -46,7 +46,7 @@ Um minijogo é um objeto `{ id, nome, jogar(estadoDoMes) }`; `id` é o nome da p
 Regras puras em `regras/`, valores e justificativas no [plano da etapa 2](planos/2026-12-10_etapa-2_o-mes.md). Dinheiro em centavos inteiros.
 
 1. `iniciarPartida({ semente })`: mês 1, saldo 0, saúde 60 e energia 100.
-2. `iniciarMes(inicio)`: o saldo anterior recebe a renda (R$ 3.000,00) e paga as contas fixas (R$ 1.575,00: aluguel, energia, água, gás, internet e celular, transporte); cada movimento vira um lançamento. Início inválido lança `RangeError` com mensagem em português.
+2. `iniciarMes(inicio)`: o saldo anterior recebe a renda (R$ 3.000,00) e paga as contas fixas (R$ 1.595,00: aluguel, energia, água, gás, internet e celular, transporte); cada movimento vira um lançamento. Início inválido lança `RangeError` com mensagem em português.
 3. `estadoParaMinijogo(mes)`: o estado do contrato, com uma semente própria do mês (`sementeDoMes`).
 4. `aplicarResultado(mes, resultado)`: valida pelo contrato e devolve `{ ok: true, mes }` com saldo e saúde novos (a saúde fica entre 0 e 100) ou `{ ok: false, erros }`, sem mudar o mês.
 5. `fecharMes(mes)`: o balanço (renda, contas, gastos, ganhos, saldo final e situação, saúde e faixa, o que mais pesou, resumos e lançamentos).

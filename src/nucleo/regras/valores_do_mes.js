@@ -25,8 +25,9 @@ export const VALORES_DO_MES = Object.freeze({
       },
       {
         nome: "Energia elétrica",
-        valorCentavos: 14000,
-        origem: "Cerca de 170 kWh por mês (consumo residencial médio, EPE) a uns R$ 0,82 por kWh com tributos.",
+        valorCentavos: 16000,
+        origem:
+          "Cerca de 170 kWh por mês (consumo residencial médio, EPE) a uns R$ 0,95 por kWh com tributos: estimativa a partir da tarifa média residencial de R$ 0,76 por kWh sem tributos (Informativo Tarifário do MME, maio de 2026).",
       },
       {
         nome: "Água e esgoto",
