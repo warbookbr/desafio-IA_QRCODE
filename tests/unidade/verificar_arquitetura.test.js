@@ -116,7 +116,8 @@ describe("regras puras em qualquer módulo (Núcleo 1, critério 2)", () => {
   });
 
   // Revisão do PR #4, achado 4: regras/ dentro de som/, cena/ ou interface/
-  // importa o arquivo ao lado; JSON (com ou sem atributo) também é aceito.
+  // importa o arquivo ao lado; JSON também é aceito, com o atributo de tipo
+  // (revisão do PR #12, achado 6).
   it("aceita regras/ dentro de som/ e de cena/ importando o arquivo ao lado, e JSON", () => {
     escrever("src/compartilhado/som/regras/notas.js", "export const n = 1;\n");
     escrever("src/compartilhado/som/regras/receitas.js", 'import { n } from "./notas.js";\nexport const r = n;\n');
@@ -124,7 +125,7 @@ describe("regras puras em qualquer módulo (Núcleo 1, critério 2)", () => {
     escrever("src/minijogos/a/cena/regras/fisica.js", 'import { n } from "./vetor.js";\nexport const r = n;\n');
     escrever(
       "src/minijogos/a/regras/x.js",
-      'import p from "../../../conteudo/dados/produtos.json" with { type: "json" };\nimport q from "/src/conteudo/dados/precos.json";\nexport default [p, q];\n',
+      'import p from "../../../conteudo/dados/produtos.json" with { type: "json" };\nimport q from "/src/conteudo/dados/precos.json" with { type: "json" };\nexport default [p, q];\n',
     );
     expect(verificarArquitetura(raiz)).toEqual([]);
   });
@@ -152,6 +153,78 @@ describe("regras puras em qualquer módulo (Núcleo 1, critério 2)", () => {
   it("deixa cena e interface usarem three e o navegador", () => {
     escrever("src/minijogos/x/cena/pista.js", 'import * as THREE from "three";\nexport const p = () => document.title + THREE.REVISION;\n');
     escrever("src/compartilhado/interface/aviso.js", "export const a = () => window.innerWidth;\n");
+    expect(verificarArquitetura(raiz)).toEqual([]);
+  });
+});
+
+// Revisão do PR #12, achado 6: os robôs rodam no Node puro (tools/evals.mjs),
+// então robos/ segue as regras das pastas puras e pode importar regras/, o
+// contrato, outra robos/ ou JSON; e JSON em pasta pura ou robos/ leva
+// with { type: "json" }, que o Node exige (o Vite aceita sem).
+describe("robos/ como pasta pura e JSON com atributo (Evals 1, achado 6 do PR #12)", () => {
+  const ROBO = "src/minijogos/corrida-do-carrinho/robos/eval.js";
+
+  it.each([
+    ["three", () => 'import * as THREE from "three";\nexport default THREE;'],
+    ["a cena do minijogo", () => 'import { p } from "../cena/pista.js";\nexport default p;'],
+    ["a interface do núcleo", () => 'import "/src/nucleo/interface/casa.js";'],
+    ["o index.js do minijogo", () => 'import jogo from "../index.js";\nexport default jogo;'],
+    ["um pacote fora da lista", () => 'import { z } from "zod";\nexport default z;'],
+    ["document", () => "export const t = () => document.title;"],
+    ["import.meta.glob", () => 'export const t = import.meta.glob("./*.js");'],
+    ["import com caminho calculado", () => "export const c = (nome) => import(nome);"],
+  ])("aponta robos/ que usa %s", (_nome, codigo) => {
+    escrever(ROBO, `${codigo()}\n`);
+    const violacoes = verificarArquitetura(raiz);
+    expect(violacoes.length).toBeGreaterThanOrEqual(1);
+    expect(violacoes.every((v) => v.arquivo === ROBO && v.linha === 1)).toBe(true);
+  });
+
+  it("aceita robos/ que importa regras/, o contrato, outra robos/ e JSON com atributo", () => {
+    escrever("src/minijogos/corrida-do-carrinho/regras/corrida.js", "export const r = 1;\n");
+    escrever("src/minijogos/corrida-do-carrinho/robos/robos.js", 'import { r } from "../regras/corrida.js";\nexport const robo = r;\n');
+    escrever(
+      ROBO,
+      [
+        'import { robo } from "./robos.js";',
+        'import { r } from "../regras/corrida.js";',
+        'import { versao } from "../../../nucleo/contrato/index.js";',
+        'import { dobro } from "/src/compartilhado/regras/limpo.js";',
+        'import p from "../../../conteudo/dados/produtos.json" with { type: "json" };',
+        "export const avaliar = () => [robo, r, versao, dobro, p];",
+      ].join("\n"),
+    );
+    escrever("src/nucleo/robos/eval.js", 'import { mes } from "../regras/mes.js";\nexport const m = mes;\n');
+    expect(verificarArquitetura(raiz)).toEqual([]);
+  });
+
+  it("regras/ continua sem poder importar robos/", () => {
+    escrever("src/nucleo/robos/robos.js", "export const robo = 1;\n");
+    escrever("src/nucleo/regras/ruim.js", 'import { robo } from "../robos/robos.js";\nexport default robo;\n');
+    expect(verificarArquitetura(raiz)).toEqual([expect.objectContaining({ arquivo: "src/nucleo/regras/ruim.js", linha: 1 })]);
+  });
+
+  it.each([
+    ["src/nucleo/regras/dados.js", 'import p from "../../conteudo/dados/produtos.json";\nexport default p;'],
+    ["src/nucleo/contrato/dados.js", 'export { default } from "../../conteudo/dados/produtos.json";'],
+    [ROBO, 'import p from "/src/conteudo/dados/produtos.json";\nexport default p;'],
+    [ROBO, 'import p from "../../../conteudo/dados/produtos.json" with { type: "css" };\nexport default p;'],
+    [ROBO, 'export const p = () => import("../../../conteudo/dados/produtos.json");'],
+  ])("em %s, aponta JSON sem with { type: \"json\" }", (arquivo, codigo) => {
+    escrever(arquivo, `${codigo}\n`);
+    const violacoes = verificarArquitetura(raiz);
+    expect(violacoes).toHaveLength(1);
+    expect(violacoes[0]).toMatchObject({ arquivo, linha: 1 });
+    expect(violacoes[0].motivo).toMatch(/with \{ type: "json" \}/);
+  });
+
+  it("aceita import dinâmico de JSON com o atributo em robos/", () => {
+    escrever(ROBO, 'export const p = () => import("../../../conteudo/dados/produtos.json", { with: { type: "json" } });\n');
+    expect(verificarArquitetura(raiz)).toEqual([]);
+  });
+
+  it("fora de pasta pura e de robos/, JSON sem atributo continua aceito (o Vite resolve)", () => {
+    escrever("src/compartilhado/som/receitas.js", 'import bolha from "./bolha.json";\nexport default bolha;\n');
     expect(verificarArquitetura(raiz)).toEqual([]);
   });
 });

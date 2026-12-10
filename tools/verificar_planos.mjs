@@ -5,7 +5,7 @@
 // cada item traz "dado" (ou dada, dados, dadas), "quando" e "então", nessa ordem,
 // depois do título em negrito.
 // Uso: node tools/verificar_planos.mjs [raiz]
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { listarArquivosVersionados } from "./verificar_indice.mjs";
@@ -79,7 +79,7 @@ export function verificarPlanos(raiz, arquivos = listarArquivosVersionados(raiz)
   return problemas;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const raiz = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
   const problemas = verificarPlanos(raiz);
   if (problemas.length > 0) {

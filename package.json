@@ -23,8 +23,10 @@
     "licencas:gerar": "node tools/licencas.mjs --gerar",
     "verificar:licencas": "node tools/licencas.mjs --conferir",
     "inspecionar": "node tools/inspecionar.mjs",
+    "evals": "node tools/evals.mjs",
+    "evals:relatorio": "node tools/evals.mjs --relatorio",
     "gates:rapido": "npm run lint && npm run teste",
-    "gates": "npm run gates:rapido && npm run verificar:arquitetura && npm run verificar:indice && npm run verificar:planos && npm run verificar:licencas && npm run verificar:modelos && npm run build && npm run verificar:peso && npm run teste:navegador && npm run inspecionar"
+    "gates": "npm run gates:rapido && npm run verificar:arquitetura && npm run verificar:indice && npm run verificar:planos && node tools/evals.mjs --conferir && npm run verificar:licencas && npm run verificar:modelos && npm run build && npm run verificar:peso && npm run teste:navegador && npm run inspecionar"
   },
   "dependencies": {
     "three": "^0.187.0"

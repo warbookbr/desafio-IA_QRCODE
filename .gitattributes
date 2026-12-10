@@ -6,6 +6,10 @@
 .githooks/* text eol=lf
 *.sh text eol=lf
 
+# Histórico e relatório dos evals: a conferência compara o relatório com o
+# gerado a partir do histórico, sempre com LF.
+evals/* text eol=lf
+
 # Binários
 *.png binary
 *.glb binary
