@@ -1,14 +1,18 @@
 // Avisos de licença de terceiros: gera e confere THIRD-PARTY-NOTICES.md a partir
-// dos pacotes de node_modules que entram de fato no bundle. Faz um build do Vite
-// em memória (sem escrever em dist/) e lê os módulos de cada chunk.
+// dos pacotes de node_modules que entram de fato no bundle e do código de
+// terceiros copiado para o repositório (pasta com terceiros.json e LICENSE, por
+// exemplo o runtime do nos-sonorizar). Faz um build do Vite em memória (sem
+// escrever em dist/) e lê os módulos de cada chunk.
 // Uso: node tools/licencas.mjs --gerar | --conferir [--raiz pasta]
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { build } from "vite";
 
 export const ARQUIVO_AVISOS = "THIRD-PARTY-NOTICES.md";
+// Manifesto de código copiado: { nome, versao, licenca, origem, arquivos: { nome: sha256 } }.
+export const MANIFESTO_COPIADO = "terceiros.json";
 const COMANDO_GERAR = "npm run licencas:gerar";
 
 const lerJson = (caminho) => JSON.parse(readFileSync(caminho, "utf8"));
@@ -51,15 +55,57 @@ function pastaDoPacote(id) {
   return caminho.slice(0, inicio + marca.length) + partes.slice(0, tamanho).join("/");
 }
 
-/** Pacotes de terceiros que entraram no bundle, em ordem alfabética. */
+/**
+ * Pasta de código copiado que contém o módulo: a mais próxima, subindo até a
+ * raiz, que tem terceiros.json. Módulos de node_modules ficam de fora.
+ */
+function pastaCopiada(id, raiz, cache) {
+  const caminho = id.replace(/^\0/, "").split("?")[0];
+  if (caminho.replace(/\\/g, "/").includes("/node_modules/") || !existsSync(caminho)) return null;
+  const pastas = [];
+  let pasta = dirname(caminho);
+  let achada = null;
+  while (relative(raiz, pasta) !== "" && !relative(raiz, pasta).startsWith("..")) {
+    if (cache.has(pasta)) {
+      achada = cache.get(pasta);
+      break;
+    }
+    pastas.push(pasta);
+    if (existsSync(join(pasta, MANIFESTO_COPIADO))) {
+      achada = pasta;
+      break;
+    }
+    pasta = dirname(pasta);
+  }
+  for (const vista of pastas) cache.set(vista, achada);
+  return achada;
+}
+
+/** Pacotes e código copiado de terceiros que entraram no bundle, em ordem alfabética. */
 export async function listarDependenciasDoBuild(raiz) {
-  const pastas = new Set((await modulosDoBundle(raiz)).map(pastaDoPacote).filter(Boolean));
-  return [...pastas]
-    .map((pasta) => {
-      const pacote = lerJson(join(pasta, "package.json"));
-      return { nome: pacote.name, versao: pacote.version, licenca: pacote.license ?? "desconhecida", pasta };
-    })
-    .sort((a, b) => a.nome.localeCompare(b.nome) || a.versao.localeCompare(b.versao));
+  const ids = await modulosDoBundle(raiz);
+  const pastas = new Set(ids.map(pastaDoPacote).filter(Boolean));
+  const pacotes = [...pastas].map((pasta) => {
+    const pacote = lerJson(join(pasta, "package.json"));
+    return { nome: pacote.name, versao: pacote.version, licenca: pacote.license ?? "desconhecida", pasta };
+  });
+  const cache = new Map();
+  const copiadas = new Set(ids.map((id) => pastaCopiada(id, raiz, cache)).filter(Boolean));
+  const copiados = [...copiadas].map((pasta) => {
+    const manifesto = lerJson(join(pasta, MANIFESTO_COPIADO));
+    return {
+      nome: manifesto.nome,
+      versao: manifesto.versao,
+      licenca: manifesto.licenca ?? "desconhecida",
+      pasta,
+      copia: {
+        origem: manifesto.origem,
+        destino: `${relative(raiz, pasta).replace(/\\/g, "/")}/`,
+        arquivos: Object.keys(manifesto.arquivos ?? {}),
+      },
+    };
+  });
+  return [...pacotes, ...copiados].sort((a, b) => a.nome.localeCompare(b.nome) || a.versao.localeCompare(b.versao));
 }
 
 function textoDaLicenca({ nome, pasta }) {
@@ -68,12 +114,17 @@ function textoDaLicenca({ nome, pasta }) {
   return normalizar(readFileSync(join(pasta, arquivo), "utf8")).trim();
 }
 
+function textoDaCopia({ origem, destino, arquivos }) {
+  const lista = arquivos.map((arquivo) => `\`${arquivo}\``).join(", ");
+  return `Copiado de ${origem ?? "origem não informada"} para \`${destino}\`: ${lista}.`;
+}
+
 /** Conteúdo completo de THIRD-PARTY-NOTICES.md. */
 export async function gerarAvisos(raiz) {
   const partes = [
     "# Avisos de licença de terceiros",
     "",
-    `Gerado por \`${COMANDO_GERAR}\` a partir dos pacotes que entram no bundle. Não edite à mão.`,
+    `Gerado por \`${COMANDO_GERAR}\` a partir dos pacotes e do código copiado que entram no bundle. Não edite à mão.`,
     "",
   ];
   for (const dependencia of await listarDependenciasDoBuild(raiz)) {
@@ -82,6 +133,7 @@ export async function gerarAvisos(raiz) {
       "",
       `Licença: ${dependencia.licenca}`,
       "",
+      ...(dependencia.copia ? [textoDaCopia(dependencia.copia), ""] : []),
       "```text",
       textoDaLicenca(dependencia),
       "```",

@@ -112,6 +112,34 @@ describe("licencas", () => {
     expect(saida).toContain("npm run licencas:gerar");
   });
 
+  it("inclui código copiado de terceiros (pasta com terceiros.json) que entra no bundle", async () => {
+    escrever(
+      "copiado/lib/terceiros.json",
+      JSON.stringify({ nome: "biblioteca-copiada", versao: "abc123", licenca: "MIT", origem: "https://exemplo.invalid/lib", arquivos: { "util.js": "x" } }),
+    );
+    escrever("copiado/lib/LICENSE", "Licença da biblioteca copiada.\n");
+    escrever("copiado/lib/util.js", "export const util = () => 2;\n");
+    escrever("copiado/outra/terceiros.json", JSON.stringify({ nome: "nao-usada", versao: "1", licenca: "MIT", arquivos: {} }));
+    escrever("copiado/outra/LICENSE", "Licença de quem não entra.\n");
+    escrever("copiado/outra/util.js", "export const outra = 3;\n");
+    escrever("main.js", 'import { motor } from "motor";\nimport { util } from "./copiado/lib/util.js";\nconsole.log(motor(), util());\n');
+
+    const nomes = (await listarDependenciasDoBuild(raiz)).map((d) => `${d.nome}@${d.versao}`);
+    expect(nomes).toEqual(["ajudante@3.0.0", "biblioteca-copiada@abc123", "motor@1.2.3"]);
+    const texto = await gerarAvisos(raiz);
+    expect(texto).toContain("## biblioteca-copiada abc123");
+    expect(texto).toContain("Copiado de https://exemplo.invalid/lib para `copiado/lib/`: `util.js`.");
+    expect(texto).toContain("Licença da biblioteca copiada.");
+    expect(texto).not.toContain("nao-usada");
+  });
+
+  it("falha quando o código copiado não traz o texto da licença", async () => {
+    escrever("copiado/lib/terceiros.json", JSON.stringify({ nome: "sem-licenca", versao: "1", licenca: "MIT", arquivos: {} }));
+    escrever("copiado/lib/util.js", "export const util = 2;\n");
+    escrever("main.js", 'import { util } from "./copiado/lib/util.js";\nconsole.log(util);\n');
+    await expect(gerarAvisos(raiz)).rejects.toThrow(/sem-licenca/);
+  });
+
   it("o repositório lista three com a licença completa, e o arquivo está atualizado", async () => {
     const nomes = (await listarDependenciasDoBuild(RAIZ_REPO)).map((d) => d.nome);
     expect(nomes).toContain("three");

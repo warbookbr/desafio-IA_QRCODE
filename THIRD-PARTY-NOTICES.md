@@ -1,6 +1,6 @@
 # Avisos de licença de terceiros
 
-Gerado por `npm run licencas:gerar` a partir dos pacotes que entram no bundle. Não edite à mão.
+Gerado por `npm run licencas:gerar` a partir dos pacotes e do código copiado que entram no bundle. Não edite à mão.
 
 ## three 0.187.0
 
