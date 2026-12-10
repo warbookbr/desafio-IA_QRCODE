@@ -16,8 +16,11 @@ export const LIMITES = Object.freeze({
   distancia: Object.freeze([12, 110]),
 });
 
-/** Espaço da tela tomado pela interface (px): a barra em cima, o botão embaixo. */
-export const RESERVA = Object.freeze({ topo: 96, topoRetrato: 124, base: 84, lado: 12 });
+/**
+ * Espaço da tela tomado pela interface (px) quando ninguém mediu: a barra em
+ * cima, o botão embaixo. O mundo passa a medida real em `tela.reserva`.
+ */
+export const RESERVA = Object.freeze({ topo: 96, base: 84, lado: 12 });
 // Telhado volta quando a câmera se afasta mais que isto da distância enquadrada.
 const FOLGA_DO_INTERIOR = 1.25;
 const INERCIA_MS = 140;
@@ -160,14 +163,20 @@ function cabe(camera, pontos, tela, area) {
 export function criarCamera(tela) {
   const retrato = tela.largura < tela.altura;
   const { pontos, alvo, fixo } = pontosDeFoco(retrato);
+  const medidas = Object.entries(tela.reserva ?? {}).filter(([, valor]) => Number.isFinite(valor));
+  const reserva = { ...RESERVA, ...Object.fromEntries(medidas) };
   const area = {
-    esquerda: RESERVA.lado,
-    direita: tela.largura - RESERVA.lado,
-    topo: retrato ? RESERVA.topoRetrato : RESERVA.topo,
-    base: tela.altura - RESERVA.base,
+    esquerda: reserva.lado,
+    direita: tela.largura - reserva.lado,
+    // A barra baixa do computador (76 px) não aproxima a câmera: vale o padrão como mínimo.
+    topo: Math.max(reserva.topo, RESERVA.topo),
+    base: tela.altura - reserva.base,
   };
   let camera = congelar({ alvo, distancia: LIMITES.distancia[1], velocidade: [0, 0], distanciaBase: LIMITES.distancia[1] });
-  for (let volta = 0; volta < (fixo ? 1 : 3); volta++) {
+  // No computador o alvo fica fixo (casa no meio, uma chique de cada lado), a
+  // não ser que a barra medida tome mais que o padrão: aí o foco desce junto.
+  const recentrar = !fixo || reserva.topo > RESERVA.topo;
+  for (let volta = 0; volta < (recentrar ? 3 : 1); volta++) {
     let [perto, longe] = LIMITES.distancia;
     for (let i = 0; i < 40; i++) {
       const meio = (perto + longe) / 2;
@@ -178,7 +187,7 @@ export function criarCamera(tela) {
     // Centra o foco no espaço livre: desloca o alvo pela diferença, em px.
     const ys = pontos.map((p) => projetarNaTela(camera, p, tela).y);
     const desvio = (Math.min(...ys) + Math.max(...ys)) / 2 - (area.topo + area.base) / 2;
-    if (!fixo) camera = arrastar(camera, 0, -desvio, tela);
+    if (recentrar) camera = arrastar(camera, 0, -desvio, tela);
   }
   let [perto, longe] = [LIMITES.distancia[0], camera.distancia * 1.2];
   for (let i = 0; i < 40; i++) {
@@ -187,4 +196,11 @@ export function criarCamera(tela) {
     else perto = meio;
   }
   return congelar({ ...camera, distancia: longe * 1.02, distanciaBase: longe * 1.02 });
+}
+
+/** Depois de mudar o tamanho da tela: mantém o alvo e a distância e só troca a distância de referência. */
+export function reajustar(camera, tela) {
+  const nova = criarCamera(tela);
+  if (!camera) return nova;
+  return congelar({ ...camera, distanciaBase: nova.distanciaBase });
 }

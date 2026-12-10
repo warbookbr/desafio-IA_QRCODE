@@ -22,7 +22,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { CAMPO_VERTICAL, aproximar, criarCamera, interiorVisivel, passo, posicaoDaCamera, projetarNaTela } from "../regras/camera.js";
+import { CAMPO_VERTICAL, aproximar, criarCamera, interiorVisivel, passo, posicaoDaCamera, projetarNaTela, reajustar } from "../regras/camera.js";
 import { ENCAIXES, encaixePorId } from "../regras/encaixes.js";
 import { ALVOS_DE_MATERIAL, objetoDoAlvo, objetoPorId } from "../regras/objetos.js";
 import { cor } from "../regras/paleta.js";
@@ -57,7 +57,11 @@ function emTodasAsMalhas(objeto, fazer) {
   });
 }
 
-export function criarMundo3d(container, { reduzido = () => false, aoMudarVista = () => {} } = {}) {
+/**
+ * `reserva()` diz quanto da tela a interface toma ({ topo, base } em px, medidos);
+ * o enquadramento deixa a casa entre os dois.
+ */
+export function criarMundo3d(container, { reduzido = () => false, aoMudarVista = () => {}, reserva = () => undefined } = {}) {
   const renderizador = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderizador.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderizador.shadowMap.enabled = true;
@@ -114,15 +118,16 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   let niveisAtuais = {};
 
   function medir() {
-    tela = { largura: container.clientWidth || window.innerWidth, altura: container.clientHeight || window.innerHeight };
+    tela = { largura: container.clientWidth || window.innerWidth, altura: container.clientHeight || window.innerHeight, reserva: reserva() };
   }
 
+  // Ao mudar o tamanho, a câmera fica onde estava (alvo e distância); só os limites mudam.
   function redimensionar() {
     medir();
     renderizador.setSize(tela.largura, tela.altura);
     camera3d.aspect = tela.largura / tela.altura;
     camera3d.updateProjectionMatrix();
-    camera = criarCamera(tela);
+    camera = reajustar(camera, tela);
     sujo = true;
   }
 
@@ -326,6 +331,7 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
       sujo = true;
     },
     reenquadrar() {
+      medir();
       camera = criarCamera(tela);
       sujo = true;
     },

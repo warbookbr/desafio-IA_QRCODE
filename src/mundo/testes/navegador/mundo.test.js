@@ -76,6 +76,41 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await fechar();
   });
 
+  it.each(TAMANHOS)("em %ix%i a casa inteira, com o telhado, fica entre a barra e o botão medidos", async (largura, altura) => {
+    const { pagina, fechar } = await abrir(ambiente, largura, altura);
+    const barra = await caixa(pagina, ".barra");
+    const botao = await caixa(pagina, ".botao-avancar");
+    const { pos, tamanho } = encaixePorId("casa");
+    const cantos = [];
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const y of [0, 2.7 + 1.49]) cantos.push([pos[0] + (sx * tamanho[0]) / 2, y, pos[2] + (sz * tamanho[2]) / 2]);
+    const pontos = await pagina.evaluate((lista) => lista.map((p) => window.__mundo.projetar(p)), cantos);
+    for (const p of pontos) {
+      expect(p.y).toBeGreaterThan(barra.y + barra.height);
+      expect(p.y).toBeLessThan(botao.y);
+      expect(p.x).toBeGreaterThan(0);
+      expect(p.x).toBeLessThan(largura);
+    }
+    await fechar();
+  });
+
+  it("mudar o tamanho da janela mantém a posição e o zoom da câmera", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 390, 844);
+    await pagina.mouse.move(200, 500);
+    await pagina.mouse.down();
+    await pagina.mouse.move(150, 420, { steps: 5 });
+    await pagina.mouse.up();
+    await pagina.mouse.wheel(0, -120);
+    await pagina.waitForFunction(() => window.__mundo.camera().velocidade.every((v) => v === 0));
+    const antes = await pagina.evaluate(() => window.__mundo.camera());
+    await pagina.setViewportSize({ width: 390, height: 788 });
+    await pagina.waitForFunction(() => window.innerHeight === 788);
+    await pagina.waitForTimeout(100);
+    const depois = await pagina.evaluate(() => window.__mundo.camera());
+    expect(depois.alvo).toEqual(antes.alvo);
+    expect(depois.distancia).toBe(antes.distancia);
+    await fechar();
+  });
+
   it("o balão aponta para o objeto e o segue quando a câmera anda", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
     await abrirObjeto(pagina, "geladeira");

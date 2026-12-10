@@ -11,6 +11,7 @@ import {
   projetarNaTela,
   soltar,
   aproximar,
+  reajustar,
   zoom,
 } from "../regras/camera.js";
 import { ENCAIXE_DA_CASA } from "../regras/encaixes.js";
@@ -31,16 +32,29 @@ function cantosDaCasa() {
   return cantos;
 }
 
+// O que a barra e o botão ocupam de verdade (medido no Chromium): a barra em
+// duas linhas termina em 126,5 px no celular; o botão começa 74 px acima do pé.
+const MEDIDA = (tela) => (tela.largura <= 760 ? { topo: 127, base: 84 } : { topo: 76, base: 84 });
+
 describe("enquadramento", () => {
-  it.each(TELAS)("$nome: a casa inteira aparece abaixo da barra do topo", (tela) => {
-    const camera = criarCamera(tela);
+  it.each(TELAS)("$nome: a casa inteira aparece entre a barra medida e o botão", (tela) => {
+    const reserva = MEDIDA(tela);
+    const camera = criarCamera({ ...tela, reserva });
     for (const ponto of cantosDaCasa()) {
       const { x, y } = projetarNaTela(camera, ponto, tela);
       expect(x).toBeGreaterThan(0);
       expect(x).toBeLessThan(tela.largura);
-      expect(y).toBeGreaterThan(tela.reservaTopo ?? 90);
-      expect(y).toBeLessThan(tela.altura - 70);
+      expect(y).toBeGreaterThan(reserva.topo);
+      expect(y).toBeLessThan(tela.altura - reserva.base);
     }
+  });
+
+  it.each(TELAS)("$nome: se a barra crescer, a casa desce junto e continua abaixo dela", (tela) => {
+    const reserva = { topo: MEDIDA(tela).topo + 150, base: 84 };
+    const camera = criarCamera({ ...tela, reserva });
+    const ys = cantosDaCasa().map((p) => projetarNaTela(camera, p, tela).y);
+    expect(Math.min(...ys)).toBeGreaterThan(reserva.topo);
+    expect(Math.max(...ys)).toBeLessThan(tela.altura - reserva.base);
   });
 
   it("a câmera fica do lado +x +z, alta, a 45 graus", () => {
@@ -113,5 +127,23 @@ describe("interior visível", () => {
     const longe = zoom(camera, 1.6);
     expect(interiorVisivel(longe, { focoInterior: false })).toBe(false);
     expect(interiorVisivel(longe, { focoInterior: true })).toBe(true);
+  });
+});
+
+describe("redimensionar a janela", () => {
+  it("mantém o alvo e a distância; só troca a distância de referência", () => {
+    const tela = { largura: 390, altura: 844 };
+    let camera = criarCamera(tela);
+    camera = zoom(arrastar(camera, 40, -30, tela), 0.8);
+    const menor = { largura: 390, altura: 788 };
+    const depois = reajustar(camera, menor);
+    expect(depois.alvo).toEqual(camera.alvo);
+    expect(depois.distancia).toBe(camera.distancia);
+    expect(depois.distanciaBase).toBeCloseTo(criarCamera(menor).distanciaBase, 6);
+  });
+
+  it("sem câmera ainda, enquadra do zero", () => {
+    const tela = { largura: 1280, altura: 720 };
+    expect(reajustar(null, tela)).toEqual(criarCamera(tela));
   });
 });

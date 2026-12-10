@@ -85,7 +85,12 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     despachar(acao, ...args);
   }
 
-  const mundo = criarMundo ? criarMundo(container, { reduzido, aoMudarVista: () => posicionarTudo() }) : null;
+  // O botão de avançar nasce aqui (o mundo mede onde ele começa), mas entra no DOM depois dos objetos.
+  const avancarDetalhe = el("span", { class: "botao-detalhe" });
+  const avancar = el("button", { type: "button", class: "botao botao-primario botao-avancar", onclick: () => despachar(tela.avancarSemana) }, el("span", { class: "botao-textos" }, el("span", { texto: "Avançar semana" }), avancarDetalhe), icone("avancar"));
+  const reserva = () => ({ topo: barra.elemento.getBoundingClientRect().bottom, base: avancar.isConnected ? innerHeight - avancar.getBoundingClientRect().top : undefined });
+
+  const mundo = criarMundo ? criarMundo(container, { reduzido, reserva, aoMudarVista: () => posicionarTudo() }) : null;
   const abrirObjeto = (objetoId, origem, alvo = null) => abrirComFoco(tela.abrirBalao, origem, objetoId, alvo);
 
   const objetos = mundo
@@ -122,8 +127,6 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     return caixa && caixa.height > 0 ? { ...l, base: Math.max(l.base, innerHeight - caixa.top + 10) } : l;
   };
 
-  const avancarDetalhe = el("span", { class: "botao-detalhe" });
-  const avancar = el("button", { type: "button", class: "botao botao-primario botao-avancar", onclick: () => despachar(tela.avancarSemana) }, el("span", { class: "botao-textos" }, el("span", { texto: "Avançar semana" }), avancarDetalhe), icone("avancar"));
   camada.append(avancar);
 
   const limites = () => ({ topo: barra.elemento.getBoundingClientRect().bottom + 10, base: Math.max(12, innerHeight - avancar.getBoundingClientRect().top + 10) });
