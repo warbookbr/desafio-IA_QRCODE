@@ -14,6 +14,8 @@
 //    paleta (src/compartilhado/visual/paleta.json), com a tolerância de
 //    src/compartilhado/visual/regras/cores.js. O atributo NORMAL é opcional.
 // 4. Sem imagem nem textura.
+// 5. O manifesto bate com o arquivo: triângulos, KB (2 casas), o conjunto de
+//    cores usadas e o conjunto de nós "ancora-*".
 // Uso: node tools/verificar_modelos.mjs [pasta]   (padrão: public/modelos)
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -93,9 +95,10 @@ function coresDoAcessor(json, bin, indice) {
   return [...cores.values()];
 }
 
-/** Problemas de cor e textura do GLB lido. */
+/** Problemas de cor e textura do GLB lido, e as cores usadas ("#RRGGBB", as da paleta pelo código dela). */
 function problemasDoConteudo(json, bin) {
   const problemas = [];
+  const cores = new Set();
   const temTextura =
     (json.images?.length ?? 0) > 0 ||
     (json.textures?.length ?? 0) > 0 ||
@@ -107,7 +110,9 @@ function problemasDoConteudo(json, bin) {
     const hex = linearParaHex(linear);
     if (vistas.has(`${onde}${hex}`)) return;
     vistas.add(`${onde}${hex}`);
-    if (!corDaPaleta(linear)) problemas.push(`${onde} tem a cor ${hex}, fora da paleta (src/compartilhado/visual/paleta.json)`);
+    const daPaleta = corDaPaleta(linear);
+    cores.add(daPaleta?.cor ?? hex);
+    if (!daPaleta) problemas.push(`${onde} tem a cor ${hex}, fora da paleta (src/compartilhado/visual/paleta.json)`);
   };
   for (const malha of json.meshes ?? []) {
     for (const primitiva of malha.primitives ?? []) {
@@ -127,6 +132,30 @@ function problemasDoConteudo(json, bin) {
         problemas.push(erro.message);
       }
     }
+  }
+  return { problemas, cores };
+}
+
+const kbDuasCasas = (bytes) => Math.round(emKb(bytes) * 100) / 100;
+const listaOrdenada = (lista) => [...new Set(lista)].sort().join(", ") || "nenhuma";
+
+/** Diferenças entre a entrada do manifesto e o que o arquivo tem. */
+function problemasDoManifesto(entrada, { triangulos, bytes, cores, ancoras }) {
+  const problemas = [];
+  const comparar = (campo, doManifesto, doArquivo) => {
+    if (doManifesto !== doArquivo) problemas.push(`o manifesto diz ${doManifesto}${campo}, o arquivo tem ${doArquivo}${campo}`);
+  };
+  if (Number.isInteger(entrada.triangulos)) comparar(" triângulos", entrada.triangulos, triangulos);
+  if (typeof entrada.kb === "number") comparar(" KB", entrada.kb, kbDuasCasas(bytes));
+  if (Array.isArray(entrada.cores)) {
+    const doManifesto = listaOrdenada(entrada.cores.map((c) => String(c).toUpperCase()));
+    const doArquivo = listaOrdenada([...cores]);
+    if (doManifesto !== doArquivo) problemas.push(`cores: o manifesto diz ${doManifesto}; o arquivo usa ${doArquivo}`);
+  }
+  if (Array.isArray(entrada.ancoras)) {
+    const doManifesto = listaOrdenada(entrada.ancoras);
+    const doArquivo = listaOrdenada(ancoras);
+    if (doManifesto !== doArquivo) problemas.push(`âncoras: o manifesto diz ${doManifesto}; o arquivo tem ${doArquivo}`);
   }
   return problemas;
 }
@@ -205,14 +234,19 @@ export function verificarModelos(pasta, { orcamento = orcamentoPadrao } = {}) {
       problemas.push(`${arquivo}: ${erro.message}.`);
       continue;
     }
-    for (const problema of problemasDoConteudo(glb.json, glb.bin)) problemas.push(`${arquivo}: ${problema}.`);
+    const conteudo = problemasDoConteudo(glb.json, glb.bin);
+    for (const problema of conteudo.problemas) problemas.push(`${arquivo}: ${problema}.`);
     if (!entrada) continue;
+    const triangulos = contarTriangulos(glb.json);
+    const ancoras = (glb.json.nodes ?? []).map((no) => no.name).filter((nome) => typeof nome === "string" && nome.startsWith("ancora-"));
+    for (const problema of problemasDoManifesto(entrada, { triangulos, bytes: bytes.byteLength, cores: conteudo.cores, ancoras })) {
+      problemas.push(`${arquivo}: ${problema}.`);
+    }
     const limite = limiteDaPeca(entrada.peca, orcamento);
     if (!limite) {
       problemas.push(`${arquivo}: a peça ${entrada.peca} não tem categoria no orçamento (src/compartilhado/visual/orcamento.json).`);
       continue;
     }
-    const triangulos = contarTriangulos(glb.json);
     if (triangulos > limite.triangulos) {
       problemas.push(`${arquivo}: ${triangulos} triângulos; limite de ${limite.categoria}: ${limite.triangulos}.`);
     }

@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { arquivoDaPeca, contarTriangulos, lerGlb, verificarModelos } from "../../tools/verificar_modelos.mjs";
-import { hexParaLinear, PALETA } from "../../src/compartilhado/visual/regras/cores.js";
+import { hexParaLinear, linearParaHex, PALETA } from "../../src/compartilhado/visual/regras/cores.js";
 import { criarGlb } from "../../src/compartilhado/visual/testes/glb_minimo.js";
 
 const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -36,13 +36,30 @@ function entrada(peca, extra = {}) {
     kb: 1,
     cores: [PALETA[0].cor],
     partes: ["corpo"],
-    ancoras: ["ancora-base"],
+    ancoras: [],
     ...extra,
   };
 }
 
 function gravar(arquivo, glb) {
   writeFileSync(join(pasta, arquivo), glb);
+}
+
+/**
+ * Grava o GLB da peça (nome do arquivo pela regra do gate) e devolve a entrada
+ * do manifesto que bate com ele: triângulos, KB com 2 casas, cores e âncoras.
+ * `cores` é obrigatório quando o GLB usa cores de vértice.
+ */
+function gravarPeca(peca, opcoes = {}, extra = {}) {
+  const glb = criarGlb(opcoes);
+  gravar(`${peca.split("/").at(-1).replace(/^jogo-/, "")}.glb`, glb);
+  return entrada(peca, {
+    triangulos: (opcoes.triangulos ?? 1) * (opcoes.instancias ?? 1),
+    kb: Math.round((glb.byteLength / 1024) * 100) / 100,
+    cores: opcoes.cor === undefined || opcoes.cor === null ? ["#FFFFFF"] : [linearParaHex(opcoes.cor)],
+    ancoras: opcoes.ancoras ?? [],
+    ...extra,
+  });
 }
 
 function gravarManifesto(pecas) {
@@ -78,8 +95,7 @@ describe("leitura do GLB", () => {
 
 describe("verificar_modelos", () => {
   it("passa com um GLB válido no manifesto (cor no material, sem normais, com âncora)", () => {
-    gravar("caixa.glb", criarGlb({ triangulos: 10, cor: COR_A, ancoras: ["ancora-base"] }));
-    gravarManifesto([entrada("jogo-produtos/caixa")]);
+    gravarManifesto([gravarPeca("jogo-produtos/caixa", { triangulos: 10, cor: COR_A, ancoras: ["ancora-base"] })]);
     const resultado = verificarModelos(pasta);
     expect(mensagens(resultado)).toBe("");
     expect(resultado.ok).toBe(true);
@@ -91,9 +107,10 @@ describe("verificar_modelos", () => {
   });
 
   it("passa com cores de vértice (float e byte) da paleta sobre material branco", () => {
-    gravar("lata.glb", criarGlb({ triangulos: 4, cor: [1, 1, 1, 1], coresVertice: [COR_B, COR_A.slice(0, 3)] }));
-    gravar("pacote.glb", criarGlb({ triangulos: 4, cor: null, coresVertice: [COR_B], tipoCorVertice: "byte" }));
-    gravarManifesto([entrada("jogo-produtos/lata"), entrada("jogo-produtos/pacote")]);
+    gravarManifesto([
+      gravarPeca("jogo-produtos/lata", { triangulos: 4, coresVertice: [COR_B, COR_A.slice(0, 3)] }, { cores: [PALETA[7].cor, PALETA[0].cor] }),
+      gravarPeca("jogo-produtos/pacote", { triangulos: 4, cor: null, coresVertice: [COR_B], tipoCorVertice: "byte" }, { cores: [PALETA[7].cor] }),
+    ]);
     const resultado = verificarModelos(pasta);
     expect(mensagens(resultado)).toBe("");
   });
@@ -123,6 +140,22 @@ describe("verificar_modelos", () => {
     expect(texto).toMatch(/jogo-produtos\/caixa.*ancoras/);
   });
 
+  it("reprova manifesto que não bate com o arquivo: triângulos, KB, cores e âncoras", () => {
+    const certa = gravarPeca("jogo-produtos/caixa", { triangulos: 10, cor: COR_A, ancoras: ["ancora-base"] });
+    gravarManifesto([{ ...certa, triangulos: 99, kb: 0.01, cores: [PALETA[0].cor, PALETA[1].cor], ancoras: ["ancora-que-nao-existe"] }]);
+    const texto = mensagens(verificarModelos(pasta));
+    expect(texto).toMatch(/caixa\.glb.*manifesto diz 99 triângulos.*arquivo tem 10/);
+    expect(texto).toMatch(new RegExp(`caixa\\.glb.*manifesto diz 0\\.01 KB.*arquivo tem ${certa.kb} KB`));
+    expect(texto).toMatch(new RegExp(`caixa\\.glb.*cores.*${PALETA[1].cor}`));
+    expect(texto).toMatch(/caixa\.glb.*âncoras.*ancora-que-nao-existe.*ancora-base/);
+  });
+
+  it("aceita KB com 2 casas e cores e âncoras em qualquer ordem", () => {
+    const peca = gravarPeca("jogo-produtos/lata", { coresVertice: [COR_B, COR_A.slice(0, 3)], ancoras: ["ancora-b", "ancora-a"] });
+    gravarManifesto([{ ...peca, cores: [PALETA[0].cor, PALETA[7].cor.toLowerCase()], ancoras: ["ancora-a", "ancora-b"] }]);
+    expect(mensagens(verificarModelos(pasta))).toBe("");
+  });
+
   it("reprova a falta do manifesto", () => {
     gravar("caixa.glb", criarGlb({ cor: COR_A }));
     const resultado = verificarModelos(pasta);
@@ -147,11 +180,9 @@ describe("verificar_modelos", () => {
   });
 
   it("aceita no limite e usa a exceção de uma peça (carrinho até 2.500 triângulos)", () => {
-    gravar("caixa.glb", criarGlb({ triangulos: 200, cor: COR_A }));
-    gravar("carrinho.glb", criarGlb({ triangulos: 2500, cor: COR_A }));
-    gravarManifesto([entrada("jogo-produtos/caixa"), entrada("jogo-carrinho")]);
+    gravarManifesto([gravarPeca("jogo-produtos/caixa", { triangulos: 200, cor: COR_A }), gravarPeca("jogo-carrinho", { triangulos: 2500, cor: COR_A })]);
     expect(mensagens(verificarModelos(pasta))).toBe("");
-    gravar("carrinho.glb", criarGlb({ triangulos: 2501, cor: COR_A }));
+    gravarManifesto([gravarPeca("jogo-carrinho", { triangulos: 2501, cor: COR_A })]);
     expect(mensagens(verificarModelos(pasta))).toMatch(/carrinho\.glb.*2501 triângulos.*limite.*2500/);
   });
 
