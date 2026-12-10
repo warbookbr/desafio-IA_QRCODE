@@ -50,6 +50,8 @@ Um minijogo é um objeto `{ id, nome, jogar(estadoDoMes) }`; `id` é o nome da p
 | `contrato/index.js` | Contrato dos minijogos: formatos do estado do mês e do resultado, limites e validação |
 | `contrato/validacao.js` | Validadores próprios (inteiro, centavos, texto, lista, objeto) com mensagens em português; copia o valor (leitura única) e valida a cópia |
 | `regras/registro.js` | Registro dos minijogos: registra, lista e executa com o contrato |
+| `regras/valores_do_mes.js` | Renda e contas fixas da família, em centavos e com a origem de cada número; saúde e energia iniciais |
+| `regras/saude.js` | Escala da saúde (0 a 100, sem passar dos limites) e faixas ruim, regular e boa |
 | `minijogos.js` | Lista dos minijogos do jogo (vazia até o primeiro minijogo) |
 | `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste`; `minijogo_exemplo.js` é o minijogo usado só nos testes |
 | `planos/` | Planos das etapas; os concluídos vão para `planos/concluidos/` |

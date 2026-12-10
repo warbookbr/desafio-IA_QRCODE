@@ -1,0 +1,58 @@
+// Valores do mês: renda e contas fixas da família do jogo, em centavos, com a
+// origem de cada número (tabela e justificativa no plano da etapa 2 do núcleo).
+// São estimativas para dezembro de 2026, não estatística oficial.
+
+/** Saúde e energia no começo da partida. */
+export const SAUDE_INICIAL = 60;
+export const ENERGIA_INICIAL = 100;
+
+function congelar(valor) {
+  return Object.freeze({ ...valor });
+}
+
+export const VALORES_DO_MES = Object.freeze({
+  renda: congelar({
+    nome: "Renda da família",
+    valorCentavos: 300000,
+    origem: "Dois salários mínimos de 2026 (R$ 1.621,00 cada) menos o INSS de 7,5%: R$ 2.998,84, arredondado.",
+  }),
+  contas: Object.freeze(
+    [
+      {
+        nome: "Aluguel",
+        valorCentavos: 90000,
+        origem: "Casa de dois quartos na periferia de uma capital; estimativa.",
+      },
+      {
+        nome: "Energia elétrica",
+        valorCentavos: 14000,
+        origem: "Cerca de 170 kWh por mês (consumo residencial médio, EPE) a uns R$ 0,82 por kWh com tributos.",
+      },
+      {
+        nome: "Água e esgoto",
+        valorCentavos: 9000,
+        origem: "Cerca de 10 m³ por mês na tarifa residencial de uma companhia estadual.",
+      },
+      {
+        nome: "Gás de cozinha",
+        valorCentavos: 11500,
+        origem: "Um botijão de 13 kg por mês, perto do preço médio de revenda da ANP.",
+      },
+      {
+        nome: "Internet e celular",
+        valorCentavos: 11000,
+        origem: "Banda larga popular (cerca de R$ 80) e um celular pré-pago (cerca de R$ 30).",
+      },
+      {
+        nome: "Transporte",
+        valorCentavos: 22000,
+        origem: "44 passagens de ônibus de R$ 5,00: um adulto sem vale-transporte.",
+      },
+    ].map(congelar),
+  ),
+});
+
+/** Soma das contas fixas, em centavos. */
+export function totalContasCentavos(valores = VALORES_DO_MES) {
+  return valores.contas.reduce((soma, conta) => soma + conta.valorCentavos, 0);
+}
