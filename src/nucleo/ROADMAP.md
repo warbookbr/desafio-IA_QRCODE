@@ -10,7 +10,7 @@ O jogo principal. Cada rodada é um mês: o jogador recebe a renda, paga as cont
 | 4 | A casa: melhorias compradas com o que sobra (geladeira, horta, fogão) e as vantagens de cada uma | Etapa 3 | Concluída | [plano](planos/concluidos/2026-12-10_etapa-4_a-casa.md) |
 | 5 | O mês em semanas: energia por semana, bem-estar, dificuldade (salário, dinheiro e casa iniciais, limite do cartão), equilíbrio da saúde (a recuperação só devolve o que o mês tirou; cesta abaixo de 70% tira saúde) e progresso salvo, em regras puras; aproveita as regras do PR #17, fechado pela [decisão 002](../../docs/decisoes/002_2026-12-10_fazendinha_2_5d.md) | Etapa 4 | A fazer | — |
 | 6 | Eventos e desgaste: eventos leves e urgentes com escolhas, frequência e intensidade pela dificuldade; vida útil, conserto e troca de eletrodomésticos e do carro | Etapa 5, Conteúdo 4 | A fazer | — |
-| 7 | Patrimônio e renda: expansão de cômodos, melhorias novas (máquina de lavar, cortador), carro, renda extra, melhora de emprego e metas | Etapa 6 | A fazer | — |
+| 7 | Patrimônio e renda: três níveis em cada item melhorável (melhorar um ou o grupo todo), expansão de cômodos, melhorias novas (máquina de lavar, cortador), carro, renda extra, melhora de emprego e metas | Etapa 6 | A fazer | — |
 | 8 | Acessibilidade do jogo todo e equilíbrio final com os robôs em cada dificuldade | Etapa 7, Mundo e interface 3 | A fazer | — |
 
 **Pronta quando:** um mês completo é jogável com um minijogo, as consequências aparecem no mês seguinte, os robôs do mês mostram que gastar sem planejar leva ao negativo e, em cada dificuldade, quem guarda e planeja termina melhor que quem parcela tudo.
