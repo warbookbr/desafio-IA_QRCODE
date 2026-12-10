@@ -4,7 +4,7 @@
 // localStorage entra e sai como texto; quem grava é a interface. Testes do
 // PR #17, fechado sem merge, com a dificuldade e o bem-estar.
 import { describe, expect, it } from "vitest";
-import { fecharMes, iniciarMes, iniciarPartida, inicioDoProximoMes } from "../regras/mes.js";
+import { aplicarResultado, avancarSemana, estadoParaMinijogo, fecharMes, iniciarMes, iniciarPartida, inicioDoProximoMes } from "../regras/mes.js";
 import {
   AVISO_PROGRESSO_ANTIGO,
   AVISO_PROGRESSO_DANIFICADO,
@@ -119,5 +119,41 @@ describe("dado corrompido ou de outra versão (critério 10)", () => {
     for (const aviso of [AVISO_PROGRESSO_ANTIGO, AVISO_PROGRESSO_DANIFICADO]) expect(aviso).toMatch(/recomeçou do mês 1/);
     expect(AVISO_PROGRESSO_DANIFICADO).toMatch(/danificado/);
     expect(AVISO_PROGRESSO_ANTIGO).toMatch(/outra versão/);
+  });
+});
+
+// Revisão do PR #20, achado 12: recarregar não é atalho. O progresso é gravado
+// no começo do mês e os sorteios do mês vêm só da semente da partida e do
+// número do mês; a etapa 6 sorteia o evento de cada semana pela semente do mês
+// mais a semana (plano da etapa 5). O que dá para testar hoje: recarregar
+// devolve o mesmo mês, e nada que o jogador faz no mês muda a semente.
+describe("recarregar não é atalho", () => {
+  const compras = { minijogo: "compras-em-cartoes", variacaoDinheiroCentavos: -50000, variacaoSaude: -3, itens: [], resumo: "Compras ruins." };
+
+  it("depois de uma compra ruim, recarregar volta ao começo do mesmo mês, com a mesma semente para os sorteios", () => {
+    const inicio = inicioDoMes3();
+    const gravado = gravarProgresso(inicio);
+    const jogado = aplicarResultado(iniciarMes(inicio), { ...compras }).mes;
+    const recarregado = iniciarMes(lerProgresso({ texto: gravado }).inicio);
+    expect(recarregado).toEqual(iniciarMes(inicio));
+    expect(estadoParaMinijogo(recarregado).semente).toBe(estadoParaMinijogo(jogado).semente);
+  });
+
+  it("a semente do mês não muda com a semana nem com as ações: os sorteios não dependem do que o jogador fez", () => {
+    let mes = iniciarMes(inicioDoMes3());
+    const semente = estadoParaMinijogo(mes).semente;
+    mes = aplicarResultado(mes, { ...compras }).mes;
+    for (let semana = 2; semana <= 4; semana += 1) {
+      mes = avancarSemana(mes).mes;
+      expect(estadoParaMinijogo(mes)).toMatchObject({ semente, semana });
+    }
+  });
+
+  it("fechar o mês cedo não muda o mês seguinte: a semente da partida e o número do mês seguem iguais", () => {
+    const cedo = fecharMes(iniciarMes(inicioDoMes3()));
+    let mes = iniciarMes(inicioDoMes3());
+    for (let i = 0; i < 3; i += 1) mes = avancarSemana(mes).mes;
+    const tarde = fecharMes(mes);
+    expect(inicioDoProximoMes(cedo)).toEqual(inicioDoProximoMes(tarde));
   });
 });
