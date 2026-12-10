@@ -49,7 +49,7 @@ Criar a lista de produtos que os minijogos usam (compras em cartões, corrida do
 ## Pronto quando
 
 - [x] Cada critério de aceite tem teste.
-- [ ] Gates passando localmente e no CI.
+- [x] Gates passando localmente e no CI.
 
 ## Como cada critério é verificado
 
