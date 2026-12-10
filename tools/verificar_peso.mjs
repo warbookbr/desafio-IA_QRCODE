@@ -1,0 +1,46 @@
+// Limite de peso: soma o tamanho de todos os arquivos de dist/ e falha se
+// passar do limite de peso.config.json.
+// Uso: node tools/verificar_peso.mjs [--pasta dist] [--limite bytes]
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+/** Total em bytes de todos os arquivos da pasta, inclusive subpastas. */
+export function medirPasta(pasta) {
+  return readdirSync(pasta, { withFileTypes: true }).reduce((total, entrada) => {
+    const caminho = join(pasta, entrada.name);
+    return total + (entrada.isDirectory() ? medirPasta(caminho) : statSync(caminho).size);
+  }, 0);
+}
+
+const emKb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
+
+export function verificarPeso(pasta, limiteBytes) {
+  let total;
+  try {
+    total = medirPasta(pasta);
+  } catch {
+    return { ok: false, mensagem: `Peso: a pasta ${pasta} não existe. Rode \`npm run build\` antes.` };
+  }
+  const resumo = `${total} bytes (${emKb(total)}); limite ${limiteBytes} bytes (${emKb(limiteBytes)})`;
+  if (total > limiteBytes) {
+    return { ok: false, total, mensagem: `Peso: o build passou do limite: ${resumo}. Veja peso.config.json.` };
+  }
+  return { ok: true, total, mensagem: `Peso: ${resumo}.` };
+}
+
+export function lerLimite() {
+  return JSON.parse(readFileSync(join(RAIZ, "peso.config.json"), "utf8")).limiteBytes;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { values } = parseArgs({ options: { pasta: { type: "string" }, limite: { type: "string" } } });
+  const pasta = resolve(values.pasta ?? join(RAIZ, "dist"));
+  const limite = values.limite ? Number(values.limite) : lerLimite();
+  const resultado = verificarPeso(pasta, limite);
+  (resultado.ok ? console.log : console.error)(resultado.mensagem);
+  process.exit(resultado.ok ? 0 : 1);
+}
