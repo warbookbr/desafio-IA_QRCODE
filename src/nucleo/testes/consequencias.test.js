@@ -324,6 +324,18 @@ describe("energia pela saúde", () => {
     expect(inicioDoProximoMes(balanco).energia).toBe(energia);
   });
 
+  it.each([
+    [45, -10, 35, 60],
+    [65, 10, 75, 100],
+    [75, -10, 65, 80],
+  ])("a energia segue a saúde do FIM do mês: de %i, com %i no mês, termina em %i e dá energia %i", (saude, variacao, saudeFinal, energia) => {
+    const mes = ok(aplicarResultado(iniciarMes(inicio({ saude })), resultado(0, { variacaoSaude: variacao })));
+    const balanco = fecharMes(mes);
+    expect(balanco.saudeFinal).toBe(saudeFinal);
+    expect(balanco.energiaDoProximoMes).toBe(energia);
+    expect(inicioDoProximoMes(balanco).energia).toBe(energia);
+  });
+
   it("a partida com custo gasta energia; sem energia para o custo, é recusada e o mês não muda", () => {
     const custo = VALORES_DAS_CONSEQUENCIAS.custoEnergiaPartida.valor;
     let mes = iniciarMes(inicio({ saude: 20, energia: energiaPelaSaude(20) }));
