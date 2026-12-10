@@ -1,15 +1,20 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Corrida do Carrinho</title>
-<style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#f4f6f3;color:#1f2a1f}main{text-align:center;padding:2rem}</style>
-</head>
-<body>
-<main>
-<h1>Corrida do Carrinho</h1>
-<p>Jogo educativo sobre saúde financeira e alimentar. Em construção.</p>
-</main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Corrida do Carrinho: jogo educativo sobre saúde financeira e alimentar." />
+    <link rel="icon" href="data:," />
+    <title>Corrida do Carrinho</title>
+  </head>
+  <body>
+    <main id="jogo" aria-label="Corrida do Carrinho"></main>
+    <div id="carregando" role="status" aria-live="polite">
+      <div class="carregando-roda" aria-hidden="true"></div>
+      <p>Carregando o mercado…</p>
+    </div>
+    <div id="aviso" role="alert" hidden></div>
+    <noscript>A Corrida do Carrinho precisa de JavaScript ligado para funcionar.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>
