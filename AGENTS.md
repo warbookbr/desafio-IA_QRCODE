@@ -32,8 +32,8 @@ Dentro de um módulo, as pastas seguem o mesmo padrão: `regras/` (JavaScript pu
 6. **Sem dado pessoal e sem marca real:** só descrições genéricas de produtos.
 7. **Peso limitado:** a página publicada tem limite de tamanho, conferido no gate.
 8. **Semente fixa** para tudo que é sorteado.
-10. **Código de terceiros copiado** fica só numa pasta com `terceiros.json` (`nome`, `versao`, `licenca`, `origem` e `arquivos`, com o sha256 de cada arquivo) e o `LICENSE` ao lado. A pasta tem exatamente os arquivos listados, mais esses dois. O `tools/licencas.mjs` leva essas pastas ao `THIRD-PARTY-NOTICES.md` e falha se faltar um campo ou se um módulo do bundle na pasta não estiver no manifesto.
 9. **Fluxo de cada etapa** em `docs/FLUXO.md`: teste que falha primeiro, PR, revisão independente e registro em `docs/USO_DA_IA.md`.
+10. **Código de terceiros copiado** fica só numa pasta com `terceiros.json` (`nome`, `versao`, `licenca`, `origem` e `arquivos`, com o sha256 de cada arquivo) e o `LICENSE` ao lado. A pasta tem exatamente os arquivos listados, mais esses dois. O `tools/licencas.mjs` leva essas pastas ao `THIRD-PARTY-NOTICES.md` e falha se faltar um campo ou se um módulo do bundle na pasta não estiver no manifesto.
 10. **Nunca** pule o gate com `--no-verify` nem afrouxe um eval para ele passar.
 
 ## Comandos
