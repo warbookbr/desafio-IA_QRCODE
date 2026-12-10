@@ -2,7 +2,7 @@
 // e o que o minijogo devolve (o resultado). É o único ponto do núcleo que um
 // minijogo pode importar (gate de arquitetura). Dinheiro sempre em centavos
 // inteiros. Formato e exemplos em src/nucleo/README.md.
-import { centavos, criarValidacao, igual, inteiro, lista, objeto, opcional, texto } from "./validacao.js";
+import { centavos, criarValidacao, igual, inteiro, lista, numero, objeto, opcional, texto } from "./validacao.js";
 
 /** Sobe quando um campo muda de sentido ou some; o minijogo pode conferir. */
 export const VERSAO_CONTRATO = 1;
@@ -64,6 +64,10 @@ const esquemaResultado = objeto({
   variacaoDinheiroCentavos: centavos(),
   variacaoSaude: inteiro({ minimo: -LIMITE_VARIACAO_SAUDE, maximo: LIMITE_VARIACAO_SAUDE }),
   variacaoBemEstar: opcional(inteiro({ minimo: -LIMITE_VARIACAO_BEM_ESTAR, maximo: LIMITE_VARIACAO_BEM_ESTAR })),
+  // A parte da lista de compras que a partida comprou, de 0 a 1 (núcleo 5,
+  // opcional): com ela, a cesta do mês é medida pelo que foi comprado, e não
+  // pelo que foi pago. Só vale para os minijogos de compras.
+  coberturaDaCesta: opcional(numero({ minimo: 0, maximo: 1 })),
   itens: lista(esquemaItem, { maximo: MAXIMO_ITENS }),
   resumo: texto({ maximo: TAMANHO_MAXIMO_RESUMO }),
 });

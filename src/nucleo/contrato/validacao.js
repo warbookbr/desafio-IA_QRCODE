@@ -27,6 +27,14 @@ function limites(caminho, valor, { minimo, maximo }) {
   return [];
 }
 
+/** Número finito, com fração, e limites opcionais (núcleo 5: a cobertura da cesta, de 0 a 1). */
+export function numero(opcoes = {}) {
+  return (valor, caminho) => {
+    if (typeof valor !== "number" || !Number.isFinite(valor)) return [erro(caminho, "precisa ser um número", valor)];
+    return limites(caminho, valor, opcoes);
+  };
+}
+
 /** Número inteiro exato (Number.isSafeInteger), com limites opcionais. */
 export function inteiro(opcoes = {}) {
   return (valor, caminho) => {

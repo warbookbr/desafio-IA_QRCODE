@@ -4,7 +4,7 @@
 // PR #17, fechado sem merge, adaptados às semanas.
 import { describe, expect, it } from "vitest";
 import { LIMITE_VARIACAO_SAUDE_MES } from "../contrato/index.js";
-import { CESTA_DE_REFERENCIA_CENTAVOS, cestaMinimaCentavos, ganhoDaRecuperacao, saudePelaCesta, valorDosItens } from "../regras/equilibrio_da_saude.js";
+import { CESTA_DE_REFERENCIA_CENTAVOS, cestaMinimaCentavos, ganhoDaRecuperacao, saudePelaCesta, saudePelaCobertura, valorDosItens } from "../regras/equilibrio_da_saude.js";
 import { aplicarResultado, avancarSemana, fecharMes, iniciarMes, inicioDoProximoMes } from "../regras/mes.js";
 import { VALORES_DAS_CONSEQUENCIAS } from "../regras/valores_das_consequencias.js";
 import { VALORES_DO_EQUILIBRIO } from "../regras/valores_do_equilibrio.js";
@@ -150,9 +150,12 @@ describe("cesta abaixo de 70% tira saúde (critério 8)", () => {
     expect(b.saudeFinal).toBe(45);
     expect(b.variacaoSaudeDoMes).toBe(-5);
     expect(b.cestaDoMes).toEqual({
+      medida: "dinheiro",
       compradaCentavos: Math.round(MINIMA / 2),
       referenciaCentavos: CESTA_DE_REFERENCIA_CENTAVOS,
       minimaCentavos: MINIMA,
+      coberturaPontosBase: null,
+      partePontosBase: Math.floor((10000 * Math.round(MINIMA / 2)) / CESTA_DE_REFERENCIA_CENTAVOS),
       saudePedida: -5,
       saude: -5,
     });
@@ -252,5 +255,49 @@ describe("quem decide a recuperação é o tipo do minijogo (revisão do PR #20,
     expect(ok(aplicarResultado(iniciarMes(inicio()), metade)).comidaCompradaCentavos).toBe(MINIMA);
     const ganhou = { ...compras(CESTA_DE_REFERENCIA_CENTAVOS), variacaoDinheiroCentavos: 5000 };
     expect(ok(aplicarResultado(iniciarMes(inicio()), ganhou)).comidaCompradaCentavos).toBe(0);
+  });
+});
+
+describe("a cesta pela cobertura da lista (revisão do PR #20, achado 1)", () => {
+  /** Compras do minijogo: gasta pouco, mas informa a parte da lista que comprou. */
+  const comCobertura = (cobertura, centavos = 18900) => ({ ...compras(centavos), coberturaDaCesta: cobertura });
+
+  it.each([
+    [10000, 0],
+    [7000, 0],
+    [6999, -1],
+    [3500, -5],
+    [1, -10],
+    [0, -10],
+  ])("cobertura de %i pontos-base: saúde %i", (pontosBase, saude) => {
+    expect(saudePelaCobertura(pontosBase)).toBe(saude);
+  });
+
+  it("com a lista inteira comprada, o mês não perde saúde, mesmo gastando bem menos que a referência", () => {
+    const b = fecharMes(ok(aplicarResultado(iniciarMes(inicio()), comCobertura(1))));
+    expect(b.cestaDoMes).toMatchObject({ medida: "cobertura", compradaCentavos: 18900, coberturaPontosBase: 10000, partePontosBase: 10000, saude: 0 });
+    expect(b.saudeFinal).toBe(50);
+  });
+
+  it("com 35% da lista (metade da parte mínima), perde metade da saúde da cesta", () => {
+    const b = fecharMes(ok(aplicarResultado(iniciarMes(inicio()), comCobertura(0.35))));
+    expect(b.cestaDoMes).toMatchObject({ medida: "cobertura", partePontosBase: 3500, saudePedida: -5 });
+  });
+
+  it("as coberturas das idas ao mercado somam, até a lista inteira; as compras sem cobertura entram pelo dinheiro", () => {
+    let mes = ok(aplicarResultado(iniciarMes(inicio()), comCobertura(0.4)));
+    mes = ok(aplicarResultado(mes, comCobertura(0.4)));
+    expect(fecharMes(mes).cestaDoMes).toMatchObject({ coberturaPontosBase: 8000, partePontosBase: 8000, saude: 0 });
+    let misto = ok(aplicarResultado(iniciarMes(inicio()), comCobertura(0.5)));
+    misto = ok(aplicarResultado(misto, compras(Math.round(CESTA_DE_REFERENCIA_CENTAVOS / 5))));
+    expect(fecharMes(misto).cestaDoMes).toMatchObject({ medida: "cobertura", partePontosBase: 7000, saude: 0 });
+    let cheio = ok(aplicarResultado(iniciarMes(inicio()), comCobertura(1)));
+    cheio = ok(aplicarResultado(cheio, comCobertura(1)));
+    expect(fecharMes(cheio).cestaDoMes.partePontosBase).toBe(10000);
+  });
+
+  it("a cobertura de uma partida de recuperação não conta", () => {
+    const mes = ok(aplicarResultado(iniciarMes(inicio()), { ...partida(0), coberturaDaCesta: 1 }, { tipo: "recuperacao" }));
+    expect(fecharMes(mes).cestaDoMes).toMatchObject({ medida: "dinheiro", coberturaPontosBase: null, saude: -10 });
   });
 });

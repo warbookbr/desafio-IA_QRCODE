@@ -8,6 +8,17 @@ import { COMPRAS_PLANEJADAS_CENTAVOS } from "./valores_do_mes.js";
 
 const PONTOS_BASE_POR_INTEIRO = 10000;
 
+/** A cesta inteira, em pontos-base: a cobertura da lista e a parte da referência vão de 0 a 10000. */
+export const CESTA_INTEIRA_PONTOS_BASE = PONTOS_BASE_POR_INTEIRO;
+
+/** Cobertura da lista (de 0 a 1, do contrato) em pontos-base inteiros. */
+export const coberturaEmPontosBase = (cobertura) => Math.round(cobertura * PONTOS_BASE_POR_INTEIRO);
+
+/** Parte da cesta de referência que o dinheiro pagou, em pontos-base, para baixo e até a cesta inteira. */
+export function parteDaCestaPeloDinheiro(compradaCentavos, referenciaCentavos = CESTA_DE_REFERENCIA_CENTAVOS) {
+  return Math.min(CESTA_INTEIRA_PONTOS_BASE, Math.floor((Math.max(0, compradaCentavos) * PONTOS_BASE_POR_INTEIRO) / referenciaCentavos));
+}
+
 /** Cesta de referência do mês: as compras planejadas (1,5 cesta básica do DIEESE), em centavos. */
 export const CESTA_DE_REFERENCIA_CENTAVOS = COMPRAS_PLANEJADAS_CENTAVOS;
 
@@ -32,6 +43,18 @@ export function saudePelaCesta(compradaCentavos, referenciaCentavos = CESTA_DE_R
   if (falta === 0) return 0;
   const maximo = VALORES_DO_EQUILIBRIO.saudeSemCesta.valor;
   return -Math.ceil((maximo * falta) / minima);
+}
+
+/**
+ * Saúde que a cesta tira quando o minijogo de compras informa a cobertura da
+ * lista (revisão do PR #20, achado 1): a mesma regra, em pontos-base da cesta
+ * inteira. Nada a partir de 70% da lista; abaixo, proporcional ao que faltou.
+ */
+export function saudePelaCobertura(pontosBase) {
+  const minima = VALORES_DO_EQUILIBRIO.cestaMinima.pontosBase;
+  const falta = Math.max(0, minima - Math.min(CESTA_INTEIRA_PONTOS_BASE, Math.max(0, pontosBase)));
+  if (falta === 0) return 0;
+  return -Math.ceil((VALORES_DO_EQUILIBRIO.saudeSemCesta.valor * falta) / minima);
 }
 
 /**

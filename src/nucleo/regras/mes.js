@@ -16,7 +16,17 @@ import { montarBalanco } from "./balanco.js";
 import { TIPOS_DE_MINIJOGO } from "./registro.js";
 import { bemEstarNoComecoDoMes, somarBemEstar } from "./bem_estar.js";
 import { cobrarParcelasDaCasa, compraDeMelhoria, errosDasMelhorias, errosDosParcelamentos, vantagensDaCasa } from "./casa.js";
-import { CESTA_DE_REFERENCIA_CENTAVOS, cestaMinimaCentavos, ganhoDaRecuperacao, saudePelaCesta, valorDosItens } from "./equilibrio_da_saude.js";
+import {
+  CESTA_DE_REFERENCIA_CENTAVOS,
+  CESTA_INTEIRA_PONTOS_BASE,
+  coberturaEmPontosBase,
+  cestaMinimaCentavos,
+  ganhoDaRecuperacao,
+  parteDaCestaPeloDinheiro,
+  saudePelaCesta,
+  saudePelaCobertura,
+  valorDosItens,
+} from "./equilibrio_da_saude.js";
 import { cobrarCartao, fecharNegativo, parcelaDoParcelamento, percentual, rendimentoDaReserva } from "./consequencias.js";
 import { dificuldadePeloId, valoresDoMesDaDificuldade } from "./dificuldade.js";
 import { energiaDasSemanas, SEMANAS_DO_MES } from "./semanas.js";
@@ -295,6 +305,10 @@ export function iniciarMes(inicio, valoresDoMes = undefined) {
     saudeMaximaDaRecuperacao: saudeComCasa,
     saudeCortadaPelaRecuperacao: 0,
     comidaCompradaCentavos: 0,
+    // A cobertura da lista informada pelas compras (null se nenhuma informou) e
+    // a comida das compras sem cobertura, que entra pelo dinheiro.
+    coberturaDaCestaPontosBase: null,
+    comidaSemCoberturaCentavos: 0,
     melhorias,
     melhoriasCompradas: [],
     vantagensDaCasa: { economiaCentavos: vantagens.economiaCentavos, saude: saudeComCasa - saude, energia: energiaComCasa - energia },
@@ -396,6 +410,7 @@ export function aplicarResultado(mes, resultado, opcoes = {}) {
   // Pelo tipo do registro (revisão do PR #20, achado 11), não pelo custo de energia.
   const recuperacao = tipo === "recuperacao";
   const comida = recuperacao ? 0 : Math.min(valorDosItens(itens), Math.max(0, -variacaoDinheiroCentavos));
+  const cobertura = recuperacao ? undefined : validado.valor.coberturaDaCesta;
   const pedida = recuperacao ? ganhoDaRecuperacao(mes.saude, mes.saudeMaximaDaRecuperacao, variacaoSaude) : variacaoSaude;
   const saude = aplicarNoTeto(mes.saude, mes.variacaoSaudeDoMes, pedida, noTetoDoMes, somarSaude);
   // Bem-estar (núcleo 5): o campo é opcional no contrato e vale 0 se faltar.
@@ -413,6 +428,9 @@ export function aplicarResultado(mes, resultado, opcoes = {}) {
     variacaoBemEstarDoMes: bemEstar.doMes,
     saudeCortadaPelaRecuperacao: mes.saudeCortadaPelaRecuperacao + (variacaoSaude - pedida),
     comidaCompradaCentavos: mes.comidaCompradaCentavos + comida,
+    coberturaDaCestaPontosBase:
+      cobertura === undefined ? mes.coberturaDaCestaPontosBase : (mes.coberturaDaCestaPontosBase ?? 0) + coberturaEmPontosBase(cobertura),
+    comidaSemCoberturaCentavos: mes.comidaSemCoberturaCentavos + (cobertura === undefined ? comida : 0),
     lancamentos: [...mes.lancamentos, { tipo: "minijogo", descricao: resumo, valorCentavos: variacaoDinheiroCentavos }],
     resultados: [
       ...mes.resultados,
@@ -528,13 +546,22 @@ export function fecharMes(mes) {
   if (controle.usado) throw new Error(SO_O_MAIS_RECENTE);
   controle.cadeia.fechado = true;
   // A cesta do mês: abaixo da parte mínima, a saúde cai, dentro do teto do mês.
-  const pedidaPelaCesta = saudePelaCesta(mes.comidaCompradaCentavos);
+  // Se alguma compra informou a cobertura da lista, a cesta é medida por ela
+  // (somada à parte que as outras compras pagaram); senão, pelo dinheiro.
+  const porCobertura = mes.coberturaDaCestaPontosBase !== null;
+  const parte = porCobertura
+    ? Math.min(CESTA_INTEIRA_PONTOS_BASE, mes.coberturaDaCestaPontosBase + parteDaCestaPeloDinheiro(mes.comidaSemCoberturaCentavos))
+    : parteDaCestaPeloDinheiro(mes.comidaCompradaCentavos);
+  const pedidaPelaCesta = porCobertura ? saudePelaCobertura(parte) : saudePelaCesta(mes.comidaCompradaCentavos);
   const pelaCesta = aplicarNoTeto(mes.saude, mes.variacaoSaudeDoMes, pedidaPelaCesta, noTetoDoMes, somarSaude);
   const aplicadaPelaCesta = pelaCesta.aplicada;
   const cesta = {
+    medida: porCobertura ? "cobertura" : "dinheiro",
     compradaCentavos: mes.comidaCompradaCentavos,
     referenciaCentavos: CESTA_DE_REFERENCIA_CENTAVOS,
     minimaCentavos: cestaMinimaCentavos(),
+    coberturaPontosBase: mes.coberturaDaCestaPontosBase,
+    partePontosBase: parte,
     saudePedida: pedidaPelaCesta,
     saude: aplicadaPelaCesta,
   };

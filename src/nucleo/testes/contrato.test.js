@@ -216,6 +216,32 @@ describe("variacaoBemEstar no resultado (núcleo 5)", () => {
   });
 });
 
+// Revisão do PR #20, achado 1: o minijogo de compras informa a parte da lista
+// que comprou (de 0 a 1), e a cesta do mês passa a ser medida por ela.
+describe("coberturaDaCesta no resultado (núcleo 5)", () => {
+  it("o campo é opcional: sem ele o resultado continua válido e a cópia não ganha o campo", () => {
+    const validacao = validarResultado(resultadoValido());
+    expect(Object.hasOwn(validacao.valor, "coberturaDaCesta")).toBe(false);
+  });
+
+  it.each([0, 0.5, 5 / 7, 1])("aceita %f", (cobertura) => {
+    const validacao = validarResultado({ ...resultadoValido(), coberturaDaCesta: cobertura });
+    expect(validacao.ok).toBe(true);
+    expect(validacao.valor.coberturaDaCesta).toBe(cobertura);
+  });
+
+  it.each([
+    [-0.1, "entre 0 e 1"],
+    [1.01, "entre 0 e 1"],
+    [Number.NaN, "número"],
+    [Number.POSITIVE_INFINITY, "número"],
+    ["0.5", "número"],
+    [null, "número"],
+  ])("recusa %s com o caminho do campo", (cobertura, trecho) => {
+    recusa(validarResultado({ ...resultadoValido(), coberturaDaCesta: cobertura }), ["resultado.coberturaDaCesta", trecho]);
+  });
+});
+
 describe("validarEstadoDoMes", () => {
   it("aceita um estado correto, com saldo negativo", () => {
     const estado = { ...estadoValido(), saldoCentavos: -3000 };
