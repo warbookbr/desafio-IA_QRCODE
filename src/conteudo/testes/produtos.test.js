@@ -26,7 +26,7 @@ function recusa(validacao, trechos) {
   for (const trecho of trechos) expect(texto).toContain(trecho);
 }
 
-// Ids da primeira versão: mudar ou apagar um id quebra quem se refere a ele.
+// Ids gravados: mudar ou apagar um id quebra quem se refere a ele.
 const IDS_DA_VERSAO_1 = [
   "banana", "laranja", "manga", "maca", "morango", "batata", "batata_doce", "beterraba", "cebola",
   "cenoura", "tomate", "repolho", "abobora", "pepino", "alho", "ovos", "peito_de_frango", "coxa_de_frango",
@@ -40,6 +40,8 @@ const IDS_DA_VERSAO_1 = [
   "salsicha", "mortadela", "nuggets", "pizza_congelada", "iogurte", "mistura_para_bolo", "agua_sanitaria",
   "detergente", "sabao_liquido", "amaciante", "sabonete", "creme_dental", "papel_higienico", "esponja",
   "saco_para_congelar", "papel_aluminio",
+  // Fora do conjunto de avaliação, na etapa 2 (revisão do PR #10, achado 5)
+  "feijao",
 ];
 
 describe("validarProdutos: formato (critério 1)", () => {

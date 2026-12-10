@@ -1,6 +1,6 @@
 // Busca de dado pessoal num texto do conteúdo (gate de conteúdo): CPF, CNPJ,
-// e-mail, telefone e número longo (código de barras, chave de nota, documento
-// sem pontuação). Nome de consumidor não tem formato: o nome de produto só
+// e-mail, telefone, chave de acesso da nota (em grupos de 4 dígitos) e número
+// longo (código de barras, chave de nota colada, documento sem pontuação). Nome de consumidor não tem formato: o nome de produto só
 // aceita letras, espaço e hífen, e a revisão dos nomes é feita à mão.
 // JavaScript puro: roda no navegador e nos testes, sem DOM.
 
@@ -19,6 +19,10 @@ const PADROES = [
   // Celular, com o 9 inicial, com ou sem DDD: "51 99876 5432", "99876-5432".
   // Sem DDD nem 9, "2017-2018" e "1000-2000" não são telefone.
   ["telefone", new RegExp(String.raw`(?<!\d)(?:\+?55\s*)?(?:0?\d{2}${SEP_TEL})?9${SEP_TEL}\d{4}${SEP_TEL}\d{4}(?!\d)`)],
+  // Chave de acesso da nota como a SEFAZ imprime: 3 ou mais grupos de 4
+  // dígitos separados por espaço (revisão do PR #10, achado 7). Dois anos
+  // seguidos ("2024 2025") não bastam.
+  ["chave de acesso", /(?<!\d)\d{4}(?: \d{4}){2,}(?!\d)/],
   // 8 dígitos seguidos ou mais que não sejam exatamente um CPF ou um CNPJ.
   ["número longo", /(?<!\d)(?!\d{11}(?!\d))(?!\d{14}(?!\d))\d{8,}(?!\d)/],
 ];

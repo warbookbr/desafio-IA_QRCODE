@@ -18,6 +18,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 |---|---|---|
 | `src/nucleo/` | O mês e a casa, e o contrato e o registro dos minijogos | [`README.md`](src/nucleo/README.md) |
 | `src/compartilhado/` | O que mais de um módulo usa: sorteio com semente, cena mínima, WebGL e peças da página | [`README.md`](src/compartilhado/README.md) |
+| `src/compartilhado/visual/` | Estilo dos modelos 3D: paleta, orçamento e carregamento cartoon (frente de modelos 3D) | [`README.md`](src/compartilhado/visual/README.md) |
 | `src/compartilhado/som/` | Sons: runtime e receitas do nos-sonorizar (frente de sons) | [`README.md`](src/compartilhado/som/README.md) |
 | `src/conteudo/` | Produtos, preços, textos educativos e imprevistos | [`README.md`](src/conteudo/README.md) |
 | `src/minijogos/compras-em-cartoes/` | Compras do mês em cartões, 2D | [`README.md`](src/minijogos/compras-em-cartoes/README.md) |
@@ -32,7 +33,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 |---|---|
 | `index.html` | Entrada do Vite |
 | `src/main.js` | Inicia a página: carregamento, WebGL e a cena (código em `src/compartilhado/`) |
-| `public/modelos/` | Modelos 3D exportados do nos-modelar (GLB); ainda vazia |
+| `public/modelos/` | GLB do nos-modelar e o manifesto da entrega (gate `verificar:modelos`) |
 
 ## Documentação
 
@@ -62,6 +63,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `tools/verificar_arquitetura.mjs` | Todo `regras/` e o contrato puros; minijogo não importa outro minijogo nem o núcleo fora do contrato |
 | `tools/verificar_indice.mjs` | Todo arquivo versionado no índice do seu módulo ou neste |
 | `tools/verificar_planos.mjs` | Todo plano ativo em `planos/` com critérios de aceite "dado, quando, então" |
+| `tools/verificar_modelos.mjs` | Gate dos modelos 3D: manifesto, triângulos, tamanho, cores da paleta e sem textura |
 | `tools/verificar_peso.mjs` | Peso do build contra o limite |
 | `tools/licencas.mjs` | Gera e confere os avisos de licença |
 | `tools/inspecionar.mjs` | Harness: abre o jogo sem tela, screenshots, erros |

@@ -1,0 +1,18 @@
+[
+  { "nome": "creme", "cor": "#F4E9D8" },
+  { "nome": "areia", "cor": "#E8C9A0" },
+  { "nome": "madeira clara", "cor": "#C99A6B" },
+  { "nome": "madeira escura", "cor": "#8A5A3B" },
+  { "nome": "verde folha", "cor": "#7FB77E" },
+  { "nome": "verde escuro", "cor": "#4E8B5A" },
+  { "nome": "azul céu", "cor": "#8EC5E8" },
+  { "nome": "azul", "cor": "#4F7CAC" },
+  { "nome": "amarelo", "cor": "#F2D06B" },
+  { "nome": "laranja", "cor": "#F2A65A" },
+  { "nome": "vermelho tomate", "cor": "#E06C5A" },
+  { "nome": "rosa", "cor": "#F2A7B5" },
+  { "nome": "cinza claro", "cor": "#D9D9D9" },
+  { "nome": "grafite", "cor": "#4A4A4A" },
+  { "nome": "branco quente", "cor": "#FBF7F0" },
+  { "nome": "preto suave", "cor": "#2E2E2E" }
+]
