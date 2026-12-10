@@ -24,10 +24,11 @@ import {
   iniciarPartida,
   inicioDoProximoMes,
 } from "../regras/mes.js";
-import { VALORES_DO_MES } from "../regras/valores_do_mes.js";
+import { COMPRAS_PLANEJADAS_CENTAVOS, VALORES_DO_MES } from "../regras/valores_do_mes.js";
 
-/** Compras de comida planejadas da família: 1,5 cesta básica do DIEESE de novembro de 2026 (R$ 849,43). */
-export const COMPRAS_PLANEJADAS_CENTAVOS = 127500;
+// Compras de comida planejadas: o valor e a origem ficam em regras/valores_do_mes.js;
+// a reexportação continua aqui porque o conteúdo importa daqui.
+export { COMPRAS_PLANEJADAS_CENTAVOS };
 
 /** Reserva que o poupador guarda antes de comprar: 10% da renda ("pague-se primeiro"). */
 export const RESERVA_DO_POUPADOR_CENTAVOS = Math.round(VALORES_DO_MES.renda.valorCentavos / 10);

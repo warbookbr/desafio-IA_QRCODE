@@ -76,7 +76,7 @@ Regras puras em `regras/consequencias.js`, valores com fonte em `regras/valores_
 | `contrato/index.js` | Contrato dos minijogos: formatos do estado do mês e do resultado, limites e validação |
 | `contrato/validacao.js` | Validadores próprios (inteiro, centavos, texto, lista, objeto) com mensagens em português; copia o valor (leitura única) e valida a cópia |
 | `regras/registro.js` | Registro dos minijogos: registra, lista e executa com o contrato |
-| `regras/valores_do_mes.js` | Renda e contas fixas da família, em centavos e com a origem de cada número; saúde e energia iniciais |
+| `regras/valores_do_mes.js` | Renda e contas fixas da família, em centavos e com a origem de cada número; compras de comida planejadas (DIEESE); saúde e energia iniciais |
 | `regras/mes.js` | O mês: começa a partida e o mês (juros, rendimento, renda, contas e fatura), monta o estado do minijogo com a semente do mês, aplica resultados, reserva e imprevistos, fecha o mês e começa o seguinte |
 | `regras/balanco.js` | Balanço do fim do mês: entradas, saídas, cartão, reserva, imprevistos, saldo, situação, fechamento, saúde, energia e o que mais pesou |
 | `regras/valores_das_consequencias.js` | Juros do rotativo, rendimento da reserva, energia por faixa e custo da partida, com a origem de cada número |
