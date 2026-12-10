@@ -7,7 +7,7 @@
 // Só o gate de conteúdo (gate_conteudo.js) importa esta lista; o jogo publicado
 // não a carrega (teste em testes/separacao_gate.test.js).
 // JavaScript puro: roda no navegador e nos testes, sem DOM.
-import { normalizar } from "./normalizar.js";
+import { frases, normalizar } from "./normalizar.js";
 
 /** Marcas barradas em qualquer texto do conteúdo. Variações de grafia da nota ficam juntas. */
 export const MARCAS_BARRADAS = Object.freeze([
@@ -91,12 +91,14 @@ const COMUNS = preparar(MARCAS_PALAVRA_COMUM);
 
 /**
  * Marcas encontradas no texto, por palavra inteira (sem acento e sem diferença
- * de maiúscula), na ordem da lista e sem repetição. Com
+ * de maiúscula) e dentro da mesma frase (marca composta não atravessa pontuação), na ordem da lista e sem repetição. Com
  * `incluirPalavrasComuns`, procura também as de MARCAS_PALAVRA_COMUM.
  */
 export function procurarMarcas(texto, { incluirPalavrasComuns = false } = {}) {
-  const alvo = normalizar(texto);
+  const trechos = frases(texto).map(normalizar);
   const candidatas = incluirPalavrasComuns ? [...PRINCIPAIS, ...COMUNS] : PRINCIPAIS;
-  const achadas = candidatas.filter(({ chave }) => chave.trim() !== "" && alvo.includes(chave)).map(({ marca }) => marca);
+  const achadas = candidatas
+    .filter(({ chave }) => chave.trim() !== "" && trechos.some((trecho) => trecho.includes(chave)))
+    .map(({ marca }) => marca);
   return [...new Set(achadas)];
 }

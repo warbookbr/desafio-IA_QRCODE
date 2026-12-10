@@ -67,4 +67,14 @@ export const FRASES_EDUCATIVAS = [
   "Banco Central do Brasil",
   "Leia o rótulo: açúcar, sal e gordura em excesso pesam na saúde",
   "Veja o preço por quilo e o grau de processamento",
+  // Pontuação entre duas palavras que, juntas, seriam uma marca
+  "Beba água. Pedra no sapato é dívida",
+  "Prefira o natural. Brasil tem muita fruta",
+  "Compre no atacado. Prato fino não enche barriga",
+  "A reserva de emergência é ouro. Branco é o arroz",
+  "Tome o café; do ponto de ônibus até o mercado são dez minutos",
+  "Fique no top. Home office economiza o ônibus",
+  "Lave com pinho: sol forte seca a roupa de graça",
+  "Ele entrou no club, social mesmo é a feira",
+  "Use o kit, kat é apelido da Katia",
 ];

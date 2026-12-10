@@ -12,3 +12,14 @@ export function normalizar(texto) {
     .trim();
   return ` ${limpo} `;
 }
+
+// Fim de frase: vírgula, ponto e vírgula, dois pontos, interrogação, exclamação,
+// reticências, parênteses e aspas sempre; ponto só quando vem seguido de espaço
+// (ou do fim) e a palavra antes dele tem mais de duas letras, para "Dr. Oetker"
+// e "S. Clara" continuarem juntos e "água. Pedra" ficar separado.
+const FIM_DE_FRASE = /[,;:!?…()[\]{}"“”«»\n]+|(?<!(?:^|[\s.])\p{L}{1,2})\.(?=\s|$)/u;
+
+/** Trechos do texto entre as pontuações de fim de frase. */
+export function frases(texto) {
+  return texto.split(new RegExp(FIM_DE_FRASE, "gu")).filter((trecho) => trecho.trim() !== "");
+}

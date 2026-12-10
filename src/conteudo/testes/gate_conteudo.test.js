@@ -21,6 +21,14 @@ describe("procurarMarcas (critério 3)", () => {
     expect(procurarMarcas("refrigerante coca-cola")).toEqual(["Coca-Cola"]);
   });
 
+  it("acha marca com ponto de abreviação, sem confundir com fim de frase", () => {
+    expect(procurarMarcas("Fermento Dr. Oetker")).toContain("Oetker");
+    expect(procurarMarcas("Água sanitária Q.Boa")).toEqual(["Q.Boa"]);
+    expect(procurarMarcas("Shampoo H. Shoulders")).toEqual(["H. Shoulders"]);
+    expect(procurarMarcas("Leite S. Clara", { incluirPalavrasComuns: true })).toEqual(["S. Clara"]);
+    expect(procurarMarcas("Beba água pedra")).toEqual(["Água Pedra"]);
+  });
+
   it("não barra palavra comum que só contém a marca por dentro", () => {
     for (const texto of ["Óleo de soja", "Sal refinado", "Leite condensado", "Tomate", "Manteiga", "Lentilha", "Chocolate"]) {
       expect(procurarMarcas(texto), texto).toEqual([]);
