@@ -3,8 +3,10 @@
 // Regras (documentadas no INDEX.md, seção "Como o índice funciona"):
 // 1. Arquivos conferidos: os do git (`git ls-files`) mais os novos ainda não
 //    adicionados que o .gitignore não tira.
-// 2. Módulo é toda pasta dentro de src/ que tem README.md. O dono de um arquivo
-//    é o README.md do módulo mais fundo que o contém; fora de módulo, o INDEX.md.
+// 2. Módulo é toda pasta dentro de src/ que tem README.md e não está dentro de
+//    uma pasta de apoio (PASTAS_DE_APOIO: planos/, testes/, dados/...); lá, o
+//    README.md é só um documento. O dono de um arquivo é o README.md do módulo
+//    mais fundo que o contém; fora de módulo, o INDEX.md.
 // 3. Um arquivo está listado quando a primeira coluna de uma tabela do índice
 //    dono traz, entre crases, o caminho dele ou de uma pasta que o contém
 //    (terminada em "/"). No README do módulo, o caminho é relativo à pasta do
@@ -19,6 +21,26 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const INDICE_RAIZ = "INDEX.md";
+// Pastas de apoio de um módulo: um README.md dentro delas não cria módulo novo.
+export const PASTAS_DE_APOIO = new Set([
+  "planos",
+  "concluidos",
+  "testes",
+  "dados",
+  "robos",
+  "regras",
+  "cena",
+  "interface",
+  "contrato",
+]);
+
+/** Pasta (terminada em "/") do módulo cujo README.md é `arquivo`, ou null. */
+function moduloDoReadme(arquivo) {
+  const partes = arquivo.split("/");
+  if (partes[0] !== "src" || partes.at(-1) !== "README.md" || partes.length < 3) return null;
+  if (partes.slice(1, -1).some((parte) => PASTAS_DE_APOIO.has(parte))) return null;
+  return `${partes.slice(0, -1).join("/")}/`;
+}
 
 /** Arquivos versionados e novos (não ignorados), com "/" e relativos à raiz. */
 export function listarArquivosVersionados(raiz) {
@@ -54,9 +76,7 @@ function cobre(entrada, arquivo) {
  */
 export function verificarIndice(raiz, arquivos = listarArquivosVersionados(raiz)) {
   const problemas = [];
-  const modulos = arquivos
-    .filter((arquivo) => arquivo.startsWith("src/") && arquivo.endsWith("/README.md"))
-    .map((arquivo) => arquivo.slice(0, -"README.md".length));
+  const modulos = arquivos.map(moduloDoReadme).filter(Boolean);
 
   const indices = [{ caminho: INDICE_RAIZ, base: "", soSecaoArquivos: false }].concat(
     modulos.map((modulo) => ({ caminho: `${modulo}README.md`, base: modulo, soSecaoArquivos: true })),

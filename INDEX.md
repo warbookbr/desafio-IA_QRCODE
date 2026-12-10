@@ -6,7 +6,7 @@ Mapa macro do repositório. Cada módulo tem o seu subíndice no próprio `READM
 
 O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nenhum arquivo fica sem dono:
 
-- **Módulo** é toda pasta dentro de `src/` com `README.md`. O dono de um arquivo é o `README.md` do módulo mais fundo que o contém; fora de módulo, este `INDEX.md`. Arquivo de módulo listado só aqui não conta.
+- **Módulo** é toda pasta dentro de `src/` com `README.md` que não esteja dentro de uma pasta de apoio (`planos/`, `concluidos/`, `testes/`, `dados/`, `robos/`, `regras/`, `cena/`, `interface/`, `contrato/`); nessas, o `README.md` é só um documento, coberto pela linha da pasta no módulo. O dono de um arquivo é o `README.md` do módulo mais fundo que o contém; fora de módulo, este `INDEX.md`. Arquivo de módulo listado só aqui não conta.
 - Um arquivo está listado quando a **primeira coluna** de uma tabela do índice dono traz, entre crases, o caminho dele ou de uma **pasta que o contém** (terminada em `/`). Uma linha de pasta cobre tudo dentro dela, inclusive subpastas: use para pastas de arquivos do mesmo tipo (testes, planos, documentos de uma área) e liste um a um os arquivos de código que alguém precisa achar.
 - No `README.md` de um módulo, o caminho é relativo à pasta do módulo e só contam as tabelas da seção `## Arquivos`. Aqui, o caminho parte da raiz e contam todas as tabelas.
 - Todo módulo tem uma linha na tabela de módulos abaixo, e toda entrada da primeira coluna precisa existir.
@@ -18,6 +18,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 |---|---|---|
 | `src/nucleo/` | O mês e a casa, e o contrato e o registro dos minijogos | [`README.md`](src/nucleo/README.md) |
 | `src/compartilhado/` | O que mais de um módulo usa: sorteio com semente, cena mínima, WebGL e peças da página | [`README.md`](src/compartilhado/README.md) |
+| `src/compartilhado/som/` | Sons: runtime e receitas do nos-sonorizar (frente de sons) | [`README.md`](src/compartilhado/som/README.md) |
 | `src/conteudo/` | Produtos, preços, textos educativos e imprevistos | [`README.md`](src/conteudo/README.md) |
 | `src/minijogos/compras-em-cartoes/` | Compras do mês em cartões, 2D | [`README.md`](src/minijogos/compras-em-cartoes/README.md) |
 | `src/minijogos/corrida-do-carrinho/` | Compras do mês pilotando o carrinho, 3D | [`README.md`](src/minijogos/corrida-do-carrinho/README.md) |

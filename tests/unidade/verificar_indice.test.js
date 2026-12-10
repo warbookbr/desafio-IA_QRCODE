@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { verificarIndice } from "../../tools/verificar_indice.mjs";
+import { listarArquivosVersionados, verificarIndice } from "../../tools/verificar_indice.mjs";
 
 const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SCRIPT = join(RAIZ_REPO, "tools", "verificar_indice.mjs");
@@ -139,6 +139,39 @@ describe("verificarIndice", () => {
     expect(codigo).not.toBe(0);
     expect(saida).toContain("src/nucleo/contrato/novo.js");
     expect(saida).toContain("src/nucleo/README.md");
+  });
+
+  // Revisão do PR #4, achado 7: README.md dentro de uma pasta de apoio
+  // (planos/, testes/, dados/...) é um documento, não um módulo novo.
+  it.each(["src/nucleo/testes/README.md", "src/nucleo/testes/dados/README.md", "src/minijogos/memoria/regras/README.md"])(
+    "%s não vira módulo e fica coberto pela linha da pasta",
+    (arquivo) => {
+      escrever(arquivo, "# Documento\n\nSem seção de arquivos.\n");
+      if (arquivo.includes("memoria")) {
+        escrever("src/minijogos/memoria/README.md", `# Memória\n\n${arquivos("`README.md`", "`regras/`")}`);
+      }
+      expect(verificarIndice(raiz)).toEqual([]);
+    },
+  );
+
+  it("um README.md em planos/ fica coberto pela linha planos/ do módulo", () => {
+    escrever("src/nucleo/planos/README.md", "# Planos\n");
+    escrever("src/nucleo/planos/2026-12-10_etapa-1_x.md", "# Plano\n");
+    escrever("src/nucleo/README.md", `# Núcleo\n\n${arquivos("`README.md`", "`regras/mes.js`", "`testes/`", "`planos/`")}`);
+    expect(verificarIndice(raiz)).toEqual([]);
+  });
+
+  it("uma subpasta que não é de apoio, com README.md, continua sendo módulo", () => {
+    escrever("src/compartilhado/som/README.md", `# Som\n\n${arquivos("`README.md`")}`);
+    const problemas = verificarIndice(raiz);
+    expect(problemas.map((p) => p.arquivo)).toEqual(["src/compartilhado/som/"]);
+  });
+
+  // Revisão do PR #4, achado 6: a frente de sons acrescenta arquivo em
+  // src/compartilhado/som/ mexendo só no subíndice dela.
+  it("no próprio repositório, um arquivo novo de som tem dono em src/compartilhado/som/README.md", () => {
+    const problemas = verificarIndice(RAIZ_REPO, [...listarArquivosVersionados(RAIZ_REPO), "src/compartilhado/som/tocar.js"]);
+    expect(problemas.map((p) => [p.arquivo, p.indice])).toEqual([["src/compartilhado/som/tocar.js", "src/compartilhado/som/README.md"]]);
   });
 
   it("passa no próprio repositório", () => {

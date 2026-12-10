@@ -1,6 +1,6 @@
 # Compartilhado
 
-O que mais de um módulo usa: o sorteio com semente, a detecção de WebGL, a cena mínima e as peças da página (carregamento, aviso e estado). Nas próximas etapas, entram aqui o carregador de modelos e o runtime de som.
+O que mais de um módulo usa: o sorteio com semente, a detecção de WebGL, a cena mínima e as peças da página (carregamento, aviso e estado). Nas próximas etapas, entra aqui o carregador de modelos; o som tem módulo próprio em `som/`.
 
 ## Responsabilidade
 
@@ -17,6 +17,7 @@ O que mais de um módulo usa: o sorteio com semente, a detecção de WebGL, a ce
 | `cena/` | Three.js e WebGL |
 | `interface/` | Peças da página (DOM e CSS) |
 | `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste` |
+| `som/` | Módulo próprio, com subíndice em [`som/README.md`](som/README.md) (frente de sons) |
 
 ## Arquivos
 
