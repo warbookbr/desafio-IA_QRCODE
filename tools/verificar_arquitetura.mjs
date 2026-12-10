@@ -15,6 +15,11 @@
 //    outro minijogo (nem a pasta dele) nem nada do núcleo além de
 //    src/nucleo/contrato/, e não usa import.meta.glob nem
 //    new URL(..., import.meta.url), cujo destino não dá para conferir.
+// 3. Gate de conteúdo só nos testes: src/conteudo/regras/gate_conteudo.js só é
+//    importado por arquivos de uma pasta testes/ (os testes de cada módulo) ou
+//    de tests/; a lista de marcas (marcas_barradas.js) e a busca de dado pessoal
+//    (dados_pessoais.js), também pelo próprio gate. Assim a lista de marcas reais
+//    não vai para o jogo publicado (revisão do PR #16, achado 7).
 // Uso: node tools/verificar_arquitetura.mjs [raiz]
 import { readdirSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -56,6 +61,20 @@ function percorrer(no, pai, visitar) {
 
 const dentroDe = (caminho, pasta) => caminho === pasta || caminho.startsWith(`${pasta}/`);
 const paraPosix = (caminho) => caminho.split(sep).join("/");
+
+const GATE_DE_CONTEUDO = "src/conteudo/regras/gate_conteudo.js";
+// Arquivo que só os testes importam → quem mais pode importá-lo.
+const SO_NOS_TESTES = new Map([
+  [GATE_DE_CONTEUDO, new Set()],
+  ["src/conteudo/regras/marcas_barradas.js", new Set([GATE_DE_CONTEUDO])],
+  ["src/conteudo/regras/dados_pessoais.js", new Set([GATE_DE_CONTEUDO])],
+]);
+
+/** Arquivo de teste: dentro de uma pasta testes/ de src/ ou em tests/. */
+export function ehTeste(caminho) {
+  const partes = caminho.split("/");
+  return partes[0] === "tests" || (partes[0] === "src" && partes.slice(1, -1).includes("testes"));
+}
 
 /** Arquivo de robôs: dentro de uma pasta robos/ de src/ (roda no Node, pelo executor dos evals). */
 export function ehRobo(caminho) {
@@ -109,6 +128,9 @@ function motivosDoImport(origem, arquivo, caminho, raiz) {
       const regra = robo ? "robos/ só importa regras/, o contrato, outra pasta robos/ ou JSON" : "regras e contrato só importam outra pasta regras/, o contrato ou JSON";
       motivos.push(`importa "${origem}" (${onde}; ${regra})`);
     }
+  }
+  if (destino && SO_NOS_TESTES.has(destino) && !ehTeste(caminho) && !SO_NOS_TESTES.get(destino).has(caminho)) {
+    motivos.push(`importa "${origem}" (${destino} só é importado pelos testes, para a lista de marcas não ir para o jogo publicado)`);
   }
   const minijogo = minijogoDe(caminho);
   if (minijogo && destino) {
@@ -230,10 +252,10 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
   if (violacoes.length > 0) {
     console.error(
       "Arquitetura: regras/ e o contrato são JavaScript puro (sem three, cena, interface, som ou objetos do navegador); " +
-        "um minijogo não importa outro minijogo nem o núcleo fora do contrato.",
+        "um minijogo não importa outro minijogo nem o núcleo fora do contrato; o gate de conteúdo só é importado pelos testes.",
     );
     for (const v of violacoes) console.error(`  ${v.arquivo}:${v.linha} ${v.motivo}`);
     process.exit(1);
   }
-  console.log("Arquitetura: regras/, contrato e robos/ puros; minijogos independentes.");
+  console.log("Arquitetura: regras/, contrato e robos/ puros; minijogos independentes; gate de conteúdo só nos testes.");
 }
