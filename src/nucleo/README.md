@@ -31,7 +31,7 @@ Fica em `contrato/` e é a única parte do núcleo que um minijogo pode importar
 |---|---|---|
 | `minijogo` | texto | Identificador do minijogo: o nome da pasta em `src/minijogos/` |
 | `variacaoDinheiroCentavos` | inteiro | Negativo quando gastou, positivo quando ganhou |
-| `variacaoSaude` | inteiro | De `-LIMITE_VARIACAO_SAUDE` a `+LIMITE_VARIACAO_SAUDE` (hoje 20, provisório até a etapa 2) |
+| `variacaoSaude` | inteiro | De `-LIMITE_VARIACAO_SAUDE` a `+LIMITE_VARIACAO_SAUDE` (hoje 10, fechado na etapa 2). No mês, a soma das variações aplicadas fica em ±`LIMITE_VARIACAO_SAUDE_MES` (20): o núcleo corta o que passar |
 | `itens` | lista | Cada item: `produto` (texto), `quantidade` (inteiro a partir de 1) e `precoUnitarioCentavos` (inteiro a partir de 0); pode ser vazia |
 | `resumo` | texto | Uma frase para o balanço do mês, até 200 caracteres |
 
@@ -40,6 +40,21 @@ Todos os campos são obrigatórios e campo desconhecido é recusado (pega erro d
 ## Registro dos minijogos
 
 Um minijogo é um objeto `{ id, nome, jogar(estadoDoMes) }`; `id` é o nome da pasta e `jogar` devolve o resultado (ou uma promessa dele). `criarRegistro()` (em `regras/registro.js`) registra e executa: `executar(id, estadoDoMes)` valida o estado, entrega ao minijogo uma cópia congelada, valida o resultado e confere que o `minijogo` do resultado é o mesmo `id`. Devolve `{ ok: true, resultado }` ou `{ ok: false, erros }`; com `ok: false` nada do mês muda. Os minijogos do jogo ficam em `minijogos.js`, e quem acrescenta cada um é o orquestrador, no merge da frente.
+
+## O mês
+
+Regras puras em `regras/`, valores e justificativas no [plano da etapa 2](planos/2026-12-10_etapa-2_o-mes.md). Dinheiro em centavos inteiros.
+
+1. `iniciarPartida({ semente })`: mês 1, saldo 0, saúde 60 e energia 100.
+2. `iniciarMes(inicio)`: o saldo anterior recebe a renda (R$ 3.000,00) e paga as contas fixas (R$ 1.595,00: aluguel, energia, água, gás, internet e celular, transporte); cada movimento vira um lançamento. Início inválido lança `RangeError` com mensagem em português.
+3. `estadoParaMinijogo(mes)`: o estado do contrato, com uma semente própria do mês (`sementeDoMes`).
+4. `aplicarResultado(mes, resultado)`: valida pelo contrato e devolve `{ ok: true, mes }` com saldo e saúde novos (a saúde fica entre 0 e 100, e a soma das variações do mês em ±20: o que passa é cortado e aparece no balanço) ou `{ ok: false, erros }`, sem mudar o mês.
+5. `fecharMes(mes)`: fecha o mês e devolve o balanço (renda, contas, gastos, ganhos, saldo final e situação, saúde e faixa, o que mais pesou, resumos e lançamentos).
+6. `inicioDoProximoMes(balanco)`: o mês seguinte herda saldo, saúde e energia. Saldo negativo e saúde 0 não encerram o jogo.
+
+O mês segue em linha: cada versão do mês recebe um resultado só (o próximo vai para o mês devolvido), um mês fechado recusa resultados em qualquer versão e o mesmo resultado não é aplicado duas vezes. A aplicação é identificada pelo próprio objeto do resultado (cada partida gera um objeto novo, como a cópia que o registro devolve); o controle fica num `WeakMap` em `regras/mes.js`, fora do mês congelado, e um mês que não veio de `iniciarMes` ou `aplicarResultado` é recusado.
+
+Faixas de saúde: 0 a 39 ruim, 40 a 69 regular, 70 a 100 boa. Tudo o que as regras devolvem é congelado.
 
 ## Arquivos
 
@@ -50,6 +65,11 @@ Um minijogo é um objeto `{ id, nome, jogar(estadoDoMes) }`; `id` é o nome da p
 | `contrato/index.js` | Contrato dos minijogos: formatos do estado do mês e do resultado, limites e validação |
 | `contrato/validacao.js` | Validadores próprios (inteiro, centavos, texto, lista, objeto) com mensagens em português; copia o valor (leitura única) e valida a cópia |
 | `regras/registro.js` | Registro dos minijogos: registra, lista e executa com o contrato |
+| `regras/valores_do_mes.js` | Renda e contas fixas da família, em centavos e com a origem de cada número; saúde e energia iniciais |
+| `regras/mes.js` | O mês: começa a partida e o mês (renda e contas), monta o estado do minijogo com a semente do mês, aplica resultados, fecha o mês e começa o seguinte |
+| `regras/balanco.js` | Balanço do fim do mês: entradas, saídas, saldo, situação, saúde e o que mais pesou |
+| `regras/saude.js` | Escala da saúde (0 a 100, sem passar dos limites) e faixas ruim, regular e boa |
+| `robos/robos_do_mes.js` | Robôs do mês (gastador sem planejamento, equilibrado e poupador): recebem os mesmos sorteios e só a regra de decisão muda; jogam vários meses com semente; eval em `testes/robos_do_mes.test.js` |
 | `minijogos.js` | Lista dos minijogos do jogo (vazia até o primeiro minijogo) |
 | `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste`; `minijogo_exemplo.js` é o minijogo usado só nos testes |
 | `planos/` | Planos das etapas; os concluídos vão para `planos/concluidos/` |
