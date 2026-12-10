@@ -2,36 +2,88 @@
 
 ## Ideia
 
-Um jogo calmo, no estilo de jogos de fazendinha, sobre saúde financeira e alimentar. Cada rodada é um mês: o jogador recebe a renda, paga as contas, faz as compras e, no fim do mês, vê o balanço da casa: dinheiro positivo ou negativo, saúde boa ou ruim. As consequências passam para o mês seguinte, e a casa melhora quando o jogador se organiza.
+Um jogo calmo de casa e vizinhança, visto de cima em 2.5D, no estilo de jogos de fazendinha, sobre saúde financeira e alimentar. O jogador cuida do dinheiro, da comida, da saúde e do bem-estar de uma família pequena, semana a semana. A casa começa simples, num bairro em que algumas casas vizinhas são bem mais ricas, e cresce conforme o jogador se organiza. O jogo não tem fim: metas aparecem pelo caminho.
 
-Ao longo do mês, minijogos curtos movimentam o dinheiro e a saúde: as compras do mês, uma corrida pela feira, um jogo da memória e um tabuleiro de finanças.
+As escolhas têm consequência: o cartão cobra juros, a comida pesa na saúde, a geladeira velha estraga, o trabalho extra cansa. Minijogos curtos movimentam o dinheiro, a saúde e o bem-estar.
 
-## O mês
+## A tela
 
-1. **Início:** entra a renda e vencem as contas fixas.
-2. **Compras:** o jogador faz as compras do mês num minijogo de compras. O que ele compra define a saúde da casa.
-3. **Minijogos de recuperação:** gastam energia e recuperam saúde ou dinheiro, com limite por mês.
-4. **Imprevistos:** eventos sorteados, como uma conta extra ou um remédio.
-5. **Fim do mês:** balanço com o saldo, a saúde e o que pesou em cada um.
+- **O mundo é a tela inteira:** a casa no centro, o pátio com cerquinha, a rua e as casas vizinhas ao fundo. Câmera alta e inclinada, perto da isométrica.
+- **Barra fina no topo:** dinheiro, saúde, energia, bem-estar, reserva e o mês e a semana, em ícones com número.
+- **Tocar num objeto abre um balão ali mesmo:** a geladeira mostra o estado e as opções, o canteiro mostra a horta, o carro mostra a revisão, a porta e o portão levam para fora (mercado, feira, trabalho extra, férias).
+- **Poucos botões, grandes:** "Avançar semana", menu (som, dificuldade, recomeçar) e metas. Nada de página com rolagem: o balanço do mês é um cartão por cima do mundo.
+- Por enquanto o jogador só toca nos objetos; não há personagem andando.
 
-## Consequências
+## Começo do jogo e dificuldade
 
-| Situação no fim do mês | Consequência no mês seguinte |
-|---|---|
-| Fechou negativo | O cartão cobra juros |
-| Saúde ruim | Menos energia, ou seja, menos tempo ou tentativas nos minijogos |
-| Sobrou dinheiro | Pode ir para a reserva de emergência ou para uma melhoria da casa |
-| Tem reserva | Os imprevistos são pagos sem juros |
+O jogador escolhe a dificuldade ao começar um jogo novo:
+
+| | Tranquila | Normal | Apertada |
+|---|---|---|---|
+| Salário | Maior | Médio | Menor |
+| Dinheiro inicial e reserva | Algum | Pouco | Nada |
+| Casa inicial | Com geladeira e fogão | Com geladeira velha | Quase vazia |
+| Eventos | Raros e leves | Médios | Frequentes e mais pesados |
+| Limite do cartão | Maior | Médio | Menor |
+| Juros e preços | Reais | Reais | Reais |
+
+A família é fixa por enquanto: um adulto e uma criança, sem nomes reais. As necessidades dela aparecem nas compras e nos eventos.
+
+## O tempo
+
+Cada mês tem **4 semanas**.
+
+1. **Começo do mês:** entra o salário, vencem as contas fixas e o progresso é salvo.
+2. **Cada semana:** o jogador gasta a energia da semana em minijogos e tarefas; podem surgir eventos; as compras do mês podem ser feitas em qualquer semana.
+3. **Fim do mês:** balanço com o saldo, a saúde, o bem-estar e o que pesou em cada um; consequências para o mês seguinte.
+
+## Os medidores
+
+| Medidor | Sobe com | Desce com |
+|---|---|---|
+| Dinheiro (saldo, reserva e cartão) | Salário, trabalho extra, rendimento da reserva | Contas, compras, eventos, juros |
+| Saúde | Comida boa, cesta completa, melhorias da casa | Comida ultraprocessada, cesta incompleta |
+| Energia (por semana) | Saúde boa, cama boa | Cada minijogo ou tarefa |
+| Bem-estar | Lazer, férias, casa arrumada, refeição em família | Trabalho extra, dívida, coisa quebrada sem conserto |
+
+## Eventos
+
+Aparecem como balão sobre o mundo, com duas ou três escolhas; cada escolha mostra antes o custo e o efeito.
+
+- **Leves:** podem esperar e ficam como lembrete, mas pioram se esquecidos ("a geladeira está fazendo barulho": consertar agora custa pouco; depois pode estragar).
+- **Urgentes:** o jogo pausa até a escolha ("o carro quebrou", "promoção relâmpago", "remédio para a criança").
+
+A dificuldade define a frequência e a intensidade. O catálogo de eventos, com custos e fontes, fica no conteúdo.
+
+## A casa e o patrimônio
+
+- **Melhorias:** horta, fogão, mesa, cama, geladeira e outras (máquina de lavar, cortador de grama), à vista ou parceladas no cartão.
+- **Expansão de cômodos:** quarto separado, cozinha maior, varanda. Obras caras, boas para ensinar a juntar dinheiro.
+- **Desgaste:** cada eletrodoméstico e o carro têm vida útil; perto do fim surgem eventos de aviso. Consertar custa menos que trocar, até certo ponto.
+- **Carro:** opcional; ajuda em algumas tarefas, tem custo fixo e quebra.
+- **Equipamentos abrem possibilidades:** com o cortador de grama, aparece o trabalho de cortar a grama dos vizinhos.
+
+## Renda
+
+- Salário fixo, todo mês, definido pela dificuldade.
+- Trabalho extra em minijogos que dão dinheiro e custam energia e bem-estar.
+- Melhora de emprego (curso, promoção) como meta de longo prazo.
+
+## Metas
+
+O jogo não tem fim. Metas aparecem aos poucos, como conquistas, cada uma com uma pequena recompensa visual na casa: reserva de três meses de contas, cartão quitado, cozinha completa, primeiras férias, horta produzindo.
 
 ## Minijogos
 
-| Minijogo | Gênero | O que ensina | O que muda no mês |
+| Minijogo | Custa | Dá | O que ensina |
 |---|---|---|---|
-| Compras em cartões | Escolha em cartões, 2D | Comparar preço e grau de processamento | Comida e gasto do mês |
-| Corrida do carrinho | Corrida de kart, 3D | Promoções são táticas de venda | Comida e gasto do mês |
-| Corredor da feira | Corrida sem fim em três pistas | In natura em vez de ultraprocessado | Recupera saúde |
-| Jogo da memória | Pares de cartas | Grupos NOVA e preço por quilo | Recupera saúde ou dá desconto |
-| Tabuleiro de finanças | Tabuleiro com dados | Reserva de emergência e juros | Recupera dinheiro |
+| Compras em cartões | Dinheiro | Comida e saúde | Comparar preço e grau de processamento |
+| Corrida do carrinho | Dinheiro | Comida e saúde | Promoções são táticas de venda |
+| Corredor da feira | Energia | Saúde | In natura em vez de ultraprocessado |
+| Cortar a grama | Energia e saúde | Bem-estar (casa arrumada); nos vizinhos, com cortador, dinheiro | Renda extra custa tempo e cansaço |
+| Férias | Dinheiro | Bem-estar | Juntar dinheiro para um objetivo |
+| Jogo da memória | Energia | Saúde ou desconto | Grupos NOVA e preço por quilo |
+| Tabuleiro de finanças | Energia | Dinheiro | Reserva de emergência e juros |
 
 Na corrida do carrinho, os vilões são táticas de venda que perseguem o carrinho:
 
@@ -52,8 +104,8 @@ Na corrida do carrinho, os vilões são táticas de venda que perseguem o carrin
 | Jogo calmo, com rodadas mensais e consequências | É assim que a saúde financeira e a alimentar funcionam: uma escolha pesa no fim do mês, não na hora ([decisão 001](decisoes/001_2026-12-10_jogo_em_frentes.md)) |
 | Minijogos como módulos independentes, ligados ao mês por um contrato | Cada um pode ser feito, testado e revisado em paralelo sem quebrar os outros |
 | Cartão como no Brasil | Mês negativo vai ao rotativo (15% ao mês, Banco Central) por um mês; o que não couber vira parcelamento (9,5% ao mês, 12 parcelas); juros e encargos nunca passam de 100% da dívida original (Lei 14.690/2023). A reserva (rende 0,7% ao mês, como a poupança) cobre o negativo antes do cartão |
-| A casa | Cinco melhorias (horta, fogão, mesa, cama, geladeira) compradas com o que sobra, à vista só com saldo no momento da compra ou parceladas no cartão (cada compra é um plano próprio de 12 parcelas a 9,5% ao mês, com o teto de 100% dos encargos por dívida); as vantagens valem do mês seguinte em diante, com teto mensal. A lição é de dinheiro e aparece no mês 24: quem guarda e compra à vista termina com mais patrimônio e casa do que quem parcela tudo. O equilíbrio da saúde com as partidas de recuperação fica para a etapa 5 do núcleo |
-| Energia pela saúde | Saúde ruim, regular ou boa dá energia 60, 80 ou 100 no mês seguinte; cada partida de minijogo custa 20 |
+| A casa | Cinco melhorias (horta, fogão, mesa, cama, geladeira) compradas com o que sobra, à vista só com saldo no momento da compra ou parceladas no cartão (cada compra é um plano próprio de 12 parcelas a 9,5% ao mês, com o teto de 100% dos encargos por dívida); as vantagens valem do mês seguinte em diante, com teto mensal. A lição é de dinheiro e aparece no mês 24: quem guarda e compra à vista termina com mais patrimônio e casa do que quem parcela tudo. O equilíbrio da saúde: a recuperação só devolve o que o mês tirou e a cesta abaixo de 70% da referência tira saúde |
+| Energia pela saúde | Saúde ruim, regular ou boa dá energia 60, 80 ou 100 no mês seguinte; cada partida de minijogo custa 20 (passa a ser por semana com o mês em semanas, [decisão 002](decisoes/002_2026-12-10_fazendinha_2_5d.md)) |
 | Recuperação com limite por mês | O minijogo não pode compensar uma alimentação ou um gasto ruins sem esforço. No núcleo: ±10 de saúde por partida e ±20 por mês |
 | Teclado e toque | Precisa funcionar no celular |
 | Modelos 3D exportados em GLB, não gerados na hora | O navegador não precisa baixar o núcleo do Modelar nem montar a peça |
@@ -66,10 +118,16 @@ Na corrida do carrinho, os vilões são táticas de venda que perseguem o carrin
 | Saúde ruim não encerra o jogo | Ela tem consequência no mês seguinte; o jogo não pune com "game over" por comida |
 | Progresso salvo só no navegador | Sem servidor, sem conta e sem rastreamento |
 | Sem data nem prazo: o roadmap é feito inteiro | Decisão do autor; cada marco deixa o jogo apresentável |
+| Fazendinha 2.5D vista de cima, com a interface dentro do jogo | A primeira tela do mês parecia uma página de site; o autor quer uma tela de jogo limpa ([decisão 002](decisoes/002_2026-12-10_fazendinha_2_5d.md)) |
+| Estilo "ícone 3D" com acabamento adulto | Referência do autor (carrinho de plástico arredondado), com saturação moderada e superfície fosca para não ficar infantil; guia v2 do Modelar |
+| Jogo sem fim, com metas | Decisão do autor; as metas dão direção sem encerrar o jogo |
+| Juros e preços iguais em todas as dificuldades | São a parte que ensina; a dificuldade muda o aperto, não a regra |
+| Protótipo com formas simples antes das peças finais | Cada objeto do mundo é um encaixe com nome e medidas; a peça do Modelar entra no mesmo encaixe depois, sem mexer no resto |
 
 ## Experiência do jogador
 
-- **Primeiros minutos:** tutorial curto do mês e de cada minijogo na primeira vez.
+- **Primeiro mês:** ensina uma coisa por semana (compras, um minijogo de energia, um evento leve, o balanço e a reserva), pelo próprio mundo, com balões de dica.
+- **Som e música:** opcionais. O jogo funciona igual sem eles; o motor de som e o botão já existem, e cada evento sonoro é um gancho que pode ficar vazio.
 - **Acessibilidade:** pausa, som desligável, cores da escala NOVA seguras para daltônicos e opção de reduzir o movimento da câmera.
 - **Celular e navegador:** tela de carregamento e mensagem clara quando o navegador não tem WebGL; os minijogos em 2D funcionam mesmo assim.
 - **Conteúdo educativo:** as mensagens se apoiam no Guia Alimentar para a População Brasileira e em materiais de educação financeira do Banco Central, sem tom de sermão; os preços têm data de referência.
@@ -77,4 +135,5 @@ Na corrida do carrinho, os vilões são táticas de venda que perseguem o carrin
 ## Em aberto
 
 - Nome do jogo. "Corrida do Carrinho" passa a ser o nome de um minijogo.
+- Os números de cada dificuldade, do bem-estar, do desgaste e da renda extra: fechados no plano da etapa que precisa deles, com robôs jogadores.
 - As regras de cada minijogo: fechadas no plano da etapa que precisa delas, com critério de aceite. Renda e contas fixas estão no plano da etapa 2 do núcleo; juros, parcelamento, reserva e energia, no da etapa 3.
