@@ -1,14 +1,43 @@
 // Balanço do fim do mês: o que entrou, o que saiu, a saúde e o que mais pesou.
-// Recebe o mês de regras/mes.js e devolve um objeto novo (quem congela é o mês).
+// Recebe o mês de regras/mes.js e o fechamento (consequencias.js, fecharNegativo)
+// e devolve um objeto novo (quem congela é o mês).
+import { energiaPelaSaude } from "./consequencias.js";
 import { faixaDaSaude } from "./saude.js";
 
 /** Quantos resultados aparecem em "o que mais pesou". */
 export const MAXIMO_O_QUE_PESOU = 3;
 
-function situacaoDoSaldo(saldo) {
+/**
+ * "positivo", "zerado", "negativo" ou "coberto_pela_reserva": o mês fechou no
+ * vermelho, mas a reserva cobriu tudo e nada foi para o cartão.
+ */
+function situacaoDoSaldo(saldo, fechamento) {
   if (saldo > 0) return "positivo";
-  if (saldo < 0) return "negativo";
-  return "zerado";
+  if (saldo === 0) return "zerado";
+  return fechamento.foiParaOCartaoCentavos === 0 ? "coberto_pela_reserva" : "negativo";
+}
+
+/** Centavos em reais para o jogador: 123456 é "R$ 1.234,56". */
+export function emReais(centavos) {
+  const sinal = centavos < 0 ? "-" : "";
+  const absoluto = Math.abs(centavos);
+  const reais = String(Math.trunc(absoluto / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `${sinal}R$ ${reais},${String(absoluto % 100).padStart(2, "0")}`;
+}
+
+/** Uma frase que explica a situação do mês, inclusive quando a reserva foi usada. */
+function mensagemDaSituacao(situacao, saldo, fechamento) {
+  if (situacao === "positivo") return `O mês fechou com ${emReais(saldo)} de sobra.`;
+  if (situacao === "zerado") return "O mês fechou zerado: tudo o que entrou saiu.";
+  const vermelho = `O mês fechou ${emReais(-saldo)} no vermelho`;
+  const cartao = `${emReais(fechamento.foiParaOCartaoCentavos)} foram para o cartão, que cobra juros no mês que vem.`;
+  if (situacao === "coberto_pela_reserva") {
+    return `${vermelho} e a reserva de emergência cobriu tudo: nada foi para o cartão. Sobram ${emReais(fechamento.reservaFinalCentavos)} na reserva.`;
+  }
+  if (fechamento.reservaCobriuCentavos > 0) {
+    return `${vermelho}. A reserva de emergência cobriu ${emReais(fechamento.reservaCobriuCentavos)} e ${cartao}`;
+  }
+  return `${vermelho} e ${cartao}`;
 }
 
 /** Até três resultados com maior efeito absoluto; empate fica na ordem jogada. */
@@ -21,8 +50,10 @@ function maioresEfeitos(resultados, campo, nomeDoValor) {
     .map(({ r }) => ({ minijogo: r.minijogo, resumo: r.resumo, [nomeDoValor]: r[campo] }));
 }
 
-export function montarBalanco(mes) {
+export function montarBalanco(mes, fechamento) {
+  const situacao = situacaoDoSaldo(mes.saldoCentavos, fechamento);
   const variacoes = mes.resultados.map((r) => r.variacaoDinheiroCentavos);
+  const somaDoTipo = (tipo) => mes.lancamentos.filter((l) => l.tipo === tipo).reduce((soma, l) => soma + l.valorCentavos, 0);
   return {
     mes: mes.mes,
     semente: mes.semente,
@@ -30,16 +61,38 @@ export function montarBalanco(mes) {
     rendaCentavos: mes.renda.valorCentavos,
     contas: mes.contas.map(({ nome, valorCentavos }) => ({ nome, valorCentavos })),
     contasCentavos: mes.contas.reduce((soma, c) => soma + c.valorCentavos, 0),
+    jurosCartaoCentavos: mes.jurosCartaoCentavos,
+    faturaCartaoCentavos: mes.faturaCartaoCentavos,
+    jurosParceladoCentavos: mes.jurosParceladoCentavos,
+    parcelaPagaCentavos: mes.parcelaPagaCentavos,
+    pagoAoCartaoCentavos: mes.pagoAoCartaoCentavos,
+    parceladoNoMesCentavos: mes.parceladoNoMesCentavos,
+    parceladoCentavos: mes.parceladoCentavos,
+    parcelaCentavos: mes.parcelaCentavos,
+    dividaOriginalCentavos: mes.dividaOriginalCentavos,
+    encargosCartaoCentavos: mes.encargosCartaoCentavos,
     gastosCentavos: variacoes.filter((v) => v < 0).reduce((soma, v) => soma + v, 0),
     ganhosCentavos: variacoes.filter((v) => v > 0).reduce((soma, v) => soma + v, 0),
     saldoFinalCentavos: mes.saldoCentavos,
-    situacao: situacaoDoSaldo(mes.saldoCentavos),
+    situacao,
+    mensagemSituacao: mensagemDaSituacao(situacao, mes.saldoCentavos, fechamento),
+    reservaInicialCentavos: mes.reservaInicialCentavos,
+    rendimentoReservaCentavos: mes.rendimentoReservaCentavos,
+    guardadoNaReservaCentavos: mes.guardadoNaReservaCentavos,
+    imprevistosCentavos: somaDoTipo("imprevisto"),
+    reservaCobriuCentavos: fechamento.reservaCobriuCentavos,
+    foiParaOCartaoCentavos: fechamento.foiParaOCartaoCentavos,
+    reservaFinalCentavos: fechamento.reservaFinalCentavos,
+    saldoSeguinteCentavos: fechamento.saldoSeguinteCentavos,
+    patrimonioCentavos:
+      fechamento.saldoSeguinteCentavos + fechamento.reservaFinalCentavos - fechamento.foiParaOCartaoCentavos - mes.parceladoCentavos,
     saudeInicial: mes.saudeInicial,
     saudeFinal: mes.saude,
     faixaSaude: faixaDaSaude(mes.saude),
     variacaoSaudeDoMes: mes.variacaoSaudeDoMes,
     saudeCortadaPeloTeto: mes.resultados.reduce((soma, r) => soma + r.variacaoSaude, 0) - mes.variacaoSaudeDoMes,
     energia: mes.energia,
+    energiaDoProximoMes: energiaPelaSaude(mes.saude),
     oQuePesou: {
       dinheiro: maioresEfeitos(mes.resultados, "variacaoDinheiroCentavos", "valorCentavos"),
       saude: maioresEfeitos(mes.resultados, "variacaoSaude", "variacao"),

@@ -1,5 +1,6 @@
 // Núcleo 2, critérios 2 (Início do mês), 3 (Estado para o minijogo),
-// 4 (Resultado aplicado), 8 (Mês seguinte) e 9 (Regras puras e reproduzíveis).
+// 4 (Resultado aplicado), 8 (Mês seguinte) e 9 (Regras puras e reproduzíveis);
+// núcleo 3, critérios 8 (Energia pela saúde) e 9 (o que a etapa 2 garantiu continua).
 import { describe, expect, it } from "vitest";
 import { LIMITE_VARIACAO_SAUDE_MES, VERSAO_CONTRATO, validarEstadoDoMes } from "../contrato/index.js";
 import { aplicarResultado, estadoParaMinijogo, fecharMes, iniciarMes, iniciarPartida, inicioDoProximoMes } from "../regras/mes.js";
@@ -8,7 +9,23 @@ import { VALORES_DO_MES, totalContasCentavos } from "../regras/valores_do_mes.js
 const RENDA = VALORES_DO_MES.renda.valorCentavos;
 const CONTAS = totalContasCentavos(VALORES_DO_MES);
 
-const inicio = (mudanca = {}) => ({ mes: 1, semente: 2026, saldoCentavos: 5000, saude: 60, energia: 100, ...mudanca });
+/** Início do mês; sem dizer o contrário, a dívida original é a dívida que está no cartão. */
+function inicio(mudanca = {}) {
+  const base = {
+    mes: 1,
+    semente: 2026,
+    saldoCentavos: 5000,
+    saude: 60,
+    energia: 100,
+    reservaCentavos: 0,
+    dividaCartaoCentavos: 0,
+    parceladoCentavos: 0,
+    parcelaCentavos: 0,
+    encargosCartaoCentavos: 0,
+    ...mudanca,
+  };
+  return { dividaOriginalCentavos: base.dividaCartaoCentavos + base.parceladoCentavos, ...base };
+}
 
 const resultado = (mudanca = {}) => ({
   minijogo: "compras-em-cartoes",
@@ -43,8 +60,9 @@ describe("início do mês", () => {
     expect(lancamentos.every((l) => Number.isSafeInteger(l.valorCentavos))).toBe(true);
   });
 
-  it("um saldo anterior negativo continua negativo antes da renda", () => {
-    expect(iniciarMes(inicio({ saldoCentavos: -80000 })).saldoCentavos).toBe(-80000 + RENDA - CONTAS);
+  it("saldo anterior negativo é recusado: dívida entra como dívida do cartão, que paga juros", () => {
+    expect(() => iniciarMes(inicio({ saldoCentavos: -80000 }))).toThrow("inicioDoMes.saldoCentavos");
+    expect(iniciarMes(inicio({ saldoCentavos: 0, dividaCartaoCentavos: 80000 })).jurosCartaoCentavos).toBe(12000);
   });
 
   it("recusa um início em que a renda levaria o saldo a um número inexato", () => {
@@ -64,8 +82,20 @@ describe("início do mês", () => {
     expect(() => iniciarMes(inicio(), { ...VALORES_DO_MES, ...mudanca })).toThrow(campo);
   });
 
-  it("a partida começa no mês 1, sem saldo, com saúde 60 e energia 100", () => {
-    expect(iniciarPartida({ semente: 7 })).toEqual({ mes: 1, semente: 7, saldoCentavos: 0, saude: 60, energia: 100 });
+  it("a partida começa no mês 1, sem saldo, reserva nem dívida, com saúde 60 e energia 100", () => {
+    expect(iniciarPartida({ semente: 7 })).toEqual({
+      mes: 1,
+      semente: 7,
+      saldoCentavos: 0,
+      saude: 60,
+      energia: 100,
+      reservaCentavos: 0,
+      dividaCartaoCentavos: 0,
+      parceladoCentavos: 0,
+      parcelaCentavos: 0,
+      dividaOriginalCentavos: 0,
+      encargosCartaoCentavos: 0,
+    });
   });
 
   it.each([
@@ -219,13 +249,25 @@ describe("mês fechado e resultado repetido", () => {
 });
 
 describe("mês seguinte", () => {
-  it("herda o saldo final, a saúde final e a energia, com o mês mais um", () => {
+  it("herda o saldo final, a saúde final, a reserva e a dívida, com o mês mais um; a energia vem da saúde", () => {
     const mes = aplicar(iniciarMes(inicio({ mes: 4, energia: 37 })), resultado());
     const proximo = inicioDoProximoMes(fecharMes(mes));
-    expect(proximo).toEqual({ mes: 5, semente: 2026, saldoCentavos: mes.saldoCentavos, saude: 64, energia: 37 });
+    expect(proximo).toEqual({
+      mes: 5,
+      semente: 2026,
+      saldoCentavos: mes.saldoCentavos,
+      saude: 64,
+      energia: 80,
+      reservaCentavos: 0,
+      dividaCartaoCentavos: 0,
+      parceladoCentavos: 0,
+      parcelaCentavos: 0,
+      dividaOriginalCentavos: 0,
+      encargosCartaoCentavos: 0,
+    });
   });
 
-  it("saldo negativo e saúde 0 não encerram o jogo", () => {
+  it("fechar negativo todo mês (dívida no cartão) e saúde 0 não encerram o jogo", () => {
     let mes = iniciarMes(inicio({ saude: 5 }));
     for (let i = 0; i < 12; i += 1) {
       mes = aplicar(mes, resultado({ variacaoDinheiroCentavos: -300000, variacaoSaude: -10 }));
@@ -233,7 +275,9 @@ describe("mês seguinte", () => {
     }
     expect(mes.mes).toBe(13);
     expect(mes.saude).toBe(0);
-    expect(mes.saldoCentavos).toBeLessThan(0);
+    expect(mes.saldoCentavos).toBe(0);
+    expect(mes.parceladoCentavos).toBeGreaterThan(0);
+    expect(mes.energia).toBe(60);
     expect(validarEstadoDoMes(estadoParaMinijogo(mes)).ok).toBe(true);
   });
 });
