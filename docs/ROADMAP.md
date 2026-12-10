@@ -168,6 +168,7 @@ Decisões de escopo e de ordem (o que fazer e quando). As decisões técnicas (c
 - Exportar as notas e apagar todos os dados pela interface.
 - Limite de tamanho no envio da foto do QR Code e CI também no Python 3.13.
 - Verificar a leitura de SP, PR e MG com notas reais (depende de notas do autor; o código já trata o link de SP).
+- Jogo educativo 3D sobre saúde financeira e alimentar, na branch `jogo`, publicado no GitHub Pages e fora do pacote de entrega; planejamento e fases no `docs/ROADMAP.md` daquela branch. Ao final, um botão no fim deste README.
 
 ---
 
