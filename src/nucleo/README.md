@@ -59,7 +59,7 @@ Faixas de saúde: 0 a 39 ruim, 40 a 69 regular, 70 a 100 boa. Tudo o que as regr
 
 ## As consequências
 
-Regras puras em `regras/consequencias.js`, valores com fonte em `regras/valores_das_consequencias.js` e no [plano da etapa 3](planos/2026-12-10_etapa-3_consequencias.md). Taxas em pontos-base (1500 é 15%) e contas só com inteiros.
+Regras puras em `regras/consequencias.js`, valores com fonte em `regras/valores_das_consequencias.js` e no [plano da etapa 3](planos/concluidos/2026-12-10_etapa-3_consequencias.md). Taxas em pontos-base (1500 é 15%) e contas só com inteiros.
 
 | Consequência | Regra |
 |---|---|

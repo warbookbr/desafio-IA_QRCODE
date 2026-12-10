@@ -5,7 +5,7 @@
 // e o custo dela vem mais de preço real que de estimativa. Revisão do PR #10,
 // achados 4, 6 e 10.
 import { describe, expect, it } from "vitest";
-import { COMPRAS_PLANEJADAS_CENTAVOS } from "../../nucleo/robos/robos_do_mes.js";
+import { COMPRAS_PLANEJADAS_CENTAVOS } from "../../nucleo/regras/valores_do_mes.js";
 import { VALORES_DO_MES, totalContasCentavos } from "../../nucleo/regras/valores_do_mes.js";
 import dadosDaCesta from "../dados/cesta_referencia.json";
 import dadosDosPrecos from "../dados/precos.json";

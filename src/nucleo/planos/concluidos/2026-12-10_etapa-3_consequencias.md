@@ -1,6 +1,6 @@
 # Plano: Núcleo, etapa 3: consequências
 
-**Status:** Em andamento
+**Status:** Concluído (PR #11)
 **Frente:** Núcleo · **Etapa:** 3
 
 ## Objetivo
