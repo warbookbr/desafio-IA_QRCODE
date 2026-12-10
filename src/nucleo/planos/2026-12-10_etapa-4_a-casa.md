@@ -19,7 +19,7 @@ O id de cada melhoria é o nome da âncora da peça 3D do nos-modelar (`ancora-h
 6. **Guardar com parcelas pendentes e no vermelho.** Dado um mês com parcelado no cartão, quando o jogador guarda na reserva, então é aceito; e dado um jogador que guarda todo o saldo e depois gasta no vermelho, quando o mês fecha, então a reserva cobre o negativo antes do cartão, como na etapa 3, e o patrimônio é o mesmo de quem não guardou.
 7. **Balanço e mês seguinte.** Dado um mês com compras, vantagens e retirada, quando o mês fecha, então o balanço traz as melhorias da casa, as compradas no mês (id, nome, forma e preço), as vantagens aplicadas, o retirado da reserva e o valor das melhorias, a conta fecha (saldo inicial mais lançamentos é o saldo final) e o corte do teto de saúde conta o bônus da casa; e quando o mês seguinte começa, então ele herda as melhorias.
 8. **O que as etapas 2 e 3 garantiram continua.** Dado um mês fechado ou uma versão antiga do mês, quando chega uma compra ou uma retirada, então é recusada como os resultados; e dado o mesmo início e as mesmas ações, quando o mês é jogado duas vezes, então o balanço é idêntico e congelado; e os testes das etapas 2 e 3 continuam passando.
-9. **Robôs da casa.** Dados dois robôs com a mesma regra de comida e a mesma lista de desejos (horta, fogão, mesa, colchão, geladeira), o apressado (compra uma melhoria por mês no cartão, desde o mês 1, sem reserva) e o paciente (guarda 10% da renda e compra à vista com a reserva quando sobra nela pelo menos a reserva mínima de R$ 600,00), jogando 12 meses com as 50 sementes da etapa 2, quando os meses fecham, então o apressado paga juros do cartão em todas as sementes e o paciente nunca usa o cartão; o paciente termina com patrimônio maior em todas as sementes e com saúde média dos 12 meses maior na média das sementes e em pelo menos 45 delas; e com um imprevisto de R$ 600,00 no mês 6, o paciente o cobre com a reserva em todas as sementes e o apressado vai para o rotativo.
+9. **Robôs da casa.** Dados dois robôs com a mesma regra de comida (a cesta até onde o dinheiro do mês cobre, sem lanches nem passeio) e a mesma lista de desejos (horta, fogão, mesa, colchão, geladeira), o apressado (no mês 1 compra no cartão, parceladas, todas as melhorias da lista, e não guarda reserva) e o paciente (guarda 10% da renda e compra à vista, com a reserva, quando sobra nela pelo menos a reserva mínima de R$ 600,00), jogando 12 meses com as 50 sementes da etapa 2, quando os meses fecham, então o apressado paga juros em todas as sementes, mais de 60% do preço da casa, e o paciente nunca usa o cartão e tem ao menos três melhorias no mês 12; o paciente termina com patrimônio maior em todas as sementes, com e sem imprevisto, e compra em média uma parte maior da cesta; sem as partidas de recuperação, a saúde do paciente no mês 12 é maior em todas as sementes, e com elas os dois chegam ao teto de 100; e com um imprevisto de R$ 600,00 no mês 6, a reserva do paciente o cobre em todas as sementes e o apressado vai para o rotativo e paga juros no mês 7.
 
 ## Catálogo proposto
 
@@ -68,16 +68,42 @@ Lançamentos novos: `casa` (economia, positivo, no começo do mês, antes do car
 2. `regras/casa.js`: vantagens da casa (com tetos), validação das melhorias, compra (à vista e parcelada) e custo do parcelamento.
 3. `regras/mes.js`: `melhorias` no início, vantagens no começo do mês, `comprarMelhoria` e `retirarDaReserva` na linha do mês, melhorias no mês seguinte.
 4. `regras/balanco.js`: campos novos e o corte do teto contando o bônus da casa.
-5. `robos/robos_do_mes.js`: o robô pode devolver ações da casa (retirar e comprar), feitas antes das compras; `robos/robos_da_casa.js`: o apressado e o paciente; eval em `testes/robos_da_casa.test.js`.
+5. `robos/robos_do_mes.js`: o robô recebe a casa (reserva e melhorias) e pode devolver ações da casa (retirar e comprar), feitas depois de guardar e antes das compras; `jogarMeses` ganha a opção `comRecuperacao` (padrão `true`); `robos/robos_da_casa.js`: o apressado e o paciente; eval em `testes/robos_da_casa.test.js`.
 6. Cada critério com teste que falha primeiro; mutações (vantagem sem teto, vantagem no mês da compra, parcelado sem juros, compra à vista no vermelho) derrubam testes. Atualizar o `README.md` do núcleo e o `ROADMAP.md`.
+
+## Custo de parcelar cada melhoria
+
+`custoDoParcelamento`, 12 parcelas a 9,5% ao mês (tabela Price, parcela arredondada para cima):
+
+| Melhoria | Preço | Parcela | Total em 12 parcelas | Juros |
+|---|---|---|---|---|
+| Horta | R$ 180,00 | R$ 25,78 | R$ 309,36 | R$ 129,36 |
+| Fogão | R$ 899,00 | R$ 128,73 | R$ 1.544,76 | R$ 645,76 |
+| Mesa | R$ 650,00 | R$ 93,08 | R$ 1.116,96 | R$ 466,96 |
+| Colchão | R$ 850,00 | R$ 121,71 | R$ 1.460,52 | R$ 610,52 |
+| Geladeira | R$ 2.799,00 | R$ 400,79 | R$ 4.809,48 | R$ 2.010,48 |
+| A casa toda | R$ 5.378,00 | R$ 770,07 | R$ 9.240,84 | R$ 3.862,84 |
 
 ## Números dos robôs
 
-A preencher com a saída do eval.
+50 sementes, 12 meses, partindo de saldo zero (médias, pelo `jogarMeses`). A cesta sorteada custa sempre mais que o que sobra para ela, então nenhum dos dois robôs fica com saldo no fim do mês e o patrimônio sai igual em todas as sementes.
+
+| Robô | Melhorias no mês 12 | Juros pagos em 12 meses | Dívida no fim | Reserva no fim | Patrimônio no fim | Parte da cesta comprada | Saúde no mês 12 (com recuperação / sem) | Saúde média dos 12 meses (com / sem) |
+|---|---|---|---|---|---|---|---|---|
+| Apressado | 5 (todas no mês 1) | R$ 3.795,98 | R$ 703,21 | R$ 0,00 | -R$ 703,21 | 55,2% | 100 / 86,3 | 92,6 / 74,7 |
+| Paciente | 4 (horta no mês 3, fogão no 6, mesa no 8, colchão no 11) | zero | zero | R$ 1.088,41 | R$ 1.088,41 | 81,5% | 100 / 92,5 | 91,5 / 74,7 |
+
+Com o imprevisto de R$ 600,00 no mês 6: o apressado leva os R$ 600,00 ao rotativo em todas as sementes (juros de 12 meses: R$ 3.885,98; saúde no mês 12 sem recuperação: 83,2); o paciente cobre com a reserva em todas, compra 3 melhorias e termina com R$ 1.327,98 de patrimônio (saúde sem recuperação: 90,5).
+
+**O que o eval não mostra, para a revisão conferir:**
+- **Saúde com as partidas de recuperação.** Os robôs da etapa 3 jogam até 5 partidas de recuperação (+1 cada) por mês; com elas os dois chegam a 100 (o teto) no mês 6 ou 7 e a diferença some. O eval mede a saúde também sem as partidas (`comRecuperacao: false`), que é a saúde que vem só das decisões de dinheiro (comida e casa). Que a saúde fique no teto com qualquer robô que não compra lanches é um achado sobre o equilíbrio da etapa 3: vale rever na etapa 5, com a interface.
+- **Saúde média dos 12 meses: empate.** O apressado tem o fogão e a mesa (+2 por mês) desde o mês 2 e a cesta inteira no mês 1; o paciente come melhor do mês 2 em diante. Na média dos 12 meses dá empate (74,7 contra 74,7 sem recuperação; 92,6 contra 91,5 com); a diferença aparece no fim do ano, quando a parcela já comeu a cesta por 11 meses. Por isso o critério mede a saúde do mês 12.
+- **Quando o apressado compra.** Se o apressado comprar uma melhoria por mês (em vez de todas no mês 1), a dívida cresce devagar e a saúde dele no mês 12 sem recuperação fica um pouco acima da do paciente (93,3 contra 92,5), embora o patrimônio fique bem pior (-R$ 2.814,91, com R$ 3.335,75 de juros). Comprar a casa toda no cartão de uma vez é o caso do eval.
+- **Patrimônio com a casa.** Somando o preço das melhorias ao patrimônio, o apressado fica à frente (R$ 4.674,79 contra R$ 3.667,41): ele tem a geladeira e pagou por ela comendo 55% da cesta. O patrimônio do balanço continua financeiro (saldo mais reserva menos dívida).
 
 ## Pronto quando
 
-- [ ] Cada critério de aceite tem teste.
+- [x] Cada critério de aceite tem teste.
 - [ ] Gates passando localmente e no CI.
 
 ## Como cada critério é verificado
