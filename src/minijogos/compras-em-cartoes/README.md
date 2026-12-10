@@ -39,6 +39,8 @@ Regras puras em `regras/`, valores e motivos no [plano da etapa 1](planos/conclu
 | `regras/necessidades.js` | Catálogo das 11 necessidades: 3 cartões (produto e quantidade), o destaque, se é estocável e o papel do cartão natural; nível de processamento por grupo NOVA |
 | `regras/lista.js` | Lista sorteada com a semente (itens, cartões com preço, custo e preço por unidade levada, destaque, armadilhas e promoções boas) e orçamento sugerido |
 | `regras/partida.js` | Partida: cria pelo estado do mês, registra escolhas, avalia (gasto, estouro, saúde, estrelas) e monta o resultado do contrato |
+| `regras/tela.js` | Estado da tela: item atual, foco com volta nas pontas, escolha ou pulo, fim, painel de gasto e orçamento e a lista com o que já foi escolhido |
+| `regras/rotulos.js` | Textos de cada cartão (nome, quanto leva, preço no caixa, promoção, por unidade, pela lista e nome acessível), das estrelas e dos critérios |
 | `regras/explicacoes.js` | Frase curta de cada escolha (grupo NOVA, conta da promoção, cartão mais barato do mesmo nível) e formato em reais |
 | `robos/robos_compras.js` | Robôs jogadores (promoção, comparador, evita promoção e aleatório), `jogarComRobo` e `jogarComEstrategia` |
 | `robos/eval.js` | Eval do minijogo para o executor dos evals: `avaliar({ semente })` e `metricasDosJogos`, com as métricas dos robôs em 200 sementes |
@@ -47,5 +49,6 @@ Regras puras em `regras/`, valores e motivos no [plano da etapa 1](planos/conclu
 | `testes/promocao.test.js` | Armadilhas e promoções boas, conta em centavos, também no resultado |
 | `testes/partida.test.js` | Resultado válido pelo contrato, saúde, estrelas, estouro do orçamento e regras puras |
 | `testes/explicacoes.test.js` | Explicação de cada escolha e formato em reais |
+| `testes/tela.test.js` | Estado da tela (foco, escolha, fim, regras puras), painel e textos dos cartões |
 | `testes/robos.test.js` | Robôs com limites fixos em 200 sementes, robôs de controle e o `robos/eval.js` (valores e limites que falham) |
 | `planos/` | Planos das etapas; os concluídos vão para `planos/concluidos/` |
