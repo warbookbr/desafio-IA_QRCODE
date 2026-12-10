@@ -106,6 +106,11 @@ describe("estado para o minijogo", () => {
 });
 
 describe("resultado aplicado", () => {
+  it("o estado entregue ao minijogo seguinte já traz o saldo e a saúde depois do resultado", () => {
+    const mes = aplicar(iniciarMes(inicio({ saude: 50, energia: 42 })), resultado({ variacaoDinheiroCentavos: -12345, variacaoSaude: -7 }));
+    expect(estadoParaMinijogo(mes)).toMatchObject({ saldoCentavos: 5000 + RENDA - CONTAS - 12345, saude: 43, energia: 42 });
+  });
+
   it("muda o saldo pela variação de dinheiro e a saúde pela variação de saúde", () => {
     const mes = aplicar(iniciarMes(inicio()), resultado(), resultado({ variacaoDinheiroCentavos: 3000, variacaoSaude: -2 }));
     expect(mes.saldoCentavos).toBe(5000 + RENDA - CONTAS - 45000 + 3000);
@@ -146,9 +151,9 @@ describe("resultado aplicado", () => {
 
 describe("mês seguinte", () => {
   it("herda o saldo final, a saúde final e a energia, com o mês mais um", () => {
-    const mes = aplicar(iniciarMes(inicio({ mes: 4 })), resultado());
+    const mes = aplicar(iniciarMes(inicio({ mes: 4, energia: 37 })), resultado());
     const proximo = inicioDoProximoMes(fecharMes(mes));
-    expect(proximo).toEqual({ mes: 5, semente: 2026, saldoCentavos: mes.saldoCentavos, saude: 64, energia: 100 });
+    expect(proximo).toEqual({ mes: 5, semente: 2026, saldoCentavos: mes.saldoCentavos, saude: 64, energia: 37 });
   });
 
   it("saldo negativo e saúde 0 não encerram o jogo", () => {
@@ -183,6 +188,14 @@ describe("regras puras e reproduzíveis", () => {
     expect(r).toEqual(resultado());
     expect(mes.resultados).toHaveLength(0);
     expect(Object.isFrozen(depois.resultados[0])).toBe(true);
-    expect(Object.isFrozen(fecharMes(depois))).toBe(true);
+    const balanco = fecharMes(depois);
+    for (const parte of [balanco, balanco.lancamentos, balanco.lancamentos[0], balanco.contas, balanco.contas[0], balanco.oQuePesou]) {
+      expect(Object.isFrozen(parte)).toBe(true);
+    }
+    for (const parte of [balanco.oQuePesou.dinheiro, balanco.oQuePesou.dinheiro[0], balanco.oQuePesou.saude, balanco.resumos]) {
+      expect(Object.isFrozen(parte)).toBe(true);
+    }
+    expect(Object.isFrozen(iniciarPartida({ semente: 3 }))).toBe(true);
+    expect(Object.isFrozen(inicioDoProximoMes(balanco))).toBe(true);
   });
 });
