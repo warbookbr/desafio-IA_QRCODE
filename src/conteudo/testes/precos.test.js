@@ -127,27 +127,47 @@ describe("validarPrecos: arredondado e com data (critério 3)", () => {
   });
 });
 
-// Valor da fonte para a unidade de venda, em centavos (pode ter fração quando
-// vem de preço por kg ou de uma média). O preço do arquivo tem de ser este valor
-// arredondado. Notas reais: as do RS (novembro e dezembro de 2026) e a de Goiás
-// (tests/fixtures/ da branch main). DIEESE: preço médio de novembro de 2026,
-// média simples das capitais pesquisadas (ver o plano da etapa 2).
-const VALOR_DA_FONTE = {
+// Valor da fonte de cada preço, em centavos, como está escrito na descrição da
+// origem, e o fator que leva à unidade de venda (5 para o pacote de 5 kg de
+// arroz com o preço do kg; 1000/150 para a peça de 150 g de muçarela levada ao
+// kg). O preço do arquivo é valor × fator arredondado, e a descrição traz o
+// valor em reais (revisão do PR #10, achado 8). Notas reais: as do RS
+// (novembro e dezembro de 2026) e a de Goiás (tests/fixtures/ da branch main).
+// DIEESE: preço médio de novembro de 2026, média simples das capitais
+// pesquisadas (ver o plano da etapa 2). Entre as estimativas, só a que tem conta.
+const FONTE = {
   nota_real: {
-    laranja: 514, manga: 823, morango: 1199, ovos: 1129, coxa_de_frango: 1185, erva_mate: 869,
-    doce_de_leite: 1380, pao_caseiro_de_milho: 1638, refrigerante: 988, bala_de_goma: 674, mortadela: 710,
-    pizza_congelada: 2289, agua_sanitaria: 535,
-    pepino: 599, queijo_mucarela: (839 * 1000) / 150, mistura_para_bolo: 999, detergente: 279,
-    sabao_liquido: 2379, papel_higienico: 1399, papel_aluminio: 589,
+    laranja: [514], manga: [823], morango: [1199], ovos: [1129], coxa_de_frango: [1185], erva_mate: [869],
+    doce_de_leite: [1380], pao_caseiro_de_milho: [1638], refrigerante: [988], bala_de_goma: [674], mortadela: [710],
+    pizza_congelada: [2289], agua_sanitaria: [535],
+    pepino: [599], queijo_mucarela: [839, 1000 / 150], mistura_para_bolo: [999], detergente: [279],
+    sabao_liquido: [2379], papel_higienico: [1399], papel_aluminio: [589],
   },
   dieese: {
-    batata: 764, tomate: 1661, patinho: 5119, arroz_branco: 532 * 5, farinha_de_trigo: 459,
-    farinha_de_mandioca: 738 / 2, leite: 712, cafe: 5575 / 2, acucar: 364 * 2, oleo_de_soja: 850,
-    manteiga: 6103 / 5,
+    batata: [764], tomate: [1661], patinho: [5119], arroz_branco: [532, 5], farinha_de_trigo: [459],
+    farinha_de_mandioca: [738, 1 / 2], leite: [712], cafe: [5575, 1 / 2], acucar: [364, 2], oleo_de_soja: [850],
+    manteiga: [6103, 1 / 5],
   },
+  estimativa: { banana: [937, 1 / 1.8] },
 };
+const TIPOS_COM_FONTE = new Set(["nota_real", "dieese"]);
 
-describe("arquivo de preços: origem de cada preço (critério 4)", () => {
+const emReais = (centavos) => `R$ ${(centavos / 100).toFixed(2).replace(".", ",")}`;
+
+/** Problemas da origem de um preço contra a tabela de fontes do teste. */
+function problemasDaOrigem(preco, fontes = FONTE) {
+  const fonte = fontes[preco.origem.tipo]?.[preco.id];
+  if (!fonte) return TIPOS_COM_FONTE.has(preco.origem.tipo) ? [`${preco.id}: sem valor de fonte no teste`] : [];
+  const [valor, fator = 1] = fonte;
+  const problemas = [];
+  if (preco.precoCentavos !== arredondarPreco(valor * fator)) {
+    problemas.push(`${preco.id}: ${preco.precoCentavos} não é ${valor} × ${fator} arredondado`);
+  }
+  if (!preco.origem.descricao.includes(emReais(valor))) problemas.push(`${preco.id}: a descrição não traz ${emReais(valor)}`);
+  return problemas;
+}
+
+describe("arquivo de preços: origem de cada preço (critérios 4 e 8 da revisão)", () => {
   const { precos } = dadosDosPrecos;
 
   it("passa na validação com os produtos reais", () => {
@@ -155,18 +175,22 @@ describe("arquivo de preços: origem de cada preço (critério 4)", () => {
     expect(validacao.ok, validacao.ok ? "" : validacao.erros.join("\n")).toBe(true);
   });
 
-  it("todo preço de nota real ou do DIEESE é o valor da fonte arredondado", () => {
-    for (const preco of precos) {
-      const valores = VALOR_DA_FONTE[preco.origem.tipo];
-      if (!valores) continue;
-      expect(valores, `${preco.id}: sem valor de fonte no teste`).toHaveProperty(preco.id);
-      expect(preco.precoCentavos, preco.id).toBe(arredondarPreco(valores[preco.id]));
-    }
+  it("todo preço com fonte é o valor da fonte arredondado, e a descrição traz esse valor", () => {
+    expect(precos.flatMap((preco) => problemasDaOrigem(preco))).toEqual([]);
+  });
+
+  it("pega a descrição que não acompanhou o preço (cenário da revisão)", () => {
+    const laranja = precos.find((preco) => preco.id === "laranja");
+    const fontes = { ...FONTE, nota_real: { ...FONTE.nota_real, laranja: [600] } };
+    expect(problemasDaOrigem({ ...laranja, precoCentavos: 600 }, fontes)).toEqual(["laranja: a descrição não traz R$ 6,00"]);
+    expect(problemasDaOrigem({ ...laranja, precoCentavos: 600 })).toEqual(["laranja: 600 não é 514 × 1 arredondado"]);
+    const semFonte = { ...laranja, id: "uva" };
+    expect(problemasDaOrigem(semFonte)).toEqual(["uva: sem valor de fonte no teste"]);
   });
 
   it("os valores de fonte do teste batem com o tipo de origem do arquivo", () => {
     const tipoDe = Object.fromEntries(precos.map((preco) => [preco.id, preco.origem.tipo]));
-    for (const [tipo, valores] of Object.entries(VALOR_DA_FONTE)) {
+    for (const [tipo, valores] of Object.entries(FONTE)) {
       for (const id of Object.keys(valores)) expect(tipoDe[id], id).toBe(tipo);
     }
   });
