@@ -13,7 +13,9 @@
 //    COLOR_0, a cor final de cada vértice (fator vezes cor do vértice) estão na
 //    paleta (src/compartilhado/visual/paleta.json), com a tolerância de
 //    src/compartilhado/visual/regras/cores.js. O atributo NORMAL é opcional.
-// 4. Sem imagem nem textura.
+// 4. Sem imagem nem textura, e sem buffer externo: a peça é um GLB só. Fora os
+//    GLB do manifesto, o manifesto.json e .gitkeep, nenhum arquivo, em nenhum
+//    nível da pasta.
 // 5. O manifesto bate com o arquivo: triângulos, KB (2 casas), o conjunto de
 //    cores usadas e o conjunto de nós "ancora-*".
 // Uso: node tools/verificar_modelos.mjs [pasta]   (padrão: public/modelos)
@@ -34,6 +36,16 @@ const LEITORES = {
   5121: { bytes: 1, ler: (v, o) => v.getUint8(o) / 255 },
   5123: { bytes: 2, ler: (v, o) => v.getUint16(o, true) / 65535 },
 };
+
+/** Todos os arquivos da pasta, em qualquer nível, relativos a ela e com "/", em ordem. */
+function listarArquivos(pasta, prefixo = "") {
+  return readdirSync(join(pasta, prefixo), { withFileTypes: true })
+    .flatMap((entrada) => {
+      const caminho = prefixo ? `${prefixo}/${entrada.name}` : entrada.name;
+      return entrada.isDirectory() ? listarArquivos(pasta, caminho) : [caminho];
+    })
+    .sort();
+}
 
 const emKb = (bytes) => bytes / 1024;
 const kbTexto = (kb) => `${kb.toFixed(2)} KB`;
@@ -99,6 +111,11 @@ function coresDoAcessor(json, bin, indice) {
 function problemasDoConteudo(json, bin) {
   const problemas = [];
   const cores = new Set();
+  for (const buffer of json.buffers ?? []) {
+    if (buffer.uri !== undefined) {
+      problemas.push(`usa buffer externo (uri "${String(buffer.uri).slice(0, 60)}"); a peça precisa ser um GLB só, com tudo dentro`);
+    }
+  }
   const temTextura =
     (json.images?.length ?? 0) > 0 ||
     (json.textures?.length ?? 0) > 0 ||
@@ -193,7 +210,14 @@ function problemasDaEntrada(entrada) {
  */
 export function verificarModelos(pasta, { orcamento = orcamentoPadrao } = {}) {
   const problemas = [];
-  const glbs = existsSync(pasta) ? readdirSync(pasta).filter((nome) => nome.toLowerCase().endsWith(".glb")).sort() : [];
+  const arquivos = existsSync(pasta) ? listarArquivos(pasta) : [];
+  const glbs = arquivos.filter((nome) => !nome.includes("/") && nome.toLowerCase().endsWith(".glb"));
+  for (const arquivo of arquivos) {
+    const permitido = glbs.includes(arquivo) || arquivo === MANIFESTO || arquivo.split("/").at(-1) === ".gitkeep";
+    if (!permitido) {
+      problemas.push(`${arquivo}: arquivo não permitido; a pasta dos modelos só guarda, na raiz, os GLB do manifesto e o ${MANIFESTO} (e .gitkeep).`);
+    }
+  }
   const caminhoManifesto = join(pasta, MANIFESTO);
   let pecas = [];
   if (!existsSync(caminhoManifesto)) {

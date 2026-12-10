@@ -3,7 +3,7 @@
 // paleta e falta de textura de cada GLB de public/modelos/. Os GLB são mínimos,
 // gerados aqui (src/compartilhado/visual/testes/glb_minimo.js), sem peça real.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -238,6 +238,34 @@ describe("verificar_modelos", () => {
     gravar("caixa.glb", criarGlb({ cor: COR_A, textura: true }));
     gravarManifesto([entrada("jogo-produtos/caixa")]);
     expect(mensagens(verificarModelos(pasta))).toMatch(/caixa\.glb.*textura/);
+  });
+
+  // Revisão, achado 1: o orçamento não se contorna com arquivo ao lado do GLB.
+  it("reprova GLB com buffer externo (uri), mesmo com o .bin dentro do limite", () => {
+    const peca = gravarPeca("jogo-produtos/caixa", {
+      cor: COR_A,
+      ajustarJson: (json) => (json.buffers = [{ uri: "grande.bin", byteLength: json.buffers[0].byteLength }]),
+    });
+    gravarManifesto([peca]);
+    expect(mensagens(verificarModelos(pasta))).toMatch(/caixa\.glb.*buffer externo.*grande\.bin/);
+  });
+
+  it("reprova qualquer arquivo que não seja GLB do manifesto, manifesto.json ou .gitkeep, em qualquer nível", () => {
+    gravarManifesto([gravarPeca("jogo-produtos/caixa", { cor: COR_A })]);
+    mkdirSync(join(pasta, "sub", "fundo"), { recursive: true });
+    gravar("sub/intruso.glb", criarGlb({ cor: FORA_DA_PALETA, triangulos: 9000 }));
+    gravar("sub/fundo/tex.png", new Uint8Array(500 * 1024));
+    gravar("solto.gltf", "{}");
+    gravar("grande.bin", new Uint8Array(10));
+    gravar("sub/manifesto.json", "{}");
+    gravar(".gitkeep", "");
+    gravar("sub/.gitkeep", "");
+    const texto = mensagens(verificarModelos(pasta));
+    for (const arquivo of ["sub/intruso.glb", "sub/fundo/tex.png", "solto.gltf", "grande.bin", "sub/manifesto.json"]) {
+      expect(texto).toContain(`${arquivo}: arquivo não permitido`);
+    }
+    expect(texto).not.toMatch(/^(sub\/)?\.gitkeep:/m);
+    expect(texto).not.toMatch(/^caixa\.glb/m);
   });
 
   // Revisão, achado 7: JSON fora do esperado vira problema da peça, e as outras seguem conferidas.
