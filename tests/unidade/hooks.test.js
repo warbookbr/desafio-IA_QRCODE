@@ -120,6 +120,33 @@ describe("hook PostToolUse do Claude Code (critério 10)", () => {
     expect(rodarHook(editar(join(pastaTemporaria, "texto.md")))).toBeNull();
   });
 
+  it("ignora em silêncio um .js fora do repositório", () => {
+    const fora = mkdtempSync(join(tmpdir(), "hook-fora-"));
+    const arquivo = join(fora, "solto.js");
+    writeFileSync(arquivo, "const naoUsada = 1;\n");
+    try {
+      expect(rodarHook(editar(arquivo))).toBeNull();
+    } finally {
+      rmSync(fora, { recursive: true, force: true });
+    }
+  });
+
+  it("ignora em silêncio um .js que não existe", () => {
+    expect(rodarHook(editar(join(pastaTemporaria, "apagado.js")))).toBeNull();
+  });
+
+  it("devolve mensagem curta, sem pilha, quando o ESLint falha", () => {
+    const pasta = join(pastaTemporaria, "config-quebrada");
+    mkdirSync(pasta, { recursive: true });
+    writeFileSync(join(pasta, "eslint.config.js"), 'throw new Error("config quebrada de propósito");\n');
+    writeFileSync(join(pasta, "arquivo.js"), "export const a = 1;\n");
+    const resposta = rodarHook(editar(join(pasta, "arquivo.js")));
+    const texto = resposta.hookSpecificOutput.additionalContext;
+    expect(texto).toMatch(/^Hook de lint: o ESLint não rodou em .*arquivo\.js/);
+    expect(texto).toContain("config quebrada de propósito");
+    expect(texto).not.toMatch(/\n\s+at /);
+  });
+
   it("não quebra com entrada inválida", () => {
     expect(rodarHook("isto não é json")).toBeNull();
   });
