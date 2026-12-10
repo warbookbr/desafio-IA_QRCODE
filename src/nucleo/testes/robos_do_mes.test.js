@@ -204,6 +204,15 @@ describe("robôs do mês com as consequências", () => {
     }
   });
 
+  it("no mês 1, com só R$ 300,00 guardados, a reserva cobre metade do imprevisto e o resto vai ao cartão", () => {
+    for (const semente of SEMENTES) {
+      const [mes1, mes2] = jogarMeses(ROBOS_DO_MES.poupador, { semente, meses: 2, imprevistos: { 1: IMPREVISTO_DOS_ROBOS } });
+      expect(mes1).toMatchObject({ reservaCobriuCentavos: RESERVA_DO_POUPADOR_CENTAVOS, foiParaOCartaoCentavos: 60000 - RESERVA_DO_POUPADOR_CENTAVOS });
+      expect(mes1.situacao).toBe("negativo");
+      expect(mes2.jurosCartaoCentavos).toBe(4500); // 15% de R$ 300,00, não de R$ 600,00
+    }
+  });
+
   it("o mesmo imprevisto leva o equilibrado, sem reserva, ao cartão, e ele paga juros no mês 5, em todas as sementes", () => {
     for (const balancos of comImprevisto.equilibrado) {
       expect(balancos[3].foiParaOCartaoCentavos).toBeGreaterThan(0);
