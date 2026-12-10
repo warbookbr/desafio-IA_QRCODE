@@ -187,6 +187,28 @@ describe("reserva de emergência", () => {
     expect(ok(guardarNaReserva(mes, 100)).reservaCentavos).toBe(100);
   });
 
+  it("guardar exatamente o saldo é aceito e deixa o saldo em zero", () => {
+    const mes = ok(guardarNaReserva(iniciarMes(inicio()), SOBRA));
+    expect(mes.saldoCentavos).toBe(0);
+    expect(mes.reservaCentavos).toBe(SOBRA);
+    expect(guardarNaReserva(mes, 1).ok).toBe(false);
+  });
+
+  it("dois depósitos no mesmo mês somam no guardado e na reserva", () => {
+    let mes = ok(guardarNaReserva(iniciarMes(inicio()), 10000));
+    mes = ok(guardarNaReserva(mes, 2500));
+    expect(mes.reservaCentavos).toBe(12500);
+    expect(mes.lancamentos.filter((l) => l.tipo === "reserva").map((l) => l.valorCentavos)).toEqual([-10000, -2500]);
+    expect(fecharMes(mes)).toMatchObject({ guardadoNaReservaCentavos: 12500, reservaFinalCentavos: 12500 });
+  });
+
+  it("recusa guardar quando a reserva deixaria de ser um inteiro exato", () => {
+    const mes = iniciarMes(inicio({ saldoCentavos: Number.MAX_SAFE_INTEGER - RENDA, reservaCentavos: 100_000_000_000_000 }));
+    const guardado = guardarNaReserva(mes, mes.saldoCentavos);
+    expect(guardado.ok).toBe(false);
+    expect(guardado.erros[0]).toMatch(/reserva.*grande demais/);
+  });
+
   it("com saldo negativo, não dá para guardar", () => {
     const mes = iniciarMes(inicio({ dividaCartaoCentavos: 200000 }));
     expect(mes.saldoCentavos).toBeLessThan(0);

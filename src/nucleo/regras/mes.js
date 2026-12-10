@@ -175,11 +175,18 @@ function conferirAcao(mes, acao) {
   return { controle };
 }
 
-/** Segue a linha do mês: marca a versão como usada e devolve a nova, congelada. */
+const NOMES_DOS_VALORES = Object.freeze({ saldoCentavos: "O saldo", reservaCentavos: "A reserva", guardadoNaReservaCentavos: "O guardado na reserva" });
+
+/**
+ * Segue a linha do mês: confere que todo valor em centavos que muda continua
+ * um inteiro exato, marca a versão como usada e devolve a nova, congelada.
+ */
 function avancar(mes, controle, acao, mudanca) {
-  const saldoCentavos = mudanca.saldoCentavos ?? mes.saldoCentavos;
-  if (!Number.isSafeInteger(saldoCentavos)) {
-    return { ok: false, erros: [`O saldo ficaria grande demais para ser exato em centavos (${saldoCentavos}).`] };
+  for (const [campo, valor] of Object.entries(mudanca)) {
+    if (campo.endsWith("Centavos") && !Number.isSafeInteger(valor)) {
+      const nome = NOMES_DOS_VALORES[campo] ?? `O valor ${campo}`;
+      return { ok: false, erros: [`${nome} ficaria grande demais para ser exato em centavos (${valor}).`] };
+    }
   }
   controle.usado = true;
   if (acao !== null && typeof acao === "object") controle.cadeia.aplicados.add(acao);
