@@ -1,6 +1,8 @@
 // Carregamento cartoon dos modelos 3D (GLB do nos-modelar, em public/modelos/).
-// Cada material vira MeshToonMaterial com a mesma cor, flatShading (o GLB pode
-// vir sem normais) e um degradê de 3 faixas, o mesmo para todos os modelos.
+// Cada material vira MeshToonMaterial com a mesma cor, flatShading (o GLB vem
+// sem normais) e um degradê de 3 faixas, o mesmo para todos os modelos. O gate
+// garante peças opacas, sem textura e sem extensões; por isso só o nome, a cor,
+// as cores de vértice e o lado passam para o material novo.
 import { DataTexture, Mesh, MeshToonMaterial, NearestFilter, RedFormat } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
@@ -28,8 +30,6 @@ function paraCartoon(material, convertidos) {
       gradientMap: degradeCartoon(),
       vertexColors: material.vertexColors,
       side: material.side,
-      transparent: material.transparent,
-      opacity: material.opacity,
     });
     // O MeshToonMaterial não declara flatShading (o construtor recusaria), mas o
     // renderizador do Three.js lê material.flatShading de qualquer material.

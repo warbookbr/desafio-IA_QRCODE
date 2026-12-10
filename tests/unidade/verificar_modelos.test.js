@@ -278,6 +278,22 @@ describe("verificar_modelos", () => {
     expect(mensagens(verificarModelos(pasta))).toMatch(new RegExp(`caixa\\.glb.*extensão ${extensao}.*não permitida`));
   });
 
+  // Revisão, achado 6: o estilo não tem transparência.
+  it("reprova alfa menor que 1 no material, dizendo o modelo e o alfa", () => {
+    gravarManifesto([gravarPeca("jogo-produtos/caixa", { cor: [...COR_A.slice(0, 3), 0.3] })]);
+    expect(mensagens(verificarModelos(pasta))).toMatch(/caixa\.glb.*alfa 0\.3.*opaco/);
+  });
+
+  it.each(["BLEND", "MASK"])("reprova alphaMode %s, mesmo com alfa 1", (modo) => {
+    gravarManifesto([gravarPeca("jogo-produtos/caixa", { cor: COR_A, ajustarJson: (json) => (json.materials[0].alphaMode = modo) })]);
+    expect(mensagens(verificarModelos(pasta))).toMatch(new RegExp(`caixa\\.glb.*alphaMode ${modo}.*OPAQUE`));
+  });
+
+  it("aceita alphaMode OPAQUE escrito", () => {
+    gravarManifesto([gravarPeca("jogo-produtos/caixa", { cor: COR_A, ajustarJson: (json) => (json.materials[0].alphaMode = "OPAQUE") })]);
+    expect(mensagens(verificarModelos(pasta))).toBe("");
+  });
+
   // Revisão, achado 7: JSON fora do esperado vira problema da peça, e as outras seguem conferidas.
   it.each([
     ["baseColorFactor que não é lista", (json) => (json.materials[0].pbrMetallicRoughness.baseColorFactor = 5)],

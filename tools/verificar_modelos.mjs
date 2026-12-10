@@ -14,10 +14,11 @@
 //    paleta (src/compartilhado/visual/paleta.json), com a tolerância de
 //    src/compartilhado/visual/regras/cores.js. O atributo NORMAL é opcional.
 // 4. Sem extensão do glTF (EXTENSOES_PERMITIDAS, hoje vazia).
-// 5. Sem imagem nem textura, e sem buffer externo: a peça é um GLB só. Fora os
+// 5. Opaco: sem alfa menor que 1 nem alphaMode diferente de OPAQUE.
+// 6. Sem imagem nem textura, e sem buffer externo: a peça é um GLB só. Fora os
 //    GLB do manifesto, o manifesto.json e .gitkeep, nenhum arquivo, em nenhum
 //    nível da pasta.
-// 6. O manifesto bate com o arquivo: triângulos, KB (2 casas), o conjunto de
+// 7. O manifesto bate com o arquivo: triângulos, KB (2 casas), o conjunto de
 //    cores usadas e o conjunto de nós "ancora-*".
 // Uso: node tools/verificar_modelos.mjs [pasta]   (padrão: public/modelos)
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -123,6 +124,14 @@ function problemasDoConteudo(json, bin) {
     if (buffer.uri !== undefined) {
       problemas.push(`usa buffer externo (uri "${String(buffer.uri).slice(0, 60)}"); a peça precisa ser um GLB só, com tudo dentro`);
     }
+  }
+  for (const [indice, material] of (json.materials ?? []).entries()) {
+    const nome = `material "${material.name ?? indice}"`;
+    if (material.alphaMode !== undefined && material.alphaMode !== "OPAQUE") {
+      problemas.push(`${nome} tem alphaMode ${material.alphaMode}; o estilo é opaco (OPAQUE)`);
+    }
+    const alfa = material.pbrMetallicRoughness?.baseColorFactor?.[3];
+    if (typeof alfa === "number" && alfa < 1) problemas.push(`${nome} tem alfa ${alfa}; o estilo é opaco (alfa 1)`);
   }
   const temTextura =
     (json.images?.length ?? 0) > 0 ||
