@@ -6,7 +6,7 @@ Os dados que todos os minijogos usam, em JSON validado por schema.
 |---|---|---|---|---|
 | 1 | Produtos com nome genérico (sem marca), categoria e grupo NOVA, a partir do conjunto de avaliação do Monitor de NFC-e; gate que barra marca e dado pessoal | Base técnica | Concluída | [Etapa 1](planos/concluidos/2026-12-10_etapa-1_produtos.md) |
 | 2 | Preços de referência com data (dezembro de 2026), arredondados, a partir das notas reais anonimizadas | Etapa 1 | Concluída | [Etapa 2](planos/concluidos/2026-12-10_etapa-2_precos.md) |
-| 3 | Textos educativos com fonte: Guia Alimentar para a População Brasileira e materiais de educação financeira do Banco Central | Base técnica | Em andamento | [Etapa 3](planos/2026-12-10_etapa-3_textos.md) |
+| 3 | Textos educativos com fonte: Guia Alimentar para a População Brasileira e materiais de educação financeira do Banco Central | Base técnica | Concluída | [Etapa 3](planos/concluidos/2026-12-10_etapa-3_textos.md) |
 | 4 | Imprevistos e eventos do mês (conta extra, remédio, promoção relâmpago) | Etapa 3 | A fazer | — |
 
 **Pronta quando:** todo produto, preço e texto usado no jogo vem daqui, com fonte ou data, e o gate de conteúdo passa.

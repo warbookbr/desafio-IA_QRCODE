@@ -60,7 +60,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `eslint.config.js` | Lint; regras e contrato sem globais de navegador |
 | `peso.config.json` | Limite de peso do build, com o motivo |
 | `THIRD-PARTY-NOTICES.md` | Licenças das dependências que vão no build (gerado) |
-| `tools/verificar_arquitetura.mjs` | Todo `regras/`, todo `robos/` e o contrato puros (JSON com `with { type: "json" }`); minijogo não importa outro minijogo nem o núcleo fora do contrato |
+| `tools/verificar_arquitetura.mjs` | Todo `regras/`, todo `robos/` e o contrato puros (JSON com `with { type: "json" }`); minijogo não importa outro minijogo nem o núcleo fora do contrato; o gate de conteúdo só nos testes |
 | `tools/verificar_indice.mjs` | Todo arquivo versionado no índice do seu módulo ou neste |
 | `tools/verificar_planos.mjs` | Todo plano ativo em `planos/` com critérios de aceite "dado, quando, então" |
 | `tools/verificar_modelos.mjs` | Gate dos modelos 3D: manifesto, triângulos, tamanho, cores da paleta e sem textura |

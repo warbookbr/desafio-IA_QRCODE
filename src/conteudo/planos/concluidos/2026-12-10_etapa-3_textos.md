@@ -1,6 +1,6 @@
 # Plano: Conteúdo, etapa 3: textos educativos
 
-**Status:** Em andamento
+**Status:** Concluído (PR #16)
 **Frente:** Conteúdo · **Etapa:** 3
 
 ## Objetivo
