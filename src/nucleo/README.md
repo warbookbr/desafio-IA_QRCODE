@@ -74,7 +74,7 @@ Regras puras em `regras/consequencias.js`, valores com fonte em `regras/valores_
 
 ## As semanas, o bem-estar e a dificuldade
 
-Regras puras do núcleo 5, valores e justificativas no [plano da etapa 5](planos/2026-12-10_etapa-5_semanas-bem-estar-e-dificuldade.md).
+Regras puras do núcleo 5, valores e justificativas no [plano da etapa 5](planos/concluidos/2026-12-10_etapa-5_semanas-bem-estar-e-dificuldade.md).
 
 - **Semanas** (`regras/semanas.js`): o mês tem 4 semanas. A energia do mês (60, 80 ou 100 pela faixa de saúde, mais a cama, até 100) chega em 4 parcelas que somam o total (15, 20 ou 25 por semana); a que sobra passa para a semana seguinte, nunca para o mês seguinte. A partida custa 20: quem joga tudo faz 3, 4 ou 5 partidas no mês, como antes. Compras, reserva, imprevistos e melhorias valem em qualquer semana.
 - **Bem-estar** (`regras/bem_estar.js`, `regras/valores_do_bem_estar.js`): de 0 a 100, começa em 60; faixas baixo (0 a 39), médio (40 a 69) e alto (70 a 100). No começo do mês, primeiro o medidor anda 10% do caminho até 60 (para não saturar: com a mesa e sem dívida, para em 80); depois a mesa dá +2, o rotativo tira 4 (ou, sem ele, as parcelas em aberto tiram 1 a cada R$ 500,00 da parcela do mês, de 1 a 4) e cada coisa quebrada sem conserto tira 2 (até 3, campo `quebradosSemConserto` do início, gancho da etapa 6). Os resultados trazem `variacaoBemEstar`. Tudo no teto de ±20 do mês, que conta só o que entrou de fato (com 100, um +10 não gasta o teto). Ainda não tem consequência em outro medidor.

@@ -1,11 +1,11 @@
 # Plano: Núcleo, etapa 5: semanas, bem-estar e dificuldade
 
-**Status:** Em andamento
+**Status:** Concluído (PR #20)
 **Frente:** Núcleo · **Etapa:** 5
 
 ## Objetivo
 
-O mês passa a ter 4 semanas, ganha o medidor de bem-estar e a escolha de dificuldade, fecha o equilíbrio da saúde e passa a ter o progresso salvo, tudo em regras puras, sem tela (a interface é da frente Mundo e interface, [decisão 002](../../../docs/decisoes/002_2026-12-10_fazendinha_2_5d.md)).
+O mês passa a ter 4 semanas, ganha o medidor de bem-estar e a escolha de dificuldade, fecha o equilíbrio da saúde e passa a ter o progresso salvo, tudo em regras puras, sem tela (a interface é da frente Mundo e interface, [decisão 002](../../../../docs/decisoes/002_2026-12-10_fazendinha_2_5d.md)).
 
 - **Começo do mês:** salário, contas fixas, cartão, vantagens da casa e o progresso salvo (o início do mês serializado).
 - **Cada semana:** a energia da semana chega; o jogador joga partidas e faz as compras do mês em qualquer semana.
@@ -226,7 +226,7 @@ Mutações das regras contra os testes de unidade (revisão do PR #20, 119 muta�
 ## Pronto quando
 
 - [x] Cada critério de aceite tem teste.
-- [ ] Gates passando localmente e no CI.
+- [x] Gates passando localmente e no CI.
 
 ## Como cada critério é verificado
 
