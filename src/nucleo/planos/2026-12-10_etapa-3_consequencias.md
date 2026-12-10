@@ -86,9 +86,21 @@ A conta do balanço passa a ser: saldo inicial mais a soma dos lançamentos do m
 5. `robos/robos_do_mes.js`: o poupador guarda a reserva com `guardarNaReserva`; `jogarMeses` aceita imprevistos por mês.
 6. Cada critério com teste que falha primeiro; mutações (tirar o juro, inverter reserva e cartão, energia que não depende da saúde) derrubam testes. Atualizar o `README.md` do núcleo e o `ROADMAP.md`.
 
+## Números dos robôs
+
+50 sementes, seis meses, partindo de saldo zero (médias em reais, do mês 1 ao 6, pelo `jogarMeses`):
+
+| Robô | Juros pagos por mês | Dívida no cartão no fim | Reserva no fim | Patrimônio no fim | Energia do mês 7 |
+|---|---|---|---|---|---|
+| Gastador | 0,00; 64,66; 136,37; 220,64; 322,50; 431,94 (total 1.176,11) | 3.694,05 (mínimo 2.217,25) | 0,00 | -3.694,05 | 60 em todas |
+| Equilibrado | zero | zero | 0,00 | 75,70 | 100 |
+| Poupador | zero | zero | 1.831,77 | 1.831,77 | 96,4 |
+
+Com um imprevisto de R$ 600,00 no mês 4: a reserva do poupador cobre em todas as 50 sementes (reserva final média de R$ 1.223,34) e ele nunca usa o cartão; o equilibrado vai para o cartão em todas e paga em média R$ 81,75 de juros no mês 5.
+
 ## Pronto quando
 
-- [ ] Cada critério de aceite tem teste.
+- [x] Cada critério de aceite tem teste.
 - [ ] Gates passando localmente e no CI.
 
 ## Como cada critério é verificado

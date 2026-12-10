@@ -1,10 +1,11 @@
 // Núcleo 2, critério 10 (Robôs do mês), o eval de equilíbrio do mês: três
 // robôs recebem os mesmos sorteios e só a regra de decisão muda. Gastar sem
-// planejar leva ao negativo; planejar sobre a sobra, não.
+// planejar leva ao negativo; planejar sobre a sobra, não. Núcleo 3, critérios
+// 10 (Robôs do mês) e 11 (Imprevisto nos robôs): as consequências aparecem.
 import { describe, expect, it } from "vitest";
 import { sementeDoMes } from "../regras/mes.js";
 import { VALORES_DO_MES, totalContasCentavos } from "../regras/valores_do_mes.js";
-import { RESERVA_DO_POUPADOR_CENTAVOS, ROBOS_DO_MES, jogarMeses, sortearMes } from "../robos/robos_do_mes.js";
+import { IMPREVISTO_DOS_ROBOS, RESERVA_DO_POUPADOR_CENTAVOS, ROBOS_DO_MES, jogarMeses, sortearMes } from "../robos/robos_do_mes.js";
 
 const SEMENTES = Array.from({ length: 50 }, (_, i) => i + 1);
 const MESES = 6;
@@ -19,9 +20,10 @@ function jogarTodos(opcoes = {}) {
 
 const normal = jogarTodos();
 const apertado = jogarTodos({ saldoInicialCentavos: DIVIDA });
+const comImprevisto = jogarTodos({ imprevistos: { 4: IMPREVISTO_DOS_ROBOS } });
 const finais = (partidas, nome) => partidas[nome].map((balancos) => balancos.at(-1));
 const media = (valores) => valores.reduce((a, b) => a + b, 0) / valores.length;
-const disponivel = (b) => b.saldoInicialCentavos + b.rendaCentavos - b.contasCentavos;
+const disponivel = (b) => b.saldoInicialCentavos + b.rendaCentavos - b.contasCentavos - b.faturaCartaoCentavos;
 const precoCesta = (semente, mes) => sortearMes(sementeDoMes(semente, mes)).precoCestaCentavos;
 
 describe("robôs do mês", () => {
@@ -49,7 +51,8 @@ describe("robôs do mês", () => {
     expect(caras.length).toBeLessThan(SEMENTES.length);
     for (const s of caras) {
       expect(normal.equilibrado[s - 1][0].saldoFinalCentavos).toBe(0);
-      expect(normal.poupador[s - 1][0].saldoFinalCentavos).toBe(RESERVA_DO_POUPADOR_CENTAVOS);
+      expect(normal.poupador[s - 1][0].saldoFinalCentavos).toBe(0);
+      expect(normal.poupador[s - 1][0].reservaFinalCentavos).toBe(RESERVA_DO_POUPADOR_CENTAVOS);
       expect(normal.gastador[s - 1][0].saldoFinalCentavos).toBeLessThan(0);
     }
   });
@@ -83,15 +86,15 @@ describe("robôs do mês", () => {
     }
   });
 
-  it("o poupador termina positivo e o equilibrado nunca negativo, em todas as sementes", () => {
+  it("o poupador termina com patrimônio positivo e o equilibrado nunca negativo, em todas as sementes", () => {
     for (const partidas of [normal, apertado]) {
-      expect(finais(partidas, "poupador").filter((b) => b.saldoFinalCentavos <= 0)).toEqual([]);
+      expect(finais(partidas, "poupador").filter((b) => b.patrimonioCentavos <= 0)).toEqual([]);
       expect(finais(partidas, "equilibrado").filter((b) => b.saldoFinalCentavos < 0)).toEqual([]);
     }
   });
 
-  it("saldo final médio: poupador > equilibrado > gastador", () => {
-    const [poupador, equilibrado, gastador] = ["poupador", "equilibrado", "gastador"].map((n) => media(finais(normal, n).map((b) => b.saldoFinalCentavos)));
+  it("patrimônio final médio (saldo mais reserva menos cartão): poupador > equilibrado > gastador", () => {
+    const [poupador, equilibrado, gastador] = ["poupador", "equilibrado", "gastador"].map((n) => media(finais(normal, n).map((b) => b.patrimonioCentavos)));
     expect(poupador).toBeGreaterThan(equilibrado);
     expect(equilibrado).toBeGreaterThan(gastador);
   });
@@ -115,5 +118,72 @@ describe("robôs do mês", () => {
   it("a mesma semente repete a partida, e sementes diferentes variam", () => {
     expect(jogarMeses(ROBOS_DO_MES.gastador, { semente: 9, meses: 3 })).toEqual(jogarMeses(ROBOS_DO_MES.gastador, { semente: 9, meses: 3 }));
     expect(new Set(finais(normal, "gastador").map((b) => b.saldoFinalCentavos)).size).toBeGreaterThan(40);
+  });
+});
+
+describe("robôs do mês com as consequências", () => {
+  const jurosPorMes = (partidas, nome) => [0, 1, 2, 3, 4, 5].map((m) => media(partidas[nome].map((balancos) => balancos[m].jurosCartaoCentavos)));
+
+  it("o gastador termina com dívida no cartão e paga juros, em todas as sementes, com ou sem dívida inicial", () => {
+    for (const partidas of [normal, apertado]) {
+      for (const balancos of partidas.gastador) {
+        expect(balancos.at(-1).foiParaOCartaoCentavos).toBeGreaterThan(0);
+        expect(balancos.reduce((soma, b) => soma + b.jurosCartaoCentavos, 0)).toBeGreaterThan(0);
+        expect(balancos.at(-1).patrimonioCentavos).toBeLessThan(0);
+      }
+    }
+  });
+
+  it("os juros do gastador crescem do mês 2 ao mês 6, na média: juros sobre juros", () => {
+    const juros = jurosPorMes(normal, "gastador");
+    expect(juros[0]).toBe(0);
+    for (let m = 2; m < 6; m += 1) expect(juros[m]).toBeGreaterThan(juros[m - 1]);
+    expect(juros[5]).toBeGreaterThan(4 * juros[1]);
+  });
+
+  it("o poupador guarda todo mês, a reserva cresce e rende, e ele nunca usa o cartão", () => {
+    for (const partidas of [normal, apertado]) {
+      for (const balancos of partidas.poupador) {
+        for (const b of balancos) {
+          expect(b.foiParaOCartaoCentavos).toBe(0);
+          expect(b.jurosCartaoCentavos).toBe(0);
+        }
+        const reservas = balancos.map((b) => b.reservaFinalCentavos);
+        for (let m = 1; m < reservas.length; m += 1) expect(reservas[m]).toBeGreaterThan(reservas[m - 1]);
+        expect(balancos.slice(1).every((b) => b.rendimentoReservaCentavos > 0)).toBe(true);
+      }
+    }
+    for (const balancos of normal.poupador) {
+      expect(balancos.every((b) => b.guardadoNaReservaCentavos === RESERVA_DO_POUPADOR_CENTAVOS)).toBe(true);
+    }
+  });
+
+  it("o equilibrado não guarda nem usa o cartão: fica sem dívida e sem reserva", () => {
+    for (const balancos of normal.equilibrado) {
+      expect(balancos.every((b) => b.foiParaOCartaoCentavos === 0 && b.reservaFinalCentavos === 0)).toBe(true);
+    }
+  });
+
+  it("a saúde pesa na energia: a energia média do mês seguinte do gastador fica abaixo da dos outros dois", () => {
+    const [gastador, poupador, equilibrado] = ["gastador", "poupador", "equilibrado"].map((n) => media(finais(normal, n).map((b) => b.energiaDoProximoMes)));
+    expect(gastador).toBeLessThan(poupador);
+    expect(gastador).toBeLessThan(equilibrado);
+    expect(finais(normal, "gastador").every((b) => b.energiaDoProximoMes === 60)).toBe(true);
+  });
+
+  it("num imprevisto de R$ 600,00 no mês 4, a reserva do poupador cobre e ele nunca vai para o cartão", () => {
+    expect(IMPREVISTO_DOS_ROBOS.valorCentavos).toBe(60000);
+    for (const balancos of comImprevisto.poupador) {
+      expect(balancos[3].imprevistosCentavos).toBe(-60000);
+      expect(balancos[3].reservaCobriuCentavos).toBeGreaterThan(0);
+      expect(balancos.every((b) => b.foiParaOCartaoCentavos === 0 && b.jurosCartaoCentavos === 0)).toBe(true);
+    }
+  });
+
+  it("o mesmo imprevisto leva o equilibrado, sem reserva, ao cartão, e ele paga juros no mês 5, em todas as sementes", () => {
+    for (const balancos of comImprevisto.equilibrado) {
+      expect(balancos[3].foiParaOCartaoCentavos).toBeGreaterThan(0);
+      expect(balancos[4].jurosCartaoCentavos).toBeGreaterThan(0);
+    }
   });
 });
