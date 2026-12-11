@@ -78,7 +78,8 @@ describe("robô dos eventos (critério 10)", () => {
     ]);
   });
 
-  it("o eval do módulo devolve as dominantes (máximo 0) e os eventos jogados", async () => {
+  // O eval joga o catálogo três vezes (30 sementes nos eventos com risco): no CI, mais lento, passa de 5 s.
+  it("o eval do módulo devolve as dominantes (máximo 0) e os eventos jogados", { timeout: 30000 }, async () => {
     const { metricas } = await avaliar({ semente: 1 });
     expect(metricas.eventos_opcoes_dominantes).toMatchObject({ valor: 0, maximo: 0, melhor: "menor" });
     expect(metricas.eventos_jogados).toMatchObject({ valor: EVENTOS.length, minimo: 24 });

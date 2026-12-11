@@ -139,6 +139,21 @@ function jogar({ semanas, deixaQuebrado, semente, dificuldade }) {
   return { dinheiroNaSemana, patrimonio: balanco.patrimonioCentavos, saude, energia: -energiaTirada, bemEstar };
 }
 
+// O jogo só depende da agenda, da coisa quebrada e da dificuldade (a semente
+// sorteia o risco, que já está na agenda): sementes em que o risco sai na mesma
+// semana, ou não sai, dão o mesmo jogo, guardado aqui.
+const jogosFeitos = new Map();
+const LIMITE_DA_MEMORIA = 5000;
+
+function jogarComMemoria({ semanas, deixaQuebrado, semente, dificuldade }) {
+  const chave = JSON.stringify([dificuldade, deixaQuebrado, [...semanas].sort(([a], [b]) => a - b)]);
+  if (!jogosFeitos.has(chave)) {
+    if (jogosFeitos.size >= LIMITE_DA_MEMORIA) jogosFeitos.clear();
+    jogosFeitos.set(chave, jogar({ semanas, deixaQuebrado, semente, dificuldade }));
+  }
+  return jogosFeitos.get(chave);
+}
+
 const familiaSemEvento = new Map();
 
 /** A família sem o evento (não depende da semente: o robô só sorteia o risco). */
@@ -154,7 +169,7 @@ function semEvento(dificuldade) {
  */
 export function jogarOpcao(opcao, { semente, dificuldade = DIFICULDADE_DO_ROBO }) {
   const semanas = agenda(opcao, criarAleatorio(semente));
-  const com = jogar({ semanas, deixaQuebrado: opcao.deixaQuebrado, semente, dificuldade });
+  const com = jogarComMemoria({ semanas, deixaQuebrado: opcao.deixaQuebrado, semente, dificuldade });
   const sem = semEvento(dificuldade);
   return {
     dinheiroNaSemana: com.dinheiroNaSemana - sem.dinheiroNaSemana,
