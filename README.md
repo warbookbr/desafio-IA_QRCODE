@@ -2,7 +2,7 @@
 
 Lê o QR Code da nota fiscal do mercado e mostra para onde vai o seu dinheiro e como está a qualidade das suas compras.
 
-**Estados:** a leitura foi verificada com notas reais do RS e de GO. Nos outros estados, o app pode não conseguir ler a nota; nesse caso, mostra um erro claro e não inventa dados ([pesquisa sobre os estados](docs/pesquisa/003_2026-12-09_leiautes_nfce_estados.md)).
+**Onde funciona (estados do Brasil):** a leitura foi verificada com notas reais do RS e de GO. Nos outros estados, o app pode não conseguir ler a nota; nesse caso, mostra um erro claro e não inventa dados ([pesquisa sobre os estados](docs/pesquisa/003_2026-12-09_leiautes_nfce_estados.md)).
 
 ## O que faz
 
