@@ -1,6 +1,6 @@
 # Plano: Evals, etapa 7: CI mais rápido
 
-**Status:** Em andamento
+**Status:** Concluído
 **Frente:** Evals · **Etapa:** 7
 
 ## Objetivo
@@ -31,9 +31,15 @@ O CI roda duas vezes por commit de PR (no push do ramo e no `pull_request`) e o 
 
 ## Pronto quando
 
-- [ ] Cada critério de aceite tem teste.
-- [ ] Gates passando localmente e no CI.
+- [x] Cada critério de aceite tem teste.
+- [x] Gates passando localmente e no CI.
 
 ## Corrida de tempo achada no CI
 
 Na primeira rodada, a parte 2 falhou em `tests/navegador/botao_som.test.js` (teste estourou os 5 s): na parte, ele é o primeiro arquivo, numa máquina fria, e o build de produção não tinha como esperar os GLB, que entram depois de a página ficar "pronta"; o teclado disputava a página com os modelos e o reenquadramento do começo da partida. Correção por condição, como no `servidor.js` do mundo: build em modo "teste", espera `window.__mundo.modelosProntos()` e, depois de começar a partida, espera a tela inicial sair e a câmera parar. Localmente o teste caiu de 2,4 s para 0,1 s. Nenhum tempo limite foi aumentado.
+
+## Medição
+
+Antes: cada commit de PR disparava dois CIs (push e `pull_request`), cada um de 10 a 18 minutos de parede (os últimos: 15, 18, 15, 11 e 10 minutos), com o `teste:navegador` em 7 a 11 minutos.
+
+Depois (PR #33, rodada verde do commit `b47ac85`): um CI só, de 12 min 8 s de parede. Jobs: `rapidos` 1 min 54 s, navegador parte 3 2 min 46 s, parte 2 6 min 24 s, parte 1 11 min 39 s, `gates` 3 s. O gargalo é a parte 1, que é um arquivo só: `src/mundo/testes/navegador/mundo.test.js` (34 testes, 6 a 11 minutos sozinho). O `--shard` do Vitest divide por arquivo, então o ganho de parede por rodada é pequeno até esse arquivo ser dividido (pendência para a frente Mundo e interface, dona dele); o ganho certo é o CI único por commit, que corta pela metade os minutos gastos.
