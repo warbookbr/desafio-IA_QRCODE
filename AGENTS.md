@@ -59,3 +59,5 @@ Node 22.12 ou mais novo. Execute na raiz do repositório.
 Verificações avulsas: `npm run verificar:arquitetura`, `npm run verificar:indice`, `npm run verificar:planos`, `npm run verificar:documentos` (links relativos e progresso do roadmap macro), `npm run verificar:licencas`, `npm run verificar:modelos` (paleta e orçamento em `src/compartilhado/visual/`), `npm run verificar:peso` (limite em `peso.config.json`). Sem `/opt/pw-browsers/chromium`, a inspeção usa o Chromium do Playwright (`npx playwright install chromium`); o caminho também pode vir de `CHROMIUM_CAMINHO`.
 
 Hook do Claude Code: `.claude/settings.json` roda o ESLint no arquivo `.js`/`.mjs` editado depois de cada Edit/Write (`tools/hook_lint.mjs`).
+
+Skill do Claude Code: `.claude/skills/avaliar-nomes/` avalia nomes de itens, opções, botões e eventos (checklist e leitor sem contexto) antes de fixá-los numa tela ou numa decisão.

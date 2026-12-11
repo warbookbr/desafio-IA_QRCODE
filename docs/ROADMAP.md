@@ -21,7 +21,7 @@ Visão geral do jogo inteiro, dividida em **frentes**. Cada frente tem o seu pr�
 | Sons | Receitas do nos-sonorizar tocadas no jogo, em `src/compartilhado/som/`; opcionais: o jogo funciona igual sem som | Base técnica | 1 de 3 etapas | [`docs/frentes/sons.md`](frentes/sons.md) |
 | Evals e manutenção | Tarefas de manutenção para agentes, crítico visual, desempenho e histórico dos evals | Núcleo (etapa 2) | 1 de 4 etapas | [`docs/frentes/evals.md`](frentes/evals.md) |
 | Vitrine | GIF, botão no README do projeto principal, revisão final e tags | Marco 1 | 0 de 3 etapas | [`docs/frentes/vitrine.md`](frentes/vitrine.md) |
-| Arrumação | Links e documentos em dia, nome do jogo, gate de documentos, decisões em rascunho e pendências levadas às frentes donas | Modelos 3D 2 | 0 de 1 etapas | [`docs/frentes/arrumacao.md`](frentes/arrumacao.md) |
+| Arrumação | Links e documentos em dia, nome do jogo, gate de documentos, decisões em rascunho e pendências levadas às frentes donas | Modelos 3D 2 | 1 de 1 etapas | [`docs/frentes/arrumacao.md`](frentes/arrumacao.md) |
 
 ## Marcos
 
