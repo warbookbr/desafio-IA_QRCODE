@@ -137,7 +137,7 @@ export function montarRancho(raiz, { aoJogar, aoFechar }) {
       el("p", { class: "selo selo-rancho" }, icone("carrinho"), el("span", { texto: "Rancho no Mercadão" })),
       el("button", { type: "button", class: "botao-icone botao-fechar", "aria-label": "Fechar o rancho (as compras ficam para depois)", onclick: aoFechar }, icone("fechar")),
     );
-    caixa.replaceChildren(cabeca, ...conteudo, anuncio);
+    caixa.replaceChildren(cabeca, ...conteudo.filter(Boolean), anuncio);
     anuncio.textContent = caixa.querySelector("#rancho-titulo")?.textContent ?? "";
     soltar?.();
     soltar = prenderFoco(caixa);

@@ -88,6 +88,8 @@ describe("a partida na página", { timeout: 120_000 }, () => {
         expect(await pagina.locator(".dialogo-rancho .rancho-retorno").count()).toBe(0);
         await expect(pagina.locator(".aviso-rapido").textContent()).resolves.toMatch(/Boa compra/);
         expect(await pagina.locator(".dialogo-rancho .prato-conteudo").allTextContents()).toEqual(["Arroz, feijão e ovo.", "Arroz, feijão, salada e fruta.", "Congelados e lanches."]);
+        // Nada de "null" solto no cartão.
+        await expect(pagina.locator(".dialogo-rancho").textContent()).resolves.not.toMatch(/null|undefined/);
         expect(await pagina.locator(".dialogo-rancho .prato-motivo").allTextContents()).toEqual(["falta verdura", "cozinhar", "tem verdura e fruta", "cozinhar e ir à feira", "ultraprocessados", "já vem pronta"]);
         // Nome à esquerda e preço à direita na mesma linha.
         const topo = await pagina.locator(".dialogo-rancho .prato").first().evaluate((p) => [p.querySelector(".prato-nome").getBoundingClientRect(), p.querySelector(".prato-preco").getBoundingClientRect()].map((r) => ({ x: r.x, y: r.y, h: r.height })));
