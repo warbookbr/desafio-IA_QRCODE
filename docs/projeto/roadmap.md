@@ -34,6 +34,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/planos/`](../planos/R
 | M2 | Manutenção: README curto, com seções movidas para `docs/` | Concluída | — |
 | M3 | Manutenção: `docs/` dividida em guias, projeto, pesquisa e planos; READMEs em `scripts/` e `tests/` | Concluída | — |
 | M4 | Manutenção: `AGENTS.md` enxuto, com comandos e detalhes movidos para os READMEs de `scripts/` e `tests/` | Concluída | — |
+| M5 | Manutenção: logs sem dados pessoais, licença MIT, configuração validada na partida, versão do banco, Dependabot e `.editorconfig` | Concluída | [018](../planos/concluidos/018_2026-12-11_manutencao_m5.md) |
 
 ---
 
@@ -147,6 +148,10 @@ Os arquivos de `docs/` passam para pastas com nomes em português: `guias/` (con
 ### Manutenção M4: `AGENTS.md` enxuto
 O `AGENTS.md` cai de 119 para 70 linhas sem perder nenhuma regra. Na raiz ficam o que é o projeto, os comandos essenciais, a tabela dos módulos só com o que cada um não faz e as regras de arquitetura, IA, testes, interface, roadmap e documentação. A tabela completa de comandos, a faixa das dependências, o que cada gate confere, o CI e as variáveis do servidor de demonstração vão para `scripts/README.md`; o detalhe de recursos abertos e o checklist de código novo vão para `tests/README.md`; o que cada módulo faz fica em `modules/README.md`. Item pequeno, sem plano próprio.
 **Pronta quando:** cada regra do arquivo antigo tem lugar no novo conjunto, os links estão certos e o Gate 2 passa. ✔
+
+### Manutenção M5: logs, licença, configuração, versão do banco e automações do repositório
+O app passa a registrar logs com o `logging` da biblioteca padrão, configurado uma vez no `main.py`, com o nível em `LOG_NIVEL`: a leitura da nota (início, UF, quantidade de itens, tempo da SEFAZ e falha com o motivo), a classificação (itens por origem), a chamada à IA externa (resultado e tempo) e os erros não tratados da API. Os logs nunca trazem CPF, chave de acesso, link do QR Code, renda nem chave de API. O código ganha a licença MIT e o modelo continua sob a ODbL. As variáveis do `.env.example` viram um objeto de configuração com Pydantic, validado na partida. O banco ganha versão no `PRAGMA user_version`, com migrações numeradas. O repositório ganha o Dependabot e o `.editorconfig`. Plano próprio, com critérios de aceite.
+**Pronta quando:** cada critério de aceite do plano tem teste e os gates 2 e 3 passam. ✔
 
 ---
 

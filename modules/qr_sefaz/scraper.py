@@ -108,6 +108,11 @@ def _extrair_valor_total(soup: BeautifulSoup) -> float | None:
     return None
 
 
+def uf_da_chave(chave: str) -> str | None:
+    """Sigla da UF pelos dois primeiros dígitos da chave de acesso."""
+    return UF_POR_CODIGO.get(chave[:2])
+
+
 def _uf_da_nota(chave: str | None, url_origem: str) -> str | None:
     """Sigla da UF pela chave de acesso (ou pelo link), se der para saber."""
     if not chave:
@@ -115,7 +120,7 @@ def _uf_da_nota(chave: str | None, url_origem: str) -> str | None:
             chave = extrair_chave_acesso(url_origem)
         except LinkInvalido:
             return None
-    return UF_POR_CODIGO.get(chave[:2])
+    return uf_da_chave(chave)
 
 
 def _mensagem_erro_sefaz(texto_pagina: str, uf: str | None = None) -> str:

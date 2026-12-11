@@ -19,7 +19,8 @@ class Erro(BaseModel):
 
     erro: str = Field(..., description="Mensagem clara, para mostrar à pessoa")
     tipo: str = Field(
-        ..., description="uso, entrada_invalida, leitura_nota, item_desconhecido ou interno"
+        ...,
+        description="uso, entrada_invalida, leitura_nota, item_desconhecido, configuracao ou interno",
     )
     detalhes: list[str] = Field(default_factory=list)
 

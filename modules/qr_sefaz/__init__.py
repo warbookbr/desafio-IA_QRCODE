@@ -14,7 +14,7 @@ from modules.qr_sefaz.erros import (
     SefazIndisponivel,
 )
 from modules.qr_sefaz.schemas import ItemNota, NotaFiscalExtraida
-from modules.qr_sefaz.scraper import buscar_e_extrair_nfce, parse_nfce_html
+from modules.qr_sefaz.scraper import buscar_e_extrair_nfce, parse_nfce_html, uf_da_chave
 
 __all__ = [
     "ErroLeituraNota",
@@ -29,5 +29,6 @@ __all__ = [
     "decodificar_qr_bytes",
     "extrair_chave_acesso",
     "parse_nfce_html",
+    "uf_da_chave",
     "validar_url_sefaz",
 ]

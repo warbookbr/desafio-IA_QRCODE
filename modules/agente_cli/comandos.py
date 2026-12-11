@@ -46,7 +46,9 @@ from modules.ai_categorizer.schemas import (
     CategoriaFinanceira,
     ClassificacaoNOVA,
 )
+from modules.configuracao import CAMPOS_AGENTE, ErroConfiguracao, validar_configuracao_partida
 from modules.indicadores.schemas import PADRAO_MES
+from modules.logs import configurar_logs
 from modules.qr_sefaz import ErroLeituraNota
 from modules.servicos import (
     ler_nota_de_exemplo,
@@ -282,8 +284,14 @@ def main(argv: list[str] | None = None) -> int:
     load_dotenv()
     try:
         args = montar_parser().parse_args(argv)
+        # Logs no stderr: a saída padrão fica só com o JSON.
+        validar_configuracao_partida(CAMPOS_AGENTE)
+        configurar_logs()
         _escrever(args.funcao(args))
         return SAIDA_OK
+    except ErroConfiguracao as exc:
+        _escrever(Erro(erro=str(exc), tipo="configuracao"))
+        return SAIDA_ERRO
     except ErroComando as exc:
         _escrever(exc.saida)
         return exc.codigo

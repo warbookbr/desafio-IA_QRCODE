@@ -77,5 +77,6 @@ Comandos, regras e testes estão no [`AGENTS.md`](AGENTS.md).
 
 ## Licença
 
+O código do projeto está sob a licença MIT (veja o [`LICENSE`](LICENSE)).
 Os dados de produtos usados no treino vêm do [Open Food Facts](https://world.openfoodfacts.org), sob a [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/); o modelo gerado a partir deles segue a mesma licença.
 O painel inclui o Chart.js (MIT), o html5-qrcode (Apache 2.0) e as fontes Source Serif 4 e Source Sans 3 (SIL OFL 1.1), com as licenças em `modules/api_ui/static/vendor/`.

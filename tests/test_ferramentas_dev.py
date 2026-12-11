@@ -32,6 +32,7 @@ def app_demo(tmp_path, monkeypatch):
 def test_servidor_demo_usa_banco_temporario_e_carrega_exemplos(app_demo, tmp_path):
     assert os.environ["DATABASE_PATH"] == str(tmp_path / "demo.db")
     assert os.environ["IA_API_KEY"] == ""
+    assert os.environ["IA_BASE_URL"] == os.environ["IA_MODELO"] == ""
     assert os.environ["MODO_DEMONSTRACAO"] == "1"
     assert (tmp_path / "demo.db").is_file()
 

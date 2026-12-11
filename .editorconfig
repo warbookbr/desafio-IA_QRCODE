@@ -1,0 +1,29 @@
+# Os editores gravam tudo em LF. O .gitattributes só força LF no Git para o hook de
+# pre-commit (.githooks/*), que precisa de LF também no Windows, e marca os binários;
+# os demais arquivos ficam como o Git de cada pessoa configurar. Não há arquivos .ps1
+# nem .bat no repositório, por isso não há regra de CRLF.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.py]
+indent_style = space
+indent_size = 4
+
+[*.{js,css,html,yml,yaml,json}]
+indent_style = space
+indent_size = 2
+
+# No Markdown, dois espaços no fim da linha quebram a linha.
+[*.md]
+trim_trailing_whitespace = false
+
+# Fixtures guardam respostas da SEFAZ como vieram: o editor não mexe nos espaços nem na
+# linha final.
+[tests/fixtures/**]
+trim_trailing_whitespace = false
+insert_final_newline = false

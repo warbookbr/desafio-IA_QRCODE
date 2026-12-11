@@ -10,6 +10,7 @@ from modules.storage.database import (
     recriar_banco_exemplo,
     usar_banco_exemplo,
 )
+from modules.storage.migracoes import VERSAO_ATUAL, ErroVersaoBanco
 from modules.storage.repository import (
     buscar_cache_item,
     buscar_nota_por_chave,
@@ -21,6 +22,8 @@ from modules.storage.repository import (
 )
 
 __all__ = [
+    "ErroVersaoBanco",
+    "VERSAO_ATUAL",
     "BancoExemploInvalido",
     "banco_exemplo_ativo",
     "caminho_banco_exemplo",

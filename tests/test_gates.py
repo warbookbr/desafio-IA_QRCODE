@@ -28,6 +28,7 @@ from scripts import gates
             [
                 "tests/test_agente_cli.py",
                 "tests/test_ai_categorizer.py",
+                "tests/test_logs.py",
                 "tests/test_modelo_proprio.py",
             ],
         ),
@@ -48,12 +49,16 @@ from scripts import gates
                 "tests/test_interface_estilo.py",
             ],
         ),
-        (["main.py"], ["tests/test_api_dashboard.py"]),
+        (
+            ["main.py"],
+            ["tests/test_api_dashboard.py", "tests/test_configuracao.py", "tests/test_logs.py"],
+        ),
         (["tests/test_storage.py"], ["tests/test_storage.py"]),
         (
             ["modules/storage/database.py", "modules/qr_sefaz/scraper.py"],
             [
                 "tests/test_dados_exemplo.py",
+                "tests/test_migracoes.py",
                 "tests/test_qr_robustez.py",
                 "tests/test_qr_sefaz.py",
                 "tests/test_storage.py",
@@ -62,7 +67,7 @@ from scripts import gates
         (["README.md", "docs/projeto/roadmap.md"], []),
         (
             ["modules\\storage\\database.py"],
-            ["tests/test_dados_exemplo.py", "tests/test_storage.py"],
+            ["tests/test_dados_exemplo.py", "tests/test_migracoes.py", "tests/test_storage.py"],
         ),
         (
             ["modules/indicadores/financeiro.py"],

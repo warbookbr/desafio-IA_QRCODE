@@ -5,6 +5,7 @@ está disponível). A IA externa não classifica itens; configurada no `.env`, e
 o texto de feedback (`feedback.py`), a partir dos indicadores calculados pelo código.
 """
 
+import logging
 import re
 from typing import Any
 
@@ -22,6 +23,8 @@ from modules.ai_categorizer.schemas import (
     ProcedenciaItem,
 )
 from modules.storage.repository import buscar_cache_item, salvar_cache_item
+
+logger = logging.getLogger(__name__)
 
 _CODIGO_PRODUTO = re.compile(r"^\d{4,}$")
 
@@ -169,7 +172,20 @@ def categorizar_itens(
                 )
             resultados[idx] = {**itens[idx], **payload, **procedencia.como_campos()}
 
+    _registrar_classificacao(list(resultados.values()))
     return [resultados[i] for i in range(len(itens))]
+
+
+def _registrar_classificacao(itens: list[dict[str, Any]]) -> None:
+    """Log com a contagem de itens por origem (sem as descrições dos itens)."""
+    contagem = resumir_procedencia(itens)
+    por_origem = ", ".join(
+        f"{c.origem.value if c.origem else 'sem origem'}={c.quantidade}" for c in contagem
+    )
+    do_cache = sum(c.do_cache for c in contagem)
+    logger.info(
+        "Classificação: %d itens por origem (%s); %d do cache.", len(itens), por_origem, do_cache
+    )
 
 
 def resumir_procedencia(itens: list[dict[str, Any]]) -> list[ContagemProcedencia]:

@@ -16,7 +16,6 @@ usa o plano B por regras.
 from __future__ import annotations
 
 import json
-import os
 import re
 import threading
 import unicodedata
@@ -31,6 +30,7 @@ from modules.ai_categorizer.schemas import (
     ClassificacaoNOVA,
     PrevisaoModelo,
 )
+from modules.configuracao import carregar_configuracao
 
 PASTA_MODELO_PADRAO = Path(__file__).resolve().parent / "modelo"
 NOME_METADADOS = "modelo_itens.json"
@@ -142,8 +142,7 @@ class ModeloItens:
 
 def pasta_modelo() -> Path:
     """Pasta do modelo: `MODELO_PROPRIO_PASTA` ou a pasta `modelo/` do módulo."""
-    configurada = os.getenv("MODELO_PROPRIO_PASTA", "").strip()
-    return Path(configurada) if configurada else PASTA_MODELO_PADRAO
+    return carregar_configuracao().modelo_proprio_pasta or PASTA_MODELO_PADRAO
 
 
 def salvar_modelo(pasta: Path, metadados: dict, pesos: dict[str, np.ndarray]) -> None:

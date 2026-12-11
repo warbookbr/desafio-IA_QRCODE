@@ -17,6 +17,8 @@ qr_sefaz  ->  ai_categorizer  ->  storage  ->  indicadores  ->  api_ui ou agente
 | `api_ui/` | Interface web: as rotas da API e o painel em `static/` | `routes.py` |
 | `agente_cli/` | Interface de terminal para um agente de IA, com saída em JSON | `comandos.py` |
 
+Fora das pastas, `configuracao.py` reúne as variáveis do `.env` num objeto validado, usado por todos os módulos.
+
 ## Regras de convivência
 
 - As regras de negócio ficam nos cinco primeiros módulos da tabela. `api_ui` e `agente_cli` só chamam `servicos/` e mostram o resultado.

@@ -35,7 +35,7 @@ Cada módulo de `modules/` tem uma única responsabilidade. O que cada um faz es
 1. Máximo de 800 linhas por arquivo Python e 300 por arquivo de `static/`. Se passar, divida.
 2. Tudo que entra ou sai de um módulo usa os modelos Pydantic de `schemas.py`.
 3. Funções, variáveis e textos em português, no padrão existente.
-4. Configuração só por variável de ambiente (`.env`, modelo em `.env.example`). Nada de chave, porta ou caminho fixo no código.
+4. Configuração só por variável de ambiente (`.env`, modelo em `.env.example`). No app e no treino (`scripts/treino/`), ela é lida pelo objeto de `modules/configuracao.py`; as ferramentas de `scripts/dev/` têm variáveis próprias (`DEMO_*`, em `scripts/README.md`). Nada de chave, porta ou caminho fixo no código.
 5. Estilo da interface só pelas variáveis de `modules/api_ui/static/tokens.css`: nenhuma cor em outro CSS, no HTML ou no JS (o gráfico usa `getComputedStyle`). Um tema só (papel e tinta), CSS por função e classes em português. `tests/test_interface_estilo.py` confere.
 
 ## Regras de IA
@@ -66,6 +66,7 @@ Use `scripts/dev/` (sem internet e sem tocar no `data/app.db`); passo a passo em
 - Commitar `.env`, chaves, `data/`, `*.db`, `.venv/`, caches, `dist/`, `auditoria_interface/` ou `dados_treino/`.
 - Pular o pre-commit com `--no-verify` para esconder um gate falhando.
 - Colocar dados pessoais reais (CPF, nome) em fixtures. Anonimize antes.
+- Registrar nos logs CPF, chave de acesso completa, link do QR Code, renda ou chave de API (há teste em `tests/test_logs.py`).
 - Inventar dados quando a SEFAZ falhar. Retorne o erro com mensagem clara.
 - Adicionar dependência sem necessidade real ou sem registrá-la em `requirements.txt` (execução) ou `requirements-dev.txt` (testes e ferramentas).
 

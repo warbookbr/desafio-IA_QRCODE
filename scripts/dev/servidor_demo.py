@@ -64,7 +64,9 @@ def preparar_ambiente(pasta_dados: Path) -> Path:
     os.environ["DATABASE_PATH"] = str(banco)
     # Os dados de exemplo também ficam na pasta de demonstração, nunca em data/.
     os.environ["DATABASE_EXEMPLO_PATH"] = str(pasta_dados / "exemplo.db")
-    os.environ["IA_API_KEY"] = ""
+    # Sem IA externa: as três variáveis vazias (pela metade, a partida do app recusaria).
+    for variavel in ("IA_BASE_URL", "IA_API_KEY", "IA_MODELO"):
+        os.environ[variavel] = ""
     # Libera a rota /api/scan-html, que carrega as notas de exemplo.
     os.environ["MODO_DEMONSTRACAO"] = "1"
     return banco
