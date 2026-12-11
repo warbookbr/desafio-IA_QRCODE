@@ -13,3 +13,4 @@ Pranchas que o autor aprovou, guardadas como PNG reduzido (paleta indexada, no m
 | `cena-terreno-n1.png` | A casa n1 precária no terreno 1, com o carro, a cerca, a grama alta, o terreno baldio ao lado e as vizinhas chiques | 2026-12-11 |
 | `cena-terreno-n2.png` | O terreno 2 com a expansão lateral, a garagem caindo aos pedaços e o portão de carro novo | 2026-12-11 |
 | `cena-terreno-n3.png` | O terreno 3, com a expansão para trás, a garagem, a árvore e a horta do quintal com tela de sombreamento | 2026-12-11 |
+| `compras-semana3-390x844.png` | O resumo "O que mudou nesta semana" na semana 3: uma linha por efeito com o ícone do indicador, a causa curta e a variação à direita em verde ou vermelho, só o que teve efeito; os rótulos embaixo de cada objeto da cena e a barra com "R$ X de R$ meta" (versão 3) | 2026-12-11 |

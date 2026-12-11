@@ -26,7 +26,8 @@ Para cada nome:
 9. **Etiqueta objetiva, descrição com a história:** a etiqueta de efeito diz o fato ("Mais barato", "Gasta energia", "Pouca verdura"); a frase da descrição conta a situação ("Perto e sem planejar. Você compra quando faltar.").
 10. **Uma etiqueta, um indicador:** cada etiqueta fala de um indicador só; nada de misturar energia e dinheiro na mesma etiqueta ("Gasta energia", e o custo em dinheiro vai em outra).
 11. **Sem "Hoje:", "No mês:", ponto e vírgula nem setas ambíguas** (uma seta que pode ser "sobe" ou "é melhor").
-12. **Teste com um leitor sem contexto:** um subagente que só vê o nome (e, no máximo, o título da tela), sem esta conversa e sem os documentos do jogo, diz em uma frase o que entende e o que acha que acontece ao tocar. Se a resposta não bate com o que o nome faz, o nome falha.
+12. **Resumo com uma linha por efeito:** ícone do indicador, causa curta e a variação alinhada à direita, em verde ou vermelho; só entra o que teve efeito (nada de "nada mudou" nem linha de valor zero).
+13. **Teste com um leitor sem contexto:** um subagente que só vê o nome (e, no máximo, o título da tela), sem esta conversa e sem os documentos do jogo, diz em uma frase o que entende e o que acha que acontece ao tocar. Se a resposta não bate com o que o nome faz, o nome falha.
 
 ## Como rodar o leitor sem contexto
 

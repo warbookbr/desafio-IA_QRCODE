@@ -60,6 +60,7 @@ As regras do dinheiro (juros do cartão, teto de encargos, reserva e o rendiment
 - A comida custa **só dinheiro na hora**. A saúde, a energia e o bem-estar vêm do **consumo nas semanas**, no começo de cada uma.
 - Proposta de partida para o núcleo (os números finais saem dos robôs): energia de cozinhar por semana, prato simples 10, prato colorido 15, comida prática 0 e mercadinho 5; saúde por semana, colorido +2, simples +1, mercadinho 0 e prática −1; comida prática dá +1 de bem-estar na semana (a criança gosta), com retorno decrescente.
 - **Saúde baixa dá menos energia no mês seguinte** (a regra da energia pela saúde, que já existe). É esse laço que segura a comida prática: um mês só não mostra a conta, por isso os robôs jogam pelo menos seis meses.
+- **O resumo da semana** se chama "O que mudou nesta semana": uma linha por efeito, com o ícone do indicador, a causa curta e a variação alinhada à direita, em verde ou vermelho. Só aparece o que teve efeito; o mercadinho entra só quando houve gasto nele. Na cena, os rótulos ficam embaixo de cada objeto, e a barra mostra a meta como "R$ X de R$ meta".
 - Sem dinheiro para o mercadinho, o que faltou fica de fora e o bem-estar cai; nada de cartão escondido.
 
 **Consequências.** Com os campos novos do contrato (seção O), o núcleo aplica a saúde semana a semana e deixa de usar a `variacaoSaude` da partida e a regra da cesta abaixo de 70%, para a comida não pesar duas vezes.
