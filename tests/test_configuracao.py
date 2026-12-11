@@ -186,13 +186,13 @@ def test_configuracao_fica_em_cache_ate_o_ambiente_mudar(ambiente_limpo):
 
 def _rodar_main(ambiente: dict[str, str], tmp_path) -> subprocess.CompletedProcess[str]:
     env = {k: v for k, v in os.environ.items() if k not in VARIAVEIS}
-    env.update({"DATABASE_PATH": str(tmp_path / "app.db"), **ambiente})
+    env.update({"DATABASE_PATH": str(tmp_path / "app.db"), "PYTHONIOENCODING": "utf-8", **ambiente})
     return subprocess.run(
         [sys.executable, str(RAIZ / "main.py")],
         cwd=tmp_path,  # sem o .env da raiz
         env=env,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         timeout=60,
     )
 

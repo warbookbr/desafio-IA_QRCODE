@@ -107,6 +107,9 @@ def preparar_partida() -> tuple[str, int]:
 
 def principal() -> int:
     """Sobe o servidor. Erro de configuração ou de versão do banco sai limpo, sem traceback."""
+    # No Windows o terminal pode usar outra codificação: a mensagem sai em UTF-8.
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8")
     try:
         host, porta = preparar_partida()
     except (ErroConfiguracao, ErroVersaoBanco) as erro:
