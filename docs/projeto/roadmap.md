@@ -33,6 +33,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/planos/`](../planos/R
 | M1 | Manutenção: configuração das ferramentas unificada no `pyproject.toml` | Concluída | — |
 | M2 | Manutenção: README curto, com seções movidas para `docs/` | Concluída | — |
 | M3 | Manutenção: `docs/` dividida em guias, projeto, pesquisa e planos; READMEs em `scripts/` e `tests/` | Concluída | — |
+| M4 | Manutenção: `AGENTS.md` enxuto, com comandos e detalhes movidos para os READMEs de `scripts/` e `tests/` | Concluída | — |
 
 ---
 
@@ -142,6 +143,10 @@ O `README.md` passa a ter cerca de 80 linhas, sem a captura do topo. "Usar com u
 ### Manutenção M3 — Documentação organizada por pasta
 Os arquivos de `docs/` passam para pastas com nomes em português: `guias/` (configuração, agente de terminal e modelo de IA), `projeto/` (arquitetura, contrato, roadmap e uso da IA), `pesquisa/` (com a data no nome de todos os arquivos) e `planos/` (com `concluidos/`). A mudança é feita com `git mv` para manter o histórico. Todas as referências aos nomes antigos são corrigidas; nos planos concluídos, só os links mudam, o texto fica como foi escrito. `docs/`, `scripts/` e `tests/` ganham um README curto. A verificação de links quebrados nos `.md` já existia no Gate 2 e passa a valer para os novos caminhos. Item pequeno, sem plano próprio.
 **Pronta quando:** `git grep` não encontra os nomes antigos fora dos planos concluídos, os links dos `.md` estão certos e os gates 2 e 3 passam. ✔
+
+### Manutenção M4: `AGENTS.md` enxuto
+O `AGENTS.md` cai de 119 para 70 linhas sem perder nenhuma regra. Na raiz ficam o que é o projeto, os comandos essenciais, a tabela dos módulos só com o que cada um não faz e as regras de arquitetura, IA, testes, interface, roadmap e documentação. A tabela completa de comandos, a faixa das dependências, o que cada gate confere, o CI e as variáveis do servidor de demonstração vão para `scripts/README.md`; o detalhe de recursos abertos e o checklist de código novo vão para `tests/README.md`; o que cada módulo faz fica em `modules/README.md`. Item pequeno, sem plano próprio.
+**Pronta quando:** cada regra do arquivo antigo tem lugar no novo conjunto, os links estão certos e o Gate 2 passa. ✔
 
 ---
 
