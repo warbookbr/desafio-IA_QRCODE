@@ -8,7 +8,7 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | 2a | Fatia mínima do Marco 1, sem eventos: o módulo puro de partida no núcleo (`src/nucleo/regras/partida.js`, máquina de estados da semana e registro de ações); a barra com os números reais; as compras do mês abertas pelo portão; as melhorias pelo adaptador de bens (as do núcleo 4 no formato `{ id: nivel }`); a reserva num objeto da casa; a tarefa provisória "Cortar a grama"; "Avançar semana"; o balanço como cartão e "Começar o mês 2"; o save com registro de ações (`casa-em-dia.progresso.v2`, gravado a cada ação); a dificuldade normal fixa; a meta da vez; a câmera de rua e casa; o retorno visual mínimo; um teste de navegador que joga um mês inteiro pela API da partida | Etapa 1, Núcleo 5 | A fazer | — |
 | 2b | Eventos em balões nos três tipos (urgente, leve e oportunidade), com o botão de opção em duas linhas e os ícones de necessidade, e o marcador no telhado | Etapa 2a, Núcleo 6 | A fazer | — |
 | 3 | Menu, começo do jogo com dificuldade, metas e tutorial do primeiro mês (com a agenda roteirizada do núcleo 6) | Etapa 2b, Núcleo 7 | A fazer | — |
-| 4 | Peças finais do Modelar nos encaixes, animações e efeitos (peça nova aparecendo, mês virando) | Etapa 2a, Modelos 3D 2 | A fazer | — |
+| 4 | Animações e efeitos (peça nova aparecendo, mês virando); as peças finais do Modelar já entraram nos encaixes pelos Modelos 3D 2 | Etapa 2a | A fazer | — |
 
 **Guia de interface:** [mundo-e-interface-guia.md](mundo-e-interface-guia.md) (tipografia, cores, botões, balões, câmera e toque e ícones; os minijogos seguem o mesmo guia).
 

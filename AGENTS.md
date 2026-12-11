@@ -12,13 +12,16 @@ O jogo é organizado em **frentes** (ver `docs/ROADMAP.md`). Cada módulo de có
 
 | Pasta | Faz | Não faz |
 |---|---|---|
-| `src/nucleo/` | O mês e a casa: renda, contas, balanço, consequências, melhorias e o contrato dos minijogos | Não sabe como um minijogo funciona por dentro |
+| `src/nucleo/` | O mês e a casa: renda, contas, balanço, consequências, bens e o contrato dos minijogos | Não sabe como um minijogo funciona por dentro |
+| `src/mundo/` | A tela do jogo: o mundo em 2.5D, a câmera, o toque nos objetos e a interface por cima (barra, balões e diálogos) | Não decide resultado: as regras do mês ficam no núcleo |
 | `src/minijogos/<nome>/` | Um minijogo completo: `regras/` (JavaScript puro), cena ou interface, testes e robôs jogadores | Não importa outro minijogo; fala com o núcleo só pelo contrato |
 | `src/conteudo/` | Produtos, preços, textos educativos e imprevistos, em JSON validado | Nada de dado pessoal nem marca real |
-| `src/compartilhado/` | O que mais de um módulo usa (sorteio com semente, cena mínima, detecção de WebGL, peças da página; depois, carregador de modelos e runtime de som) | Não contém regra de um minijogo |
+| `src/compartilhado/` | O que mais de um módulo usa (sorteio com semente, cena mínima, detecção de WebGL, peças da página, carregador de modelos e runtime de som) | Não contém regra de um minijogo |
 | `public/modelos/` | Modelos 3D exportados do nos-modelar (GLB) | Não guarda a receita do modelo |
-| `docs/frentes/` | Roadmaps micro das frentes que não são um módulo de código (modelos, sons, evals, vitrine) | |
+| `docs/frentes/` | Roadmaps micro das frentes que não são um módulo de código (mundo e interface, modelos, sons, evals, vitrine e arrumação) | |
 | `tools/` | Gates e harness: jogar sem tela, screenshots, erros do console | Não faz parte do jogo publicado |
+| `tests/` | Testes das ferramentas, dos gates e da estrutura (`unidade/`) e os lentos, com Chromium (`navegador/`); os dos módulos ficam em `src/<módulo>/testes/` | Não testa regra de um módulo |
+| `evals/` | Histórico dos evals (`historico.jsonl`) e o relatório gerado (`RELATORIO.md`); só o orquestrador grava, na `jogo` | Não é editado à mão |
 
 Dentro de um módulo, as pastas seguem o mesmo padrão: `regras/` (JavaScript puro), `cena/` (Three.js), `interface/` (DOM e CSS), `testes/` (descobertos sozinhos pelo `npm run teste`), `robos/` e `planos/`. A entrada da página é `src/main.js`. O contrato dos minijogos (estado do mês e resultado, dinheiro em centavos inteiros) e o registro estão descritos em [`src/nucleo/README.md`](src/nucleo/README.md).
 

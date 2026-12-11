@@ -31,7 +31,7 @@ Cada marco é um ponto em que o jogo pode ser mostrado.
 |---|---|---|
 | 1. A casa jogável | A casa em 2.5D com formas simples e câmera de rua e casa, na dificuldade normal: semanas com tarefas e "Avançar semana", compras em cartões abertas pelo portão, melhorias, reserva, meta da vez e balanço do mês, com progresso salvo a cada ação; sem eventos | Núcleo (1 a 5), Mundo e interface (1 e 2a), Conteúdo (1 a 3), Compras em cartões (2 e 3) |
 | 2. A vida acontece | Dificuldade e casa inicial em níveis, eventos em balões nos três tipos, bens em níveis, desgaste, cortar a grama e renda extra, curva de progressão, metas e tutorial | Núcleo (6 e 7), Mundo e interface (2b e 3), Conteúdo (4), Cortar a grama |
-| 3. O visual final | Peças do Modelar no estilo v2 na casa e na vizinhança, animações e efeitos | Modelos 3D (2 e 3), Mundo e interface (4) |
+| 3. O visual final | Peças do Modelar no estilo v2 na casa e na vizinhança (entraram com os Modelos 3D 2), mais as peças novas, e as animações e efeitos do mundo (peça nova aparecendo, mês virando) | Modelos 3D (2 e 3), Mundo e interface (4) |
 | 4. Mercado em 3D | A corrida do carrinho, com as compras em cartões como modo simples | Corrida do carrinho, Modelos 3D (4) |
 | 5. Lazer e recuperação | Férias, corredor da feira e jogo da memória | Férias, Corredor da feira, Jogo da memória, Modelos 3D (5) |
 | 6. Finanças e acabamento | Tabuleiro de finanças, sons, evals de manutenção e vitrine | Tabuleiro de finanças, Sons, Evals, Vitrine |

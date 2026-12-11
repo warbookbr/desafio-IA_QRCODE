@@ -2,6 +2,16 @@
 
 A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o toque nos objetos e a interface por cima (barra do topo, balões e botões). Só mostra e orquestra; as regras do mês ficam no núcleo. Roadmap: [`ROADMAP.md`](ROADMAP.md).
 
+## Pendente da etapa 2a
+
+O [guia de interface](../../docs/frentes/mundo-e-interface-guia.md) já descreve, e o código ainda não faz (etapa 2a, salvo onde diz outra):
+
+- **Câmera de rua e casa:** o botão "Ver a casa" e "Ver a rua" com o atalho de teclado, o botão de zoom (hoje o zoom é só pinça, roda e `+`/`-`), o toque duplo no chão vazio que aproxima, as paredes da frente que baixam de perto e a troca de vista como corte com movimento reduzido; o marcador da plaquinha "À venda" quando a câmera está longe.
+- **Barra do topo:** a meta da vez sempre visível; os quatro indicadores da decisão 004, com o cofrinho dentro do dinheiro (hoje são cinco, com a reserva à parte); os números reais da partida no lugar dos de exemplo.
+- **Resumo da semana:** a região viva única anuncia hoje os avisos curtos; o resumo de verdade, ao avançar a semana, vem com o módulo de partida.
+- **Balão de melhoria:** "Melhorar este" e "Melhorar o conjunto", no máximo dois botões (decisão 004); hoje o balão diz "Melhorar todos".
+- **Etapa 2b:** o balão de oportunidade que expira no fim da semana, o botão de opção de evento em duas linhas com os ícones de necessidade e o "Ver detalhes", e o marcador sobre o telhado para objeto de dentro.
+
 ## Arquivos
 
 | Arquivo | O que é |
