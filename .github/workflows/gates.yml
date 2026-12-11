@@ -8,6 +8,8 @@ name: Gates
 on:
   pull_request:
     branches: [jogo]
+  # Para rodar à mão: ramo sem PR, PR empilhado ou PR com conflito.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,6 +21,7 @@ concurrency:
 jobs:
   rapidos:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,6 +30,14 @@ jobs:
           cache: npm
       - name: Instalar dependências
         run: npm ci
+      - name: Ler a versão do Playwright no lockfile
+        id: playwright
+        run: echo "versao=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - name: Guardar o Chromium do Playwright em cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.versao }}
       - name: Instalar o Chromium do Playwright
         run: npx playwright install --with-deps chromium
       - name: Rodar os gates sem o teste de navegador
@@ -41,6 +52,7 @@ jobs:
 
   navegador:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -53,6 +65,14 @@ jobs:
           cache: npm
       - name: Instalar dependências
         run: npm ci
+      - name: Ler a versão do Playwright no lockfile
+        id: playwright
+        run: echo "versao=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - name: Guardar o Chromium do Playwright em cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.versao }}
       - name: Instalar o Chromium do Playwright
         run: npx playwright install --with-deps chromium
       - name: Rodar uma parte do teste de navegador
@@ -62,6 +82,7 @@ jobs:
     needs: [rapidos, navegador]
     if: always()
     runs-on: ubuntu-latest
+    permissions: {}
     steps:
       - name: Conferir que todos os jobs passaram
         run: test "${{ needs.rapidos.result }}" = success && test "${{ needs.navegador.result }}" = success

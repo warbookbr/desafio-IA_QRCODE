@@ -1,11 +1,12 @@
-// Sons, etapa 1, critério 4 na página de verdade: o build mostra o botão de som
+// Sons, etapa 1, critério 4 na página: o build mostra o botão de som
 // com nome acessível "Som" e aria-pressed, nenhum AudioContext existe antes do
 // gesto, e o teclado (Tab, Espaço, Enter) liga e desliga. Faz um build próprio
 // numa pasta temporária e abre no Chromium sem tela. O build é o de modo
 // "teste" (com o gancho window.__mundo, como o servidor.js do mundo) para
 // esperar os GLB e o enquadramento do começo da partida: sem isso, o teclado
 // disputava a página com os modelos ainda entrando e estourava o tempo numa
-// máquina fria (a parte do CI que começa por este arquivo).
+// máquina fria (a parte do CI que começa por este arquivo). O build publicado
+// (production) é conferido em botao_som_producao.test.js.
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";

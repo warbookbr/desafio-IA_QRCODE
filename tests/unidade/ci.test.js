@@ -109,7 +109,33 @@ describe("workflow de gates", () => {
   const final = bloco(gates, "gates", 2);
 
   it("roda só em pull request para jogo (o push do ramo não dispara; o push na jogo é coberto pelo Pages)", () => {
-    expect(bloco(gates, "on", 0)).toBe("on:\n  pull_request:\n    branches: [jogo]");
+    expect(bloco(gates, "on", 0)).toBe("on:\n  pull_request:\n    branches: [jogo]\n  # Para rodar à mão: ramo sem PR, PR empilhado ou PR com conflito.\n  workflow_dispatch:");
+  });
+
+  it("só lê o repositório: contents: read no topo, nada a mais nos jobs, e o job gates sem permissão", () => {
+    expect(gates).toMatch(/^permissions:\n {2}contents: read$/m);
+    expect(gates).not.toMatch(/pull_request_target|: write/);
+    expect(rapidos).not.toMatch(/^ {4}permissions:/m);
+    expect(navegador).not.toMatch(/^ {4}permissions:/m);
+    expect(final).toMatch(/^ {4}permissions: \{\}$/m);
+  });
+
+  it("rapidos e navegador não têm if: no job (pulado não pode virar verde) e têm limite de tempo", () => {
+    for (const job of [rapidos, navegador]) expect(job).not.toMatch(/^ {4}if:/m);
+    expect(rapidos).toMatch(/^ {4}timeout-minutes: 15$/m);
+    expect(navegador).toMatch(/^ {4}timeout-minutes: 20$/m);
+  });
+
+  it.each(["rapidos", "navegador"])("o job %s guarda o Chromium em cache pela versão do Playwright no lockfile, antes de instalar", (nome) => {
+    const job = nome === "rapidos" ? rapidos : navegador;
+    const versao = posicao(job, "packages['node_modules/playwright'].version");
+    const cache = posicao(job, "uses: actions/cache@v4");
+    const chave = posicao(job, "key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.versao }}");
+    const instalar = posicao(job, "run: npx playwright install --with-deps chromium");
+    expect(job).toMatch(/path: ~\/\.cache\/ms-playwright/);
+    expect(versao).toBeLessThan(cache);
+    expect(cache).toBeLessThan(chave);
+    expect(chave).toBeLessThan(instalar);
   });
 
   it("mantém o concurrency com cancelamento", () => {
