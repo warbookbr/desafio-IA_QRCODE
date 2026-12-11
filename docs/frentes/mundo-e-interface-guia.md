@@ -34,7 +34,7 @@ Todas da paleta v2, menos o branco puro (`#FFFFFF`) do texto sobre azul e do ane
 | Ganho / perda | `--cor-positivo` / `--cor-negativo` | folha-escura / vermelho | `#3A5A38` / `#BE544F` |
 | Medidores: dinheiro, saúde, energia, bem-estar, reserva | `--cor-dinheiro` ... | folha, vermelho, amarelo, lilas, azul | |
 
-Nunca use cor fora da paleta. Para um tom mais claro, use a cor clara vizinha da paleta (creme, agua-clara, grama-clara), não uma transparência inventada; a única transparência é o vidro da barra (`--vidro`, branco-quente a 92%).
+Nunca use cor fora da paleta. Para um tom mais claro, use a cor clara vizinha da paleta (creme, agua-clara, grama-clara), não uma transparência inventada; na interface, a única transparência é o vidro da barra (`--vidro`, branco-quente a 92%). No mundo, só a tela de sombreamento e o plástico da estufa da horta são transparentes ([decisão 003](../decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md)).
 
 ## Cantos, sombras e espaços
 
@@ -56,10 +56,25 @@ Nunca use cor fora da paleta. Para um tom mais claro, use a cor clara vizinha da
 ## Balões
 
 - **Balão de objeto**: preso ao objeto, com a seta apontando para ele, e segue o objeto quando a câmera anda. Abre acima do objeto; se não couber, o mundo desce o necessário (na hora, sem animação com movimento reduzido). Tem título, uma ou duas linhas, até três botões e o "x" de fechar. Objetos melhoráveis mostram o nível ("Nível 1 de 3 · Velha", com três tracinhos) e, em grupos (cerca, janelas), "Melhorar este" e "Melhorar todos".
-- **Urgente**: no centro, por cima de um véu escuro, com a etiqueta "Urgente · o jogo está pausado" em telha-escura. Não fecha com Esc nem tocando fora: só escolhendo. O jogo para enquanto ele está aberto.
-- **Cartão** (balanço do mês): no centro, com as linhas de dinheiro, três medidores e uma frase curta; um botão primário para seguir.
+- **Urgente**: no centro, por cima de um véu escuro, com a etiqueta "Urgente · o jogo está pausado" em telha-escura. É um `alertdialog`, e o foco vai para o título quando ele abre. Não fecha com Esc nem tocando fora: só escolhendo. O jogo para enquanto ele está aberto. Só eventos de saúde, quebra grave e segurança são urgentes.
+- **Oportunidade**: balão de objeto que não pausa o jogo e some no fim da semana, com o aviso de que expira.
+- **Opção de evento**: cada opção é um botão de duas linhas, a primeira com o que acontece hoje e a segunda com o que acontece ao longo do tempo. Ao lado, os ícones das necessidades (trabalho, comida, sono) mostram se cada uma fica melhor, igual ou pior. Um "Ver detalhes" abre as contas completas.
+- **Cartão** (balanço do mês): no centro, com as linhas de dinheiro, três medidores, uma frase curta e o gancho para o mês seguinte; um botão primário para seguir ("Começar o mês 2").
 - Esc fecha balão, menu e cartão; o foco volta para quem abriu. Sem nada aberto, ou com o urgente, Esc não mexe no foco.
 - Pelo teclado, se o objeto focado está fora da tela, a câmera vai até ele antes de o balão abrir.
+
+## Câmera e toque
+
+Uma câmera só, alta e inclinada, sem girar, com zoom ([decisão 003](../decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md)).
+
+- **De longe (ver a rua):** mostra a casa inteira com o telhado, a rua e os vizinhos.
+- **De perto (ver a casa):** sobre a casa, o telhado some e as paredes da frente baixam, para mostrar os cômodos.
+- **Zoom:** pinça no celular e roda do mouse no computador. O toque duplo aproxima só quando cai no chão vazio; num objeto, vale o toque simples.
+- **Toque simples num objeto:** abre o balão na hora, sem esperar um possível segundo toque.
+- **Botão "Ver a casa" e "Ver a rua":** alterna entre as duas vistas; o mesmo vale por um atalho de teclado. O zoom tem atalho e botão, para quem não usa pinça nem roda.
+- **Movimento reduzido:** a troca entre as vistas é um corte, sem animação.
+- **Marcador no telhado:** de longe, um objeto de dentro que pede atenção (um evento, um lembrete) mostra o marcador sobre o telhado. Tocar nele aproxima a câmera e abre o balão do objeto.
+- **Plaquinha "À venda":** fica sempre visível nas áreas de expansão e abre a compra; de longe, ganha um marcador.
 
 ## Ícones
 
@@ -67,7 +82,7 @@ Nunca use cor fora da paleta. Para um tom mais claro, use a cor clara vizinha da
 
 ## Barra do topo
 
-Uma faixa fina e arredondada: à esquerda "Mês 1 · Semana 2" com quatro pontinhos das semanas, no meio os cinco medidores (ícone + número, com barrinha nos de 0 a 100), à direita menu e som. No celular vira duas linhas (tempo e botões em cima, medidores embaixo); até 420 px o botão de som sai da barra (fica no menu, "Som do jogo") e os medidores ficam compactos, para tudo caber em 360 px. Os números ficam numa região `aria-live` para o leitor de tela ouvir o que mudou. O sino dos lembretes fica logo abaixo, à esquerda, com o contador.
+Uma faixa fina e arredondada: à esquerda "Mês 1 · Semana 2" com quatro pontinhos das semanas, no meio os cinco medidores (ícone + número, com barrinha nos de 0 a 100), à direita menu e som. No celular vira duas linhas (tempo e botões em cima, medidores embaixo); até 420 px o botão de som sai da barra (fica no menu, "Som do jogo") e os medidores ficam compactos, para tudo caber em 360 px. A meta da vez fica sempre visível perto da barra. Os números da barra não ficam em `aria-live`: a única região `aria-live` anuncia o resumo da semana, ao avançar, para o leitor de tela não ouvir cada mudança. O sino dos lembretes fica logo abaixo, à esquerda, com o contador.
 
 ## Sem placa de vídeo
 
