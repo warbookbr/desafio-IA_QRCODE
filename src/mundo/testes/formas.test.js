@@ -46,7 +46,7 @@ describe("formas simples nas medidas do arquivo", () => {
 });
 
 describe("níveis na forma simples", () => {
-  it.each(["cerca-frente-m9p5", "cerca-canto-m10-m6", "geladeira", "fogao", "mesa", "cama", "sofa", "porta", "janela-1", "rodape"])(
+  it.each(["cerca-frente-m9p5", "cerca-canto-m10-m6", "movel-geladeira", "movel-fogao", "movel-mesa", "movel-cama", "movel-sofa", "porta-entrada", "janela-1"])(
     "%s muda de aparência a cada nível, com a mesma caixa",
     (id) => {
       const encaixe = encaixePorId(id);

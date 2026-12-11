@@ -3,6 +3,7 @@
 // venham no package.json); se estiver desatualizado, os gates falham e dizem o
 // comando que o regenera. Os projetos de exemplo ficam numa pasta temporária.
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -173,6 +174,59 @@ describe("licencas", () => {
       expect(erro.message).toContain(`"${campo}"`);
     });
   }
+
+  // Modelos 3D 2, critério 1: ativos copiados fora do bundle (public/modelos/).
+  describe("ativos copiados (public/modelos/ com terceiros.json)", () => {
+    const sha = (texto) => createHash("sha256").update(texto).digest("hex");
+    function ativos(arquivos, extra = {}) {
+      for (const [nome, conteudo] of Object.entries(arquivos)) escrever(`public/modelos/${nome}`, conteudo);
+      escrever("public/modelos/LICENSE", "MIT License\nCopyright (c) 2026 Dono dos modelos\n");
+      const lista = Object.fromEntries(Object.entries(arquivos).map(([nome, conteudo]) => [nome, sha(conteudo)]));
+      escrever(
+        "public/modelos/terceiros.json",
+        JSON.stringify({ nome: "nos-modelar", versao: "46121a4", licenca: "MIT", origem: "https://exemplo.invalid/nos-modelar", arquivos: lista, ...extra }),
+      );
+    }
+
+    it("entram nos avisos com a origem, a licença e os arquivos, mesmo fora do bundle", async () => {
+      ativos({ "casa.glb": "glb da casa", "manifesto.json": "{}" });
+      const nomes = (await listarDependenciasDoBuild(raiz)).map((d) => `${d.nome}@${d.versao}`);
+      expect(nomes).toContain("nos-modelar@46121a4");
+      const texto = await gerarAvisos(raiz);
+      expect(texto).toContain("## nos-modelar 46121a4");
+      expect(texto).toContain("Copiado de https://exemplo.invalid/nos-modelar para `public/modelos/`: `casa.glb`, `manifesto.json`.");
+      expect(texto).toContain("Copyright (c) 2026 Dono dos modelos");
+    });
+
+    it("falha quando um arquivo foi trocado (sha256 diferente), dizendo o arquivo", async () => {
+      ativos({ "casa.glb": "glb da casa" });
+      escrever("public/modelos/casa.glb", "outra casa");
+      await expect(listarDependenciasDoBuild(raiz)).rejects.toThrow(/public\/modelos\/casa\.glb.*sha256/);
+    });
+
+    it("falha quando a pasta tem arquivo fora do terceiros.json, ou falta um listado", async () => {
+      ativos({ "casa.glb": "glb da casa" });
+      escrever("public/modelos/intruso.glb", "x");
+      await expect(listarDependenciasDoBuild(raiz)).rejects.toThrow(/public\/modelos\/intruso\.glb.*não está em "arquivos"/);
+      ativos({ "casa.glb": "glb da casa", "rua.glb": "rua" });
+      rmSync(join(raiz, "public/modelos/intruso.glb"));
+      rmSync(join(raiz, "public/modelos/rua.glb"));
+      await expect(listarDependenciasDoBuild(raiz)).rejects.toThrow(/public\/modelos\/rua\.glb.*não existe/);
+    });
+
+    // Revisão do PR #24, achado 6: nada passa sem estar no terceiros.json, nem um .gitkeep.
+    it("falha com um .gitkeep na pasta de ativos, que não está no terceiros.json", async () => {
+      ativos({ "casa.glb": "glb da casa" });
+      escrever("public/modelos/.gitkeep", "x".repeat(1024));
+      await expect(listarDependenciasDoBuild(raiz)).rejects.toThrow(/public\/modelos\/\.gitkeep.*não está em "arquivos"/);
+    });
+
+    it("o repositório lista o nos-modelar com a licença MIT e cada peça de public/modelos/", async () => {
+      const modelar = (await listarDependenciasDoBuild(RAIZ_REPO)).find((d) => d.nome === "nos-modelar");
+      expect(modelar).toMatchObject({ licenca: "MIT" });
+      expect(modelar.copia.arquivos).toEqual(expect.arrayContaining(["casa-jogador-n1.glb", "manifesto.json"]));
+    });
+  });
 
   it("o repositório lista o nos-sonorizar copiado com a licença MIT completa", async () => {
     const nos = (await listarDependenciasDoBuild(RAIZ_REPO)).find((d) => d.nome === "nos-sonorizar");

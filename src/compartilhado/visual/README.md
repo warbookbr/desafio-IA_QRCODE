@@ -1,21 +1,21 @@
 # Visual
 
-O estilo visual dos modelos 3D: a paleta fixa, o orçamento de peso e o carregamento cartoon dos GLB do nos-modelar. Guia para quem pede ou recebe uma peça: [`docs/frentes/modelos-3d-estilo.md`](../../../docs/frentes/modelos-3d-estilo.md). Frente: [Modelos 3D](../../../docs/frentes/modelos-3d.md).
+O estilo visual dos modelos 3D: a paleta v2, o orçamento de peso e o carregamento dos GLB do nos-modelar. Guia para quem pede ou recebe uma peça: [`docs/frentes/modelos-3d-estilo.md`](../../../docs/frentes/modelos-3d-estilo.md). Frente: [Modelos 3D](../../../docs/frentes/modelos-3d.md).
 
 ## Responsabilidade
 
 | Faz | Não faz |
 |---|---|
 | Paleta e orçamento, lidos pelo jogo e pelo gate `npm run verificar:modelos` | Não guarda modelos (ficam em `public/modelos/`) nem receitas (ficam no nos-modelar) |
-| Carrega um GLB e troca os materiais por `MeshToonMaterial` | Não posiciona peças numa cena de minijogo |
+| Carrega um GLB com os materiais do guia v2 (`MeshStandardMaterial`) | Não posiciona peças numa cena de minijogo |
 
 ## Arquivos
 
 | Arquivo | O que é |
 |---|---|
 | `README.md` | Este subíndice |
-| `paleta.json` | As 16 cores (nome e código sRGB), fonte única; igual à paleta do nos-modelar |
-| `orcamento.json` | Limites de triângulos e KB por categoria, categoria de cada peça, exceções e o total |
-| `regras/cores.js` | Conversão sRGB e linear e a pergunta "esta cor é da paleta?", com a tolerância; JavaScript puro |
-| `cena/carregar_modelo.js` | Carrega um GLB e aplica o cartoon: `MeshToonMaterial` com a cor original, `flatShading` e o degradê de 3 faixas compartilhado |
+| `paleta.json` | As 34 cores da paleta v2 (nome, código sRGB e aspereza), fonte única do jogo e do gate; igual a `tools/fixtures/jogo/paleta-v2.json` do nos-modelar |
+| `orcamento.json` | Orçamento do guia v2: triângulos e KB por tipo, tipo de cada peça, exceções, a casa por nível, regras dos níveis, materiais transparentes, o pior caso da cena (1.536 KB) e o total guardado (4.096 KB) |
+| `regras/cores.js` | Conversão sRGB e linear, cor e aspereza pelo nome e as perguntas "esta cor é da paleta?" e "é a cor deste nome?", com a tolerância; JavaScript puro |
+| `cena/carregar_modelo.js` | Carrega um GLB no guia v2: `MeshStandardMaterial` com a cor do GLB, metal zero e a aspereza da paleta, normais calculadas quando faltam, sem `flatShading`; tela de sombreamento e plástico de estufa transparentes, desenhados depois dos opacos e sem sombra |
 | `testes/` | Testes do módulo (`paleta.test.js`, `carregar_modelo.test.js`) e o gerador de GLB mínimo dos testes (`glb_minimo.js`) |

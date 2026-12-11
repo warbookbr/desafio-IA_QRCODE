@@ -62,11 +62,6 @@ export const MELHORIAS = Object.freeze({
     precos: { 2: 150000, 3: 250000 },
     textos: ["Cimento frio e rachado.", "Piso novo, fácil de limpar.", "Taco de madeira, quente e bonito."],
   },
-  rodape: {
-    niveis: ["Sem acabamento", "Pintado", "Madeira"],
-    precos: { 2: 20000, 3: 40000 },
-    textos: ["A parede encontra o chão sem acabamento.", "Rodapé pintado.", "Rodapé de madeira."],
-  },
   cerca: {
     niveis: ["Tábuas tortas", "Reta e pintada", "Acabamento fino"],
     precos: { 2: 1200, 3: 2500 },
@@ -78,8 +73,21 @@ export const MELHORIAS = Object.freeze({
 export const BALOES = Object.freeze({
   portao: { titulo: "Sair de casa", texto: "Para onde a família vai esta semana?", escolhas: ["Mercado", "Feira", "Trabalho extra"] },
   carro: { titulo: "Carro", texto: "Carro antigo. A revisão está atrasada.", escolhas: ["Fazer revisão (R$ 320)", "Fechar"] },
+  "placa-a-venda": {
+    titulo: "Terreno à venda",
+    texto: "O terreno ao lado está à venda. A compra chega numa próxima versão do jogo.",
+    // A placa do n1 marca a expansão da direita; a do n2, a dos fundos.
+    textoPorTerreno: { 2: "O terreno nos fundos está à venda. A compra chega numa próxima versão do jogo." },
+    escolhas: ["Fechar"],
+  },
   grama: { titulo: "Grama alta", texto: "O quintal está cheio de tufos de grama alta.", escolhas: ["Cortar a grama no sábado", "Fechar"] },
 });
+
+/** Texto do balão de um objeto sem nível no terreno dado (padrão: o n1). */
+export function textoDoBalao(objetoId, terreno = 1) {
+  const balao = BALOES[objetoId];
+  return balao?.textoPorTerreno?.[terreno] ?? balao?.texto ?? null;
+}
 
 export const LEMBRETES = Object.freeze([
   Object.freeze({ id: "geladeira-barulho", objeto: "geladeira", texto: "A geladeira está fazendo barulho", detalhe: "Consertar agora custa pouco; se esperar, pode estragar." }),

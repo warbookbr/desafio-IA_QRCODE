@@ -1,14 +1,15 @@
 // Entrada do mundo: monta a interface por cima do mundo (ou da planta 2D, sem
 // WebGL), guarda o estado da tela (regras/tela.js) e liga tudo: toque, teclado,
-// câmera, balões, menu, lembretes, urgente e balanço. Os GLB do manifesto
-// entram depois, sem segurar a tela.
+// câmera, balões, menu, lembretes, urgente e balanço. Os GLB da lista dos
+// modelos (dados/modelos.json, no código: o manifesto não é baixado) entram
+// depois, sem segurar a tela.
 import "./interface/estilos/base.css";
 import "./interface/estilos/barra.css";
 import "./interface/estilos/balao.css";
 import "./interface/estilos/dialogos.css";
 import "./interface/estilos/planta.css";
 import { arrastar } from "./regras/camera.js";
-import { arquivosDoManifesto, encaixePorId } from "./regras/encaixes.js";
+import { encaixePorId, MODELOS_DO_JOGO } from "./regras/encaixes.js";
 import { objetoPorId, pontoDoBalao } from "./regras/objetos.js";
 import * as tela from "./regras/tela.js";
 import { TEMA } from "./regras/tema.js";
@@ -42,15 +43,6 @@ function retanguloDoEncaixe(mundo, encaixe) {
   const xs = pontos.map((p) => p.x);
   const ys = pontos.map((p) => p.y);
   return { x: Math.min(...xs), y: Math.min(...ys), largura: Math.max(...xs) - Math.min(...xs), altura: Math.max(...ys) - Math.min(...ys) };
-}
-
-async function lerManifesto() {
-  try {
-    const resposta = await fetch(`${import.meta.env.BASE_URL}modelos/manifesto.json`);
-    return resposta.ok ? await resposta.json() : null;
-  } catch {
-    return null;
-  }
 }
 
 /**
@@ -92,7 +84,11 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
   // O botão de avançar nasce aqui (o mundo mede onde ele começa), mas entra no DOM depois dos objetos.
   const avancarDetalhe = el("span", { class: "botao-detalhe" });
   const avancar = el("button", { type: "button", class: "botao botao-primario botao-avancar", onclick: () => despachar(tela.avancarSemana) }, el("span", { class: "botao-textos" }, el("span", { texto: "Avançar semana" }), avancarDetalhe), icone("avancar"));
-  const reserva = () => ({ topo: barra.elemento.getBoundingClientRect().bottom, base: avancar.isConnected ? innerHeight - avancar.getBoundingClientRect().top : undefined });
+  const reserva = () => {
+    const botao = avancar.isConnected ? avancar.getBoundingClientRect() : null;
+    // O canto do botão de avançar fica livre para a placa À VENDA no enquadramento.
+    return { topo: barra.elemento.getBoundingClientRect().bottom, base: botao ? innerHeight - botao.top : undefined, canto: botao ? { x: botao.left, y: botao.top } : undefined };
+  };
 
   // O mundo 3D, os botões sobre os objetos e os gestos; ou, sem 3D, a planta.
   // Os dois entram no mesmo lugar do DOM (antes do botão de avançar, pela ordem do Tab).
@@ -123,6 +119,8 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
         return retanguloDoEncaixe(mundo, encaixePorId(objeto.foco));
       },
       ancora: (id) => mundo.projetar(pontoDoBalao(id)),
+      // Área livre para o toque no botão: abaixo da barra (o botão de avançar fica por cima no DOM).
+      livre: (caixa) => caixa.y >= barra.elemento.getBoundingClientRect().bottom,
       aoAbrir: abrirObjeto,
       aoFocar: (id, sim) => {
         if (sim) {
@@ -261,17 +259,22 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
   addEventListener("resize", posicionarTudo);
 
   atualizar(null);
+  // Os GLB terminam de entrar (ou ficam as formas simples) depois de a página ficar pronta.
+  let modelosProntos = !mundo;
   // Gancho de leitura para os testes de navegador (não muda nada): só fora do
   // build de produção (npm run dev, ou o build em modo "teste" dos testes).
   if (import.meta.env.MODE !== "production") window.__mundo = {
     estado: () => estado,
     camera: () => mundo?.obterCamera() ?? null,
+    // Põe a câmera num ponto dado (capturas lado a lado com as pranchas do Modelar).
+    definirCamera: (alvo, distancia) => mundo?.definirCamera({ ...mundo.obterCamera(), alvo, distancia, velocidade: [0, 0] }),
     projetar: (ponto) => mundo?.projetar(ponto) ?? null,
     pontoDoBalao,
     telhado: () => mundo?.opacidadeDoTelhado() ?? null,
     fonte: (id) => mundo?.fonteDe(id) ?? null,
     anel: () => mundo?.anel() ?? null,
     quadros: () => mundo?.quadros() ?? null,
+    modelosProntos: () => modelosProntos,
   };
 
   if (mundo) {
@@ -284,17 +287,21 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
         aoPronto({ em3d: true });
       });
     });
-    lerManifesto().then(async (manifesto) => {
-      const disponiveis = arquivosDoManifesto(manifesto);
+    Promise.resolve(MODELOS_DO_JOGO)
+      .then(async (disponiveis) => {
       if (disponiveis.size === 0) return;
-      const { criarCarregador, montarConteudo } = await import("./cena/modelos.js");
-      const carregar = criarCarregador(async (arquivo) => {
+      const { criarMontador } = await import("./cena/modelos.js");
+      const buscar = async (arquivo) => {
         const resposta = await fetch(`${import.meta.env.BASE_URL}modelos/${arquivo}`);
         if (!resposta.ok) throw new Error(`${arquivo}: HTTP ${resposta.status}`);
         return resposta.arrayBuffer();
+      };
+      await mundo?.usarModelos(criarMontador({ disponiveis, buscar }));
+      })
+      .catch((erro) => console.warn("Mundo: os modelos GLB não entraram; ficam as formas simples.", erro))
+      .finally(() => {
+        modelosProntos = true;
       });
-      await mundo?.usarModelos((grupo, encaixe, nivel, niveis) => montarConteudo(grupo, encaixe, nivel, { disponiveis, carregar, niveis }));
-    }).catch((erro) => console.warn("Mundo: os modelos GLB não entraram; ficam as formas simples.", erro));
   } else {
     requestAnimationFrame(() => {
       posicionarTudo();

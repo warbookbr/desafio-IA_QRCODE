@@ -9,14 +9,16 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | `README.md` | Este subíndice |
 | `ROADMAP.md` | Aponta para o roadmap da frente em `docs/frentes/` |
 | `planos/` | Planos das etapas; os concluídos em `planos/concluidos/` |
-| `dados/cena-referencia.json` | Cópia da cena de referência do Modelar: posição, giro e tamanho de cada peça (única fonte das medidas) |
-| `dados/paleta-v2.json` | Cópia da paleta v2 do Modelar: 30 cores com a aspereza de cada uma |
-| `dados/casa-interior.json` | Provisório até a casa nova do Modelar: peças de dentro e presas à casa (móveis, portas, janelas e rodapé) em coordenadas locais da casa, e as cores por nível da parede interna e do piso |
-| `regras/encaixes.js` | Encaixes do mundo (um por peça dos dois arquivos de dados) e a escolha do GLB por nível (`<peça>-n<nível>.glb`, depois `<peça>.glb`) |
-| `regras/objetos.js` | Objetos tocáveis: alvos de cada um, grupos (cerca, janelas, portas), ponto do balão e ordem da lista acessível |
-| `regras/exemplos.js` | Dados de exemplo fixos: medidores, níveis e preços das melhorias, balões, lembrete, evento urgente e balanço |
+| `dados/cena-referencia.json` | Cópia da cena de referência do Modelar (commit `18aa62c`): posição, giro e tamanho de cada peça, inclusive portas, janelas e móveis nas âncoras da casa, e os lotes do terreno n1 a n3 e da ala (única fonte das medidas) |
+| `dados/modelos.json` | Lista dos GLB de `public/modelos/` que o jogo pode pedir, no código (o manifesto, de 56 KB, não é baixado); gerada por `node tools/verificar_modelos.mjs --gerar-lista` e conferida pelo `verificar:modelos` |
+| `dados/casa-interior.json` | Cores por nível da parede interna e do piso, e as peças que somem com a fachada |
+| `regras/encaixes.js` | Encaixes do mundo (um por item da cena, com id estável entre terrenos: `carro`, `casa`, `garagem`, `placa-a-venda`), terrenos n1 a n3 com ou sem a ala (no lugar da tampa do vão), sem grama na pegada da casa, da ala ou da garagem, o terreno atual, a escolha do GLB por nível (`<peça>-n<nível>.glb`, depois `<peça>.glb`) e as peças do pior caso da cena |
+| `regras/carga.js` | Ordem de carga dos GLB (a casa primeiro, depois por distância) e a fila com no máximo 4 pedidos ao mesmo tempo |
+| `regras/luz.js` | Luz e cor das pranchas do Modelar: sRGB, ACES Filmic, ambiente, hemisfério e sol com sombra macia |
+| `regras/objetos.js` | Objetos tocáveis de um terreno (`objetosDoTerreno`; o jogo usa o atual): alvos de cada um, grupos (cerca, janelas, portas), foco, ponto do balão e ordem da lista acessível |
+| `regras/exemplos.js` | Dados de exemplo fixos: medidores, níveis e preços das melhorias, balões (o da placa À VENDA por terreno), lembrete, evento urgente e balanço |
 | `regras/tela.js` | Estado da tela: balão, foco, menu, lembretes, urgente que pausa, cartão do balanço, semanas e melhorar este ou todos |
-| `regras/camera.js` | Câmera: enquadramento pela barra medida, arrastar, aproximar, viajar até um objeto, limites, inércia e quando o interior aparece |
+| `regras/camera.js` | Câmera: enquadramento pela barra medida (com a placa À VENDA e o alvo de 44 px dela na tela, fora do canto do botão de avançar), arrastar, aproximar, viajar até um objeto, limites, inércia e quando o interior aparece |
 | `regras/destaque.js` | Pulso do destaque do objeto em foco: poucos ciclos e para |
 | `regras/qualidade.js` | Qualidade do desenho: sem placa de vídeo, menos pixels, sem antisserrilhado e sombra menor |
 | `regras/balao.js` | Posição do balão ancorado, dentro da tela e abaixo da barra, e quanto o mundo desce para o balão caber acima do objeto |
@@ -27,13 +29,15 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | `cena/descarte.js` | Descarte de geometrias e materiais próprios (os da paleta e os do cache de GLB ficam) |
 | `cena/pecas.js` | Peças de montar (caixa arredondada, cilindro com chanfro, esfera, tubo), fusão por material e ajuste ao tamanho do encaixe |
 | `cena/formas.js` | Forma simples de cada encaixe, pelo nome da peça, ajustada ao tamanho |
-| `cena/formas_casa.js` | Casa, tampa do vão de trás, fachada, telhado, portas, janelas e rodapé |
+| `cena/formas_casa.js` | Casa, tampa do vão da ala (parte baixa e alta), fachada, telhado, portas e janelas |
 | `cena/formas_moveis.js` | Geladeira, fogão, mesa, cama e sofá, em três níveis |
 | `cena/formas_patio.js` | Grama, cerca (três níveis), portão, canteiros, carro, árvore, arbusto, calçada e rua |
 | `cena/formas_terreno.js` | Placa de grama, tufo de grama alta, terreno baldio, caminho com curva e portão de carro |
 | `cena/formas_vizinhos.js` | Vizinha simples e os dois sobrados chiques |
-| `cena/modelos.js` | Troca da forma simples pelo GLB do Modelar, com os materiais do guia v2 |
-| `cena/mundo3d.js` | O mundo em Three.js: renderizador, luz e ambiente do guia, encaixes, destaque, telhado que some, toque e desenho sob demanda |
+| `cena/modelos.js` | Troca da forma simples pelo GLB do Modelar (lido por `compartilhado/visual/cena/carregar_modelo.js`), só no nível em uso; o cache lê cada arquivo uma vez, lembra a falha até a próxima troca de nível e solta o arquivo (geometria inclusive) quando nenhum encaixe o usa |
+| `cena/montagem.js` | Montagem dos encaixes: a fila de carga no nível atual de cada um (pula o que já tem pedido em voo), as trocas de nível e o destruir que cancela a fila e descarta o cache |
+| `cena/iluminacao.js` | Luz das pranchas aplicada: os nomes de `regras/luz.js` viram as constantes do Three.js no renderizador (saída, tom, exposição, sombra), o hemisfério, o sol e a intensidade do ambiente |
+| `cena/mundo3d.js` | O mundo em Three.js: renderizador, luz e ambiente das pranchas (`regras/luz.js`), encaixes, carga aos poucos, destaque, telhado que some, toque e desenho sob demanda |
 | `cena/controle_camera.js` | Arrastar, pinça, roda do mouse e setas do teclado ligados à câmera de `regras/camera.js` |
 | `iniciar.js` | Entrada do mundo: monta a interface por cima do mundo (ou da planta 2D) e liga o estado de `regras/tela.js` à tela |
 | `interface/dom.js` | Ajudantes de DOM: criar elemento, achar focáveis e prender o foco num diálogo |
@@ -44,7 +48,7 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | `interface/menu.js` | Painel do menu (som, dificuldade de exemplo, recomeçar) e o de lembretes |
 | `interface/balao.js` | Balão ancorado ao objeto: nível, melhorar este ou todos, escolhas e fechar |
 | `interface/dialogos.js` | Evento urgente (pausa o jogo) e cartão do balanço do mês |
-| `interface/objetos.js` | Botões invisíveis sobre os objetos do mundo, para o Tab e o leitor de tela, e o marcador de lembrete |
+| `interface/objetos.js` | Botões invisíveis sobre os objetos do mundo, para o Tab e o leitor de tela (o da placa À VENDA recebe também o toque, com 44 px no mínimo), e o marcador de lembrete |
 | `interface/planta.js` | Planta 2D sem WebGL: o lote visto de cima, as mesmas peças tocáveis e a lista de objetos |
 | `interface/estilos/` | CSS da interface: `base.css` (medidas, botões, foco), `barra.css`, `balao.css`, `dialogos.css` e `planta.css` |
 | `testes/` | Testes do módulo; os de `testes/navegador/` rodam no projeto `navegador`, com Chromium |

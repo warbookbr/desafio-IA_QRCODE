@@ -1,33 +1,18 @@
-// O mundo em 3D: renderizador, luz e ambiente do guia v2, os encaixes, a
+// O mundo em 3D: renderizador, luz e ambiente das pranchas do Modelar (regras/luz.js), os encaixes, a
 // câmera (estado em regras/camera.js), o toque (raio no clique), o destaque do
 // objeto em foco e o telhado que some quando a câmera olha para dentro.
 // Desenha só quando algo muda.
-import {
-  NeutralToneMapping,
-  Color,
-  DirectionalLight,
-  Fog,
-  Group,
-  HemisphereLight,
-  Mesh,
-  MeshBasicMaterial,
-  PCFShadowMap,
-  PerspectiveCamera,
-  PlaneGeometry,
-  PMREMGenerator,
-  Raycaster,
-  RingGeometry,
-  Scene,
-  Vector2,
-  WebGLRenderer,
-} from "three";
+import { Color, Fog, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, RingGeometry, Scene, Vector2, WebGLRenderer } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { CAMPO_VERTICAL, aproximar, centralizar, criarCamera, interiorVisivel, passo, posicaoDaCamera, projetarNaTela, reajustar, viajar } from "../regras/camera.js";
 import { pulso } from "../regras/destaque.js";
 import { ENCAIXES, encaixePorId } from "../regras/encaixes.js";
+import { LUZ, direcaoDoSol } from "../regras/luz.js";
+import { configurarRenderizador, montarLuz } from "./iluminacao.js";
 import { ALVOS_DE_MATERIAL, objetoDoAlvo, objetoPorId } from "../regras/objetos.js";
 import { cor } from "../regras/paleta.js";
-import { criarEncaixe, criarForma } from "./formas.js";
+import { criarEncaixe } from "./formas.js";
+import { criarMontagem } from "./montagem.js";
 import { descartar, descartarMaterial } from "./descarte.js";
 import { nomeDoRenderizador } from "../../compartilhado/cena/suporte_webgl.js";
 import { qualidade, renderizadorDeSoftware } from "../regras/qualidade.js";
@@ -39,21 +24,8 @@ const COR_FUNDO = cor("grama-clara");
 const CASCA = new Set(["casa", "telhado", "fachada"]);
 const ALCANCE_ATRAS_DA_CASCA = 0.6;
 
-function montarLuz(cena, ladoDaSombra) {
-  const ceu = new HemisphereLight(0xffffff, new Color(cor("grama")), 0.55);
-  const sol = new DirectionalLight(0xfff6e8, 2.3);
-  sol.castShadow = true;
-  sol.shadow.mapSize.set(ladoDaSombra, ladoDaSombra);
-  sol.shadow.bias = -0.0004;
-  sol.shadow.normalBias = 0.03;
-  sol.shadow.radius = 3;
-  Object.assign(sol.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 });
-  cena.add(ceu, sol, sol.target);
-  return sol;
-}
-
-// A luz vem de cima e da esquerda de quem olha a tela (-x, +z), um pouco do fundo.
-const DIRECAO_DO_SOL = [-9, 20, 4];
+// A luz vem de cima e da esquerda de quem olha a tela (-x, +z), como nas pranchas.
+const DIRECAO_DO_SOL = direcaoDoSol(22);
 
 function emTodasAsMalhas(objeto, fazer) {
   objeto.traverse((filho) => {
@@ -69,11 +41,7 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   // Sem placa de vídeo, menos pixels e sombra menor (regras/qualidade.js).
   const ajuste = qualidade({ software: renderizadorDeSoftware(nomeDoRenderizador()), densidadeDaTela: window.devicePixelRatio });
   const renderizador = new WebGLRenderer({ antialias: ajuste.antialias, powerPreference: "high-performance" });
-  renderizador.setPixelRatio(ajuste.densidade);
-  renderizador.shadowMap.enabled = true;
-  renderizador.shadowMap.type = PCFShadowMap;
-  renderizador.toneMapping = NeutralToneMapping;
-  renderizador.toneMappingExposure = 1.05;
+  configurarRenderizador(renderizador, ajuste);
   container.appendChild(renderizador.domElement);
 
   const cena = new Scene();
@@ -82,11 +50,10 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   // O ambiente é gerado uma vez; o gerador e a cena de onde ele sai são descartados logo.
   const pmrem = new PMREMGenerator(renderizador);
   const salaDeLuz = new RoomEnvironment();
-  const ambiente = pmrem.fromScene(salaDeLuz, 0.04);
+  const ambiente = pmrem.fromScene(salaDeLuz, LUZ.ambiente.desfoque);
   salaDeLuz.dispose();
   pmrem.dispose();
   cena.environment = ambiente.texture;
-  cena.environmentIntensity = 0.55;
   const sol = montarLuz(cena, ajuste.sombra);
 
   const chao = new Mesh(new PlaneGeometry(400, 400), material("grama-clara"));
@@ -98,7 +65,7 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   const grupos = new Map();
   const raiz = new Group();
   for (const encaixe of ENCAIXES) {
-    const grupo = criarEncaixe(encaixe);
+    const grupo = criarEncaixe(encaixe, encaixe.nivel ?? 1);
     grupos.set(encaixe.id, grupo);
     raiz.add(grupo);
   }
@@ -134,8 +101,6 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   let quadrosDeTransicao = 0;
   let viagem = null;
   let inicioDoPulso = 0;
-  let modelos = null;
-  let niveisAtuais = {};
 
   function medir() {
     tela = { largura: container.clientWidth || window.innerWidth, altura: container.clientHeight || window.innerHeight, reserva: reserva() };
@@ -275,49 +240,32 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
     return true;
   }
 
-  async function remontar(id, nivel) {
-    const encaixe = encaixePorId(id);
-    const grupo = grupos.get(id);
-    if (modelos) {
-      // Um pedido mais novo no mesmo encaixe passou na frente: este não muda nada.
-      if ((await modelos(grupo, encaixe, nivel, niveisAtuais)) === null || destruido) return;
-    } else {
-      for (const antigo of [...grupo.children]) {
-        grupo.remove(antigo);
-        descartar(antigo);
-      }
-      grupo.add(criarForma(encaixe, nivel, niveisAtuais));
-      grupo.userData.nivel = nivel;
-    }
-    if (SOMEM_COM_O_TELHADO.has(id)) materiaisProprios(id);
-    if (foco) destacar(foco, focoAlvo);
-    aplicarTelhado();
-    sujo = true;
-  }
+  // Fila de carga e trocas de nível (cena/montagem.js); depois de cada remontagem, materiais, destaque e telhado.
+  const montagem = criarMontagem({
+    encaixes: ENCAIXES,
+    grupos,
+    aoRemontar(id) {
+      if (destruido) return;
+      if (SOMEM_COM_O_TELHADO.has(id)) materiaisProprios(id);
+      if (foco) destacar(foco, focoAlvo);
+      aplicarTelhado();
+      sujo = true;
+    },
+  });
 
   /** Aplica os níveis: remonta os encaixes que mudaram e recolore os materiais da casa. */
   function definirNiveis(niveis) {
-    const antes = niveisAtuais;
-    niveisAtuais = { ...niveis };
-    const tarefas = [];
-    for (const [alvo, nivel] of Object.entries(niveis)) {
-      if (antes[alvo] === nivel) continue;
-      if (ALVOS_DE_MATERIAL.includes(alvo)) continue;
-      if (grupos.has(alvo) && (grupos.get(alvo).userData.nivel !== nivel || modelos)) tarefas.push(remontar(alvo, nivel));
-    }
+    const tarefas = montagem.definirNiveis(niveis);
     const [focoAntes, alvoAntes] = [foco, focoAlvo];
     limparDestaque();
-    aplicarNiveisDeMaterial(grupos.get("casa"), niveisAtuais);
+    aplicarNiveisDeMaterial(grupos.get("casa"), montagem.niveis());
     if (focoAntes) destacar(focoAntes, alvoAntes);
     sujo = true;
-    return Promise.all(tarefas);
+    return tarefas;
   }
 
-  /** Liga os GLB do manifesto: `montar(grupo, encaixe, nivel, niveis)` vem de cena/modelos.js. */
-  async function usarModelos(montador) {
-    modelos = montador;
-    await Promise.all(ENCAIXES.map((e) => remontar(e.id, grupos.get(e.id).userData.nivel ?? 1)));
-  }
+  /** Liga os GLB: `montador` vem de criarMontador (cena/modelos.js). */
+  const usarModelos = (montador) => montagem.usarModelos(montador);
 
   let ultimo = performance.now();
   let primeiroQuadro = null;
@@ -371,6 +319,8 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   function destruir() {
     if (destruido) return;
     destruido = true;
+    // A fila para e o cache dos GLB volta da GPU (as geometrias guardadas não são da cena).
+    montagem.destruir();
     renderizador.setAnimationLoop(null);
     window.removeEventListener("resize", aoRedimensionar);
     renderizador.domElement.removeEventListener("webglcontextlost", aoPerder);

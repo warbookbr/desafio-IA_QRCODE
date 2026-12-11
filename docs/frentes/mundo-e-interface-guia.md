@@ -1,6 +1,6 @@
 # Guia de interface do jogo
 
-Como a interface do jogo se parece e se comporta. Vale para a tela do mundo (`src/mundo/`) e para os minijogos, que seguem este guia para parecerem o mesmo jogo. As cores saem todas da paleta v2 do Modelar (`src/mundo/dados/paleta-v2.json`); os valores vivem em código, num lugar só: `src/mundo/regras/tema.js` (cores) e `src/mundo/interface/estilos/base.css` (medidas). Se mudar algo aqui, mude lá também, e o contrário.
+Como a interface do jogo se parece e se comporta. Vale para a tela do mundo (`src/mundo/`) e para os minijogos, que seguem este guia para parecerem o mesmo jogo. As cores saem todas da paleta v2 do Modelar (`src/compartilhado/visual/paleta.json`); os valores vivem em código, num lugar só: `src/mundo/regras/tema.js` (cores) e `src/mundo/interface/estilos/base.css` (medidas). Se mudar algo aqui, mude lá também, e o contrário.
 
 Regra geral: **o mundo ocupa a tela inteira e a interface fica por cima dele, pequena e arredondada**. Nada de página com rolagem: tudo cabe na tela de 360x640 até 1920x1080.
 
@@ -94,7 +94,7 @@ O mundo vira uma planta vista de cima, com as mesmas peças e os mesmos objetos 
 
 ## Peso dos modelos
 
-Os GLB do Modelar têm orçamento próprio de 1,5 MB, carregados sob demanda (o mundo abre com as formas simples e troca quando o arquivo chega), fora do limite de 1 MB do código. Isso entra na etapa 2 da frente de Modelos 3D.
+Os GLB do Modelar ficam fora do limite de 1 MB do código, com orçamento próprio: até 1,5 MB no pior caso do que uma cena baixa e 4 MB guardados em `public/modelos/` (regra no [guia de estilo dos modelos](modelos-3d-estilo.md#orçamento)). O mundo abre com as formas simples e troca cada uma quando o arquivo chega: só o nível em uso, a casa primeiro e o resto aos poucos, com no máximo 4 pedidos ao mesmo tempo (`src/mundo/regras/carga.js`).
 
 ## Exemplos
 

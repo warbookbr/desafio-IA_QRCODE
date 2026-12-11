@@ -2,8 +2,12 @@
 // dos pacotes de node_modules que entram de fato no bundle e do código de
 // terceiros copiado para o repositório (pasta com terceiros.json e LICENSE, por
 // exemplo o runtime do nos-sonorizar). Faz um build do Vite em memória (sem
-// escrever em dist/) e lê os módulos de cada chunk.
+// escrever em dist/) e lê os módulos de cada chunk. Os ativos copiados que não
+// passam pelo bundle (os GLB de public/modelos/, do nos-modelar) entram pela
+// lista PASTAS_DE_ATIVOS: a pasta tem exatamente os arquivos do terceiros.json
+// (com o sha256 de cada um), mais ele e o LICENSE.
 // Uso: node tools/licencas.mjs --gerar | --conferir [--raiz pasta]
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, writeFileSync, realpathSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +18,10 @@ export const ARQUIVO_AVISOS = "THIRD-PARTY-NOTICES.md";
 // Manifesto de código copiado: { nome, versao, licenca, origem, arquivos: { nome: sha256 } }.
 export const MANIFESTO_COPIADO = "terceiros.json";
 const COMANDO_GERAR = "npm run licencas:gerar";
+// Pastas de ativos copiados que não passam pelo bundle (relativas à raiz).
+export const PASTAS_DE_ATIVOS = ["public/modelos"];
+// Na pasta de ativos, só o que está no terceiros.json, mais ele e o LICENSE (nem .gitkeep).
+const FORA_DA_LISTA = new Set([MANIFESTO_COPIADO, "LICENSE"]);
 
 const lerJson = (caminho) => JSON.parse(readFileSync(caminho, "utf8"));
 const normalizar = (texto) => texto.replace(/\r\n/g, "\n");
@@ -107,7 +115,45 @@ function lerManifesto(pasta, destino) {
   return manifesto;
 }
 
-/** Pacotes e código copiado de terceiros que entraram no bundle, em ordem alfabética. */
+/** Arquivos de uma pasta, em qualquer nível, relativos a ela e com "/". */
+function listarPasta(pasta, prefixo = "") {
+  return readdirSync(join(pasta, prefixo), { withFileTypes: true }).flatMap((entrada) => {
+    const caminho = prefixo ? `${prefixo}/${entrada.name}` : entrada.name;
+    return entrada.isDirectory() ? listarPasta(pasta, caminho) : [caminho];
+  });
+}
+
+/** Ativos copiados de PASTAS_DE_ATIVOS que têm terceiros.json, conferidos arquivo por arquivo. */
+function ativosCopiados(raiz) {
+  return PASTAS_DE_ATIVOS.map((relativa) => join(raiz, relativa))
+    .filter((pasta) => existsSync(join(pasta, MANIFESTO_COPIADO)))
+    .map((pasta) => {
+      const destino = `${relative(raiz, pasta).replace(/\\/g, "/")}/`;
+      const manifesto = lerManifesto(pasta, destino);
+      const presentes = listarPasta(pasta).filter((nome) => !FORA_DA_LISTA.has(nome.split("/").at(-1)));
+      for (const nome of presentes) {
+        if (!Object.hasOwn(manifesto.arquivos, nome)) {
+          throw new Error(`Licenças: ${destino}${nome} está na pasta de ativos copiados, mas não está em "arquivos" de ${destino}${MANIFESTO_COPIADO}.`);
+        }
+        const sha = createHash("sha256").update(readFileSync(join(pasta, nome))).digest("hex");
+        if (sha !== manifesto.arquivos[nome]) {
+          throw new Error(`Licenças: ${destino}${nome} não bate com o sha256 de ${destino}${MANIFESTO_COPIADO} (arquivo trocado sem atualizar a origem).`);
+        }
+      }
+      for (const nome of Object.keys(manifesto.arquivos)) {
+        if (!presentes.includes(nome)) throw new Error(`Licenças: ${destino}${nome} está em ${destino}${MANIFESTO_COPIADO}, mas não existe na pasta.`);
+      }
+      return {
+        nome: manifesto.nome,
+        versao: manifesto.versao,
+        licenca: manifesto.licenca,
+        pasta,
+        copia: { origem: manifesto.origem, destino, arquivos: Object.keys(manifesto.arquivos) },
+      };
+    });
+}
+
+/** Pacotes e código copiado de terceiros que entraram no bundle, e os ativos copiados, em ordem alfabética. */
 export async function listarDependenciasDoBuild(raiz) {
   const ids = await modulosDoBundle(raiz);
   const pastas = new Set(ids.map(pastaDoPacote).filter(Boolean));
@@ -142,7 +188,7 @@ export async function listarDependenciasDoBuild(raiz) {
       copia: { origem: manifesto.origem, destino, arquivos: Object.keys(manifesto.arquivos) },
     };
   });
-  return [...pacotes, ...copiados].sort((a, b) => a.nome.localeCompare(b.nome) || a.versao.localeCompare(b.versao));
+  return [...pacotes, ...copiados, ...ativosCopiados(raiz)].sort((a, b) => a.nome.localeCompare(b.nome) || a.versao.localeCompare(b.versao));
 }
 
 function textoDaLicenca({ nome, pasta }) {

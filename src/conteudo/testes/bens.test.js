@@ -348,9 +348,12 @@ describe("encaixes do mundo (critério 12)", () => {
   });
 
   it("os encaixes que já têm peça na cena existem no mundo com o mesmo nome", () => {
-    const existe = (nome) => ENCAIXES.some((e) => e.id === nome || e.id.startsWith(`${nome}-`)) || ALVOS_DE_MATERIAL.includes(nome);
+    const temPeca = (id, nome) => id === nome || id === `movel-${nome}` || id.startsWith(`${nome}-`);
+    const existe = (nome) => ENCAIXES.some((e) => temPeca(e.id, nome)) || ALVOS_DE_MATERIAL.includes(nome);
     const semPeca = ENCAIXES_DO_MUNDO.filter((nome) => !existe(nome));
-    expect(semPeca).toEqual(["tv", "cozinha", "banheiro", "garagem", "arvore", "horta", "ala"]);
+    // Garagem, árvore, horta e ala só entram nos terrenos n2 e n3; o jogo começa no n1.
+    // O rodapé agora vem dentro do modelo da casa, sem peça tocável própria; o núcleo 6 decide como ele melhora.
+    expect(semPeca).toEqual(["garagem", "arvore", "horta", "ala", "rodape"]);
   });
 });
 

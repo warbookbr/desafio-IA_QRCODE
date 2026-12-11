@@ -2,7 +2,8 @@
 // até três botões e fechar. Segue o objeto na tela a cada mudança de vista
 // (posição em regras/balao.js). Esc fecha (tratado em iniciar.js).
 import { espacoQueFalta, posicionarBalao } from "../regras/balao.js";
-import { BALOES } from "../regras/exemplos.js";
+import { TERRENO_ATUAL } from "../regras/encaixes.js";
+import { BALOES, textoDoBalao } from "../regras/exemplos.js";
 import { dinheiro } from "../regras/formato.js";
 import { objetoPorId } from "../regras/objetos.js";
 import { ofertaDeMelhoria } from "../regras/tela.js";
@@ -43,7 +44,7 @@ function conteudoMelhoria(estado, objeto, alvo, acoes) {
 function conteudoSimples(objeto, acoes) {
   const balao = BALOES[objeto.id];
   const botoes = balao.escolhas.map((escolha, i) => botao(escolha, { primario: i === 0 && escolha !== "Fechar", aoClicar: () => (escolha === "Fechar" ? acoes.fechar() : acoes.escolher(objeto.id, i)) }));
-  return { titulo: balao.titulo, partes: [el("p", { class: "balao-texto", texto: balao.texto })], botoes };
+  return { titulo: balao.titulo, partes: [el("p", { class: "balao-texto", texto: textoDoBalao(objeto.id, TERRENO_ATUAL) })], botoes };
 }
 
 /**

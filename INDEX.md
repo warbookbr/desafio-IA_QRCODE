@@ -18,7 +18,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 |---|---|---|
 | `src/nucleo/` | O mês e a casa, e o contrato e o registro dos minijogos | [`README.md`](src/nucleo/README.md) |
 | `src/compartilhado/` | O que mais de um módulo usa: sorteio com semente, conferência do WebGL 2 e peças da página | [`README.md`](src/compartilhado/README.md) |
-| `src/compartilhado/visual/` | Estilo dos modelos 3D: paleta, orçamento e carregamento cartoon (frente de modelos 3D) | [`README.md`](src/compartilhado/visual/README.md) |
+| `src/compartilhado/visual/` | Estilo dos modelos 3D: paleta v2, orçamento e carregamento dos GLB (frente de modelos 3D) | [`README.md`](src/compartilhado/visual/README.md) |
 | `src/compartilhado/som/` | Sons: runtime e receitas do nos-sonorizar (frente de sons) | [`README.md`](src/compartilhado/som/README.md) |
 | `src/mundo/` | A tela do jogo: mundo 2.5D, câmera, toque nos objetos e interface por cima | [`README.md`](src/mundo/README.md) |
 | `src/conteudo/` | Produtos, preços, textos educativos e imprevistos | [`README.md`](src/conteudo/README.md) |
@@ -36,7 +36,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 |---|---|
 | `index.html` | Entrada do Vite |
 | `src/main.js` | Inicia a página: confere o WebGL 2, baixa o 3D só quando dá e abre o mundo ou a planta |
-| `public/modelos/` | GLB do nos-modelar e o manifesto da entrega (gate `verificar:modelos`) |
+| `public/modelos/` | GLB do nos-modelar (commit `18aa62c`), o manifesto da entrega, o `terceiros.json` (origem, licença e sha256) e o `LICENSE` (gates `verificar:modelos` e `verificar:licencas`) |
 
 ## Documentação
 
@@ -67,9 +67,10 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `tools/verificar_arquitetura.mjs` | Todo `regras/`, todo `robos/` e o contrato puros (JSON com `with { type: "json" }`); minijogo não importa outro minijogo nem o núcleo fora do contrato; o gate de conteúdo só nos testes |
 | `tools/verificar_indice.mjs` | Todo arquivo versionado no índice do seu módulo ou neste |
 | `tools/verificar_planos.mjs` | Todo plano ativo em `planos/` com critérios de aceite "dado, quando, então" |
-| `tools/verificar_modelos.mjs` | Gate dos modelos 3D: manifesto, triângulos, tamanho, cores da paleta e sem textura |
-| `tools/verificar_peso.mjs` | Peso do build contra o limite |
-| `tools/licencas.mjs` | Gera e confere os avisos de licença |
+| `tools/verificar_modelos.mjs` | Gate dos modelos 3D no guia v2: manifesto, orçamento por tipo, a casa por nível, nome do material igual à cor da paleta, transparência, níveis com a mesma pegada, sem textura, o pior caso da cena e o total guardado |
+| `tools/glb.mjs` | Leitura de GLB sem navegador: JSON, triângulos e caixa pelos nós |
+| `tools/verificar_peso.mjs` | Peso do código do build (sem `modelos/`) contra o limite |
+| `tools/licencas.mjs` | Gera e confere os avisos de licença, inclusive dos ativos copiados (`public/modelos/terceiros.json`) |
 | `tools/inspecionar.mjs` | Harness: abre o jogo sem tela, screenshots, erros |
 | `tools/hook_lint.mjs` | Hook do Claude Code: lint do arquivo editado |
 | `tests/unidade/` | Testes das ferramentas, dos gates e da estrutura (os dos módulos ficam em `src/<módulo>/testes/`) |

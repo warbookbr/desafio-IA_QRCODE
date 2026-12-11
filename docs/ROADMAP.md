@@ -17,7 +17,7 @@ Visão geral do jogo inteiro, dividida em **frentes**. Cada frente tem o seu pr�
 | Minijogo: Cortar a grama | Grama de casa (bem-estar) e dos vizinhos com cortador (renda extra) | Núcleo (etapa 5; etapa 7 para os vizinhos) | 0 de 4 etapas | [`ROADMAP.md`](../src/minijogos/cortar-grama/ROADMAP.md) |
 | Minijogo: Férias | Viagem da família conforme o dinheiro juntado; dá bem-estar | Núcleo (etapa 5), Conteúdo (etapa 4) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/ferias/ROADMAP.md) |
 | Minijogo: Tabuleiro de finanças | Dados, contas, imprevistos e investimentos; ensina reserva e juros e recupera dinheiro | Núcleo (etapa 1), Conteúdo (etapas 3 e 4) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/tabuleiro-de-financas/ROADMAP.md) |
-| Modelos 3D | Peças geradas com o nos-modelar e exportadas em GLB, no guia de estilo v2 | Base técnica | 1 de 5 etapas | [`docs/frentes/modelos-3d.md`](frentes/modelos-3d.md) |
+| Modelos 3D | Peças geradas com o nos-modelar e exportadas em GLB, no guia de estilo v2 | Base técnica | 2 de 5 etapas | [`docs/frentes/modelos-3d.md`](frentes/modelos-3d.md) |
 | Sons | Receitas do nos-sonorizar tocadas no jogo, em `src/compartilhado/som/`; opcionais: o jogo funciona igual sem som | Base técnica | 1 de 3 etapas | [`docs/frentes/sons.md`](frentes/sons.md) |
 | Evals e manutenção | Tarefas de manutenção para agentes, crítico visual, desempenho e histórico dos evals | Núcleo (etapa 2) | 1 de 4 etapas | [`docs/frentes/evals.md`](frentes/evals.md) |
 | Vitrine | GIF, botão no README do projeto principal, revisão final e tags | Marco 1 | 0 de 3 etapas | [`docs/frentes/vitrine.md`](frentes/vitrine.md) |

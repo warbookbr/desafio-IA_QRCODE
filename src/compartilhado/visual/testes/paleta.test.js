@@ -1,11 +1,13 @@
-// Modelos 3D 1, critérios 1 (Guia de estilo) e 2 (Paleta única).
+// Modelos 3D 1, critérios 1 (Guia de estilo) e 2 (Paleta única), na paleta v2
+// da etapa 2 (36 cores com a aspereza de cada uma: 34 opacas e as duas
+// translúcidas das hortas, tela de sombreamento e plástico de estufa).
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import orcamento from "../orcamento.json" with { type: "json" };
 import paleta from "../paleta.json" with { type: "json" };
-import { corDaPaleta, hexParaLinear, linearParaHex, PALETA } from "../regras/cores.js";
+import { corDaPaleta, hexParaLinear, linearParaHex, opacidadePorNome, PALETA } from "../regras/cores.js";
 
 const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 const ler = (caminho) => readFileSync(join(RAIZ_REPO, caminho), "utf8");
@@ -18,14 +20,28 @@ function listar(pasta) {
 }
 
 describe("paleta", () => {
-  it("tem 16 cores com nome, em #RRGGBB, sem repetir nome nem cor", () => {
-    expect(paleta).toHaveLength(16);
-    for (const { nome, cor } of paleta) {
-      expect(nome.length).toBeGreaterThan(0);
+  it("tem as 36 cores da paleta v2 com nome, #RRGGBB e aspereza de 0,15 a 0,95, sem repetir nome nem cor", () => {
+    expect(paleta).toHaveLength(36);
+    for (const { nome, cor, aspereza } of paleta) {
+      expect(nome).toMatch(/^[a-z]+(-[a-z]+)*$/);
       expect(cor).toMatch(/^#[0-9A-F]{6}$/);
+      expect(aspereza).toBeGreaterThanOrEqual(0.15);
+      expect(aspereza).toBeLessThanOrEqual(0.95);
     }
-    expect(new Set(paleta.map((c) => c.nome)).size).toBe(16);
-    expect(new Set(paleta.map((c) => c.cor)).size).toBe(16);
+    expect(new Set(paleta.map((c) => c.nome)).size).toBe(36);
+    expect(new Set(paleta.map((c) => c.cor)).size).toBe(36);
+  });
+
+  it("só a tela de sombreamento e o plástico de estufa são translúcidos, e são os transparentes do orçamento", () => {
+    const transparentes = paleta.filter((c) => c.mistura === "transparente");
+    expect(transparentes.map((c) => [c.nome, c.opacidade])).toEqual([
+      ["tela-sombreamento", 0.55],
+      ["plastico-estufa", 0.6],
+    ]);
+    expect(orcamento.transparentes.materiais).toEqual(transparentes.map((c) => c.nome));
+    // Cada um numa peça só (decisão 003 F): a tela na horta n2, o plástico na n3.
+    expect(orcamento.transparentes.pecas).toEqual({ "jogo-horta-n2": ["tela-sombreamento"], "jogo-horta-n3": ["plastico-estufa"] });
+    expect([opacidadePorNome("tela-sombreamento"), opacidadePorNome("plastico-estufa"), opacidadePorNome("madeira")]).toEqual([0.55, 0.6, null]);
   });
 
   it("toda cor da paleta vai e volta de linear sem perda e é reconhecida", () => {
@@ -38,6 +54,7 @@ describe("paleta", () => {
 
   it("o jogo e o gate leem o mesmo arquivo, e nenhuma cor da paleta aparece repetida em outro lugar de src/ ou tools/", () => {
     expect(ler("tools/verificar_modelos.mjs")).toContain("src/compartilhado/visual/regras/cores.js");
+    expect(ler("src/mundo/regras/paleta.js")).toContain("compartilhado/visual/paleta.json");
     expect(ler("src/compartilhado/visual/cena/carregar_modelo.js")).not.toMatch(/#[0-9a-f]{6}/i);
     const codigos = paleta.map((c) => c.cor.slice(1).toLowerCase());
     const arquivos = [...listar("src"), ...listar("tools")].filter((arquivo) => /\.(m?js|json|css|html)$/.test(arquivo));
@@ -55,20 +72,21 @@ describe("guia de estilo (docs/frentes/modelos-3d-estilo.md)", () => {
   const guia = ler("docs/frentes/modelos-3d-estilo.md");
 
   it("traz cada cor da paleta com o nome e o código", () => {
-    for (const { nome, cor } of paleta) expect(guia).toMatch(new RegExp(`${nome}.*${cor}`, "i"));
+    for (const { nome, cor } of paleta) expect(guia).toMatch(new RegExp(`\\| ${nome} \\| \`${cor}\` \\|`, "i"));
   });
 
   it("traz a tabela de orçamento com os limites do gate", () => {
-    for (const { triangulos, kb } of Object.values(orcamento.categorias)) {
-      expect(guia).toContain(triangulos.toLocaleString("pt-BR"));
-      expect(guia).toContain(`${kb} KB`);
+    for (const [nome, { triangulos, kb }] of Object.entries(orcamento.categorias)) {
+      expect(guia, nome).toMatch(new RegExp(`\\| ${triangulos.toLocaleString("pt-BR").replace(".", "\\.")} \\| ${kb} \\|`));
     }
-    expect(guia).toContain(`${orcamento.totalKb} KB`);
+    expect(guia).toContain(`${orcamento.cenaKb.toLocaleString("pt-BR")} KB`);
+    expect(guia).toContain(`${orcamento.totalKb.toLocaleString("pt-BR")} KB`);
   });
 
   it("traz o estilo e o comando de exportação do nos-modelar", () => {
-    expect(guia).toMatch(/cartoon low poly/i);
-    expect(guia).toMatch(/MeshToonMaterial/);
-    expect(guia).toMatch(/npm run exportar:gltf -- .*--paleta=.*--orcamento=.*--manifesto=/);
+    expect(guia).toMatch(/MeshStandardMaterial/);
+    expect(guia).toMatch(/computeVertexNormals/);
+    expect(guia).toMatch(/tela-sombreamento/);
+    expect(guia).toMatch(/npm run exportar:gltf -- .*--sem-normais=quebras.*--paleta=.*paleta-v2\.json.*--manifesto=/);
   });
 });

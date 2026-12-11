@@ -1,65 +1,66 @@
-// Carregamento cartoon dos modelos 3D (GLB do nos-modelar, em public/modelos/).
-// Cada material vira MeshToonMaterial com a mesma cor, flatShading (o GLB vem
-// sem normais) e um degradê de 3 faixas, o mesmo para todos os modelos. O gate
-// garante peças opacas, sem textura e sem extensões; por isso só o nome, a cor,
-// as cores de vértice e o lado passam para o material novo.
-import { DataTexture, Mesh, MeshToonMaterial, NearestFilter, RedFormat } from "three";
+// Carregamento dos modelos 3D no guia de estilo v2 (GLB do nos-modelar, em
+// public/modelos/): cada material vira MeshStandardMaterial com a cor do GLB,
+// metal zero e a aspereza da paleta pelo nome do material (o nome é a cor), com
+// sombreamento suave (sem flatShading). O GLB vem sem normais: elas são
+// calculadas aqui, com computeVertexNormals, e as faces que a receita quer
+// quebradas já vêm com vértices próprios. Os materiais transparentes do guia
+// (tela de sombreamento e plástico de estufa, BLEND) ficam dos dois lados, sem
+// escrever profundidade, desenhados depois dos opacos e sem projetar sombra.
+import { DoubleSide, MeshStandardMaterial } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import orcamento from "../orcamento.json" with { type: "json" };
+import { asperezaPorNome } from "../regras/cores.js";
 
-// Luz das três faixas: sombra, meio-tom e luz cheia.
-const FAIXAS = [90, 170, 255];
-let degrade = null;
+const TRANSPARENTES = new Set(orcamento.transparentes?.materiais ?? []);
+// Ordem de desenho dos transparentes: depois dos opacos (0).
+export const ORDEM_DOS_TRANSPARENTES = 1;
 
-/** O degradê de 3 faixas compartilhado por todos os materiais cartoon. */
-export function degradeCartoon() {
-  if (!degrade) {
-    degrade = new DataTexture(Uint8Array.from(FAIXAS), FAIXAS.length, 1, RedFormat);
-    degrade.minFilter = NearestFilter;
-    degrade.magFilter = NearestFilter;
-    degrade.generateMipmaps = false;
-    degrade.needsUpdate = true;
-  }
-  return degrade;
-}
+/** Se o material é um dos transparentes do guia (pelo nome) ou veio transparente do GLB (BLEND). */
+export const ehTransparente = (material) => TRANSPARENTES.has(material.name) || material.transparent === true;
 
-function paraCartoon(material, convertidos) {
-  if (!convertidos.has(material)) {
-    const cartoon = new MeshToonMaterial({
+/** Material no estilo v2. Se não for MeshStandardMaterial, vira um, com a cor, a textura e as cores por vértice. */
+export function paraEstiloV2(material) {
+  let padrao = material;
+  if (!(material instanceof MeshStandardMaterial)) {
+    padrao = new MeshStandardMaterial({
       name: material.name,
-      color: material.color.clone(),
-      gradientMap: degradeCartoon(),
+      color: material.color,
+      map: material.map ?? null,
       vertexColors: material.vertexColors,
+      transparent: material.transparent,
+      opacity: material.opacity,
       side: material.side,
     });
-    // O MeshToonMaterial não declara flatShading (o construtor recusaria), mas o
-    // renderizador do Three.js lê material.flatShading de qualquer material.
-    cartoon.flatShading = true;
-    convertidos.set(material, cartoon);
     material.dispose();
   }
-  return convertidos.get(material);
+  padrao.metalness = 0;
+  padrao.flatShading = false;
+  const aspereza = asperezaPorNome(padrao.name);
+  if (aspereza !== null) padrao.roughness = aspereza;
+  if (ehTransparente(padrao)) {
+    padrao.transparent = true;
+    padrao.depthWrite = false;
+    padrao.side = DoubleSide;
+  }
+  return padrao;
 }
 
-/** Troca, no lugar, os materiais de todas as malhas do objeto pelos cartoon. Devolve o objeto. */
-export function aplicarCartoon(objeto) {
-  const convertidos = new Map();
-  objeto.traverse((filho) => {
-    if (!(filho instanceof Mesh)) return;
-    filho.material = Array.isArray(filho.material)
-      ? filho.material.map((m) => paraCartoon(m, convertidos))
-      : paraCartoon(filho.material, convertidos);
+/** Prepara, no lugar, uma cena carregada: normais, materiais do guia v2 e sombras. Devolve a cena. */
+export function prepararModelo(cena) {
+  cena.traverse((filho) => {
+    if (!filho.isMesh) return;
+    if (filho.geometry.attributes.position && !filho.geometry.attributes.normal) filho.geometry.computeVertexNormals();
+    filho.material = Array.isArray(filho.material) ? filho.material.map(paraEstiloV2) : paraEstiloV2(filho.material);
+    const transparente = [filho.material].flat().some(ehTransparente);
+    filho.castShadow = !transparente;
+    filho.receiveShadow = true;
+    if (transparente) filho.renderOrder = ORDEM_DOS_TRANSPARENTES;
   });
-  return objeto;
+  return cena;
 }
 
-/** Lê um GLB já em memória (ArrayBuffer) e devolve a cena com os materiais cartoon. */
-export async function lerModeloCartoon(arrayBuffer) {
+/** Lê um GLB já em memória (ArrayBuffer) e devolve a cena pronta. */
+export async function lerModelo(arrayBuffer) {
   const gltf = await new GLTFLoader().parseAsync(arrayBuffer, "");
-  return aplicarCartoon(gltf.scene);
-}
-
-/** Baixa um GLB (por exemplo, `${import.meta.env.BASE_URL}modelos/carrinho.glb`) e devolve a cena cartoon. */
-export async function carregarModeloCartoon(url) {
-  const gltf = await new GLTFLoader().loadAsync(url);
-  return aplicarCartoon(gltf.scene);
+  return prepararModelo(gltf.scene);
 }

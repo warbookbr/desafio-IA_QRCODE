@@ -1,23 +1,104 @@
 {
-  "explicacao": "Orçamento dos modelos 3D (guia em docs/frentes/modelos-3d-estilo.md). KB = bytes/1024, como no nos-modelar. A categoria de cada peça do manifesto vem de 'pecas' (nome exato) ou, se não estiver lá, do primeiro prefixo de 'prefixos' que casar; 'excecoes' troca o limite de uma peça só. O total de todos os GLB de public/modelos/ não passa de totalKb: a página com o carregador (GLTFLoader, cerca de 84 KB) fica perto de 630 KB, e 300 KB de modelos a deixam perto de 930 KB do limite de 1 MB (peso.config.json).",
-  "totalKb": 300,
+  "explicacao": "Orçamento dos modelos 3D no guia de estilo v2 (docs/frentes/modelos-3d-estilo.md, tabela 'Orçamento por tipo de peça' do GUIA-DE-ESTILO-V2.md do nos-modelar). KB = bytes/1024, como no nos-modelar. A categoria de cada peça vem de 'pecas' (nome exato) ou do prefixo mais longo de 'prefixos' que casar; 'excecoes' troca o limite de uma peça só. 'grupos' soma peças que o guia orça juntas (a casa do jogador de cada nível: corpo, fachada e telhado). 'cenaKb' é o limite do que uma cena baixa no pior caso (casa e vizinhança com o terreno n3, a ala e cada peça no nível mais pesado); 'totalKb' é o limite de tudo o que fica guardado em public/modelos/, só para pegar exageros (decisão do orquestrador em 2026-12-11). Os modelos ficam fora do limite de 1 MB do código (peso.config.json).",
+  "cenaKb": 1536,
+  "totalKb": 4096,
   "categorias": {
-    "produto": { "triangulos": 200, "kb": 20, "descricao": "Produto (embalagem)" },
-    "fruta": { "triangulos": 150, "kb": 20, "descricao": "Produto (fruta)" },
-    "objeto": { "triangulos": 2000, "kb": 80, "descricao": "Objeto (carrinho, prateleira, caixa, móvel)" },
-    "cenario": { "triangulos": 5000, "kb": 200, "descricao": "Cenário (casa, barraca)" }
+    "casa": { "triangulos": 4000, "kb": 110, "descricao": "Casa do jogador, por nível (corpo, fachada e telhado juntos; o guia reparte em corpo 1.500/900/1.000, fachada 800/300/500 e telhado 600/150/400 triângulos)" },
+    "tampa": { "triangulos": 200, "kb": 8, "descricao": "Tampa do vão da ala, parte baixa e parte alta (cada uma; corte em y 0,6 m, como corpo e fachada da casa)" },
+    "ala": { "triangulos": 1500, "kb": 55, "descricao": "Ala de expansão n1 (n2 e n3 em excecoes)" },
+    "vizinha-simples": { "triangulos": 1000, "kb": 35, "descricao": "Vizinha simples" },
+    "vizinha-chique": { "triangulos": 2000, "kb": 60, "descricao": "Vizinha chique" },
+    "movel": { "triangulos": 700, "kb": 25, "descricao": "Móvel ou eletrodoméstico" },
+    "janela": { "triangulos": 250, "kb": 12, "descricao": "Janela, grande ou pequena" },
+    "porta": { "triangulos": 200, "kb": 10, "descricao": "Porta de entrada" },
+    "tv": { "triangulos": 300, "kb": 12, "descricao": "TV com rack" },
+    "cozinha": { "triangulos": 400, "kb": 15, "descricao": "Cozinha (pia com armário e gavetas)" },
+    "banheiro": { "triangulos": 600, "kb": 22, "descricao": "Banheiro em grupo" },
+    "carrinho": { "triangulos": 2500, "kb": 70, "descricao": "Carrinho de mercado" },
+    "carro": { "triangulos": 4500, "kb": 110, "descricao": "Carro" },
+    "arvore": { "triangulos": 400, "kb": 15, "descricao": "Árvore" },
+    "arvore-nivel": { "triangulos": 700, "kb": 25, "descricao": "Árvore em níveis (n1 muda, n2 a árvore do jogo, n3 grande com frutos)" },
+    "arbusto": { "triangulos": 150, "kb": 7, "descricao": "Arbusto" },
+    "modulo-cerca": { "triangulos": 200, "kb": 10, "descricao": "Módulo de cerca ou portão" },
+    "modulo-rua": { "triangulos": 100, "kb": 6, "descricao": "Módulo de rua ou calçada" },
+    "canteiro": { "triangulos": 400, "kb": 15, "descricao": "Canteiro" },
+    "caminho": { "triangulos": 650, "kb": 18, "descricao": "Caminho de pedra do jogador" },
+    "portao-carro": { "triangulos": 400, "kb": 21, "descricao": "Portão de carro de 3 m" },
+    "placa": { "triangulos": 100, "kb": 6, "descricao": "Placa de chão de 2 por 2 m, placa lisa e entrada de carro" },
+    "tufo": { "triangulos": 150, "kb": 7, "descricao": "Tufo de grama alta" },
+    "garagem": { "triangulos": 900, "kb": 35, "descricao": "Garagem de 4 por 6 m" },
+    "horta": { "triangulos": 700, "kb": 22, "descricao": "Horta" },
+    "placa-a-venda": { "triangulos": 150, "kb": 8, "descricao": "Placa À VENDA na estaca, ponto de toque da compra de uma expansão do terreno" },
+    "produto": { "triangulos": 200, "kb": 20, "descricao": "Produto (embalagem), do guia v1, até a etapa do mercado" },
+    "fruta": { "triangulos": 150, "kb": 20, "descricao": "Produto (fruta), do guia v1, até a etapa do mercado" }
   },
   "pecas": {
     "jogo-produtos/fruta": "fruta",
-    "jogo-carrinho": "objeto",
-    "jogo-gondola": "objeto",
-    "jogo-caixa-registradora": "objeto",
-    "jogo-casa": "cenario"
+    "jogo-carrinho": "carrinho",
+    "jogo-arvore": "arvore",
+    "jogo-arbusto": "arbusto",
+    "jogo-rua": "modulo-rua",
+    "jogo-calcada": "modulo-rua",
+    "jogo-entrada-carro": "placa",
+    "jogo-placa-a-venda": "placa-a-venda"
   },
   "prefixos": {
-    "jogo-produtos/": "produto"
+    "jogo-produtos/": "produto",
+    "jogo-carrinho-": "carrinho",
+    "jogo-casa-jogador-": "casa",
+    "jogo-casa-jogador-tampa-": "tampa",
+    "jogo-ala-": "ala",
+    "jogo-vizinha-simples": "vizinha-simples",
+    "jogo-vizinha-chique-": "vizinha-chique",
+    "jogo-geladeira-": "movel",
+    "jogo-fogao-": "movel",
+    "jogo-cama-": "movel",
+    "jogo-mesa-": "movel",
+    "jogo-sofa-": "movel",
+    "jogo-porta-": "porta",
+    "jogo-janela-": "janela",
+    "jogo-tv-": "tv",
+    "jogo-cozinha-": "cozinha",
+    "jogo-banheiro-": "banheiro",
+    "jogo-carro-": "carro",
+    "jogo-arvore-": "arvore-nivel",
+    "jogo-cerca-": "modulo-cerca",
+    "jogo-portao-": "modulo-cerca",
+    "jogo-portao-carro-": "portao-carro",
+    "jogo-canteiro-": "canteiro",
+    "jogo-caminho": "caminho",
+    "jogo-patio-placa": "placa",
+    "jogo-terreno-baldio-": "placa",
+    "jogo-grama-alta-": "tufo",
+    "jogo-garagem-": "garagem",
+    "jogo-horta-": "horta"
   },
   "excecoes": {
-    "jogo-carrinho": { "triangulos": 2500, "kb": 100, "motivo": "Cesto de painéis com rodas, alça e garfos; decisão do autor em 2026-12-10." }
-  }
+    "jogo-ala-n2": { "triangulos": 500, "kb": 18, "motivo": "Guia v2: ala n1 1500/55, n2 500/18, n3 800/28." },
+    "jogo-ala-n3": { "triangulos": 800, "kb": 28, "motivo": "Guia v2: ala n1 1500/55, n2 500/18, n3 800/28." },
+    "jogo-horta-n1": { "triangulos": 700, "kb": 25, "motivo": "Guia v2: horta n1 700/25 (três canteiros no chão); n2 e n3 700/22." }
+  },
+  "grupos": {
+    "casa do jogador n1 (corpo, fachada e telhado)": { "pecas": ["jogo-casa-jogador-n1", "jogo-casa-jogador-fachada-n1", "jogo-casa-jogador-telhado-n1"], "triangulos": 4000, "kb": 110 },
+    "casa do jogador n2 (corpo, fachada e telhado)": { "pecas": ["jogo-casa-jogador-n2", "jogo-casa-jogador-fachada-n2", "jogo-casa-jogador-telhado-n2"], "triangulos": 4000, "kb": 110 },
+    "casa do jogador n3 (corpo, fachada e telhado)": { "pecas": ["jogo-casa-jogador-n3", "jogo-casa-jogador-fachada-n3", "jogo-casa-jogador-telhado-n3"], "triangulos": 4000, "kb": 110 }
+  },
+  "niveis": {
+    "explicacao": "Peças <base>-n1 a -n3: origem no chão e a mesma pegada (largura e fundo) e o mesmo centro, com a tolerância em metros. 'excecoes' por base: 'frente' guarda a origem no centro da borda da frente (z máximo 0) e confere a pegada de cada nível; 'livre' só confere a origem no chão; 'niveisLivres' lista os níveis que só conferem a origem no chão (os outros têm a mesma pegada entre si); 'toleranciaM' troca a tolerância de uma base.",
+    "toleranciaM": 0.15,
+    "excecoes": {
+      "horta": { "origem": "frente", "pegadas": { "1": [4, 3], "2": [5, 3.5], "3": [8, 5] }, "motivo": "A horta cresce por nível de propósito (guia v2 e cena-referencia: n1 4 por 3 m, n2 5 por 3,5, n3 8 por 5), com a origem no centro da borda da frente." },
+      "arvore": { "origem": "livre", "motivo": "Guia v2: n1 é uma muda, n2 a árvore do jogo e n3 uma árvore grande; a copa cresce, o tronco fica na origem." },
+      "sofa": { "niveisLivres": [1], "motivo": "Guia v2: o sofá n1 é exceção, de dois lugares (1,92 por 1,02 m); o n2 e o n3 têm 2,40 por 1,08 m e a mesma pegada." },
+      "carro": { "origem": "livre", "motivo": "Cada nível é outro carro; a vaga cabe o maior. O guia não pede a mesma pegada para o carro." },
+      "caminho": { "origem": "livre", "motivo": "O guia pede o mesmo traçado do caminho (da porta ao portão), não a mesma largura das pedras: n1 3,11 × 7,26 m, n2 3,18 × 6,78, n3 3,62 × 6,78. A confirmar com o Modelar." }
+    }
+  },
+  "transparentes": {
+    "materiais": ["tela-sombreamento", "plastico-estufa"],
+    "pecas": { "jogo-horta-n2": ["tela-sombreamento"], "jogo-horta-n3": ["plastico-estufa"] },
+    "alphaMode": "BLEND",
+    "motivo": "Mudança do guia em 2026-12-11 (decisão 003 F): só a tela de sombreamento da horta n2 e o plástico de estufa da horta n3, em BLEND, dos dois lados (doubleSided) e com o alfa da paleta (0,55 e 0,6)."
+  },
+  "materiaisDeNivel": ["parede-interna", "piso"]
 }

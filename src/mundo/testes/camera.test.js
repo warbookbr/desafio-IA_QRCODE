@@ -15,7 +15,7 @@ import {
   viajar,
   zoom,
 } from "../regras/camera.js";
-import { ENCAIXE_DA_CASA } from "../regras/encaixes.js";
+import { ENCAIXE_DA_CASA, encaixePorId } from "../regras/encaixes.js";
 
 const TELAS = [
   { nome: "computador", largura: 1280, altura: 720 },
@@ -37,6 +37,26 @@ function cantosDaCasa() {
 // duas linhas termina em 126,5 px no celular; o botão começa 74 px acima do pé.
 const MEDIDA = (tela) => (tela.largura <= 760 ? { topo: 127, base: 84 } : { topo: 76, base: 84 });
 
+/** Caixa na tela (px) dos oito cantos da caixa de um encaixe. */
+function caixaNaTela(camera, encaixe, tela) {
+  const giro = (encaixe.rotY * Math.PI) / 180;
+  const [lx, ly, lz] = encaixe.tamanho;
+  const mx = (Math.abs(Math.cos(giro)) * lx + Math.abs(Math.sin(giro)) * lz) / 2;
+  const mz = (Math.abs(Math.sin(giro)) * lx + Math.abs(Math.cos(giro)) * lz) / 2;
+  const pontos = [];
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const y of [0, ly]) pontos.push(projetarNaTela(camera, [encaixe.pos[0] + sx * mx, encaixe.pos[1] + y, encaixe.pos[2] + sz * mz], tela));
+  const xs = pontos.map((p) => p.x);
+  const ys = pontos.map((p) => p.y);
+  return { esquerda: Math.min(...xs), direita: Math.max(...xs), topo: Math.min(...ys), base: Math.max(...ys) };
+}
+
+/** O alvo de toque em volta da caixa: pelo menos 44 por 44 px, centrado nela. */
+function alvoDeToque({ esquerda, direita, topo, base }) {
+  const [cx, cy] = [(esquerda + direita) / 2, (topo + base) / 2];
+  const [w, h] = [Math.max(44, direita - esquerda), Math.max(44, base - topo)];
+  return { esquerda: cx - w / 2, direita: cx + w / 2, topo: cy - h / 2, base: cy + h / 2 };
+}
+
 describe("enquadramento", () => {
   it.each(TELAS)("$nome: a casa inteira aparece entre a barra medida e o botão", (tela) => {
     const reserva = MEDIDA(tela);
@@ -45,6 +65,29 @@ describe("enquadramento", () => {
       const { x, y } = projetarNaTela(camera, ponto, tela);
       expect(x).toBeGreaterThan(0);
       expect(x).toBeLessThan(tela.largura);
+      expect(y).toBeGreaterThan(reserva.topo);
+      expect(y).toBeLessThan(tela.altura - reserva.base);
+    }
+  });
+
+  // Revisão do PR #24, achado 2: a placa À VENDA (decisão 003 G, sempre visível)
+  // aparece inteira no enquadramento inicial, com o alvo de toque de 44 px fora
+  // do canto do botão "Avançar semana" e dentro da tela.
+  it.each(TELAS)("$nome: a placa À VENDA e o alvo de 44 px dela ficam na tela, abaixo da barra e fora do canto do botão", (tela) => {
+    const canto = { x: tela.largura - (tela.largura <= 760 ? 224 : 240), y: tela.altura - 77 };
+    const reserva = { ...MEDIDA(tela), canto };
+    const camera = criarCamera({ ...tela, reserva });
+    const caixa = caixaNaTela(camera, encaixePorId("placa-a-venda"), tela);
+    const alvo = alvoDeToque(caixa);
+    expect(alvo.esquerda).toBeGreaterThanOrEqual(0);
+    expect(alvo.direita).toBeLessThanOrEqual(tela.largura);
+    expect(alvo.topo).toBeGreaterThanOrEqual(reserva.topo);
+    expect(alvo.base).toBeLessThanOrEqual(tela.altura);
+    const noCanto = alvo.direita > canto.x && alvo.base > canto.y;
+    expect(noCanto, JSON.stringify({ alvo, canto })).toBe(false);
+    // A casa continua inteira entre a barra e o botão.
+    for (const ponto of cantosDaCasa()) {
+      const { y } = projetarNaTela(camera, ponto, tela);
       expect(y).toBeGreaterThan(reserva.topo);
       expect(y).toBeLessThan(tela.altura - reserva.base);
     }

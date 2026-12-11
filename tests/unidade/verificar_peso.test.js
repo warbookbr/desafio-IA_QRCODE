@@ -35,6 +35,18 @@ describe("verificar_peso", () => {
     expect(medirPasta(pasta)).toBe(4000);
   });
 
+  it("não conta a pasta modelos/ do topo: o peso dos modelos tem gate próprio (verificar:modelos)", () => {
+    mkdirSync(join(pasta, "modelos"));
+    writeFileSync(join(pasta, "modelos", "casa.glb"), "z".repeat(5000));
+    mkdirSync(join(pasta, "assets", "modelos"));
+    writeFileSync(join(pasta, "assets", "modelos", "codigo.js"), "w".repeat(10));
+    expect(medirPasta(pasta)).toBe(9010);
+    const resultado = verificarPeso(pasta, 4010);
+    expect(resultado.ok).toBe(true);
+    expect(resultado.total).toBe(4010);
+    expect(resultado.mensagem).toMatch(/sem modelos\//);
+  });
+
   it("passa quando o total está dentro do limite", () => {
     expect(verificarPeso(pasta, 4000).ok).toBe(true);
   });

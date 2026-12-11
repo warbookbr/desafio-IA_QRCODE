@@ -1,78 +1,87 @@
-// Modelos 3D 1, critério 8 (Carregamento cartoon): ao carregar um GLB válido,
-// cada material vira MeshToonMaterial com a cor original, flatShading e o
-// mesmo degradê de 3 faixas, compartilhado entre os modelos. Roda no Node.
+// Modelos 3D 2, critério 6 (carregamento no guia v2): cada material vira
+// MeshStandardMaterial com a cor original, metal zero e a aspereza da paleta
+// pelo nome, sem flatShading; as normais são calculadas na carga quando o GLB
+// não as traz; os transparentes (tela de sombreamento e plástico de estufa, BLEND)
+// ficam dos dois lados, sem escrever profundidade, depois dos opacos e sem
+// projetar sombra. Roda no Node.
 import { describe, expect, it, vi } from "vitest";
-import { BufferGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, MeshToonMaterial, NearestFilter } from "three";
-import { aplicarCartoon, degradeCartoon, lerModeloCartoon } from "../cena/carregar_modelo.js";
-import { hexParaLinear, PALETA } from "../regras/cores.js";
+import { BufferGeometry, DoubleSide, FrontSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Texture } from "three";
+import { lerModelo, paraEstiloV2, prepararModelo } from "../cena/carregar_modelo.js";
+import { asperezaPorNome, corPorNome, hexParaLinear } from "../regras/cores.js";
 import { criarGlb } from "./glb_minimo.js";
 
 const buffer = (glb) => glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength);
+const linear = (nome, alfa = 1) => [...hexParaLinear(corPorNome(nome)), alfa];
 const malhas = (cena) => {
   const lista = [];
   cena.traverse((objeto) => objeto instanceof Mesh && lista.push(objeto));
   return lista;
 };
+const hex = (material) => `#${material.color.getHexString().toUpperCase()}`;
 
-describe("carregamento cartoon", () => {
-  it("troca o material por MeshToonMaterial com a cor original e flatShading", async () => {
-    const cor = PALETA[9];
-    const cena = await lerModeloCartoon(buffer(criarGlb({ triangulos: 3, cor: [...hexParaLinear(cor.cor), 1], ancoras: ["ancora-base"] })));
+describe("carregamento no guia v2", () => {
+  it("MeshStandardMaterial com a cor, metal zero e a aspereza da paleta, sem flatShading", async () => {
+    const cena = await lerModelo(buffer(criarGlb({ triangulos: 3, cor: linear("telha"), ancoras: ["ancora-base"] })));
     const [malha] = malhas(cena);
-    expect(malha.material).toBeInstanceOf(MeshToonMaterial);
-    expect(malha.material).not.toBeInstanceOf(MeshStandardMaterial);
-    expect(`#${malha.material.color.getHexString().toUpperCase()}`).toBe(cor.cor);
-    expect(malha.material.flatShading).toBe(true);
+    expect(malha.material).toBeInstanceOf(MeshStandardMaterial);
+    expect(malha.material.name).toBe("telha");
+    expect(hex(malha.material)).toBe(corPorNome("telha"));
+    expect(malha.material.metalness).toBe(0);
+    expect(malha.material.roughness).toBe(asperezaPorNome("telha"));
+    expect(malha.material.flatShading).toBe(false);
+    expect(malha.castShadow).toBe(true);
+    expect(malha.receiveShadow).toBe(true);
     expect(cena.getObjectByName("ancora-base")).toBeDefined();
   });
 
-  it("o degradê tem 3 faixas, sem interpolar, e é o mesmo entre modelos", async () => {
-    const cor = [...hexParaLinear(PALETA[3].cor), 1];
-    const [a] = malhas(await lerModeloCartoon(buffer(criarGlb({ cor }))));
-    const [b] = malhas(await lerModeloCartoon(buffer(criarGlb({ cor, triangulos: 2 }))));
-    const degrade = degradeCartoon();
-    expect(a.material.gradientMap).toBe(degrade);
-    expect(b.material.gradientMap).toBe(degrade);
-    expect(degrade.image.width).toBe(3);
-    expect(new Set(degrade.image.data).size).toBe(3);
-    expect(degrade.magFilter).toBe(NearestFilter);
-    expect(degrade.minFilter).toBe(NearestFilter);
+  it("calcula as normais quando o GLB vem sem elas, e mantém as que vêm", async () => {
+    const [sem] = malhas(await lerModelo(buffer(criarGlb({ triangulos: 2, cor: linear("folha") }))));
+    expect(sem.geometry.attributes.normal).toBeDefined();
+    expect(sem.geometry.attributes.normal.count).toBe(sem.geometry.attributes.position.count);
+    const [com] = malhas(await lerModelo(buffer(criarGlb({ triangulos: 2, cor: linear("folha"), normais: true }))));
+    expect(com.geometry.attributes.normal.getY(0)).toBe(1);
   });
 
-  it("mantém as cores de vértice ligadas quando o GLB as traz", async () => {
-    const cena = await lerModeloCartoon(buffer(criarGlb({ cor: [1, 1, 1, 1], coresVertice: [hexParaLinear(PALETA[1].cor)] })));
-    expect(malhas(cena)[0].material.vertexColors).toBe(true);
+  it.each([
+    ["tela-sombreamento", 0.55],
+    ["plastico-estufa", 0.6],
+  ])("%s em BLEND: transparente, dos dois lados, sem escrever profundidade, depois dos opacos e sem projetar sombra", async (nome, alfa) => {
+    const glb = criarGlb({
+      cor: linear("branco-quente", alfa),
+      nomeMaterial: nome,
+      ajustarJson: (json) => Object.assign(json.materials[0], { alphaMode: "BLEND", doubleSided: true }),
+    });
+    const [malha] = malhas(await lerModelo(buffer(glb)));
+    expect(malha.material).toMatchObject({ transparent: true, depthWrite: false, side: DoubleSide });
+    expect(malha.material.opacity).toBeCloseTo(alfa, 5);
+    expect(malha.renderOrder).toBeGreaterThan(0);
+    expect(malha.castShadow).toBe(false);
+    expect(malha.receiveShadow).toBe(true);
   });
 
-  // Revisão, achado 5: o que o carregador faz com os materiais fica preso por teste.
-  const padrao = (indice, extra = {}) => new MeshStandardMaterial({ color: PALETA[indice].cor, name: `m${indice}`, ...extra });
-  const hex = (material) => `#${material.color.getHexString().toUpperCase()}`;
-
-  it("material compartilhado entre malhas vira um só material cartoon, e o antigo é descartado uma vez", () => {
-    const comum = padrao(2);
-    const descartar = vi.spyOn(comum, "dispose");
-    const grupo = new Group().add(new Mesh(new BufferGeometry(), comum), new Mesh(new BufferGeometry(), comum));
-    aplicarCartoon(grupo);
-    const [a, b] = grupo.children;
-    expect(a.material).toBeInstanceOf(MeshToonMaterial);
-    expect(b.material).toBe(a.material);
-    expect(descartar).toHaveBeenCalledTimes(1);
+  it("um material opaco não fica transparente nem muda de lado", async () => {
+    const [malha] = malhas(await lerModelo(buffer(criarGlb({ cor: linear("madeira") }))));
+    expect(malha.material).toMatchObject({ transparent: false, depthWrite: true, side: FrontSide });
+    expect(malha.renderOrder).toBe(0);
   });
 
-  it("malha com lista de materiais vira lista de materiais cartoon, na mesma ordem", () => {
-    const malha = new Mesh(new BufferGeometry(), [padrao(4), padrao(10)]);
-    aplicarCartoon(new Group().add(malha));
-    expect(malha.material).toHaveLength(2);
-    expect(malha.material.every((m) => m instanceof MeshToonMaterial)).toBe(true);
-    expect(malha.material.map(hex)).toEqual([PALETA[4].cor, PALETA[10].cor]);
+  it("material que não é MeshStandardMaterial vira um, com a textura e as cores por vértice", () => {
+    const mapa = new Texture();
+    const antigo = new MeshBasicMaterial({ name: "madeira", map: mapa, vertexColors: true });
+    const descartado = vi.fn();
+    antigo.addEventListener("dispose", descartado);
+    const novo = paraEstiloV2(antigo);
+    expect(novo).toBeInstanceOf(MeshStandardMaterial);
+    expect(novo.map).toBe(mapa);
+    expect(novo.vertexColors).toBe(true);
+    expect(novo.metalness).toBe(0);
+    expect(novo.roughness).toBe(asperezaPorNome("madeira"));
+    expect(descartado).toHaveBeenCalled();
   });
 
-  it("copia nome, cor, lado e cores de vértice, e não reaproveita a cor do antigo", () => {
-    const antigo = padrao(12, { side: DoubleSide, vertexColors: true });
-    const malha = new Mesh(new BufferGeometry(), antigo);
-    aplicarCartoon(malha);
-    expect(malha.material).toMatchObject({ name: "m12", side: DoubleSide, vertexColors: true, flatShading: true });
-    expect(hex(malha.material)).toBe(PALETA[12].cor);
-    expect(malha.material.color).not.toBe(antigo.color);
+  it("prepara uma cena já montada (lista de materiais na mesma ordem)", () => {
+    const malha = new Mesh(new BufferGeometry(), [new MeshStandardMaterial({ name: "folha" }), new MeshStandardMaterial({ name: "carvao" })]);
+    prepararModelo(new Group().add(malha));
+    expect(malha.material.map((m) => m.roughness)).toEqual([asperezaPorNome("folha"), asperezaPorNome("carvao")]);
   });
 });
