@@ -142,4 +142,4 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `docs/planos/concluidos/015_2026-12-09_processo.md` | Plano do processo: fluxo ideal comparado com o do projeto e verificações (Fase 5e) | Concluído |
 | `docs/planos/concluidos/016_2026-12-09_prioridade_alta.md` | Plano das pendências de prioridade alta: nota cancelada, critérios de aceite e checagem de tipos (Fase 5f) | Concluído |
 | `docs/planos/concluidos/017_2026-12-09_ajustes_revisao.md` | Plano dos ajustes da revisão independente (Fase 5g) | Concluído |
-| `docs/planos/018_2026-12-11_manutencao_m5.md` | Plano da manutenção M5: logs, licença, configuração validada, versão do banco, Dependabot e `.editorconfig` | Em andamento |
+| `docs/planos/concluidos/018_2026-12-11_manutencao_m5.md` | Plano da manutenção M5: logs, licença, configuração validada, versão do banco, Dependabot e `.editorconfig` | Concluído |
