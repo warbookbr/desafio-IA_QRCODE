@@ -44,7 +44,7 @@ Plano: [gates roteados](planos/concluidos/2026-12-11_etapa-6_gates-roteados.md).
 
 | Comando | Faz |
 |---|---|
-| `npm run gates:rapido` (`node tools/gates.mjs rapido`) | O do pre-commit. Lê os arquivos em stage (`git diff --cached --name-status --no-renames`) e roda só o que eles afetam |
+| `npm run gates:rapido` (`node tools/gates.mjs rapido`) | O do pre-commit. Lê os arquivos em stage (`git diff --cached --name-status --no-renames -z`) e roda só o que eles afetam. Sem nada em stage (rodado à mão), usa as mudanças da árvore de trabalho (`git diff HEAD` e os arquivos novos) e avisa |
 | `node tools/gates.mjs rapido --arquivos a b` | O mesmo, para a lista dada; arquivo que não existe conta como removido |
 | `npm run gates:rapido:tudo` | O gate rápido antigo: lint e todos os testes de unidade |
 | `npm run gates` (`node tools/gates.mjs completo`) | Os 13 passos de sempre, na mesma ordem, com a tabela de tempos no fim; `--json caminho` grava os tempos |
@@ -55,18 +55,20 @@ Rotas do modo rápido:
 | Arquivo | Roda |
 |---|---|
 | `.js` e `.mjs` | ESLint nesses arquivos e `vitest related --run --project unidade` neles |
+| Arquivo lido pelo disco por um teste de unidade (`readFileSync`, `readdirSync`, git, processo filho) | Esse teste: cada um declara o que lê em `VARREDURAS` (`tools/gates_rotas.mjs`), e um teste falha se um teste de unidade ler o disco sem declaração |
 | `.json` de `src/` | `vitest related` nele |
 | JS de `src/` | Também `verificar:arquitetura` |
+| `src/**/regras/` e `src/**/robos/` | Também `node tools/evals.mjs --conferir` e `tests/unidade/evals.test.js` (os evals são carregados por import de caminho calculado, que o `vitest related` não segue) |
 | `tools/verificar_<x>.mjs` | Também o `verificar:<x>` |
-| `docs/` ou `*.md` | `verificar:documentos`, `verificar:indice` e `verificar:planos` |
+| `docs/` ou `*.md` | `verificar:documentos`, `verificar:indice` e `verificar:planos`; qualquer arquivo de `docs/` roda também `tests/unidade/arrumacao.test.js` |
 | `public/modelos/` ou `src/compartilhado/visual/` | `verificar:modelos` |
-| `package.json`, `package-lock.json`, `LICENSE`, `THIRD-PARTY-NOTICES.md` | `verificar:licencas` |
+| Pasta com `terceiros.json` (`PASTAS_COPIADAS`: `public/modelos/`, a cópia do nos-sonorizar e a fonte Nunito), `LICENSE`, `THIRD-PARTY-NOTICES.md` | `verificar:licencas` e `tests/unidade/licencas.test.js` |
 | `evals/` ou `tools/evals.mjs` | `node tools/evals.mjs --conferir` |
-| Arquivo que não é código citado pelo nome num teste de unidade (um `.md`, o `package.json`, um workflow) | Esse teste |
+| Arquivo citado pelo nome num teste de unidade (código ou não) | Esse teste |
 | Arquivo novo ou removido | Também `verificar:indice` |
-| Configuração (`vite.config`, `vitest.config`, `eslint.config`, `tools/gates*`, `.githooks/`, `tests/unidade/limpar_ambiente_git.js`, `peso.config.json`) | Tudo (`gates:rapido:tudo`) |
+| Configuração (`vite.config`, `vitest.config`, `eslint.config`, `tools/gates*`, `.githooks/`, `tests/unidade/limpar_ambiente_git.js`, `peso.config.json`, `package.json`, `package-lock.json`) | Tudo (`gates:rapido:tudo`); `package*.json` liga também `verificar:licencas` |
 | Código removido | Tudo, porque o `vitest related` não acha quem importava o arquivo |
 | `index.html`, `.gitignore`, `.gitattributes`, `.claude/settings.json`, ativos de `src/` que não são código (CSS, fontes) | Tudo, de propósito: nenhum gate rápido os confere |
 | Qualquer outro | Tudo; um teste confere que todo arquivo de `git ls-files` tem uma regra com nome |
 
-Sai com código diferente de zero na primeira falha (2 para argumento inválido). O CI continua rodando o completo (`npm run gates`).
+Quando o resultado é "tudo", os verificadores ligados pelos arquivos rodam depois do `gates:rapido:tudo`. Os comandos rodam sem shell (o npm pelo `npm-cli.js`, o ESLint e o Vitest pelo node), para caminhos com espaço no Windows. Sai com código diferente de zero na primeira falha (2 para argumento inválido). O CI continua rodando o completo (`npm run gates`).

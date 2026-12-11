@@ -32,6 +32,10 @@ O pre-commit roda hoje o lint e todos os testes de unidade, qualquer que seja o 
 3. Seção "Gates roteados" em `docs/frentes/evals.md`, tabela de comandos no `AGENTS.md`, linhas no `INDEX.md`.
 4. Medir o pre-commit antes e depois (um `.md`, um arquivo de `src/nucleo`, o `package.json`) e o completo.
 
+## Revisão
+
+A revisão independente do PR #28 achou nove pontos, todos corrigidos com teste de rota que os reproduz: código lido pelo disco por um teste (mapa `VARREDURAS`, com teste que exige a declaração), evals por import calculado (`regras/` e `robos/` ligam a conferência), GLB e pastas com `terceiros.json` sem licenças, arquivo de `docs/` que não é `.md`, gate rápido sem stage, `package*.json` como configuração, verificadores no modo "tudo", `git -z` e comandos sem shell, e o teste do completo conferindo os comandos.
+
 ## Pronto quando
 
 - [x] Cada critério de aceite tem teste.

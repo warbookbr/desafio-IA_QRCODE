@@ -13,7 +13,29 @@ import { fileURLToPath } from "node:url";
 import { PASSOS_COMPLETOS, VERIFICADORES, formatarTempo, lerNameStatus, rotear, tabelaDeTempos } from "./gates_rotas.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
-const npx = (...args) => ["npx", ...args];
+const NODE_MODULES = join(RAIZ, "node_modules");
+const eslint = (...args) => ["node", join(NODE_MODULES, "eslint", "bin", "eslint.js"), ...args];
+const vitest = (...args) => ["node", join(NODE_MODULES, "vitest", "vitest.mjs"), ...args];
+
+/** O npm-cli.js do npm em uso, para chamar o npm pelo node, sem shell (caminhos com espaço no Windows). */
+function npmCli() {
+  const candidatos = [
+    process.env.npm_execpath,
+    join(dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js"),
+    join(dirname(process.execPath), "..", "lib", "node_modules", "npm", "bin", "npm-cli.js"),
+  ];
+  return candidatos.find((c) => c && /npm-cli\.js$/.test(c) && existsSync(c)) ?? null;
+}
+
+/** Comando → [executável, argumentos], sempre sem shell. */
+export function resolverComando([cmd, ...args]) {
+  if (cmd === "node") return [process.execPath, args];
+  if (cmd === "npm") {
+    const cli = npmCli();
+    if (cli) return [process.execPath, [cli, ...args]];
+  }
+  return [cmd, args];
+}
 
 function lerArgumentos(argv) {
   const [modo, ...resto] = argv;
@@ -32,12 +54,19 @@ function lerArgumentos(argv) {
   return opcoes;
 }
 
-function arquivosAlterados(lista) {
+export function arquivosAlterados(lista, raiz = RAIZ) {
   if (lista) {
-    return lista.map((a) => ({ caminho: a.replace(/\\/g, "/").replace(/^\.\//, ""), estado: existsSync(join(RAIZ, a)) ? "desconhecido" : "removido" }));
+    return lista.map((a) => ({ caminho: a.replace(/\\/g, "/").replace(/^\.\//, ""), estado: existsSync(join(raiz, a)) ? "desconhecido" : "removido" }));
   }
-  const saida = execFileSync("git", ["diff", "--cached", "--name-status", "--no-renames"], { cwd: RAIZ, encoding: "utf8" });
-  return lerNameStatus(saida);
+  const git = (...args) => execFileSync("git", args, { cwd: raiz, encoding: "utf8" });
+  const emStage = lerNameStatus(git("diff", "--cached", "--name-status", "--no-renames", "-z"));
+  if (emStage.length) return emStage;
+  // Nada em stage (gates:rapido rodado à mão): usa as mudanças da árvore de trabalho.
+  const daArvore = lerNameStatus(git("diff", "HEAD", "--name-status", "--no-renames", "-z"));
+  const novos = git("ls-files", "--others", "--exclude-standard", "-z").split("\0").filter(Boolean);
+  const todos = [...daArvore, ...novos.map((caminho) => ({ caminho, estado: "novo" }))];
+  if (todos.length) console.log("gates rápido: nada em stage; usando as mudanças da árvore de trabalho (git diff HEAD e arquivos novos)");
+  return todos;
 }
 
 /** Texto de cada teste de unidade (tests/unidade e src/**\/testes, fora de navegador). */
@@ -59,12 +88,14 @@ function textosDosTestes() {
   return textos;
 }
 
-function passosDoRapido(rota) {
-  if (rota.tudo) return [["gates:rapido:tudo", ["npm", "run", "gates:rapido:tudo"]]];
+export function passosDoRapido(rota) {
   const passos = [];
-  if (rota.lint.length) passos.push(["lint (alterados)", npx("eslint", ...rota.lint)]);
-  if (rota.relacionados.length) {
-    passos.push(["vitest related", npx("vitest", "related", "--run", "--project", "unidade", "--passWithNoTests", ...rota.relacionados)]);
+  if (rota.tudo) passos.push(["gates:rapido:tudo", ["npm", "run", "gates:rapido:tudo"]]);
+  else {
+    if (rota.lint.length) passos.push(["lint (alterados)", eslint(...rota.lint)]);
+    if (rota.relacionados.length) {
+      passos.push(["vitest related", vitest("related", "--run", "--project", "unidade", "--passWithNoTests", ...rota.relacionados)]);
+    }
   }
   for (const v of rota.verificadores) passos.push([v.nome === "evals" ? "evals --conferir" : `verificar:${v.nome}`, VERIFICADORES[v.nome]]);
   return passos;
@@ -76,19 +107,20 @@ function explicarRapido(rota, arquivos) {
   if (rota.tudo) {
     console.log("  roda gates:rapido:tudo (lint e todos os testes de unidade), porque:");
     for (const m of rota.motivos) console.log(`    - ${m}`);
-    return;
+  } else {
+    if (rota.lint.length) console.log(`  lint: ${rota.lint.join(" ")}`);
+    if (rota.relacionados.length) console.log(`  vitest related: ${rota.relacionados.join(" ")}`);
   }
-  if (rota.lint.length) console.log(`  lint: ${rota.lint.join(" ")}`);
-  if (rota.relacionados.length) console.log(`  vitest related: ${rota.relacionados.join(" ")}`);
   for (const v of rota.verificadores) console.log(`  ${v.nome === "evals" ? "evals --conferir" : `verificar:${v.nome}`}: ${v.motivos.join(", ")}`);
 }
 
 export function rodar(passos, { saida = "inherit" } = {}) {
   const tempos = [];
-  for (const [nome, [cmd, ...args]] of passos) {
+  for (const [nome, comando] of passos) {
+    const [cmd, args] = resolverComando(comando);
     console.log(`\n> gates: ${nome}`);
     const inicio = performance.now();
-    const r = spawnSync(cmd, args, { cwd: RAIZ, stdio: saida, shell: process.platform === "win32" });
+    const r = spawnSync(cmd, args, { cwd: RAIZ, stdio: saida });
     const ok = r.status === 0;
     tempos.push({ nome, ms: Math.round(performance.now() - inicio), ok });
     if (!ok) break;

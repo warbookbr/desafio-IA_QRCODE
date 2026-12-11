@@ -39,6 +39,46 @@ const ehCodigo = (a) => ehJs(a) || (a.startsWith("src/") && a.endsWith(".json"))
 const nomeBase = (a) => a.split("/").at(-1);
 
 /**
+ * Pastas com código ou ativos de terceiros (terceiros.json): o sha256 de cada
+ * arquivo está no manifesto, conferido pelo verificar:licencas. Um teste confere
+ * que toda pasta com terceiros.json versionado está aqui.
+ */
+export const PASTAS_COPIADAS = ["public/modelos/", "src/compartilhado/som/nos-sonorizar/", "src/mundo/interface/fontes/nunito/"];
+const ehCopiado = (a) => PASTAS_COPIADAS.some((p) => a.startsWith(p)) || /(^|\/)terceiros\.json$/.test(a);
+
+/**
+ * Testes de unidade que leem o repositório pelo disco (readFileSync, readdirSync,
+ * git, processo filho) ou por import de caminho calculado: o vitest related não
+ * os acha pelo grafo de imports. Cada um declara o que lê: le(arquivo, estado).
+ * Um teste confere que todo teste de unidade que lê o disco está aqui.
+ */
+const md = (a) => a.endsWith(".md");
+const mudouALista = (estado) => estado !== "alterado";
+export const VARREDURAS = {
+  "tests/unidade/ambiente_git.test.js": (a, e) => md(a) || mudouALista(e),
+  "tests/unidade/arrumacao.test.js": (a) => a.startsWith("docs/") || md(a) || a.startsWith(".claude/") || a === "index.html" || (a.startsWith("src/") && ehJs(a)),
+  "tests/unidade/ci.test.js": (a) => a.startsWith(".github/"),
+  "tests/unidade/estrutura.test.js": (a, e) => a.startsWith("src/") && (mudouALista(e) || md(a)),
+  "tests/unidade/evals.test.js": (a) => a.startsWith("evals/") || a === "tools/evals.mjs" || (a.startsWith("src/") && /\/(regras|robos)\//.test(a)),
+  "tests/unidade/gates_rotas.test.js": (a, e) => mudouALista(e) || a.startsWith("tests/unidade/") || /\/testes\/[^/]*\.test\.js$/.test(a),
+  "tests/unidade/hooks.test.js": (a) => a === "tools/hook_lint.mjs" || a === ".claude/settings.json",
+  "tests/unidade/licencas.test.js": (a) => ehCopiado(a) || a === "THIRD-PARTY-NOTICES.md" || a === "LICENSE" || a === "tools/licencas.mjs",
+  "tests/unidade/testes_por_modulo.test.js": () => false,
+  "tests/unidade/verificar_arquitetura.test.js": (a) => a.startsWith("src/") && (ehJs(a) || a.endsWith(".json")),
+  "tests/unidade/verificar_documentos.test.js": (a) => md(a),
+  "tests/unidade/verificar_indice.test.js": (a, e) => md(a) || mudouALista(e),
+  "tests/unidade/verificar_modelos.test.js": (a) => a.startsWith("public/modelos/") || a.startsWith("src/compartilhado/visual/"),
+  "tests/unidade/verificar_modelos_v2.test.js": (a) => a.startsWith("public/modelos/") || a.startsWith("src/compartilhado/visual/"),
+  "tests/unidade/verificar_peso.test.js": () => false,
+  "tests/unidade/verificar_planos.test.js": (a) => md(a),
+  "src/compartilhado/som/testes/copia.test.js": (a) => a.startsWith("src/compartilhado/som/"),
+  "src/compartilhado/visual/testes/paleta.test.js": (a) => a.startsWith("src/") || a.startsWith("tools/"),
+  "src/conteudo/testes/separacao_gate.test.js": (a) => a.startsWith("src/conteudo/regras/"),
+  "src/conteudo/testes/textos.test.js": (a) => a === "src/nucleo/regras/balanco.js",
+  "src/mundo/testes/encaixes.test.js": (a) => a.startsWith("public/modelos/"),
+};
+
+/**
  * Configuração: muda como os gates ou os testes rodam, então roda tudo.
  * Cada regra: [nome, teste].
  */
@@ -49,6 +89,7 @@ const CONFIGURACAO = [
   ["hooks do git", (a) => a.startsWith(".githooks/")],
   ["setup dos testes", (a) => a === "tests/unidade/limpar_ambiente_git.js"],
   ["limite de peso", (a) => a === "peso.config.json"],
+  ["dependências e scripts", (a) => a === "package.json" || a === "package-lock.json"],
 ];
 
 /**
@@ -72,7 +113,8 @@ const ROTAS = [
   ["código de src/", (a) => a.startsWith("src/") && ehJs(a), ["arquitetura"]],
   ["documentos", (a) => a.startsWith("docs/") || a.endsWith(".md"), ["documentos", "indice", "planos"]],
   ["modelos 3D", (a) => a.startsWith("public/modelos/") || a.startsWith("src/compartilhado/visual/"), ["modelos"]],
-  ["ativos copiados", (a) => a.startsWith("public/modelos/") && /(^|\/)(terceiros\.json|LICENSE)$/.test(a), ["licencas"]],
+  ["ativos e código copiados", ehCopiado, ["licencas"]],
+  ["regras e robôs (evals)", (a) => a.startsWith("src/") && /\/(regras|robos)\//.test(a), ["evals"]],
   ["dependências", (a) => a === "package.json" || a === "package-lock.json", ["licencas"]],
   ["licenças", (a) => a === "LICENSE" || a === "THIRD-PARTY-NOTICES.md", ["licencas"]],
   ["evals", (a) => a.startsWith("evals/") || a === "tools/evals.mjs", ["evals"]],
@@ -133,6 +175,11 @@ export function rotear(arquivos, { textosDosTestes = {} } = {}) {
   for (const { caminho: a, estado } of arquivos) {
     const removido = estado === "removido";
     if (estado !== "alterado") ligar("indice", `${a} (${estado})`);
+    // Verificadores valem também quando o resultado é "tudo" (que só roda lint e testes).
+    const rotas = ROTAS.filter(([, casa]) => casa(a));
+    for (const [nome, , ligados] of rotas) for (const v of ligados) ligar(v, `${a} (${nome})`);
+    const ferramenta = verificadorDaFerramenta(a);
+    if (ferramenta) ligar(ferramenta, `${a} (verificador)`);
 
     const config = CONFIGURACAO.find(([, casa]) => casa(a));
     if (config) {
@@ -144,7 +191,6 @@ export function rotear(arquivos, { textosDosTestes = {} } = {}) {
       tudo(`${a}: sem gate rápido que o confira (${padrao[0]})`);
       continue;
     }
-    const rotas = ROTAS.filter(([, casa]) => casa(a));
     if (rotas.length === 0) {
       tudo(`${a}: sem rota`);
       continue;
@@ -153,12 +199,10 @@ export function rotear(arquivos, { textosDosTestes = {} } = {}) {
       tudo(`${a}: código removido (o vitest related não acha quem o importava)`);
       continue;
     }
-    for (const [nome, , ligados] of rotas) for (const v of ligados) ligar(v, `${a} (${nome})`);
-    const ferramenta = verificadorDaFerramenta(a);
-    if (ferramenta) ligar(ferramenta, `${a} (verificador)`);
     if (!removido && ehJs(a)) resultado.lint.push(a);
     if (!removido && ehCodigo(a)) relacionar(a);
-    if (!ehCodigo(a)) for (const teste of testesQueCitam(a, textosDosTestes)) relacionar(teste);
+    for (const teste of testesQueCitam(a, textosDosTestes)) relacionar(teste);
+    for (const [teste, le] of Object.entries(VARREDURAS)) if (teste !== a && le(a, estado)) relacionar(teste);
   }
 
   resultado.verificadores = Object.keys(VERIFICADORES)
@@ -167,17 +211,19 @@ export function rotear(arquivos, { textosDosTestes = {} } = {}) {
   return resultado;
 }
 
-/** Lê a saída de `git diff --cached --name-status --no-renames`. */
+/**
+ * Lê a saída de `git diff --name-status --no-renames -z` (status e caminho
+ * separados por NUL; o caminho vem cru, sem aspas, mesmo com acento ou espaço).
+ */
 export function lerNameStatus(texto) {
   const estados = { A: "novo", D: "removido" };
-  return texto
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .map((l) => {
-      const [status, ...resto] = l.split("\t");
-      return { caminho: resto.join("\t").replace(/\\/g, "/"), estado: estados[status[0]] ?? "alterado" };
-    });
+  const partes = texto.split("\0");
+  const arquivos = [];
+  for (let i = 0; i + 1 < partes.length; i += 2) {
+    if (!partes[i]) break;
+    arquivos.push({ caminho: partes[i + 1].replace(/\\/g, "/"), estado: estados[partes[i][0]] ?? "alterado" });
+  }
+  return arquivos;
 }
 
 /** Tempo em ms → "12,3 s". */

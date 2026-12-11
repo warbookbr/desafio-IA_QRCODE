@@ -48,7 +48,7 @@ Node 22.12 ou mais novo. Execute na raiz do repositório.
 | Instalar as dependências | `npm ci` |
 | Ativar o hook de pre-commit (uma vez por clone) | `git config core.hooksPath .githooks` |
 | Rodar o jogo em desenvolvimento | `npm run dev` |
-| Gate rápido roteado: só o que os arquivos em stage afetam (o mesmo do pre-commit) | `npm run gates:rapido` |
+| Gate rápido roteado: só o que os arquivos em stage afetam (o mesmo do pre-commit); sem nada em stage, usa as mudanças da árvore de trabalho e avisa | `npm run gates:rapido` |
 | Ver o que o gate rápido rodaria e por quê, sem rodar | `node tools/gates.mjs rapido --explicar` (ou `--arquivos a b`) |
 | Gate rápido inteiro: lint e todos os testes de unidade, os de `tests/unidade/` e os de `src/**/testes/` | `npm run gates:rapido:tudo` |
 | Todos os gates: lint, testes, arquitetura, índice, planos, documentos, evals, licenças, modelos, build, peso, teste do harness e inspeção, com o tempo de cada passo | `npm run gates` |
