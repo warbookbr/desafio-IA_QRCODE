@@ -31,6 +31,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 5f | Pendências de prioridade alta: nota cancelada recusada, critérios de aceite nos planos e checagem de tipos | Concluída | [016](plans/done/016_2026-12-09_prioridade_alta.md) |
 | 5g | Ajustes da revisão independente: README mais claro para o avaliador, nota de exemplo sem o erro conhecido, documentação enxuta e remoção do que sobrou | Concluída | [017](plans/done/017_2026-12-09_ajustes_revisao.md) |
 | M1 | Manutenção: configuração das ferramentas unificada no `pyproject.toml` | Concluída | — |
+| M2 | Manutenção: README curto, com seções movidas para `docs/` | Concluída | — |
 
 ---
 
@@ -132,6 +133,10 @@ Uma revisão independente comparou o sistema com o desafio (os cinco requisitos 
 `ruff.toml`, `mypy.ini`, `pytest.ini` e `.coveragerc` viram um único `pyproject.toml` (seções `[tool.ruff]`, `[tool.mypy]`, `[tool.pytest.ini_options]` e `[tool.coverage.report]`), com o mesmo comportamento. Sem `[project]`: as dependências continuam nos `requirements`. Item pequeno, sem plano próprio.
 **Pronta quando:** os gates 2 e 3 dão o mesmo resultado de antes (mesma contagem de testes, mesma cobertura, mesmas regras do `ruff` e do `mypy`). ✔
 **Resultado:** 443 testes rápidos e 6 lentos, cobertura de 78%, `ruff` e `mypy` sem avisos, antes e depois.
+
+### Manutenção M2 — README curto
+O `README.md` passa a ter cerca de 80 linhas, sem a captura do topo. "Usar com um agente de terminal" vai para `docs/AGENTE_TERMINAL.md`; "O que o resumo leva em conta" e a configuração opcional vão para `docs/CONFIGURACAO.md`, sem perder conteúdo. Item pequeno, sem plano próprio.
+**Pronta quando:** o README segue a ordem combinada, não promete nada que o código não faça e o Gate 2 passa. ✔
 
 ---
 

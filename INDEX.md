@@ -13,8 +13,8 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 | `.gitattributes` | Fim de linha LF no hook; modelos do QR Code e pesos do modelo próprio como binários | Implementado |
 | `.env.example` | Modelo de variáveis de ambiente (`IA_BASE_URL`, `IA_API_KEY`, `IA_MODELO`, `DATABASE_PATH`, `DATABASE_EXEMPLO_PATH`, `APP_PORT`, `MODO_DEMONSTRACAO`, `MODELO_PROPRIO_PASTA`, `PASTA_DADOS_TREINO`) | Implementado |
 | `.gitignore` | Exclusões de ambiente virtual, cache, banco local, saída da auditoria, dados brutos do treino (`dados_treino/`: recorte do Open Food Facts), pacote de entrega (`dist/`) e saída da cobertura (`.coverage`, `htmlcov/`) | Implementado |
-| `README.md` | Apresentação do projeto, como rodar e como usar, com uma captura do painel | Implementado |
-| `docs/imagens/painel_resumo.png` | Captura do Resumo com dados de exemplo, usada no `README.md` | Implementado |
+| `README.md` | Apresentação curta: o que faz, como rodar, como usar, privacidade, IA, onde está cada coisa e gates | Implementado |
+| `docs/imagens/painel_resumo.png` | Captura do Resumo com dados de exemplo, gerada por `scripts/dev/capturar_readme.py` (fora do `README.md` desde a M2) | Implementado |
 | `AGENTS.md` | Diretrizes operacionais e regras de governança | Implementado |
 | `INDEX.md` | Este mapa de arquivos; o Gate 2 confere que todo arquivo versionado aparece nele | Implementado |
 
@@ -105,6 +105,8 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 | `docs/ARCHITECTURE.md` | Visão geral da arquitetura e decisões com o motivo | Implementado |
 | `docs/USO_DA_IA.md` | Como a IA foi usada na criação do projeto: Claude Code, agentes em paralelo e worktrees, o que o autor decidiu e o que a IA fez, gates e revisões, experimentos que não entraram | Implementado |
 | `docs/MODELO_IA.md` | Guia do modelo próprio: como foi criado e medido, e como melhorá-lo | Implementado |
+| `docs/AGENTE_TERMINAL.md` | Como operar o app por um agente de terminal (`modules.agente_cli`): banco de teste, comandos, formato do `itens.json` e a skill | Implementado |
+| `docs/CONFIGURACAO.md` | O que o resumo leva em conta (faixas e fontes) e as variáveis opcionais do `.env` | Implementado |
 | `docs/BASE_CONTRACT.md` | Requisitos do desafio (`REQ-01` a `REQ-05`) | Implementado |
 | `docs/ROADMAP.md` | Visão macro: fases, status e decisões fechadas | Implementado |
 | `docs/plans/README.md` | Regras de ciclo de vida dos planos | Implementado |
