@@ -2,32 +2,14 @@
 // câmera (estado em regras/camera.js), o toque (raio no clique), o destaque do
 // objeto em foco e o telhado que some quando a câmera olha para dentro.
 // Desenha só quando algo muda.
-import {
-  ACESFilmicToneMapping,
-  Color,
-  DirectionalLight,
-  Fog,
-  Group,
-  HemisphereLight,
-  Mesh,
-  MeshBasicMaterial,
-  PCFShadowMap,
-  PerspectiveCamera,
-  PlaneGeometry,
-  PMREMGenerator,
-  Raycaster,
-  RingGeometry,
-  Scene,
-  SRGBColorSpace,
-  Vector2,
-  WebGLRenderer,
-} from "three";
+import { Color, Fog, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, RingGeometry, Scene, Vector2, WebGLRenderer } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { CAMPO_VERTICAL, aproximar, centralizar, criarCamera, interiorVisivel, passo, posicaoDaCamera, projetarNaTela, reajustar, viajar } from "../regras/camera.js";
 import { pulso } from "../regras/destaque.js";
 import { ENCAIXES, encaixePorId } from "../regras/encaixes.js";
 import { montarAosPoucos, ordemDeCarga } from "../regras/carga.js";
 import { LUZ, direcaoDoSol } from "../regras/luz.js";
+import { configurarRenderizador, montarLuz } from "./iluminacao.js";
 import { ALVOS_DE_MATERIAL, objetoDoAlvo, objetoPorId } from "../regras/objetos.js";
 import { cor } from "../regras/paleta.js";
 import { criarEncaixe, criarForma } from "./formas.js";
@@ -41,19 +23,6 @@ const COR_FUNDO = cor("grama-clara");
 // A casca da casa: o toque passa por ela até o objeto colado atrás (janela na parede, móvel no canto).
 const CASCA = new Set(["casa", "telhado", "fachada"]);
 const ALCANCE_ATRAS_DA_CASCA = 0.6;
-
-function montarLuz(cena, ladoDaSombra) {
-  const ceu = new HemisphereLight(LUZ.hemisferio.ceu, LUZ.hemisferio.chao, LUZ.hemisferio.intensidade);
-  const sol = new DirectionalLight(LUZ.sol.cor, LUZ.sol.intensidade);
-  sol.castShadow = true;
-  sol.shadow.mapSize.set(ladoDaSombra, ladoDaSombra);
-  sol.shadow.bias = LUZ.sol.sombra.bias;
-  sol.shadow.normalBias = LUZ.sol.sombra.normalBias;
-  sol.shadow.radius = LUZ.sol.sombra.raio;
-  Object.assign(sol.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 });
-  cena.add(ceu, sol, sol.target);
-  return sol;
-}
 
 // A luz vem de cima e da esquerda de quem olha a tela (-x, +z), como nas pranchas.
 const DIRECAO_DO_SOL = direcaoDoSol(22);
@@ -72,12 +41,7 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   // Sem placa de vídeo, menos pixels e sombra menor (regras/qualidade.js).
   const ajuste = qualidade({ software: renderizadorDeSoftware(nomeDoRenderizador()), densidadeDaTela: window.devicePixelRatio });
   const renderizador = new WebGLRenderer({ antialias: ajuste.antialias, powerPreference: "high-performance" });
-  renderizador.setPixelRatio(ajuste.densidade);
-  renderizador.shadowMap.enabled = true;
-  renderizador.shadowMap.type = PCFShadowMap;
-  renderizador.outputColorSpace = SRGBColorSpace;
-  renderizador.toneMapping = ACESFilmicToneMapping;
-  renderizador.toneMappingExposure = LUZ.exposicao;
+  configurarRenderizador(renderizador, ajuste);
   container.appendChild(renderizador.domElement);
 
   const cena = new Scene();
@@ -90,7 +54,6 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   salaDeLuz.dispose();
   pmrem.dispose();
   cena.environment = ambiente.texture;
-  cena.environmentIntensity = LUZ.ambiente.intensidade;
   const sol = montarLuz(cena, ajuste.sombra);
 
   const chao = new Mesh(new PlaneGeometry(400, 400), material("grama-clara"));

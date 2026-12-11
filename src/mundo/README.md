@@ -35,6 +35,7 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | `cena/formas_terreno.js` | Placa de grama, tufo de grama alta, terreno baldio, caminho com curva e portão de carro |
 | `cena/formas_vizinhos.js` | Vizinha simples e os dois sobrados chiques |
 | `cena/modelos.js` | Troca da forma simples pelo GLB do Modelar (lido por `compartilhado/visual/cena/carregar_modelo.js`), só no nível em uso |
+| `cena/iluminacao.js` | Luz das pranchas aplicada: os nomes de `regras/luz.js` viram as constantes do Three.js no renderizador (saída, tom, exposição, sombra), o hemisfério, o sol e a intensidade do ambiente |
 | `cena/mundo3d.js` | O mundo em Three.js: renderizador, luz e ambiente das pranchas (`regras/luz.js`), encaixes, carga aos poucos, destaque, telhado que some, toque e desenho sob demanda |
 | `cena/controle_camera.js` | Arrastar, pinça, roda do mouse e setas do teclado ligados à câmera de `regras/camera.js` |
 | `iniciar.js` | Entrada do mundo: monta a interface por cima do mundo (ou da planta 2D) e liga o estado de `regras/tela.js` à tela |
