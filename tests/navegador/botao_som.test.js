@@ -17,9 +17,7 @@ import { CAMINHO_BASE } from "../../vite.config.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CHROMIUM_LOCAL = "/opt/pw-browsers/chromium";
-const executablePath =
-  process.env.CHROMIUM_CAMINHO ??
-  (existsSync(CHROMIUM_LOCAL) ? CHROMIUM_LOCAL : undefined);
+const executablePath = process.env.CHROMIUM_CAMINHO ?? (existsSync(CHROMIUM_LOCAL) ? CHROMIUM_LOCAL : undefined);
 
 /* global window, document -- usados em addInitScript e pagina.evaluate, no navegador */
 let pasta;
@@ -45,20 +43,11 @@ function contarAudio() {
   };
 }
 
-const contagem = () =>
-  pagina.evaluate(() => ({
-    contextos: window.__contextos,
-    iniciadas: window.__iniciadas,
-  }));
+const contagem = () => pagina.evaluate(() => ({ contextos: window.__contextos, iniciadas: window.__iniciadas }));
 
 beforeAll(async () => {
   pasta = mkdtempSync(join(tmpdir(), "botao-som-"));
-  await build({
-    root: RAIZ,
-    mode: "teste",
-    logLevel: "silent",
-    build: { outDir: pasta, emptyOutDir: true },
-  });
+  await build({ root: RAIZ, mode: "teste", logLevel: "silent", build: { outDir: pasta, emptyOutDir: true } });
   servidor = await preview({
     configFile: false,
     root: RAIZ,
@@ -72,13 +61,9 @@ beforeAll(async () => {
   pagina = await navegador.newPage();
   await pagina.addInitScript(contarAudio);
   await pagina.goto(servidor.resolvedUrls.local[0]);
-  await pagina.waitForSelector('html[data-estado="pronta"]', {
-    timeout: 20_000,
-  });
+  await pagina.waitForSelector('html[data-estado="pronta"]', { timeout: 20_000 });
   // Os GLB entram depois de a página ficar pronta: o teste começa com todos no lugar.
-  await pagina.waitForFunction(() => window.__mundo.modelosProntos(), null, {
-    timeout: 60_000,
-  });
+  await pagina.waitForFunction(() => window.__mundo.modelosProntos(), null, { timeout: 60_000 });
 }, 120_000);
 
 afterAll(async () => {
@@ -103,21 +88,13 @@ describe("botão de som na página", () => {
       const normal = pagina.getByRole("button", { name: /Normal/ });
       await normal.click();
       await normal.waitFor({ state: "hidden" });
-      await pagina.waitForFunction(
-        () =>
-          !window.__mundo.enquadrando() &&
-          (window.__mundo.camera()?.velocidade ?? [0, 0]).every((v) => v === 0),
-        null,
-        { timeout: 30_000 },
-      );
+      await pagina.waitForFunction(() => !window.__mundo.enquadrando() && (window.__mundo.camera()?.velocidade ?? [0, 0]).every((v) => v === 0), null, { timeout: 30_000 });
     }, 60_000);
 
     it("com foco, Espaço liga e toca, Enter desliga", async () => {
       const botao = pagina.getByRole("button", { name: "Som", exact: true });
       await botao.focus();
-      expect(
-        await botao.evaluate((elemento) => elemento === document.activeElement),
-      ).toBe(true);
+      expect(await botao.evaluate((elemento) => elemento === document.activeElement)).toBe(true);
 
       await pagina.keyboard.press("Space");
       expect(await botao.getAttribute("aria-pressed")).toBe("true");
