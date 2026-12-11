@@ -186,8 +186,9 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
       reduzido,
       aoAlternarVista: alternarVista,
       pausado: () => tela.pausado(estado),
-      // As setas só movem a câmera com o foco no mundo: nada focado, o canvas ou um objeto.
-      focoNoMundo: (alvo) => !alvo || alvo === document.body || alvo === mundo.elemento || Boolean(alvo.closest?.(".objetos")),
+      // As setas só movem a câmera com o foco no mundo: nada focado, o canvas, um objeto ou o botão da vista.
+      // O botão da vista também conta (ele anuncia o atalho V; revisão do PR #43, achado 4).
+      focoNoMundo: (alvo) => !alvo || alvo === document.body || alvo === mundo.elemento || alvo === botaoVista || Boolean(alvo.closest?.(".objetos")),
       aoTocar: (achado) => {
         if (tela.pausado(estado)) return;
         if (achado?.objeto) abrirObjeto(achado.objeto, objetos.botoes.get(achado.objeto), achado.alvo);

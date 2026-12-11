@@ -374,7 +374,7 @@ describe("cortar a grama na tela (mundo 2a.2, critério 4)", () => {
     const { BALOES } = await import("../regras/exemplos.js");
     expect(BALOES.grama.escolhas).toEqual(["Cortar a grama", "Fechar"]);
     expect(BALOES.grama.texto).toMatch(/8 de energia/);
-    expect(BALOES.grama.texto).toMatch(/3 de bem-estar/);
+    expect(BALOES.grama.texto).toMatch(/até 3 de bem-estar/);
     expect(BALOES.grama.texto).not.toMatch(/[—–]/);
   });
 
@@ -394,5 +394,28 @@ describe("cortar a grama na tela (mundo 2a.2, critério 4)", () => {
     const inicio = comecarPartida(criarEstadoInicial(), { semente: 5 });
     const r = escolherNoBalao(abrirBalao(inicio, "grama"), "grama", 0);
     expect(r.erro.texto).toBe("Antes, as compras do mês.");
+  });
+
+  // Revisão do PR #43, achado 8: a falta de energia em texto da tela, não o do núcleo.
+  it("sem energia, a recusa diz quanto custa e quanto tem", () => {
+    let e = emJogo();
+    const energia = e.medidores.energia;
+    e = { ...e, partida: { ...e.partida, roteiro: { ...e.partida.roteiro, cortarGrama: { nome: "Cortar a grama", energia: energia + 1, bemEstar: 3 } } } };
+    const r = escolherNoBalao(abrirBalao(e, "grama"), "grama", 0);
+    expect(r.erro.texto).toBe(`Falta energia para cortar a grama: custa ${energia + 1} e você tem ${energia}.`);
+  });
+
+  // Revisão do PR #43, achado 5: o aviso mostra o ganho real; no teto do mês, a recusa em texto simples.
+  it("com ganho parcial o aviso mostra o valor real, e no teto do mês a recusa diz que a grama está em dia", () => {
+    const e = emJogo();
+    const comTeto = { ...e, partida: { ...e.partida, roteiro: { ...e.partida.roteiro, cortarGrama: { nome: "Cortar a grama", energia: 1, bemEstar: 1000 } } } };
+    const depois = escolherNoBalao(abrirBalao(comTeto, "grama"), "grama", 0);
+    expect(depois.erro).toBeNull();
+    const ganho = depois.medidores.bemEstar - e.medidores.bemEstar;
+    expect(ganho).toBeLessThan(1000);
+    expect(depois.aviso).toBe(`Grama cortada: energia −1, bem-estar +${ganho}.`);
+    const semana2 = jogarAcao(depois, { tipo: "avancar" });
+    const outra = escolherNoBalao(abrirBalao(fecharTudo(semana2), "grama"), "grama", 0);
+    expect(outra.erro?.texto).toBe("A grama já está em dia: o bem-estar deste mês chegou ao máximo.");
   });
 });

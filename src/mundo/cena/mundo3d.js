@@ -365,7 +365,7 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
     /** Troca entre a vista da rua e a da casa (um corte, com movimento reduzido); devolve a vista nova. */
     alternarVista() {
       viagem = null;
-      trocaDeVista = alternarVista(trocaDeVista ? { ...camera, distancia: trocaDeVista.distancia } : camera);
+      trocaDeVista = alternarVista(trocaDeVista ? { ...camera, vista: trocaDeVista.vista } : camera);
       return trocaDeVista.vista;
     },
     reenquadrar() {

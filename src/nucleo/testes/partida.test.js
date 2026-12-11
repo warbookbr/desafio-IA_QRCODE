@@ -2,6 +2,7 @@
 // estados da semana sobre o mês do núcleo e o registro de ações.
 import { describe, expect, it } from "vitest";
 import { criarPartida, jogar, refazerPartida, totalDoRancho } from "../regras/partida.js";
+import { gravarPartida, lerPartida } from "../regras/progresso_da_partida.js";
 import { ROTEIRO_DE_TESTE } from "./roteiro_de_teste.js";
 
 const nova = () => {
@@ -322,10 +323,36 @@ describe("cortar a grama, a tarefa provisória (mundo 2a.2, critério 4)", () =>
     expect(recusada(cansado, { tipo: "cortarGrama" })).toMatch(/energia/i);
   });
 
+  // Revisão do PR #43, achado 7: a partida inteira, e pelo caminho real do save v2.
   it("entra no registro e o save refaz a mesma partida", () => {
-    const p = jogarTudo(depoisDoRancho(), [{ tipo: "cortarGrama" }]);
+    const p = jogarTudo(depoisDoRancho(), [{ tipo: "cortarGrama" }, { tipo: "avancar" }, { tipo: "cortarGrama" }]);
     const refeita = refazerPartida({ semente: 7, dificuldade: "normal", acoes: p.acoes }, ROTEIRO_DE_TESTE);
     expect(refeita.ok).toBe(true);
-    expect(refeita.partida.mes.bemEstar).toBe(p.mes.bemEstar);
+    expect(refeita.partida).toEqual(p);
+    const lida = lerPartida({ texto: gravarPartida(p) }, ROTEIRO_DE_TESTE);
+    expect(lida.aviso).toBeNull();
+    expect(lida.partida).toEqual(p);
+  });
+
+  // Revisão do PR #43, achado 6: a grama não é partida de minijogo nem lançamento de dinheiro.
+  it("fica nas tarefas do mês, fora dos lançamentos e dos resultados de minijogo", () => {
+    const antes = depoisDoRancho();
+    const p = jogarTudo(antes, [{ tipo: "cortarGrama" }]);
+    expect(p.mes.lancamentos).toEqual(antes.mes.lancamentos);
+    expect(p.mes.resultados).toEqual(antes.mes.resultados);
+    expect(p.mes.tarefas).toEqual([{ nome: "Cortar a grama", semana: 1, energia: 8, bemEstarPedido: 3, bemEstarAplicado: 3 }]);
+  });
+
+  // Revisão do PR #43, achado 5: perto do teto, a grama não cobra energia por nada.
+  it("com o bem-estar do mês no máximo, é recusada sem gastar energia; com ganho parcial, o resumo mostra o ganho real", () => {
+    const tarefa = (bemEstar) => ({ ...ROTEIRO_DE_TESTE, cortarGrama: { nome: "Cortar a grama", energia: 1, bemEstar } });
+    let p = { ...depoisDoRancho(), roteiro: tarefa(1000) };
+    p = jogarTudo(p, [{ tipo: "cortarGrama" }]);
+    const ganho = p.mes.tarefas[0].bemEstarAplicado;
+    expect(ganho).toBeGreaterThan(0);
+    expect(ganho).toBeLessThan(1000);
+    p = jogarTudo(p, [{ tipo: "avancar" }]);
+    expect(p.resumo.linhas).toContainEqual({ indicador: "bemEstar", causa: "Cortar a grama", variacao: ganho });
+    expect(recusada(p, { tipo: "cortarGrama" })).toBe("A grama já está em dia: o bem-estar deste mês chegou ao máximo.");
   });
 });

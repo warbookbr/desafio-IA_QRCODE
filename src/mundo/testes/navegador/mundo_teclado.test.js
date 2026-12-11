@@ -140,52 +140,72 @@ describe("teclado no mundo", { timeout: 90_000 }, () => {
 });
 
 // Mundo 2a.2, critério 1: o botão "Ver a rua" e "Ver a casa", o atalho V e o corte com movimento reduzido.
+// Revisão do PR #43, achados 2 e 3: as conferências são feitas em um ou dois quadros, sem espera longa.
+const doisQuadros = (pagina) => pagina.evaluate(() => new Promise((pronto) => requestAnimationFrame(() => requestAnimationFrame(pronto))));
+const lerVista = (pagina) =>
+  pagina.evaluate(() => ({ vista: window.__mundo.vista(), telhado: window.__mundo.telhado(), distancia: window.__mundo.camera().distancia, botao: document.querySelector(".botao-vista").textContent }));
+
 describe("vista da rua e da casa", { timeout: 90_000 }, () => {
   it.each([
     [390, 844],
     [1280, 720],
-  ])("em %ix%i, o botão alterna as vistas (o telhado volta na rua e some na casa), sem cobrir o botão de avançar", async (largura, altura) => {
+    [640, 360],
+  ])("em %ix%i, com movimento reduzido, o botão corta para a rua e de volta para a casa em dois quadros, sem cobrir o botão de avançar", async (largura, altura) => {
     const { pagina, erros, fechar } = await abrir(ambiente, largura, altura, { reducedMotion: "reduce" });
     const botao = pagina.locator(".botao-vista");
-    await expect(botao.textContent()).resolves.toBe("Ver a rua");
+    const inicio = await lerVista(pagina);
+    expect(inicio).toMatchObject({ vista: "casa", telhado: 0, botao: "Ver a rua" });
     const [vista, avancar] = [await caixa(pagina, ".botao-vista"), await caixa(pagina, ".botao-avancar")];
     expect(vista.height).toBeGreaterThanOrEqual(44);
     expect(vista.x + vista.width).toBeLessThan(avancar.x);
-    const distancia = await pagina.evaluate(() => window.__mundo.camera().distancia);
     await botao.click();
-    // Com movimento reduzido, é um corte: no quadro seguinte a câmera já está na rua.
-    await pagina.waitForFunction(() => window.__mundo.vista() === "rua" && window.__mundo.telhado() === 1, null, { timeout: 5_000 });
-    expect(await pagina.evaluate(() => window.__mundo.camera().distancia)).toBeGreaterThan(distancia * 1.25);
-    await expect(botao.textContent()).resolves.toBe("Ver a casa");
+    await doisQuadros(pagina);
+    const rua = await lerVista(pagina);
+    expect(rua).toMatchObject({ vista: "rua", telhado: 1, botao: "Ver a casa" });
+    expect(rua.distancia).toBeGreaterThan(inicio.distancia);
+    // Um corte: no quadro seguinte nada mais anda.
+    await doisQuadros(pagina);
+    expect((await lerVista(pagina)).distancia).toBe(rua.distancia);
     await botao.click();
-    await pagina.waitForFunction(() => window.__mundo.vista() === "casa" && window.__mundo.telhado() === 0, null, { timeout: 5_000 });
-    expect(await pagina.evaluate(() => window.__mundo.camera().distancia)).toBeCloseTo(distancia, 3);
+    await doisQuadros(pagina);
+    const casa = await lerVista(pagina);
+    expect(casa).toMatchObject({ vista: "casa", telhado: 0, botao: "Ver a rua" });
+    expect(casa.distancia).toBeCloseTo(inicio.distancia, 3);
     expect(erros).toEqual([]);
     await fechar();
   });
 
-  it("o atalho V troca a vista com o foco no mundo, e sem movimento reduzido a troca anda aos poucos", async () => {
+  it("sem movimento reduzido, o V com o foco no mundo troca a vista aos poucos", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
-    const inicio = await pagina.evaluate(() => window.__mundo.camera().distancia);
+    const inicio = await lerVista(pagina);
     await pagina.keyboard.press("v");
-    const meio = await pagina.evaluate(() => window.__mundo.camera().distancia);
-    expect(meio).toBeLessThan(inicio * 1.6);
-    await pagina.waitForFunction(() => window.__mundo.vista() === "rua" && window.__mundo.camera().distancia > 0, null, { timeout: 5_000 });
-    await pagina.waitForFunction((d) => window.__mundo.camera().distancia > d * 1.6, inicio, { timeout: 5_000 });
-    await expect(pagina.locator(".botao-vista").textContent()).resolves.toBe("Ver a casa");
-    // Espera a troca terminar (a distância para de mudar).
-    await pagina.waitForFunction(() => {
-      const d = window.__mundo.camera().distancia;
-      const parada = window.__ultimaDistancia === d;
-      window.__ultimaDistancia = d;
-      return parada;
-    }, null, { timeout: 5_000, polling: 100 });
-    // Com o foco no menu, o V não mexe na câmera.
+    // Um quadro só (no máximo 64 ms de passo): a câmera andou, mas ainda não chegou à rua (1,7 vez a distância da casa).
+    await pagina.evaluate(() => new Promise((pronto) => requestAnimationFrame(pronto)));
+    const meio = await lerVista(pagina);
+    expect(meio).toMatchObject({ vista: "rua", botao: "Ver a casa" });
+    expect(meio.distancia).toBeLessThan(inicio.distancia * 1.69);
+    await doisQuadros(pagina);
+    expect((await lerVista(pagina)).distancia).toBeGreaterThan(inicio.distancia);
+    await fechar();
+  });
+
+  it("com o foco no menu, o V não muda a vista; com o foco no botão da vista, muda; segurar o V não repete", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720, { reducedMotion: "reduce" });
+    const inicio = await lerVista(pagina);
     await pagina.getByRole("button", { name: "Menu" }).focus();
-    const antes = await pagina.evaluate(() => window.__mundo.camera().distancia);
     await pagina.keyboard.press("v");
-    expect(await pagina.evaluate(() => window.__mundo.camera().distancia)).toBe(antes);
+    await doisQuadros(pagina);
+    expect(await lerVista(pagina)).toEqual(inicio);
+    await pagina.locator(".botao-vista").focus();
+    await pagina.keyboard.press("v");
+    await doisQuadros(pagina);
+    expect(await lerVista(pagina)).toMatchObject({ vista: "rua", botao: "Ver a casa" });
+    // Tecla segurada: só o primeiro aperto conta (os repetidos vêm com repeat).
+    await pagina.locator(".botao-vista").evaluate((b) => {
+      for (let i = 0; i < 3; i++) b.dispatchEvent(new KeyboardEvent("keydown", { key: "v", repeat: true, bubbles: true }));
+    });
+    await doisQuadros(pagina);
+    expect(await lerVista(pagina)).toMatchObject({ vista: "rua", botao: "Ver a casa" });
     await fechar();
   });
 });
-

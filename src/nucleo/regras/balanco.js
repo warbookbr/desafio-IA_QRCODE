@@ -122,7 +122,9 @@ export function montarBalanco(mes, fechamento, cesta) {
     bemEstarNoComecoDoMes: { ...mes.bemEstarNoComecoDoMes },
     // O pedido inclui o que o começo do mês aplicou, que entra no teto do mês.
     bemEstarCortadoPeloTeto:
-      mes.resultados.reduce((soma, r) => soma + r.variacaoBemEstar, mes.bemEstarNoComecoAplicado) - mes.variacaoBemEstarDoMes,
+      mes.resultados.reduce((soma, r) => soma + r.variacaoBemEstar, mes.bemEstarNoComecoAplicado) +
+      (mes.tarefas ?? []).reduce((soma, t) => soma + t.bemEstarPedido, 0) -
+      mes.variacaoBemEstarDoMes,
     quebradosSemConserto: mes.quebradosSemConserto,
     energiaDoMes: mes.energiaDoMes,
     energiaGasta: mes.energiaGasta,

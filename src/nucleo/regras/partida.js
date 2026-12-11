@@ -14,6 +14,8 @@
 import {
   aplicarImprevisto,
   aplicarResultado,
+  aplicarTarefa,
+  bemEstarDaTarefa,
   avancarSemana,
   fecharMes,
   guardarNaReserva,
@@ -33,7 +35,6 @@ export const VERSAO_DAS_REGRAS = 2;
 /** Começo da descrição do lançamento de uma melhoria, para o balanço separar dos imprevistos. */
 export const PREFIXO_DA_MELHORIA = "Melhoria da casa: ";
 const MINIJOGO_DO_RANCHO = "rancho";
-const MINIJOGO_DA_GRAMA = "cortar-grama";
 
 const CAMPOS = Object.freeze({
   oferta: ["levar"],
@@ -294,10 +295,15 @@ function melhorar(estado, { objeto, alvos, nivel }) {
   return { estado: { ...estado, mes: pago.mes, casa, daSemana: [...estado.daSemana, ...linhas] } };
 }
 
+/** Recusa da grama quando o bem-estar do mês já chegou ao teto (revisão do PR #43, achado 5). */
+export const GRAMA_EM_DIA = "A grama já está em dia: o bem-estar deste mês chegou ao máximo.";
+
 /**
  * Tarefa provisória "Cortar a grama" (mundo 2a.2): gasta a energia do roteiro
- * e dá o bem-estar dele, pelo resultado de recuperação do núcleo (sem dinheiro
- * e sem comida), uma vez por semana. O minijogo de verdade fica para a frente dele.
+ * e dá o bem-estar dele, até o teto do mês, uma vez por semana. Entra no mês
+ * como tarefa da casa (`aplicarTarefa`), não como partida de minijogo: sem
+ * lançamento de dinheiro. Com o bem-estar do mês no teto, é recusada sem
+ * gastar energia. O minijogo de verdade fica para a frente dele.
  */
 function cortarGrama(estado) {
   const erros = naSemana(estado);
@@ -306,8 +312,8 @@ function cortarGrama(estado) {
   if (!tarefa) return recusar("Este roteiro não tem a tarefa de cortar a grama.");
   if (estado.gramaCortadaNaSemana === estado.mes.semana) return recusar("A grama já foi cortada nesta semana.");
   const { mes } = estado;
-  const resultado = { minijogo: MINIJOGO_DA_GRAMA, variacaoDinheiroCentavos: 0, variacaoSaude: 0, variacaoBemEstar: tarefa.bemEstar, itens: [], resumo: tarefa.nome };
-  const r = doNucleo(aplicarResultado(mes, resultado, { custoEnergia: tarefa.energia, tipo: "recuperacao" }));
+  if (bemEstarDaTarefa(mes, tarefa.bemEstar) <= 0) return recusar(GRAMA_EM_DIA);
+  const r = doNucleo(aplicarTarefa(mes, tarefa));
   if (r.erros) return r;
   const linhas = [
     { indicador: "energia", causa: tarefa.nome, variacao: r.mes.energia - mes.energia },

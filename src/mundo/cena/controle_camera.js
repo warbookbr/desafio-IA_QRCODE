@@ -130,7 +130,8 @@ export function ligarControles(elemento, mundo, { reduzido, aoTocar, pausado, fo
     } else if (evento.key === "-") {
       mundo.definirCamera(zoom(mundo.obterCamera(), 1.18));
     } else if (evento.key === "v" || evento.key === "V") {
-      aoAlternarVista();
+      // Tecla segurada não fica trocando de vista (revisão do PR #43, achado 10).
+      if (!evento.repeat) aoAlternarVista();
     }
   });
 

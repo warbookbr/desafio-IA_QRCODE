@@ -9,7 +9,7 @@ import copia from "../dados/cena-do-jogo.json" with { type: "json" };
 import { ENCAIXES } from "../regras/encaixes.js";
 import { cenaDoJogo, encaixesDoTerreno } from "../regras/terrenos.js";
 
-const MUNDO = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 describe("cena enxuta do jogo", () => {
   it("é a câmera e os itens da cena de referência, sem os lotes nem as notas", () => {
@@ -24,14 +24,13 @@ describe("cena enxuta do jogo", () => {
     expect(ENCAIXES).toEqual(encaixesDoTerreno(1));
   });
 
-  it("nenhum arquivo do jogo (fora dos testes) importa a cena inteira ou os terrenos", () => {
-    const arquivos = ["regras", "cena", "interface"].flatMap((pasta) =>
-      readdirSync(join(MUNDO, pasta), { recursive: true })
-        .filter((nome) => String(nome).endsWith(".js") && !String(nome).endsWith("terrenos.js"))
-        .map((nome) => join(pasta, String(nome))),
-    );
-    arquivos.push("iniciar.js");
-    const culpados = arquivos.filter((arquivo) => /cena-referencia\.json|terrenos\.js/.test(readFileSync(join(MUNDO, arquivo), "utf8").replace(/^\s*\/\/.*$/gm, "")));
+  // Revisão do PR #43, achado 9: todo o src/, fora das pastas de testes, e não só o mundo.
+  it("nenhum arquivo do jogo em src/ (fora dos testes) importa a cena inteira ou os terrenos", () => {
+    const arquivos = readdirSync(SRC, { recursive: true })
+      .map(String)
+      .filter((nome) => /\.(m?js)$/.test(nome) && !nome.split(/[\\/]/).includes("testes") && !nome.endsWith("terrenos.js"));
+    expect(arquivos.length).toBeGreaterThan(50);
+    const culpados = arquivos.filter((arquivo) => /cena-referencia\.json|terrenos\.js/.test(readFileSync(join(SRC, arquivo), "utf8").replace(/^\s*\/\/.*$/gm, "")));
     expect(culpados).toEqual([]);
   });
 });

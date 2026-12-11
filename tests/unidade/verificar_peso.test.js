@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { medirPasta, verificarPeso } from "../../tools/verificar_peso.mjs";
+import { lerLimiteDoPrincipal, medirPasta, verificarPeso, verificarPrincipal } from "../../tools/verificar_peso.mjs";
 
 const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SCRIPT = join(RAIZ_REPO, "tools", "verificar_peso.mjs");
@@ -83,8 +83,15 @@ describe("verificar_peso", () => {
     expect(saida).toContain("100 bytes");
   });
 
-  it("pela linha de comando, passa dentro do limite", () => {
+  it("pela linha de comando, passa dentro do limite (com o arquivo principal pequeno)", () => {
+    writeFileSync(join(pasta, "assets", "index-x.js"), "p".repeat(500));
     expect(rodar(["--pasta", pasta, "--limite", "5000"]).codigo).toBe(0);
+  });
+
+  it("pela linha de comando, falha sem o arquivo principal", () => {
+    const { codigo, saida } = rodar(["--pasta", pasta, "--limite", "5000"]);
+    expect(codigo).not.toBe(0);
+    expect(saida).toMatch(/arquivo principal/);
   });
 
   it("o limite do repositório está em peso.config.json, com explicação", () => {
@@ -94,3 +101,24 @@ describe("verificar_peso", () => {
     expect(config.explicacao.length).toBeGreaterThan(20);
   });
 });
+
+// Mundo 2a.2, revisão do PR #43, achado 9: o pacote principal (sem o 3D, que vem depois) tem limite próprio.
+describe("pacote principal sem 3D", () => {
+  it("o limite do repositório é 200 KB", () => {
+    expect(lerLimiteDoPrincipal()).toBe(200 * 1024);
+  });
+
+  it("mede só assets/index-*.js e falha acima do limite, dizendo o arquivo, o tamanho e o limite", () => {
+    writeFileSync(join(pasta, "assets", "index-abc.js"), "p".repeat(2000));
+    expect(verificarPrincipal(pasta, 2000)).toMatchObject({ ok: true, total: 2000 });
+    const r = verificarPrincipal(pasta, 1999);
+    expect(r.ok).toBe(false);
+    expect(r.mensagem).toMatch(/index-abc\.js.*2000 bytes.*limite 1999 bytes/);
+  });
+
+  it("sem o arquivo principal no build, falha dizendo que falta", () => {
+    expect(verificarPrincipal(pasta, 2000)).toMatchObject({ ok: false });
+    expect(verificarPrincipal(pasta, 2000).mensagem).toMatch(/index-\*\.js/);
+  });
+});
+

@@ -93,6 +93,8 @@ function textoDaRecusa(estado, acao, erroDoNucleo) {
   if (acao.tipo === "guardar") return `Não dá para guardar ${dinheiro(acao.valorCentavos)}: o dinheiro do mês é ${dinheiro(Math.max(0, saldo))}.`;
   if (acao.tipo === "tirar") return `Não dá para tirar ${dinheiro(acao.valorCentavos)}: o cofrinho tem ${dinheiro(reserva)}.`;
   if (acao.tipo === "melhorar") return "Não deu para fazer essa melhoria agora.";
+  const custo = acao.tipo === "cortarGrama" ? estado.partida.roteiro.cortarGrama?.energia : null;
+  if (custo > estado.medidores.energia && /^Sem energia/.test(erroDoNucleo)) return `Falta energia para cortar a grama: custa ${custo} e você tem ${estado.medidores.energia}.`;
   return erroDoNucleo;
 }
 

@@ -216,14 +216,22 @@ describe("ir até um objeto", () => {
 describe("vista de rua e de casa (mundo 2a.2, critério 1)", async () => {
   const { alternarVista, destinoDaVista, irParaVista, vistaDaCamera } = await import("../regras/camera.js");
 
-  it.each(TELAS)("em $nome, a câmera começa na vista da casa (interior à mostra) e a da rua mostra o telhado, mais longe", (tela) => {
+  // Revisão do PR #43, achado 1: em tela deitada a distância da rua bate no limite antes da folga do interior.
+  const DEITADAS = [
+    { nome: "celular deitado 568", largura: 568, altura: 320 },
+    { nome: "celular deitado 640", largura: 640, altura: 360, reserva: { topo: 80, base: 100 } },
+    { nome: "celular deitado 667", largura: 667, altura: 375, reserva: { topo: 80, base: 100 } },
+    { nome: "celular deitado 740", largura: 740, altura: 360, reserva: { topo: 80, base: 100 } },
+  ];
+  it.each([...TELAS, ...DEITADAS])("em $nome, a câmera começa na vista da casa (interior à mostra) e a da rua mostra o telhado, mais longe", (tela) => {
     const casa = criarCamera(tela);
     expect(vistaDaCamera(casa)).toBe("casa");
     expect(interiorVisivel(casa, { focoInterior: false })).toBe(true);
     const rua = irParaVista(casa, destinoDaVista(casa, "rua"), 16, { reduzido: true });
     expect(vistaDaCamera(rua)).toBe("rua");
     expect(interiorVisivel(rua, { focoInterior: false })).toBe(false);
-    expect(rua.distancia).toBeGreaterThan(casa.distancia * 1.25);
+    expect(rua.distancia).toBeGreaterThan(casa.distancia);
+    expect(alternarVista(rua).vista).toBe("casa");
     expect(rua.distancia).toBeLessThanOrEqual(LIMITES.distancia[1]);
     // A casa inteira, com o telhado, continua na tela.
     for (const p of cantosDaCasa()) {
