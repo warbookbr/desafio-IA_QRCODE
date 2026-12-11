@@ -38,7 +38,14 @@ export default defineConfig({
       },
       {
         extends: true,
-        test: { name: "navegador", include: ["tests/navegador/**/*.test.js", "src/**/testes/navegador/**/*.test.js"], setupFiles: ["tests/unidade/limpar_ambiente_git.js"] },
+        test: {
+          name: "navegador",
+          include: ["tests/navegador/**/*.test.js", "src/**/testes/navegador/**/*.test.js"],
+          setupFiles: ["tests/unidade/limpar_ambiente_git.js"],
+          // Um arquivo por vez: sem placa de vídeo (CI), o 3D de um teste toma a
+          // CPU e o outro estoura o tempo esperando a página ficar pronta.
+          fileParallelism: false,
+        },
       },
     ],
   },
