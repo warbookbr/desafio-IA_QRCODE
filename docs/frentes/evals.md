@@ -10,6 +10,7 @@ Os robôs jogadores de cada minijogo e do mês ficam nos próprios módulos. Est
 | 4 | Tarefas de manutenção para agentes (acrescentar produto, mudar uma regra, trocar um modelo) com resultado conferido por teste | Marco 1 | A fazer | — |
 | 5 | Foto do jogo: `npm run foto` numa vista, tamanho e estado, com erros e elementos fora da tela, e a skill `fotografar-jogo` | Mundo e interface 1 | Concluído | [Ferramenta de foto](planos/concluidos/2026-12-11_etapa-5_ferramenta-de-foto.md) |
 | 6 | Gates roteados: o pre-commit roda só o que os arquivos em stage afetam; o completo mede o tempo de cada passo | Evals 5 | Concluído | [Gates roteados](planos/concluidos/2026-12-11_etapa-6_gates-roteados.md) |
+| 7 | CI mais rápido: um disparo por commit de PR e o teste de navegador em 3 partes paralelas | Evals 6 | Em andamento | [CI mais rápido](planos/2026-12-11_etapa-7_ci-rapido.md) |
 
 **Histórico dos evals:** `npm run evals` grava uma rodada em `evals/historico.jsonl` e regenera `evals/RELATORIO.md`. Só o orquestrador roda, na branch `jogo`, depois de cada merge (`evals/` é ponto quente); as branches de frente só conferem, com `node tools/evals.mjs --conferir`, dentro de `npm run gates`. Um módulo entra com um `src/<módulo>/robos/eval.js` que exporta `avaliar({ semente })` (formato no plano da etapa 1).
 
