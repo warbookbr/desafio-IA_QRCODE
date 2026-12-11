@@ -2,6 +2,8 @@
 
 Pranchas que o autor aprovou, guardadas como PNG reduzido (paleta indexada, no máximo uns 150 KB cada) para servir de alvo às etapas que as implementam. Ficam fora do build: o Vite só publica `public/` e o que o código importa. As telas são do celular (390 x 844); as de compras e de melhoria são da [decisão 004](../decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md), e as dos modelos, da etapa 2 dos [Modelos 3D](../frentes/modelos-3d.md).
 
+**Valem os nomes e a barra da decisão 004, não os das pranchas:** os botões de melhoria são "Melhorar este" e "Melhorar o conjunto" (a prancha da melhoria mostra "Melhorar a geladeira" e "Melhorar a cozinha toda"); a comida se chama "Prato simples", "Prato colorido" e "Comida prática"; e a barra de todas as telas segue a meta como régua (`meta-regua*.png`), no lugar da linha "Meta:" das outras pranchas.
+
 | Arquivo | O que foi aprovado | Quando |
 |---|---|---|
 | `compras-escolha-390x844.png` | Onde comprar: "Mercadão" e "Mercadinho da esquina", com a descrição alinhada à esquerda e as etiquetas com o ícone do indicador, verde para bom e vermelho para ruim (versão 6 da prancha, com os chips um por linha) | 2026-12-11 |
@@ -14,3 +16,6 @@ Pranchas que o autor aprovou, guardadas como PNG reduzido (paleta indexada, no m
 | `cena-terreno-n2.png` | O terreno 2 com a expansão lateral, a garagem caindo aos pedaços e o portão de carro novo | 2026-12-11 |
 | `cena-terreno-n3.png` | O terreno 3, com a expansão para trás, a garagem, a árvore e a horta do quintal com tela de sombreamento | 2026-12-11 |
 | `compras-semana3-390x844.png` | O resumo "O que mudou nesta semana" na semana 3: uma linha por efeito com o ícone do indicador, a causa curta e a variação à direita em verde ou vermelho, só o que teve efeito; os rótulos embaixo de cada objeto da cena e a barra com "R$ X de R$ meta" (versão 3) | 2026-12-11 |
+| `meta-regua.png` | A meta como régua: a meta da vez é o item ("Meta ·", o ícone e "Vasinhos de temperos" à esquerda, "R$ 158 de R$ 300" à direita), barra fina de 13 px sem número dentro, afastada dos indicadores, e o chip do dinheiro de largura fixa (versão 3) | 2026-12-11 |
+| `meta-regua-comeco.png` | A mesma régua no começo, com pouco guardado (versão 3) | 2026-12-11 |
+| `meta-regua-quase.png` | A mesma régua quase cheia (versão 3) | 2026-12-11 |
