@@ -12,11 +12,11 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | `dados/cena-referencia.json` | Cópia da cena de referência do Modelar (commit `18aa62c`): posição, giro e tamanho de cada peça, inclusive portas, janelas e móveis nas âncoras da casa, e os lotes do terreno n1 a n3 e da ala (única fonte das medidas) |
 | `dados/modelos.json` | Lista dos GLB de `public/modelos/` que o jogo pode pedir, no código (o manifesto, de 56 KB, não é baixado); gerada por `node tools/verificar_modelos.mjs --gerar-lista` e conferida pelo `verificar:modelos` |
 | `dados/casa-interior.json` | Cores por nível da parede interna e do piso, e as peças que somem com a fachada |
-| `regras/encaixes.js` | Encaixes do mundo (um por item da cena), terrenos n1 a n3 e a ala, sem grama na pegada da casa, da ala ou da garagem, a escolha do GLB por nível (`<peça>-n<nível>.glb`, depois `<peça>.glb`) e as peças do pior caso da cena |
+| `regras/encaixes.js` | Encaixes do mundo (um por item da cena, com id estável entre terrenos: `carro`, `casa`, `garagem`, `placa-a-venda`), terrenos n1 a n3 com ou sem a ala (no lugar da tampa do vão), sem grama na pegada da casa, da ala ou da garagem, o terreno atual, a escolha do GLB por nível (`<peça>-n<nível>.glb`, depois `<peça>.glb`) e as peças do pior caso da cena |
 | `regras/carga.js` | Ordem de carga dos GLB (a casa primeiro, depois por distância) e a fila com no máximo 4 pedidos ao mesmo tempo |
 | `regras/luz.js` | Luz e cor das pranchas do Modelar: sRGB, ACES Filmic, ambiente, hemisfério e sol com sombra macia |
-| `regras/objetos.js` | Objetos tocáveis: alvos de cada um, grupos (cerca, janelas, portas), ponto do balão e ordem da lista acessível |
-| `regras/exemplos.js` | Dados de exemplo fixos: medidores, níveis e preços das melhorias, balões, lembrete, evento urgente e balanço |
+| `regras/objetos.js` | Objetos tocáveis de um terreno (`objetosDoTerreno`; o jogo usa o atual): alvos de cada um, grupos (cerca, janelas, portas), foco, ponto do balão e ordem da lista acessível |
+| `regras/exemplos.js` | Dados de exemplo fixos: medidores, níveis e preços das melhorias, balões (o da placa À VENDA por terreno), lembrete, evento urgente e balanço |
 | `regras/tela.js` | Estado da tela: balão, foco, menu, lembretes, urgente que pausa, cartão do balanço, semanas e melhorar este ou todos |
 | `regras/camera.js` | Câmera: enquadramento pela barra medida, arrastar, aproximar, viajar até um objeto, limites, inércia e quando o interior aparece |
 | `regras/destaque.js` | Pulso do destaque do objeto em foco: poucos ciclos e para |

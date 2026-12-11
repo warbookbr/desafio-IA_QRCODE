@@ -151,10 +151,44 @@ describe("placa À VENDA (Modelos 3D 2: ponto de toque da compra da expansão)",
     const { encaixePorId } = await import("../regras/encaixes.js");
     const { BALOES } = await import("../regras/exemplos.js");
     const tela = await import("../regras/tela.js");
-    expect(encaixePorId("placa-a-venda-expansao-n2")).toMatchObject({ peca: "placa-a-venda.glb", rotY: 45 });
-    expect(objetoDoAlvo("placa-a-venda-expansao-n2")).toBe("placa-a-venda");
+    expect(encaixePorId("placa-a-venda")).toMatchObject({ peca: "placa-a-venda.glb", rotY: 45, pos: [3.4, 0.03, 6.8] });
+    expect(objetoDoAlvo("placa-a-venda")).toBe("placa-a-venda");
     expect(objetoPorId("placa-a-venda").melhoravel).toBe(false);
     expect(tela.ofertaDeMelhoria(tela.criarEstadoInicial(), "placa-a-venda")).toBeNull();
     expect(BALOES["placa-a-venda"].escolhas).toEqual(["Fechar"]);
+  });
+
+  // Revisão do PR #24, achado 9: os objetos e o foco da placa dependem do terreno atual.
+  it("os objetos seguem o terreno: a placa do n2 é a dos fundos, o n3 não tem placa, e todo alvo existe no terreno", async () => {
+    const { objetosDoTerreno } = await import("../regras/objetos.js");
+    const { encaixesDoTerreno, topoDoEncaixe } = await import("../regras/encaixes.js");
+    for (const terreno of [1, 2, 3]) {
+      const objetos = objetosDoTerreno(terreno);
+      const ids = new Set(encaixesDoTerreno(terreno).map((e) => e.id));
+      for (const objeto of objetos.OBJETOS) {
+        expect(ids.has(objeto.foco) || objeto.ponto !== null, `${terreno} ${objeto.id} ${objeto.foco}`).toBe(true);
+        for (const alvo of objeto.alvos) {
+          expect(ids.has(alvo) || ["parede-interna", "piso"].includes(alvo), `${terreno} ${alvo}`).toBe(true);
+          expect(objetos.objetoDoAlvo(alvo)).toBe(objeto.id);
+        }
+      }
+      const cercas = [...ids].filter((id) => id.startsWith("cerca-")).length;
+      expect(objetos.objetoPorId("cerca").alvos).toHaveLength(cercas);
+    }
+    const n2 = objetosDoTerreno(2);
+    const placaN2 = encaixesDoTerreno(2).find((e) => e.id === "placa-a-venda");
+    expect(n2.objetoPorId("placa-a-venda").foco).toBe("placa-a-venda");
+    expect(n2.pontoDoBalao("placa-a-venda")).toEqual(topoDoEncaixe(placaN2));
+    expect(placaN2.pos).toEqual([7, 0.03, -7]);
+    expect(objetosDoTerreno(3).objetoPorId("placa-a-venda")).toBeUndefined();
+    expect(objetosDoTerreno(3).objetoDoAlvo("carro")).toBe("carro");
+  });
+
+  it("o balão da placa diz \"ao lado\" no terreno n1 e \"nos fundos\" no n2", async () => {
+    const { BALOES, textoDoBalao } = await import("../regras/exemplos.js");
+    expect(textoDoBalao("placa-a-venda", 1)).toMatch(/terreno ao lado/);
+    expect(textoDoBalao("placa-a-venda", 2)).toMatch(/terreno nos fundos/);
+    expect(textoDoBalao("placa-a-venda")).toBe(textoDoBalao("placa-a-venda", 1));
+    expect(textoDoBalao("carro", 2)).toBe(BALOES.carro.texto);
   });
 });

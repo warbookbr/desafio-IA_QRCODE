@@ -2,10 +2,13 @@
 // (dados/cena-referencia.json, a única fonte das medidas; a cena é o terreno
 // n1). Os móveis, as portas e as janelas já vêm nela, postos pelas âncoras da
 // casa. Cada encaixe tem id, peça (nome do GLB), nível (pelo sufixo -n<nível>
-// da peça), posição no mundo, giro e tamanho. A grama (placas e tufos) que
-// cairia dentro da pegada de uma construção (casa, ala, garagem) sai. Os
-// terrenos n2 e n3 e a ala de expansão saem dos lotes do arquivo, para os
-// testes e a etapa do patrimônio. JavaScript puro.
+// da peça), posição no mundo, giro e tamanho. O id é do encaixe e do bem, o
+// mesmo em todo terreno: a cena do Modelar põe o terreno no id ("carro-n2",
+// "casa-n3", "placa-a-venda-expansao-n3"), e a leitura tira ("carro", "casa",
+// "placa-a-venda"), sem mexer no arquivo; o id da cena fica em `idDaCena`.
+// A grama (placas e tufos) que cairia dentro da pegada de uma construção
+// (casa, ala, garagem) sai. Os terrenos n2 e n3 e a ala de expansão saem dos
+// lotes do arquivo, para os testes e a etapa do patrimônio. JavaScript puro.
 import referencia from "../dados/cena-referencia.json" with { type: "json" };
 import interior from "../dados/casa-interior.json" with { type: "json" };
 import listaDeModelos from "../dados/modelos.json" with { type: "json" };
@@ -24,9 +27,24 @@ export function nivelDaPeca(peca) {
   return achado ? Number(achado[1]) : 1;
 }
 
+/** Terreno em que o jogo está. Só há o n1 hoje; os objetos e a câmera seguem este. */
+export const TERRENO_ATUAL = 1;
+
+/**
+ * Id do jogo para um id da cena do Modelar: sem o terreno no fim ("carro-n2" ->
+ * "carro", "movel-sofa-n3" -> "movel-sofa"); a placa À VENDA é uma por
+ * terreno, "placa-a-venda".
+ */
+export function idEstavel(id) {
+  if (/^placa-a-venda(-|$)/.test(id)) return "placa-a-venda";
+  return id.replace(/-n\d+$/, "");
+}
+
 function doArquivo(item) {
+  const id = idEstavel(item.id);
   return Object.freeze({
-    id: item.id,
+    id,
+    idDaCena: item.id,
     peca: item.peca,
     nivel: nivelDaPeca(item.peca),
     pos: congelar(item.pos),
@@ -34,7 +52,7 @@ function doArquivo(item) {
     tamanho: congelar(item.tamanho),
     grupo: item.grupo,
     origem: "referencia",
-    someCom: SOMEM_COM_A_FACHADA.has(item.id) ? "fachada" : null,
+    someCom: SOMEM_COM_A_FACHADA.has(id) ? "fachada" : null,
   });
 }
 
@@ -90,11 +108,6 @@ function itensDoTerreno(nivel) {
   return itens;
 }
 
-/** Encaixes do terreno do jogador no nível 1, 2 ou 3, com a vizinhança, sem grama dentro de construção. */
-export function encaixesDoTerreno(nivel) {
-  return Object.freeze(semGramaNasConstrucoes(itensDoTerreno(nivel).map(doArquivo)));
-}
-
 /**
  * Encaixes da ala de expansão num nível (a ala, a porta de ligação e as três
  * janelas). O arquivo traz o n1 e o n2; o n3 usa o lugar do n2 com as peças n3.
@@ -105,7 +118,22 @@ export function encaixesDaExpansao(nivel) {
   return Object.freeze(itens.map(doArquivo));
 }
 
-export const ENCAIXES = encaixesDoTerreno(1);
+// A ala entra no vão da parede da direita, no lugar da tampa (parte baixa e alta).
+const TAMPA_DO_VAO = new Set(["casa-tampa-baixa", "casa-tampa-alta"]);
+
+/**
+ * Encaixes do terreno do jogador no nível 1, 2 ou 3, com a vizinhança, sem
+ * grama dentro de construção. Com `ala` (1 a 3; a ala é liberada no terreno 2),
+ * a ala de expansão desse nível entra no lugar da tampa do vão, e a grama da
+ * pegada dela sai pelo mesmo filtro.
+ */
+export function encaixesDoTerreno(nivel, { ala = 0 } = {}) {
+  let lista = itensDoTerreno(nivel).map(doArquivo);
+  if (ala > 0) lista = [...lista.filter((e) => !TAMPA_DO_VAO.has(e.id)), ...encaixesDaExpansao(ala)];
+  return Object.freeze(semGramaNasConstrucoes(lista));
+}
+
+export const ENCAIXES = encaixesDoTerreno(TERRENO_ATUAL);
 const POR_ID = new Map(ENCAIXES.map((encaixe) => [encaixe.id, encaixe]));
 
 export const ENCAIXE_DA_CASA = POR_ID.get(interior.casa);
@@ -170,5 +198,5 @@ export function arquivosDaCena(nivel, disponiveis) {
 
 /** Peças da maior cena (terreno n3 com a ala), cada uma uma vez: o gate pesa cada uma no nível mais pesado. */
 export function pecasDoPiorCaso() {
-  return [...new Set([...encaixesDoTerreno(3), ...encaixesDaExpansao(3)].map((e) => e.peca))];
+  return [...new Set(encaixesDoTerreno(3, { ala: 3 }).map((e) => e.peca))];
 }

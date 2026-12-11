@@ -8,7 +8,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import referencia from "../dados/cena-referencia.json" with { type: "json" };
 import manifesto from "../../../public/modelos/manifesto.json" with { type: "json" };
-import { lerGlb } from "../../../tools/glb.mjs";
+import { caixaDoGlb, lerGlb } from "../../../tools/glb.mjs";
+import orcamento from "../../compartilhado/visual/orcamento.json" with { type: "json" };
 import {
   arquivosDaCena,
   arquivosDoManifesto,
@@ -25,7 +26,6 @@ import {
   nivelDaPeca,
   pecasDoPiorCaso,
   pegada,
-  semGramaNasConstrucoes,
   sobrepoe,
 } from "../regras/encaixes.js";
 import { ALVOS_COM_NIVEL, OBJETOS, objetoDoAlvo } from "../regras/objetos.js";
@@ -55,11 +55,13 @@ function gramaDentro(lista) {
 }
 
 describe("encaixes da cena de referência", () => {
-  it("há um encaixe por item da cena (menos a grama que cairia dentro de construção), com o mesmo id, posição, giro e tamanho", () => {
-    const filtrados = new Set(referencia.itens.filter((item) => !encaixePorId(item.id)).map((item) => item.id));
+  it("há um encaixe por item da cena (menos a grama que cairia dentro de construção), com o id estável, posição, giro e tamanho", () => {
+    const porIdDaCena = new Map(ENCAIXES.map((e) => [e.idDaCena, e]));
+    const filtrados = new Set(referencia.itens.filter((item) => !porIdDaCena.has(item.id)).map((item) => item.id));
     for (const id of filtrados) expect(id).toMatch(/^(grama-alta|placa)-/);
     for (const item of referencia.itens.filter((i) => !filtrados.has(i.id))) {
-      const encaixe = encaixePorId(item.id);
+      const encaixe = porIdDaCena.get(item.id);
+      expect(encaixe.id).toBe(item.id === "placa-a-venda-expansao-n2" ? "placa-a-venda" : item.id);
       expect(encaixe.pos).toEqual(item.pos);
       expect(encaixe.rotY).toBe(item.rotY);
       expect(encaixe.tamanho).toEqual(item.tamanho);
@@ -104,8 +106,8 @@ describe("cena n1 do Modelar (rascunho/jogo 18aa62c)", () => {
 
   it("a placa À VENDA marca o terreno ao lado no n1, o de trás no n2 e sai no n3, nas posições da cena", () => {
     const placas = (nivel) => encaixesDoTerreno(nivel).filter((e) => e.peca === "placa-a-venda.glb").map((e) => [e.id, e.pos, e.rotY]);
-    expect(placas(1)).toEqual([["placa-a-venda-expansao-n2", [3.4, 0.03, 6.8], 45]]);
-    expect(placas(2)).toEqual([["placa-a-venda-expansao-n3", [7, 0.03, -7], 45]]);
+    expect(placas(1)).toEqual([["placa-a-venda", [3.4, 0.03, 6.8], 45]]);
+    expect(placas(2)).toEqual([["placa-a-venda", [7, 0.03, -7], 45]]);
     expect(placas(3)).toEqual([]);
   });
 
@@ -148,8 +150,14 @@ describe("cena n1 do Modelar (rascunho/jogo 18aa62c)", () => {
 
   it("nenhuma placa de grama nem tufo fica dentro da pegada da casa, da ala ou da garagem", () => {
     expect(gramaDentro(ENCAIXES)).toEqual([]);
-    // Com a ala, a grama do lugar dela sai pelo mesmo filtro.
-    expect(gramaDentro(semGramaNasConstrucoes([...ENCAIXES, ...encaixesDaExpansao(1)]))).toEqual([]);
+  });
+
+  // Revisão do PR #24, achado 3: o n1 da decisão 003 não tem horta, árvore nem garagem.
+  it("o terreno n1 do jogo não tem horta, árvore nem garagem (nem a ala)", () => {
+    for (const lista of [ENCAIXES, encaixesDoTerreno(1)]) {
+      const proibidas = lista.filter((e) => /^(horta|arvore|garagem|ala)(-|\.)/.test(e.peca) || /^(horta|arvore|garagem|ala)($|-)/.test(e.id));
+      expect(proibidas.map((e) => e.id)).toEqual([]);
+    }
   });
 
   it("o filtro por pegada tira a grama que a cena puser dentro de uma construção", () => {
@@ -205,17 +213,17 @@ describe("terrenos n2 e n3 e a ala de expansão (dados prontos, sem botão no jo
     const anterior = encaixesDoTerreno(nivel - 1);
     const atual = encaixesDoTerreno(nivel);
     const { modulos_extras: extras, modulos_removidos: removidos } = LOTES.jogador[`n${nivel}`];
-    const ids = new Set(atual.map((e) => e.id));
-    expect(ids.size).toBe(atual.length);
+    expect(new Set(atual.map((e) => e.id)).size).toBe(atual.length);
+    // A conta é pelos ids da cena do Modelar (o id do jogo é estável entre terrenos).
+    const ids = new Set(atual.map((e) => e.idDaCena));
     for (const id of removidos) expect(ids.has(id), id).toBe(false);
     for (const item of extras.filter((i) => !ehGrama(i))) expect(ids.has(item.id), item.id).toBe(true);
-    for (const e of anterior.filter((x) => !removidos.includes(x.id))) expect(ids.has(e.id), e.id).toBe(true);
+    for (const e of anterior.filter((x) => !removidos.includes(x.idDaCena))) expect(ids.has(e.idDaCena), e.idDaCena).toBe(true);
   });
 
   it.each([1, 2, 3])("o terreno n%i: grama fora das construções, tudo no lote e toda peça com GLB ou forma simples", (nivel) => {
     const lista = encaixesDoTerreno(nivel);
     expect(gramaDentro(lista)).toEqual([]);
-    expect(gramaDentro(semGramaNasConstrucoes([...lista, ...encaixesDaExpansao(nivel)]))).toEqual([]);
     const lote = LOTES.jogador[`n${nivel}`];
     const doLote = /^(cerca|placa(?!-a-venda)|grama-alta|portao|caminho|carro($|-n)|arbusto|movel|garagem|horta|arvore|entrada|casa|porta|janela|fachada|telhado)/;
     for (const e of lista.filter((x) => doLote.test(x.id))) {
@@ -241,14 +249,67 @@ describe("terrenos n2 e n3 e a ala de expansão (dados prontos, sem botão no jo
 
   it("o terreno n3 é o lote completo da cena (lotes.jogador.n3.itens) com a vizinhança de fora dele, sem derivar do n2", () => {
     const { itens, x, z } = LOTES.jogador.n3;
-    const ids = new Set(encaixesDoTerreno(3).map((e) => e.id));
+    const ids = new Set(encaixesDoTerreno(3).map((e) => e.idDaCena));
     const fora = referencia.itens.filter((i) => i.pos[0] < x[0] || i.pos[0] > x[1] || i.pos[2] < z[0] || i.pos[2] > z[1]);
     expect(fora.map((i) => i.id)).toEqual(expect.arrayContaining(["vizinha-chique-1", "vizinha-simples", "rua-01", "carro-vizinho-1"]));
     for (const item of [...itens.filter((i) => !ehGrama(i)), ...fora]) expect(ids.has(item.id), item.id).toBe(true);
     expect(ids.size).toBe(encaixesDoTerreno(3).length);
-    // Do n1 só fica a vizinhança: a casa do n3 é a da lista dele (casa-n3), não a do n1.
+    // Do n1 só fica a vizinhança: a casa do n3 é a da lista dele (casa-n3 na cena), não a do n1.
     expect(ids.has("casa")).toBe(false);
     expect(ids.has("casa-n3")).toBe(true);
+    expect(encaixesDoTerreno(3).find((e) => e.idDaCena === "casa-n3")).toMatchObject({ id: "casa", peca: "casa-jogador-n2.glb" });
+  });
+
+  // Revisão do PR #24, achado 9: o id é do encaixe e do bem; o terreno não entra nele.
+  it.each([1, 2, 3])("no terreno n%i, o carro, o portão de carro, a casa, a garagem e a placa À VENDA têm ids estáveis", (nivel) => {
+    const lista = encaixesDoTerreno(nivel);
+    const idDe = (regra) => lista.filter((e) => regra.test(e.peca)).map((e) => e.id);
+    expect(idDe(/^carro-n\d\.glb$/)).toEqual(["carro"]);
+    expect(idDe(/^portao-carro-n\d\.glb$/)).toEqual(["portao-carro"]);
+    expect(idDe(/^casa-jogador-n\d\.glb$/)).toEqual(["casa"]);
+    expect(idDe(/^casa-jogador-fachada-n\d\.glb$/)).toEqual(["fachada"]);
+    expect(idDe(/^garagem-n\d\.glb$/)).toEqual(nivel === 1 ? [] : ["garagem"]);
+    expect(idDe(/^placa-a-venda\.glb$/)).toEqual(nivel === 3 ? [] : ["placa-a-venda"]);
+    for (const e of lista) expect(e.id, e.idDaCena).not.toMatch(/-n\d$/);
+    // A casa do n3 também some com a fachada no corte.
+    expect(lista.find((e) => e.id === "janela-3").someCom).toBe("fachada");
+  });
+
+  // Revisão do PR #24, achado 3: a ala entra pelo jogo, com o filtro de grama dele.
+  it.each([
+    [2, 1],
+    [2, 2],
+    [3, 3],
+  ])("no terreno n%i com a ala n%i, a ala entra no lugar da tampa e a grama da pegada dela sai pelo jogo", (terreno, ala) => {
+    const lista = encaixesDoTerreno(terreno, { ala });
+    const ids = new Set(lista.map((e) => e.id));
+    for (const id of ["ala", "ala-janela-1", "ala-janela-2", "ala-janela-3", "ala-porta-ligacao"]) expect(ids.has(id), id).toBe(true);
+    expect(lista.find((e) => e.id === "ala").peca).toBe(`ala-n${ala}.glb`);
+    expect(ids.has("casa-tampa-baixa") || ids.has("casa-tampa-alta")).toBe(false);
+    expect(ids.size).toBe(lista.length);
+    expect(gramaDentro(lista)).toEqual([]);
+    // Sem o filtro do jogo, haveria grama dentro da ala: o teste não filtra nada por conta própria.
+    expect(gramaDentro([...encaixesDoTerreno(terreno), ...encaixesDaExpansao(ala)]).length).toBeGreaterThan(0);
+    // Sem a ala, a tampa fica.
+    expect(encaixesDoTerreno(terreno).some((e) => e.id === "casa-tampa-alta")).toBe(true);
+  });
+
+  // Revisão do PR #24, achado 3: a horta cresce (n1 4x3, n3 8x5) no lugar da n2 do terreno n3.
+  it.each([1, 2, 3])("a horta n%i cabe no lote n3, no lugar da horta da cena, sem encostar em construção, cerca ou árvore", (nivel) => {
+    const lista = encaixesDoTerreno(3, { ala: 3 });
+    const daCena = lista.find((e) => e.id === "horta");
+    const { min, max } = caixaDoGlb(lerGlb(readFileSync(join(MODELOS, `horta-n${nivel}.glb`))).json);
+    const tamanho = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
+    expect(tamanho[0]).toBeCloseTo(orcamento.niveis.excecoes.horta.pegadas[nivel][0], 1);
+    const horta = { ...daCena, peca: `horta-n${nivel}.glb`, tamanho };
+    const p = pegada(horta);
+    const lote = LOTES.jogador.n3;
+    expect(p.x[0]).toBeGreaterThanOrEqual(lote.x[0]);
+    expect(p.x[1]).toBeLessThanOrEqual(lote.x[1]);
+    expect(p.z[0]).toBeGreaterThanOrEqual(lote.z[0]);
+    expect(p.z[1]).toBeLessThanOrEqual(lote.z[1]);
+    const solidos = lista.filter((e) => e !== daCena && !ehGrama(e) && !/^(terreno-baldio|calcada|rua)/.test(e.peca));
+    expect(solidos.filter((e) => sobrepoe(p, pegada(e))).map((e) => e.id)).toEqual([]);
   });
 
   it("o pior caso junta o terreno n3 e a ala, e cada peça entra uma vez", () => {
