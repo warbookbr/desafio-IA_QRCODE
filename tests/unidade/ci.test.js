@@ -3,6 +3,7 @@
 // A cena abrindo com esse caminho é conferida pelo harness (npm run inspecionar).
 // Sem parser de YAML (nenhuma dependência nova): o texto é lido por blocos de
 // indentação, e qualquer forma de ignorar a falha de um passo é recusada.
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -103,24 +104,65 @@ describe("publicação no Pages", () => {
 
 describe("workflow de gates", () => {
   const gates = ler(".github/workflows/gates.yml");
-  const job = bloco(gates, "gates", 2);
+  const rapidos = bloco(gates, "rapidos", 2);
+  const navegador = bloco(gates, "navegador", 2);
+  const final = bloco(gates, "gates", 2);
 
-  it("roda nas branches de fase e de frente e em pull request para jogo (o push na jogo é coberto pelo Pages)", () => {
-    expect(bloco(gates, "on", 0)).toBe('on:\n  push:\n    branches: ["fase-*", "frente/**"]\n  pull_request:\n    branches: [jogo]');
+  it("roda só em pull request para jogo (o push do ramo não dispara; o push na jogo é coberto pelo Pages)", () => {
+    expect(bloco(gates, "on", 0)).toBe("on:\n  pull_request:\n    branches: [jogo]");
+  });
+
+  it("mantém o concurrency com cancelamento", () => {
+    expect(bloco(gates, "concurrency", 0)).toBe("concurrency:\n  group: gates-${{ github.ref }}\n  cancel-in-progress: true");
   });
 
   it("não ignora falha em nenhum passo", () => {
     semIgnorarFalha(gates);
   });
 
-  it("usa Node 22, instala o Chromium do Playwright e roda todos os gates", () => {
+  it.each([
+    ["rapidos", "run: node tools/gates.mjs completo --sem-navegador"],
+    ["navegador", "run: node tools/gates.mjs completo --so-navegador --parte ${{ matrix.parte }}/3"],
+  ])("o job %s usa Node 22, instala o Chromium e roda o executor dos gates", (nome, comando) => {
+    const job = nome === "rapidos" ? rapidos : navegador;
     expect(job).toMatch(/node-version: 22/);
     const instalar = posicao(job, "run: npm ci");
     const chromium = posicao(job, "run: npx playwright install --with-deps chromium");
-    const rodar = posicao(job, passoDosGates(job));
+    const rodar = posicao(job, comando);
     expect(instalar).toBeLessThan(chromium);
     expect(chromium).toBeLessThan(rodar);
+    const passo = passos(job).find((p) => p.includes(comando));
+    expect(passo).not.toMatch(/^ {8}if:/m);
   });
+
+  it("o navegador roda em 3 partes, sem cancelar as outras quando uma falha", () => {
+    expect(bloco(navegador, "strategy", 4)).toBe("    strategy:\n      fail-fast: false\n      matrix:\n        parte: [1, 2, 3]");
+  });
+
+  it("o job gates depende dos outros, roda sempre e só passa se todos passaram", () => {
+    expect(final).toMatch(/^ {4}needs: \[rapidos, navegador\]$/m);
+    expect(final).toMatch(/^ {4}if: always\(\)$/m);
+    const [passo] = passos(final);
+    expect(passos(final)).toHaveLength(1);
+    expect(passo).toMatch(/test "\$\{\{ needs\.rapidos\.result \}\}" = success && test "\$\{\{ needs\.navegador\.result \}\}" = success/);
+    expect(final).not.toMatch(/uses:|npm/);
+  });
+
+  it("as 3 partes do vitest distribuem todos os testes de navegador, cada um numa parte só", () => {
+    const listar = (...extra) =>
+      execFileSync(process.execPath, [join(RAIZ_REPO, "node_modules", "vitest", "vitest.mjs"), "list", "--project", "navegador", "--filesOnly", ...extra], {
+        cwd: RAIZ_REPO,
+        encoding: "utf8",
+      })
+        .split("\n")
+        .map((l) => l.replace(/^\[navegador\]\s*/, "").trim())
+        .filter((l) => l.endsWith(".test.js"));
+    const todos = listar();
+    expect(todos.length).toBeGreaterThan(3);
+    const partes = [1, 2, 3].map((i) => listar(`--shard=${i}/3`));
+    for (const parte of partes) expect(parte.length).toBeGreaterThan(0);
+    expect(partes.flat().sort()).toEqual([...todos].sort());
+  }, 60_000);
 });
 
 describe("scripts dos gates", () => {

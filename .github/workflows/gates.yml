@@ -1,10 +1,11 @@
 name: Gates
 
-# Em push nas branches de fase e de frente (frente/<frente>-etapa-<n>) e em PR
-# para a jogo. Em push na jogo os gates rodam no pages.yml, antes de publicar.
+# Só em PR para a jogo: um disparo por commit (o push do ramo não roda mais).
+# Em push na jogo os gates rodam no pages.yml, inteiros, antes de publicar.
+# Os 13 passos do completo saem em jobs paralelos pelo mesmo tools/gates.mjs:
+# "rapidos" (tudo menos o teste:navegador) e "navegador" (3 partes, vitest
+# --shard). O job "gates" junta os resultados e mantém o nome da verificação.
 on:
-  push:
-    branches: ["fase-*", "frente/**"]
   pull_request:
     branches: [jogo]
 
@@ -16,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  gates:
+  rapidos:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,8 +29,8 @@ jobs:
         run: npm ci
       - name: Instalar o Chromium do Playwright
         run: npx playwright install --with-deps chromium
-      - name: Rodar todos os gates
-        run: npm run gates
+      - name: Rodar os gates sem o teste de navegador
+        run: node tools/gates.mjs completo --sem-navegador
       - name: Guardar screenshots da inspeção
         if: always()
         uses: actions/upload-artifact@v4
@@ -37,3 +38,30 @@ jobs:
           name: inspecao
           path: inspecao/
           if-no-files-found: ignore
+
+  navegador:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependências
+        run: npm ci
+      - name: Instalar o Chromium do Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Rodar uma parte do teste de navegador
+        run: node tools/gates.mjs completo --so-navegador --parte ${{ matrix.parte }}/3
+
+  gates:
+    needs: [rapidos, navegador]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir que todos os jobs passaram
+        run: test "${{ needs.rapidos.result }}" = success && test "${{ needs.navegador.result }}" = success

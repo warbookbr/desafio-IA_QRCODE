@@ -49,6 +49,8 @@ Plano: [gates roteados](planos/concluidos/2026-12-11_etapa-6_gates-roteados.md).
 | `node tools/gates.mjs rapido --arquivos a b` | O mesmo, para a lista dada; arquivo que não existe conta como removido |
 | `npm run gates:rapido:tudo` | O gate rápido antigo: lint e todos os testes de unidade |
 | `npm run gates` (`node tools/gates.mjs completo`) | Os 13 passos de sempre, na mesma ordem, com a tabela de tempos no fim; `--json caminho` grava os tempos |
+| `node tools/gates.mjs completo --sem-navegador` | Os 13 passos menos o `teste:navegador`, na mesma ordem (job `rapidos` do CI) |
+| `node tools/gates.mjs completo --so-navegador --parte i/n` | Só o `teste:navegador`, na parte i de n (`vitest --shard=i/n`; jobs `navegador` do CI). Parte inválida ou as duas opções juntas saem com 2 |
 | `--explicar` (nos dois modos) | Mostra o que rodaria e por quê, sem rodar nada |
 
 Rotas do modo rápido:
@@ -72,4 +74,16 @@ Rotas do modo rápido:
 | `index.html`, `.gitignore`, `.gitattributes`, `.claude/settings.json`, ativos de `src/` que não são código (CSS, fontes) | Tudo, de propósito: nenhum gate rápido os confere |
 | Qualquer outro | Tudo; um teste confere que todo arquivo de `git ls-files` tem uma regra com nome |
 
-Quando o resultado é "tudo", os verificadores ligados pelos arquivos rodam depois do `gates:rapido:tudo`. Os comandos rodam sem shell (o npm pelo `npm-cli.js`, o ESLint e o Vitest pelo node), para caminhos com espaço no Windows. Sai com código diferente de zero na primeira falha (2 para argumento inválido). O CI continua rodando o completo (`npm run gates`).
+Quando o resultado é "tudo", os verificadores ligados pelos arquivos rodam depois do `gates:rapido:tudo`. Os comandos rodam sem shell (o npm pelo `npm-cli.js`, o ESLint e o Vitest pelo node), para caminhos com espaço no Windows. Sai com código diferente de zero na primeira falha (2 para argumento inválido). 
+
+### CI
+
+Plano: [CI mais rápido](planos/2026-12-11_etapa-7_ci-rapido.md). O `gates.yml` roda só em `pull_request` para a `jogo` (o push do ramo não dispara mais, então é um CI por commit), com `concurrency` que cancela a rodada anterior do mesmo PR. Os 13 passos saem em jobs paralelos, todos pelo `tools/gates.mjs`:
+
+| Job | Roda |
+|---|---|
+| `rapidos` | `node tools/gates.mjs completo --sem-navegador`: lint, testes de unidade, verificações, evals, licenças, modelos, build, peso e inspeção, na ordem do completo |
+| `navegador` (matriz, partes 1 a 3) | `node tools/gates.mjs completo --so-navegador --parte i/3`: o `teste:navegador` com `--shard=i/3`, que divide os arquivos de teste entre as partes |
+| `gates` | Depende dos dois, roda sempre e só passa se todos passaram; mantém o nome da verificação do PR |
+
+Um teste (`tests/unidade/ci.test.js`) lista os arquivos de navegador com `vitest list` e confere que as 3 partes cobrem todos, cada um numa parte só; outro (`tests/unidade/gates_rotas.test.js`) confere que as duas metades somam os 13 passos, na ordem. O push na `jogo` continua rodando o `npm run gates` inteiro no `pages.yml`, antes de publicar; o `npm run gates` local também roda tudo.

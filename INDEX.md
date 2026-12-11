@@ -77,7 +77,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `tools/inspecionar.mjs` | Harness: abre o jogo sem tela, screenshots, erros |
 | `tools/foto.mjs` | Foto do jogo numa vista, tamanho e estado (`npm run foto`): sobe o Vite, salva o PNG em `fotos/`, lista erros e elementos cortados; guia na seção [Fotografar o jogo](docs/frentes/evals.md#fotografar-o-jogo) |
 | `tools/foto_regras.mjs` | Regras puras da foto: leitura dos argumentos e elementos cortados pela borda |
-| `tools/gates.mjs` | Gates roteados: `rapido` roda só o que os arquivos em stage afetam (pre-commit), `completo` roda os 13 passos com a tabela de tempos (`npm run gates`); guia em [Gates roteados](docs/frentes/evals.md#gates-roteados) |
+| `tools/gates.mjs` | Gates roteados: `rapido` roda só o que os arquivos em stage afetam (pre-commit), `completo` roda os 13 passos com a tabela de tempos (`npm run gates`; no CI, `--sem-navegador` e `--so-navegador --parte i/3` em jobs paralelos); guia em [Gates roteados](docs/frentes/evals.md#gates-roteados) |
 | `tools/gates_rotas.mjs` | Mapa de rotas puro dos gates: arquivo alterado → lint, `vitest related` e verificadores |
 | `tools/hook_lint.mjs` | Hook do Claude Code: lint do arquivo editado |
 | `tests/unidade/` | Testes das ferramentas, dos gates e da estrutura (os dos módulos ficam em `src/<módulo>/testes/`) |
@@ -88,6 +88,6 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `.claude/settings.json` | Hook do Claude Code |
 | `.claude/skills/fotografar-jogo/SKILL.md` | Skill de projeto: `fotografar-jogo` (quando e como usar `npm run foto`) |
 | `.claude/skills/avaliar-nomes/SKILL.md` | Skill de projeto: avalia nomes de itens, opções, botões e eventos com um checklist e um leitor sem contexto; devolve a tabela "nome, o que um leigo entende, problema, sugestão" |
-| `.github/workflows/gates.yml`, `.github/workflows/pages.yml` | CI: gates e publicação no Pages |
+| `.github/workflows/gates.yml`, `.github/workflows/pages.yml` | CI: gates em PR (jobs paralelos, navegador em 3 partes) e publicação no Pages com os gates inteiros |
 | `.gitattributes`, `.gitignore` | Fim de linha e arquivos fora do git (inclusive `fotos/`) |
 | `LICENSE` | Licença MIT |

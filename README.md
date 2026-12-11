@@ -31,7 +31,7 @@ Os demais comandos estão no [`AGENTS.md`](AGENTS.md#comandos).
 
 - O pre-commit roda o gate rápido roteado: olha os arquivos em stage e roda só o que a mudança afeta (lint nos JS alterados, os testes ligados a eles e os verificadores das pastas tocadas). Arquivo de configuração ou sem rota faz rodar o lint e todos os testes de unidade.
 - O `npm run gates` roda tudo: os 13 passos, do lint à inspeção no navegador, e imprime no fim o tempo de cada passo.
-- O CI roda o `npm run gates` completo em todo PR para a `jogo` e de novo antes de publicar no Pages.
+- O CI roda os 13 passos em todo PR para a `jogo` (só no `pull_request`, um disparo por commit), divididos em jobs paralelos: um com os passos rápidos (`node tools/gates.mjs completo --sem-navegador`) e o teste de navegador em 3 partes (`--so-navegador --parte i/3`, com o `--shard` do Vitest); o job `gates` só fica verde se todos passarem. Antes de publicar no Pages, o push na `jogo` roda o `npm run gates` inteiro, num job só.
 - `node tools/gates.mjs rapido --explicar` mostra o que rodaria e por quê, sem rodar nada.
 
 Detalhes em [Gates roteados](docs/frentes/evals.md#gates-roteados).

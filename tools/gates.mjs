@@ -5,12 +5,16 @@
 //     alterada, roda o gates:rapido:tudo (lint e todos os testes de unidade).
 //   node tools/gates.mjs completo [--json caminho] [--explicar]
 //     Os 13 passos do npm run gates antigo, na mesma ordem, com a tabela de tempos.
+//   node tools/gates.mjs completo --sem-navegador
+//     Os mesmos, menos o teste:navegador (job "rapidos" do CI).
+//   node tools/gates.mjs completo --so-navegador [--parte i/n]
+//     Só o teste:navegador, na parte i de n (vitest --shard; jobs "navegador" do CI).
 // Sai com código diferente de zero na primeira falha.
 import { spawnSync, execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PASSOS_COMPLETOS, VERIFICADORES, formatarTempo, lerNameStatus, rotear, tabelaDeTempos } from "./gates_rotas.mjs";
+import { VERIFICADORES, formatarTempo, lerNameStatus, lerParte, passosDoCompleto, rotear, tabelaDeTempos } from "./gates_rotas.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const NODE_MODULES = join(RAIZ, "node_modules");
@@ -37,20 +41,25 @@ export function resolverComando([cmd, ...args]) {
   return [cmd, args];
 }
 
-function lerArgumentos(argv) {
+export function lerArgumentos(argv) {
   const [modo, ...resto] = argv;
-  const opcoes = { modo, explicar: false, arquivos: null, json: null };
+  const opcoes = { modo, explicar: false, arquivos: null, json: null, semNavegador: false, soNavegador: false, parte: null };
   for (let i = 0; i < resto.length; i++) {
     const arg = resto[i];
     if (arg === "--explicar") opcoes.explicar = true;
     else if (arg === "--json") opcoes.json = resto[++i];
+    else if (arg === "--sem-navegador") opcoes.semNavegador = true;
+    else if (arg === "--so-navegador") opcoes.soNavegador = true;
+    else if (arg === "--parte") opcoes.parte = lerParte(resto[++i]);
     else if (arg === "--arquivos") {
       opcoes.arquivos = [];
       while (i + 1 < resto.length && !resto[i + 1].startsWith("--")) opcoes.arquivos.push(resto[++i]);
     } else throw new Error(`argumento desconhecido: ${arg}`);
   }
-  if (!["rapido", "completo"].includes(modo)) throw new Error("uso: node tools/gates.mjs rapido|completo [--arquivos a b] [--json caminho] [--explicar]");
+  if (!["rapido", "completo"].includes(modo)) throw new Error("uso: node tools/gates.mjs rapido|completo [--arquivos a b] [--json caminho] [--sem-navegador | --so-navegador [--parte i/n]] [--explicar]");
   if (opcoes.json === undefined) throw new Error("--json precisa de um caminho");
+  if (modo === "rapido" && (opcoes.semNavegador || opcoes.soNavegador || opcoes.parte)) throw new Error("--sem-navegador, --so-navegador e --parte são do modo completo");
+  if (modo === "completo") opcoes.passos = passosDoCompleto(opcoes);
   return opcoes;
 }
 
@@ -150,9 +159,9 @@ function principal() {
       return 0;
     }
   } else {
-    passos = PASSOS_COMPLETOS;
+    passos = opcoes.passos;
     if (opcoes.explicar) {
-      console.log("gates completo: os 13 passos, na ordem:");
+      console.log(`gates completo: ${passos.length} passo(s), na ordem:`);
       for (const [nome, cmd] of passos) console.log(`  ${nome}: ${cmd.join(" ")}`);
       return 0;
     }
