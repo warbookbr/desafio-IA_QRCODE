@@ -2,7 +2,7 @@
 // as regras do núcleo, em cada dificuldade com a intensidade dela, com o evento
 // em cada semana dos meses 1 e 3 e com as duas famílias (a que corta a cesta e
 // a que não corta), e acusa a opção que vence outra em tudo
-// (planos/2026-12-11_etapa-4_eventos-e-precos.md).
+// (planos/concluidos/2026-12-11_etapa-4_eventos-e-precos.md).
 import { beforeAll, describe, expect, it } from "vitest";
 import { COMPRAS_PLANEJADAS_CENTAVOS } from "../../nucleo/regras/valores_do_mes.js";
 import dadosDosBens from "../dados/bens.json";

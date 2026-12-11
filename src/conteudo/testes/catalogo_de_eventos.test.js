@@ -1,5 +1,5 @@
 // Conteúdo 4: o arquivo real de eventos. Critérios 5, 7, 10, 11 e 13 do plano
-// da etapa 4 (planos/2026-12-11_etapa-4_eventos-e-precos.md): cobertura, os
+// da etapa 4 (planos/concluidos/2026-12-11_etapa-4_eventos-e-precos.md): cobertura, os
 // três tipos com no máximo 40% de urgentes, o carro quebrado do protótipo, os
 // custos que repetem o catálogo dos bens, a passagem única, os números e as
 // coerências da revisão do PR #22, a casa inicial de cada dificuldade, a

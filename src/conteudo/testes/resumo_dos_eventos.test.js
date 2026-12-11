@@ -1,5 +1,5 @@
 // Conteúdo 4: resumo de uma opção em 6 meses e dominância. Critérios 7, 10 e
-// 14 do plano da etapa 4 (planos/2026-12-11_etapa-4_eventos-e-precos.md): o
+// 14 do plano da etapa 4 (planos/concluidos/2026-12-11_etapa-4_eventos-e-precos.md): o
 // custo cobrado de cada parcela numa conta só (imprevisto com a intensidade,
 // depois a piora da espera; tabela igual; dia de falta e hora extra pela
 // renda), com um arredondamento, no fim, ao centavo e com o meio para longe do

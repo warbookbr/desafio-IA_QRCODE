@@ -1,5 +1,5 @@
 // Conteúdo 4: preços dos bens novos. Critérios 1 a 3 e parte do 9 do plano da
-// etapa 4 (planos/2026-12-11_etapa-4_eventos-e-precos.md): formato, preço em
+// etapa 4 (planos/concluidos/2026-12-11_etapa-4_eventos-e-precos.md): formato, preço em
 // centavos com origem, cobertura dos bens pedidos, coerência com a renda das
 // dificuldades e o gate dos bens (marca e dado pessoal).
 import { describe, expect, it } from "vitest";

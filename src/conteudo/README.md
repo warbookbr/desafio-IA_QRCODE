@@ -72,7 +72,7 @@ Um minijogo ou o núcleo pode importar `regras/textos.js` e `dados/textos.json` 
 
 ## Bens e preços dos níveis
 
-`dados/bens.json` tem os 24 bens da etapa 4, cada um com três níveis (1 simples e gasto, 2 bom, 3 o melhor sem luxo) e os serviços, validados por `validarBens(dados)` em `regras/bens.js`. Decisões e números no [plano da etapa 4](planos/2026-12-11_etapa-4_eventos-e-precos.md).
+`dados/bens.json` tem os 24 bens da etapa 4, cada um com três níveis (1 simples e gasto, 2 bom, 3 o melhor sem luxo) e os serviços, validados por `validarBens(dados)` em `regras/bens.js`. Decisões e números no [plano da etapa 4](planos/concluidos/2026-12-11_etapa-4_eventos-e-precos.md).
 
 | Campo | Regra |
 |---|---|

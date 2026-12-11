@@ -1,5 +1,5 @@
 // Conteúdo 4: catálogo de eventos, formato e validação. Critérios 4, 6, 7, 8,
-// 9 e 13 do plano da etapa 4 (planos/2026-12-11_etapa-4_eventos-e-precos.md):
+// 9 e 13 do plano da etapa 4 (planos/concluidos/2026-12-11_etapa-4_eventos-e-precos.md):
 // os três tipos (urgente, leve e oportunidade), a opção completa (cada
 // necessidade com a solução e o custo dela), a escala de cada custo, o leve
 // ignorado, as lições marcadas, a meta aberta, a origem do custo e o texto no
