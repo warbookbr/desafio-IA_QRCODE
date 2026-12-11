@@ -51,6 +51,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `docs/FLUXO.md` | Fluxo de cada etapa: plano, PR, revisão e práticas |
 | `docs/USO_DA_IA.md` | O que o autor decidiu e o que a IA fez, etapa a etapa |
 | `docs/decisoes/` | Mudanças de escopo com motivo |
+| `docs/decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md` | Decisão 003: o loop da semana, os bens em níveis, a casa inicial por dificuldade e a nova ordem das etapas (nome provisório Casa em Dia) |
 | `docs/frentes/` | Roadmaps micro das frentes que não são módulo de código: mundo e interface, modelos 3D, sons, evals e vitrine |
 | `docs/plans/` | Modelo de plano e o plano concluído da base técnica |
 
