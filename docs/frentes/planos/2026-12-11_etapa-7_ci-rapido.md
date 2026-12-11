@@ -33,3 +33,7 @@ O CI roda duas vezes por commit de PR (no push do ramo e no `pull_request`) e o 
 
 - [ ] Cada critério de aceite tem teste.
 - [ ] Gates passando localmente e no CI.
+
+## Corrida de tempo achada no CI
+
+Na primeira rodada, a parte 2 falhou em `tests/navegador/botao_som.test.js` (teste estourou os 5 s): na parte, ele é o primeiro arquivo, numa máquina fria, e o build de produção não tinha como esperar os GLB, que entram depois de a página ficar "pronta"; o teclado disputava a página com os modelos e o reenquadramento do começo da partida. Correção por condição, como no `servidor.js` do mundo: build em modo "teste", espera `window.__mundo.modelosProntos()` e, depois de começar a partida, espera a tela inicial sair e a câmera parar. Localmente o teste caiu de 2,4 s para 0,1 s. Nenhum tempo limite foi aumentado.

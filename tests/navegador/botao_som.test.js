@@ -1,7 +1,11 @@
 // Sons, etapa 1, critério 4 na página de verdade: o build mostra o botão de som
 // com nome acessível "Som" e aria-pressed, nenhum AudioContext existe antes do
 // gesto, e o teclado (Tab, Espaço, Enter) liga e desliga. Faz um build próprio
-// numa pasta temporária e abre no Chromium sem tela.
+// numa pasta temporária e abre no Chromium sem tela. O build é o de modo
+// "teste" (com o gancho window.__mundo, como o servidor.js do mundo) para
+// esperar os GLB e o enquadramento do começo da partida: sem isso, o teclado
+// disputava a página com os modelos ainda entrando e estourava o tempo numa
+// máquina fria (a parte do CI que começa por este arquivo).
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -13,7 +17,9 @@ import { CAMINHO_BASE } from "../../vite.config.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CHROMIUM_LOCAL = "/opt/pw-browsers/chromium";
-const executablePath = process.env.CHROMIUM_CAMINHO ?? (existsSync(CHROMIUM_LOCAL) ? CHROMIUM_LOCAL : undefined);
+const executablePath =
+  process.env.CHROMIUM_CAMINHO ??
+  (existsSync(CHROMIUM_LOCAL) ? CHROMIUM_LOCAL : undefined);
 
 /* global window, document -- usados em addInitScript e pagina.evaluate, no navegador */
 let pasta;
@@ -39,11 +45,20 @@ function contarAudio() {
   };
 }
 
-const contagem = () => pagina.evaluate(() => ({ contextos: window.__contextos, iniciadas: window.__iniciadas }));
+const contagem = () =>
+  pagina.evaluate(() => ({
+    contextos: window.__contextos,
+    iniciadas: window.__iniciadas,
+  }));
 
 beforeAll(async () => {
   pasta = mkdtempSync(join(tmpdir(), "botao-som-"));
-  await build({ root: RAIZ, logLevel: "silent", build: { outDir: pasta, emptyOutDir: true } });
+  await build({
+    root: RAIZ,
+    mode: "teste",
+    logLevel: "silent",
+    build: { outDir: pasta, emptyOutDir: true },
+  });
   servidor = await preview({
     configFile: false,
     root: RAIZ,
@@ -57,7 +72,13 @@ beforeAll(async () => {
   pagina = await navegador.newPage();
   await pagina.addInitScript(contarAudio);
   await pagina.goto(servidor.resolvedUrls.local[0]);
-  await pagina.waitForSelector('html[data-estado="pronta"]', { timeout: 20_000 });
+  await pagina.waitForSelector('html[data-estado="pronta"]', {
+    timeout: 20_000,
+  });
+  // Os GLB entram depois de a página ficar pronta: o teste começa com todos no lugar.
+  await pagina.waitForFunction(() => window.__mundo.modelosProntos(), null, {
+    timeout: 60_000,
+  });
 }, 120_000);
 
 afterAll(async () => {
@@ -74,22 +95,39 @@ describe("botão de som na página", () => {
     expect(await contagem()).toEqual({ contextos: 0, iniciadas: 0 });
   });
 
-  it("com foco, Espaço liga e toca, Enter desliga", async () => {
-    const botao = pagina.getByRole("button", { name: "Som", exact: true });
-    // A tela inicial é modal: começa a partida. A ordem do Tab a partir do botão de som
-    // é coberta em src/mundo/testes/navegador/mundo.test.js; aqui vale o teclado no botão.
-    await pagina.getByRole("button", { name: /Normal/ }).click();
-    await botao.focus();
-    expect(await botao.evaluate((elemento) => elemento === document.activeElement)).toBe(true);
+  describe("depois de começar a partida", () => {
+    // A tela inicial é modal: começa a partida e espera ela sair e a câmera parar de
+    // reenquadrar. A ordem do Tab a partir do botão de som é coberta em
+    // src/mundo/testes/navegador/mundo.test.js; aqui vale o teclado no botão.
+    beforeAll(async () => {
+      const normal = pagina.getByRole("button", { name: /Normal/ });
+      await normal.click();
+      await normal.waitFor({ state: "hidden" });
+      await pagina.waitForFunction(
+        () =>
+          !window.__mundo.enquadrando() &&
+          (window.__mundo.camera()?.velocidade ?? [0, 0]).every((v) => v === 0),
+        null,
+        { timeout: 30_000 },
+      );
+    }, 60_000);
 
-    await pagina.keyboard.press("Space");
-    expect(await botao.getAttribute("aria-pressed")).toBe("true");
-    const ligado = await contagem();
-    expect(ligado.contextos).toBe(1);
-    expect(ligado.iniciadas).toBeGreaterThan(0);
+    it("com foco, Espaço liga e toca, Enter desliga", async () => {
+      const botao = pagina.getByRole("button", { name: "Som", exact: true });
+      await botao.focus();
+      expect(
+        await botao.evaluate((elemento) => elemento === document.activeElement),
+      ).toBe(true);
 
-    await pagina.keyboard.press("Enter");
-    expect(await botao.getAttribute("aria-pressed")).toBe("false");
-    expect(await contagem()).toEqual(ligado);
+      await pagina.keyboard.press("Space");
+      expect(await botao.getAttribute("aria-pressed")).toBe("true");
+      const ligado = await contagem();
+      expect(ligado.contextos).toBe(1);
+      expect(ligado.iniciadas).toBeGreaterThan(0);
+
+      await pagina.keyboard.press("Enter");
+      expect(await botao.getAttribute("aria-pressed")).toBe("false");
+      expect(await contagem()).toEqual(ligado);
+    });
   });
 });
