@@ -294,6 +294,7 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     if (anterior?.rancho && !estado.rancho && !tela.pausado(estado)) avancar.focus({ preventScroll: true });
     if (estado.erro && estado.erro !== anterior?.erro) estado = Object.freeze({ ...estado, aviso: estado.erro });
     document.documentElement.dataset.pausado = String(tela.pausado(estado));
+    document.documentElement.dataset.telaInicial = String(tela.naTelaInicial(estado));
     if (estado.aviso !== anterior?.aviso) {
       avisoRapido.textContent = estado.aviso ?? "";
       clearTimeout(temporizadorAviso);
