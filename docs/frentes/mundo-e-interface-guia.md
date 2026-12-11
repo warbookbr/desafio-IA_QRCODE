@@ -69,6 +69,10 @@ Nunca use cor fora da paleta. Para um tom mais claro, use a cor clara vizinha da
 
 Uma faixa fina e arredondada: à esquerda "Mês 1 · Semana 2" com quatro pontinhos das semanas, no meio os cinco medidores (ícone + número, com barrinha nos de 0 a 100), à direita menu e som. No celular vira duas linhas (tempo e botões em cima, medidores embaixo); até 420 px o botão de som sai da barra (fica no menu, "Som do jogo") e os medidores ficam compactos, para tudo caber em 360 px. Os números ficam numa região `aria-live` para o leitor de tela ouvir o que mudou. O sino dos lembretes fica logo abaixo, à esquerda, com o contador.
 
+## Sem placa de vídeo
+
+Com WebGL 2 mas sem placa de vídeo (renderizador de software, como SwiftShader ou llvmpipe), o mundo desenha com 3/4 dos pixels, sem antisserrilhado e com sombra de 1024 em vez de 2048, para cada quadro custar menos e o toque continuar respondendo (`src/mundo/regras/qualidade.js`).
+
 ## Sem WebGL
 
 O mundo vira uma planta vista de cima, com as mesmas peças e os mesmos objetos tocáveis, e uma lista de objetos (ao lado no computador, embaixo no celular). A barra, os balões e os diálogos são os mesmos. Uma faixa avisa "Sem gráficos 3D (WebGL)". A planta também entra quando o navegador só tem WebGL 1 (o Three.js pede WebGL 2), quando o renderizador falha e quando o contexto do WebGL se perde no meio do jogo; nesses casos o Three.js nem chega a ser baixado, ou é desmontado. A lista diz o nível de cada objeto ("Cerca, nível 2 de 3").

@@ -332,6 +332,17 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await fechar();
   });
 
+  it("sem placa de vídeo (o Chromium dos testes usa SwiftShader), desenha com 3/4 dos pixels e sem antisserrilhado", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    const tela = await pagina.evaluate(() => {
+      const canvas = document.querySelector("canvas");
+      const contexto = canvas.getContext("webgl2");
+      return { largura: canvas.width, altura: canvas.height, amostras: contexto.getContextAttributes().antialias };
+    });
+    expect(tela).toEqual({ largura: 960, altura: 540, amostras: false });
+    await fechar();
+  });
+
   it.each([
     ["reduce", 0],
     ["no-preference", 1],

@@ -29,6 +29,8 @@ import { ALVOS_DE_MATERIAL, objetoDoAlvo, objetoPorId } from "../regras/objetos.
 import { cor } from "../regras/paleta.js";
 import { criarEncaixe, criarForma } from "./formas.js";
 import { descartar, descartarMaterial } from "./descarte.js";
+import { nomeDoRenderizador } from "../../compartilhado/cena/suporte_webgl.js";
+import { qualidade, renderizadorDeSoftware } from "../regras/qualidade.js";
 import { aplicarNiveisDeMaterial, ehCompartilhado, material } from "./materiais.js";
 
 const SOMEM_COM_O_TELHADO = new Set(["telhado", "fachada", ...ENCAIXES.filter((e) => e.someCom === "fachada").map((e) => e.id)]);
@@ -37,11 +39,11 @@ const COR_FUNDO = cor("grama-clara");
 const CASCA = new Set(["casa", "telhado", "fachada"]);
 const ALCANCE_ATRAS_DA_CASCA = 0.6;
 
-function montarLuz(cena) {
+function montarLuz(cena, ladoDaSombra) {
   const ceu = new HemisphereLight(0xffffff, new Color(cor("grama")), 0.55);
   const sol = new DirectionalLight(0xfff6e8, 2.3);
   sol.castShadow = true;
-  sol.shadow.mapSize.set(2048, 2048);
+  sol.shadow.mapSize.set(ladoDaSombra, ladoDaSombra);
   sol.shadow.bias = -0.0004;
   sol.shadow.normalBias = 0.03;
   sol.shadow.radius = 3;
@@ -64,8 +66,10 @@ function emTodasAsMalhas(objeto, fazer) {
  * o enquadramento deixa a casa entre os dois.
  */
 export function criarMundo3d(container, { reduzido = () => false, aoMudarVista = () => {}, reserva = () => undefined, aoPerderContexto = () => {} } = {}) {
-  const renderizador = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderizador.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Sem placa de vídeo, menos pixels e sombra menor (regras/qualidade.js).
+  const ajuste = qualidade({ software: renderizadorDeSoftware(nomeDoRenderizador()), densidadeDaTela: window.devicePixelRatio });
+  const renderizador = new WebGLRenderer({ antialias: ajuste.antialias, powerPreference: "high-performance" });
+  renderizador.setPixelRatio(ajuste.densidade);
   renderizador.shadowMap.enabled = true;
   renderizador.shadowMap.type = PCFShadowMap;
   renderizador.toneMapping = NeutralToneMapping;
@@ -83,7 +87,7 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   pmrem.dispose();
   cena.environment = ambiente.texture;
   cena.environmentIntensity = 0.55;
-  const sol = montarLuz(cena);
+  const sol = montarLuz(cena, ajuste.sombra);
 
   const chao = new Mesh(new PlaneGeometry(400, 400), material("grama-clara"));
   chao.rotation.x = -Math.PI / 2;

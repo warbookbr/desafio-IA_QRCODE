@@ -18,6 +18,7 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | `regras/tela.js` | Estado da tela: balão, foco, menu, lembretes, urgente que pausa, cartão do balanço, semanas e melhorar este ou todos |
 | `regras/camera.js` | Câmera: enquadramento pela barra medida, arrastar, aproximar, viajar até um objeto, limites, inércia e quando o interior aparece |
 | `regras/destaque.js` | Pulso do destaque do objeto em foco: poucos ciclos e para |
+| `regras/qualidade.js` | Qualidade do desenho: sem placa de vídeo, menos pixels, sem antisserrilhado e sombra menor |
 | `regras/balao.js` | Posição do balão ancorado, dentro da tela e abaixo da barra, e quanto o mundo desce para o balão caber acima do objeto |
 | `regras/tema.js` | Cores da interface, todas da paleta v2, e os pares de texto e fundo que precisam de contraste 4,5:1 |
 | `regras/paleta.js` | Cor e aspereza por nome da paleta v2 e o contraste entre duas cores |
