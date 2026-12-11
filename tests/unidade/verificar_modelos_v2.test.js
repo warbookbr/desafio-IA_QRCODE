@@ -1,5 +1,5 @@
 // Modelos 3D 2, critérios 2 a 5: o gate de recebimento no guia v2. Paleta v2
-// pelo nome do material, transparência só na tela de sombrite e no plástico de
+// pelo nome do material, transparência só na tela de sombreamento e no plástico de
 // estufa, orçamento por tipo de peça e a casa somada por nível, níveis com a
 // mesma pegada e origem (a horta cresce de propósito), o total de 1,5 MB e o
 // que a cena n1 baixa. GLB mínimos, gerados aqui.
@@ -66,40 +66,47 @@ describe("paleta v2 pelo nome do material", () => {
   });
 });
 
-describe("transparência só na tela de sombrite e no plástico de estufa", () => {
+describe("transparência só na tela de sombreamento e no plástico de estufa", () => {
   const blend = (json) => {
     json.materials[0].alphaMode = "BLEND";
     json.materials[0].doubleSided = true;
   };
 
   it.each([
-    ["tela-sombrite", 0.55],
+    ["tela-sombreamento", 0.55],
     ["plastico-estufa", 0.6],
-  ])("aceita %s em BLEND, dos dois lados, com alfa %s e cor da paleta", (nome, alfa) => {
-    manifesto([peca("jogo-horta-n2", { nomeMaterial: nome, cor: linear("branco-quente", alfa), ajustarJson: blend, pegada: [6, 4], centro: [0, -2] })]);
+  ])("aceita %s em BLEND, dos dois lados, com alfa %s e a cor da entrada dele na paleta", (nome, alfa) => {
+    manifesto([peca("jogo-horta-n2", { nomeMaterial: nome, cor: linear(nome, alfa), ajustarJson: blend, pegada: [5, 3.5], centro: [0, -1.75] })]);
     expect(conferir()).toBe("");
+  });
+
+  it("reprova a tela de sombreamento com a cor de outra entrada, e opaca (ela é sempre BLEND)", () => {
+    manifesto([peca("jogo-horta-n2", { nomeMaterial: "tela-sombreamento", cor: linear("branco-quente", 0.55), ajustarJson: blend, pegada: [5, 3.5], centro: [0, -1.75] })]);
+    expect(conferir()).toMatch(/horta-n2\.glb: material "tela-sombreamento" tem a cor #F5F2EB.*"tela-sombreamento" da paleta é #111111/);
+    manifesto([peca("jogo-horta-n2", { nomeMaterial: "plastico-estufa", cor: linear("plastico-estufa"), pegada: [5, 3.5], centro: [0, -1.75] })]);
+    expect(conferir()).toMatch(/horta-n2\.glb: material "plastico-estufa" é opaco; ele é sempre BLEND, com alfa menor que 1/);
   });
 
   it("reprova BLEND e alfa em qualquer outro material", () => {
     manifesto([peca("jogo-arbusto", { cor: linear("folha", 0.5), ajustarJson: blend })]);
     const texto = conferir();
-    expect(texto).toMatch(/arbusto\.glb: material "folha" tem alphaMode BLEND.*tela-sombrite.*plastico-estufa/);
+    expect(texto).toMatch(/arbusto\.glb: material "folha" tem alphaMode BLEND.*tela-sombreamento.*plastico-estufa/);
     expect(texto).toMatch(/arbusto\.glb: material "folha" tem alfa 0\.5/);
   });
 
-  it("reprova a tela de sombrite em MASK (só BLEND) e com cor fora da paleta", () => {
+  it("reprova a tela de sombreamento em MASK (só BLEND) e com cor fora da paleta", () => {
     manifesto([
       peca("jogo-horta-n2", {
-        nomeMaterial: "tela-sombrite",
+        nomeMaterial: "tela-sombreamento",
         cor: [1, 0, 1, 0.55],
         ajustarJson: (json) => (json.materials[0].alphaMode = "MASK"),
-        pegada: [6, 4],
-        centro: [0, -2],
+        pegada: [5, 3.5],
+        centro: [0, -1.75],
       }),
     ]);
     const texto = conferir();
-    expect(texto).toMatch(/horta-n2\.glb: material "tela-sombrite" tem alphaMode MASK/);
-    expect(texto).toMatch(/horta-n2\.glb: material "tela-sombrite" tem a cor #FF00FF, fora da paleta/);
+    expect(texto).toMatch(/horta-n2\.glb: material "tela-sombreamento" tem alphaMode MASK/);
+    expect(texto).toMatch(/horta-n2\.glb: material "tela-sombreamento" tem a cor #FF00FF \(fora da paleta\)/);
   });
 });
 
@@ -122,7 +129,9 @@ describe("orçamento v2", () => {
     ["jogo-tv-n1", 300, 12],
     ["jogo-cozinha-n2", 400, 15],
     ["jogo-banheiro-n3", 600, 22],
-    ["jogo-horta-n1", 700, 22],
+    ["jogo-horta-n1", 700, 25],
+    ["jogo-horta-n2", 700, 22],
+    ["jogo-horta-n3", 700, 22],
     ["jogo-garagem-n2", 900, 35],
     ["jogo-arvore-n3", 700, 25],
     ["jogo-arbusto", 150, 7],
@@ -166,34 +175,41 @@ describe("níveis com a mesma pegada e origem", () => {
   });
 
   it("passa com os três níveis na mesma pegada e no mesmo centro", () => {
-    manifesto([1, 2, 3].map((n) => peca(`jogo-sofa-n${n}`, { pegada: [2, 0.9 + n * 0.01] })));
+    manifesto([1, 2, 3].map((n) => peca(`jogo-geladeira-n${n}`, { pegada: [0.9, 0.84 + n * 0.01] })));
     expect(conferir()).toBe("");
   });
 
   it("reprova pegada diferente, dizendo as medidas", () => {
-    manifesto([peca("jogo-sofa-n1", { pegada: [2, 0.9] }), peca("jogo-sofa-n2", { pegada: [2.4, 0.9] })]);
-    expect(conferir()).toMatch(/sofa-n2\.glb: pegada 2\.40 × 0\.90 m; sofa-n1\.glb tem 2\.00 × 0\.90 m/);
+    manifesto([peca("jogo-geladeira-n1", { pegada: [0.9, 0.84] }), peca("jogo-geladeira-n2", { pegada: [1.2, 0.84] })]);
+    expect(conferir()).toMatch(/geladeira-n2\.glb: pegada 1\.20 × 0\.84 m; geladeira-n1\.glb tem 0\.90 × 0\.84 m/);
+  });
+
+  it("o sofá n1 é exceção do guia (dois lugares, 1,92 por 1,02 m): só o n2 e o n3 têm a mesma pegada", () => {
+    manifesto([peca("jogo-sofa-n1", { pegada: [1.92, 1.02] }), peca("jogo-sofa-n2", { pegada: [2.4, 1.08] }), peca("jogo-sofa-n3", { pegada: [2.4, 1.08] })]);
+    expect(conferir()).toBe("");
+    manifesto([peca("jogo-sofa-n1", { pegada: [1.92, 1.02] }), peca("jogo-sofa-n2", { pegada: [2.4, 1.08] }), peca("jogo-sofa-n3", { pegada: [2, 1.08] })]);
+    expect(conferir()).toMatch(/sofa-n3\.glb: pegada 2\.00 × 1\.08 m; sofa-n2\.glb tem 2\.40 × 1\.08 m/);
   });
 
   it("reprova centro deslocado e origem fora do chão", () => {
     manifesto([
-      peca("jogo-sofa-n1", { pegada: [2, 0.9] }),
-      peca("jogo-sofa-n2", { pegada: [2, 0.9], centro: [0.3, 0] }),
-      peca("jogo-sofa-n3", { pegada: [2, 0.9], ajustarJson: (json) => (json.nodes[0].translation[1] = 0.2) }),
+      peca("jogo-geladeira-n1", { pegada: [0.9, 0.84] }),
+      peca("jogo-geladeira-n2", { pegada: [0.9, 0.84], centro: [0.3, 0] }),
+      peca("jogo-geladeira-n3", { pegada: [0.9, 0.84], ajustarJson: (json) => (json.nodes[0].translation[1] = 0.2) }),
     ]);
     const texto = conferir();
-    expect(texto).toMatch(/sofa-n2\.glb: centro da pegada em \(0\.30; 0\.00\); sofa-n1\.glb tem \(0\.00; 0\.00\)/);
-    expect(texto).toMatch(/sofa-n3\.glb: a base está em y = 0\.20 m; a origem fica no chão/);
+    expect(texto).toMatch(/geladeira-n2\.glb: centro da pegada em \(0\.30; 0\.00\); geladeira-n1\.glb tem \(0\.00; 0\.00\)/);
+    expect(texto).toMatch(/geladeira-n3\.glb: a base está em y = 0\.20 m; a origem fica no chão/);
   });
 
-  it("a horta cresce por nível (4x3, 6x4, 8x5) com a origem no centro da borda da frente", () => {
+  it("a horta cresce por nível (4x3, 5x3,5, 8x5) com a origem no centro da borda da frente", () => {
     const horta = (n, [l, f], deslocar = 0) => peca(`jogo-horta-n${n}`, { pegada: [l, f], centro: [0, -f / 2 + deslocar] });
-    manifesto([horta(1, [4, 3]), horta(2, [6, 4]), horta(3, [8, 5])]);
+    manifesto([horta(1, [4, 3]), horta(2, [5, 3.5]), horta(3, [8, 5])]);
     expect(conferir()).toBe("");
-    manifesto([horta(1, [4, 3]), horta(2, [6, 4], 2)]);
+    manifesto([horta(1, [4, 3]), horta(2, [5, 3.5], 2)]);
     expect(conferir()).toMatch(/horta-n2\.glb: a frente da pegada está em z = 2\.00; a origem fica no centro da borda da frente \(z = 0\)/);
-    manifesto([horta(1, [4, 3]), horta(2, [5, 4])]);
-    expect(conferir()).toMatch(/horta-n2\.glb: pegada 5\.00 × 4\.00 m; o nível 2 da horta tem 6 × 4 m/);
+    manifesto([horta(1, [4, 3]), horta(2, [6, 4])]);
+    expect(conferir()).toMatch(/horta-n2\.glb: pegada 6\.00 × 4\.00 m; o nível 2 da horta tem 5 × 3.5 m/);
   });
 });
 

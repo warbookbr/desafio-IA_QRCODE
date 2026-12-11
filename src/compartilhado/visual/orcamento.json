@@ -72,7 +72,8 @@
   },
   "excecoes": {
     "jogo-ala-n2": { "triangulos": 500, "kb": 18, "motivo": "Guia v2: ala n1 1500/55, n2 500/18, n3 800/28." },
-    "jogo-ala-n3": { "triangulos": 800, "kb": 28, "motivo": "Guia v2: ala n1 1500/55, n2 500/18, n3 800/28." }
+    "jogo-ala-n3": { "triangulos": 800, "kb": 28, "motivo": "Guia v2: ala n1 1500/55, n2 500/18, n3 800/28." },
+    "jogo-horta-n1": { "triangulos": 700, "kb": 25, "motivo": "Guia v2: horta n1 700/25 (três canteiros no chão); n2 e n3 700/22." }
   },
   "grupos": {
     "casa do jogador n1 (corpo, fachada e telhado)": { "pecas": ["jogo-casa-jogador-n1", "jogo-casa-jogador-fachada-n1", "jogo-casa-jogador-telhado-n1"], "triangulos": 4000, "kb": 110 },
@@ -80,11 +81,12 @@
     "casa do jogador n3 (corpo, fachada e telhado)": { "pecas": ["jogo-casa-jogador-n3", "jogo-casa-jogador-fachada-n3", "jogo-casa-jogador-telhado-n3"], "triangulos": 4000, "kb": 110 }
   },
   "niveis": {
-    "explicacao": "Peças <base>-n1 a -n3: origem no chão e a mesma pegada (largura e fundo) e o mesmo centro, com a tolerância em metros. 'excecoes' por base: 'frente' guarda a origem no centro da borda da frente (z máximo 0) e confere a pegada de cada nível; 'livre' só confere a origem no chão; 'toleranciaM' troca a tolerância de uma base.",
+    "explicacao": "Peças <base>-n1 a -n3: origem no chão e a mesma pegada (largura e fundo) e o mesmo centro, com a tolerância em metros. 'excecoes' por base: 'frente' guarda a origem no centro da borda da frente (z máximo 0) e confere a pegada de cada nível; 'livre' só confere a origem no chão; 'niveisLivres' lista os níveis que só conferem a origem no chão (os outros têm a mesma pegada entre si); 'toleranciaM' troca a tolerância de uma base.",
     "toleranciaM": 0.15,
     "excecoes": {
-      "horta": { "origem": "frente", "pegadas": { "1": [4, 3], "2": [6, 4], "3": [8, 5] }, "motivo": "A horta cresce por nível de propósito (guia v2 e cena-referencia: n1 4 por 3 m, n2 6 por 4, n3 8 por 5), com a origem no centro da borda da frente." },
+      "horta": { "origem": "frente", "pegadas": { "1": [4, 3], "2": [5, 3.5], "3": [8, 5] }, "motivo": "A horta cresce por nível de propósito (guia v2 e cena-referencia: n1 4 por 3 m, n2 5 por 3,5, n3 8 por 5), com a origem no centro da borda da frente." },
       "arvore": { "origem": "livre", "motivo": "Guia v2: n1 é uma muda, n2 a árvore do jogo e n3 uma árvore grande; a copa cresce, o tronco fica na origem." },
+      "sofa": { "niveisLivres": [1], "motivo": "Guia v2: o sofá n1 é exceção, de dois lugares (1,92 por 1,02 m); o n2 e o n3 têm 2,40 por 1,08 m e a mesma pegada." },
       "carro": { "origem": "livre", "motivo": "Cada nível é outro carro; a vaga cabe o maior. O guia não pede a mesma pegada para o carro." },
       "casa-jogador-telhado": { "toleranciaM": 0.2, "motivo": "O beiral do telhado n2 é 15 cm mais curto no fundo (7,60 × 6,10 m contra 6,25 m no n1 e no n3); a parede e a origem são as mesmas. Pendência para o Modelar." },
       "ala": { "toleranciaM": 0.2, "motivo": "A ala n2 tem 15 cm a menos de beiral no fundo (5,55 × 5,10 m contra 5,25 m no n1 e no n3); a parede e a origem são as mesmas. Pendência para o Modelar." },
@@ -92,9 +94,9 @@
     }
   },
   "transparentes": {
-    "materiais": ["tela-sombrite", "plastico-estufa"],
+    "materiais": ["tela-sombreamento", "plastico-estufa"],
     "alphaMode": "BLEND",
-    "motivo": "Mudança do guia em 2026-12-11: só a tela de sombrite (opacidade perto de 0,55) e o plástico de estufa (perto de 0,6), dos dois lados, para as hortas n2 e n3."
+    "motivo": "Mudança do guia em 2026-12-11: só a tela de sombreamento (opacidade perto de 0,55) e o plástico de estufa (perto de 0,6), dos dois lados, para as hortas n2 e n3."
   },
   "materiaisDeNivel": ["parede-interna", "piso"]
 }

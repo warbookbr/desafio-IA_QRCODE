@@ -6,54 +6,56 @@ Para quem vai pedir uma peça ao [nos-modelar](https://github.com/warbookbr/nos-
 
 - **Ícone 3D adulto:** objeto sólido e limpo, formas simples legíveis de longe pela câmera alta (45° de elevação e 45° de azimute), sem rostos nem cores de brinquedo, nenhuma quina viva à vista. O topo da peça é a face que mais aparece.
 - **Cor só por material, sem textura e sem extensões do glTF**, sempre da paleta abaixo. **O nome do material é o nome da cor** (`azul`, `madeira-clara`), exceto `parede-interna` e `piso`, que o jogo recolore por nível.
-- **Opaco**, menos dois materiais transparentes (mudança do guia em 2026-12-11): `tela-sombrite` (opacidade perto de 0,55) e `plastico-estufa` (perto de 0,6), com `alphaMode` `BLEND` e dos dois lados, para as hortas. O jogo os desenha depois dos opacos, sem escrever profundidade e sem projetar sombra.
+- **Opaco**, menos as duas entradas translúcidas da paleta (mudança do guia em 2026-12-11): `tela-sombreamento` (`#111111`, opacidade 0,55) e `plastico-estufa` (`#EDEFEA`, opacidade 0,6), sempre com `alphaMode` `BLEND`, alfa menor que 1 e dos dois lados, para as hortas n2 e n3. O jogo os desenha depois dos opacos, sem escrever profundidade e sem projetar sombra.
 - **Sombreamento suave no jogo:** ao carregar (`src/compartilhado/visual/cena/carregar_modelo.js`), cada material vira `MeshStandardMaterial` com a cor do GLB, metal zero e a aspereza da paleta pelo nome, sem `flatShading`. As peças saem **sem o atributo `NORMAL`** (`--sem-normais=quebras`: as faces lisas compartilham vértices, as quebras têm vértices próprios) e o jogo calcula as normais na carga com `computeVertexNormals`.
 - **Luz e cor iguais às pranchas do Modelar** (`src/mundo/regras/luz.js`): saída sRGB, tom ACES Filmic com exposição 1,0, ambiente `RoomEnvironment` (PMREM, 0,04) com intensidade 0,6, hemisfério `#ffffff`/`#cfc6b4` a 0,5 e sol `#fff6ea` a 2,2, de cima e da esquerda, com sombra macia.
 - **Escala em metros**, y para cima, origem no chão, frente da peça em +Z. Pé-direito de 2,6 m, porta de 1,0 por 2,1 m.
-- **Níveis:** o que o jogador melhora sai em `<peça>-n1`, `-n2` e `-n3`, com a mesma pegada, a mesma origem e a mesma frente; a diferença lê pela silhueta, não só pela cor. A horta cresce por nível de propósito (n1 4 por 3 m, n2 6 por 4, n3 8 por 5), com a origem no centro da borda da frente.
+- **Níveis:** o que o jogador melhora sai em `<peça>-n1`, `-n2` e `-n3`, com a mesma pegada, a mesma origem e a mesma frente; a diferença lê pela silhueta, não só pela cor. Exceções: a horta cresce por nível de propósito (n1 4 por 3 m, n2 5 por 3,5, n3 8 por 5), com a origem no centro da borda da frente; o sofá n1 é de dois lugares (1,92 por 1,02 m) e só o n2 e o n3 (2,40 por 1,08 m) têm a mesma pegada.
 - **Âncoras:** nós vazios `ancora-<uso>` ou `ancora-<uso>-<n>` (casa: `ancora-geladeira`, `ancora-sofa`, `ancora-porta-entrada`, `ancora-janela-1`, `ancora-telhado`...; fachada: `ancora-janela-3`). O jogo põe móveis, portas e janelas por elas, com o giro delas.
 - **Sem marcas, logotipos ou textos legíveis.**
 
 ## Paleta v2
 
-Fonte única: `src/compartilhado/visual/paleta.json` (o mesmo conteúdo de `tools/fixtures/jogo/paleta-v2.json` do nos-modelar), lida pelo jogo (`src/mundo/regras/paleta.js`, `src/compartilhado/visual/regras/cores.js`) e pelo gate. Cores em sRGB; no GLB elas vão em linear (`baseColorFactor`), e o gate aceita uma diferença de até 2 em 255 por canal, da conversão.
+São 36 cores, 34 opacas e as duas translúcidas das hortas. Fonte única: `src/compartilhado/visual/paleta.json` (o mesmo conteúdo de `tools/fixtures/jogo/paleta-v2.json` do nos-modelar, com a tela já no nome `tela-sombreamento`, sem marca), lida pelo jogo (`src/mundo/regras/paleta.js`, `src/compartilhado/visual/regras/cores.js`) e pelo gate. Cores em sRGB; no GLB elas vão em linear (`baseColorFactor`), e o gate aceita uma diferença de até 2 em 255 por canal, da conversão.
 
-| Nome | Cor | Aspereza |
-|---|---|---|
-| branco-quente | `#F5F2EB` | 0,55 |
-| creme | `#E9E0CE` | 0,6 |
-| bege | `#D3C2A3` | 0,65 |
-| madeira-clara | `#C49A72` | 0,7 |
-| madeira | `#966A4A` | 0,7 |
-| madeira-escura | `#634632` | 0,7 |
-| terra | `#76583F` | 0,9 |
-| telha | `#B05E48` | 0,75 |
-| telha-escura | `#86453A` | 0,75 |
-| grama-clara | `#9DBB78` | 0,85 |
-| grama | `#73985A` | 0,85 |
-| folha | `#4E7A47` | 0,8 |
-| folha-escura | `#3A5A38` | 0,8 |
-| agua-clara | `#A7CFD8` | 0,15 |
-| agua | `#5A9DB8` | 0,15 |
-| azul | `#3D6FC4` | 0,5 |
-| azul-escuro | `#2E4C80` | 0,5 |
-| amarelo | `#DDB04E` | 0,5 |
-| laranja | `#CE8250` | 0,5 |
-| vermelho | `#BE544F` | 0,5 |
-| rosa | `#CF9CA6` | 0,55 |
-| lilas | `#9387B5` | 0,55 |
-| eletro-novo | `#EEF1F3` | 0,4 |
-| eletro-novo-sombra | `#BEC7CF` | 0,4 |
-| eletro-velho | `#DDD2B4` | 0,55 |
-| eletro-velho-sombra | `#AE9F80` | 0,55 |
-| pedra-clara | `#CFCAC1` | 0,85 |
-| pedra | `#9A948A` | 0,85 |
-| asfalto | `#4D5055` | 0,95 |
-| carvao | `#2C2B2D` | 0,8 |
-| azul-vivo | `#2F6BEA` | 0,35 |
-| branco-vivo | `#FAFAFA` | 0,35 |
-| cinza-cubo | `#B8BCC2` | 0,35 |
-| preto-vivo | `#1E1E22` | 0,45 |
+| Nome | Cor | Aspereza | Mistura |
+|---|---|---|---|
+| branco-quente | `#F5F2EB` | 0,55 | opaca |
+| creme | `#E9E0CE` | 0,6 | opaca |
+| bege | `#D3C2A3` | 0,65 | opaca |
+| madeira-clara | `#C49A72` | 0,7 | opaca |
+| madeira | `#966A4A` | 0,7 | opaca |
+| madeira-escura | `#634632` | 0,7 | opaca |
+| terra | `#76583F` | 0,9 | opaca |
+| telha | `#B05E48` | 0,75 | opaca |
+| telha-escura | `#86453A` | 0,75 | opaca |
+| grama-clara | `#9DBB78` | 0,85 | opaca |
+| grama | `#73985A` | 0,85 | opaca |
+| folha | `#4E7A47` | 0,8 | opaca |
+| folha-escura | `#3A5A38` | 0,8 | opaca |
+| agua-clara | `#A7CFD8` | 0,15 | opaca |
+| agua | `#5A9DB8` | 0,15 | opaca |
+| azul | `#3D6FC4` | 0,5 | opaca |
+| azul-escuro | `#2E4C80` | 0,5 | opaca |
+| amarelo | `#DDB04E` | 0,5 | opaca |
+| laranja | `#CE8250` | 0,5 | opaca |
+| vermelho | `#BE544F` | 0,5 | opaca |
+| rosa | `#CF9CA6` | 0,55 | opaca |
+| lilas | `#9387B5` | 0,55 | opaca |
+| eletro-novo | `#EEF1F3` | 0,4 | opaca |
+| eletro-novo-sombra | `#BEC7CF` | 0,4 | opaca |
+| eletro-velho | `#DDD2B4` | 0,55 | opaca |
+| eletro-velho-sombra | `#AE9F80` | 0,55 | opaca |
+| pedra-clara | `#CFCAC1` | 0,85 | opaca |
+| pedra | `#9A948A` | 0,85 | opaca |
+| asfalto | `#4D5055` | 0,95 | opaca |
+| carvao | `#2C2B2D` | 0,8 | opaca |
+| azul-vivo | `#2F6BEA` | 0,35 | opaca |
+| branco-vivo | `#FAFAFA` | 0,35 | opaca |
+| cinza-cubo | `#B8BCC2` | 0,35 | opaca |
+| preto-vivo | `#1E1E22` | 0,45 | opaca |
+| tela-sombreamento | `#111111` | 0,9 | translúcida, opacidade 0,55 |
+| plastico-estufa | `#EDEFEA` | 0,3 | translúcida, opacidade 0,6 |
 
 ## Orçamento
 
@@ -84,7 +86,7 @@ Fonte única: `src/compartilhado/visual/orcamento.json` (tipo de cada peça, lim
 | Placa de chão (grama, lisa, terreno baldio) e entrada de carro | 100 | 6 |
 | Tufo de grama alta | 150 | 7 |
 | Garagem | 900 | 35 |
-| Horta | 700 | 22 |
+| Horta n2 (5 por 3,5 m, tela de sombreamento) e n3 (túnel de 8 por 5 m, plástico de estufa); n1 (4 por 3 m): 700 e 25 | 700 | 22 |
 | Produto (embalagem), do guia v1, até a etapa do mercado | 200 | 20 |
 | Produto (fruta), do guia v1, até a etapa do mercado | 150 | 20 |
 
@@ -105,4 +107,4 @@ npm run exportar:gltf -- procedural/pecas/jogo-sofa-n1/receita.js --saida entreg
 1. Copiar de `entregas/jogo/` do nos-modelar para `public/modelos/` os GLB, o `LICENSE` e o `manifesto.json` só com as entradas das peças copiadas (cada entrada sem mudança). O arquivo de cada peça é o último pedaço do nome sem o prefixo `jogo-` (`jogo-sofa-n1` é `sofa-n1.glb`); se não for, a entrada leva o campo `arquivo`.
 2. Atualizar o `public/modelos/terceiros.json` (origem, commit do nos-modelar, licença MIT e o sha256 de cada arquivo) e rodar `npm run licencas:gerar`. O `verificar:licencas` reprova arquivo trocado sem atualizar o sha256 e arquivo fora da lista.
 3. Peça nova sem tipo: acrescentar em `pecas` ou `prefixos` de `src/compartilhado/visual/orcamento.json`.
-4. Rodar `npm run verificar:modelos`. Ele reprova, dizendo o modelo: arquivo que não seja GLB do manifesto, `manifesto.json`, `terceiros.json`, `LICENSE` ou `.gitkeep`; GLB fora do manifesto ou entrada sem arquivo; manifesto que não bate com o arquivo (triângulos, KB com 2 casas, cores e âncoras); triângulos ou tamanho acima do teto, ou a casa de um nível acima de 4.000 triângulos e 110 KB; nome de material que não é cor da paleta, ou com a cor de outra entrada; transparência fora da tela de sombrite e do plástico de estufa; atributo `NORMAL`; extensão do glTF, buffer externo, imagem ou textura; níveis com pegada ou centro diferentes, ou com a base fora do chão; o pior caso da cena acima de 1.536 KB e o total guardado acima de 4.096 KB. Para conferir a entrega antes de copiar: `node tools/verificar_modelos.mjs <pasta da entrega>`.
+4. Rodar `npm run verificar:modelos`. Ele reprova, dizendo o modelo: arquivo que não seja GLB do manifesto, `manifesto.json`, `terceiros.json`, `LICENSE` ou `.gitkeep`; GLB fora do manifesto ou entrada sem arquivo; manifesto que não bate com o arquivo (triângulos, KB com 2 casas, cores e âncoras); triângulos ou tamanho acima do teto, ou a casa de um nível acima de 4.000 triângulos e 110 KB; nome de material que não é cor da paleta, ou com a cor de outra entrada; transparência fora da tela de sombreamento e do plástico de estufa, ou um dos dois opaco; atributo `NORMAL`; extensão do glTF, buffer externo, imagem ou textura; níveis com pegada ou centro diferentes, ou com a base fora do chão; o pior caso da cena acima de 1.536 KB e o total guardado acima de 4.096 KB. Para conferir a entrega antes de copiar: `node tools/verificar_modelos.mjs <pasta da entrega>`.

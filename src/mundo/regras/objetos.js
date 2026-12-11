@@ -15,7 +15,7 @@ export const ALVOS_DE_MATERIAL = Object.freeze(Object.keys(MATERIAIS_POR_NIVEL))
  * balão se ancora (em coordenadas da casa).
  */
 const DEFINICOES = [
-  { id: "porta", nome: "Porta", alvos: ["porta-entrada", "porta-banheiro"], grupo: true, foco: "porta-entrada" },
+  { id: "porta", nome: "Porta", alvos: ["porta-entrada"] },
   { id: "geladeira", nome: "Geladeira", alvos: ["movel-geladeira"] },
   { id: "fogao", nome: "Fogão", alvos: ["movel-fogao"] },
   { id: "mesa", nome: "Mesa", alvos: ["movel-mesa"] },

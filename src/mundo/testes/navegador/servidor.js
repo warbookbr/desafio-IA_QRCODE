@@ -58,6 +58,8 @@ export async function abrir(ambiente, largura, altura, { antes, ...extra } = {})
   pagina.on("console", (msg) => msg.type() === "error" && erros.push(msg.text()));
   await pagina.goto(ambiente.url);
   await pagina.waitForSelector('html[data-estado="pronta"], html[data-estado="sem-webgl"]', { timeout: 30_000 });
+  // Os GLB entram aos poucos depois de a página ficar pronta: o teste começa com todos no lugar.
+  await pagina.waitForFunction(() => window.__mundo?.modelosProntos?.() ?? true, null, { timeout: 60_000 });
   return { pagina, erros, scripts, fechar: () => contexto.close() };
 }
 

@@ -4,7 +4,7 @@
 // sombreamento suave (sem flatShading). O GLB vem sem normais: elas são
 // calculadas aqui, com computeVertexNormals, e as faces que a receita quer
 // quebradas já vêm com vértices próprios. Os materiais transparentes do guia
-// (tela de sombrite e plástico de estufa, BLEND) ficam dos dois lados, sem
+// (tela de sombreamento e plástico de estufa, BLEND) ficam dos dois lados, sem
 // escrever profundidade, desenhados depois dos opacos e sem projetar sombra.
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";

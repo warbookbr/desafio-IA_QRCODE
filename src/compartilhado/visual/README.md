@@ -17,5 +17,5 @@ O estilo visual dos modelos 3D: a paleta v2, o orçamento de peso e o carregamen
 | `paleta.json` | As 34 cores da paleta v2 (nome, código sRGB e aspereza), fonte única do jogo e do gate; igual a `tools/fixtures/jogo/paleta-v2.json` do nos-modelar |
 | `orcamento.json` | Orçamento do guia v2: triângulos e KB por tipo, tipo de cada peça, exceções, a casa por nível, regras dos níveis, materiais transparentes, o pior caso da cena (1.536 KB) e o total guardado (4.096 KB) |
 | `regras/cores.js` | Conversão sRGB e linear, cor e aspereza pelo nome e as perguntas "esta cor é da paleta?" e "é a cor deste nome?", com a tolerância; JavaScript puro |
-| `cena/carregar_modelo.js` | Carrega um GLB no guia v2: `MeshStandardMaterial` com a cor do GLB, metal zero e a aspereza da paleta, normais calculadas quando faltam, sem `flatShading`; tela de sombrite e plástico de estufa transparentes, desenhados depois dos opacos e sem sombra |
+| `cena/carregar_modelo.js` | Carrega um GLB no guia v2: `MeshStandardMaterial` com a cor do GLB, metal zero e a aspereza da paleta, normais calculadas quando faltam, sem `flatShading`; tela de sombreamento e plástico de estufa transparentes, desenhados depois dos opacos e sem sombra |
 | `testes/` | Testes do módulo (`paleta.test.js`, `carregar_modelo.test.js`) e o gerador de GLB mínimo dos testes (`glb_minimo.js`) |

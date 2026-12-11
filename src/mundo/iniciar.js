@@ -261,6 +261,8 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
   addEventListener("resize", posicionarTudo);
 
   atualizar(null);
+  // Os GLB terminam de entrar (ou ficam as formas simples) depois de a página ficar pronta.
+  let modelosProntos = !mundo;
   // Gancho de leitura para os testes de navegador (não muda nada): só fora do
   // build de produção (npm run dev, ou o build em modo "teste" dos testes).
   if (import.meta.env.MODE !== "production") window.__mundo = {
@@ -274,6 +276,7 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     fonte: (id) => mundo?.fonteDe(id) ?? null,
     anel: () => mundo?.anel() ?? null,
     quadros: () => mundo?.quadros() ?? null,
+    modelosProntos: () => modelosProntos,
   };
 
   if (mundo) {
@@ -286,7 +289,8 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
         aoPronto({ em3d: true });
       });
     });
-    lerManifesto().then(async (manifesto) => {
+    lerManifesto()
+      .then(async (manifesto) => {
       const disponiveis = arquivosDoManifesto(manifesto);
       if (disponiveis.size === 0) return;
       const { criarCarregador, montarConteudo } = await import("./cena/modelos.js");
@@ -296,7 +300,11 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
         return resposta.arrayBuffer();
       });
       await mundo?.usarModelos((grupo, encaixe, nivel, niveis) => montarConteudo(grupo, encaixe, nivel, { disponiveis, carregar, niveis }));
-    }).catch((erro) => console.warn("Mundo: os modelos GLB não entraram; ficam as formas simples.", erro));
+      })
+      .catch((erro) => console.warn("Mundo: os modelos GLB não entraram; ficam as formas simples.", erro))
+      .finally(() => {
+        modelosProntos = true;
+      });
   } else {
     requestAnimationFrame(() => {
       posicionarTudo();

@@ -26,13 +26,26 @@ const TAMANHOS = [
 ];
 
 const caixa = (pagina, seletor) => pagina.locator(seletor).first().boundingBox();
-/** Centro de um encaixe projetado na tela. */
-// A geladeira fica no canto, colada na parede da direita, que esconde o meio dela: toca-se perto do topo.
-const ALTURA_DO_TOQUE = { "movel-geladeira": 0.9 };
-const projetarCentro = (pagina, id) => {
+/**
+ * Pontos de um encaixe, do centro para as bordas: um móvel ou uma janela pode
+ * ter o centro atrás de outro móvel ou de uma parede, e o toque vale num ponto visível dele.
+ */
+function pontosDoEncaixe(id) {
   const { pos, tamanho } = encaixePorId(id);
-  return pagina.evaluate((ponto) => window.__mundo.projetar(ponto), [pos[0], pos[1] + tamanho[1] * (ALTURA_DO_TOQUE[id] ?? 0.5), pos[2]]);
-};
+  const desvios = [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]];
+  return [0.5, 0.8, 0.25].flatMap((altura) => desvios.map(([dx, dz]) => [pos[0] + dx * tamanho[0], pos[1] + tamanho[1] * altura, pos[2] + dz * tamanho[2]]));
+}
+/** Toca pontos do encaixe até um abrir o balão esperado; devolve o ponto da tela (ou null). */
+async function tocarNoEncaixe(pagina, alvo, esperado, tocar = (p) => pagina.mouse.click(p.x, p.y)) {
+  for (const ponto of pontosDoEncaixe(alvo)) {
+    const p = await pagina.evaluate((x) => window.__mundo.projetar(x), ponto);
+    await tocar(p);
+    const balao = await pagina.evaluate(() => window.__mundo.estado().balao);
+    if (balao?.objeto === esperado.objeto && (!esperado.alvo || balao.alvo === esperado.alvo)) return p;
+    if (balao) await pagina.keyboard.press("Escape");
+  }
+  return null;
+}
 /** Toque curto direto no canvas, mesmo com algo por cima. */
 const tocarNoCanvas = (pagina, { x, y }) =>
   pagina.locator("canvas").evaluate((canvas, { x, y }) => {
@@ -189,8 +202,7 @@ describe("mundo na página", { timeout: 90_000 }, () => {
       ["movel-geladeira", "geladeira"],
       ["movel-fogao", "fogao"],
     ]) {
-      const p = await projetarCentro(pagina, alvo);
-      await pagina.mouse.click(p.x, p.y);
+      expect(await tocarNoEncaixe(pagina, alvo, { objeto, alvo }), alvo).not.toBe(null);
       expect(await pagina.evaluate(() => window.__mundo.estado().balao), alvo).toEqual({ objeto, alvo });
       await pagina.keyboard.press("Escape");
     }
@@ -241,9 +253,9 @@ describe("mundo na página", { timeout: 90_000 }, () => {
   it("o urgente pausa: com o mesmo toque que abre o fogão, nada abre; avançar não anda; Esc não fecha", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
     await pagina.waitForFunction(() => window.__mundo.fonte("movel-fogao") !== "forma-simples");
-    const p = await projetarCentro(pagina, "movel-fogao");
-    // Controle positivo: sem pausa, o toque no canvas abre o fogão.
-    await tocarNoCanvas(pagina, p);
+    // Controle positivo: sem pausa, o toque no canvas (num ponto visível do fogão) abre o fogão.
+    const p = await tocarNoEncaixe(pagina, "movel-fogao", { objeto: "fogao" }, (ponto) => tocarNoCanvas(pagina, ponto));
+    expect(p).not.toBe(null);
     expect(await pagina.evaluate(() => window.__mundo.estado().balao?.objeto)).toBe("fogao");
     await pagina.keyboard.press("Escape");
     await pagina.getByRole("button", { name: /Avançar semana/ }).click();
@@ -535,8 +547,7 @@ describe("GLB do Modelar no mundo", { timeout: 90_000 }, () => {
 
   it("depois de melhorar um módulo da cerca, o anel continua nele", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
-    const p = await projetarCentro(pagina, "cerca-direita-x2-m3p5");
-    await pagina.mouse.click(p.x, p.y);
+    expect(await tocarNoEncaixe(pagina, "cerca-direita-x2-m3p5", { objeto: "cerca", alvo: "cerca-direita-x2-m3p5" })).not.toBe(null);
     expect(await pagina.evaluate(() => window.__mundo.estado().balao)).toEqual({ objeto: "cerca", alvo: "cerca-direita-x2-m3p5" });
     const { pos } = encaixePorId("cerca-direita-x2-m3p5");
     const perto = (anel) => Math.hypot(anel.x - pos[0], anel.z - pos[2]) < 0.01;

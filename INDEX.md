@@ -36,7 +36,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 |---|---|
 | `index.html` | Entrada do Vite |
 | `src/main.js` | Inicia a página: confere o WebGL 2, baixa o 3D só quando dá e abre o mundo ou a planta |
-| `public/modelos/` | GLB do nos-modelar (commit `46121a4`), o manifesto da entrega, o `terceiros.json` (origem, licença e sha256) e o `LICENSE` (gates `verificar:modelos` e `verificar:licencas`) |
+| `public/modelos/` | GLB do nos-modelar (commit `cdd7a83`), o manifesto da entrega, o `terceiros.json` (origem, licença e sha256) e o `LICENSE` (gates `verificar:modelos` e `verificar:licencas`) |
 
 ## Documentação
 

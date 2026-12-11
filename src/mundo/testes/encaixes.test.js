@@ -83,7 +83,7 @@ describe("encaixes da cena de referência", () => {
   });
 });
 
-describe("cena n1 do Modelar (rascunho/jogo 46121a4)", () => {
+describe("cena n1 do Modelar (rascunho/jogo cdd7a83)", () => {
   it("usa o terreno n1 de lotes.jogador (12 por 14 m) e a casa n1, com tudo do lote dentro dele", () => {
     expect(LOTES.jogador.n1.x).toEqual([-10, 2]);
     expect(LOTES.jogador.n1.z).toEqual([-6, 8]);
@@ -99,14 +99,21 @@ describe("cena n1 do Modelar (rascunho/jogo 46121a4)", () => {
     }
   });
 
-  it("o sofá é o de verdade (sofa-n1.glb, 2 por 0,9 m) e há TV, cozinha e banheiro", () => {
-    expect(encaixePorId("movel-sofa")).toMatchObject({ peca: "sofa-n1.glb", rotY: 270, tamanho: [2, 0.8, 0.91] });
+  it("a tampa do vão da ala (2,2 m, mais alta que a parede baixa) some com a fachada, para não esconder o fogão", () => {
+    const tampa = encaixePorId("casa-tampa");
+    expect(tampa.tamanho[1]).toBeGreaterThan(encaixePorId("fachada").pos[1]);
+    expect(tampa.someCom).toBe("fachada");
+    expect(encaixePorId("janela-3").someCom).toBe("fachada");
+  });
+
+  it("o sofá é o de verdade (sofa-n1.glb, dois lugares, 1,93 por 1,02 m) e há TV, cozinha e banheiro, sem porta no banheiro", () => {
+    expect(encaixePorId("movel-sofa")).toMatchObject({ peca: "sofa-n1.glb", rotY: 270, tamanho: [1.927, 0.96, 1.02] });
+    expect(encaixePorId("porta-banheiro")).toBeUndefined();
     for (const id of ["movel-tv", "movel-cozinha", "movel-banheiro"]) expect(encaixePorId(id), id).toBeDefined();
   });
 
   it.each([
     ["porta-entrada", "casa", "ancora-porta-entrada"],
-    ["porta-banheiro", "casa", "ancora-porta-banheiro"],
     ["janela-1", "casa", "ancora-janela-1"],
     ["janela-2", "casa", "ancora-janela-2"],
     ["janela-3", "fachada", "ancora-janela-3"],

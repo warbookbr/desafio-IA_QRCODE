@@ -1,5 +1,6 @@
 // Modelos 3D 1, critérios 1 (Guia de estilo) e 2 (Paleta única), na paleta v2
-// da etapa 2 (34 cores com a aspereza de cada uma).
+// da etapa 2 (36 cores com a aspereza de cada uma: 34 opacas e as duas
+// translúcidas das hortas, tela de sombreamento e plástico de estufa).
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,16 +20,25 @@ function listar(pasta) {
 }
 
 describe("paleta", () => {
-  it("tem as 34 cores da paleta v2 com nome, #RRGGBB e aspereza de 0,35 a 0,95, sem repetir nome nem cor", () => {
-    expect(paleta).toHaveLength(34);
+  it("tem as 36 cores da paleta v2 com nome, #RRGGBB e aspereza de 0,15 a 0,95, sem repetir nome nem cor", () => {
+    expect(paleta).toHaveLength(36);
     for (const { nome, cor, aspereza } of paleta) {
       expect(nome).toMatch(/^[a-z]+(-[a-z]+)*$/);
       expect(cor).toMatch(/^#[0-9A-F]{6}$/);
       expect(aspereza).toBeGreaterThanOrEqual(0.15);
       expect(aspereza).toBeLessThanOrEqual(0.95);
     }
-    expect(new Set(paleta.map((c) => c.nome)).size).toBe(34);
-    expect(new Set(paleta.map((c) => c.cor)).size).toBe(34);
+    expect(new Set(paleta.map((c) => c.nome)).size).toBe(36);
+    expect(new Set(paleta.map((c) => c.cor)).size).toBe(36);
+  });
+
+  it("só a tela de sombreamento e o plástico de estufa são translúcidos, e são os transparentes do orçamento", () => {
+    const transparentes = paleta.filter((c) => c.mistura === "transparente");
+    expect(transparentes.map((c) => [c.nome, c.opacidade])).toEqual([
+      ["tela-sombreamento", 0.55],
+      ["plastico-estufa", 0.6],
+    ]);
+    expect(orcamento.transparentes.materiais).toEqual(transparentes.map((c) => c.nome));
   });
 
   it("toda cor da paleta vai e volta de linear sem perda e é reconhecida", () => {
@@ -73,7 +83,7 @@ describe("guia de estilo (docs/frentes/modelos-3d-estilo.md)", () => {
   it("traz o estilo e o comando de exportação do nos-modelar", () => {
     expect(guia).toMatch(/MeshStandardMaterial/);
     expect(guia).toMatch(/computeVertexNormals/);
-    expect(guia).toMatch(/tela-sombrite/);
+    expect(guia).toMatch(/tela-sombreamento/);
     expect(guia).toMatch(/npm run exportar:gltf -- .*--sem-normais=quebras.*--paleta=.*paleta-v2\.json.*--manifesto=/);
   });
 });

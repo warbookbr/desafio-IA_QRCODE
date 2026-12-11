@@ -3000,22 +3000,6 @@
       ]
      },
      {
-      "rotY": 0,
-      "grupo": "casa",
-      "id": "porta-banheiro-n3",
-      "peca": "porta-n2.glb",
-      "pos": [
-       -6.8,
-       0.1,
-       -2.9
-      ],
-      "tamanho": [
-       1,
-       2.1,
-       0.2
-      ]
-     },
-     {
       "rotY": 180,
       "grupo": "casa",
       "id": "janela-1-n3",
@@ -3064,19 +3048,19 @@
       ]
      },
      {
-      "rotY": 0,
+      "rotY": 90,
       "grupo": "casa",
       "id": "movel-cama-n3",
       "peca": "cama-n2.glb",
       "pos": [
-       -6.75,
+       -6.53,
        0.1,
-       -1.1
+       -0.76
       ],
       "tamanho": [
-       1.4,
-       0.95,
-       2
+       1.68,
+       1.14,
+       2.4
       ]
      },
      {
@@ -3085,14 +3069,14 @@
       "id": "movel-mesa-n3",
       "peca": "mesa-n2.glb",
       "pos": [
-       -4.8,
+       -4.48,
        0.1,
-       -1.8
+       -0.526
       ],
       "tamanho": [
-       1.2,
-       0.824,
-       0.79
+       1.44,
+       0.989,
+       0.948
       ]
      },
      {
@@ -3101,14 +3085,14 @@
       "id": "movel-fogao-n3",
       "peca": "fogao-n2.glb",
       "pos": [
-       -3.8,
+       -1.66,
        0.1,
-       -4.5
+       -4.52
       ],
       "tamanho": [
-       0.6,
-       0.898,
-       0.586
+       0.72,
+       1.078,
+       0.703
       ]
      },
      {
@@ -3117,14 +3101,14 @@
       "id": "movel-geladeira-n3",
       "peca": "geladeira-n2.glb",
       "pos": [
-       -1.8,
+       -2.51,
        0.1,
-       -4.5
+       -4.46
       ],
       "tamanho": [
-       0.75,
-       1.7,
-       0.7
+       0.9,
+       2.04,
+       0.84
       ]
      },
      {
@@ -3133,30 +3117,30 @@
       "id": "movel-tv-n3",
       "peca": "tv-n2.glb",
       "pos": [
-       -3.4,
+       -5.283,
        0.1,
-       -2.2
+       -2.7
       ],
       "tamanho": [
-       1.2,
-       1.01,
-       0.446
+       1.44,
+       1.212,
+       0.535
       ]
      },
      {
-      "rotY": 0,
+      "rotY": 270,
       "grupo": "casa",
       "id": "movel-cozinha-n3",
       "peca": "cozinha-n2.glb",
       "pos": [
-       -2.84,
+       -1.64,
        0.1,
-       -4.5
+       -2.3
       ],
       "tamanho": [
-       1.2,
-       1.004,
-       0.616
+       1.44,
+       1.205,
+       0.739
       ]
      },
      {
@@ -3165,14 +3149,14 @@
       "id": "movel-banheiro-n3",
       "peca": "banheiro-n2.glb",
       "pos": [
-       -6.925,
+       -6.76,
        0.13,
-       -3.95
+       -3.76
       ],
       "tamanho": [
-       1.65,
-       2,
-       1.9
+       1.98,
+       2.4,
+       2.28
       ]
      },
      {
@@ -3181,14 +3165,14 @@
       "id": "movel-sofa-n3",
       "peca": "sofa-n2.glb",
       "pos": [
-       -1.7,
+       -3.56,
        0.1,
-       -2.2
+       -2.7
       ],
       "tamanho": [
-       2,
-       0.82,
-       0.9
+       2.4,
+       0.984,
+       1.08
       ]
      },
      {
@@ -3276,9 +3260,25 @@
       ]
      },
      {
-      "rotY": 41,
+      "rotY": 64,
       "grupo": "casa",
       "id": "grama-alta-3-002",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       1.722,
+       0.04,
+       -9.406
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 41,
+      "grupo": "casa",
+      "id": "grama-alta-3-003",
       "peca": "grama-alta-a.glb",
       "pos": [
        -6.218,
@@ -3294,7 +3294,7 @@
      {
       "rotY": 29,
       "grupo": "casa",
-      "id": "grama-alta-3-003",
+      "id": "grama-alta-3-004",
       "peca": "grama-alta-c.glb",
       "pos": [
        -0.304,
@@ -3310,7 +3310,7 @@
      {
       "rotY": 332,
       "grupo": "casa",
-      "id": "grama-alta-3-004",
+      "id": "grama-alta-3-005",
       "peca": "grama-alta-a.glb",
       "pos": [
        -6.4,
@@ -3326,7 +3326,7 @@
      {
       "rotY": 97,
       "grupo": "casa",
-      "id": "grama-alta-3-005",
+      "id": "grama-alta-3-006",
       "peca": "grama-alta-a.glb",
       "pos": [
        1.306,
@@ -3342,7 +3342,7 @@
      {
       "rotY": 238,
       "grupo": "casa",
-      "id": "grama-alta-3-006",
+      "id": "grama-alta-3-007",
       "peca": "grama-alta-a.glb",
       "pos": [
        -1.876,
@@ -3358,7 +3358,7 @@
      {
       "rotY": 83,
       "grupo": "casa",
-      "id": "grama-alta-3-007",
+      "id": "grama-alta-3-008",
       "peca": "grama-alta-c.glb",
       "pos": [
        -4.509,
@@ -3374,7 +3374,7 @@
      {
       "rotY": 24,
       "grupo": "casa",
-      "id": "grama-alta-3-008",
+      "id": "grama-alta-3-009",
       "peca": "grama-alta-a.glb",
       "pos": [
        -2.816,
@@ -3390,7 +3390,7 @@
      {
       "rotY": 346,
       "grupo": "casa",
-      "id": "grama-alta-3-009",
+      "id": "grama-alta-3-010",
       "peca": "grama-alta-a.glb",
       "pos": [
        3.864,
@@ -3406,7 +3406,7 @@
      {
       "rotY": 321,
       "grupo": "casa",
-      "id": "grama-alta-3-010",
+      "id": "grama-alta-3-011",
       "peca": "grama-alta-c.glb",
       "pos": [
        -5.016,
@@ -3422,7 +3422,7 @@
      {
       "rotY": 189,
       "grupo": "casa",
-      "id": "grama-alta-3-011",
+      "id": "grama-alta-3-012",
       "peca": "grama-alta-b.glb",
       "pos": [
        -1.084,
@@ -3438,7 +3438,7 @@
      {
       "rotY": 184,
       "grupo": "casa",
-      "id": "grama-alta-3-012",
+      "id": "grama-alta-3-013",
       "peca": "grama-alta-b.glb",
       "pos": [
        0.557,
@@ -3454,7 +3454,7 @@
      {
       "rotY": 259,
       "grupo": "casa",
-      "id": "grama-alta-3-013",
+      "id": "grama-alta-3-014",
       "peca": "grama-alta-a.glb",
       "pos": [
        -5.512,
@@ -3470,7 +3470,7 @@
      {
       "rotY": 206,
       "grupo": "casa",
-      "id": "grama-alta-3-014",
+      "id": "grama-alta-3-015",
       "peca": "grama-alta-a.glb",
       "pos": [
        -8.941,
@@ -3486,7 +3486,7 @@
      {
       "rotY": 145,
       "grupo": "casa",
-      "id": "grama-alta-3-015",
+      "id": "grama-alta-3-016",
       "peca": "grama-alta-a.glb",
       "pos": [
        -4.976,
@@ -3502,7 +3502,7 @@
      {
       "rotY": 196,
       "grupo": "casa",
-      "id": "grama-alta-3-016",
+      "id": "grama-alta-3-017",
       "peca": "grama-alta-c.glb",
       "pos": [
        -1.214,
@@ -3518,7 +3518,7 @@
      {
       "rotY": 35,
       "grupo": "casa",
-      "id": "grama-alta-3-017",
+      "id": "grama-alta-3-018",
       "peca": "grama-alta-b.glb",
       "pos": [
        -7.093,
@@ -3534,7 +3534,7 @@
      {
       "rotY": 96,
       "grupo": "casa",
-      "id": "grama-alta-3-018",
+      "id": "grama-alta-3-019",
       "peca": "grama-alta-a.glb",
       "pos": [
        -2.096,
@@ -3550,7 +3550,7 @@
      {
       "rotY": 2,
       "grupo": "casa",
-      "id": "grama-alta-3-019",
+      "id": "grama-alta-3-020",
       "peca": "grama-alta-a.glb",
       "pos": [
        9.085,
@@ -3566,7 +3566,7 @@
      {
       "rotY": 166,
       "grupo": "casa",
-      "id": "grama-alta-3-020",
+      "id": "grama-alta-3-021",
       "peca": "grama-alta-c.glb",
       "pos": [
        -7.781,
@@ -3582,7 +3582,7 @@
      {
       "rotY": 257,
       "grupo": "casa",
-      "id": "grama-alta-3-021",
+      "id": "grama-alta-3-022",
       "peca": "grama-alta-a.glb",
       "pos": [
        6.065,
@@ -3596,9 +3596,25 @@
       ]
      },
      {
+      "rotY": 65,
+      "grupo": "casa",
+      "id": "grama-alta-3-023",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       2.89,
+       0.04,
+       -12.488
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
       "rotY": 292,
       "grupo": "casa",
-      "id": "grama-alta-3-022",
+      "id": "grama-alta-3-024",
       "peca": "grama-alta-a.glb",
       "pos": [
        -8.471,
@@ -3614,7 +3630,7 @@
      {
       "rotY": 57,
       "grupo": "casa",
-      "id": "grama-alta-3-023",
+      "id": "grama-alta-3-025",
       "peca": "grama-alta-c.glb",
       "pos": [
        -7.856,
@@ -3630,7 +3646,7 @@
      {
       "rotY": 260,
       "grupo": "casa",
-      "id": "grama-alta-3-024",
+      "id": "grama-alta-3-026",
       "peca": "grama-alta-c.glb",
       "pos": [
        -6.459,
@@ -3646,7 +3662,7 @@
      {
       "rotY": 4,
       "grupo": "casa",
-      "id": "grama-alta-3-025",
+      "id": "grama-alta-3-027",
       "peca": "grama-alta-c.glb",
       "pos": [
        -1.656,
@@ -3662,7 +3678,7 @@
      {
       "rotY": 241,
       "grupo": "casa",
-      "id": "grama-alta-3-026",
+      "id": "grama-alta-3-028",
       "peca": "grama-alta-b.glb",
       "pos": [
        -4.408,
@@ -3678,7 +3694,7 @@
      {
       "rotY": 123,
       "grupo": "casa",
-      "id": "grama-alta-3-027",
+      "id": "grama-alta-3-029",
       "peca": "grama-alta-a.glb",
       "pos": [
        0.575,
@@ -3694,7 +3710,7 @@
      {
       "rotY": 230,
       "grupo": "casa",
-      "id": "grama-alta-3-028",
+      "id": "grama-alta-3-030",
       "peca": "grama-alta-c.glb",
       "pos": [
        8.835,
@@ -3708,9 +3724,25 @@
       ]
      },
      {
+      "rotY": 236,
+      "grupo": "casa",
+      "id": "grama-alta-3-031",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       8.463,
+       0.04,
+       -9.048
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
       "rotY": 191,
       "grupo": "casa",
-      "id": "grama-alta-3-029",
+      "id": "grama-alta-3-032",
       "peca": "grama-alta-a.glb",
       "pos": [
        6.906,
@@ -3726,7 +3758,7 @@
      {
       "rotY": 318,
       "grupo": "casa",
-      "id": "grama-alta-3-030",
+      "id": "grama-alta-3-033",
       "peca": "grama-alta-b.glb",
       "pos": [
        -3.764,
@@ -3742,7 +3774,7 @@
      {
       "rotY": 284,
       "grupo": "casa",
-      "id": "grama-alta-3-031",
+      "id": "grama-alta-3-034",
       "peca": "grama-alta-a.glb",
       "pos": [
        -4.133,
@@ -3758,7 +3790,7 @@
      {
       "rotY": 212,
       "grupo": "casa",
-      "id": "grama-alta-3-032",
+      "id": "grama-alta-3-035",
       "peca": "grama-alta-c.glb",
       "pos": [
        -0.787,
@@ -3774,7 +3806,7 @@
      {
       "rotY": 337,
       "grupo": "casa",
-      "id": "grama-alta-3-033",
+      "id": "grama-alta-3-036",
       "peca": "grama-alta-c.glb",
       "pos": [
        -0.933,
@@ -3790,7 +3822,7 @@
      {
       "rotY": 194,
       "grupo": "casa",
-      "id": "grama-alta-3-034",
+      "id": "grama-alta-3-037",
       "peca": "grama-alta-a.glb",
       "pos": [
        -5.197,
@@ -3806,7 +3838,7 @@
      {
       "rotY": 321,
       "grupo": "casa",
-      "id": "grama-alta-3-035",
+      "id": "grama-alta-3-038",
       "peca": "grama-alta-b.glb",
       "pos": [
        0.429,
@@ -3822,7 +3854,7 @@
      {
       "rotY": 81,
       "grupo": "casa",
-      "id": "grama-alta-3-036",
+      "id": "grama-alta-3-039",
       "peca": "grama-alta-b.glb",
       "pos": [
        1.158,
@@ -3836,25 +3868,25 @@
       ]
      },
      {
-      "rotY": 192,
+      "rotY": 218,
       "grupo": "casa",
-      "id": "grama-alta-3-037",
-      "peca": "grama-alta-c.glb",
+      "id": "grama-alta-3-040",
+      "peca": "grama-alta-a.glb",
       "pos": [
-       1.465,
+       1.623,
        0.04,
-       -9.772
+       -11.857
       ],
       "tamanho": [
-       0.547,
-       0.352,
-       0.579
+       0.329,
+       0.3,
+       0.395
       ]
      },
      {
       "rotY": 159,
       "grupo": "casa",
-      "id": "grama-alta-3-038",
+      "id": "grama-alta-3-041",
       "peca": "grama-alta-c.glb",
       "pos": [
        -3.331,
@@ -3870,7 +3902,7 @@
      {
       "rotY": 310,
       "grupo": "casa",
-      "id": "grama-alta-3-039",
+      "id": "grama-alta-3-042",
       "peca": "grama-alta-b.glb",
       "pos": [
        -7.155,
@@ -3886,7 +3918,7 @@
      {
       "rotY": 215,
       "grupo": "casa",
-      "id": "grama-alta-3-040",
+      "id": "grama-alta-3-043",
       "peca": "grama-alta-b.glb",
       "pos": [
        0.331,
@@ -3902,7 +3934,7 @@
      {
       "rotY": 350,
       "grupo": "casa",
-      "id": "grama-alta-3-041",
+      "id": "grama-alta-3-044",
       "peca": "grama-alta-a.glb",
       "pos": [
        -5.283,
@@ -3918,7 +3950,7 @@
      {
       "rotY": 298,
       "grupo": "casa",
-      "id": "grama-alta-3-042",
+      "id": "grama-alta-3-045",
       "peca": "grama-alta-c.glb",
       "pos": [
        0.533,
@@ -3932,54 +3964,6 @@
       ]
      },
      {
-      "rotY": 143,
-      "grupo": "casa",
-      "id": "grama-alta-3-043",
-      "peca": "grama-alta-a.glb",
-      "pos": [
-       -9.061,
-       0.04,
-       -10.26
-      ],
-      "tamanho": [
-       0.329,
-       0.3,
-       0.395
-      ]
-     },
-     {
-      "rotY": 3,
-      "grupo": "casa",
-      "id": "grama-alta-3-044",
-      "peca": "grama-alta-b.glb",
-      "pos": [
-       -2.643,
-       0.04,
-       -10.241
-      ],
-      "tamanho": [
-       0.317,
-       0.42,
-       0.319
-      ]
-     },
-     {
-      "rotY": 323,
-      "grupo": "casa",
-      "id": "grama-alta-3-045",
-      "peca": "grama-alta-b.glb",
-      "pos": [
-       -9.18,
-       0.04,
-       -8.662
-      ],
-      "tamanho": [
-       0.317,
-       0.42,
-       0.319
-      ]
-     },
-     {
       "rotY": 0,
       "grupo": "casa",
       "id": "horta",
@@ -3987,14 +3971,14 @@
       "pos": [
        5,
        0,
-       -8
+       -8.25
       ],
       "tamanho": [
-       6,
+       5,
        2.27,
-       4
+       3.5
       ],
-      "nota": "horta de 6 por 4 m sob sombrite (x 2 a 8, z -12 a -8), origem no centro da borda da frente, horta-n2"
+      "nota": "horta de 5 por 3,5 m sob tela de sombreamento (x 2,5 a 7,5, z -11,75 a -8,25), origem no centro da borda da frente, horta-n2"
      }
     ],
     "modulos_removidos": [
@@ -4023,7 +4007,6 @@
      "casa",
      "casa-tampa",
      "porta-entrada",
-     "porta-banheiro",
      "janela-1",
      "janela-2",
      "janela-3",
@@ -5840,22 +5823,6 @@
    ]
   },
   {
-   "rotY": 0,
-   "grupo": "casa",
-   "id": "porta-banheiro",
-   "peca": "porta-n1.glb",
-   "pos": [
-    -6.8,
-    0.1,
-    -2.9
-   ],
-   "tamanho": [
-    1,
-    2.1,
-    0.2
-   ]
-  },
-  {
    "rotY": 180,
    "grupo": "casa",
    "id": "janela-1",
@@ -5904,19 +5871,19 @@
    ]
   },
   {
-   "rotY": 0,
+   "rotY": 90,
    "grupo": "casa",
    "id": "movel-cama",
    "peca": "cama-n1.glb",
    "pos": [
-    -6.75,
+    -6.53,
     0.1,
-    -1.1
+    -0.76
    ],
    "tamanho": [
-    1.4,
-    0.52,
-    2
+    1.68,
+    0.624,
+    2.4
    ]
   },
   {
@@ -5925,14 +5892,14 @@
    "id": "movel-mesa",
    "peca": "mesa-n1.glb",
    "pos": [
-    -4.8,
+    -4.48,
     0.1,
-    -1.8
+    -0.526
    ],
    "tamanho": [
-    1.092,
-    0.745,
-    0.691
+    1.31,
+    0.894,
+    0.829
    ]
   },
   {
@@ -5941,14 +5908,14 @@
    "id": "movel-fogao",
    "peca": "fogao-n1.glb",
    "pos": [
-    -3.8,
+    -1.66,
     0.1,
-    -4.5
+    -4.52
    ],
    "tamanho": [
-    0.6,
-    0.876,
-    0.592
+    0.72,
+    1.051,
+    0.71
    ]
   },
   {
@@ -5957,14 +5924,14 @@
    "id": "movel-geladeira",
    "peca": "geladeira-n1.glb",
    "pos": [
-    -1.8,
+    -2.51,
     0.1,
-    -4.5
+    -4.46
    ],
    "tamanho": [
-    0.75,
-    1.45,
-    0.7
+    0.9,
+    1.74,
+    0.84
    ]
   },
   {
@@ -5973,30 +5940,30 @@
    "id": "movel-tv",
    "peca": "tv-n1.glb",
    "pos": [
-    -3.4,
+    -5.283,
     0.1,
-    -2.2
+    -2.7
    ],
    "tamanho": [
-    1.2,
-    1.05,
-    0.446
+    1.44,
+    1.26,
+    0.535
    ]
   },
   {
-   "rotY": 0,
+   "rotY": 270,
    "grupo": "casa",
    "id": "movel-cozinha",
    "peca": "cozinha-n1.glb",
    "pos": [
-    -2.84,
+    -1.64,
     0.1,
-    -4.5
+    -2.3
    ],
    "tamanho": [
-    1.2,
-    1.004,
-    0.616
+    1.44,
+    1.205,
+    0.739
    ]
   },
   {
@@ -6005,14 +5972,14 @@
    "id": "movel-banheiro",
    "peca": "banheiro-n1.glb",
    "pos": [
-    -6.925,
+    -6.76,
     0.13,
-    -3.95
+    -3.76
    ],
    "tamanho": [
-    1.65,
-    1.12,
-    1.9
+    1.98,
+    1.344,
+    2.28
    ]
   },
   {
@@ -6021,14 +5988,14 @@
    "id": "movel-sofa",
    "peca": "sofa-n1.glb",
    "pos": [
-    -1.7,
+    -3.56,
     0.1,
-    -2.2
+    -2.7
    ],
    "tamanho": [
-    2,
-    0.8,
-    0.91
+    1.927,
+    0.96,
+    1.02
    ]
   },
   {

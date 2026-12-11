@@ -12,11 +12,11 @@
 // 3. Paleta v2 (src/compartilhado/visual/paleta.json): cada material tem o nome
 //    de uma cor da paleta e a cor dessa entrada (tolerância de
 //    src/compartilhado/visual/regras/cores.js); "parede-interna" e "piso", que o
-//    jogo recolore, e os transparentes só precisam de uma cor da paleta. Com
+//    jogo recolore, só precisam de uma cor da paleta. Com
 //    COLOR_0, vale a cor final de cada vértice. Sem o atributo NORMAL: o jogo
 //    calcula as normais na carga.
-// 4. Opaco, menos os materiais transparentes do orçamento (tela de sombrite e
-//    plástico de estufa), que só podem ser BLEND.
+// 4. Opaco, menos os materiais transparentes do orçamento (tela de sombreamento e
+//    plástico de estufa, entradas translúcidas da paleta), que são sempre BLEND.
 // 5. Sem extensão do glTF, sem imagem nem textura e sem buffer externo; na
 //    pasta, só os GLB do manifesto, manifesto.json, terceiros.json, LICENSE e .gitkeep.
 // 6. O manifesto bate com o arquivo: triângulos, KB (2 casas), cores e âncoras.
@@ -103,7 +103,7 @@ function problemasDoConteudo(json, bin, orcamento) {
   const problemas = [];
   const transparentes = new Set(orcamento.transparentes?.materiais ?? []);
   const modoTransparente = orcamento.transparentes?.alphaMode ?? "BLEND";
-  const livres = new Set([...(orcamento.materiaisDeNivel ?? []), ...transparentes]);
+  const livres = new Set(orcamento.materiaisDeNivel ?? []);
   const cores = new Set();
   for (const extensao of new Set([...(json.extensionsUsed ?? []), ...(json.extensionsRequired ?? [])])) {
     if (!EXTENSOES_PERMITIDAS.has(extensao)) problemas.push(`usa a extensão ${extensao}, não permitida (o jogo carrega só glTF sem extensões)`);
@@ -127,6 +127,10 @@ function problemasDoConteudo(json, bin, orcamento) {
     const alfa = material.pbrMetallicRoughness?.baseColorFactor?.[3];
     if (typeof alfa === "number" && alfa < 1 && !podeSerTransparente) {
       problemas.push(`${nome} tem alfa ${alfa}; o estilo é opaco (alfa 1), menos ${lista}`);
+    }
+    // A tela e o plástico são translúcidos sempre: BLEND e alfa menor que 1.
+    if (podeSerTransparente && (material.alphaMode ?? "OPAQUE") === "OPAQUE") {
+      problemas.push(`${nome} é opaco; ele é sempre ${modoTransparente}, com alfa menor que 1`);
     }
   }
   const temTextura =
@@ -237,7 +241,8 @@ function problemasDaEntrada(entrada) {
 }
 
 const NIVEL = /^(.+)-n([1-3])\.glb$/;
-const doisDigitos = (v) => v.toFixed(2);
+// Sem "-0.00": um centro em -0,001 m aparece como 0.00.
+const doisDigitos = (v) => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
 const medida = ([l, f]) => `${doisDigitos(l)} × ${doisDigitos(f)} m`;
 const ponto = ([x, z]) => `(${doisDigitos(x)}; ${doisDigitos(z)})`;
 
@@ -263,6 +268,9 @@ function problemasDosNiveis(caixas, orcamento) {
       if (Math.abs(caixa.min[1]) > 0.01) problemas.push(`${arquivo}: a base está em y = ${doisDigitos(caixa.min[1])} m; a origem fica no chão (y = 0).`);
     }
     if (excecao?.origem === "livre") continue;
+    // Níveis que o guia deixa com outra pegada (o sofá n1): só a origem no chão.
+    const livres = new Set(excecao?.niveisLivres ?? []);
+    const comparados = niveis.filter(({ nivel }) => !livres.has(nivel));
     const tolerancia = excecao?.toleranciaM ?? toleranciaM;
     const pegadaDe = (c) => [c.max[0] - c.min[0], c.max[2] - c.min[2]];
     const centroDe = (c) => [(c.max[0] + c.min[0]) / 2, (c.max[2] + c.min[2]) / 2];
@@ -280,7 +288,8 @@ function problemasDosNiveis(caixas, orcamento) {
       }
       continue;
     }
-    const [primeiro, ...outros] = niveis;
+    if (comparados.length === 0) continue;
+    const [primeiro, ...outros] = comparados;
     for (const { arquivo, caixa } of outros) {
       const [pegada, referencia] = [pegadaDe(caixa), pegadaDe(primeiro.caixa)];
       if (pegada.some((v, i) => Math.abs(v - referencia[i]) > tolerancia)) {

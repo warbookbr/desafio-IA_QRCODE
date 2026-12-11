@@ -32,5 +32,7 @@
   { "nome": "azul-vivo", "cor": "#2F6BEA", "aspereza": 0.35 },
   { "nome": "branco-vivo", "cor": "#FAFAFA", "aspereza": 0.35 },
   { "nome": "cinza-cubo", "cor": "#B8BCC2", "aspereza": 0.35 },
-  { "nome": "preto-vivo", "cor": "#1E1E22", "aspereza": 0.45 }
+  { "nome": "preto-vivo", "cor": "#1E1E22", "aspereza": 0.45 },
+  { "nome": "tela-sombreamento", "cor": "#111111", "aspereza": 0.9, "metalicidade": 0, "mistura": "transparente", "opacidade": 0.55 },
+  { "nome": "plastico-estufa", "cor": "#EDEFEA", "aspereza": 0.3, "metalicidade": 0, "mistura": "transparente", "opacidade": 0.6 }
 ]

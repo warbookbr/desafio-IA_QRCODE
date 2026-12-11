@@ -1,5 +1,5 @@
 {
-  "descricao": "Dados da casa do jogador que não vêm da cena de referência: as cores por nível dos materiais que o jogo recolore (parede-interna e piso, guia v2: n1 creme, n2 branco-quente, n3 um destaque claro) e as peças que somem junto com a fachada quando a câmera olha para dentro (as presas na parte alta das paredes da frente). Os móveis, as portas e as janelas vêm da cena-referencia.json, postos pelas âncoras da casa.",
+  "descricao": "Dados da casa do jogador que não vêm da cena de referência: as cores por nível dos materiais que o jogo recolore (parede-interna e piso, guia v2: n1 creme, n2 branco-quente, n3 um destaque claro) e as peças que somem junto com a fachada quando a câmera olha para dentro (as presas na parte alta das paredes da frente, e a tampa do vão da ala, que tem 2,2 m e esconderia o fogão atrás da parede baixa). Os móveis, as portas e as janelas vêm da cena-referencia.json, postos pelas âncoras da casa.",
   "casa": "casa",
   "materiais_por_nivel": {
     "parede-interna": [
@@ -14,6 +14,7 @@
     ]
   },
   "somem_com_a_fachada": [
-    "janela-3"
+    "janela-3",
+    "casa-tampa"
   ]
 }

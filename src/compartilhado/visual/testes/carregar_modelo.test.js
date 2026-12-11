@@ -1,7 +1,7 @@
 // Modelos 3D 2, critério 6 (carregamento no guia v2): cada material vira
 // MeshStandardMaterial com a cor original, metal zero e a aspereza da paleta
 // pelo nome, sem flatShading; as normais são calculadas na carga quando o GLB
-// não as traz; os transparentes (tela de sombrite e plástico de estufa, BLEND)
+// não as traz; os transparentes (tela de sombreamento e plástico de estufa, BLEND)
 // ficam dos dois lados, sem escrever profundidade, depois dos opacos e sem
 // projetar sombra. Roda no Node.
 import { describe, expect, it, vi } from "vitest";
@@ -43,7 +43,7 @@ describe("carregamento no guia v2", () => {
   });
 
   it.each([
-    ["tela-sombrite", 0.55],
+    ["tela-sombreamento", 0.55],
     ["plastico-estufa", 0.6],
   ])("%s em BLEND: transparente, dos dois lados, sem escrever profundidade, depois dos opacos e sem projetar sombra", async (nome, alfa) => {
     const glb = criarGlb({
