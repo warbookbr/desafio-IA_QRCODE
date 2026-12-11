@@ -34,7 +34,8 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | `cena/formas_patio.js` | Grama, cerca (três níveis), portão, canteiros, carro, árvore, arbusto, calçada e rua |
 | `cena/formas_terreno.js` | Placa de grama, tufo de grama alta, terreno baldio, caminho com curva e portão de carro |
 | `cena/formas_vizinhos.js` | Vizinha simples e os dois sobrados chiques |
-| `cena/modelos.js` | Troca da forma simples pelo GLB do Modelar (lido por `compartilhado/visual/cena/carregar_modelo.js`), só no nível em uso |
+| `cena/modelos.js` | Troca da forma simples pelo GLB do Modelar (lido por `compartilhado/visual/cena/carregar_modelo.js`), só no nível em uso; o cache lê cada arquivo uma vez, lembra a falha até a próxima troca de nível e solta o arquivo (geometria inclusive) quando nenhum encaixe o usa |
+| `cena/montagem.js` | Montagem dos encaixes: a fila de carga no nível atual de cada um (pula o que já tem pedido em voo), as trocas de nível e o destruir que cancela a fila e descarta o cache |
 | `cena/iluminacao.js` | Luz das pranchas aplicada: os nomes de `regras/luz.js` viram as constantes do Three.js no renderizador (saída, tom, exposição, sombra), o hemisfério, o sol e a intensidade do ambiente |
 | `cena/mundo3d.js` | O mundo em Three.js: renderizador, luz e ambiente das pranchas (`regras/luz.js`), encaixes, carga aos poucos, destaque, telhado que some, toque e desenho sob demanda |
 | `cena/controle_camera.js` | Arrastar, pinça, roda do mouse e setas do teclado ligados à câmera de `regras/camera.js` |

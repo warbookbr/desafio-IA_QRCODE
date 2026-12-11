@@ -58,7 +58,7 @@ Trocar as formas simples do mundo pelas peças do guia de estilo v2 do Modelar (
 | 3 | `tests/unidade/verificar_modelos_v2.test.js` (orçamento por tipo, casa por nível) |
 | 4 | `tests/unidade/verificar_modelos_v2.test.js` (níveis) |
 | 5 | `tests/unidade/verificar_modelos_v2.test.js` (pior caso, total e cena n1), `tests/unidade/verificar_peso.test.js` |
-| 6 | `src/mundo/testes/carga.test.js`, `src/compartilhado/visual/testes/carregar_modelo.test.js`, `src/mundo/testes/modelos.test.js` |
+| 6 | `src/mundo/testes/carga.test.js`, `src/mundo/testes/montagem.test.js` (fila contra a troca de nível, cache, falha lembrada, destruir), `src/compartilhado/visual/testes/carregar_modelo.test.js`, `src/mundo/testes/modelos.test.js` |
 | 7 | `src/mundo/testes/luz.test.js`; captura lado a lado (verificação visual) |
 | 8 | `src/mundo/testes/encaixes.test.js` ("cena n1") |
 | 9 | `src/mundo/testes/encaixes.test.js` ("terrenos n2 e n3") |

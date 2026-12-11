@@ -140,7 +140,8 @@ describe("troca pelo GLB: pedidos, descarte e conferências", () => {
     aviso.mockRestore();
   });
 
-  it("se a busca falha, o arquivo pode ser pedido de novo", async () => {
+  // Revisão do PR #24, achado 8: um pedido por arquivo enquanto a falha é lembrada.
+  it("se a busca falha, a falha fica lembrada (sem novo pedido) até esquecerFalhas, e aí o arquivo é pedido de novo", async () => {
     let vezes = 0;
     const carregar = criarCarregador(async () => {
       vezes += 1;
@@ -148,6 +149,42 @@ describe("troca pelo GLB: pedidos, descarte e conferências", () => {
       return glbFalso("madeira");
     });
     await expect(carregar("carro-n1.glb")).rejects.toThrow("rede");
+    await expect(carregar("carro-n1.glb")).rejects.toThrow("rede");
+    expect(vezes).toBe(1);
+    carregar.esquecerFalhas();
     await expect(carregar("carro-n1.glb")).resolves.toBeDefined();
+    expect(vezes).toBe(2);
+  });
+
+  // Revisão do PR #24, achado 7: o cache solta o arquivo quando o último encaixe larga dele.
+  it("o arquivo sai do cache, com a geometria descartada, quando o último encaixe que o usa troca de arquivo", async () => {
+    const { carregar, disponiveis } = preparar();
+    const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const [a, b] = ["cerca-fundo-m9p5-zm6", "cerca-fundo-m8p5-zm6"].map((id) => [encaixePorId(id), criarEncaixe(encaixePorId(id), 2)]);
+    await montarConteudo(a[1], a[0], 2, { disponiveis, carregar });
+    await montarConteudo(b[1], b[0], 2, { disponiveis, carregar });
+    const geometria = malhas(a[1])[0].geometry;
+    const descartada = vi.fn();
+    geometria.addEventListener("dispose", descartada);
+    await montarConteudo(a[1], a[0], 1, { disponiveis, carregar });
+    expect(carregar.emCache()).toEqual(["cerca-n2.glb"]);
+    expect(descartada).not.toHaveBeenCalled();
+    await montarConteudo(b[1], b[0], 1, { disponiveis, carregar });
+    expect(carregar.emCache()).toEqual([]);
+    expect(descartada).toHaveBeenCalled();
+    aviso.mockRestore();
+  });
+
+  it("descartarTudo esvazia o cache, descarta as geometrias e recusa pedidos novos", async () => {
+    const { carregar, buscar } = preparar();
+    const modelo = await carregar("carro-n1.glb");
+    const descartada = vi.fn();
+    malhas(modelo)[0].geometry.addEventListener("dispose", descartada);
+    carregar.descartarTudo();
+    await Promise.resolve();
+    expect(descartada).toHaveBeenCalled();
+    expect(carregar.emCache()).toEqual([]);
+    await expect(carregar("carro-n1.glb")).rejects.toThrow(/descartado/);
+    expect(buscar).toHaveBeenCalledTimes(1);
   });
 });

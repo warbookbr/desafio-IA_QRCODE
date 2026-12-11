@@ -7,12 +7,12 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { CAMPO_VERTICAL, aproximar, centralizar, criarCamera, interiorVisivel, passo, posicaoDaCamera, projetarNaTela, reajustar, viajar } from "../regras/camera.js";
 import { pulso } from "../regras/destaque.js";
 import { ENCAIXES, encaixePorId } from "../regras/encaixes.js";
-import { montarAosPoucos, ordemDeCarga } from "../regras/carga.js";
 import { LUZ, direcaoDoSol } from "../regras/luz.js";
 import { configurarRenderizador, montarLuz } from "./iluminacao.js";
 import { ALVOS_DE_MATERIAL, objetoDoAlvo, objetoPorId } from "../regras/objetos.js";
 import { cor } from "../regras/paleta.js";
-import { criarEncaixe, criarForma } from "./formas.js";
+import { criarEncaixe } from "./formas.js";
+import { criarMontagem } from "./montagem.js";
 import { descartar, descartarMaterial } from "./descarte.js";
 import { nomeDoRenderizador } from "../../compartilhado/cena/suporte_webgl.js";
 import { qualidade, renderizadorDeSoftware } from "../regras/qualidade.js";
@@ -101,8 +101,6 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   let quadrosDeTransicao = 0;
   let viagem = null;
   let inicioDoPulso = 0;
-  let modelos = null;
-  let niveisAtuais = {};
 
   function medir() {
     tela = { largura: container.clientWidth || window.innerWidth, altura: container.clientHeight || window.innerHeight, reserva: reserva() };
@@ -242,50 +240,32 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
     return true;
   }
 
-  async function remontar(id, nivel) {
-    const encaixe = encaixePorId(id);
-    const grupo = grupos.get(id);
-    if (modelos) {
-      // Um pedido mais novo no mesmo encaixe passou na frente: este não muda nada.
-      if ((await modelos(grupo, encaixe, nivel, niveisAtuais)) === null || destruido) return;
-    } else {
-      for (const antigo of [...grupo.children]) {
-        grupo.remove(antigo);
-        descartar(antigo);
-      }
-      grupo.add(criarForma(encaixe, nivel, niveisAtuais));
-      grupo.userData.nivel = nivel;
-    }
-    if (SOMEM_COM_O_TELHADO.has(id)) materiaisProprios(id);
-    if (foco) destacar(foco, focoAlvo);
-    aplicarTelhado();
-    sujo = true;
-  }
+  // Fila de carga e trocas de nível (cena/montagem.js); depois de cada remontagem, materiais, destaque e telhado.
+  const montagem = criarMontagem({
+    encaixes: ENCAIXES,
+    grupos,
+    aoRemontar(id) {
+      if (destruido) return;
+      if (SOMEM_COM_O_TELHADO.has(id)) materiaisProprios(id);
+      if (foco) destacar(foco, focoAlvo);
+      aplicarTelhado();
+      sujo = true;
+    },
+  });
 
   /** Aplica os níveis: remonta os encaixes que mudaram e recolore os materiais da casa. */
   function definirNiveis(niveis) {
-    const antes = niveisAtuais;
-    niveisAtuais = { ...niveis };
-    const tarefas = [];
-    for (const [alvo, nivel] of Object.entries(niveis)) {
-      if (antes[alvo] === nivel) continue;
-      if (ALVOS_DE_MATERIAL.includes(alvo)) continue;
-      if (grupos.has(alvo) && (grupos.get(alvo).userData.nivel !== nivel || modelos)) tarefas.push(remontar(alvo, nivel));
-    }
+    const tarefas = montagem.definirNiveis(niveis);
     const [focoAntes, alvoAntes] = [foco, focoAlvo];
     limparDestaque();
-    aplicarNiveisDeMaterial(grupos.get("casa"), niveisAtuais);
+    aplicarNiveisDeMaterial(grupos.get("casa"), montagem.niveis());
     if (focoAntes) destacar(focoAntes, alvoAntes);
     sujo = true;
-    return Promise.all(tarefas);
+    return tarefas;
   }
 
-  /** Liga os GLB do manifesto: `montar(grupo, encaixe, nivel, niveis)` vem de cena/modelos.js. */
-  async function usarModelos(montador) {
-    modelos = montador;
-    // A casa primeiro, depois o resto aos poucos (até 4 pedidos ao mesmo tempo), cada um no nível em uso.
-    await montarAosPoucos(ordemDeCarga(ENCAIXES), (e) => remontar(e.id, grupos.get(e.id).userData.nivel ?? e.nivel ?? 1));
-  }
+  /** Liga os GLB: `montador` vem de criarMontador (cena/modelos.js). */
+  const usarModelos = (montador) => montagem.usarModelos(montador);
 
   let ultimo = performance.now();
   let primeiroQuadro = null;
@@ -339,6 +319,8 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   function destruir() {
     if (destruido) return;
     destruido = true;
+    // A fila para e o cache dos GLB volta da GPU (as geometrias guardadas não são da cena).
+    montagem.destruir();
     renderizador.setAnimationLoop(null);
     window.removeEventListener("resize", aoRedimensionar);
     renderizador.domElement.removeEventListener("webglcontextlost", aoPerder);

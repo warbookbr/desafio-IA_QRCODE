@@ -53,6 +53,24 @@ describe("montar aos poucos", () => {
     expect(feitos).toEqual(itens);
   });
 
+  it("com parar() verdadeiro, nenhuma tarefa nova começa (as que já começaram terminam)", async () => {
+    let parado = false;
+    const comecados = [];
+    const feitos = await montarAosPoucos(
+      Array.from({ length: 10 }, (_, i) => i),
+      async (item) => {
+        comecados.push(item);
+        if (item === 1) parado = true;
+        await new Promise((r) => setTimeout(r, 1));
+        return item;
+      },
+      { parar: () => parado },
+    );
+    // O item 1 pede para parar ao começar: os trabalhadores seguintes já não pegam nada.
+    expect(comecados).toEqual([0, 1]);
+    expect(feitos).toEqual([0, 1, ...new Array(8).fill(null)]);
+  });
+
   it("uma tarefa que falha não para as outras", async () => {
     const feitos = await montarAosPoucos([1, 2, 3], async (n) => {
       if (n === 2) throw new Error("falhou");

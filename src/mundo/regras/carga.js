@@ -27,13 +27,14 @@ export function ordemDeCarga(encaixes) {
 
 /**
  * Roda `tarefa(item)` para cada item, na ordem, com no máximo `limite` ao
- * mesmo tempo. Devolve os resultados na ordem dos itens (null para a que falhou).
+ * mesmo tempo. Devolve os resultados na ordem dos itens (null para a que
+ * falhou ou não começou). Com `parar()` verdadeiro, nenhuma tarefa nova começa.
  */
-export async function montarAosPoucos(itens, tarefa, { limite = LIMITE_DE_PEDIDOS } = {}) {
+export async function montarAosPoucos(itens, tarefa, { limite = LIMITE_DE_PEDIDOS, parar = () => false } = {}) {
   const resultados = new Array(itens.length).fill(null);
   let proximo = 0;
   const trabalhador = async () => {
-    while (proximo < itens.length) {
+    while (proximo < itens.length && !parar()) {
       const indice = proximo;
       proximo += 1;
       try {

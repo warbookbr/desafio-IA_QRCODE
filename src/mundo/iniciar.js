@@ -284,13 +284,13 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     Promise.resolve(MODELOS_DO_JOGO)
       .then(async (disponiveis) => {
       if (disponiveis.size === 0) return;
-      const { criarCarregador, montarConteudo } = await import("./cena/modelos.js");
-      const carregar = criarCarregador(async (arquivo) => {
+      const { criarMontador } = await import("./cena/modelos.js");
+      const buscar = async (arquivo) => {
         const resposta = await fetch(`${import.meta.env.BASE_URL}modelos/${arquivo}`);
         if (!resposta.ok) throw new Error(`${arquivo}: HTTP ${resposta.status}`);
         return resposta.arrayBuffer();
-      });
-      await mundo?.usarModelos((grupo, encaixe, nivel, niveis) => montarConteudo(grupo, encaixe, nivel, { disponiveis, carregar, niveis }));
+      };
+      await mundo?.usarModelos(criarMontador({ disponiveis, buscar }));
       })
       .catch((erro) => console.warn("Mundo: os modelos GLB não entraram; ficam as formas simples.", erro))
       .finally(() => {
