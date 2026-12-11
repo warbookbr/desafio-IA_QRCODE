@@ -1,0 +1,1244 @@
+{
+  "versao": 1,
+  "dataReferencia": "2026-12",
+  "bens": [
+    {
+      "id": "carro",
+      "nome": "Carro",
+      "grupo": "veiculo",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Carro popular antigo",
+          "aquisicao": "compra",
+          "precoCentavos": 1600000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: carro popular de uns 15 anos, com a documentação em dia, pela média dos anúncios de usados (de R$ 14.000 a R$ 18.000)."
+          }
+        },
+        {
+          "nivel": 2,
+          "nome": "Carro popular seminovo",
+          "aquisicao": "compra",
+          "precoCentavos": 2200000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: troca: dá o carro antigo (R$ 16.000) e paga a diferença para um popular de uns 5 anos (perto de R$ 38.000)."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Carro popular quase novo",
+          "aquisicao": "compra",
+          "precoCentavos": 2400000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: troca: dá o seminovo (R$ 38.000) e paga a diferença para um popular de uns 2 anos (perto de R$ 62.000), sem chegar ao carro das vizinhas de alto padrão."
+          }
+        }
+      ],
+      "servicos": [
+        {
+          "id": "revisao",
+          "nome": "Revisão",
+          "precoCentavos": 32000,
+          "por": "vez",
+          "escala": "tabela",
+          "natureza": "servico_agendado",
+          "fixoDoMes": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: troca de óleo e filtros, alinhamento e mão de obra numa oficina de bairro; o mesmo valor do balão do carro no protótipo do mundo."
+          }
+        },
+        {
+          "id": "conserto",
+          "nome": "Conserto no mecânico",
+          "precoCentavos": 65000,
+          "por": "vez",
+          "escala": "imprevisto",
+          "natureza": "mao_de_obra_urgente",
+          "fixoDoMes": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: peça e mão de obra de um conserto comum de carro antigo (bateria, motor de arranque ou parte da embreagem) em oficina de bairro; o valor do evento do protótipo do mundo."
+          }
+        },
+        {
+          "id": "conserto_barato",
+          "nome": "Conserto no mecânico mais barato",
+          "precoCentavos": 35000,
+          "por": "vez",
+          "escala": "imprevisto",
+          "natureza": "mao_de_obra_urgente",
+          "fixoDoMes": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: o mesmo conserto com peça usada e sem garantia; o valor do evento do protótipo do mundo."
+          }
+        },
+        {
+          "id": "pneu",
+          "nome": "Pneu novo",
+          "precoCentavos": 38000,
+          "por": "vez",
+          "escala": "tabela",
+          "natureza": "peca",
+          "fixoDoMes": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: um pneu aro 14 de entrada, montado e balanceado na loja de pneus (peça com a montagem da loja, preço de tabela)."
+          }
+        },
+        {
+          "id": "freio",
+          "nome": "Pastilhas de freio",
+          "precoCentavos": 25000,
+          "por": "vez",
+          "escala": "tabela",
+          "natureza": "peca",
+          "fixoDoMes": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: jogo de pastilhas dianteiras, trocado na loja de autopeças com a montagem (peça, preço de tabela)."
+          }
+        },
+        {
+          "id": "combustivel",
+          "nome": "Combustível do mês",
+          "precoCentavos": 20000,
+          "por": "mes",
+          "escala": "tabela",
+          "natureza": "transporte",
+          "fixoDoMes": true,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: uns 440 km por mês, a ida e a volta do trabalho em 22 dias, a 13 km por litro e R$ 6,00 o litro (34 litros, R$ 203): R$ 200 por mês, R$ 50 por semana. Quem tem carro paga o combustível no lugar da conta de transporte do núcleo (44 passagens de R$ 5,00, R$ 220), e os dois nunca somam; o carro parado não gasta combustível (campos substitui e parado)."
+          }
+        },
+        {
+          "id": "documentos",
+          "nome": "IPVA e licenciamento no mês",
+          "precoCentavos": 5000,
+          "por": "mes",
+          "escala": "tabela",
+          "natureza": "documentos",
+          "fixoDoMes": true,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: IPVA de 3% sobre o carro popular antigo de R$ 16.000 (R$ 480 por ano) e o licenciamento (uns R$ 120 por ano): R$ 600 por ano, R$ 50 por mês; continuam com o carro parado."
+          }
+        },
+        {
+          "id": "seguro",
+          "nome": "Seguro do carro no mês",
+          "precoCentavos": 15000,
+          "por": "mes",
+          "escala": "tabela",
+          "natureza": "servico_agendado",
+          "fixoDoMes": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: seguro de um carro popular antigo, uns R$ 1.800 por ano (R$ 150 por mês); não é obrigatório: fica fora das contas fixas, para o núcleo 6 oferecer como escolha."
+          }
+        }
+      ],
+      "substitui": "Transporte",
+      "parado": {
+        "semServicos": [
+          "combustivel"
+        ]
+      }
+    },
+    {
+      "id": "cortador_de_grama",
+      "nome": "Cortador de grama",
+      "grupo": "equipamento",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Cortador elétrico simples",
+          "aquisicao": "compra",
+          "precoCentavos": 45000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: cortador elétrico de entrada, de uns 1.000 W, para gramado pequeno."
+          }
+        },
+        {
+          "nivel": 2,
+          "nome": "Cortador elétrico com coletor",
+          "aquisicao": "compra",
+          "precoCentavos": 90000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: cortador elétrico de uns 1.800 W com coletor de grama."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Cortador a gasolina",
+          "aquisicao": "compra",
+          "precoCentavos": 180000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: cortador a gasolina de entrada, que dá conta do terreno maior e do gramado dos vizinhos."
+          }
+        }
+      ],
+      "servicos": [
+        {
+          "id": "afiar",
+          "nome": "Afiar a lâmina",
+          "precoCentavos": 4000,
+          "por": "vez",
+          "escala": "tabela",
+          "natureza": "servico_agendado",
+          "fixoDoMes": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: afiação da lâmina numa serralheria de bairro."
+          }
+        }
+      ],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "maquina_de_lavar",
+      "nome": "Máquina de lavar",
+      "grupo": "eletrodomestico",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Tanquinho",
+          "aquisicao": "compra",
+          "precoCentavos": 60000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: lavadora semiautomática (tanquinho) de uns 10 kg."
+          }
+        },
+        {
+          "nivel": 2,
+          "nome": "Máquina automática",
+          "aquisicao": "compra",
+          "precoCentavos": 210000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: lavadora automática de 12 kg, modelo de entrada."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Lava e seca",
+          "aquisicao": "compra",
+          "precoCentavos": 380000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: lava e seca de 11 kg, modelo de entrada."
+          }
+        }
+      ],
+      "servicos": [
+        {
+          "id": "conserto",
+          "nome": "Conserto da máquina",
+          "precoCentavos": 22000,
+          "por": "vez",
+          "escala": "imprevisto",
+          "natureza": "mao_de_obra_urgente",
+          "fixoDoMes": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: visita do técnico e troca de uma peça comum (bomba de água ou atuador do freio)."
+          }
+        }
+      ],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "terreno",
+      "nome": "Terreno",
+      "grupo": "obra",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Terreno de 12 × 14 m",
+          "aquisicao": "inicial",
+          "precoCentavos": 0,
+          "requer": [],
+          "origem": null
+        },
+        {
+          "nivel": 2,
+          "nome": "Expansão para o lado (20 × 14 m)",
+          "aquisicao": "compra",
+          "precoCentavos": 1800000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: compra da faixa de 8 × 14 m (112 m²) do lote vizinho, na periferia, a uns R$ 140 o m² (R$ 15.680), mais escritura, registro e o muro novo (perto de R$ 2.300)."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Expansão para trás (20 × 22 m)",
+          "aquisicao": "compra",
+          "precoCentavos": 2500000,
+          "requer": [
+            {
+              "bem": "terreno",
+              "nivel": 2
+            }
+          ],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: compra da faixa de 20 × 8 m (160 m²) do fundo, a uns R$ 140 o m² (R$ 22.400), mais escritura, registro e muro (perto de R$ 2.600)."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "garagem",
+      "nome": "Garagem",
+      "grupo": "obra",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Garagem coberta",
+          "aquisicao": "compra",
+          "precoCentavos": 600000,
+          "requer": [
+            {
+              "bem": "terreno",
+              "nivel": 2
+            }
+          ],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: piso de cimento e cobertura de telha sobre estrutura de madeira, uns 24 m², com material de entrada e pedreiro por empreitada."
+          }
+        },
+        {
+          "nivel": 2,
+          "nome": "Garagem fechada",
+          "aquisicao": "compra",
+          "precoCentavos": 500000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: paredes de bloco nos três lados e portão de correr simples."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Garagem acabada",
+          "aquisicao": "compra",
+          "precoCentavos": 450000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: reboco, pintura, piso cerâmico, luz e prateleiras."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "arvore",
+      "nome": "Árvore",
+      "grupo": "patio",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Árvore jovem",
+          "aquisicao": "automatico",
+          "precoCentavos": 0,
+          "requer": [
+            {
+              "bem": "terreno",
+              "nivel": 2
+            }
+          ],
+          "origem": null
+        },
+        {
+          "nivel": 2,
+          "nome": "Árvore crescida",
+          "aquisicao": "automatico",
+          "precoCentavos": 0,
+          "requer": [
+            {
+              "bem": "terreno",
+              "nivel": 3
+            }
+          ],
+          "origem": null
+        },
+        {
+          "nivel": 3,
+          "nome": "Árvore com canteiro e banco",
+          "aquisicao": "compra",
+          "precoCentavos": 120000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: poda feita por jardineiro, canteiro de pedras em volta e um banco de madeira."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "horta",
+      "nome": "Horta",
+      "grupo": "patio",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Canteiros (4 × 3 m)",
+          "aquisicao": "compra",
+          "precoCentavos": 60000,
+          "requer": [
+            {
+              "bem": "terreno",
+              "nivel": 3
+            }
+          ],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: tábuas para os canteiros, terra preparada, adubo, mudas e regador."
+          }
+        },
+        {
+          "nivel": 2,
+          "nome": "Horta com tela de sombreamento (5 × 3,5 m)",
+          "aquisicao": "compra",
+          "precoCentavos": 130000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: mais canteiros, estrutura de madeira e tela de sombreamento de uns 18 m² (decisão 003: a horta do quintal de 5 × 3,5 m)."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Estufa (8 × 5 m)",
+          "aquisicao": "compra",
+          "precoCentavos": 450000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: estufa simples de 40 m² com estrutura de madeira tratada, plástico agrícola e irrigação por gotejamento."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "ala_quarto_e_sala",
+      "nome": "Ala de quarto e sala",
+      "grupo": "comodo",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Ala no tijolo",
+          "aquisicao": "compra",
+          "precoCentavos": 3600000,
+          "requer": [
+            {
+              "bem": "terreno",
+              "nivel": 2
+            }
+          ],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: construção de uns 30 m² (um quarto e uma sala) com fundação, paredes, laje e telhado, a uns R$ 1.200 o m² com material de entrada e pedreiro por empreitada, ainda sem acabamento."
+          }
+        },
+        {
+          "nivel": 2,
+          "nome": "Ala com acabamento",
+          "aquisicao": "compra",
+          "precoCentavos": 1200000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: reboco, piso cerâmico, pintura, portas, janelas e a instalação elétrica dos 30 m²."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Ala completa",
+          "aquisicao": "compra",
+          "precoCentavos": 900000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: forro, iluminação melhor, porcelanato na sala e armário embutido no quarto."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "banheiro",
+      "nome": "Banheiro",
+      "grupo": "comodo",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Banheiro antigo",
+          "aquisicao": "inicial",
+          "precoCentavos": 0,
+          "requer": [],
+          "origem": null
+        },
+        {
+          "nivel": 2,
+          "nome": "Banheiro novo com box simples",
+          "aquisicao": "compra",
+          "precoCentavos": 180000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: vaso, pia, toalheiro, porta-papel e lixeira novos, de entrada, com box de acrílico e a instalação."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Banheiro com box de vidro",
+          "aquisicao": "compra",
+          "precoCentavos": 350000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: louças e metais melhores, revestimento novo na área do chuveiro e box de vidro temperado instalado."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "cozinha",
+      "nome": "Cozinha",
+      "grupo": "comodo",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Pia e armário velhos",
+          "aquisicao": "inicial",
+          "precoCentavos": 0,
+          "requer": [],
+          "origem": null
+        },
+        {
+          "nivel": 2,
+          "nome": "Cozinha com armário de gavetas",
+          "aquisicao": "compra",
+          "precoCentavos": 220000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: armário de cozinha com gavetas, de aço ou de madeira aglomerada, e pia de inox com a instalação."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Cozinha planejada simples",
+          "aquisicao": "compra",
+          "precoCentavos": 600000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: armários sob medida de entrada, bancada de granito simples e revestimento novo na parede da pia."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "tv",
+      "nome": "TV",
+      "grupo": "eletrodomestico",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "TV usada de 32 polegadas",
+          "aquisicao": "compra",
+          "precoCentavos": 50000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: televisor usado de 32 polegadas, em anúncio do bairro; a apertada começa sem TV (decisão 003)."
+          }
+        },
+        {
+          "nivel": 2,
+          "nome": "TV de 43 polegadas",
+          "aquisicao": "compra",
+          "precoCentavos": 200000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: televisor de 43 polegadas com internet, modelo de entrada."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "TV de 55 polegadas",
+          "aquisicao": "compra",
+          "precoCentavos": 320000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: televisor de 55 polegadas com internet, modelo de entrada."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "sofa",
+      "nome": "Sofá",
+      "grupo": "movel",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Sofá usado",
+          "aquisicao": "compra",
+          "precoCentavos": 40000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: sofá de dois lugares usado, em anúncio do bairro."
+          }
+        },
+        {
+          "nivel": 2,
+          "nome": "Sofá de três lugares",
+          "aquisicao": "compra",
+          "precoCentavos": 150000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: sofá de três lugares de tecido, modelo de entrada."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Sofá retrátil",
+          "aquisicao": "compra",
+          "precoCentavos": 280000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: sofá retrátil e reclinável de três lugares, modelo intermediário."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "geladeira",
+      "nome": "Geladeira",
+      "grupo": "eletrodomestico",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Geladeira velha de uma porta",
+          "aquisicao": "compra",
+          "precoCentavos": 80000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: geladeira usada de uma porta, de uns 10 anos, em anúncio do bairro."
+          }
+        },
+        {
+          "nivel": 2,
+          "nome": "Geladeira frost-free nova",
+          "aquisicao": "compra",
+          "precoCentavos": 249900,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: o mesmo preço do catálogo da casa do núcleo (src/nucleo/regras/valores_da_casa.js): geladeira frost-free duplex de 320 a 380 litros, classe A, modelo de entrada."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Geladeira grande inverter",
+          "aquisicao": "compra",
+          "precoCentavos": 420000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: geladeira frost-free inverter de uns 450 litros, classe A, modelo intermediário."
+          }
+        }
+      ],
+      "servicos": [
+        {
+          "id": "ajuste",
+          "nome": "Ajuste do técnico",
+          "precoCentavos": 18000,
+          "por": "vez",
+          "escala": "imprevisto",
+          "natureza": "mao_de_obra_urgente",
+          "fixoDoMes": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: visita do técnico com um ajuste simples (ventilador, termostato ou borracha da porta)."
+          }
+        },
+        {
+          "id": "conserto",
+          "nome": "Conserto grande da geladeira",
+          "precoCentavos": 45000,
+          "por": "vez",
+          "escala": "imprevisto",
+          "natureza": "mao_de_obra_urgente",
+          "fixoDoMes": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: troca do compressor ou recarga do gás de uma geladeira antiga, com a mão de obra."
+          }
+        }
+      ],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "fogao",
+      "nome": "Fogão",
+      "grupo": "eletrodomestico",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Fogão usado",
+          "aquisicao": "compra",
+          "precoCentavos": 30000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: fogão de quatro bocas usado, em anúncio do bairro."
+          }
+        },
+        {
+          "nivel": 2,
+          "nome": "Fogão de 4 bocas com forno",
+          "aquisicao": "compra",
+          "precoCentavos": 89900,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: o mesmo preço do catálogo da casa do núcleo (src/nucleo/regras/valores_da_casa.js): fogão de piso de quatro bocas com forno, modelo de entrada."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Fogão de 5 bocas",
+          "aquisicao": "compra",
+          "precoCentavos": 180000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: fogão de piso de cinco bocas com acendimento automático, modelo intermediário."
+          }
+        }
+      ],
+      "servicos": [
+        {
+          "id": "mangueira",
+          "nome": "Mangueira e registro do gás",
+          "precoCentavos": 8000,
+          "por": "vez",
+          "escala": "tabela",
+          "natureza": "material",
+          "fixoDoMes": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: mangueira e registro novos, com a validade marcada, comprados na loja e trocados em casa (material)."
+          }
+        },
+        {
+          "id": "revisao",
+          "nome": "Técnico do fogão",
+          "precoCentavos": 20000,
+          "por": "vez",
+          "escala": "imprevisto",
+          "natureza": "mao_de_obra_urgente",
+          "fixoDoMes": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: visita do técnico chamado por causa do cheiro de gás, com limpeza dos queimadores, troca da mangueira e teste de vazamento."
+          }
+        }
+      ],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "cama",
+      "nome": "Cama",
+      "grupo": "movel",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Cama velha",
+          "aquisicao": "compra",
+          "precoCentavos": 35000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: cama de casal usada com colchão de espuma gasto."
+          }
+        },
+        {
+          "nivel": 2,
+          "nome": "Colchão de casal novo",
+          "aquisicao": "compra",
+          "precoCentavos": 85000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: o mesmo preço do catálogo da casa do núcleo (src/nucleo/regras/valores_da_casa.js): colchão de casal de espuma, modelo de entrada."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Cama box com colchão de molas",
+          "aquisicao": "compra",
+          "precoCentavos": 220000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: cama box de casal com colchão de molas, modelo intermediário."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "mesa",
+      "nome": "Mesa",
+      "grupo": "movel",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Mesa usada com duas cadeiras",
+          "aquisicao": "compra",
+          "precoCentavos": 20000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: mesa pequena usada com duas cadeiras, em anúncio do bairro."
+          }
+        },
+        {
+          "nivel": 2,
+          "nome": "Mesa com 4 cadeiras",
+          "aquisicao": "compra",
+          "precoCentavos": 65000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: o mesmo preço do catálogo da casa do núcleo (src/nucleo/regras/valores_da_casa.js): conjunto de mesa com quatro cadeiras, modelo de entrada."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Mesa de madeira com 6 cadeiras",
+          "aquisicao": "compra",
+          "precoCentavos": 180000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: mesa de madeira maciça com seis cadeiras, modelo intermediário."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "janelas",
+      "nome": "Janelas",
+      "grupo": "obra",
+      "precoPor": "unidade",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Janela de ferro antiga",
+          "aquisicao": "inicial",
+          "precoCentavos": 0,
+          "requer": [],
+          "origem": null
+        },
+        {
+          "nivel": 2,
+          "nome": "Janela de alumínio",
+          "aquisicao": "compra",
+          "precoCentavos": 70000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: janela de alumínio de 1,20 × 1,00 m com vidro comum, instalada, por janela."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Janela com vidro temperado e persiana",
+          "aquisicao": "compra",
+          "precoCentavos": 140000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: janela de alumínio com vidro temperado e persiana integrada, instalada, por janela."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "portas",
+      "nome": "Portas",
+      "grupo": "obra",
+      "precoPor": "unidade",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Porta velha",
+          "aquisicao": "inicial",
+          "precoCentavos": 0,
+          "requer": [],
+          "origem": null
+        },
+        {
+          "nivel": 2,
+          "nome": "Porta de madeira nova",
+          "aquisicao": "compra",
+          "precoCentavos": 50000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: porta de madeira semioca com batente, fechadura e instalação, por porta."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Porta maciça",
+          "aquisicao": "compra",
+          "precoCentavos": 120000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: porta de madeira maciça com batente, fechadura boa e instalação, por porta."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "cerca",
+      "nome": "Cerca",
+      "grupo": "patio",
+      "precoPor": "metro",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Cerca de tábuas tortas",
+          "aquisicao": "inicial",
+          "precoCentavos": 0,
+          "requer": [],
+          "origem": null
+        },
+        {
+          "nivel": 2,
+          "nome": "Cerca reta e pintada",
+          "aquisicao": "compra",
+          "precoCentavos": 6000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: cerca de madeira tratada, reta e pintada, por metro instalado."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Cerca de acabamento fino",
+          "aquisicao": "compra",
+          "precoCentavos": 12000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: cerca de madeira aparelhada com acabamento fino e verniz, por metro instalado."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "portao",
+      "nome": "Portão",
+      "grupo": "patio",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Portão de madeira gasto",
+          "aquisicao": "inicial",
+          "precoCentavos": 0,
+          "requer": [],
+          "origem": null
+        },
+        {
+          "nivel": 2,
+          "nome": "Portão de ferro pintado",
+          "aquisicao": "compra",
+          "precoCentavos": 120000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: portão social de ferro de 1 m, pintado e instalado."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Portão de alumínio",
+          "aquisicao": "compra",
+          "precoCentavos": 250000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: portão social de alumínio de 1 m, instalado."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "portao_do_carro",
+      "nome": "Portão do carro",
+      "grupo": "patio",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Portão de carro de tela",
+          "aquisicao": "inicial",
+          "precoCentavos": 0,
+          "requer": [],
+          "origem": null
+        },
+        {
+          "nivel": 2,
+          "nome": "Portão de carro de ferro",
+          "aquisicao": "compra",
+          "precoCentavos": 220000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: portão de duas folhas de ferro com 3 m, pintado e instalado."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Portão de carro automático",
+          "aquisicao": "compra",
+          "precoCentavos": 420000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: portão basculante de alumínio com motor e controle, instalado."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "caminho",
+      "nome": "Caminho",
+      "grupo": "patio",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Caminho de terra",
+          "aquisicao": "inicial",
+          "precoCentavos": 0,
+          "requer": [],
+          "origem": null
+        },
+        {
+          "nivel": 2,
+          "nome": "Caminho de cimento",
+          "aquisicao": "compra",
+          "precoCentavos": 60000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: uns 10 m² de calçada de cimento até a porta, com material e pedreiro."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Caminho de pedra",
+          "aquisicao": "compra",
+          "precoCentavos": 150000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: os mesmos 10 m² em pedra natural assentada, com material e pedreiro."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "paredes_e_piso",
+      "nome": "Paredes e piso",
+      "grupo": "obra",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Paredes descascadas e chão de cimento",
+          "aquisicao": "inicial",
+          "precoCentavos": 0,
+          "requer": [],
+          "origem": null
+        },
+        {
+          "nivel": 2,
+          "nome": "Reboco, pintura e piso cerâmico",
+          "aquisicao": "compra",
+          "precoCentavos": 900000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: uns 50 m² de piso cerâmico de entrada e a pintura das paredes da casa, com material e mão de obra."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Massa corrida e porcelanato",
+          "aquisicao": "compra",
+          "precoCentavos": 1500000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: porcelanato de entrada nos 50 m², massa corrida e pintura nova, com material e mão de obra."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
+      "id": "casa",
+      "nome": "Casa",
+      "grupo": "obra",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Casa simples",
+          "aquisicao": "inicial",
+          "precoCentavos": 0,
+          "requer": [],
+          "origem": null
+        },
+        {
+          "nivel": 2,
+          "nome": "Casa reformada",
+          "aquisicao": "compra",
+          "precoCentavos": 2000000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: telhado revisado, fachada rebocada e pintada, calhas e instalação elétrica nova."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Casa caprichada",
+          "aquisicao": "compra",
+          "precoCentavos": 3500000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: varanda coberta na frente, fachada com revestimento e acabamento melhor por fora."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    }
+  ]
+}

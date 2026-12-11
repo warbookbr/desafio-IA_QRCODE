@@ -1,10 +1,14 @@
-// Gate de conteúdo dos produtos, dos preços e dos textos educativos: formato,
-// marca e dado pessoal; nos textos, também o tom (sem sermão).
+// Gate de conteúdo dos produtos, dos preços, dos textos educativos, dos bens e
+// dos eventos: formato, marca e dado pessoal; nos textos e nos eventos, também
+// o tom (sem sermão); nos eventos, a opção dominante (etapa 4).
 // Importado só pelos testes (dentro do npm run gates:rapido), nunca pelo jogo:
 // assim a lista de marcas reais não vai para a página publicada.
 // JavaScript puro: roda no navegador e nos testes, sem DOM.
 import { procurarDadosPessoais } from "./dados_pessoais.js";
 import { procurarMarcas } from "./marcas_barradas.js";
+import { validarBens } from "./bens.js";
+import { DIFICULDADES_IDS, validarEventos } from "./eventos.js";
+import { dominanciasDoEvento } from "./resumo_dos_eventos.js";
 import { validarPrecos } from "./precos.js";
 import { CAMPOS_DO_PRODUTO, caminhoDoProduto, validarProdutos } from "./produtos.js";
 import { validarTextos } from "./textos.js";
@@ -142,4 +146,133 @@ function sermaoNasDicas(dados) {
 export function verificarTextos(dados) {
   const validacao = validarTextos(dados);
   return [...(validacao.ok ? [] : validacao.erros), ...procurarNosTextos(textosDasDicas(dados)), ...sermaoNasDicas(dados)];
+}
+
+/**
+ * Textos do arquivo dos bens para o gate: o nome de cada bem, nível e serviço
+ * (também contra as marcas que são palavra comum, como o nome do produto) e a
+ * descrição de cada origem (lista geral).
+ */
+function textosDosBens(dados) {
+  const textos = [];
+  if (!Array.isArray(dados?.bens)) return textos;
+  dados.bens.forEach((bem, indice) => {
+    const onde = caminhoDoProduto("bens.bens", indice, bem);
+    if (typeof bem?.nome === "string") textos.push([`${onde}.nome`, bem.nome, true]);
+    for (const lista of ["niveis", "servicos"]) {
+      (Array.isArray(bem?.[lista]) ? bem[lista] : []).forEach((item, i) => {
+        if (typeof item?.nome === "string") textos.push([`${onde}.${lista}[${i}].nome`, item.nome, true]);
+        if (typeof item?.origem?.descricao === "string") textos.push([`${onde}.${lista}[${i}].origem.descricao`, item.origem.descricao, false]);
+      });
+    }
+  });
+  return textos;
+}
+
+/**
+ * Gate de conteúdo dos bens: formato, preço e origem (pela validação), marca e
+ * dado pessoal nos nomes e nas origens. Devolve a lista de mensagens; vazia
+ * quando está tudo certo.
+ */
+export function verificarBens(dados) {
+  const validacao = validarBens(dados);
+  return [...(validacao.ok ? [] : validacao.erros), ...procurarNosTextos(textosDosBens(dados))];
+}
+
+/**
+ * Textos de um evento para o gate: [caminho, texto, éTextoDoJogador]. Os
+ * textos que o jogador lê (título, texto, opção, necessidade, risco e o texto
+ * da opção de ignorar) também passam pelo tom; a origem e o motivo da lição,
+ * só por marca e dado pessoal.
+ */
+function textosDoEvento(evento, onde) {
+  const textos = [];
+  for (const campo of ["titulo", "texto"]) if (typeof evento?.[campo] === "string") textos.push([`${onde}.${campo}`, evento[campo], true]);
+  (Array.isArray(evento?.opcoes) ? evento.opcoes : []).forEach((opcao, i) => {
+    const daOpcao = caminhoDoProduto(`${onde}.opcoes`, i, opcao);
+    if (typeof opcao?.texto === "string") textos.push([`${daOpcao}.texto`, opcao.texto, true]);
+    if (typeof opcao?.risco?.texto === "string") textos.push([`${daOpcao}.risco.texto`, opcao.risco.texto, true]);
+    if (typeof opcao?.origem?.descricao === "string") textos.push([`${daOpcao}.origem.descricao`, opcao.origem.descricao, false]);
+    textos.push(...textosDasNecessidades(opcao?.necessidades, `${daOpcao}.necessidades`));
+  });
+  if (typeof evento?.seIgnorado?.texto === "string") textos.push([`${onde}.seIgnorado.texto`, evento.seIgnorado.texto, true]);
+  textos.push(...textosDasNecessidades(evento?.seIgnorado?.necessidades, `${onde}.seIgnorado.necessidades`));
+  (Array.isArray(evento?.licoes) ? evento.licoes : []).forEach((par, i) => {
+    if (typeof par?.licao?.motivo === "string") textos.push([`${onde}.licoes[${i}].licao.motivo`, par.licao.motivo, false]);
+  });
+  return textos;
+}
+
+function textosDasNecessidades(necessidades, onde) {
+  const lista = necessidades !== null && typeof necessidades === "object" ? necessidades : {};
+  return Object.entries(lista).flatMap(([necessidade, como]) => (typeof como?.texto === "string" ? [[`${onde}.${necessidade}.texto`, como.texto, true]] : []));
+}
+
+/** Os rótulos das soluções (`solucoes`, id → rótulo), que vão para a tela: textos do jogador. */
+function textosDasSolucoes(solucoes) {
+  if (solucoes === null || typeof solucoes !== "object") return [];
+  return Object.entries(solucoes).flatMap(([id, rotulo]) => (typeof rotulo === "string" ? [[`eventos.solucoes.${id}`, rotulo, true]] : []));
+}
+
+/** Dificuldades em que o gate exige zero opções dominantes pelo resumo: as três. */
+export const DIFICULDADES_DO_GATE = DIFICULDADES_IDS;
+
+const descreverLicao = (evento, { dominante, dominada }, dificuldade, medida) => `${evento}: ${dominante} > ${dominada} (${dificuldade}, ${medida})`;
+
+/**
+ * As lições aplicadas pelo resumo, para o gate imprimir: cada par dominante
+ * que saiu da contagem por ser a lição do evento, com a dificuldade e a medida
+ * (`"evento: dominante > dominada (dificuldade, resumo)"`). `eventos` é a lista
+ * validada.
+ */
+export function licoesAplicadasNoResumo(eventos) {
+  return DIFICULDADES_DO_GATE.flatMap((dificuldade) =>
+    eventos.flatMap((evento) => dominanciasDoEvento(evento, eventos, { dificuldade }).licoes.map((par) => descreverLicao(evento.id, par, dificuldade, "resumo"))),
+  );
+}
+
+/** Tom de sermão nos textos que o jogador lê. */
+function procurarSermaoNosTextos(textos) {
+  return textos.flatMap(([caminho, valor, doJogador]) =>
+    doJogador ? procurarSermao(valor).map((palavra) => `${caminho}: tom de sermão (${JSON.stringify(palavra)}); diga o mesmo com calma, sem ordem nem culpa.`) : [],
+  );
+}
+
+/**
+ * Gate de conteúdo dos eventos: formato, opção que não diz como fica uma
+ * necessidade afetada e custo sem origem (pela validação, contra o catálogo dos
+ * bens validado), marca (lista geral) e dado pessoal em todo texto, tom de
+ * sermão nos textos que o jogador lê (com os rótulos das soluções e o texto
+ * da opção de ignorar) e opção dominante em cada dificuldade (melhor ou igual
+ * em todos os eixos do resumo de 6 meses e estritamente melhor em um; no leve,
+ * com a opção de ignorar; o par que é a lição do evento naquela dificuldade e
+ * no resumo não conta). Devolve a lista de mensagens; vazia quando está tudo
+ * certo.
+ */
+export function verificarEventos(dados, bens) {
+  const validacao = validarEventos(dados, bens);
+  const problemas = validacao.ok ? [] : [...validacao.erros];
+  const eventos = Array.isArray(dados?.eventos) ? dados.eventos : [];
+  eventos.forEach((evento, indice) => {
+    const onde = caminhoDoProduto("eventos.eventos", indice, evento);
+    const textos = textosDoEvento(evento, onde);
+    problemas.push(...procurarNosTextos(textos.map(([caminho, valor]) => [caminho, valor, false])));
+    problemas.push(...procurarSermaoNosTextos(textos));
+  });
+  const solucoes = textosDasSolucoes(dados?.solucoes);
+  problemas.push(...procurarNosTextos(solucoes.map(([caminho, valor]) => [caminho, valor, false])), ...procurarSermaoNosTextos(solucoes));
+  if (validacao.ok) {
+    const validados = validacao.valor.eventos;
+    validados.forEach((evento, indice) => {
+      const onde = caminhoDoProduto("eventos.eventos", indice, evento);
+      for (const dificuldade of DIFICULDADES_DO_GATE) {
+        for (const { dominante, dominada, eixos } of dominanciasDoEvento(evento, validados, { dificuldade }).contam) {
+          problemas.push(
+            `${onde}.opcoes: a opção ${JSON.stringify(dominante)} domina ${JSON.stringify(dominada)} na dificuldade ${dificuldade} (melhor em ${eixos.join(", ")} e igual ou melhor no resto, em 6 meses); a que custa menos precisa cobrar em outra necessidade ou no tempo, ou o par é a lição do evento nesta dificuldade e no resumo (licoes, com o motivo).`,
+          );
+        }
+      }
+    });
+  }
+  return problemas;
 }

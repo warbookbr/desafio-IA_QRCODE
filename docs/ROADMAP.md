@@ -8,7 +8,7 @@ Visão geral do jogo inteiro, dividida em **frentes**. Cada frente tem o seu pr�
 |---|---|---|---|---|
 | Base técnica | Vite, Three.js, gates, CI, harness e publicação no Pages | — | Concluída | [plano 001](plans/done/001_2026-12-10_base_e_gates.md) |
 | Núcleo: o mês e a casa | Rodada mensal em semanas, renda, contas, balanço, consequências, bens em níveis, eventos, desgaste, dificuldade, bem-estar, metas, progressão e o contrato dos minijogos | Base técnica | 5 de 8 etapas | [`src/nucleo/ROADMAP.md`](../src/nucleo/ROADMAP.md) |
-| Conteúdo | Produtos genéricos com categoria e NOVA, preços de referência, textos educativos com fonte, catálogo de eventos e preços dos bens | Base técnica | 3 de 4 etapas | [`src/conteudo/ROADMAP.md`](../src/conteudo/ROADMAP.md) |
+| Conteúdo | Produtos genéricos com categoria e NOVA, preços de referência, textos educativos com fonte, catálogo de eventos e preços dos bens | Base técnica | 4 de 4 etapas | [`src/conteudo/ROADMAP.md`](../src/conteudo/ROADMAP.md) |
 | Mundo e interface | A tela do jogo em 2.5D: mundo, câmera de rua e casa, toque nos objetos, barra do topo, balões, o loop da semana, menu, dificuldade e tutorial | Núcleo (etapa 4) | 1 de 5 etapas | [`docs/frentes/mundo-e-interface.md`](frentes/mundo-e-interface.md) |
 | Minijogo: Compras em cartões | Compras do mês em 2D, simples, para fechar o primeiro ciclo jogável | Núcleo (etapa 1), Conteúdo (etapas 1 e 2) | 1 de 3 etapas | [`ROADMAP.md`](../src/minijogos/compras-em-cartoes/ROADMAP.md) |
 | Minijogo: Corrida do carrinho | Compras do mês em 3D, pilotando o carrinho, com os vilões das promoções | Núcleo (etapa 1), Conteúdo (etapas 1 e 2) | 0 de 6 etapas | [`ROADMAP.md`](../src/minijogos/corrida-do-carrinho/ROADMAP.md) |
