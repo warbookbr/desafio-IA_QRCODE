@@ -27,7 +27,7 @@ import { ENCAIXES, encaixePorId } from "../regras/encaixes.js";
 import { ALVOS_DE_MATERIAL, objetoDoAlvo, objetoPorId } from "../regras/objetos.js";
 import { cor } from "../regras/paleta.js";
 import { criarEncaixe, criarForma } from "./formas.js";
-import { descartar } from "./descarte.js";
+import { descartar, descartarMaterial } from "./descarte.js";
 import { aplicarNiveisDeMaterial, ehCompartilhado, material } from "./materiais.js";
 
 const SOMEM_COM_O_TELHADO = new Set(["telhado", "fachada", ...ENCAIXES.filter((e) => e.someCom === "fachada").map((e) => e.id)]);
@@ -122,6 +122,8 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   let interiorPedido = false;
   let destacados = [];
   let foco = null;
+  let focoAlvo = null;
+  let destruido = false;
   let tempo = 0;
   let modelos = null;
   let niveisAtuais = {};
@@ -211,6 +213,8 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
     for (const { malha, original } of destacados) {
       malha.material.dispose();
       malha.material = original;
+      // A malha saiu numa remontagem enquanto brilhava: o original fica sem dono.
+      if (!malha.parent) descartarMaterial(original);
     }
     destacados = [];
     anel.visible = false;
@@ -219,6 +223,7 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   function destacar(objetoId, alvo = null) {
     limparDestaque();
     foco = objetoId;
+    focoAlvo = alvo;
     sujo = true;
     if (!objetoId) return;
     const objeto = objetoPorId(objetoId);
@@ -256,8 +261,10 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   async function remontar(id, nivel) {
     const encaixe = encaixePorId(id);
     const grupo = grupos.get(id);
-    if (modelos) await modelos(grupo, encaixe, nivel, niveisAtuais);
-    else {
+    if (modelos) {
+      // Um pedido mais novo no mesmo encaixe passou na frente: este não muda nada.
+      if ((await modelos(grupo, encaixe, nivel, niveisAtuais)) === null || destruido) return;
+    } else {
       for (const antigo of [...grupo.children]) {
         grupo.remove(antigo);
         descartar(antigo);
@@ -266,7 +273,7 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
       grupo.userData.nivel = nivel;
     }
     if (SOMEM_COM_O_TELHADO.has(id)) materiaisProprios(id);
-    if (foco) destacar(foco);
+    if (foco) destacar(foco, focoAlvo);
     aplicarTelhado();
     sujo = true;
   }
@@ -281,10 +288,10 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
       if (ALVOS_DE_MATERIAL.includes(alvo)) continue;
       if (grupos.has(alvo) && (grupos.get(alvo).userData.nivel !== nivel || modelos)) tarefas.push(remontar(alvo, nivel));
     }
-    const focoAntes = foco;
+    const [focoAntes, alvoAntes] = [foco, focoAlvo];
     limparDestaque();
     aplicarNiveisDeMaterial(grupos.get("casa"), niveisAtuais);
-    if (focoAntes) destacar(focoAntes);
+    if (focoAntes) destacar(focoAntes, alvoAntes);
     sujo = true;
     return Promise.all(tarefas);
   }
@@ -335,7 +342,6 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   // Contexto perdido (driver, memória, aba em segundo plano no celular): quem chamou cai para a planta.
   const aoPerder = () => aoPerderContexto();
   renderizador.domElement.addEventListener("webglcontextlost", aoPerder);
-  let destruido = false;
 
   /** Para o laço, tira os ouvintes e devolve à GPU tudo o que o mundo criou. */
   function destruir() {
@@ -378,6 +384,8 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
       interiorPedido = sim;
     },
     opacidadeDoTelhado: () => opacidadeTelhado,
+    /** Onde está o anel do destaque (para os testes). */
+    anel: () => ({ x: anel.position.x, z: anel.position.z, visivel: anel.visible }),
     definirNiveis,
     usarModelos,
     fonteDe: (id) => grupos.get(id)?.userData.fonte ?? "forma-simples",

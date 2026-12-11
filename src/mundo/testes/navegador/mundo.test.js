@@ -3,6 +3,7 @@
 // todos, urgente que pausa, cartão do balanço, nada rola em quatro tamanhos,
 // teclado e leitor de tela, alvos de 44 px, movimento reduzido e enquadramento.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { criarGlb } from "../../../compartilhado/visual/testes/glb_minimo.js";
 import { encaixePorId } from "../../regras/encaixes.js";
 import { abrir, FALHA_NO_RENDERIZADOR, foraDaJanela, semRolagem, SO_WEBGL1, subir } from "./servidor.js";
 
@@ -375,6 +376,57 @@ describe("teclado no mundo", { timeout: 90_000 }, () => {
     await pagina.locator('.alvo-objeto[data-objeto="geladeira"]').focus();
     await pagina.keyboard.press("ArrowUp");
     expect(await alvo()).not.toEqual(depois);
+    await fechar();
+  });
+});
+
+describe("GLB do Modelar no mundo", { timeout: 90_000 }, () => {
+  it("troca a forma pelo GLB, remonta ao melhorar (vale o último pedido) e, sem o arquivo, fica a forma simples", async () => {
+    // As rotas entram antes da página: o mundo lê o manifesto logo ao abrir.
+    const contexto = await ambiente.navegador.newContext({ viewport: { width: 1280, height: 720 } });
+    const glb = Buffer.from(criarGlb({ triangulos: 2 }));
+    await contexto.route("**/modelos/manifesto.json", (rota) =>
+      rota.fulfill({ json: { versao: 1, pecas: ["fogao-n1", "fogao-n2", "fogao-n3", "cerca-n1"].map((p) => ({ peca: `jogo-${p}` })) } }),
+    );
+    await contexto.route("**/modelos/*.glb", async (rota) => {
+      const arquivo = rota.request().url().split("/").at(-1);
+      if (arquivo === "cerca-n1.glb") return rota.fulfill({ status: 404, body: "<html>não achou</html>", contentType: "text/html" });
+      if (arquivo === "fogao-n2.glb") await new Promise((pronto) => setTimeout(pronto, 1500));
+      return rota.fulfill({ body: glb, contentType: "model/gltf-binary" });
+    });
+    const p = await contexto.newPage();
+    const errosDaPagina = [];
+    p.on("pageerror", (e) => errosDaPagina.push(String(e)));
+    p.on("console", (m) => m.type() === "error" && errosDaPagina.push(m.text()));
+    await p.goto(ambiente.url);
+    await p.waitForSelector('html[data-estado="pronta"]');
+    await p.waitForFunction(() => window.__mundo.fonte("fogao") === "fogao-n1.glb");
+    // Sem o arquivo (404 em HTML), a cerca fica com a forma simples, sem erro.
+    expect(await p.evaluate(() => window.__mundo.fonte("cerca-frente-05"))).toBe("forma-simples");
+    await abrirObjeto(p, "fogao");
+    await p.getByRole("button", { name: /^Melhorar \(/ }).click();
+    await p.getByRole("button", { name: /^Melhorar \(/ }).click();
+    expect(await p.evaluate(() => window.__mundo.estado().niveis.fogao)).toBe(3);
+    await p.waitForFunction(() => window.__mundo.fonte("fogao") === "fogao-n3.glb");
+    // O nível 2 chega depois e não passa por cima do 3.
+    await p.waitForTimeout(1800);
+    expect(await p.evaluate(() => window.__mundo.fonte("fogao"))).toBe("fogao-n3.glb");
+    expect(errosDaPagina.filter((e) => !e.startsWith("Failed to load resource"))).toEqual([]);
+    await contexto.close();
+  });
+
+  it("depois de melhorar um módulo da cerca, o anel continua nele", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    const p = await projetarCentro(pagina, "cerca-direita-03");
+    await pagina.mouse.click(p.x, p.y);
+    expect(await pagina.evaluate(() => window.__mundo.estado().balao)).toEqual({ objeto: "cerca", alvo: "cerca-direita-03" });
+    const { pos } = encaixePorId("cerca-direita-03");
+    const perto = (anel) => Math.hypot(anel.x - pos[0], anel.z - pos[2]) < 0.01;
+    expect(perto(await pagina.evaluate(() => window.__mundo.anel()))).toBe(true);
+    await pagina.getByRole("button", { name: /Melhorar este/ }).click();
+    expect(await pagina.evaluate(() => window.__mundo.estado().niveis["cerca-direita-03"])).toBe(2);
+    await pagina.waitForTimeout(100);
+    expect(perto(await pagina.evaluate(() => window.__mundo.anel()))).toBe(true);
     await fechar();
   });
 });

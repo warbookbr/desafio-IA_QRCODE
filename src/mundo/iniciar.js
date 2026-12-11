@@ -269,6 +269,7 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     pontoDoBalao,
     telhado: () => mundo?.opacidadeDoTelhado() ?? null,
     fonte: (id) => mundo?.fonteDe(id) ?? null,
+    anel: () => mundo?.anel() ?? null,
   };
 
   if (mundo) {
@@ -285,9 +286,13 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
       const disponiveis = arquivosDoManifesto(manifesto);
       if (disponiveis.size === 0) return;
       const { criarCarregador, montarConteudo } = await import("./cena/modelos.js");
-      const carregar = criarCarregador(async (arquivo) => (await fetch(`${import.meta.env.BASE_URL}modelos/${arquivo}`)).arrayBuffer());
+      const carregar = criarCarregador(async (arquivo) => {
+        const resposta = await fetch(`${import.meta.env.BASE_URL}modelos/${arquivo}`);
+        if (!resposta.ok) throw new Error(`${arquivo}: HTTP ${resposta.status}`);
+        return resposta.arrayBuffer();
+      });
       await mundo?.usarModelos((grupo, encaixe, nivel, niveis) => montarConteudo(grupo, encaixe, nivel, { disponiveis, carregar, niveis }));
-    });
+    }).catch((erro) => console.warn("Mundo: os modelos GLB não entraram; ficam as formas simples.", erro));
   } else {
     requestAnimationFrame(() => {
       posicionarTudo();
