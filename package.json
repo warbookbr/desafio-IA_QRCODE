@@ -24,6 +24,7 @@
     "licencas:gerar": "node tools/licencas.mjs --gerar",
     "verificar:licencas": "node tools/licencas.mjs --conferir",
     "inspecionar": "node tools/inspecionar.mjs",
+    "foto": "node tools/foto.mjs",
     "evals": "node tools/evals.mjs",
     "evals:relatorio": "node tools/evals.mjs --relatorio",
     "gates:rapido": "npm run lint && npm run teste",
