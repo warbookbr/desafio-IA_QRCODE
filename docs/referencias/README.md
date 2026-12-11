@@ -4,7 +4,7 @@ Pranchas que o autor aprovou, guardadas como PNG reduzido (paleta indexada, no m
 
 | Arquivo | O que foi aprovado | Quando |
 |---|---|---|
-| `compras-escolha-390x844.png` | Onde comprar: "Mercadão" e "Mercadinho da esquina", com a descrição alinhada à esquerda e as etiquetas com o ícone do indicador, verde para bom e vermelho para ruim (versão 4 da prancha) | 2026-12-11 |
+| `compras-escolha-390x844.png` | Onde comprar: "Mercadão" e "Mercadinho da esquina", com a descrição alinhada à esquerda e as etiquetas com o ícone do indicador, verde para bom e vermelho para ruim (versão 6 da prancha, com os chips um por linha) | 2026-12-11 |
 | `compras-pergunta-390x844.png` | A pergunta da semana ("Semana 1: o que a família vai comer?") com três botões de nome, preço e corações de saúde, e a barra com "Meta: guardar R$ 100 · R$ 0 de R$ 100" e "Depois: vasinhos de temperos na janela (R$ 180)" (versão 2). Os nomes da prancha são os do rascunho; valem "Prato simples", "Prato colorido" e "Comida prática", com os raiozinhos do cansaço de cozinhar (decisão 004, seção B) | 2026-12-11 |
 | `compras-oferta-390x844.png` | A oferta do mês como anúncio centralizado de um produto só: preço, "Hoje R$ X o quilo" contra "Normal R$ Y o quilo", o selo de desconto e os botões "Deixar" e "Levar" (versão 2) | 2026-12-11 |
 | `melhoria-390x844.png` | O balão de melhoria da cozinha: a lista curta de peças com o efeito de cada uma, "Melhorar" a peça e o conjunto, que cobra só o que falta e diz quanto falta; a barra com quatro indicadores e a meta da vez | 2026-12-11 |

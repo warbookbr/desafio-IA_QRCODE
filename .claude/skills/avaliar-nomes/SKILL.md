@@ -24,8 +24,9 @@ Para cada nome:
 7. **Sem frase de efeito nem "cara de IA":** nada de slogan ou rima solta ("Cansa na ida"); diga a coisa como uma pessoa diria.
 8. **Palavras e ícones dos indicadores do jogo:** Dinheiro, Saúde, Energia e Bem-estar, com os ícones deles, em vez de sinônimos ("cansaço", "grana", "disposição").
 9. **Etiqueta objetiva, descrição com a história:** a etiqueta de efeito diz o fato ("Mais barato", "Gasta energia", "Pouca verdura"); a frase da descrição conta a situação ("Perto e sem planejar. Você compra quando faltar.").
-10. **Sem "Hoje:", "No mês:", ponto e vírgula nem setas ambíguas** (uma seta que pode ser "sobe" ou "é melhor").
-11. **Teste com um leitor sem contexto:** um subagente que só vê o nome (e, no máximo, o título da tela), sem esta conversa e sem os documentos do jogo, diz em uma frase o que entende e o que acha que acontece ao tocar. Se a resposta não bate com o que o nome faz, o nome falha.
+10. **Uma etiqueta, um indicador:** cada etiqueta fala de um indicador só; nada de misturar energia e dinheiro na mesma etiqueta ("Gasta energia", e o custo em dinheiro vai em outra).
+11. **Sem "Hoje:", "No mês:", ponto e vírgula nem setas ambíguas** (uma seta que pode ser "sobe" ou "é melhor").
+12. **Teste com um leitor sem contexto:** um subagente que só vê o nome (e, no máximo, o título da tela), sem esta conversa e sem os documentos do jogo, diz em uma frase o que entende e o que acha que acontece ao tocar. Se a resposta não bate com o que o nome faz, o nome falha.
 
 ## Como rodar o leitor sem contexto
 
