@@ -54,3 +54,7 @@ Os achados da revisão (itens 1 a 26 e 29) foram corrigidos com teste antes, em 
 ## Fora desta etapa
 
 Ligação ao núcleo (semanas, eventos, compras e balanço de verdade), progresso salvo, girar a câmera, personagem andando e as peças finais do Modelar.
+
+## Cena do Modelar (rascunho/jogo 36e5dfe)
+
+A cena passou a ter lotes por nível (`lotes.jogador.n1/n2/n3`) e a casa em três níveis. Nesta etapa o mundo usa só o terreno n1 (x -10 a 2, z -6 a 8) e a casa n1; os níveis 2 e 3 do terreno ficam para a etapa do patrimônio. A janela lateral direita (janela-4) saiu, a árvore seca saiu, a cerca ganhou ids pela posição (ex.: `cerca-frente-m1p5`) e entrou a tampa do vão da parede de trás (`casa-tampa`), que sai quando o cômodo de expansão existir.

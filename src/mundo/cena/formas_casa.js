@@ -46,6 +46,12 @@ export function casa(_tamanho, _nivel, { niveis = {} } = {}) {
   return grupo(partes);
 }
 
+/** Tampa do vão da parede de trás (porta da expansão), enquanto o cômodo não existe. */
+export function tampa(tamanho) {
+  const [largura, altura, profundidade] = tamanho;
+  return grupo([bloco("creme", [largura, altura, profundidade], [0, 0, 0], 0.02)]);
+}
+
 export function fachada() {
   return grupo([
     bloco("creme", [4.8, 2.1, 0.2], [-1.1, 0, 2.525], 0.03),

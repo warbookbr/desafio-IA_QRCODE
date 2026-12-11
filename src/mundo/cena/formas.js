@@ -3,10 +3,10 @@
 // fica dentro de um grupo do encaixe, posto em `pos` e girado em `rotY`.
 import { Group } from "three";
 import { nomeBase } from "../regras/encaixes.js";
-import { casa, fachada, janela, porta, rodape, telhado } from "./formas_casa.js";
+import { casa, fachada, janela, porta, rodape, tampa, telhado } from "./formas_casa.js";
 import { cama, fogao, geladeira, mesa, sofa } from "./formas_moveis.js";
 import { arbusto, arvore, calcada, canteiro, carro, cerca, cercaCanto, patio, portao, rua } from "./formas_patio.js";
-import { arvoreSeca, caminhoCurvo, gramaAlta, placaDeGrama, portaoCarro, terrenoBaldio } from "./formas_terreno.js";
+import { caminhoCurvo, gramaAlta, placaDeGrama, portaoCarro, terrenoBaldio } from "./formas_terreno.js";
 import { vizinhaChique1, vizinhaChique2, vizinhaSimples } from "./formas_vizinhos.js";
 import { ajustarAoTamanho, juntar } from "./pecas.js";
 
@@ -14,6 +14,7 @@ const CONSTRUTORES = {
   "casa-jogador": casa,
   "casa-jogador-fachada": fachada,
   "casa-jogador-telhado": telhado,
+  "casa-jogador-tampa": tampa,
   cerca,
   "cerca-canto": cercaCanto,
   portao,
@@ -25,7 +26,6 @@ const CONSTRUTORES = {
   "grama-alta-c": gramaAlta,
   "terreno-baldio-a": terrenoBaldio,
   "terreno-baldio-b": terrenoBaldio,
-  "arvore-seca": arvoreSeca,
   "carro-vizinho-1": carro,
   "carro-vizinho-2": carro,
   calcada,

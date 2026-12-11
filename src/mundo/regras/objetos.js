@@ -27,7 +27,7 @@ const DEFINICOES = [
   { id: "rodape", nome: "Rodapé", alvos: ["rodape"], ponto: [-3.3, 0.2, 0.2] },
   { id: "grama", nome: "Grama alta", alvos: idsQueComecamCom("grama-alta-"), grupo: true, foco: "grama-alta-045", melhoravel: false },
   { id: "carro", nome: "Carro", alvos: ["carro"], melhoravel: false },
-  { id: "cerca", nome: "Cerca", alvos: [...idsQueComecamCom("cerca-")], grupo: true, foco: "cerca-frente-09" },
+  { id: "cerca", nome: "Cerca", alvos: [...idsQueComecamCom("cerca-")], grupo: true, foco: "cerca-frente-m1p5" },
   { id: "portao", nome: "Portão", alvos: ["portao", "portao-carro"], foco: "portao", melhoravel: false },
 ];
 

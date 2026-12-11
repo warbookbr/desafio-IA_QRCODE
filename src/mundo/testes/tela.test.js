@@ -22,8 +22,8 @@ const cerca = objetoPorId("cerca");
 
 describe("balão e foco", () => {
   it("abre o balão do objeto no alvo tocado e foca o objeto", () => {
-    const estado = abrirBalao(criarEstadoInicial(), "cerca", "cerca-fundo-03");
-    expect(estado.balao).toEqual({ objeto: "cerca", alvo: "cerca-fundo-03" });
+    const estado = abrirBalao(criarEstadoInicial(), "cerca", "cerca-fundo-m7p5-zm6");
+    expect(estado.balao).toEqual({ objeto: "cerca", alvo: "cerca-fundo-m7p5-zm6" });
     expect(estado.foco).toBe("cerca");
   });
 
@@ -50,14 +50,14 @@ describe("melhorar este e melhorar todos", () => {
 
   it("melhorar este sobe só aquele módulo da cerca e cobra o preço", () => {
     const inicio = criarEstadoInicial();
-    const depois = melhorarEste(inicio, "cerca", "cerca-fundo-03");
-    expect(depois.niveis["cerca-fundo-03"]).toBe(2);
-    expect(depois.niveis["cerca-fundo-04"]).toBe(1);
+    const depois = melhorarEste(inicio, "cerca", "cerca-fundo-m7p5-zm6");
+    expect(depois.niveis["cerca-fundo-m7p5-zm6"]).toBe(2);
+    expect(depois.niveis["cerca-fundo-m6p5-zm6"]).toBe(1);
     expect(depois.medidores.dinheiro).toBe(MEDIDORES_INICIAIS.dinheiro - MELHORIAS.cerca.precos[2]);
   });
 
   it("melhorar todos cobra a soma dos módulos que mudam", () => {
-    const umJa = melhorarEste(criarEstadoInicial(), "cerca", "cerca-fundo-03");
+    const umJa = melhorarEste(criarEstadoInicial(), "cerca", "cerca-fundo-m7p5-zm6");
     const oferta = ofertaDeMelhoria(umJa, "cerca");
     expect(oferta.todos.alvos).toHaveLength(cerca.alvos.length - 1);
     expect(oferta.todos.preco).toBe((cerca.alvos.length - 1) * MELHORIAS.cerca.precos[2]);

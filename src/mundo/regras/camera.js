@@ -121,7 +121,7 @@ export function interiorVisivel(camera, { focoInterior }) {
 }
 
 // Peças que o enquadramento do computador mostra inteiras; no celular, só a casa.
-const FOCO_PAISAGEM = ["casa", "arvore-seca", "carro", "portao", "portao-carro", "arbusto-1", "arbusto-2"];
+const FOCO_PAISAGEM = ["casa", "carro", "portao", "portao-carro", "arbusto-1", "arbusto-2"];
 
 const VIZINHAS_DOS_LADOS = ["vizinha-chique-1", "vizinha-chique-2"];
 const PEDACO_DA_VIZINHA = 2.5;

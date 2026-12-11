@@ -30,7 +30,7 @@ const malhas = (objeto) => {
 describe("troca pelo GLB", () => {
   it("a cerca de nível 2 e o carro trocam pelo GLB no mesmo lugar e giro", async () => {
     const { carregar, disponiveis } = preparar();
-    for (const [id, nivel, arquivo] of [["cerca-direita-03", 2, "cerca-n2.glb"], ["carro", 1, "carro-n1.glb"]]) {
+    for (const [id, nivel, arquivo] of [["cerca-direita-x2-m3p5", 2, "cerca-n2.glb"], ["carro", 1, "carro-n1.glb"]]) {
       const encaixe = encaixePorId(id);
       const grupo = criarEncaixe(encaixe, nivel);
       const fonte = await montarConteudo(grupo, encaixe, nivel, { disponiveis, carregar });
@@ -51,7 +51,7 @@ describe("troca pelo GLB", () => {
 
   it("a cerca de nível 1 e as peças sem arquivo ficam com a forma simples", async () => {
     const { carregar, disponiveis, buscar } = preparar();
-    for (const [id, nivel] of [["cerca-direita-03", 1], ["geladeira", 2], ["portao", 1]]) {
+    for (const [id, nivel] of [["cerca-direita-x2-m3p5", 1], ["geladeira", 2], ["portao", 1]]) {
       const encaixe = encaixePorId(id);
       const grupo = criarEncaixe(encaixe, nivel);
       expect(await montarConteudo(grupo, encaixe, nivel, { disponiveis, carregar })).toBe("forma-simples");
@@ -63,7 +63,7 @@ describe("troca pelo GLB", () => {
   it("cada arquivo é lido uma vez e cada encaixe ganha materiais próprios", async () => {
     const { carregar, disponiveis, buscar } = preparar();
     const grupos = [];
-    for (const id of ["cerca-fundo-01", "cerca-fundo-02"]) {
+    for (const id of ["cerca-fundo-m9p5-zm6", "cerca-fundo-m8p5-zm6"]) {
       const encaixe = encaixePorId(id);
       const grupo = criarEncaixe(encaixe, 2);
       await montarConteudo(grupo, encaixe, 2, { disponiveis, carregar });
@@ -115,7 +115,7 @@ describe("troca pelo GLB: pedidos, descarte e conferências", () => {
   it("trocar um encaixe não descarta a geometria guardada que outro encaixe ainda usa", async () => {
     const { carregar, disponiveis } = preparar();
     const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const [a, b] = ["cerca-fundo-01", "cerca-fundo-02"].map((id) => [encaixePorId(id), criarEncaixe(encaixePorId(id), 2)]);
+    const [a, b] = ["cerca-fundo-m9p5-zm6", "cerca-fundo-m8p5-zm6"].map((id) => [encaixePorId(id), criarEncaixe(encaixePorId(id), 2)]);
     await montarConteudo(a[1], a[0], 2, { disponiveis, carregar });
     await montarConteudo(b[1], b[0], 2, { disponiveis, carregar });
     const geometriaDeB = malhas(b[1])[0].geometry;
@@ -133,7 +133,7 @@ describe("troca pelo GLB: pedidos, descarte e conferências", () => {
   it("um GLB com outro tamanho que o encaixe gera um aviso (uma vez por arquivo)", async () => {
     const { carregar, disponiveis } = preparar();
     const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
-    for (const id of ["cerca-fundo-01", "cerca-fundo-02"]) await montarConteudo(criarEncaixe(encaixePorId(id), 2), encaixePorId(id), 2, { disponiveis, carregar });
+    for (const id of ["cerca-fundo-m9p5-zm6", "cerca-fundo-m8p5-zm6"]) await montarConteudo(criarEncaixe(encaixePorId(id), 2), encaixePorId(id), 2, { disponiveis, carregar });
     const doTamanho = aviso.mock.calls.filter(([texto]) => /tamanho/.test(texto));
     expect(doTamanho).toHaveLength(1);
     expect(doTamanho[0][0]).toMatch(/cerca-n2\.glb/);

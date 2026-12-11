@@ -57,16 +57,6 @@ export function caminhoCurvo([l, a, p]) {
   return grupo(pedras);
 }
 
-export function arvoreSeca([l, a, p]) {
-  return grupo([
-    cilindro("madeira-escura", 0.14, a * 0.62, [0, 0, 0], { lados: 8 }),
-    tubo("madeira", [0, a * 0.5, 0], [-l * 0.45, a * 0.95, p * 0.1], 0.06),
-    tubo("madeira", [0, a * 0.58, 0], [l * 0.45, a * 0.88, -p * 0.2], 0.05),
-    tubo("madeira-clara", [0, a * 0.62, 0], [l * 0.05, a - 0.04, p * 0.45], 0.045),
-    tubo("madeira-clara", [-l * 0.2, a * 0.7, p * 0.04], [-l * 0.3, a * 0.98, -p * 0.45], 0.035),
-  ]);
-}
-
 /** Portão de carro: duas folhas de ripas com mão-francesa, na cor do portão de pedestre. */
 export function portaoCarro([l, a, p]) {
   const partes = [bloco("azul-escuro", [0.1, a, p], [-l / 2 + 0.05, 0, 0], 0.03), bloco("azul-escuro", [0.1, a, p], [l / 2 - 0.05, 0, 0], 0.03), bloco("azul-escuro", [0.06, a - 0.1, p], [0, 0, 0], 0.02)];

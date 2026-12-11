@@ -176,23 +176,6 @@
       "some_com": "fachada"
     },
     {
-      "id": "janela-4",
-      "peca": "janela.glb",
-      "ancora": "ancora-janela-4",
-      "pos": [
-        3.375,
-        1.0,
-        0.0
-      ],
-      "rotY": 90,
-      "tamanho": [
-        1.6,
-        1.2,
-        0.2
-      ],
-      "some_com": "fachada"
-    },
-    {
       "id": "rodape",
       "peca": "rodape.glb",
       "ancora": "ancora-rodape",
