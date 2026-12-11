@@ -166,12 +166,12 @@ const BENS = validarBens(dadosDosBens);
 const RENDA = Object.fromEntries(Object.entries(DIFICULDADES).map(([id, d]) => [id, d.rendaCentavos]));
 
 describe("arquivo real: cobertura (critério 3)", () => {
-  it("valida e tem os 24 bens da etapa", () => {
+  it("valida e tem os 25 bens (os 24 da etapa e o micro-ondas)", () => {
     expect(BENS.ok ? [] : BENS.erros).toEqual([]);
     expect(BENS.valor.bens.map((b) => b.id).sort()).toEqual(
       [
         "carro", "cortador_de_grama", "maquina_de_lavar", "terreno", "garagem", "arvore", "horta", "ala_quarto_e_sala",
-        "banheiro", "cozinha", "tv", "sofa", "geladeira", "fogao", "cama", "mesa", "janelas", "portas", "cerca",
+        "banheiro", "cozinha", "tv", "sofa", "geladeira", "micro_ondas", "fogao", "cama", "mesa", "janelas", "portas", "cerca",
         "portao", "portao_do_carro", "caminho", "paredes_e_piso", "casa",
       ].sort(),
     );
@@ -335,7 +335,7 @@ describe("encaixes do mundo (critério 12)", () => {
       const ok = encaixes === SEM_MODELO || (encaixes.length > 0 && encaixes.every((e) => ENCAIXES_DO_MUNDO.includes(e)));
       expect([id, ok]).toEqual([id, true]);
     }
-    expect(Object.entries(ENCAIXES_DOS_BENS).filter(([, e]) => e === SEM_MODELO).map(([id]) => id)).toEqual(["cortador_de_grama", "maquina_de_lavar", "terreno"]);
+    expect(Object.entries(ENCAIXES_DOS_BENS).filter(([, e]) => e === SEM_MODELO).map(([id]) => id)).toEqual(["cortador_de_grama", "maquina_de_lavar", "terreno", "micro_ondas"]);
   });
 
   it("cada encaixe do mundo é de um bem só e o rodapé faz parte das paredes e piso", () => {

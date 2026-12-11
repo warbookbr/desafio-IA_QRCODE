@@ -1,9 +1,11 @@
-// Painel do menu (som, dificuldade só visual e recomeçar) e a lista de
-// lembretes. Os dois abrem como cartões ancorados aos botões da barra; Esc fecha.
+// Painel do menu (som, a dificuldade da partida e recomeçar), a lista de
+// lembretes e o cofrinho (guardar e tirar). Os três abrem como cartões
+// ancorados aos botões da barra; Esc fecha.
+import { dinheiro } from "../regras/formato.js";
 import { el } from "./dom.js";
 import { icone } from "./icones.js";
 
-const DIFICULDADES = ["Tranquila", "Normal", "Apertada"];
+const PASSO_DO_COFRINHO = [5000, 10000];
 
 export function montarMenu(raiz, { motor, aoFechar, aoRecomecar }) {
   const somEstado = el("span", { class: "chave-estado" });
@@ -15,34 +17,12 @@ export function montarMenu(raiz, { motor, aoFechar, aoRecomecar }) {
   atualizarSom(Boolean(motor?.ligado));
   motor?.aoMudar(atualizarSom);
 
-  // Radiogroup no padrão: só a escolhida entra no Tab; as setas trocam a escolha e levam o foco.
-  let escolhida = 1;
-  const opcoes = DIFICULDADES.map((nome, i) =>
-    el("button", { type: "button", role: "radio", class: "segmento", "aria-checked": String(i === escolhida), tabindex: i === escolhida ? "0" : "-1", texto: nome, onclick: () => escolher(i) }),
-  );
-  function escolher(i, focar = false) {
-    escolhida = i;
-    opcoes.forEach((o, j) => {
-      o.setAttribute("aria-checked", String(j === i));
-      o.tabIndex = j === i ? 0 : -1;
-    });
-    if (focar) opcoes[i].focus();
-  }
-  const PASSOS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-  const grupoDificuldade = el("div", { class: "segmentos", role: "radiogroup", "aria-labelledby": "rotulo-dificuldade" }, opcoes);
-  grupoDificuldade.addEventListener("keydown", (evento) => {
-    const passo = PASSOS[evento.key];
-    if (!passo) return;
-    evento.preventDefault();
-    escolher((escolhida + passo + opcoes.length) % opcoes.length, true);
-  });
-
   const painel = el(
     "section",
     { id: "menu-painel", class: "cartao-flutuante menu-painel", role: "dialog", "aria-labelledby": "menu-titulo", hidden: true },
     el("div", { class: "cartao-cabeca" }, el("h2", { id: "menu-titulo", texto: "Menu" }), el("button", { type: "button", class: "botao-icone botao-fechar", "aria-label": "Fechar o menu", onclick: aoFechar }, icone("fechar"))),
     botaoSom,
-    el("div", { class: "linha-menu-bloco" }, el("p", { id: "rotulo-dificuldade", class: "rotulo", texto: "Dificuldade" }), grupoDificuldade, el("p", { class: "nota", texto: "Escolhida ao começar um jogo novo. Por enquanto, só de exemplo." })),
+    el("p", { class: "linha-menu-bloco" }, el("span", { class: "rotulo", texto: "Dificuldade: Normal" }), el("span", { class: "nota", texto: "Tranquila e apertada estão em desenvolvimento." })),
     el("button", { type: "button", class: "botao botao-secundario botao-largo", onclick: aoRecomecar }, icone("recomecar"), el("span", { texto: "Recomeçar" })),
   );
   raiz.append(painel);
@@ -82,6 +62,47 @@ export function montarLembretes(raiz, { aoVer, aoFechar }) {
         ),
       );
       if (aberto) painel.querySelector("button.botao-pequeno, .botao-fechar")?.focus();
+    },
+  };
+}
+
+/** O cofrinho, aberto pelo chip do dinheiro: guardar e tirar, pela partida. */
+export function montarCofrinho(raiz, { aoGuardar, aoTirar, aoFechar }) {
+  const noCofrinho = el("dd");
+  const doMes = el("dd");
+  const resumo = el("dl", { class: "cofrinho-resumo" }, el("div", {}, el("dt", { texto: "No cofrinho" }), noCofrinho), el("div", {}, el("dt", { texto: "Dinheiro do mês" }), doMes));
+  const antes = el("p", { class: "nota", texto: "Antes, as compras do mês.", hidden: true });
+  const guardar = PASSO_DO_COFRINHO.map((valor) => ({ valor, botao: el("button", { type: "button", class: "botao botao-primario", texto: `Guardar ${dinheiro(valor)}`, onclick: () => aoGuardar(valor) }) }));
+  const tirar = { valor: PASSO_DO_COFRINHO[0], botao: el("button", { type: "button", class: "botao botao-secundario", texto: `Tirar ${dinheiro(PASSO_DO_COFRINHO[0])}`, onclick: () => aoTirar(PASSO_DO_COFRINHO[0]) }) };
+  const painel = el(
+    "section",
+    { id: "cofrinho-painel", class: "cartao-flutuante cofrinho-painel", role: "dialog", "aria-labelledby": "cofrinho-titulo", hidden: true },
+    el("div", { class: "cartao-cabeca" }, el("h2", { id: "cofrinho-titulo" }, icone("reserva"), el("span", { texto: "Cofrinho" })), el("button", { type: "button", class: "botao-icone botao-fechar", "aria-label": "Fechar o cofrinho", onclick: aoFechar }, icone("fechar"))),
+    resumo,
+    antes,
+    el("p", { class: "nota", texto: "O que fica no cofrinho rende um pouco e cobre o mês se faltar dinheiro." }),
+    el("div", { class: "cofrinho-botoes" }, guardar.map((g) => g.botao), tirar.botao),
+  );
+  raiz.append(painel);
+  let aberto = false;
+  return {
+    elemento: painel,
+    atualizar(estado) {
+      const m = estado.medidores;
+      noCofrinho.textContent = dinheiro(m.reserva);
+      doMes.textContent = dinheiro(m.dinheiro);
+      // Guardar e tirar só valem depois do rancho do mês.
+      const noRancho = estado.etapa === "rancho";
+      antes.hidden = !noRancho;
+      const focado = painel.contains(document.activeElement) ? document.activeElement : null;
+      for (const g of guardar) g.botao.disabled = noRancho || g.valor > m.dinheiro;
+      tirar.botao.disabled = noRancho || tirar.valor > m.reserva;
+      // O botão que desligou com o foco nele passa o foco para o próximo que vale (ou o fechar).
+      if (focado?.disabled) (painel.querySelector(".cofrinho-botoes button:not([disabled])") ?? painel.querySelector(".botao-fechar")).focus();
+      if (estado.cofrinho === aberto) return;
+      aberto = estado.cofrinho;
+      painel.hidden = !aberto;
+      if (aberto) (painel.querySelector(".cofrinho-botoes button:not([disabled])") ?? painel.querySelector(".botao-fechar")).focus();
     },
   };
 }

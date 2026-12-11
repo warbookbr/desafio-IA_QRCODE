@@ -15,6 +15,10 @@ const CAMINHOS = {
   calendario:
     '<rect x="4" y="5.5" width="16" height="14.5" rx="3" fill="currentColor" fill-opacity=".14"/><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
   sino: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.8H5l1.5-1.8Z" fill="currentColor" fill-opacity=".18"/><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.8H5l1.5-1.8Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+  caixa: '<path d="M4.5 8 12 4l7.5 4v8L12 20l-7.5-4Z" fill="currentColor" fill-opacity=".18"/><path d="M4.5 8 12 4l7.5 4v8L12 20l-7.5-4Z"/><path d="m4.5 8 7.5 4 7.5-4M12 12v8"/>',
+  carrinho: '<path d="M3.5 5h2.2l2 10h9.6l1.7-7H7" fill="none"/><path d="M7.4 8h11.6l-1.7 7H8.9Z" fill="currentColor" fill-opacity=".18"/><circle cx="9.5" cy="18.5" r="1.3"/><circle cx="16.5" cy="18.5" r="1.3"/>',
+  folha: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z" fill="currentColor" fill-opacity=".2"/><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/>',
+  casa: '<path d="M4.5 11 12 4.5l7.5 6.5V19a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1Z" fill="currentColor" fill-opacity=".18"/><path d="M4.5 11 12 4.5l7.5 6.5V19a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1Z"/><path d="M10 20v-5h4v5"/>',
   menu: '<path d="M5 7.5h14M5 12h14M5 16.5h14"/>',
   fechar: '<path d="m7 7 10 10M17 7 7 17"/>',
   avancar: '<path d="m6 6.5 6 5.5-6 5.5M12.5 6.5l6 5.5-6 5.5"/>',

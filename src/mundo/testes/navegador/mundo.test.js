@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { criarGlb } from "../../../compartilhado/visual/testes/glb_minimo.js";
 import { encaixePorId } from "../../regras/encaixes.js";
 import { contraste } from "../../regras/paleta.js";
-import { abrir, alvosPequenos, FALHA_NO_RENDERIZADOR, foraDaJanela, semAnimacao, semRolagem, SO_WEBGL1, subir } from "./servidor.js";
+import { abrir, alvosPequenos, fazerRancho, FALHA_NO_RENDERIZADOR, foraDaJanela, semAnimacao, semRolagem, SO_WEBGL1, subir } from "./servidor.js";
 
 let ambiente;
 
@@ -78,12 +78,24 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await pagina.getByRole("button", { name: /^Lembretes/ }).click();
     await conferir("lembretes");
     await pagina.keyboard.press("Escape");
+    await pagina.locator(".medidor-dinheiro").click();
+    await conferir("cofrinho");
+    await pagina.keyboard.press("Escape");
+    // Avançar com o rancho por fazer abre o rancho.
     await pagina.getByRole("button", { name: /Avançar semana/ }).click();
-    await expect(pagina.getByRole("alertdialog").isVisible()).resolves.toBe(true);
-    await conferir("urgente");
-    await pagina.getByRole("button", { name: /^Levar ao mecânico/ }).click();
+    await expect(pagina.locator(".dialogo-rancho").isVisible()).resolves.toBe(true);
+    await conferir("oferta");
+    await pagina.getByRole("button", { name: "Deixar", exact: true }).click();
+    await conferir("pergunta");
+    for (let semana = 1; semana <= 4; semana++) await pagina.locator(".dialogo-rancho .prato").first().click();
+    await pagina.locator(".dialogo-rancho .botao-pagar").click();
     await pagina.getByRole("button", { name: /Avançar semana/ }).click();
-    await pagina.getByRole("button", { name: /Avançar semana/ }).click();
+    await expect(pagina.locator(".dialogo-resumo").isVisible()).resolves.toBe(true);
+    await conferir("resumo");
+    for (let i = 0; i < 3; i++) {
+      await pagina.keyboard.press("Escape");
+      await pagina.getByRole("button", { name: /Avançar semana/ }).click();
+    }
     await expect(pagina.locator(".dialogo-balanco").isVisible()).resolves.toBe(true);
     await conferir("cartão");
     expect(erros).toEqual([]);
@@ -169,16 +181,17 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await fechar();
   });
 
-  it("cerca: o balão mostra o nível e melhora este ou todos", async () => {
-    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+  it("cerca: o balão mostra o nível, \"Melhorar este\" e \"Melhorar o conjunto\", que diz quanto falta", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
     await abrirObjeto(pagina, "cerca");
     await expect(pagina.getByText(/Nível 1 de 3/).isVisible()).resolves.toBe(true);
-    await expect(pagina.getByRole("button", { name: /Melhorar este/ }).isVisible()).resolves.toBe(true);
-    await pagina.getByRole("button", { name: /Melhorar todos/ }).click();
-    const niveis = await pagina.evaluate(() => Object.entries(window.__mundo.estado().niveis).filter(([id]) => id.startsWith("cerca-") && !id.startsWith("cerca-canto")));
-    expect(niveis.length).toBeGreaterThan(30);
-    expect(niveis.every(([, nivel]) => nivel === 2)).toBe(true);
-    await expect(pagina.getByText(/Nível 2 de 3/).isVisible()).resolves.toBe(true);
+    const compras = pagina.locator(".balao").getByRole("button", { name: /^Melhorar/ });
+    expect(await compras.count()).toBe(2);
+    await expect(pagina.getByRole("button", { name: /Melhorar este/ }).isEnabled()).resolves.toBe(true);
+    const conjunto = pagina.getByRole("button", { name: /Melhorar o conjunto/ });
+    // O conjunto da cerca (todos os módulos) custa mais que o dinheiro mais o cofrinho do mês 1.
+    await expect(conjunto.isDisabled()).resolves.toBe(true);
+    await expect(conjunto.textContent()).resolves.toMatch(/Faltam R\$/);
     await fechar();
   });
 
@@ -209,26 +222,21 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await fechar();
   });
 
-  it("balão: melhorar desconta o dinheiro na barra, o nível 3 não tem botão e o desligado diz quanto falta, legível", async () => {
-    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+  it("balão: melhorar desconta o dinheiro na barra e o desligado diz quanto falta, legível", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
     const dinheiro = () => pagina.locator(".medidor-dinheiro .medidor-valor").textContent();
-    expect(await dinheiro()).toBe("R$ 3.240");
-    await abrirObjeto(pagina, "fogao");
+    // Mês 1 da normal: R$ 3.000 de salário menos R$ 1.595 de contas e R$ 1.045 do rancho; preços de bens.json.
+    expect(await dinheiro()).toBe("R$ 360");
+    await abrirObjeto(pagina, "cerca");
     await expect(pagina.getByText(/Nível 1 de 3/).isVisible()).resolves.toBe(true);
-    await pagina.getByRole("button", { name: /^Melhorar \(R\$ 899\)/ }).click();
-    expect(await dinheiro()).toBe("R$ 2.341");
-    await expect(pagina.getByText(/Nível 2 de 3/).isVisible()).resolves.toBe(true);
-    await pagina.getByRole("button", { name: /^Melhorar \(R\$ 1\.599\)/ }).click();
-    expect(await dinheiro()).toBe("R$ 742");
-    await expect(pagina.getByText(/Nível 3 de 3/).isVisible()).resolves.toBe(true);
-    await expect(pagina.locator(".balao").getByText("Nível máximo").isVisible()).resolves.toBe(true);
-    expect(await pagina.locator(".balao").getByRole("button", { name: /Melhorar/ }).count()).toBe(0);
+    await pagina.getByRole("button", { name: /^Melhorar este \(R\$ 60\)/ }).click();
+    expect(await dinheiro()).toBe("R$ 300");
     await pagina.keyboard.press("Escape");
-    // A geladeira custa mais do que sobrou: o botão fica desligado e diz quanto falta.
-    await abrirObjeto(pagina, "geladeira");
-    const desligado = pagina.locator(".balao").getByRole("button", { name: /^Melhorar/ });
+    // O fogão novo custa mais do que sobrou: o botão fica desligado e diz quanto falta.
+    await abrirObjeto(pagina, "fogao");
+    const desligado = pagina.locator(".balao").getByRole("button", { name: /^Melhorar este/ });
     await expect(desligado.isDisabled()).resolves.toBe(true);
-    expect(await desligado.textContent()).toContain("Faltam R$ 1.757");
+    expect(await desligado.textContent()).toContain("Faltam R$ 599");
     const cores = await desligado.evaluate((b) => {
       const rgb = (texto) => "#" + texto.match(/\d+/g).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
       const detalhe = b.querySelector(".botao-detalhe");
@@ -241,7 +249,7 @@ describe("mundo na página", { timeout: 90_000 }, () => {
   });
 
   it("cerca: \"Melhorar este\" melhora só o módulo tocado", async () => {
-    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
     await abrirObjeto(pagina, "cerca");
     await pagina.getByRole("button", { name: /Melhorar este/ }).click();
     const niveis = await pagina.evaluate(() => window.__mundo.estado().niveis);
@@ -250,7 +258,7 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await fechar();
   });
 
-  it("o urgente pausa: com o mesmo toque que abre o fogão, nada abre; avançar não anda; Esc não fecha", async () => {
+  it("o rancho pausa: com o mesmo toque que abre o fogão, nada abre; avançar não anda; Esc fecha o rancho", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
     await pagina.waitForFunction(() => window.__mundo.fonte("movel-fogao") !== "forma-simples");
     // Controle positivo: sem pausa, o toque no canvas (num ponto visível do fogão) abre o fogão.
@@ -259,77 +267,47 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     expect(await pagina.evaluate(() => window.__mundo.estado().balao?.objeto)).toBe("fogao");
     await pagina.keyboard.press("Escape");
     await pagina.getByRole("button", { name: /Avançar semana/ }).click();
-    const urgente = pagina.getByRole("alertdialog");
-    await expect(urgente.isVisible()).resolves.toBe(true);
-    await expect(urgente.getByText("O carro quebrou").isVisible()).resolves.toBe(true);
+    const rancho = pagina.locator(".dialogo-rancho");
+    await expect(rancho.isVisible()).resolves.toBe(true);
     expect(await pagina.evaluate(() => document.documentElement.dataset.pausado)).toBe("true");
-    const semana = await pagina.evaluate(() => window.__mundo.estado().semana);
+    // O foco fica preso no rancho.
+    expect(await rancho.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+    await pagina.keyboard.press("Shift+Tab");
+    expect(await rancho.evaluate((d) => d.contains(document.activeElement))).toBe(true);
     // Controle negativo: o mesmo toque, direto no canvas, não abre nada.
     await tocarNoCanvas(pagina, p);
     expect(await pagina.evaluate(() => window.__mundo.estado().balao)).toBe(null);
     await expect(pagina.locator(".botao-avancar").isDisabled()).resolves.toBe(true);
     await pagina.keyboard.press("Escape");
-    await expect(urgente.isVisible()).resolves.toBe(true);
-    expect(await pagina.evaluate(() => window.__mundo.estado().semana)).toBe(semana);
-    await pagina.getByRole("button", { name: /^Deixar parado e ir de ônibus/ }).click();
-    await expect(urgente.isVisible()).resolves.toBe(false);
+    await expect(rancho.isVisible()).resolves.toBe(false);
+    expect(await pagina.evaluate(() => window.__mundo.estado().semana)).toBe(1);
     expect(await pagina.evaluate(() => document.documentElement.dataset.pausado)).toBe("false");
-    expect(await pagina.evaluate(() => window.__mundo.estado().semana)).toBe(semana + 1);
     await fechar();
   });
 
-  it("o carro quebrou: cada opção diz na tela como a pessoa vai ao trabalho", async () => {
-    const { pagina, fechar } = await abrir(ambiente, 390, 844);
-    await pagina.getByRole("button", { name: /Avançar semana/ }).click();
-    const opcoes = pagina.getByRole("alertdialog").locator("button.escolha");
-    expect(await opcoes.count()).toBe(3);
-    const textos = await opcoes.allTextContents();
-    expect(textos[0]).toMatch(/^Levar ao mecânico.*R\$ 650 agora.*ônibus R\$ 45/);
-    expect(textos[1]).toMatch(/^Mecânico mais barato.*R\$ 350.*quebrar de novo/);
-    expect(textos[2]).toMatch(/^Deixar parado e ir de ônibus.*R\$ 180 por mês.*energia −10/);
-    for (const texto of textos) expect(texto).toMatch(/Vai de ônibus/);
-    await fechar();
-  });
-
-  it("Esc não tira o foco do urgente e, sem nada aberto, não mexe no foco", async () => {
+  it("Esc sem nada aberto não mexe no foco", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
     const som = pagina.locator(".botao-som");
     await som.focus();
     await pagina.keyboard.press("Escape");
     expect(await som.evaluate((b) => b === document.activeElement)).toBe(true);
-    // Menu aberto pelo teclado; depois o urgente: Esc não manda o foco para trás do véu.
-    await pagina.getByRole("button", { name: "Menu" }).focus();
-    await pagina.keyboard.press("Enter");
-    await pagina.locator(".botao-avancar").focus();
-    await pagina.keyboard.press("Enter");
-    const urgente = pagina.getByRole("alertdialog");
-    await expect(urgente.isVisible()).resolves.toBe(true);
-    // Decisão 003 J: o foco vai para o título do alertdialog, não para o primeiro botão.
-    expect(await pagina.evaluate(() => document.activeElement.id)).toBe("urgente-titulo");
-    await pagina.keyboard.press("Escape");
-    await expect(urgente.isVisible()).resolves.toBe(true);
-    expect(await pagina.evaluate(() => document.activeElement.id)).toBe("urgente-titulo");
-    // Shift+Tab a partir do título não sai do diálogo: vai para a última opção.
-    await pagina.keyboard.press("Shift+Tab");
-    expect(await pagina.evaluate(() => document.activeElement.textContent)).toMatch(/^Deixar parado e ir de ônibus/);
-    await pagina.keyboard.press("Tab");
-    expect(await urgente.evaluate((d) => d.contains(document.activeElement))).toBe(true);
-    expect(await pagina.evaluate(() => document.activeElement.textContent)).toMatch(/^Levar ao mecânico/);
     await fechar();
   });
 
-  it("teclado: Tab passa por som, menu, lembretes, objetos e avançar; Enter abre e Esc fecha", async () => {
+  it("teclado: Tab passa por som, menu, dinheiro, lembretes, objetos e avançar; Enter abre e Esc fecha", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
-    const nomes = [];
+    await pagina.locator(".botao-som").focus();
+    const nomes = [await pagina.evaluate(() => document.activeElement.getAttribute("aria-label") ?? document.activeElement.textContent.trim())];
     for (let i = 0; i < 5; i++) {
       await pagina.keyboard.press("Tab");
       nomes.push(await pagina.evaluate(() => document.activeElement.getAttribute("aria-label") ?? document.activeElement.textContent.trim()));
     }
     expect(nomes[0]).toMatch(/^Som/);
     expect(nomes[1]).toBe("Menu");
-    expect(nomes[2]).toMatch(/^Lembretes/);
-    expect(nomes[3]).toMatch(/^Porta/);
-    expect(nomes[4]).toMatch(/^Geladeira/);
+    expect(nomes[2]).toMatch(/^Dinheiro: R\$ 1\.405; no cofrinho, R\$ 0/);
+    expect(nomes[3]).toMatch(/^Lembretes/);
+    expect(nomes[4]).toMatch(/^Porta/);
+    expect(nomes[5]).toMatch(/^Geladeira/);
     // O resto segue a ordem do documento: todos os objetos e, depois, avançar.
     const ordem = await pagina.evaluate(() =>
       [...document.querySelectorAll(".alvo-objeto, .botao-avancar")].map((b) => b.dataset.objeto ?? "avancar"),
@@ -451,10 +429,11 @@ describe("quando o 3D não dá", { timeout: 90_000 }, () => {
   });
 
   it("se o contexto do WebGL se perde no meio do jogo, cai na planta com o mesmo estado", async () => {
-    const { pagina, erros, fechar } = await abrir(ambiente, 1280, 720);
+    const { pagina, erros, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
     await abrirObjeto(pagina, "cerca");
-    await pagina.getByRole("button", { name: /Melhorar todos/ }).click();
+    await pagina.getByRole("button", { name: /Melhorar este/ }).click();
     const dinheiro = await pagina.evaluate(() => window.__mundo.estado().medidores.dinheiro);
+    expect(dinheiro).toBeLessThan(140500);
     await pagina.keyboard.press("Escape");
     await pagina.locator("canvas").evaluate((canvas) => canvas.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
     await conferirPlanta(pagina);
@@ -465,31 +444,12 @@ describe("quando o 3D não dá", { timeout: 90_000 }, () => {
 });
 
 describe("teclado no mundo", { timeout: 90_000 }, () => {
-  it("dificuldade é um radiogroup: um só no Tab, setas trocam a escolha e o foco", async () => {
-    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
-    await pagina.getByRole("button", { name: "Menu" }).click();
-    const radios = pagina.getByRole("radio");
-    expect(await radios.count()).toBe(3);
-    expect(await radios.evaluateAll((lista) => lista.map((r) => r.tabIndex))).toEqual([-1, 0, -1]);
-    const camera = await pagina.evaluate(() => window.__mundo.camera().alvo);
-    await pagina.getByRole("radio", { name: "Normal" }).focus();
-    await pagina.keyboard.press("ArrowRight");
-    const apertada = pagina.getByRole("radio", { name: "Apertada" });
-    expect(await apertada.getAttribute("aria-checked")).toBe("true");
-    expect(await apertada.evaluate((r) => r === document.activeElement && r.tabIndex === 0)).toBe(true);
-    await pagina.keyboard.press("ArrowRight");
-    expect(await pagina.getByRole("radio", { name: "Tranquila" }).getAttribute("aria-checked")).toBe("true");
-    await pagina.keyboard.press("ArrowLeft");
-    expect(await apertada.getAttribute("aria-checked")).toBe("true");
-    expect(await pagina.evaluate(() => window.__mundo.camera().alvo)).toEqual(camera);
-    await fechar();
-  });
-
   it("Tab num objeto fora da tela leva a câmera até ele, e o balão abre apontando para ele", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
     const carro = () => pagina.evaluate(() => window.__mundo.projetar(window.__mundo.pontoDoBalao("carro")));
-    for (let i = 0; i < 30 && (await carro()).x < 1340; i++) await pagina.keyboard.press("ArrowLeft");
-    expect((await carro()).x).toBeGreaterThan(1280);
+    for (let i = 0; i < 60 && (await carro()).x < 1340; i++) await pagina.keyboard.press("ArrowLeft");
+    // A câmera para no limite do terreno: o carro fica na beirada da janela, sem área segura para o balão.
+    expect((await carro()).x).toBeGreaterThan(1240);
     await pagina.locator('.alvo-objeto[data-objeto="carro"]').focus();
     await pagina.waitForFunction(() => {
       const p = window.__mundo.projetar(window.__mundo.pontoDoBalao("carro"));
@@ -565,8 +525,8 @@ describe("GLB do Modelar no mundo", { timeout: 90_000 }, () => {
     const glb = Buffer.from(criarGlb({ triangulos: 2 }));
     await contexto.route("**/modelos/*.glb", async (rota) => {
       const arquivo = rota.request().url().split("/").at(-1);
-      if (arquivo === "cerca-n1.glb") return rota.fulfill({ status: 404, body: "<html>não achou</html>", contentType: "text/html" });
-      if (arquivo === "fogao-n2.glb") await new Promise((pronto) => setTimeout(pronto, 1500));
+      if (arquivo === "geladeira-n1.glb") return rota.fulfill({ status: 404, body: "<html>não achou</html>", contentType: "text/html" });
+      if (arquivo === "cerca-n2.glb") await new Promise((pronto) => setTimeout(pronto, 1500));
       return rota.fulfill({ body: glb, contentType: "model/gltf-binary" });
     });
     const p = await contexto.newPage();
@@ -575,23 +535,27 @@ describe("GLB do Modelar no mundo", { timeout: 90_000 }, () => {
     p.on("console", (m) => m.type() === "error" && errosDaPagina.push(m.text()));
     await p.goto(ambiente.url);
     await p.waitForSelector('html[data-estado="pronta"]');
-    await p.waitForFunction(() => window.__mundo.fonte("movel-fogao") === "fogao-n1.glb");
-    // Sem o arquivo (404 em HTML), a cerca fica com a forma simples, sem erro.
-    expect(await p.evaluate(() => window.__mundo.fonte("cerca-frente-m5p5"))).toBe("forma-simples");
-    await abrirObjeto(p, "fogao");
-    await p.getByRole("button", { name: /^Melhorar \(/ }).click();
-    await p.getByRole("button", { name: /^Melhorar \(/ }).click();
-    expect(await p.evaluate(() => window.__mundo.estado().niveis["movel-fogao"])).toBe(3);
-    await p.waitForFunction(() => window.__mundo.fonte("movel-fogao") === "fogao-n3.glb");
+    await p.locator('[data-dificuldade="normal"]').click();
+    await fazerRancho(p);
+    const modulo = "cerca-frente-m1p5";
+    await p.waitForFunction((id) => window.__mundo.fonte(id) === "cerca-n1.glb", modulo);
+    // Sem o arquivo (404 em HTML), a geladeira fica com a forma simples, sem erro.
+    expect(await p.evaluate(() => window.__mundo.fonte("movel-geladeira"))).toBe("forma-simples");
+    // O módulo da cerca é barato (preço por metro): dá para subir dois níveis no mês 1.
+    await abrirObjeto(p, "cerca");
+    await p.getByRole("button", { name: /^Melhorar este \(/ }).click();
+    await p.getByRole("button", { name: /^Melhorar este \(/ }).click();
+    expect(await p.evaluate((id) => window.__mundo.estado().niveis[id], modulo)).toBe(3);
+    await p.waitForFunction((id) => window.__mundo.fonte(id) === "cerca-n3.glb", modulo);
     // O nível 2 chega depois e não passa por cima do 3.
     await p.waitForTimeout(1800);
-    expect(await p.evaluate(() => window.__mundo.fonte("movel-fogao"))).toBe("fogao-n3.glb");
+    expect(await p.evaluate((id) => window.__mundo.fonte(id), modulo)).toBe("cerca-n3.glb");
     expect(errosDaPagina.filter((e) => !e.startsWith("Failed to load resource"))).toEqual([]);
     await contexto.close();
   });
 
   it("depois de melhorar um módulo da cerca, o anel continua nele", async () => {
-    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
     expect(await tocarNoEncaixe(pagina, "cerca-direita-x2-m3p5", { objeto: "cerca", alvo: "cerca-direita-x2-m3p5" })).not.toBe(null);
     expect(await pagina.evaluate(() => window.__mundo.estado().balao)).toEqual({ objeto: "cerca", alvo: "cerca-direita-x2-m3p5" });
     const { pos } = encaixePorId("cerca-direita-x2-m3p5");

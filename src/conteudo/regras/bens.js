@@ -377,6 +377,8 @@ export const ENCAIXES_DOS_BENS = Object.freeze({
   tv: Object.freeze(["tv"]),
   sofa: Object.freeze(["sofa"]),
   geladeira: Object.freeze(["geladeira"]),
+  // A peça (micro-ondas.glb, âncora ancora-micro-ondas) é pendência dos Modelos 3D.
+  micro_ondas: SEM_MODELO,
   fogao: Object.freeze(["fogao"]),
   cama: Object.freeze(["cama"]),
   mesa: Object.freeze(["mesa"]),

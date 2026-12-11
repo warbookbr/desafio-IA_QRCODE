@@ -18,7 +18,7 @@ Não use para testes automatizados: critério de aceite vira teste em `tests/nav
 Na raiz do repositório, com `npm ci` feito:
 
 ```
-npm run foto -- <rua|casa|movel:<id>> <celular|computador> [abertura|inicio-do-mes|semana-3] [--terreno n1] [--saida pasta]
+npm run foto -- <rua|casa|movel:<id>> <celular|computador> [tela-inicial|abertura|oferta|rancho|resumo|semana-3|balanco|inicio-do-mes] [--terreno n1] [--saida pasta]
 ```
 
 Exemplos:
@@ -32,6 +32,6 @@ npm run foto -- rua celular inicio-do-mes
 1. Rode o comando; ele sobe e encerra o Vite sozinho (cerca de 10 s). Uma falha pode levar até 1 minuto (cada espera tem 60 s; o limite total é 150 s): não interrompa antes.
 2. Leia a linha `Foto: <caminho>` e abra o PNG com a ferramenta de leitura de imagens.
 3. Confira as listas impressas: erros de console, erros de página e elementos fora da tela (`nome x,y larguraxaltura`). Qualquer item é achado para corrigir ou relatar.
-4. Código 1: erro de página, ou uma etapa falhou ou travou; a saída diz qual etapa e aponta `<nome>_falha.png`, a foto de onde parou. Código 2: argumento inválido ou algo que o jogo ainda não tem (o `rancho`, os terrenos `n2` e `n3`); não contorne, relate que ainda não existe.
+4. Código 1: erro de página, ou uma etapa falhou ou travou; a saída diz qual etapa e aponta `<nome>_falha.png`, a foto de onde parou. Código 2: argumento inválido ou algo que o jogo ainda não tem (os terrenos `n2` e `n3`); não contorne, relate que ainda não existe.
 
 As fotos ficam em `fotos/`, fora do git: não as commite. Referência completa: seção "Fotografar o jogo" em `docs/frentes/evals.md`.

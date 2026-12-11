@@ -74,9 +74,12 @@ describe("botão de som na página", () => {
     expect(await contagem()).toEqual({ contextos: 0, iniciadas: 0 });
   });
 
-  it("Tab dá foco, Espaço liga e toca, Enter desliga", async () => {
+  it("com foco, Espaço liga e toca, Enter desliga", async () => {
     const botao = pagina.getByRole("button", { name: "Som", exact: true });
-    await pagina.keyboard.press("Tab");
+    // A tela inicial é modal: começa a partida. A ordem do Tab a partir do botão de som
+    // é coberta em src/mundo/testes/navegador/mundo.test.js; aqui vale o teclado no botão.
+    await pagina.getByRole("button", { name: /Normal/ }).click();
+    await botao.focus();
     expect(await botao.evaluate((elemento) => elemento === document.activeElement)).toBe(true);
 
     await pagina.keyboard.press("Space");

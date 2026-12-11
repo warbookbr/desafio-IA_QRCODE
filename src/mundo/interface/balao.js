@@ -1,5 +1,5 @@
 // Balão ancorado ao objeto: título, nível (nos melhoráveis), uma ou duas linhas,
-// até três botões e fechar. Segue o objeto na tela a cada mudança de vista
+// até três botões e fechar; nos melhoráveis, "Melhorar este" e "Melhorar o conjunto". Segue o objeto na tela a cada mudança de vista
 // (posição em regras/balao.js). Esc fecha (tratado em iniciar.js).
 import { espacoQueFalta, posicionarBalao } from "../regras/balao.js";
 import { TERRENO_ATUAL } from "../regras/encaixes.js";
@@ -32,11 +32,14 @@ function conteudoMelhoria(estado, objeto, alvo, acoes) {
     el("p", { class: "balao-texto", texto: oferta.texto }),
   ];
   const botoes = [];
-  const opcao = (o, rotulo, iconeNome, primario, aoClicar) =>
-    botao(`${rotulo} (${dinheiro(o.preco)})`, { primario, iconeNome, desligado: o.falta > 0, detalhe: o.falta > 0 ? `Faltam ${dinheiro(o.falta)}` : `Nível ${o.nivel}: ${oferta.nomes[o.nivel - 1]}`, aoClicar });
-  if (oferta.este) botoes.push(opcao(oferta.este, objeto.grupo ? "Melhorar este" : "Melhorar", "melhorar", true, () => acoes.melhorarEste(objeto.id, alvo)));
-  if (oferta.todos && objeto.grupo) botoes.push(opcao(oferta.todos, "Melhorar todos", "todos", !oferta.este, () => acoes.melhorarTodos(objeto.id)));
-  if (!oferta.este && !oferta.todos) partes.push(el("p", { class: "balao-maximo" }, icone("estrela"), el("span", { texto: "Nível máximo" })));
+  // Antes do rancho do mês, a melhoria espera: o dinheiro do mês ainda vai pagar as compras.
+  const noRancho = estado.etapa === "rancho";
+  const detalhe = (o) => (noRancho ? "Antes, as compras do mês" : o.falta > 0 ? `Faltam ${dinheiro(o.falta)}` : `Nível ${o.nivel}: ${oferta.nomes[o.nivel - 1]}`);
+  const opcao = (o, rotulo, iconeNome, primario, aoClicar) => botao(`${rotulo} (${dinheiro(o.preco)})`, { primario, iconeNome, desligado: noRancho || o.falta > 0, detalhe: detalhe(o), aoClicar });
+  // No máximo dois botões de compra (decisão 004, seção H).
+  if (oferta.este) botoes.push(opcao(oferta.este, "Melhorar este", "melhorar", true, () => acoes.melhorarEste(objeto.id, alvo)));
+  if (oferta.conjunto) botoes.push(opcao(oferta.conjunto, "Melhorar o conjunto", "todos", !oferta.este, () => acoes.melhorarConjunto(objeto.id)));
+  if (!oferta.este && !oferta.conjunto) partes.push(el("p", { class: "balao-maximo" }, icone("estrela"), el("span", { texto: "Nível máximo" })));
   botoes.push(botao("Fechar", { aoClicar: acoes.fechar }));
   return { titulo: objeto.nome, partes, botoes };
 }
@@ -91,7 +94,7 @@ export function montarBalao(raiz, { ancora, limites, acoes }) {
 
   function atualizar(estado) {
     const balao = estado.balao;
-    const novaChave = balao ? `${balao.objeto}|${balao.alvo}|${JSON.stringify(estado.niveis)}|${estado.medidores.dinheiro}` : "";
+    const novaChave = balao ? `${balao.objeto}|${balao.alvo}|${JSON.stringify(estado.niveis)}|${estado.medidores.dinheiro}|${estado.medidores.reserva}` : "";
     if (novaChave === chave) return;
     const abriuAgora = balao && (!aberto || aberto.objeto !== balao.objeto || aberto.alvo !== balao.alvo);
     chave = novaChave;

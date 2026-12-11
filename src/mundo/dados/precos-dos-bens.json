@@ -1,0 +1,170 @@
+{
+ "cortador_de_grama": [
+  [
+   "Cortador elétrico simples",
+   45000
+  ],
+  [
+   "Cortador elétrico com coletor",
+   90000
+  ],
+  [
+   "Cortador a gasolina",
+   180000
+  ]
+ ],
+ "maquina_de_lavar": [
+  [
+   "Tanquinho",
+   60000
+  ],
+  [
+   "Máquina automática",
+   210000
+  ],
+  [
+   "Lava e seca",
+   380000
+  ]
+ ],
+ "sofa": [
+  [
+   "Sofá usado",
+   40000
+  ],
+  [
+   "Sofá de três lugares",
+   150000
+  ],
+  [
+   "Sofá retrátil",
+   280000
+  ]
+ ],
+ "geladeira": [
+  [
+   "Geladeira velha de uma porta",
+   80000
+  ],
+  [
+   "Geladeira frost-free nova",
+   249900
+  ],
+  [
+   "Geladeira grande inverter",
+   420000
+  ]
+ ],
+ "fogao": [
+  [
+   "Fogão usado",
+   30000
+  ],
+  [
+   "Fogão de 4 bocas com forno",
+   89900
+  ],
+  [
+   "Fogão de 5 bocas",
+   180000
+  ]
+ ],
+ "cama": [
+  [
+   "Cama velha",
+   35000
+  ],
+  [
+   "Colchão de casal novo",
+   85000
+  ],
+  [
+   "Cama box com colchão de molas",
+   220000
+  ]
+ ],
+ "mesa": [
+  [
+   "Mesa usada com duas cadeiras",
+   20000
+  ],
+  [
+   "Mesa com 4 cadeiras",
+   65000
+  ],
+  [
+   "Mesa de madeira com 6 cadeiras",
+   180000
+  ]
+ ],
+ "janelas": [
+  [
+   "Janela de ferro antiga",
+   0
+  ],
+  [
+   "Janela de alumínio",
+   70000
+  ],
+  [
+   "Janela com vidro temperado e persiana",
+   140000
+  ]
+ ],
+ "portas": [
+  [
+   "Porta velha",
+   0
+  ],
+  [
+   "Porta de madeira nova",
+   50000
+  ],
+  [
+   "Porta maciça",
+   120000
+  ]
+ ],
+ "cerca": [
+  [
+   "Cerca de tábuas tortas",
+   0
+  ],
+  [
+   "Cerca reta e pintada",
+   6000
+  ],
+  [
+   "Cerca de acabamento fino",
+   12000
+  ]
+ ],
+ "caminho": [
+  [
+   "Caminho de terra",
+   0
+  ],
+  [
+   "Caminho de cimento",
+   60000
+  ],
+  [
+   "Caminho de pedra",
+   150000
+  ]
+ ],
+ "paredes_e_piso": [
+  [
+   "Paredes descascadas e chão de cimento",
+   0
+  ],
+  [
+   "Reboco, pintura e piso cerâmico",
+   900000
+  ],
+  [
+   "Massa corrida e porcelanato",
+   1500000
+  ]
+ ]
+}

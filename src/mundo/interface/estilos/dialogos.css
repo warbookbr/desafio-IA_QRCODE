@@ -64,12 +64,13 @@
 .balanco-total { margin-top: 4px; padding-top: 8px; border-top: 2px dashed var(--cor-borda); font-size: var(--t-medio); font-weight: 800; }
 .positivo { color: var(--cor-positivo); }
 .negativo { color: var(--cor-urgente); }
-.balanco-medidores { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--esp-2); margin: 0; padding: 0; list-style: none; }
+.balanco-medidores { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--esp-2); margin: 0; padding: 0; list-style: none; }
 .balanco-medidores li { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: var(--raio-m); background: var(--cor-superficie-suave); text-align: center; }
 .balanco-medidores .icone { width: 28px; height: 28px; padding: 4px; border-radius: 50%; color: var(--cor-sobre-primario); }
 .balanco-medidores .medidor-saude .icone { background: var(--cor-saude); }
 .balanco-medidores .medidor-bemEstar .icone { background: var(--cor-bem-estar); }
 .balanco-medidores .medidor-reserva .icone { background: var(--cor-reserva); }
+.balanco-medidores .medidor-energia .icone { background: var(--cor-energia); color: var(--cor-texto); }
 .balanco-rotulo { font-size: var(--t-pequeno); font-weight: 700; color: var(--cor-texto-suave); }
 .balanco-variacao { font-size: var(--t-pequeno); font-weight: 800; }
 

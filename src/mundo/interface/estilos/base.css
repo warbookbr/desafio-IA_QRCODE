@@ -218,7 +218,8 @@ html.tela-mundo #jogo canvas { cursor: grab; touch-action: none; }
   box-shadow: var(--sombra-1);
   text-align: left;
 }
-html[data-pausado="true"] #aviso.aviso-faixa { visibility: hidden; }
+/* Na tela inicial o aviso fica à vista: é a primeira coisa que a pessoa precisa saber. */
+html[data-pausado="true"]:not([data-tela-inicial="true"]) #aviso.aviso-faixa { visibility: hidden; }
 #aviso.aviso-faixa h1 { font-size: var(--t-base); }
 #aviso.aviso-faixa p { font-size: var(--t-pequeno); }
 

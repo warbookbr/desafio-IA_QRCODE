@@ -59,6 +59,8 @@ export function montarObjetos(raiz, { retangulo, aoAbrir, aoFocar, ancora, livre
     }
     for (const marcador of marcadores.children) {
       const p = ancora(marcador.dataset.objeto);
+      // O "!" nunca fica por cima da barra (nem do chip do bem-estar): fora da área livre, some.
+      marcador.hidden = p.atras || !livre({ x: p.x - 22, y: p.y - 60, largura: 44, altura: 44 });
       marcador.style.transform = `translate(${Math.round(p.x - 22)}px, ${Math.round(p.y - 60)}px)`;
     }
   }
@@ -78,8 +80,9 @@ export function montarObjetos(raiz, { retangulo, aoAbrir, aoFocar, ancora, livre
           ...lembretes.map((l) => el("button", { type: "button", class: "marcador", tabindex: "-1", "data-objeto": l.objeto, texto: "!", title: l.texto, onclick: () => aoAbrir(l.objeto, null) })),
         );
       }
-      nav.inert = estado.urgente !== null || estado.cartao;
-      marcadores.hidden = estado.urgente !== null || estado.cartao;
+      const pausado = estado.partida === null || estado.urgente !== null || estado.cartao || estado.rancho || estado.resumo;
+      nav.inert = pausado;
+      marcadores.hidden = pausado;
       posicionar();
     },
   };

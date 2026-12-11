@@ -23,6 +23,14 @@ export const TEMA = Object.freeze({
   energia: cor("amarelo"),
   bemEstar: cor("lilas"),
   reserva: cor("azul"),
+  // Textos em verde e azul pequenos (preço do prato, "cofrinho R$ X") usam o tom escuro, que passa de 4,5:1.
+  textoDinheiro: cor("folha-escura"),
+  textoReserva: cor("azul-escuro"),
+  // Contorno do raio cheio: 3:1 sobre o creme.
+  contornoDeIcone: cor("madeira"),
+  // Coração e raio vazios: só contorno fino e claro. São decorativos (o número
+  // está no texto acessível do prato), por isso ficam fora dos pares de 3:1.
+  iconeVazio: cor("bege"),
 });
 
 /** Pares de texto e fundo (e do anel de foco) que precisam de contraste de 4,5:1. */
@@ -42,4 +50,20 @@ export const PARES_DE_CONTRASTE = Object.freeze([
   ["positivo", "superficieSuave"],
   ["textoSuave", "superficieSuave"],
   ["textoSuave", "borda"],
+  // Mundo 2a.1: preço do prato e do cartão da oferta, "cofrinho R$ X" na barra, variação positiva do resumo.
+  ["textoDinheiro", "superficieSuave"],
+  ["textoDinheiro", "superficie"],
+  ["textoReserva", "superficie"],
+  ["textoReserva", "superficieSuave"],
 ]);
+
+/** Ícones e partes de gráfico (WCAG 1.4.11): 3:1 contra o fundo ao lado. */
+export const PARES_DE_CONTRASTE_GRAFICO = Object.freeze([
+  ["saude", "superficieSuave"], // coração cheio
+  ["contornoDeIcone", "superficieSuave"], // contorno do raio cheio
+  ["textoDinheiro", "borda"], // régua da meta preenchida contra o trilho
+  ["dinheiro", "superficie"], // ícone da meta
+]);
+
+/** O ícone vazio e o fundo dele: decorativo, de propósito com pouco contraste. */
+export const ICONES_VAZIOS = Object.freeze(["iconeVazio", "superficieSuave"]);

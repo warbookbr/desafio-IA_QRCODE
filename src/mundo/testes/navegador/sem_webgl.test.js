@@ -45,12 +45,12 @@ describe("mundo sem WebGL", { timeout: 90_000 }, () => {
 
     // Pelo toque na planta: o portão abre o balão com as saídas.
     await pagina.locator('.planta-alvo[data-alvo="portao"]').click();
-    await expect(pagina.getByRole("button", { name: /Mercado/ }).isVisible()).resolves.toBe(true);
+    await expect(pagina.getByRole("button", { name: /Ir ao Mercadão/ }).isVisible()).resolves.toBe(true);
     await pagina.keyboard.press("Escape");
 
-    // O urgente pausa também aqui.
+    // O rancho pausa também aqui.
     await pagina.getByRole("button", { name: /Avançar semana/ }).click();
-    await expect(pagina.getByRole("alertdialog").isVisible()).resolves.toBe(true);
+    await expect(pagina.locator(".dialogo-rancho").isVisible()).resolves.toBe(true);
     expect(await semRolagem(pagina)).toBe(true);
     expect(await foraDaJanela(pagina)).toEqual([]);
     expect(await alvosPequenos(pagina)).toEqual([]);
@@ -59,13 +59,13 @@ describe("mundo sem WebGL", { timeout: 90_000 }, () => {
   });
 
   it("a lista da planta diz o nível de cada objeto melhorável e muda ao melhorar", async () => {
-    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
     const cerca = pagina.locator('.planta-botao[data-objeto="cerca"]');
     expect(await cerca.getAttribute("aria-label")).toBe("Cerca, nível 1 de 3");
     expect(await cerca.textContent()).toContain("nível 1");
     expect(await pagina.locator('.planta-botao[data-objeto="portao"]').getAttribute("aria-label")).toBe("Portão");
     await cerca.click();
-    await pagina.getByRole("button", { name: /Melhorar todos/ }).click();
+    await pagina.getByRole("button", { name: /Melhorar este/ }).click();
     expect(await cerca.getAttribute("aria-label")).toBe("Cerca, nível 2 de 3");
     expect(await cerca.textContent()).toContain("nível 2");
     await fechar();

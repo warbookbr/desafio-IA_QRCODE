@@ -42,8 +42,23 @@ export async function subir({ argumentos = [], modo = "teste" } = {}) {
   };
 }
 
-/** Abre uma página no tamanho pedido e espera o mundo (ou a planta) ficar pronto. */
-export async function abrir(ambiente, largura, altura, { antes, ...extra } = {}) {
+/**
+ * Abre uma página no tamanho pedido e espera o mundo (ou a planta) ficar
+ * pronto. Com `comecar` (padrão), sai da tela inicial pela dificuldade normal,
+ * como o jogador, e o teste começa na semana 1 do mês 1.
+ */
+/** Faz o rancho do mês pela tela (deixa a oferta, o primeiro prato nas quatro semanas e paga): cofrinho e melhoria só valem depois dele. */
+export async function fazerRancho(pagina) {
+  await pagina.locator("button.botao-avancar").click();
+  await pagina.locator(".dialogo-rancho").waitFor();
+  const deixar = pagina.locator(".dialogo-rancho .oferta-botoes .botao-secundario");
+  if (await deixar.isVisible()) await deixar.click();
+  for (let semana = 1; semana <= 4; semana++) await pagina.locator(".dialogo-rancho .prato").first().click();
+  await pagina.locator(".dialogo-rancho .botao-pagar").click();
+  await pagina.locator(".dialogo-rancho").waitFor({ state: "hidden" });
+}
+
+export async function abrir(ambiente, largura, altura, { antes, comecar = true, rancho = false, ...extra } = {}) {
   const contexto = await ambiente.navegador.newContext({ viewport: { width: largura, height: altura }, ...extra });
   if (antes) await contexto.addInitScript(antes);
   const pagina = await contexto.newPage();
@@ -60,6 +75,19 @@ export async function abrir(ambiente, largura, altura, { antes, ...extra } = {})
   await pagina.waitForSelector('html[data-estado="pronta"], html[data-estado="sem-webgl"]', { timeout: 30_000 });
   // Os GLB entram aos poucos depois de a página ficar pronta: o teste começa com todos no lugar.
   await pagina.waitForFunction(() => window.__mundo?.modelosProntos?.() ?? true, null, { timeout: 60_000 });
+  const normal = pagina.locator('[data-dificuldade="normal"]');
+  if (comecar && (await normal.isVisible())) {
+    await normal.click();
+    await normal.waitFor({ state: "hidden" });
+    // O teste começa sem foco em nada, como a página recém-aberta, com a câmera parada.
+    await pagina.evaluate(() => document.activeElement?.blur());
+    // O começo da partida reenquadra a câmera no quadro seguinte: espera esse enquadramento antes de medir.
+    await pagina.waitForFunction(() => !window.__mundo?.enquadrando?.() && (window.__mundo?.camera()?.velocidade ?? [0, 0]).every((v) => v === 0));
+    if (rancho) {
+      await fazerRancho(pagina);
+      await pagina.waitForFunction(() => !window.__mundo.estado().aviso, null, { timeout: 10_000 }).catch(() => {});
+    }
+  }
   return { pagina, erros, scripts, fechar: () => contexto.close() };
 }
 
