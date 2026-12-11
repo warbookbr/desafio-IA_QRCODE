@@ -140,7 +140,7 @@ As regras do dinheiro (juros do cartão, teto de encargos, reserva e o rendiment
 - Custa R$ 5. Quase sempre não paga nada ou paga menos que o preço; às vezes sai um prêmio pequeno. O valor esperado é negativo, e a tabela de prêmios é dado do conteúdo, com origem.
 - Comprar dá um pouco de bem-estar e tira dinheiro. Recusar não tem penalidade. O prêmio aparece sem animação chamativa.
 - Botões: "Comprar (R$ 5)", "Agora não" e "Não quero mais". "Não quero mais" faz a raspadinha nunca mais aparecer, e a escolha fica no save.
-- Na primeira vez, uma dica curta, com os números do jogo (48 semanas no ano e o colchão de casal novo, nível 2 da cama em `bens.json`, a R$ 850): "Dica: quase sempre a raspadinha não paga o que custa. R$ 5 por semana dá R$ 240 no ano, quase um terço do colchão novo." O exemplo pedido citava a cama nova, mas R$ 240 não compra nenhum nível de cama no catálogo (o mais barato é a cama velha, R$ 350); por isso o texto usa o colchão.
+- Na primeira vez, uma dica curta, com os números do jogo (48 semanas no ano e o micro-ondas de `bens.json`, a R$ 300): "Dica: quase sempre a raspadinha não paga o que custa. R$ 5 por semana dá R$ 240 no ano, quase um micro-ondas." (Dica revista pela autora: antes, o colchão novo.)
 - No resumo do fim do ano: "Raspadinhas: gastou R$ X, ganhou R$ Y".
 
 **Consequências.** Fica para o Marco 2, com os eventos em balão. O núcleo guarda o gasto, o prêmio e a recusa definitiva no save; o conteúdo traz o preço, a tabela de prêmios e as semanas no roteiro; o mundo mostra o balão e a dica.

@@ -152,10 +152,13 @@ describe("critério 5: decisão 004", () => {
     }
     const { default: bens } = await import("../../src/conteudo/dados/bens.json");
     const lista = Array.isArray(bens) ? bens : bens.bens;
-    const colchao = lista.find((b) => b.id === "cama").niveis.find((n) => n.nivel === 2);
-    expect(colchao.precoCentavos).toBe(85000);
-    expect(5 * 48).toBe(240);
-    expect(secao).toContain("R$ 5 por semana dá R$ 240 no ano, quase um terço do colchão novo.");
+    // A dica usa o preço do micro-ondas em bens.json: 48 semanas a R$ 5 ficam perto dele, sem chegar.
+    const microOndas = lista.find((b) => b.id === "micro_ondas").niveis.find((n) => n.nivel === 1).precoCentavos;
+    const noAno = 500 * 48;
+    expect(noAno).toBe(24000);
+    expect(noAno).toBeLessThan(microOndas);
+    expect(noAno).toBeGreaterThanOrEqual(microOndas * 0.75);
+    expect(secao).toContain(`R$ 5 por semana dá R$ ${noAno / 100} no ano, quase um micro-ondas.`);
     expect(ler("src/conteudo/ROADMAP.md")).toMatch(/seção P \(Marco 2\): a raspadinha/);
   });
 

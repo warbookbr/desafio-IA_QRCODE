@@ -14,6 +14,8 @@ Peças geradas com o [nos-modelar](https://github.com/warbookbr/nos-modelar) e e
 
 **Pendências da arrumação** (registradas na Arrumação 1, para a etapa 3): a expansão n3 na cena de referência do Modelar (`src/mundo/dados/cena-referencia.json`), que ainda não traz a horta e o fundo do terreno 3 como o jogo os monta.
 
+**Pendência do micro-ondas** (aprovado pela autora em 2026-12-11): o bem `micro_ondas` já está em `bens.json` (R$ 300, na cozinha, nos três níveis), marcado sem modelo no mapa de encaixes. Falta trazer `micro-ondas.glb` do rascunho/jogo do Modelar (commit `09ee2f969`) e a âncora `ancora-micro-ondas` em (1,10; 1,12; -2,21), rotY 0, nos três níveis da cena de referência.
+
 **Interior da casa** (pedido do autor ao Modelar, para a etapa 3):
 
 - na cozinha, a pia embaixo da janela, a geladeira à esquerda e o fogão à direita;

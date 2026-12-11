@@ -754,6 +754,50 @@
       "parado": null
     },
     {
+      "id": "micro_ondas",
+      "nome": "Micro-ondas",
+      "grupo": "comodo",
+      "precoPor": "conjunto",
+      "niveis": [
+        {
+          "nivel": 1,
+          "nome": "Micro-ondas",
+          "aquisicao": "compra",
+          "precoCentavos": 30000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: micro-ondas de uns 20 litros, modelo de entrada, em loja de departamento (aprovado pela autora: R$ 300). O mesmo aparelho vale nos três níveis da cozinha."
+          }
+        },
+        {
+          "nivel": 2,
+          "nome": "Micro-ondas",
+          "aquisicao": "compra",
+          "precoCentavos": 30000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: micro-ondas de uns 20 litros, modelo de entrada, em loja de departamento (aprovado pela autora: R$ 300). O mesmo aparelho vale nos três níveis da cozinha."
+          }
+        },
+        {
+          "nivel": 3,
+          "nome": "Micro-ondas",
+          "aquisicao": "compra",
+          "precoCentavos": 30000,
+          "requer": [],
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: micro-ondas de uns 20 litros, modelo de entrada, em loja de departamento (aprovado pela autora: R$ 300). O mesmo aparelho vale nos três níveis da cozinha."
+          }
+        }
+      ],
+      "servicos": [],
+      "substitui": null,
+      "parado": null
+    },
+    {
       "id": "fogao",
       "nome": "Fogão",
       "grupo": "eletrodomestico",
