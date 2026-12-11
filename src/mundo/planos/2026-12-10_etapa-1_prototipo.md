@@ -47,6 +47,10 @@ A tela do jogo vira a "fazendinha" vista de cima em 2.5D: o mundo ocupa a tela i
 | 10 e 11 | `testes/camera.test.js`, `testes/navegador/mundo.test.js` |
 | 12 | `npm run verificar:peso` e `npm run inspecionar` (em `npm run gates`) |
 
+## Revisão do PR #21
+
+Os achados da revisão (itens 1 a 26 e 29) foram corrigidos com teste antes, em commits pequenos. Peso dos GLB (item 28): decidido, orçamento próprio de 1,5 MB carregados sob demanda, fora do limite de 1 MB do código, na etapa 2 da frente de Modelos 3D (registro no guia de interface).
+
 ## Fora desta etapa
 
 Ligação ao núcleo (semanas, eventos, compras e balanço de verdade), progresso salvo, girar a câmera, personagem andando e as peças finais do Modelar.

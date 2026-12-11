@@ -47,6 +47,7 @@ Nunca use cor fora da paleta. Para um tom mais claro, use a cor clara vizinha da
 
 - **Primário**: fundo azul, texto branco, sombra interna azul-escuro embaixo (parece apertável). Um por balão ou diálogo, para a ação principal ("Melhorar", "Começar o mês 2").
 - **Secundário**: fundo creme, texto carvão, borda bege. Para as outras escolhas e "Fechar".
+- **Desligado** (ex.: "Faltam R$ 1.757"): fundo creme, texto carvão e borda bege tracejada, sem transparência, para o que falta continuar legível (4,5:1).
 - **Ícone**: 44 px, fundo transparente ou creme; sempre com `aria-label`.
 - **Avançar semana**: o maior botão da tela, embaixo à direita, primário, com uma linha de detalhe ("Para a semana 3"). Desligado enquanto o jogo está pausado.
 - Texto do botão: verbo + objeto e, se custa, o preço entre parênteses: "Melhorar todos (R$ 900)". A segunda linha explica o que acontece ("Nível 2: Reta e pintada") ou o que falta ("Faltam R$ 1.200").
@@ -57,7 +58,8 @@ Nunca use cor fora da paleta. Para um tom mais claro, use a cor clara vizinha da
 - **Balão de objeto**: preso ao objeto, com a seta apontando para ele, e segue o objeto quando a câmera anda. Abre acima do objeto; se não couber, o mundo desce o necessário (na hora, sem animação com movimento reduzido). Tem título, uma ou duas linhas, até três botões e o "x" de fechar. Objetos melhoráveis mostram o nível ("Nível 1 de 3 · Velha", com três tracinhos) e, em grupos (cerca, janelas), "Melhorar este" e "Melhorar todos".
 - **Urgente**: no centro, por cima de um véu escuro, com a etiqueta "Urgente · o jogo está pausado" em telha-escura. Não fecha com Esc nem tocando fora: só escolhendo. O jogo para enquanto ele está aberto.
 - **Cartão** (balanço do mês): no centro, com as linhas de dinheiro, três medidores e uma frase curta; um botão primário para seguir.
-- Esc fecha balão, menu e cartão; o foco volta para quem abriu.
+- Esc fecha balão, menu e cartão; o foco volta para quem abriu. Sem nada aberto, ou com o urgente, Esc não mexe no foco.
+- Pelo teclado, se o objeto focado está fora da tela, a câmera vai até ele antes de o balão abrir.
 
 ## Ícones
 
@@ -65,11 +67,15 @@ Nunca use cor fora da paleta. Para um tom mais claro, use a cor clara vizinha da
 
 ## Barra do topo
 
-Uma faixa fina e arredondada: à esquerda "Mês 1 · Semana 2" com quatro pontinhos das semanas, no meio os cinco medidores (ícone + número, com barrinha nos de 0 a 100), à direita menu e som. No celular vira duas linhas (tempo e botões em cima, medidores embaixo). Os números ficam numa região `aria-live` para o leitor de tela ouvir o que mudou. O sino dos lembretes fica logo abaixo, à esquerda, com o contador.
+Uma faixa fina e arredondada: à esquerda "Mês 1 · Semana 2" com quatro pontinhos das semanas, no meio os cinco medidores (ícone + número, com barrinha nos de 0 a 100), à direita menu e som. No celular vira duas linhas (tempo e botões em cima, medidores embaixo); até 420 px o botão de som sai da barra (fica no menu, "Som do jogo") e os medidores ficam compactos, para tudo caber em 360 px. Os números ficam numa região `aria-live` para o leitor de tela ouvir o que mudou. O sino dos lembretes fica logo abaixo, à esquerda, com o contador.
 
 ## Sem WebGL
 
-O mundo vira uma planta vista de cima, com as mesmas peças e os mesmos objetos tocáveis, e uma lista de objetos (ao lado no computador, embaixo no celular). A barra, os balões e os diálogos são os mesmos. Uma faixa avisa "Sem gráficos 3D (WebGL)".
+O mundo vira uma planta vista de cima, com as mesmas peças e os mesmos objetos tocáveis, e uma lista de objetos (ao lado no computador, embaixo no celular). A barra, os balões e os diálogos são os mesmos. Uma faixa avisa "Sem gráficos 3D (WebGL)". A planta também entra quando o navegador só tem WebGL 1 (o Three.js pede WebGL 2), quando o renderizador falha e quando o contexto do WebGL se perde no meio do jogo; nesses casos o Three.js nem chega a ser baixado, ou é desmontado. A lista diz o nível de cada objeto ("Cerca, nível 2 de 3").
+
+## Peso dos modelos
+
+Os GLB do Modelar têm orçamento próprio de 1,5 MB, carregados sob demanda (o mundo abre com as formas simples e troca quando o arquivo chega), fora do limite de 1 MB do código. Isso entra na etapa 2 da frente de Modelos 3D.
 
 ## Exemplos
 
