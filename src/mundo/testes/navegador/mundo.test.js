@@ -77,7 +77,7 @@ describe("mundo na página", { timeout: 90_000 }, () => {
 
   it("as peças sem GLB usam a forma simples e a casa fica entre a barra e o botão", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
-    expect(await pagina.evaluate(() => ["casa", "geladeira", "cerca-frente-09", "vizinha-chique-1"].map((id) => window.__mundo.fonte(id)))).toEqual(Array(4).fill("forma-simples"));
+    expect(await pagina.evaluate(() => ["casa", "geladeira", "cerca-frente-m1p5", "vizinha-chique-1"].map((id) => window.__mundo.fonte(id)))).toEqual(Array(4).fill("forma-simples"));
     const barra = await caixa(pagina, ".barra");
     const botao = await caixa(pagina, ".botao-avancar");
     const centro = await pagina.evaluate(() => window.__mundo.projetar([-4.5, 1.3, -4.25]));
@@ -177,7 +177,7 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await pagina.waitForFunction(() => window.__mundo.telhado() < 0.05);
     // A cerca vem primeiro: os balões de dentro descem o mundo para caber e a frente sai da tela.
     for (const [alvo, objeto] of [
-      ["cerca-frente-05", "cerca"],
+      ["cerca-frente-m5p5", "cerca"],
       ["janela-1", "janelas"],
       ["janela-2", "janelas"],
       ["porta", "porta"],
@@ -228,8 +228,8 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await abrirObjeto(pagina, "cerca");
     await pagina.getByRole("button", { name: /Melhorar este/ }).click();
     const niveis = await pagina.evaluate(() => window.__mundo.estado().niveis);
-    expect(niveis["cerca-frente-09"]).toBe(2);
-    expect(niveis["cerca-frente-08"]).toBe(1);
+    expect(niveis["cerca-frente-m1p5"]).toBe(2);
+    expect(niveis["cerca-frente-m2p5"]).toBe(1);
     await fechar();
   });
 
@@ -357,13 +357,14 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
     await pagina.locator('.alvo-objeto[data-objeto="geladeira"]').focus();
     const quadros = () => pagina.evaluate(() => window.__mundo.quadros().desenhados);
-    // Pulsando, desenha (o Chromium sem placa desenha poucos quadros por segundo).
+    // Pulsando, desenha (o Chromium sem placa, no CI, desenha poucos quadros por segundo).
+    const inicio = Date.now();
     const a = await quadros();
-    await pagina.waitForTimeout(1000);
-    expect((await quadros()) - a).toBeGreaterThan(1);
-    await pagina.waitForTimeout(5000);
+    await pagina.waitForFunction((antes) => window.__mundo.quadros().desenhados >= antes + 2, a, { timeout: 4000 });
+    // O pulso dura 4,8 s pelo relógio; depois, nenhum quadro novo.
+    await pagina.waitForTimeout(Math.max(0, 6500 - (Date.now() - inicio)));
     const b = await quadros();
-    await pagina.waitForTimeout(1500);
+    await pagina.waitForTimeout(2000);
     expect((await quadros()) - b).toBe(0);
     await fechar();
   });
@@ -502,7 +503,7 @@ describe("GLB do Modelar no mundo", { timeout: 90_000 }, () => {
     await p.waitForSelector('html[data-estado="pronta"]');
     await p.waitForFunction(() => window.__mundo.fonte("fogao") === "fogao-n1.glb");
     // Sem o arquivo (404 em HTML), a cerca fica com a forma simples, sem erro.
-    expect(await p.evaluate(() => window.__mundo.fonte("cerca-frente-05"))).toBe("forma-simples");
+    expect(await p.evaluate(() => window.__mundo.fonte("cerca-frente-m5p5"))).toBe("forma-simples");
     await abrirObjeto(p, "fogao");
     await p.getByRole("button", { name: /^Melhorar \(/ }).click();
     await p.getByRole("button", { name: /^Melhorar \(/ }).click();
@@ -517,14 +518,14 @@ describe("GLB do Modelar no mundo", { timeout: 90_000 }, () => {
 
   it("depois de melhorar um módulo da cerca, o anel continua nele", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
-    const p = await projetarCentro(pagina, "cerca-direita-03");
+    const p = await projetarCentro(pagina, "cerca-direita-x2-m3p5");
     await pagina.mouse.click(p.x, p.y);
-    expect(await pagina.evaluate(() => window.__mundo.estado().balao)).toEqual({ objeto: "cerca", alvo: "cerca-direita-03" });
-    const { pos } = encaixePorId("cerca-direita-03");
+    expect(await pagina.evaluate(() => window.__mundo.estado().balao)).toEqual({ objeto: "cerca", alvo: "cerca-direita-x2-m3p5" });
+    const { pos } = encaixePorId("cerca-direita-x2-m3p5");
     const perto = (anel) => Math.hypot(anel.x - pos[0], anel.z - pos[2]) < 0.01;
     expect(perto(await pagina.evaluate(() => window.__mundo.anel()))).toBe(true);
     await pagina.getByRole("button", { name: /Melhorar este/ }).click();
-    expect(await pagina.evaluate(() => window.__mundo.estado().niveis["cerca-direita-03"])).toBe(2);
+    expect(await pagina.evaluate(() => window.__mundo.estado().niveis["cerca-direita-x2-m3p5"])).toBe(2);
     await pagina.waitForTimeout(100);
     expect(perto(await pagina.evaluate(() => window.__mundo.anel()))).toBe(true);
     await fechar();
