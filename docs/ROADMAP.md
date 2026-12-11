@@ -19,7 +19,7 @@ Visão geral do jogo inteiro, dividida em **frentes**. Cada frente tem o seu pr�
 | Minijogo: Tabuleiro de finanças | Dados, contas, imprevistos e investimentos; ensina reserva e juros e recupera dinheiro | Núcleo (etapa 1), Conteúdo (etapas 3 e 4) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/tabuleiro-de-financas/ROADMAP.md) |
 | Modelos 3D | Peças geradas com o nos-modelar e exportadas em GLB, no guia de estilo v2 | Base técnica | 2 de 5 etapas | [`docs/frentes/modelos-3d.md`](frentes/modelos-3d.md) |
 | Sons | Receitas do nos-sonorizar tocadas no jogo, em `src/compartilhado/som/`; opcionais: o jogo funciona igual sem som | Base técnica | 1 de 3 etapas | [`docs/frentes/sons.md`](frentes/sons.md) |
-| Evals e manutenção | Tarefas de manutenção para agentes, crítico visual, desempenho e histórico dos evals | Núcleo (etapa 2) | 3 de 6 etapas | [`docs/frentes/evals.md`](frentes/evals.md) |
+| Evals e manutenção | Tarefas de manutenção para agentes, crítico visual, desempenho e histórico dos evals | Núcleo (etapa 2) | 4 de 7 etapas | [`docs/frentes/evals.md`](frentes/evals.md) |
 | Vitrine | GIF, botão no README do projeto principal, revisão final e tags | Marco 1 | 0 de 3 etapas | [`docs/frentes/vitrine.md`](frentes/vitrine.md) |
 | Arrumação | Links e documentos em dia, nome do jogo, gate de documentos, decisões em rascunho e pendências levadas às frentes donas | Modelos 3D 2 | 1 de 1 etapas | [`docs/frentes/arrumacao.md`](frentes/arrumacao.md) |
 

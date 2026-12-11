@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { arquivosAlterados, passosDoRapido, resolverComando, rodar } from "../../tools/gates.mjs";
-import { PASSOS_COMPLETOS, PASTAS_COPIADAS, VARREDURAS, lerNameStatus, regraDoArquivo, rotear, tabelaDeTempos } from "../../tools/gates_rotas.mjs";
+import { PASSOS_COMPLETOS, PASTAS_COPIADAS, lerParte, passosDoCompleto, VARREDURAS, lerNameStatus, regraDoArquivo, rotear, tabelaDeTempos } from "../../tools/gates_rotas.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const alterado = (...caminhos) => caminhos.map((caminho) => ({ caminho, estado: "alterado" }));
@@ -216,6 +216,49 @@ describe("completo medido (critério 9)", () => {
     expect(scripts["gates:rapido"]).toBe("node tools/gates.mjs rapido");
     expect(scripts["gates:rapido:tudo"]).toBe("npm run lint && npm run teste");
     expect(scripts.gates).toBe("node tools/gates.mjs completo");
+  });
+});
+
+describe("completo dividido para o CI (etapa 7)", () => {
+  const nomes = (lista) => lista.map(([nome]) => nome);
+
+  it("sem opção, roda os 13 passos, como o npm run gates local", () => {
+    expect(passosDoCompleto()).toEqual(PASSOS_COMPLETOS);
+  });
+
+  it("--sem-navegador mais --so-navegador dão os 13 passos, na mesma ordem, sem perder nem repetir nenhum", () => {
+    const sem = passosDoCompleto({ semNavegador: true });
+    const so = passosDoCompleto({ soNavegador: true });
+    expect(nomes(sem)).not.toContain("teste:navegador");
+    expect(so).toEqual([["teste:navegador", ["npm", "run", "teste:navegador"]]]);
+    const indice = nomes(PASSOS_COMPLETOS).indexOf("teste:navegador");
+    expect([...sem.slice(0, indice), ...so, ...sem.slice(indice)]).toEqual(PASSOS_COMPLETOS);
+  });
+
+  it("--parte i/n vira o --shard do vitest e as partes cobrem 1..n", () => {
+    for (const i of [1, 2, 3]) {
+      expect(passosDoCompleto({ soNavegador: true, parte: lerParte(`${i}/3`) })).toEqual([
+        [`teste:navegador ${i}/3`, ["npm", "run", "teste:navegador", "--", `--shard=${i}/3`]],
+      ]);
+    }
+  });
+
+  it.each(["0/3", "4/3", "1/0", "1", "a/3", "", undefined])("recusa a parte %j", (texto) => {
+    expect(() => lerParte(texto)).toThrow(/--parte/);
+  });
+
+  it("recusa as duas opções juntas e --parte sem --so-navegador", () => {
+    expect(() => passosDoCompleto({ semNavegador: true, soNavegador: true })).toThrow();
+    expect(() => passosDoCompleto({ semNavegador: true, parte: { i: 1, n: 3 } })).toThrow();
+  });
+
+  it("o executor sai com 2 para parte inválida e aceita as opções do CI", async () => {
+    const { lerArgumentos } = await import("../../tools/gates.mjs");
+    expect(lerArgumentos(["completo", "--so-navegador", "--parte", "2/3"]).passos).toEqual(passosDoCompleto({ soNavegador: true, parte: { i: 2, n: 3 } }));
+    expect(lerArgumentos(["completo", "--sem-navegador"]).passos).toHaveLength(12);
+    expect(lerArgumentos(["completo"]).passos).toEqual(PASSOS_COMPLETOS);
+    expect(() => lerArgumentos(["completo", "--so-navegador", "--parte", "4/3"])).toThrow();
+    expect(() => lerArgumentos(["rapido", "--sem-navegador"])).toThrow();
   });
 });
 

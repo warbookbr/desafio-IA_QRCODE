@@ -34,6 +34,32 @@ export const PASSOS_COMPLETOS = [
   ["inspecionar", ["npm", "run", "inspecionar"]],
 ];
 
+/** "i/n" → { i, n }, com 1 <= i <= n; lança erro para qualquer outra forma. */
+export function lerParte(texto) {
+  const m = /^(\d+)\/(\d+)$/.exec(texto ?? "");
+  const i = m && Number(m[1]);
+  const n = m && Number(m[2]);
+  if (!m || i < 1 || n < 1 || i > n) throw new Error(`--parte precisa ser i/n com 1 <= i <= n (recebido: ${texto})`);
+  return { i, n };
+}
+
+/**
+ * Passos do modo completo. Sem opção, os 13; `semNavegador` tira o
+ * teste:navegador; `soNavegador` roda só ele, com `parte` ({ i, n }) virando
+ * `--shard=i/n` do Vitest. O CI junta as duas metades em jobs paralelos.
+ */
+export function passosDoCompleto({ semNavegador = false, soNavegador = false, parte = null } = {}) {
+  if (semNavegador && soNavegador) throw new Error("--sem-navegador e --so-navegador não andam juntas");
+  if (parte && !soNavegador) throw new Error("--parte só vale com --so-navegador");
+  if (semNavegador) return PASSOS_COMPLETOS.filter(([nome]) => nome !== "teste:navegador");
+  if (soNavegador) {
+    const passo = PASSOS_COMPLETOS.find(([nome]) => nome === "teste:navegador");
+    if (!parte) return [passo];
+    return [[`teste:navegador ${parte.i}/${parte.n}`, [...passo[1], "--", `--shard=${parte.i}/${parte.n}`]]];
+  }
+  return PASSOS_COMPLETOS;
+}
+
 const ehJs = (a) => /\.(m?js)$/.test(a);
 const ehCodigo = (a) => ehJs(a) || (a.startsWith("src/") && a.endsWith(".json"));
 const nomeBase = (a) => a.split("/").at(-1);
@@ -57,7 +83,8 @@ const mudouALista = (estado) => estado !== "alterado";
 export const VARREDURAS = {
   "tests/unidade/ambiente_git.test.js": (a, e) => md(a) || mudouALista(e),
   "tests/unidade/arrumacao.test.js": (a) => a.startsWith("docs/") || md(a) || a.startsWith(".claude/") || a === "index.html" || (a.startsWith("src/") && ehJs(a)),
-  "tests/unidade/ci.test.js": (a) => a.startsWith(".github/"),
+  // Lê os workflows e lista os testes de navegador por parte (vitest list --shard).
+  "tests/unidade/ci.test.js": (a, e) => a.startsWith(".github/") || (/(^|\/)navegador\//.test(a) && (mudouALista(e) || a.endsWith(".test.js"))),
   "tests/unidade/estrutura.test.js": (a, e) => a.startsWith("src/") && (mudouALista(e) || md(a)),
   "tests/unidade/evals.test.js": (a) => a.startsWith("evals/") || a === "tools/evals.mjs" || (a.startsWith("src/") && /\/(regras|robos)\//.test(a)),
   "tests/unidade/gates_rotas.test.js": (a, e) => mudouALista(e) || a.startsWith("tests/unidade/") || /\/testes\/[^/]*\.test\.js$/.test(a),

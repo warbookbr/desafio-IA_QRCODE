@@ -10,6 +10,7 @@ Os robôs jogadores de cada minijogo e do mês ficam nos próprios módulos. Est
 | 4 | Tarefas de manutenção para agentes (acrescentar produto, mudar uma regra, trocar um modelo) com resultado conferido por teste | Marco 1 | A fazer | — |
 | 5 | Foto do jogo: `npm run foto` numa vista, tamanho e estado, com erros e elementos fora da tela, e a skill `fotografar-jogo` | Mundo e interface 1 | Concluído | [Ferramenta de foto](planos/concluidos/2026-12-11_etapa-5_ferramenta-de-foto.md) |
 | 6 | Gates roteados: o pre-commit roda só o que os arquivos em stage afetam; o completo mede o tempo de cada passo | Evals 5 | Concluído | [Gates roteados](planos/concluidos/2026-12-11_etapa-6_gates-roteados.md) |
+| 7 | CI mais rápido: um disparo por commit de PR e o teste de navegador em 3 partes paralelas | Evals 6 | Concluído | [CI mais rápido](planos/concluidos/2026-12-11_etapa-7_ci-rapido.md) |
 
 **Histórico dos evals:** `npm run evals` grava uma rodada em `evals/historico.jsonl` e regenera `evals/RELATORIO.md`. Só o orquestrador roda, na branch `jogo`, depois de cada merge (`evals/` é ponto quente); as branches de frente só conferem, com `node tools/evals.mjs --conferir`, dentro de `npm run gates`. Um módulo entra com um `src/<módulo>/robos/eval.js` que exporta `avaliar({ semente })` (formato no plano da etapa 1).
 
@@ -48,6 +49,8 @@ Plano: [gates roteados](planos/concluidos/2026-12-11_etapa-6_gates-roteados.md).
 | `node tools/gates.mjs rapido --arquivos a b` | O mesmo, para a lista dada; arquivo que não existe conta como removido |
 | `npm run gates:rapido:tudo` | O gate rápido antigo: lint e todos os testes de unidade |
 | `npm run gates` (`node tools/gates.mjs completo`) | Os 13 passos de sempre, na mesma ordem, com a tabela de tempos no fim; `--json caminho` grava os tempos |
+| `node tools/gates.mjs completo --sem-navegador` | Os 13 passos menos o `teste:navegador`, na mesma ordem (job `rapidos` do CI) |
+| `node tools/gates.mjs completo --so-navegador --parte i/n` | Só o `teste:navegador`, na parte i de n (`vitest --shard=i/n`; jobs `navegador` do CI). Parte inválida ou as duas opções juntas saem com 2 |
 | `--explicar` (nos dois modos) | Mostra o que rodaria e por quê, sem rodar nada |
 
 Rotas do modo rápido:
@@ -71,4 +74,16 @@ Rotas do modo rápido:
 | `index.html`, `.gitignore`, `.gitattributes`, `.claude/settings.json`, ativos de `src/` que não são código (CSS, fontes) | Tudo, de propósito: nenhum gate rápido os confere |
 | Qualquer outro | Tudo; um teste confere que todo arquivo de `git ls-files` tem uma regra com nome |
 
-Quando o resultado é "tudo", os verificadores ligados pelos arquivos rodam depois do `gates:rapido:tudo`. Os comandos rodam sem shell (o npm pelo `npm-cli.js`, o ESLint e o Vitest pelo node), para caminhos com espaço no Windows. Sai com código diferente de zero na primeira falha (2 para argumento inválido). O CI continua rodando o completo (`npm run gates`).
+Quando o resultado é "tudo", os verificadores ligados pelos arquivos rodam depois do `gates:rapido:tudo`. Os comandos rodam sem shell (o npm pelo `npm-cli.js`, o ESLint e o Vitest pelo node), para caminhos com espaço no Windows. Sai com código diferente de zero na primeira falha (2 para argumento inválido). 
+
+### CI
+
+Plano: [CI mais rápido](planos/concluidos/2026-12-11_etapa-7_ci-rapido.md). O `gates.yml` roda só em `pull_request` para a `jogo` (o push do ramo não dispara mais, então é um CI por commit), com `concurrency` que cancela a rodada anterior do mesmo PR. Os 13 passos saem em jobs paralelos, todos pelo `tools/gates.mjs`:
+
+| Job | Roda |
+|---|---|
+| `rapidos` | `node tools/gates.mjs completo --sem-navegador`: lint, testes de unidade, verificações, evals, licenças, modelos, build, peso e inspeção, na ordem do completo |
+| `navegador` (matriz, partes 1 a 3) | `node tools/gates.mjs completo --so-navegador --parte i/3`: o `teste:navegador` com `--shard=i/3`, que divide os arquivos de teste entre as partes |
+| `gates` | Depende dos dois, roda sempre e só passa se todos passaram; mantém o nome da verificação do PR |
+
+Um teste (`tests/unidade/ci.test.js`) lista os arquivos de navegador com `vitest list` e confere que as 3 partes cobrem todos, cada um numa parte só; outro (`tests/unidade/gates_rotas.test.js`) confere que as duas metades somam os 13 passos, na ordem. Cada job tem limite de tempo (15 minutos no `rapidos`, 20 no navegador) e guarda o Chromium em cache (`~/.cache/ms-playwright`, chave pela versão do Playwright no lockfile); o job `gates` roda sem permissão nenhuma. O `workflow_dispatch` roda o workflow à mão (ramo sem PR, PR empilhado ou com conflito). O push na `jogo` continua rodando o `npm run gates` inteiro no `pages.yml`, antes de publicar; o `npm run gates` local também roda tudo.

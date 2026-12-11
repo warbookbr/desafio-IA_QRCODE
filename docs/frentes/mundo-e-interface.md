@@ -18,6 +18,8 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 
 **Pendência da cerca (revisão do PR da 2a.1):** a decisão 004 (seção H) vende a cerca "só a frente, 8 m, ou toda, 48 m"; o jogo vende módulo a módulo (R$ 60 cada) e o conjunto tem 52 módulos (R$ 3.120, contra R$ 2.880 dos 48 m). A meta do mês 3, "Cerca da frente" (R$ 480), não tem compra que a cumpra. Fica para a 2a.2, com a tela do conjunto.
 
+**Pendência de desempenho (revisão do PR #33, Evals 7):** a página marca `data-estado="pronta"` antes de os GLB entrarem e, numa máquina lenta, responde devagar por alguns segundos (com a CPU reduzida em 6 e 12 vezes, o clique em "Normal" e a primeira leitura levaram 4,6 s e 7,3 s). Os testes de navegador esperam `window.__mundo.modelosProntos()`, então nenhum vigia essa demora. Falta decidir se o "pronta" espera os modelos ou se a carga dos GLB sai da thread principal, com um teste que meça a resposta logo depois de "pronta".
+
 **Pendências da arrumação** (registradas na Arrumação 1, para a etapa 2a; o que o guia descreve e o código ainda não faz está no [README do mundo](../../src/mundo/README.md#pendente-da-etapa-2a)):
 
 - **Mapa encaixe para bem no mundo:** hoje a tabela de encaixes por bem está no conteúdo (`ENCAIXES_DO_MUNDO`, `encaixesDoBem`); a decisão 003 pede uma tabela só, no mundo, conferida por um teste entre módulos.
