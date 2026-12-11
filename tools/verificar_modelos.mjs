@@ -549,8 +549,8 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
     process.exit(0);
   }
   const pasta = resolve(process.argv[2] ?? join(RAIZ, "public", "modelos"));
-  // As cenas vêm do mundo (src/mundo/regras/encaixes.js): o pior caso é o terreno n3 com a ala; a n1 é a do jogo hoje.
-  const { arquivosDaCena, pecasDoPiorCaso } = await import("../src/mundo/regras/encaixes.js");
+  // As cenas vêm do mundo (src/mundo/regras/terrenos.js): o pior caso é o terreno n3 com a ala; a n1 é a do jogo hoje.
+  const { arquivosDaCena, pecasDoPiorCaso } = await import("../src/mundo/regras/terrenos.js");
   const disponiveis = new Set(existsSync(pasta) ? listarArquivos(pasta) : []);
   const resultado = verificarModelos(pasta, { piorCaso: pecasDoPiorCaso(), cenaN1: [...arquivosDaCena(1, disponiveis)], listaDoJogo: LISTA_DO_JOGO });
   const { cenaN1 } = resultado;

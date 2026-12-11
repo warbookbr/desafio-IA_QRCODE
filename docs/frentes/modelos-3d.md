@@ -16,6 +16,8 @@ Peças geradas com o [nos-modelar](https://github.com/warbookbr/nos-modelar) e e
 
 **Pendência do micro-ondas** (aprovado pela autora em 2026-12-11): o bem `micro_ondas` já está em `bens.json` (R$ 300, na cozinha, nos três níveis), marcado sem modelo no mapa de encaixes. Falta trazer `micro-ondas.glb` do rascunho/jogo do Modelar (commit `09ee2f969`) e a âncora `ancora-micro-ondas` em (1,10; 1,12; -2,21), rotY 0, nos três níveis da cena de referência.
 
+**Pendência da parede translúcida** (vista na etapa 2a.2 do mundo): as casas `casa-jogador-n1`, `-n2` e `-n3` do interior aprovado (commit `dff48fe5` do Modelar, e `63bcb6e4e` com a âncora do micro-ondas) usam o material `parede-translucida` (cor `#E9E0CE`, opacidade 0,3) nas divisórias do banheiro, a terceira exceção do guia v2 do Modelar. O gate dos modelos do jogo aceita só `tela-sombreamento` e `plastico-estufa`, e uma peça translúcida só numa peça. Para o interior n1 e o micro-ondas entrarem (etapa 2a.3 do mundo), a usuária precisa decidir: aceitar a terceira exceção no guia do jogo e no gate (com a entrada na paleta e as três casas em `transparentes.pecas`), ou pedir ao Modelar divisórias opacas.
+
 **Interior da casa** (pedido do autor ao Modelar, para a etapa 3):
 
 - na cozinha, a pia embaixo da janela, a geladeira à esquerda e o fogão à direita;

@@ -284,9 +284,10 @@ describe("placa À VENDA (Modelos 3D 2: ponto de toque da compra da expansão)",
   // Revisão do PR #24, achado 9: os objetos e o foco da placa dependem do terreno atual.
   it("os objetos seguem o terreno: a placa do n2 é a dos fundos, o n3 não tem placa, e todo alvo existe no terreno", async () => {
     const { objetosDoTerreno } = await import("../regras/objetos.js");
-    const { encaixesDoTerreno, topoDoEncaixe } = await import("../regras/encaixes.js");
+    const { topoDoEncaixe } = await import("../regras/encaixes.js");
+    const { encaixesDoTerreno } = await import("../regras/terrenos.js");
     for (const terreno of [1, 2, 3]) {
-      const objetos = objetosDoTerreno(terreno);
+      const objetos = objetosDoTerreno(encaixesDoTerreno(terreno));
       const ids = new Set(encaixesDoTerreno(terreno).map((e) => e.id));
       for (const objeto of objetos.OBJETOS) {
         expect(ids.has(objeto.foco) || objeto.ponto !== null, `${terreno} ${objeto.id} ${objeto.foco}`).toBe(true);
@@ -298,13 +299,13 @@ describe("placa À VENDA (Modelos 3D 2: ponto de toque da compra da expansão)",
       const cercas = [...ids].filter((id) => id.startsWith("cerca-")).length;
       expect(objetos.objetoPorId("cerca").alvos).toHaveLength(cercas);
     }
-    const n2 = objetosDoTerreno(2);
+    const n2 = objetosDoTerreno(encaixesDoTerreno(2));
     const placaN2 = encaixesDoTerreno(2).find((e) => e.id === "placa-a-venda");
     expect(n2.objetoPorId("placa-a-venda").foco).toBe("placa-a-venda");
     expect(n2.pontoDoBalao("placa-a-venda")).toEqual(topoDoEncaixe(placaN2));
     expect(placaN2.pos).toEqual([7, 0.03, -7]);
-    expect(objetosDoTerreno(3).objetoPorId("placa-a-venda")).toBeUndefined();
-    expect(objetosDoTerreno(3).objetoDoAlvo("carro")).toBe("carro");
+    expect(objetosDoTerreno(encaixesDoTerreno(3)).objetoPorId("placa-a-venda")).toBeUndefined();
+    expect(objetosDoTerreno(encaixesDoTerreno(3)).objetoDoAlvo("carro")).toBe("carro");
   });
 
   it("o balão da placa diz \"ao lado\" no terreno n1 e \"nos fundos\" no n2", async () => {
@@ -365,5 +366,33 @@ describe("linha do total no rancho", () => {
     expect(l.nota).toBe("Com a ida ao Mercadão (R$ 9).");
     for (const s of [3, 4]) e = jogarAcao(e, { tipo: "prato", semana: s, prato: "simples" });
     expect(linhaDoTotalDoRancho(e.partida).rotulo).toBe("Total do mês (4 semanas)");
+  });
+});
+
+describe("cortar a grama na tela (mundo 2a.2, critério 4)", () => {
+  it("o balão da grama diz o custo e o ganho e tem \"Cortar a grama\"", async () => {
+    const { BALOES } = await import("../regras/exemplos.js");
+    expect(BALOES.grama.escolhas).toEqual(["Cortar a grama", "Fechar"]);
+    expect(BALOES.grama.texto).toMatch(/8 de energia/);
+    expect(BALOES.grama.texto).toMatch(/3 de bem-estar/);
+    expect(BALOES.grama.texto).not.toMatch(/[—–]/);
+  });
+
+  it("cortar gasta energia, dá bem-estar, fecha o balão com um aviso, e a segunda vez na semana é recusada", () => {
+    const antes = abrirBalao(emJogo(), "grama");
+    const depois = escolherNoBalao(antes, "grama", 0);
+    expect(depois.balao).toBeNull();
+    expect(depois.medidores.energia).toBe(antes.medidores.energia - 8);
+    expect(depois.medidores.bemEstar).toBe(antes.medidores.bemEstar + 3);
+    expect(depois.aviso).toBe("Grama cortada: energia −8, bem-estar +3.");
+    const de_novo = escolherNoBalao(abrirBalao(depois, "grama"), "grama", 0);
+    expect(de_novo.medidores).toEqual(depois.medidores);
+    expect(de_novo.erro.texto).toBe("A grama já foi cortada nesta semana.");
+  });
+
+  it("antes do rancho, cortar a grama pede as compras do mês primeiro", () => {
+    const inicio = comecarPartida(criarEstadoInicial(), { semente: 5 });
+    const r = escolherNoBalao(abrirBalao(inicio, "grama"), "grama", 0);
+    expect(r.erro.texto).toBe("Antes, as compras do mês.");
   });
 });

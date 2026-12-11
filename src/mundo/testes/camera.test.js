@@ -212,3 +212,61 @@ describe("ir até um objeto", () => {
     expect(viajar(camera, destino, 16, { reduzido: true }).alvo).toEqual(destino);
   });
 });
+
+describe("vista de rua e de casa (mundo 2a.2, critério 1)", async () => {
+  const { alternarVista, destinoDaVista, irParaVista, vistaDaCamera } = await import("../regras/camera.js");
+
+  it.each(TELAS)("em $nome, a câmera começa na vista da casa (interior à mostra) e a da rua mostra o telhado, mais longe", (tela) => {
+    const casa = criarCamera(tela);
+    expect(vistaDaCamera(casa)).toBe("casa");
+    expect(interiorVisivel(casa, { focoInterior: false })).toBe(true);
+    const rua = irParaVista(casa, destinoDaVista(casa, "rua"), 16, { reduzido: true });
+    expect(vistaDaCamera(rua)).toBe("rua");
+    expect(interiorVisivel(rua, { focoInterior: false })).toBe(false);
+    expect(rua.distancia).toBeGreaterThan(casa.distancia * 1.25);
+    expect(rua.distancia).toBeLessThanOrEqual(LIMITES.distancia[1]);
+    // A casa inteira, com o telhado, continua na tela.
+    for (const p of cantosDaCasa()) {
+      const { x, y, atras } = projetarNaTela(rua, p, tela);
+      expect(atras).toBe(false);
+      expect(x).toBeGreaterThan(0);
+      expect(x).toBeLessThan(tela.largura);
+      expect(y).toBeGreaterThan(0);
+      expect(y).toBeLessThan(tela.altura);
+    }
+  });
+
+  it("alternar vai da casa para a rua e volta para o enquadramento da casa, mesmo depois de arrastar", () => {
+    const tela = TELAS[0];
+    const casa = criarCamera(tela);
+    const arrastada = arrastar(casa, 200, 80, tela);
+    const destinoRua = alternarVista(arrastada);
+    expect(destinoRua.vista).toBe("rua");
+    const rua = irParaVista(arrastada, destinoRua, 16, { reduzido: true });
+    const destinoCasa = alternarVista(rua);
+    expect(destinoCasa.vista).toBe("casa");
+    const deVolta = irParaVista(rua, destinoCasa, 16, { reduzido: true });
+    expect(deVolta.alvo).toEqual(casa.alvo);
+    expect(deVolta.distancia).toBeCloseTo(casa.distancia, 6);
+  });
+
+  it("sem movimento reduzido, a troca anda aos poucos; com ele, é um corte num quadro só", () => {
+    const casa = criarCamera(TELAS[0]);
+    const destino = destinoDaVista(casa, "rua");
+    const umQuadro = irParaVista(casa, destino, 16, { reduzido: false });
+    expect(umQuadro.distancia).toBeGreaterThan(casa.distancia);
+    expect(umQuadro.distancia).toBeLessThan(destino.distancia);
+    expect(irParaVista(casa, destino, 16, { reduzido: true }).distancia).toBe(destino.distancia);
+    let c = casa;
+    for (let i = 0; i < 200 && c !== irParaVista(c, destino, 16, { reduzido: false }); i++) c = irParaVista(c, destino, 16, { reduzido: false });
+    expect(c.distancia).toBe(destino.distancia);
+    // Já no destino, devolve a mesma câmera (o mundo para de redesenhar).
+    expect(irParaVista(c, destino, 16, { reduzido: false })).toBe(c);
+  });
+
+  it("reajustar ao mudar o tamanho da tela atualiza o enquadramento da casa", () => {
+    const antes = criarCamera(TELAS[0]);
+    const depois = reajustar(antes, TELAS[2]);
+    expect(depois.alvoBase).toEqual(criarCamera(TELAS[2]).alvoBase);
+  });
+});

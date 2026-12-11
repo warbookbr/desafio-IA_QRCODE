@@ -184,6 +184,7 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     });
     controles = ligarControles(mundo.elemento, mundo, {
       reduzido,
+      aoAlternarVista: alternarVista,
       pausado: () => tela.pausado(estado),
       // As setas só movem a câmera com o foco no mundo: nada focado, o canvas ou um objeto.
       focoNoMundo: (alvo) => !alvo || alvo === document.body || alvo === mundo.elemento || Boolean(alvo.closest?.(".objetos")),
@@ -221,15 +222,30 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     objetos?.destruir();
     mundo.destruir();
     mundo = objetos = controles = null;
+    botaoVista.remove();
     montarPlantaNoLugar();
     atualizar(null);
     if (focoNoMundo) avancar.focus({ preventScroll: true });
     aoPerder3d();
   }
 
+  // "Ver a rua" e "Ver a casa" (decisão 003, G): o botão diz a vista para onde vai; o atalho é V, com o foco no mundo.
+  const botaoVista = el("button", { type: "button", class: "botao botao-secundario botao-vista", "aria-keyshortcuts": "V", onclick: () => alternarVista() });
+  function alternarVista() {
+    if (!mundo || tela.pausado(estado)) return;
+    mundo.alternarVista();
+    atualizarBotaoVista();
+  }
+  function atualizarBotaoVista() {
+    if (!mundo) return;
+    const texto = mundo.vista() === "rua" ? "Ver a casa" : "Ver a rua";
+    if (botaoVista.textContent !== texto) botaoVista.textContent = texto;
+  }
+
   const em3d = criarMundo ? montar3d() : false;
   if (!em3d) montarPlantaNoLugar();
 
+  if (em3d) camada.append(botaoVista);
   camada.append(avancar);
 
   const limites = () => ({ topo: barra.elemento.getBoundingClientRect().bottom + 10, base: Math.max(12, innerHeight - avancar.getBoundingClientRect().top + 10) });
@@ -276,6 +292,7 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
   }
 
   function posicionarTudo() {
+    atualizarBotaoVista();
     objetos?.posicionar();
     planta?.posicionar(limitesDaPlanta());
     balao.posicionar();
@@ -295,6 +312,7 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     rancho.atualizar(estado);
     balao.atualizar(estado);
     avancar.disabled = tela.pausado(estado);
+    botaoVista.disabled = tela.pausado(estado);
     avancarDetalhe.textContent = estado.etapa === "rancho" ? "Antes, as compras do mês" : estado.semana >= 4 ? "Fechar o mês" : `Para a semana ${estado.semana + 1}`;
     // O rancho terminou (ou fechou) com o foco dentro dele: o foco vai para o botão de avançar.
     if (anterior?.rancho && !estado.rancho && !tela.pausado(estado)) avancar.focus({ preventScroll: true });
@@ -339,6 +357,7 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     /** Começa a partida na normal com a semente dada (sai da tela inicial). */
     comecar: (semente = 1) => despachar(tela.comecarPartida, { semente }),
     camera: () => mundo?.obterCamera() ?? null,
+    vista: () => mundo?.vista() ?? null,
     /** A câmera ainda vai ser reenquadrada pelo começo da partida. */
     enquadrando: () => reenquadrarPendente,
     // Põe a câmera num ponto dado (capturas lado a lado com as pranchas do Modelar).

@@ -286,3 +286,46 @@ describe("registro de ações", () => {
     expect(r.erros[0]).toMatch(/acoes\[0\]/);
   });
 });
+
+describe("cortar a grama, a tarefa provisória (mundo 2a.2, critério 4)", () => {
+  const depoisDoRancho = () => jogarTudo(nova(), RANCHO_SIMPLES);
+
+  it("gasta a energia do roteiro e dá bem-estar, uma vez por semana, com a linha no resumo", () => {
+    const antes = depoisDoRancho();
+    const r = jogar(antes, { tipo: "cortarGrama" });
+    expect(r.ok).toBe(true);
+    expect(r.partida.mes.energia).toBe(antes.mes.energia - 8);
+    expect(r.partida.mes.bemEstar).toBe(antes.mes.bemEstar + 3);
+    expect(r.partida.mes.saldoCentavos).toBe(antes.mes.saldoCentavos);
+    expect(r.partida.gramaCortadaNaSemana).toBe(1);
+    expect(recusada(r.partida, { tipo: "cortarGrama" })).toMatch(/já foi cortada nesta semana/);
+    const semana2 = jogarTudo(r.partida, [{ tipo: "avancar" }]);
+    expect(semana2.resumo.linhas).toEqual(
+      expect.arrayContaining([
+        { indicador: "energia", causa: "Cortar a grama", variacao: -8 },
+        { indicador: "bemEstar", causa: "Cortar a grama", variacao: 3 },
+      ]),
+    );
+    expect(jogar(semana2, { tipo: "cortarGrama" }).ok).toBe(true);
+  });
+
+  it("é recusada no rancho, no balanço, sem energia ou num roteiro sem a tarefa", () => {
+    expect(recusada(nova(), { tipo: "cortarGrama" })).toMatch(/rancho/);
+    let p = depoisDoRancho();
+    p = jogarTudo(p, [{ tipo: "avancar" }, { tipo: "avancar" }, { tipo: "avancar" }, { tipo: "avancar" }]);
+    expect(p.etapa).toBe("balanco");
+    expect(recusada(p, { tipo: "cortarGrama" })).toMatch(/fechou/);
+    const { cortarGrama: _, ...semTarefa } = ROTEIRO_DE_TESTE;
+    const sem = jogarTudo(criarPartida({ semente: 7 }, semTarefa).partida, RANCHO_SIMPLES);
+    expect(recusada(sem, { tipo: "cortarGrama" })).toMatch(/não tem a tarefa/);
+    const cansado = { ...depoisDoRancho(), roteiro: { ...ROTEIRO_DE_TESTE, cortarGrama: { nome: "Cortar a grama", energia: 100, bemEstar: 3 } } };
+    expect(recusada(cansado, { tipo: "cortarGrama" })).toMatch(/energia/i);
+  });
+
+  it("entra no registro e o save refaz a mesma partida", () => {
+    const p = jogarTudo(depoisDoRancho(), [{ tipo: "cortarGrama" }]);
+    const refeita = refazerPartida({ semente: 7, dificuldade: "normal", acoes: p.acoes }, ROTEIRO_DE_TESTE);
+    expect(refeita.ok).toBe(true);
+    expect(refeita.partida.mes.bemEstar).toBe(p.mes.bemEstar);
+  });
+});

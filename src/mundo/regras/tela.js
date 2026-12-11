@@ -89,7 +89,7 @@ const erroNovo = (estado, texto) => Object.freeze({ texto, vez: (estado.erro?.ve
 /** O texto da recusa para quem joga: em reais e com os nomes da tela (cofrinho, não reserva). */
 function textoDaRecusa(estado, acao, erroDoNucleo) {
   const { dinheiro: saldo, reserva } = estado.medidores;
-  if (estado.etapa === "rancho" && ["guardar", "tirar", "melhorar"].includes(acao.tipo)) return "Antes, as compras do mês.";
+  if (estado.etapa === "rancho" && ["guardar", "tirar", "melhorar", "cortarGrama"].includes(acao.tipo)) return "Antes, as compras do mês.";
   if (acao.tipo === "guardar") return `Não dá para guardar ${dinheiro(acao.valorCentavos)}: o dinheiro do mês é ${dinheiro(Math.max(0, saldo))}.`;
   if (acao.tipo === "tirar") return `Não dá para tirar ${dinheiro(acao.valorCentavos)}: o cofrinho tem ${dinheiro(reserva)}.`;
   if (acao.tipo === "melhorar") return "Não deu para fazer essa melhoria agora.";
@@ -116,6 +116,11 @@ export function jogarAcao(estado, acao) {
     mudancas.aviso = acao.levar ? oferta.retorno : oferta.retornoDeixar;
   }
   if (acao.tipo === "comecarMes") Object.assign(mudancas, { aviso: `Começou o mês ${partida.mes.mes}.` });
+  if (acao.tipo === "cortarGrama") {
+    const energia = partida.mes.energia - estado.partida.mes.energia;
+    const bemEstar = partida.mes.bemEstar - estado.partida.mes.bemEstar;
+    mudancas.aviso = `Grama cortada: energia ${energia < 0 ? "−" : "+"}${Math.abs(energia)}, bem-estar ${bemEstar < 0 ? "−" : "+"}${Math.abs(bemEstar)}.`;
+  }
   return mudar(estado, mudancas);
 }
 
@@ -252,6 +257,7 @@ export function escolherNoBalao(estado, objetoId, indice) {
   const escolha = balao?.escolhas[indice];
   if (!escolha || pausado(estado)) return estado;
   if (escolha === "Ir ao Mercadão") return estado.etapa === "rancho" ? abrirRancho(mudar(estado, { balao: null })) : mudar(estado, { balao: null, aviso: "As compras do mês já estão feitas." });
+  if (escolha === "Cortar a grama") return jogarAcao(mudar(estado, { balao: null }), { tipo: "cortarGrama" });
   const aviso = escolha === "Fechar" ? null : `${escolha}: entra de verdade numa próxima etapa.`;
   return mudar(estado, { balao: null, aviso });
 }

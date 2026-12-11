@@ -10,21 +10,17 @@ import referencia from "../dados/cena-referencia.json" with { type: "json" };
 import manifesto from "../../../public/modelos/manifesto.json" with { type: "json" };
 import { caixaDoGlb, lerGlb } from "../../../tools/glb.mjs";
 import orcamento from "../../compartilhado/visual/orcamento.json" with { type: "json" };
+import { arquivosDaCena, encaixesDaExpansao, encaixesDoTerreno, LOTES, pecasDoPiorCaso } from "../regras/terrenos.js";
 import {
-  arquivosDaCena,
   arquivosDoManifesto,
   candidatosGlb,
   ehConstrucao,
   ehGrama,
   ENCAIXES,
   encaixePorId,
-  encaixesDaExpansao,
-  encaixesDoTerreno,
   escolherGlb,
-  LOTES,
   MODELOS_DO_JOGO,
   nivelDaPeca,
-  pecasDoPiorCaso,
   pegada,
   sobrepoe,
 } from "../regras/encaixes.js";

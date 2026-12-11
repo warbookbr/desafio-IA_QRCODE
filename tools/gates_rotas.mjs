@@ -103,6 +103,8 @@ export const VARREDURAS = {
   "src/conteudo/testes/separacao_gate.test.js": (a) => a.startsWith("src/conteudo/regras/"),
   "src/conteudo/testes/textos.test.js": (a) => a === "src/nucleo/regras/balanco.js",
   "src/mundo/testes/encaixes.test.js": (a) => a.startsWith("public/modelos/"),
+  // Lê o código do mundo para conferir que só os testes e o gate importam a cena inteira.
+  "src/mundo/testes/terrenos.test.js": (a) => a.startsWith("src/mundo/") && ehJs(a),
   // Lê o anexo do roteiro da decisão 004 e confere a cópia enxuta dos preços.
   "src/mundo/testes/roteiro.test.js": (a) => a.startsWith("docs/decisoes/004_anexos/") || a === "src/conteudo/dados/bens.json",
 };

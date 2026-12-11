@@ -1,6 +1,7 @@
-// Encaixes do mundo: um por peça da cena de referência do Modelar
-// (dados/cena-referencia.json, a única fonte das medidas; a cena é o terreno
-// n1). Os móveis, as portas e as janelas já vêm nela, postos pelas âncoras da
+// Encaixes do mundo: um por peça da cena n1 do Modelar (dados/cena-do-jogo.json,
+// cópia enxuta de dados/cena-referencia.json, a única fonte das medidas, só
+// com a câmera e os itens da cena; os terrenos n2 e n3 e a ala ficam em
+// terrenos.js, fora do pacote do jogo). Os móveis, as portas e as janelas já vêm nela, postos pelas âncoras da
 // casa. Cada encaixe tem id, peça (nome do GLB), nível (pelo sufixo -n<nível>
 // da peça), posição no mundo, giro e tamanho. O id é do encaixe e do bem, o
 // mesmo em todo terreno: a cena do Modelar põe o terreno no id ("carro-n2",
@@ -8,14 +9,13 @@
 // "placa-a-venda"), sem mexer no arquivo; o id da cena fica em `idDaCena`.
 // A grama (placas e tufos) que cairia dentro da pegada de uma construção
 // (casa, ala, garagem) sai. Os terrenos n2 e n3 e a ala de expansão saem dos
-// lotes do arquivo, para os testes e a etapa do patrimônio. JavaScript puro.
-import referencia from "../dados/cena-referencia.json" with { type: "json" };
+// lotes do arquivo (terrenos.js), para os testes e a etapa do patrimônio. JavaScript puro.
+import cena from "../dados/cena-do-jogo.json" with { type: "json" };
 import interior from "../dados/casa-interior.json" with { type: "json" };
 import listaDeModelos from "../dados/modelos.json" with { type: "json" };
 
 export const NIVEIS = Object.freeze([1, 2, 3]);
-export const CAMERA_REFERENCIA = Object.freeze({ ...referencia.camera });
-export const LOTES = Object.freeze({ ...referencia.lotes });
+export const CAMERA_REFERENCIA = Object.freeze({ ...cena.camera });
 export const MATERIAIS_POR_NIVEL = Object.freeze({ ...interior.materiais_por_nivel });
 const SOMEM_COM_A_FACHADA = new Set(interior.somem_com_a_fachada ?? []);
 
@@ -40,7 +40,7 @@ export function idEstavel(id) {
   return id.replace(/-n\d+$/, "");
 }
 
-function doArquivo(item) {
+export function doArquivo(item) {
   const id = idEstavel(item.id);
   return Object.freeze({
     id,
@@ -90,50 +90,8 @@ export function semGramaNasConstrucoes(lista) {
   return lista.filter((e) => !ehGrama(e) || !construcoes.some((c) => sobrepoe(pegada(e), c)));
 }
 
-/** Itens do terreno do jogador num nível: o n1 é a cena; n2 e n3 somam os extras e tiram os removidos, em sequência. */
-function itensDoTerreno(nivel) {
-  // Um nível com o lote completo ("itens") vale como está, com a vizinhança (o que fica fora do lote);
-  // os outros somam e tiram módulos do anterior.
-  const lote = referencia.lotes.jogador[`n${nivel}`];
-  if (lote?.itens) {
-    const fora = ({ pos: [x, , z] }) => x < lote.x[0] || x > lote.x[1] || z < lote.z[0] || z > lote.z[1];
-    return [...lote.itens, ...referencia.itens.filter(fora)];
-  }
-  let itens = referencia.itens;
-  for (const n of NIVEIS.filter((x) => x > 1 && x <= nivel)) {
-    const { modulos_extras: extras = [], modulos_removidos: removidos = [] } = referencia.lotes.jogador[`n${n}`];
-    const fora = new Set(removidos);
-    itens = [...itens.filter((item) => !fora.has(item.id)), ...extras];
-  }
-  return itens;
-}
-
-/**
- * Encaixes da ala de expansão num nível (a ala, a porta de ligação e as três
- * janelas). O arquivo traz o n1 e o n2; o n3 usa o lugar do n2 com as peças n3.
- */
-export function encaixesDaExpansao(nivel) {
-  const { expansao } = referencia.lotes.jogador;
-  const itens = expansao[`n${nivel}`] ?? expansao.n2.map((item) => ({ ...item, peca: item.peca.replace(/-n\d+\.glb$/i, `-n${nivel}.glb`) }));
-  return Object.freeze(itens.map(doArquivo));
-}
-
-// A ala entra no vão da parede da direita, no lugar da tampa (parte baixa e alta).
-const TAMPA_DO_VAO = new Set(["casa-tampa-baixa", "casa-tampa-alta"]);
-
-/**
- * Encaixes do terreno do jogador no nível 1, 2 ou 3, com a vizinhança, sem
- * grama dentro de construção. Com `ala` (1 a 3; a ala é liberada no terreno 2),
- * a ala de expansão desse nível entra no lugar da tampa do vão, e a grama da
- * pegada dela sai pelo mesmo filtro.
- */
-export function encaixesDoTerreno(nivel, { ala = 0 } = {}) {
-  let lista = itensDoTerreno(nivel).map(doArquivo);
-  if (ala > 0) lista = [...lista.filter((e) => !TAMPA_DO_VAO.has(e.id)), ...encaixesDaExpansao(ala)];
-  return Object.freeze(semGramaNasConstrucoes(lista));
-}
-
-export const ENCAIXES = encaixesDoTerreno(TERRENO_ATUAL);
+/** Encaixes da cena n1 (o terreno do jogo), sem grama dentro de construção. */
+export const ENCAIXES = Object.freeze(semGramaNasConstrucoes(cena.itens.map(doArquivo)));
 const POR_ID = new Map(ENCAIXES.map((encaixe) => [encaixe.id, encaixe]));
 
 export const ENCAIXE_DA_CASA = POR_ID.get(interior.casa);
@@ -185,18 +143,4 @@ export function escolherGlb(peca, nivel, disponiveis) {
 /** Ponto de cima, no centro da caixa da peça, onde o balão se ancora. */
 export function topoDoEncaixe(encaixe) {
   return [encaixe.pos[0], encaixe.pos[1] + encaixe.tamanho[1], encaixe.pos[2]];
-}
-
-/** Os GLB que a cena de um terreno baixa, com cada peça no nível dela (só os disponíveis). */
-export function arquivosDaCena(nivel, disponiveis) {
-  return new Set(
-    encaixesDoTerreno(nivel)
-      .map((e) => escolherGlb(e.peca, e.nivel, disponiveis))
-      .filter(Boolean),
-  );
-}
-
-/** Peças da maior cena (terreno n3 com a ala), cada uma uma vez: o gate pesa cada uma no nível mais pesado. */
-export function pecasDoPiorCaso() {
-  return [...new Set(encaixesDoTerreno(3, { ala: 3 }).map((e) => e.peca))];
 }
