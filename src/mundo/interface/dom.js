@@ -21,17 +21,22 @@ export function focaveis(raiz) {
   );
 }
 
-/** Prende o Tab dentro de `raiz` (diálogo modal). Devolve a função que solta. */
+/**
+ * Prende o Tab dentro de `raiz` (diálogo modal). Com o foco num elemento de
+ * dentro que não está na ordem do Tab (o título do urgente, com tabindex -1),
+ * Tab vai para o primeiro e Shift+Tab para o último. Devolve a função que solta.
+ */
 export function prenderFoco(raiz) {
   const aoTeclar = (evento) => {
     if (evento.key !== "Tab") return;
     const lista = focaveis(raiz);
     if (lista.length === 0) return;
     const [primeiro, ultimo] = [lista[0], lista.at(-1)];
-    if (evento.shiftKey && (document.activeElement === primeiro || !raiz.contains(document.activeElement))) {
+    const naOrdem = lista.includes(document.activeElement);
+    if (evento.shiftKey && (document.activeElement === primeiro || !naOrdem)) {
       evento.preventDefault();
       ultimo.focus();
-    } else if (!evento.shiftKey && (document.activeElement === ultimo || !raiz.contains(document.activeElement))) {
+    } else if (!evento.shiftKey && (document.activeElement === ultimo || !naOrdem)) {
       evento.preventDefault();
       primeiro.focus();
     }

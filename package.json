@@ -1,5 +1,5 @@
 {
-  "name": "corrida-do-carrinho",
+  "name": "casa-em-dia",
   "version": "0.0.0",
   "private": true,
   "description": "Jogo 3D no navegador sobre saúde financeira e alimentar.",
@@ -18,6 +18,7 @@
     "verificar:arquitetura": "node tools/verificar_arquitetura.mjs",
     "verificar:indice": "node tools/verificar_indice.mjs",
     "verificar:planos": "node tools/verificar_planos.mjs",
+    "verificar:documentos": "node tools/verificar_documentos.mjs",
     "verificar:modelos": "node tools/verificar_modelos.mjs",
     "verificar:peso": "node tools/verificar_peso.mjs",
     "licencas:gerar": "node tools/licencas.mjs --gerar",
@@ -26,7 +27,7 @@
     "evals": "node tools/evals.mjs",
     "evals:relatorio": "node tools/evals.mjs --relatorio",
     "gates:rapido": "npm run lint && npm run teste",
-    "gates": "npm run gates:rapido && npm run verificar:arquitetura && npm run verificar:indice && npm run verificar:planos && node tools/evals.mjs --conferir && npm run verificar:licencas && npm run verificar:modelos && npm run build && npm run verificar:peso && npm run teste:navegador && npm run inspecionar"
+    "gates": "npm run gates:rapido && npm run verificar:arquitetura && npm run verificar:indice && npm run verificar:planos && npm run verificar:documentos && node tools/evals.mjs --conferir && npm run verificar:licencas && npm run verificar:modelos && npm run build && npm run verificar:peso && npm run teste:navegador && npm run inspecionar"
   },
   "dependencies": {
     "three": "^0.187.0"

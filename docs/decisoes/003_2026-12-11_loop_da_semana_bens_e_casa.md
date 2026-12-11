@@ -172,3 +172,9 @@ Casa, terreno, cerca, portão, caminho, janelas, portas, banheiro, cozinha e par
 ## O que continua valendo
 
 As regras do mês, do cartão, da reserva e da casa (núcleo 1 a 5), os juros e preços iguais em todas as dificuldades, a energia pela saúde, o contrato na versão 1, o catálogo e os preços do conteúdo, a decisão 002 (tela, estilo, semanas e bem-estar) e o fluxo por PR com revisão independente.
+
+## Situação em 2026-12-11
+
+- O PR #22 (conteúdo, etapa 4) teve o merge feito: o catálogo de eventos e os preços dos bens estão em `src/conteudo/dados/`. A reclassificação dos eventos que não são de saúde, quebra grave ou segurança continua com o núcleo 6 (seção D).
+- A horta e a transparência (seção F) já foram resolvidas pelos Modelos 3D 2 (PR #24): a horta n2 tem 5 × 3,5 m com `tela-sombreamento`, a n3 tem 8 × 5 m com `plastico-estufa`, e o gate dos modelos aceita alfa menor que 1 só nesses dois materiais. A cena de referência do Modelar veio junto, com a ala lateral; a expansão n3 dela continua como pendência dos Modelos 3D 3.
+- A decisão 004 muda parte desta (compras, eventos do ano 1, barra e melhorias); o que muda está na seção dela sobre a decisão 003.

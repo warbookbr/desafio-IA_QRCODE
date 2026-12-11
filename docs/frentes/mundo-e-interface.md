@@ -5,13 +5,24 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | Etapa | Entrega | Depende de | Status | Plano |
 |---|---|---|---|---|
 | 1 | Protótipo jogável com formas simples: cena com os encaixes nas medidas do Modelar, luz e cores do guia v2, câmera, toque nos objetos, barra do topo, balões e "Avançar semana"; guia de interface (tipografia, ícones, botões, balões) | Núcleo 4 | Concluído (PR #21) | [plano](../../src/mundo/planos/concluidos/2026-12-10_etapa-1_prototipo.md) |
-| 2a | Fatia mínima do Marco 1, sem eventos: o módulo puro de partida no núcleo (`src/nucleo/regras/partida.js`, máquina de estados da semana e registro de ações); a barra com os números reais; as compras do mês abertas pelo portão; as melhorias pelo adaptador de bens (as do núcleo 4 no formato `{ id: nivel }`); a reserva num objeto da casa; a tarefa provisória "Cortar a grama"; "Avançar semana"; o balanço como cartão e "Começar o mês 2"; o save com registro de ações (`casa-em-dia.progresso.v2`, gravado a cada ação); a dificuldade normal fixa; a meta da vez; a câmera de rua e casa; o retorno visual mínimo; um teste de navegador que joga um mês inteiro pela API da partida | Etapa 1, Núcleo 5 | A fazer | — |
+| 2a | Fatia mínima do Marco 1, sem eventos: o módulo puro de partida no núcleo (`src/nucleo/regras/partida.js`, máquina de estados da semana e registro de ações); a barra com os números reais; as compras do mês abertas pelo portão; as melhorias pelo adaptador de bens (as do núcleo 4 no formato `{ id: nivel }`); a reserva num objeto da casa; a tarefa provisória "Cortar a grama"; "Avançar semana"; o balanço como cartão e "Começar o mês 2"; o save com registro de ações (`casa-em-dia.progresso.v2`, gravado a cada ação); a dificuldade normal fixa, com tranquila e apertada "em desenvolvimento" na tela inicial; a barra com quatro indicadores e o cofrinho dentro do dinheiro; o balão de melhoria com "Melhorar este" e "Melhorar o conjunto" ([decisão 004](../decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md)); a meta da vez; a câmera de rua e casa; o retorno visual mínimo; um teste de navegador que joga um mês inteiro pela API da partida | Etapa 1, Núcleo 5 | A fazer | — |
 | 2b | Eventos em balões nos três tipos (urgente, leve e oportunidade), com o botão de opção em duas linhas e os ícones de necessidade, e o marcador no telhado | Etapa 2a, Núcleo 6 | A fazer | — |
-| 3 | Menu, começo do jogo com dificuldade, metas e tutorial do primeiro mês (com a agenda roteirizada do núcleo 6) | Etapa 2b, Núcleo 7 | A fazer | — |
-| 4 | Peças finais do Modelar nos encaixes, animações e efeitos (peça nova aparecendo, mês virando) | Etapa 2a, Modelos 3D 2 | A fazer | — |
+| 3 | Menu, começo do jogo com dificuldade, metas e tutorial do primeiro mês (com o roteiro fixo do ano 1, do núcleo 6) | Etapa 2b, Núcleo 7 | A fazer | — |
+| 4 | Animações e efeitos (peça nova aparecendo, mês virando); as peças finais do Modelar já entraram nos encaixes pelos Modelos 3D 2 | Etapa 2a | A fazer | — |
 
 **Guia de interface:** [mundo-e-interface-guia.md](mundo-e-interface-guia.md) (tipografia, cores, botões, balões, câmera e toque e ícones; os minijogos seguem o mesmo guia).
 
 **Pronta quando:** o jogador entende o que fazer sem ler instrução longa, tudo cabe na tela sem rolagem no celular e no computador, e trocar a forma simples pela peça final não muda nada além do visual.
 
 **A etapa 2a toca o núcleo:** o módulo de partida fica em `src/nucleo/regras/`, porque é regra pura. Por isso a 2a não roda junto com uma etapa do núcleo, e a etapa 6 do núcleo começa depois dela.
+
+**Pendências da arrumação** (registradas na Arrumação 1, para a etapa 2a; o que o guia descreve e o código ainda não faz está no [README do mundo](../../src/mundo/README.md#pendente-da-etapa-2a)):
+
+- **Mapa encaixe para bem no mundo:** hoje a tabela de encaixes por bem está no conteúdo (`ENCAIXES_DO_MUNDO`, `encaixesDoBem`); a decisão 003 pede uma tabela só, no mundo, conferida por um teste entre módulos.
+- **Paleta duplicada:** `src/mundo/regras/paleta.js` refaz a busca de cor por nome que já existe em `src/compartilhado/visual/regras/cores.js` (`corPorNome`); fica uma só, no compartilhado.
+- **`cena-referencia.json` enxuta no build:** o arquivo inteiro do Modelar entra no bundle; o build leva só o que o mundo usa (posição, giro e tamanho por peça).
+- **TV, cozinha e banheiro tocáveis:** têm peça e nível, mas ainda não abrem balão.
+- **Tarefas da decisão 004 para a 2a:** a meta como régua (a meta da vez é o item, barra fina de 13 px afastada dos indicadores, "Meta ·" com o ícone e o nome à esquerda e "R$ X de R$ preço" à direita, o chip do dinheiro de largura fixa); a plaquinha "À venda" com o que falta; o resumo "O que mudou nesta semana", com a cena da geladeira e do armário e os rótulos embaixo de cada objeto.
+- **Defeitos vistos no jogo:** o marcador "!" aparece por cima do chip do bem-estar na barra, e a barra ainda mostra cinco indicadores.
+- **Teste de um mês inteiro no navegador**, jogado pela API da partida (decisão 003, K).
+- **Testes da câmera de rua e casa:** o botão e o atalho de alternar, o toque duplo no chão vazio e o corte com movimento reduzido.

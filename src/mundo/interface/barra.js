@@ -1,6 +1,7 @@
 // Barra fina do topo: medidores (ícone e número), o mês e a semana, o botão de
-// som e o de menu; e o botão de lembretes logo abaixo. Os números ficam numa
-// região aria-live: o leitor de tela ouve o que mudou.
+// som e o de menu; e o botão de lembretes logo abaixo. Os números não ficam em
+// aria-live (decisão 003 J): o leitor de tela lê a barra quando passa por ela,
+// e a única região viva do mundo (o aviso rápido, em iniciar.js) anuncia o resumo.
 import { dinheiro } from "../regras/formato.js";
 import { SEMANAS_POR_MES } from "../regras/exemplos.js";
 import { el } from "./dom.js";
@@ -24,10 +25,10 @@ function medidor({ id, rotulo, escala }) {
 
 export function montarBarra(raiz, { aoMenu, aoLembretes }) {
   const medidores = MEDIDORES.map((m) => ({ ...m, ...medidor(m) }));
-  const listaMedidores = el("div", { class: "barra-medidores", role: "group", "aria-label": "Medidores", "aria-live": "polite" }, medidores.map((m) => m.caixa));
+  const listaMedidores = el("div", { class: "barra-medidores", role: "group", "aria-label": "Medidores" }, medidores.map((m) => m.caixa));
   const textoTempo = el("span", { class: "tempo-texto" });
   const pontos = el("span", { class: "tempo-semanas", "aria-hidden": "true" }, Array.from({ length: SEMANAS_POR_MES }, () => el("span")));
-  const tempo = el("div", { class: "barra-tempo", "aria-live": "polite" }, icone("calendario"), textoTempo, pontos);
+  const tempo = el("div", { class: "barra-tempo" }, icone("calendario"), textoTempo, pontos);
   const slotSom = el("div", { class: "barra-som" });
   const botaoMenu = el("button", { type: "button", class: "botao-icone botao-menu", "aria-label": "Menu", "aria-expanded": "false", "aria-controls": "menu-painel", onclick: aoMenu }, icone("menu"));
   // O som vem primeiro no DOM (primeiro Tab da página); o CSS arruma a ordem na tela.
