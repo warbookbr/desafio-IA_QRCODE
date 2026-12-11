@@ -159,6 +159,14 @@ describe("critério 5: decisão 004", () => {
     expect(ler("src/conteudo/ROADMAP.md")).toMatch(/seção P \(Marco 2\): a raspadinha/);
   });
 
+  it("o README credita os outros repositórios da autora, e o Marco 1 cita o rancho no Mercadão", () => {
+    const creditos = ler("README.md").split("## Créditos")[1].split("\n## ")[0];
+    expect(creditos).toMatch(/O jogo reaproveita ferramentas dos meus outros repositórios:\n\n- \[nos-modelar\]\(https:\/\/github\.com\/warbookbr\/nos-modelar\): os modelos 3D\.\n- \[nos-sonorizar\]/);
+    expect(creditos).toMatch(/\[Monitor de NFC-e\]\(https:\/\/github\.com\/warbookbr\/desafio-IA_QRCODE\) \(branch `main`\).*sem dados pessoais/);
+    const marco1 = ler("docs/ROADMAP.md").split("\n").find((l) => l.startsWith("| 1. A casa jogável"));
+    expect(marco1.split("|").at(-2)).toMatch(/Compras em cartões \(2 e 3: o rancho no Mercadão/);
+  });
+
   it("os anexos estão versionados e conferem com a decisão", () => {
     const csv = ler("docs/decisoes/004_anexos/roteiro_ano1.csv").trim().split("\n").slice(1);
     expect(csv).toHaveLength(48);
