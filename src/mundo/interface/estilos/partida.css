@@ -33,7 +33,6 @@
 .oferta-dura { font-weight: 700; }
 .oferta-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-2); width: 100%; }
 .oferta-botoes .botao { justify-content: center; text-align: center; min-height: 52px; }
-.rancho-retorno { padding: 8px 12px; border-radius: var(--raio-p); background: var(--cor-superficie-suave); font-weight: 700; }
 .pratos { display: grid; gap: var(--esp-2); }
 .prato {
   display: flex;
@@ -53,6 +52,7 @@
 .prato:focus-visible { outline: 3px solid transparent; box-shadow: var(--anel-foco); }
 .prato-textos { display: grid; gap: 4px; }
 .prato-nome { font-size: var(--t-medio); font-weight: 800; }
+.prato-conteudo, .prato-motivo { font-size: var(--t-pequeno); text-align: left; color: var(--cor-texto-suave); }
 .prato-icones { display: flex; gap: var(--esp-3); }
 .prato-marcas { display: inline-flex; gap: 2px; }
 .prato-marcas .icone { width: 18px; height: 18px; }

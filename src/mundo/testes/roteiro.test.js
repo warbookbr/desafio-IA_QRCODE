@@ -73,4 +73,14 @@ describe("preços da casa", () => {
     expect(precoDoNivel("geladeira", 2)).toBe(catalogo.bens.find((b) => b.id === "geladeira").niveis[1].precoCentavos);
     expect(precoDoNivel("grama", 2)).toBeNull();
   });
+
+  it("os pratos têm o que vem no prato e o motivo, e preço em reais inteiros", () => {
+    const textos = ROTEIRO_DO_ANO_1.pratos.map((p) => [p.nome, p.conteudo, p.motivo]);
+    expect(textos).toEqual([
+      ["Prato simples", "Arroz, feijão e ovo.", "Saúde média: falta verdura. Gasta energia para cozinhar."],
+      ["Prato colorido", "Arroz, feijão, salada e fruta.", "Mais saúde: tem verdura e fruta. Gasta mais energia: cozinhar e ir à feira."],
+      ["Comida prática", "Congelados e lanches.", "Menos saúde: são ultraprocessados. Não gasta energia para cozinhar."],
+    ]);
+    for (const p of ROTEIRO_DO_ANO_1.pratos) expect(p.precoSemanaCentavos % 100).toBe(0);
+  });
 });

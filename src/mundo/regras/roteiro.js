@@ -65,9 +65,9 @@ function congelar(valor) {
 
 export const ROTEIRO_DO_ANO_1 = congelar({
   pratos: [
-    { id: "simples", nome: "Prato simples", descricao: "Arroz, feijão e ovo", precoSemanaCentavos: 25900, saude: 2, energia: 2 },
-    { id: "colorido", nome: "Prato colorido", descricao: "Com salada e fruta da feira", precoSemanaCentavos: 31300, saude: 3, energia: 3 },
-    { id: "pratica", nome: "Comida prática", descricao: "Congelados e lanches", precoSemanaCentavos: 28220, saude: 1, energia: 0 },
+    { id: "simples", nome: "Prato simples", conteudo: "Arroz, feijão e ovo.", motivo: "Saúde média: falta verdura. Gasta energia para cozinhar.", precoSemanaCentavos: 25900, saude: 2, energia: 2 },
+    { id: "colorido", nome: "Prato colorido", conteudo: "Arroz, feijão, salada e fruta.", motivo: "Mais saúde: tem verdura e fruta. Gasta mais energia: cozinhar e ir à feira.", precoSemanaCentavos: 31300, saude: 3, energia: 3 },
+    { id: "pratica", nome: "Comida prática", conteudo: "Congelados e lanches.", motivo: "Menos saúde: são ultraprocessados. Não gasta energia para cozinhar.", precoSemanaCentavos: 28200, saude: 1, energia: 0 },
   ],
   // Com carro: uns 15 km de combustível e 10 de energia (decisão 004, seção A).
   idaAoMercadao: { nome: "Ida ao Mercadão", custoCentavos: 900, energia: 10 },

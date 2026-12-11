@@ -89,6 +89,8 @@ export function jogarAcao(estado, acao) {
   const mudancas = { partida, ...daPartida(partida), erro: null };
   if (acao.tipo === "avancar") Object.assign(mudancas, { balao: null, menu: false, listaLembretes: false, cofrinho: false, aviso: null, resumo: partida.resumo !== null && partida.etapa === "semana" });
   if (partida.etapa !== "rancho") mudancas.rancho = false;
+  // A resposta à oferta vira um aviso rápido, fora do cartão do rancho.
+  if (acao.tipo === "oferta") mudancas.aviso = acao.levar ? estado.partida.roteiroDoMes.oferta.retorno : "Você deixou a oferta.";
   if (acao.tipo === "comecarMes") Object.assign(mudancas, { aviso: `Começou o mês ${partida.mes.mes}.` });
   return mudar(estado, mudancas);
 }

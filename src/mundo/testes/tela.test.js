@@ -34,6 +34,13 @@ function emJogo() {
 const SALDO_DEPOIS_DO_RANCHO = 140500 - 4 * 25900 - 900;
 
 describe("tela inicial e partida", () => {
+  it("a resposta à oferta vira aviso rápido", () => {
+    const inicio = comecarPartida(criarEstadoInicial(), { semente: 5 });
+    expect(jogarAcao(inicio, { tipo: "oferta", levar: false }).aviso).toBe("Você deixou a oferta.");
+    const levou = jogarAcao(inicio, { tipo: "oferta", levar: true });
+    expect(levou.aviso).toMatch(/^Boa compra/);
+  });
+
   it("sem partida, a tela inicial pausa o jogo; começar na normal abre o mês 1 na etapa do rancho", () => {
     const inicio = criarEstadoInicial();
     expect(naTelaInicial(inicio)).toBe(true);

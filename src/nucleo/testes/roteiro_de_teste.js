@@ -6,7 +6,7 @@ export const ROTEIRO_DE_TESTE = Object.freeze({
   pratos: [
     { id: "simples", nome: "Prato simples", precoSemanaCentavos: 25900, saude: 2, energia: 2 },
     { id: "colorido", nome: "Prato colorido", precoSemanaCentavos: 31300, saude: 3, energia: 3 },
-    { id: "pratica", nome: "Comida prática", precoSemanaCentavos: 28220, saude: 1, energia: 0 },
+    { id: "pratica", nome: "Comida prática", precoSemanaCentavos: 28200, saude: 1, energia: 0 },
   ],
   idaAoMercadao: { nome: "Ida ao Mercadão", custoCentavos: 900, energia: 10 },
   meses: [

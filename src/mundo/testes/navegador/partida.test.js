@@ -76,7 +76,19 @@ describe("a partida na página", { timeout: 120_000 }, () => {
       await expect(pagina.locator("#rancho-titulo").textContent()).resolves.toBe(`Semana ${semana}: o que a família vai comer?`);
       const nomes = await pagina.locator(".dialogo-rancho .prato-nome").allTextContents();
       expect(nomes).toEqual(["Prato simples", "Prato colorido", "Comida prática"]);
-      if (semana === 1) await conferir("pergunta");
+      if (semana === 1) {
+        await conferir("pergunta");
+        // Sem faixa da oferta no cartão: a resposta vira aviso rápido.
+        expect(await pagina.locator(".dialogo-rancho .rancho-retorno").count()).toBe(0);
+        await expect(pagina.locator(".aviso-rapido").textContent()).resolves.toMatch(/Boa compra/);
+        expect(await pagina.locator(".dialogo-rancho .prato-conteudo").allTextContents()).toEqual(["Arroz, feijão e ovo.", "Arroz, feijão, salada e fruta.", "Congelados e lanches."]);
+        expect(await pagina.locator(".dialogo-rancho .prato-motivo").count()).toBe(3);
+        // Os três pratos mostram as 3 posições de raios, até a comida prática (0 cheios).
+        const raios = await pagina.locator(".dialogo-rancho .prato").evaluateAll((ps) => ps.map((p) => [p.querySelectorAll(".raios > span").length, p.querySelectorAll(".raios > .cheia").length]));
+        expect(raios).toEqual([[3, 2], [3, 3], [3, 0]]);
+        const precos = await pagina.locator(".dialogo-rancho .prato-preco").allTextContents();
+        for (const preco of precos) expect(preco).toMatch(/^R\$ \d+$/);
+      }
       await pagina.locator('.dialogo-rancho .prato[data-prato="colorido"]').click();
     }
     expect(await estado(pagina)).toMatchObject({ etapa: "semana", rancho: false });

@@ -33,12 +33,8 @@ function cartaoDaOferta(oferta, { aoResponder }) {
 }
 
 function cartaoDaPergunta(partida, semana, { aoEscolher, aoVoltar }) {
-  const { roteiro, rancho, roteiroDoMes } = partida;
+  const { roteiro, rancho } = partida;
   const partes = [el("p", { class: "selo selo-rancho" }, icone("carrinho"), el("span", { texto: "Rancho no Mercadão" }))];
-  if (rancho.oferta && semana === 1 && rancho.pratos.length === 0) {
-    const retorno = rancho.oferta === "levar" ? roteiroDoMes.oferta.retorno : "Você deixou a oferta.";
-    partes.push(el("p", { class: "rancho-retorno", texto: retorno }));
-  }
   partes.push(el("h2", { id: "rancho-titulo", texto: `Semana ${semana}: o que a família vai comer?` }));
   partes.push(
     el(
@@ -49,8 +45,16 @@ function cartaoDaPergunta(partida, semana, { aoEscolher, aoVoltar }) {
         const energia = p.energia > 0 ? `energia para cozinhar ${p.energia} de 3` : "sem energia para cozinhar";
         return el(
           "button",
-          { type: "button", class: `prato ${escolhido ? "escolhido" : ""}`, "data-prato": p.id, "aria-label": `${p.nome}, ${dinheiro(p.precoSemanaCentavos)} na semana, saúde ${p.saude} de 3, ${energia}`, "aria-pressed": String(escolhido), onclick: () => aoEscolher(semana, p.id) },
-          el("span", { class: "prato-textos" }, el("span", { class: "prato-nome", texto: p.nome }), el("span", { class: "prato-icones" }, marcas("saude", p.saude, "coracoes"), p.energia > 0 ? marcas("energia", p.energia, "raios") : null)),
+          { type: "button", class: `prato ${escolhido ? "escolhido" : ""}`, "data-prato": p.id, "aria-label": `${p.nome}, ${dinheiro(p.precoSemanaCentavos)} na semana. ${p.conteudo} ${p.motivo} Saúde ${p.saude} de 3, ${energia}.`, "aria-pressed": String(escolhido), onclick: () => aoEscolher(semana, p.id) },
+          el(
+            "span",
+            { class: "prato-textos" },
+            el("span", { class: "prato-nome", texto: p.nome }),
+            el("span", { class: "prato-conteudo", texto: p.conteudo }),
+            el("span", { class: "prato-motivo", texto: p.motivo }),
+            // As três posições de raios aparecem sempre, mesmo vazias.
+            el("span", { class: "prato-icones" }, marcas("saude", p.saude, "coracoes"), marcas("energia", p.energia, "raios")),
+          ),
           el("span", { class: "prato-preco", texto: dinheiro(p.precoSemanaCentavos) }),
         );
       }),
