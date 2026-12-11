@@ -50,7 +50,7 @@ Fora da 2a inteira (Marco 2): eventos em balões, efeitos da comida na saúde e 
 ## Pronto quando
 
 - [x] Cada critério de aceite tem teste.
-- [ ] Gates passando localmente e no CI.
+- [x] Gates passando localmente e no CI.
 
 ## Como cada critério é verificado
 
