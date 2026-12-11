@@ -7,14 +7,14 @@ Visão geral do jogo inteiro, dividida em **frentes**. Cada frente tem o seu pr�
 | Frente | O que entrega | Depende de | Progresso | Roadmap micro |
 |---|---|---|---|---|
 | Base técnica | Vite, Three.js, gates, CI, harness e publicação no Pages | — | Concluída | [plano 001](plans/done/001_2026-12-10_base_e_gates.md) |
-| Núcleo: o mês e a casa | Rodada mensal em semanas, renda, contas, balanço, consequências, casa, eventos, desgaste, dificuldade, bem-estar, metas e o contrato dos minijogos | Base técnica | 5 de 8 etapas | [`src/nucleo/ROADMAP.md`](../src/nucleo/ROADMAP.md) |
+| Núcleo: o mês e a casa | Rodada mensal em semanas, renda, contas, balanço, consequências, bens em níveis, eventos, desgaste, dificuldade, bem-estar, metas, progressão e o contrato dos minijogos | Base técnica | 5 de 8 etapas | [`src/nucleo/ROADMAP.md`](../src/nucleo/ROADMAP.md) |
 | Conteúdo | Produtos genéricos com categoria e NOVA, preços de referência, textos educativos com fonte, catálogo de eventos e preços dos bens | Base técnica | 3 de 4 etapas | [`src/conteudo/ROADMAP.md`](../src/conteudo/ROADMAP.md) |
-| Mundo e interface | A tela do jogo em 2.5D: mundo, câmera, toque nos objetos, barra do topo, balões, menu, dificuldade e tutorial | Núcleo (etapa 4) | 1 de 4 etapas | [`docs/frentes/mundo-e-interface.md`](frentes/mundo-e-interface.md) |
+| Mundo e interface | A tela do jogo em 2.5D: mundo, câmera de rua e casa, toque nos objetos, barra do topo, balões, o loop da semana, menu, dificuldade e tutorial | Núcleo (etapa 4) | 1 de 5 etapas | [`docs/frentes/mundo-e-interface.md`](frentes/mundo-e-interface.md) |
 | Minijogo: Compras em cartões | Compras do mês em 2D, simples, para fechar o primeiro ciclo jogável | Núcleo (etapa 1), Conteúdo (etapas 1 e 2) | 1 de 3 etapas | [`ROADMAP.md`](../src/minijogos/compras-em-cartoes/ROADMAP.md) |
 | Minijogo: Corrida do carrinho | Compras do mês em 3D, pilotando o carrinho, com os vilões das promoções | Núcleo (etapa 1), Conteúdo (etapas 1 e 2) | 0 de 6 etapas | [`ROADMAP.md`](../src/minijogos/corrida-do-carrinho/ROADMAP.md) |
 | Minijogo: Corredor da feira | Corrida sem fim pela feira, pegando in natura e desviando de ultraprocessados; recupera saúde | Núcleo (etapa 1), Conteúdo (etapa 1) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/corredor-da-feira/ROADMAP.md) |
-| Minijogo: Jogo da memória | Pares de produto e grupo NOVA ou preço por quilo; recupera saúde ou dá desconto | Núcleo (etapa 1), Conteúdo (etapas 1 e 2) | 1 de 3 etapas | [`ROADMAP.md`](../src/minijogos/jogo-da-memoria/ROADMAP.md) |
-| Minijogo: Cortar a grama | Grama de casa (bem-estar) e dos vizinhos com cortador (renda extra) | Núcleo (etapa 5) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/cortar-grama/ROADMAP.md) |
+| Minijogo: Jogo da memória | Pares de produto e grupo NOVA ou preço por quilo; recupera saúde ou dá desconto | Núcleo (etapa 1), Conteúdo (etapas 1 e 2) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/jogo-da-memoria/ROADMAP.md) |
+| Minijogo: Cortar a grama | Grama de casa (bem-estar) e dos vizinhos com cortador (renda extra) | Núcleo (etapa 5; etapa 7 para os vizinhos) | 0 de 4 etapas | [`ROADMAP.md`](../src/minijogos/cortar-grama/ROADMAP.md) |
 | Minijogo: Férias | Viagem da família conforme o dinheiro juntado; dá bem-estar | Núcleo (etapa 5), Conteúdo (etapa 4) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/ferias/ROADMAP.md) |
 | Minijogo: Tabuleiro de finanças | Dados, contas, imprevistos e investimentos; ensina reserva e juros e recupera dinheiro | Núcleo (etapa 1), Conteúdo (etapas 3 e 4) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/tabuleiro-de-financas/ROADMAP.md) |
 | Modelos 3D | Peças geradas com o nos-modelar e exportadas em GLB, no guia de estilo v2 | Base técnica | 1 de 5 etapas | [`docs/frentes/modelos-3d.md`](frentes/modelos-3d.md) |
@@ -28,14 +28,14 @@ Cada marco é um ponto em que o jogo pode ser mostrado.
 
 | Marco | O que fica jogável | Frentes envolvidas |
 |---|---|---|
-| 1. A casa jogável | A casa em 2.5D com formas simples, semanas, compras em cartões, melhorias e balanço do mês, com progresso salvo | Núcleo (1 a 5), Mundo e interface (1 e 2), Conteúdo (1 a 3), Compras em cartões |
-| 2. A vida acontece | Dificuldade, eventos em balões, desgaste, cortar a grama e renda extra, metas e tutorial | Núcleo (6 e 7), Mundo e interface (3), Conteúdo (4), Cortar a grama |
+| 1. A casa jogável | A casa em 2.5D com formas simples e câmera de rua e casa, na dificuldade normal: semanas com tarefas e "Avançar semana", compras em cartões abertas pelo portão, melhorias, reserva, meta da vez e balanço do mês, com progresso salvo a cada ação; sem eventos | Núcleo (1 a 5), Mundo e interface (1 e 2a), Conteúdo (1 a 3), Compras em cartões (2 e 3) |
+| 2. A vida acontece | Dificuldade e casa inicial em níveis, eventos em balões nos três tipos, bens em níveis, desgaste, cortar a grama e renda extra, curva de progressão, metas e tutorial | Núcleo (6 e 7), Mundo e interface (2b e 3), Conteúdo (4), Cortar a grama |
 | 3. O visual final | Peças do Modelar no estilo v2 na casa e na vizinhança, animações e efeitos | Modelos 3D (2 e 3), Mundo e interface (4) |
 | 4. Mercado em 3D | A corrida do carrinho, com as compras em cartões como modo simples | Corrida do carrinho, Modelos 3D (4) |
 | 5. Lazer e recuperação | Férias, corredor da feira e jogo da memória | Férias, Corredor da feira, Jogo da memória, Modelos 3D (5) |
 | 6. Finanças e acabamento | Tabuleiro de finanças, sons, evals de manutenção e vitrine | Tabuleiro de finanças, Sons, Evals, Vitrine |
 
-Mudança de visão em 2026-12-10: [decisão 002](decisoes/002_2026-12-10_fazendinha_2_5d.md).
+Mudança de visão em 2026-12-10: [decisão 002](decisoes/002_2026-12-10_fazendinha_2_5d.md). Loop da semana, bens em níveis, casa inicial e nova ordem das etapas em 2026-12-11: [decisão 003](decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md).
 
 ## Regras
 
