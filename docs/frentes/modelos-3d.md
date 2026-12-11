@@ -5,8 +5,9 @@ Peças geradas com o [nos-modelar](https://github.com/warbookbr/nos-modelar) e e
 | Etapa | Entrega | Depende de | Status | Plano |
 |---|---|---|---|---|
 | 1 | Estilo cartoon, paleta, orçamento de peso e gate que confere cada GLB | Base técnica, Núcleo 1 | Concluída | [plano](planos/concluidos/2026-12-10_etapa-1_estilo-e-gate-dos-modelos.md) |
-| 2 | Corrida do carrinho: carrinho, prateleiras, caixa, embalagens e vilões | Etapa 1, Corrida do carrinho 2 | A fazer | — |
-| 3 | A casa: cômodos e as melhorias (geladeira, horta, fogão) | Etapa 1, Núcleo 4 | A fazer | — |
-| 4 | Corredor da feira: barracas, pista e alimentos | Etapa 1, Corredor da feira 2 | A fazer | — |
+| 2 | Guia de estilo v2 (ícone 3D adulto, paleta de 30 cores, sombreamento suave, normais calculadas na carga) e a casa e a vizinhança: casa com telhado removível, móveis, eletrodomésticos, janelas, paredes, cerca e portão em três níveis (`<peca>-n1` a `-n3`, mesma pegada), pátio, horta, carro, árvores, rua e três casas vizinhas; orçamento dos modelos separado do código (1,5 MB, carregados aos poucos) | Etapa 1, Mundo e interface 1 | A fazer | — |
+| 3 | Cômodos novos, melhorias novas (máquina de lavar, cortador) e peças dos minijogos de cortar a grama e de férias | Etapa 2, Núcleo 7 | A fazer | — |
+| 4 | Mercado (carrinho no estilo v2, prateleiras, caixa, embalagens e vilões) | Etapa 2, Corrida do carrinho 2 | A fazer | — |
+| 5 | Corredor da feira: barracas, pista e alimentos | Etapa 2, Corredor da feira 2 | A fazer | — |
 
 **Pronta quando:** cada modelo passou pelo crítico visual e o jogo segue dentro do limite de peso.

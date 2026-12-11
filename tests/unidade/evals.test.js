@@ -403,9 +403,13 @@ describe("eval do núcleo pelos robôs que já existem (critério 7)", () => {
     expect(validarRodada(repo.rodada)).toEqual([]);
   });
 
-  it("só importa os robôs do mês e a semente do mês das regras, sem regra nova", () => {
+  it("só importa os robôs do mês, os robôs da casa e, das regras, a semente do mês e o que a sonda do limite usa, sem regra nova", () => {
     const importados = [...codigo.matchAll(/^import (.*) from "(.+)";$/gm)].map((m) => `${m[1]} from ${m[2]}`);
-    expect(importados).toEqual(["{ ROBOS_DO_MES, jogarMeses, sortearMes, RESERVA_DO_POUPADOR_CENTAVOS } from ./robos_do_mes.js", "{ sementeDoMes } from ../regras/mes.js"]);
+    expect(importados).toEqual([
+      "{ ROBOS_DO_MES, jogarMeses, sortearMes, RESERVA_DO_POUPADOR_CENTAVOS, IMPREVISTO_DOS_ROBOS, PARTIDA_DE_RECUPERACAO } from ./robos_do_mes.js",
+      "{ ROBOS_DA_CASA } from ./robos_da_casa.js",
+      "{ comprarMelhoria, iniciarMes, iniciarPartida, sementeDoMes } from ../regras/mes.js",
+    ]);
   });
 
   it("declara os invariantes do equilíbrio do mês e fica dentro dos limites com a semente padrão", () => {
@@ -427,7 +431,48 @@ describe("eval do núcleo pelos robôs que já existem (critério 7)", () => {
       "poupador_menos_gastador_saude_media",
       "equilibrado_menos_gastador_saude_media",
       "sementes_com_resultado_distinto_fracao",
+      "casa_apressado_juros_sobre_preco_minimo",
+      "casa_paciente_sem_cartao_fracao",
+      "casa_reserva_do_paciente_cobre_imprevisto_fracao",
+      "casa_cesta_paciente_menos_apressado",
+      "casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda",
+      // Núcleo 5: o equilíbrio da saúde e as dificuldades.
+      "casa_paciente_menos_apressado_saude_mes12",
+      "casa_paciente_bonus_de_saude_da_casa_24m",
+      "casa_apressado_saude_perdida_pela_cesta_24m",
+      ...["tranquila", "normal", "apertada"].flatMap((d) => [
+        `dificuldade_${d}_poupador_menos_gastador_patrimonio_sobre_renda`,
+        `dificuldade_${d}_planejadores_meses_negativos`,
+        `dificuldade_${d}_casa_paciente_sem_cartao_fracao`,
+        `dificuldade_${d}_casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda`,
+        `dificuldade_${d}_casa_patrimonio_com_casa_mes24_com_imprevisto_paciente_menos_apressado_sobre_renda`,
+        `dificuldade_${d}_casa_apressado_juros_sobre_preco_minimo`,
+        `dificuldade_${d}_planejadores_meses_sem_guardar_10_por_cento_da_renda`,
+        `dificuldade_${d}_casa_paciente_bem_estar_mes24_acima_de_60`,
+      ]),
+      ...["tranquila", "normal"].flatMap((d) => [`dificuldade_${d}_casa_paciente_menos_apressado_bem_estar_mes12`, `dificuldade_${d}_equilibrado_menos_poupador_bem_estar_mes6`]),
+      "dificuldade_apertada_gastador_negativo_fracao",
+      "dificuldade_apertada_casa_apressado_atras_do_paciente_mes24_fracao",
+      "dificuldade_apertada_casa_apressado_casa_toda_no_mes1_fracao",
+      "dificuldade_apertada_casa_apressado_cesta_primeiro_ano",
+      "dificuldade_apertada_equilibrado_cesta_media",
+      "dificuldade_tranquila_gastador_meses_negativos",
+      "dificuldade_tranquila_equilibrado_cesta_completa_fracao",
+      "dificuldade_tranquila_casa_paciente_primeira_compra_mes_maximo",
+      "dificuldade_tranquila_casa_paciente_valor_da_casa_mes1_sobre_renda",
+      "dificuldade_tranquila_casa_apressado_limite_que_sobra_mes1_sobre_renda",
+      // Revisão do PR #20: as semanas, a energia e a sonda do limite.
+      "semanas_meses_sem_chegar_a_semana_4",
+      "energia_meses_fora_da_conta",
+      "limite_dificuldades_com_parcelado_acima_do_limite",
+      "limite_compras_recusadas_na_apertada",
     ]));
+    // Na apertada, a saúde e o bem-estar do paciente contra o apressado só são acompanhados (revisão do PR #20, achados 2 e 7).
+    expect(metricas.dificuldade_apertada_casa_paciente_menos_apressado_saude_mes12.minimo ?? null).toBeNull();
+    expect(metricas.dificuldade_apertada_casa_paciente_menos_apressado_bem_estar_mes12.minimo ?? null).toBeNull();
+    expect(metricas.equilibrado_menos_gastador_saude_media.minimo).toBe(15);
+    // A saúde de cada robô da casa no mês 12 só é acompanhada; a diferença entre eles tem limite (núcleo 5).
+    expect(metricas.casa_paciente_saude_mes12.minimo ?? null).toBeNull();
     expect(metricas.gastador_negativo_fracao.minimo).toBe(1);
     expect(metricas.equilibrado_meses_acima_da_sobra.maximo).toBe(0);
     expect(foraDoLimite(repo.rodada)).toEqual([]);
@@ -442,11 +487,21 @@ describe("o eval do núcleo barra robôs quebrados (achado 5 da revisão do PR #
     ["gastador sem passeio", "      ...sorteio.tentacoesCentavos.map(lanche),\n      passeio(sorteio.passeioCentavos),\n", "      ...sorteio.tentacoesCentavos.map(lanche),\n"],
     ["gastador com um lanche só", "...sorteio.tentacoesCentavos.map(lanche),", "...sorteio.tentacoesCentavos.slice(0, 1).map(lanche),"],
     ["equilibrado que compra lanche", "const resultados = [cesta(compras, sorteio.precoCestaCentavos)];", "const resultados = [cesta(compras, sorteio.precoCestaCentavos), lanche(sorteio.tentacoesCentavos[0])];"],
-    ["poupador com reserva de 1 centavo", "export const RESERVA_DO_POUPADOR_CENTAVOS = Math.round(VALORES_DO_MES.renda.valorCentavos / 10);", "export const RESERVA_DO_POUPADOR_CENTAVOS = 1;"],
+    ["poupador com reserva de 1 centavo", "export const reservaDoPoupador = (rendaCentavos) => Math.round(rendaCentavos / 10);", "export const reservaDoPoupador = () => 1;"],
     ["poupador que compra meia cesta", "cesta(Math.min(sorteio.precoCestaCentavos, disponivel), sorteio.precoCestaCentavos)", "cesta(Math.round(Math.min(sorteio.precoCestaCentavos, disponivel) / 2), sorteio.precoCestaCentavos)"],
     ["poupador que não compra nada", "cesta(Math.min(sorteio.precoCestaCentavos, disponivel), sorteio.precoCestaCentavos)", "cesta(0, sorteio.precoCestaCentavos)"],
     ["de 1 a 2 tentações por mês", "const quantidade = aleatorio.inteiro(3, 6);", "const quantidade = aleatorio.inteiro(1, 2);"],
     ["sorteio constante (todas as sementes iguais)", "const aleatorio = criarAleatorio(sementeDoMes);", "const aleatorio = criarAleatorio(1);"],
+    // Núcleo 5: os robôs que não jogam a dificuldade pedida (todos jogariam a normal).
+    ["robôs que ignoram a dificuldade", "let inicio = iniciarPartida({ semente, dificuldade });", "let inicio = iniciarPartida({ semente });"],
+    // Revisão do PR #20, achados 3 e 9: os robôs cegos ao eval.
+    ["poupador que guarda 10% da renda da normal em toda dificuldade", "Math.min(reservaDoPoupador(casa.rendaCentavos), Math.max(0, estado.saldoCentavos));\n  const disponivel", "Math.min(RESERVA_DO_POUPADOR_CENTAVOS, Math.max(0, estado.saldoCentavos));\n  const disponivel"],
+    ["passeio sem bem-estar", "export const BEM_ESTAR_DO_PASSEIO = 2;", "export const BEM_ESTAR_DO_PASSEIO = 0;"],
+    ["passeio que tira bem-estar", "export const BEM_ESTAR_DO_PASSEIO = 2;", "export const BEM_ESTAR_DO_PASSEIO = -2;"],
+    ["equilibrado que nunca passeia", "if (sobra - compras >= sorteio.passeioCentavos) resultados.push(passeio(sorteio.passeioCentavos));", ""],
+    ["robôs que nunca avançam a semana", "      if (mes.semana === SEMANAS_DO_MES) break;\n      mes = exigir(avancarSemana(mes));", "      break;"],
+    ["robôs que não jogam a recuperação", "comRecuperacao ? partidasQueCabem(mes.energia, custoEnergia) : 0", "0"],
+    ["recuperação aplicada sem o tipo (vira compra, sem o teto)", 'aplicarResultado(mes, recuperacao(), { custoEnergia, tipo: "recuperacao" })', "aplicarResultado(mes, recuperacao(), { custoEnergia })"],
   ];
   const ROBOS = join("src", "nucleo", "robos", "robos_do_mes.js");
   const original = readFileSync(join(RAIZ_REPO, ROBOS), "utf8");
@@ -478,6 +533,110 @@ describe("o eval do núcleo barra robôs quebrados (achado 5 da revisão do PR #
   it("a cópia sem mutação passa e cada mutação reprova a conferência", async () => {
     const casos = [["original", original], ...MUTACOES.map(([nome, de, para]) => [nome, original.replace(de, para)])];
     const resultados = await Promise.all(casos.map(([, codigo]) => conferirAsync(copiaComRobos(codigo))));
+    const resumo = Object.fromEntries(casos.map(([nome], i) => [nome, resultados[i].codigo]));
+    expect(resumo).toEqual(Object.fromEntries(casos.map(([nome]) => [nome, nome === "original" ? 0 : 1])));
+  }, 60000);
+});
+
+// Núcleo 4 (revisão do PR #14, item 10): as mutações nos robôs da casa que
+// testes/robos_da_casa.test.js barra também reprovam a conferência do eval.
+describe("o eval do núcleo barra robôs da casa quebrados (revisão do PR #14)", () => {
+  const MUTACOES = [
+    ["paciente que parcela", 'forma: "a_vista" }', 'forma: "parcelado" }'],
+    ["paciente sem reserva mínima", ">= RESERVA_MINIMA_CENTAVOS;", ">= 0;"],
+    ["paciente que compra meia cesta", "resultados: comida(estado.saldoCentavos - guardarCentavos, sorteio),", "resultados: comida(Math.round((estado.saldoCentavos - guardarCentavos) / 2), sorteio),"],
+    ["apressado que compra à vista", 'acoesDaCasa: cabemNoLimite(desejadas(casa.melhorias), casa.limiteDisponivelCentavos).map((id) => ({ comprar: { id, forma: "parcelado" } })),', "acoesDaCasa: [],"],
+    // Núcleo 5: o apressado que só parcela a horta (nunca afunda) e o que ignora o limite (a compra é recusada).
+    ["apressado que só parcela a horta", "cabemNoLimite(desejadas(casa.melhorias), casa.limiteDisponivelCentavos).map(", 'cabemNoLimite(desejadas(casa.melhorias), casa.limiteDisponivelCentavos).filter((id) => id === "ancora-horta").map('],
+    ["apressado que ignora o limite do cartão", "if (preco > disponivel) return false;", ""],
+    // Revisão do PR #20, achado 9.
+    ["paciente que guarda 10% da renda da normal em toda dificuldade", "Math.min(reservaDoPoupador(casa.rendaCentavos), Math.max(0, estado.saldoCentavos));", "Math.min(30000, Math.max(0, estado.saldoCentavos));"],
+  ];
+  const ROBOS = join("src", "nucleo", "robos", "robos_da_casa.js");
+  const original = readFileSync(join(RAIZ_REPO, ROBOS), "utf8");
+
+  function conferirAsync(raiz) {
+    return new Promise((resolver) => {
+      const filho = spawn(process.execPath, [SCRIPT, "--raiz", raiz, "--conferir"], { env: AMBIENTE_GIT });
+      let saida = "";
+      filho.stdout.on("data", (d) => (saida += d));
+      filho.stderr.on("data", (d) => (saida += d));
+      filho.on("close", (codigo) => resolver({ codigo, saida }));
+    });
+  }
+
+  function copiaComRobos(codigo) {
+    const raiz = criarRaiz({});
+    cpSync(join(RAIZ_REPO, "src", "nucleo"), join(raiz, "src", "nucleo"), { recursive: true });
+    cpSync(join(RAIZ_REPO, "src", "compartilhado", "regras"), join(raiz, "src", "compartilhado", "regras"), { recursive: true });
+    writeFileSync(join(raiz, ROBOS), codigo);
+    mkdirSync(join(raiz, "evals"));
+    writeFileSync(join(raiz, "evals", "RELATORIO.md"), gerarRelatorio([]));
+    return raiz;
+  }
+
+  it("cada mutação ainda se aplica ao robô de hoje", () => {
+    for (const [nome, de] of MUTACOES) expect(original.includes(de), nome).toBe(true);
+  });
+
+  it("a cópia sem mutação passa e cada mutação reprova a conferência", async () => {
+    const casos = [["original", original], ...MUTACOES.map(([nome, de, para]) => [nome, original.replace(de, para)])];
+    const resultados = await Promise.all(casos.map(([, codigo]) => conferirAsync(copiaComRobos(codigo))));
+    const resumo = Object.fromEntries(casos.map(([nome], i) => [nome, resultados[i].codigo]));
+    expect(resumo).toEqual(Object.fromEntries(casos.map(([nome]) => [nome, nome === "original" ? 0 : 1])));
+  }, 60000);
+});
+
+// Revisão do PR #20, achado 9: mutações nas regras e nos valores das
+// dificuldades que o eval não via. Cada uma troca um trecho de um arquivo do
+// núcleo numa cópia e exige que a conferência reprove.
+describe("o eval do núcleo barra regras e dificuldades quebradas (revisão do PR #20)", () => {
+  const N = join("src", "nucleo", "regras");
+  const VD = join(N, "valores_da_dificuldade.js");
+  const MUTACOES = [
+    ["tranquila sem saldo nem reserva", VD, "saldoInicialCentavos: 50000,\n    reservaInicialCentavos: 100000,", "saldoInicialCentavos: 0,\n    reservaInicialCentavos: 0,"],
+    ["tranquila sem a casa inicial", VD, 'melhoriasIniciais: ["ancora-fogao", "ancora-geladeira"]', "melhoriasIniciais: []"],
+    ["tranquila com limite de R$ 3.000,00", VD, "limiteCartaoCentavos: 800000", "limiteCartaoCentavos: 300000"],
+    ["apertada com salário de R$ 2.700,00", VD, "rendaCentavos: 260000", "rendaCentavos: 270000"],
+    ["apertada com salário de R$ 2.800,00", VD, "rendaCentavos: 260000", "rendaCentavos: 280000"],
+    ["apertada com salário de R$ 2.900,00", VD, "rendaCentavos: 260000", "rendaCentavos: 290000"],
+    ["apertada com limite de R$ 6.000,00", VD, "limiteCartaoCentavos: 200000", "limiteCartaoCentavos: 600000"],
+    ["limite do cartão que não barra nada", join(N, "casa.js"), "if (preco > disponivel) {", "if (false) {"],
+    ["mesa sem bem-estar", join(N, "valores_do_bem_estar.js"), '    id: "ancora-mesa",\n    valor: 2,', '    id: "ancora-mesa",\n    valor: 0,'],
+    ["energia que não passa de semana", join(N, "mes.js"), "energia: mes.energia + mes.energiaPorSemana[mes.semana] });", "energia: mes.energiaPorSemana[mes.semana] });"],
+    ["energia do mês inteira em cada semana", join(N, "mes.js"), "energia: energiaPorSemana[0],", "energia: energiaComCasa,"],
+    ["bem-estar sem a volta para 60 (satura)", join(N, "bem_estar.js"), "const tendencia = tendenciaDoBemEstar(bemEstar);", "const tendencia = 0;"],
+    ["dívida que não pesa no bem-estar", join(N, "bem_estar.js"), "  if (dividaCartaoCentavos > 0) divida = rotativo.valor;\n  else if (parceladoCentavos > 0 || parcelamentosDaCasa.length > 0) {", "  if (false) divida = rotativo.valor;\n  else if (false) {"],
+    ["cesta abaixo de 70% que não tira saúde", join(N, "equilibrio_da_saude.js"), "  const falta = Math.max(0, minima - Math.max(0, compradaCentavos));\n  if (falta === 0) return 0;", "  const falta = Math.max(0, minima - Math.max(0, compradaCentavos));\n  return 0;"],
+  ];
+
+  function conferirAsync(raiz) {
+    return new Promise((resolver) => {
+      const filho = spawn(process.execPath, [SCRIPT, "--raiz", raiz, "--conferir"], { env: AMBIENTE_GIT });
+      let saida = "";
+      filho.stdout.on("data", (d) => (saida += d));
+      filho.stderr.on("data", (d) => (saida += d));
+      filho.on("close", (codigo) => resolver({ codigo, saida }));
+    });
+  }
+
+  function copiaCom(arquivo, de, para) {
+    const raiz = criarRaiz({});
+    cpSync(join(RAIZ_REPO, "src", "nucleo"), join(raiz, "src", "nucleo"), { recursive: true });
+    cpSync(join(RAIZ_REPO, "src", "compartilhado", "regras"), join(raiz, "src", "compartilhado", "regras"), { recursive: true });
+    if (arquivo) writeFileSync(join(raiz, arquivo), readFileSync(join(RAIZ_REPO, arquivo), "utf8").replace(de, para));
+    mkdirSync(join(raiz, "evals"));
+    writeFileSync(join(raiz, "evals", "RELATORIO.md"), gerarRelatorio([]));
+    return raiz;
+  }
+
+  it("cada mutação ainda se aplica uma vez só ao arquivo de hoje", () => {
+    for (const [nome, arquivo, de] of MUTACOES) expect(readFileSync(join(RAIZ_REPO, arquivo), "utf8").split(de).length - 1, nome).toBe(1);
+  });
+
+  it("a cópia sem mutação passa e cada mutação reprova a conferência", async () => {
+    const casos = [["original", null, "", ""], ...MUTACOES];
+    const resultados = await Promise.all(casos.map(([, arquivo, de, para]) => conferirAsync(copiaCom(arquivo, de, para))));
     const resumo = Object.fromEntries(casos.map(([nome], i) => [nome, resultados[i].codigo]));
     expect(resumo).toEqual(Object.fromEntries(casos.map(([nome]) => [nome, nome === "original" ? 0 : 1])));
   }, 60000);
@@ -597,7 +756,14 @@ describe("só a jogo grava rodada (achado 2 da revisão do PR #12)", () => {
     const base = mergeBase.stdout.trim();
     const naBase = spawnSync("git", ["show", `${base}:evals/historico.jsonl`], { cwd: RAIZ_REPO, encoding: "utf8" });
     const daBase = naBase.status === 0 ? naBase.stdout : "";
-    expect(readFileSync(join(RAIZ_REPO, "evals", "historico.jsonl"), "utf8").replace(/\r\n/g, "\n")).toBe(daBase.replace(/\r\n/g, "\n"));
+    // Durante o merge da jogo na frente (antes do commit do merge), a base ainda
+    // é a antiga, e o histórico que veio da jogo é o da própria origin/jogo:
+    // igual a ele também vale, porque a frente não acrescentou rodada.
+    const naJogo = spawnSync("git", ["show", "origin/jogo:evals/historico.jsonl"], { cwd: RAIZ_REPO, encoding: "utf8" });
+    const daJogo = naJogo.status === 0 ? naJogo.stdout.replace(/\r\n/g, "\n") : null;
+    const atual = readFileSync(join(RAIZ_REPO, "evals", "historico.jsonl"), "utf8").replace(/\r\n/g, "\n");
+    if (atual === daJogo) return;
+    expect(atual).toBe(daBase.replace(/\r\n/g, "\n"));
   });
 });
 

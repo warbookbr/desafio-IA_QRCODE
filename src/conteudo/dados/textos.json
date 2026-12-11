@@ -1,0 +1,635 @@
+{
+  "versao": 1,
+  "fontes": {
+    "guia_alimentar": {
+      "titulo": "Guia Alimentar para a População Brasileira, 2ª edição",
+      "orgao": "Ministério da Saúde",
+      "ano": 2014,
+      "consulta": "2026-12",
+      "url": "https://www.gov.br/secretariageral/pt-br/consea/acervo/publicacoes/alimentacao-adequada-e-saudavel/guia-alimentar-para-a-populacao-brasileira-2014.pdf"
+    },
+    "caderno_bc": {
+      "titulo": "Caderno de Educação Financeira: conteúdo básico, 2ª edição revisada",
+      "orgao": "Banco Central do Brasil",
+      "ano": 2026,
+      "consulta": "2026-12",
+      "url": "https://www.bcb.gov.br/content/cidadaniafinanceira/documentos_cidadania/Cuidando_do_seu_dinheiro_Gestao_de_Financas_Pessoais/caderno_cidadania_financeira.pdf"
+    },
+    "resolucao_cmn_4549": {
+      "titulo": "Resolução CMN nº 4.549, de 26 de janeiro de 2017, texto compilado com a Resolução CMN nº 5.112/2023",
+      "orgao": "Conselho Monetário Nacional, publicada pelo Banco Central do Brasil",
+      "ano": 2017,
+      "consulta": "2026-12",
+      "url": "https://normativos.bcb.gov.br/Lists/Normativos/Attachments/50330/Res_4549_v2_L.pdf"
+    },
+    "lei_14690": {
+      "titulo": "Lei nº 14.690, de 3 de outubro de 2023 (Programa Desenrola Brasil)",
+      "orgao": "Presidência da República",
+      "ano": 2023,
+      "consulta": "2026-12",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14690.htm"
+    }
+  },
+  "textos": [
+    {
+      "id": "in_natura_base",
+      "tema": "alimentacao",
+      "assunto": "in_natura",
+      "texto": "Arroz, feijão, legumes, frutas, ovos e leite são alimentos in natura ou minimamente processados, a base de uma alimentação equilibrada e saborosa.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 2, p. 49"
+      }
+    },
+    {
+      "id": "in_natura_variedade",
+      "tema": "alimentacao",
+      "assunto": "in_natura",
+      "texto": "Variedade é ter alimentos de todos os tipos e também tipos diferentes de cada um, como feijão e arroz, mandioca e batata, laranja e banana.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Dez passos, passo 1, p. 125"
+      }
+    },
+    {
+      "id": "in_natura_minimamente",
+      "tema": "alimentacao",
+      "assunto": "in_natura",
+      "texto": "Minimamente processado é o alimento que só foi limpo, seco, moído, pasteurizado ou embalado, como o arroz, a farinha e o leite.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 2, p. 26-28"
+      }
+    },
+    {
+      "id": "ingrediente_pouca_quantidade",
+      "tema": "alimentacao",
+      "assunto": "ingrediente_culinario",
+      "texto": "Óleo, sal e açúcar em pequenas quantidades dão sabor à comida feita em casa sem desequilibrar o prato.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 2, p. 49"
+      }
+    },
+    {
+      "id": "ingrediente_dura_na_despensa",
+      "tema": "alimentacao",
+      "assunto": "ingrediente_culinario",
+      "texto": "Sal, óleo e açúcar duram muito e costumam ser baratos, o que facilita exagerar; com moderação, deixam a comida variada e gostosa.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 2, p. 35"
+      }
+    },
+    {
+      "id": "processado_acompanhamento",
+      "tema": "alimentacao",
+      "assunto": "processado",
+      "texto": "Pão, queijo e conservas são alimentos processados: em pequenas quantidades, combinam com refeições feitas com alimentos in natura.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 2, p. 49"
+      }
+    },
+    {
+      "id": "processado_rotulo",
+      "tema": "alimentacao",
+      "assunto": "processado",
+      "texto": "Nos alimentos processados, o rótulo ajuda a escolher a versão com menos sal ou açúcar.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 2, p. 39"
+      }
+    },
+    {
+      "id": "ultraprocessado_regra_de_ouro",
+      "tema": "alimentacao",
+      "assunto": "ultraprocessado",
+      "texto": "A regra de ouro do Guia Alimentar é preferir alimentos in natura e preparações culinárias aos ultraprocessados.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 2, p. 47"
+      }
+    },
+    {
+      "id": "ultraprocessado_desbalanceado",
+      "tema": "alimentacao",
+      "assunto": "ultraprocessado",
+      "texto": "Refrigerante, biscoito recheado e macarrão instantâneo são ultraprocessados: têm composição desbalanceada e costumam ocupar o lugar da comida feita na hora.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 2, p. 50"
+      }
+    },
+    {
+      "id": "ultraprocessado_ingredientes",
+      "tema": "alimentacao",
+      "assunto": "ultraprocessado",
+      "texto": "Muitos ingredientes, alguns com nomes que não se usam na cozinha de casa, são sinal de produto ultraprocessado.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 2, p. 40-41"
+      }
+    },
+    {
+      "id": "agua_no_lugar",
+      "tema": "alimentacao",
+      "assunto": "agua",
+      "texto": "Trocar refrigerante, bebida láctea e biscoito recheado por água, leite e frutas é uma das sugestões da regra de ouro do Guia Alimentar.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 2, p. 47"
+      }
+    },
+    {
+      "id": "agua_e_comida",
+      "tema": "alimentacao",
+      "assunto": "agua",
+      "texto": "A água é essencial para a vida, e uma alimentação com alimentos in natura e comida feita na hora já fornece boa parte dela.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 3, p. 85-87"
+      }
+    },
+    {
+      "id": "companhia_sem_pressa",
+      "tema": "alimentacao",
+      "assunto": "comer_em_companhia",
+      "texto": "Comer em companhia, com a família ou os amigos, ajuda a comer sem pressa e deixa a refeição mais gostosa.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 4, p. 97"
+      }
+    },
+    {
+      "id": "companhia_dividir_tarefas",
+      "tema": "alimentacao",
+      "assunto": "comer_em_companhia",
+      "texto": "Dividir entre todos da casa o planejamento, as compras, o preparo e a louça também faz parte de comer bem.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 4, p. 97-98"
+      }
+    },
+    {
+      "id": "companhia_horarios",
+      "tema": "alimentacao",
+      "assunto": "comer_em_companhia",
+      "texto": "Comer em horários parecidos, devagar e sem fazer outra coisa ao mesmo tempo ajuda a aproveitar a comida.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 4, p. 92"
+      }
+    },
+    {
+      "id": "cozinhar_aprender",
+      "tema": "alimentacao",
+      "assunto": "cozinhar",
+      "texto": "Cozinhar se aprende aos poucos: pedir receitas a familiares e amigos e ir para o fogão já é um começo.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Dez passos, passo 7, p. 127"
+      }
+    },
+    {
+      "id": "cozinhar_planejar",
+      "tema": "alimentacao",
+      "assunto": "cozinhar",
+      "texto": "Planejar as compras, organizar a despensa e pensar o cardápio da semana abre espaço para cozinhar no dia a dia.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Dez passos, passo 8, p. 127"
+      }
+    },
+    {
+      "id": "cozinhar_dias_corridos",
+      "tema": "alimentacao",
+      "assunto": "cozinhar",
+      "texto": "Nos dias corridos, sopas, omeletes e arroz com legumes tomam pouco tempo, e verduras lavadas com antecedência rendem a semana.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 5, p. 115-116"
+      }
+    },
+    {
+      "id": "feira_safra",
+      "tema": "alimentacao",
+      "assunto": "feira_e_safra",
+      "texto": "Frutas, legumes e verduras da safra costumam ter preço menor, além de mais qualidade e sabor.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 3, p. 74 e 76; capítulo 5, p. 111"
+      }
+    },
+    {
+      "id": "feira_menos_intermediarios",
+      "tema": "alimentacao",
+      "assunto": "feira_e_safra",
+      "texto": "Feiras, sacolões e compras direto do produtor têm menos intermediários e podem deixar frutas e legumes mais baratos.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 5, p. 111"
+      }
+    },
+    {
+      "id": "custo_mais_barato",
+      "tema": "alimentacao",
+      "assunto": "custo_da_comida",
+      "texto": "Pelas contas do Guia Alimentar de 2014, no Brasil a comida feita com alimentos in natura saía mais barata do que a baseada em ultraprocessados.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 5, p. 110"
+      }
+    },
+    {
+      "id": "custo_base_barata",
+      "tema": "alimentacao",
+      "assunto": "custo_da_comida",
+      "texto": "Arroz, feijão, batata e mandioca têm preço baixo e equilibram no prato o custo das frutas e verduras mais caras.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 5, p. 110"
+      }
+    },
+    {
+      "id": "publicidade_vender",
+      "tema": "alimentacao",
+      "assunto": "publicidade",
+      "texto": "A propaganda existe para aumentar as vendas, não para ensinar a comer bem.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Dez passos, passo 10, p. 128"
+      }
+    },
+    {
+      "id": "publicidade_estrategias",
+      "tema": "alimentacao",
+      "assunto": "publicidade",
+      "texto": "Brindes, descontos, embalagens chamativas e produtos em lugar de destaque no mercado são jeitos de convencer quem compra.",
+      "fonte": {
+        "id": "guia_alimentar",
+        "local": "Capítulo 5, p. 118"
+      }
+    },
+    {
+      "id": "orcamento_receitas_despesas",
+      "tema": "financas",
+      "assunto": "orcamento",
+      "texto": "Um orçamento equilibrado gasta no máximo o que entra; quando as receitas passam as despesas, a diferença vira poupança.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 2, p. 24"
+      }
+    },
+    {
+      "id": "orcamento_anotar",
+      "tema": "financas",
+      "assunto": "orcamento",
+      "texto": "Anotar o que entra e o que sai mostra para onde o dinheiro vai, e muitos gastos pequenos somados pesam bastante.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 2, p. 23-26"
+      }
+    },
+    {
+      "id": "lista_planejar",
+      "tema": "financas",
+      "assunto": "lista_de_compras",
+      "texto": "Decidir antes o que comprar e quanto gastar, com uma lista, ajuda a não levar o que não estava nos planos.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 4, p. 52"
+      }
+    },
+    {
+      "id": "lista_alimentado",
+      "tema": "financas",
+      "assunto": "lista_de_compras",
+      "texto": "Fazer as compras alimentado ajuda: com fome, a compra por impulso costuma ser maior.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 4, p. 53"
+      }
+    },
+    {
+      "id": "promocao_leve_mais",
+      "tema": "financas",
+      "assunto": "promocao",
+      "texto": "Ofertas de levar mais pagando menos dão sensação de ganho e incentivam a compra mesmo sem necessidade real.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 4, p. 51"
+      }
+    },
+    {
+      "id": "promocao_pressa",
+      "tema": "financas",
+      "assunto": "promocao",
+      "texto": "Avisos de promoção relâmpago e de últimas unidades criam pressa; com calma, dá para conferir se a compra estava nos planos.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 4, p. 51"
+      }
+    },
+    {
+      "id": "promocao_aliada",
+      "tema": "financas",
+      "assunto": "promocao",
+      "texto": "Promoção pode ser uma boa aliada: a ideia é aproveitar o desconto sem ser vítima dele.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 4, p. 53"
+      }
+    },
+    {
+      "id": "promocao_perto_do_caixa",
+      "tema": "financas",
+      "assunto": "promocao",
+      "texto": "Produtos no corredor do caixa estão ali para a compra de última hora; os mais caros costumam ficar ao alcance dos olhos e das mãos.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 4, p. 51"
+      }
+    },
+    {
+      "id": "comparar_marcas",
+      "tema": "financas",
+      "assunto": "comparar_preco",
+      "texto": "Comparar o preço de produtos parecidos, inclusive de outras marcas, ajuda a levar mais com o mesmo dinheiro.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 4, p. 52-53"
+      }
+    },
+    {
+      "id": "comparar_pesquisar",
+      "tema": "financas",
+      "assunto": "comparar_preco",
+      "texto": "Pesquisar preços antes de sair e conferir os itens na hora do caixa são hábitos simples que fazem o dinheiro render.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 4, p. 52-53"
+      }
+    },
+    {
+      "id": "reserva_imprevistos",
+      "tema": "financas",
+      "assunto": "reserva_de_emergencia",
+      "texto": "Imprevistos acontecem, como um conserto ou um remédio; uma reserva de emergência ajuda a passar por eles sem fazer dívida.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 3, p. 42"
+      }
+    },
+    {
+      "id": "reserva_separada",
+      "tema": "financas",
+      "assunto": "reserva_de_emergencia",
+      "texto": "A reserva funciona melhor quando fica separada do dinheiro do dia a dia e não é usada para compras nem para outros projetos.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 6, p. 71"
+      }
+    },
+    {
+      "id": "reserva_tranquilidade",
+      "tema": "financas",
+      "assunto": "reserva_de_emergencia",
+      "texto": "Manter uma reserva traz tranquilidade hoje e prepara a casa para o que vier de inesperado.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 5, p. 67"
+      }
+    },
+    {
+      "id": "poupanca_pagar_primeiro",
+      "tema": "financas",
+      "assunto": "poupanca",
+      "texto": "Sabendo quanto vai sobrar no mês, guardar essa parte logo que o dinheiro entra, sem esperar o fim do mês, é se pagar primeiro.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 5, p. 60"
+      }
+    },
+    {
+      "id": "poupanca_e_caderneta",
+      "tema": "financas",
+      "assunto": "poupanca",
+      "texto": "Poupança é a sobra entre o que entra e o que sai; a caderneta de poupança é só uma das formas de guardar essa sobra.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 5, p. 59"
+      }
+    },
+    {
+      "id": "poupanca_aniversario",
+      "tema": "financas",
+      "assunto": "poupanca",
+      "texto": "A caderneta de poupança paga rendimento uma vez por mês, no dia de aniversário da aplicação.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 5, p. 59"
+      }
+    },
+    {
+      "id": "imprevistos_sazonais",
+      "tema": "financas",
+      "assunto": "imprevistos",
+      "texto": "Muitos imprevistos são despesas da época, como material escolar e presentes de fim de ano, que dá para pôr no orçamento antes.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 3, p. 41"
+      }
+    },
+    {
+      "id": "imprevistos_verdadeiros",
+      "tema": "financas",
+      "assunto": "imprevistos",
+      "texto": "Um eletrodoméstico quebrado ou um problema de saúde na família são imprevistos de verdade, e é para eles que serve a reserva.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 3, p. 42"
+      }
+    },
+    {
+      "id": "compostos_juros_sobre_juros",
+      "tema": "financas",
+      "assunto": "juros_compostos",
+      "texto": "Nos juros compostos, os juros de um mês entram na conta e também rendem juros no mês seguinte: são os juros sobre juros.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 3, p. 32"
+      }
+    },
+    {
+      "id": "compostos_dois_lados",
+      "tema": "financas",
+      "assunto": "juros_compostos",
+      "texto": "Com juros compostos, o dinheiro cresce rápido com o tempo, e isso vale tanto para o dinheiro guardado quanto para uma dívida.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 3, p. 34"
+      }
+    },
+    {
+      "id": "cartao_fatura_inteira",
+      "tema": "financas",
+      "assunto": "cartao_de_credito",
+      "texto": "Reservar o dinheiro para pagar a fatura inteira até o vencimento é um jeito tranquilo de usar o cartão nos gastos do dia a dia.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Exercícios do módulo 3, p. 84"
+      }
+    },
+    {
+      "id": "cartao_antecipar",
+      "tema": "financas",
+      "assunto": "cartao_de_credito",
+      "texto": "Comprar no crédito antecipa o consumo, e os juros são o preço dessa antecipação.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 3, p. 36"
+      }
+    },
+    {
+      "id": "rotativo_o_que_e",
+      "tema": "financas",
+      "assunto": "juros_do_rotativo",
+      "texto": "O rotativo é o crédito que financia o saldo da fatura do cartão quando ela não é paga inteira no vencimento.",
+      "fonte": {
+        "id": "resolucao_cmn_4549",
+        "local": "Art. 1º"
+      }
+    },
+    {
+      "id": "rotativo_trocar_antes",
+      "tema": "financas",
+      "assunto": "juros_do_rotativo",
+      "texto": "Antes da fatura seguinte, o saldo do rotativo pode ser trocado, a qualquer momento, por outro crédito em condições mais vantajosas para o cliente.",
+      "fonte": {
+        "id": "resolucao_cmn_4549",
+        "local": "Art. 1º, parágrafo único"
+      }
+    },
+    {
+      "id": "rotativo_ate_a_proxima",
+      "tema": "financas",
+      "assunto": "juros_do_rotativo",
+      "texto": "O rotativo só dura até a fatura seguinte; o que sobrar depois disso pode ir para o parcelamento da fatura.",
+      "fonte": {
+        "id": "resolucao_cmn_4549",
+        "local": "Arts. 1º e 2º"
+      }
+    },
+    {
+      "id": "parcelamento_depois_do_rotativo",
+      "tema": "financas",
+      "assunto": "parcelamento",
+      "texto": "Depois do rotativo, o saldo da fatura pode ser parcelado, em condições que precisam ser mais vantajosas do que as do rotativo.",
+      "fonte": {
+        "id": "resolucao_cmn_4549",
+        "local": "Art. 2º"
+      }
+    },
+    {
+      "id": "parcelamento_custo_total",
+      "tema": "financas",
+      "assunto": "parcelamento",
+      "texto": "Num anúncio, a parcela costuma vir em letras grandes; é o custo total que mostra quanto a compra custa de fato.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 4, p. 50-52"
+      }
+    },
+    {
+      "id": "parcelamento_cet",
+      "tema": "financas",
+      "assunto": "parcelamento",
+      "texto": "Uma parcela que cabe no mês é só o começo: comparar o custo efetivo total das ofertas mostra qual crédito sai mais barato.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 3, p. 37"
+      }
+    },
+    {
+      "id": "teto_valor_original",
+      "tema": "financas",
+      "assunto": "teto_dos_juros",
+      "texto": "Pela lei do Desenrola, juros e encargos do rotativo e do parcelamento da fatura não passam do valor original da dívida.",
+      "fonte": {
+        "id": "lei_14690",
+        "local": "Art. 28, § 1º"
+      }
+    },
+    {
+      "id": "teto_valor_financiado",
+      "tema": "financas",
+      "assunto": "teto_dos_juros",
+      "texto": "Pela lei do Desenrola, os juros e encargos de uma dívida do rotativo ou do parcelamento da fatura somam, no máximo, o mesmo valor que foi financiado.",
+      "fonte": {
+        "id": "lei_14690",
+        "local": "Art. 28, § 1º"
+      }
+    },
+    {
+      "id": "teto_na_renegociacao",
+      "tema": "financas",
+      "assunto": "teto_dos_juros",
+      "texto": "O rotativo e o parcelamento da fatura podem ser renegociados a qualquer hora, e os juros e encargos da renegociação não passam do valor original da dívida.",
+      "fonte": {
+        "id": "resolucao_cmn_4549",
+        "local": "Art. 2º-C"
+      }
+    },
+    {
+      "id": "dividas_mapear",
+      "tema": "financas",
+      "assunto": "sair_das_dividas",
+      "texto": "Para sair das dívidas, ajuda listar todas, com valor, prazo e juros, e depois trocar as mais caras por outras mais baratas.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 3, p. 43-44"
+      }
+    },
+    {
+      "id": "dividas_com_calma",
+      "tema": "financas",
+      "assunto": "sair_das_dividas",
+      "texto": "Dívida tem saída: parar de fazer dívidas novas e renegociar as que existem já muda o rumo.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 3, p. 44-46"
+      }
+    },
+    {
+      "id": "projetos_metas",
+      "tema": "financas",
+      "assunto": "projetos_da_casa",
+      "texto": "Uma melhoria da casa vira projeto quando ganha meta, valor e etapas, e cada etapa cumprida merece comemoração.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 1, p. 13-15"
+      }
+    },
+    {
+      "id": "projetos_a_vista",
+      "tema": "financas",
+      "assunto": "projetos_da_casa",
+      "texto": "Juntar por alguns meses e comprar à vista evita os juros e ainda pode render um desconto.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 4, p. 48"
+      }
+    },
+    {
+      "id": "projetos_custo_de_oportunidade",
+      "tema": "financas",
+      "assunto": "projetos_da_casa",
+      "texto": "Todo gasto tem um custo de oportunidade: o que mais daria para fazer com o mesmo dinheiro.",
+      "fonte": {
+        "id": "caderno_bc",
+        "local": "Módulo 1, p. 20"
+      }
+    }
+  ]
+}

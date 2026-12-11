@@ -17,22 +17,25 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | Módulo | O que é | Subíndice |
 |---|---|---|
 | `src/nucleo/` | O mês e a casa, e o contrato e o registro dos minijogos | [`README.md`](src/nucleo/README.md) |
-| `src/compartilhado/` | O que mais de um módulo usa: sorteio com semente, cena mínima, WebGL e peças da página | [`README.md`](src/compartilhado/README.md) |
+| `src/compartilhado/` | O que mais de um módulo usa: sorteio com semente, conferência do WebGL 2 e peças da página | [`README.md`](src/compartilhado/README.md) |
 | `src/compartilhado/visual/` | Estilo dos modelos 3D: paleta, orçamento e carregamento cartoon (frente de modelos 3D) | [`README.md`](src/compartilhado/visual/README.md) |
 | `src/compartilhado/som/` | Sons: runtime e receitas do nos-sonorizar (frente de sons) | [`README.md`](src/compartilhado/som/README.md) |
+| `src/mundo/` | A tela do jogo: mundo 2.5D, câmera, toque nos objetos e interface por cima | [`README.md`](src/mundo/README.md) |
 | `src/conteudo/` | Produtos, preços, textos educativos e imprevistos | [`README.md`](src/conteudo/README.md) |
 | `src/minijogos/compras-em-cartoes/` | Compras do mês em cartões, 2D | [`README.md`](src/minijogos/compras-em-cartoes/README.md) |
 | `src/minijogos/corrida-do-carrinho/` | Compras do mês pilotando o carrinho, 3D | [`README.md`](src/minijogos/corrida-do-carrinho/README.md) |
 | `src/minijogos/corredor-da-feira/` | Corrida sem fim pela feira | [`README.md`](src/minijogos/corredor-da-feira/README.md) |
 | `src/minijogos/jogo-da-memoria/` | Pares de produto e grupo NOVA ou preço | [`README.md`](src/minijogos/jogo-da-memoria/README.md) |
 | `src/minijogos/tabuleiro-de-financas/` | Tabuleiro com contas, imprevistos e investimentos | [`README.md`](src/minijogos/tabuleiro-de-financas/README.md) |
+| `src/minijogos/cortar-grama/` | Cortar a grama de casa e dos vizinhos | [`README.md`](src/minijogos/cortar-grama/README.md) |
+| `src/minijogos/ferias/` | Férias da família, conforme o dinheiro juntado | [`README.md`](src/minijogos/ferias/README.md) |
 
 ## Entrada da página
 
 | Arquivo | O que é |
 |---|---|
 | `index.html` | Entrada do Vite |
-| `src/main.js` | Inicia a página: carregamento, WebGL e a cena (código em `src/compartilhado/`) |
+| `src/main.js` | Inicia a página: confere o WebGL 2, baixa o 3D só quando dá e abre o mundo ou a planta |
 | `public/modelos/` | GLB do nos-modelar e o manifesto da entrega (gate `verificar:modelos`) |
 
 ## Documentação
@@ -48,7 +51,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `docs/FLUXO.md` | Fluxo de cada etapa: plano, PR, revisão e práticas |
 | `docs/USO_DA_IA.md` | O que o autor decidiu e o que a IA fez, etapa a etapa |
 | `docs/decisoes/` | Mudanças de escopo com motivo |
-| `docs/frentes/` | Roadmaps micro das frentes que não são módulo de código: modelos 3D, sons, evals e vitrine |
+| `docs/frentes/` | Roadmaps micro das frentes que não são módulo de código: mundo e interface, modelos 3D, sons, evals e vitrine |
 | `docs/plans/` | Modelo de plano e o plano concluído da base técnica |
 
 ## Gates, testes e ferramentas
@@ -60,7 +63,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `eslint.config.js` | Lint; regras e contrato sem globais de navegador |
 | `peso.config.json` | Limite de peso do build, com o motivo |
 | `THIRD-PARTY-NOTICES.md` | Licenças das dependências que vão no build (gerado) |
-| `tools/verificar_arquitetura.mjs` | Todo `regras/`, todo `robos/` e o contrato puros (JSON com `with { type: "json" }`); minijogo não importa outro minijogo nem o núcleo fora do contrato |
+| `tools/verificar_arquitetura.mjs` | Todo `regras/`, todo `robos/` e o contrato puros (JSON com `with { type: "json" }`); minijogo não importa outro minijogo nem o núcleo fora do contrato; o gate de conteúdo só nos testes |
 | `tools/verificar_indice.mjs` | Todo arquivo versionado no índice do seu módulo ou neste |
 | `tools/verificar_planos.mjs` | Todo plano ativo em `planos/` com critérios de aceite "dado, quando, então" |
 | `tools/verificar_modelos.mjs` | Gate dos modelos 3D: manifesto, triângulos, tamanho, cores da paleta e sem textura |

@@ -13,7 +13,7 @@ Os dados que todos os minijogos usam: produtos, preços, textos educativos e imp
 
 - Produtos e grupos NOVA: conjunto de avaliação do Monitor de NFC-e (`tests/fixtures/avaliacao_itens_reais.csv` na branch `main`), com o nome tornado genérico.
 - Preços: notas reais anonimizadas da branch `main` (`tests/fixtures/`), a cesta básica do DIEESE/Conab de novembro de 2026, a pesquisa Procon-SP/DIEESE de outubro de 2026 e, no que sobra, estimativas marcadas.
-- Textos: Guia Alimentar para a População Brasileira e materiais de educação financeira do Banco Central.
+- Textos: Guia Alimentar para a População Brasileira (Ministério da Saúde, 2014), Caderno de Educação Financeira do Banco Central (2026), Resolução CMN 4.549/2017 e Lei 14.690/2023, lidos em dezembro de 2026.
 
 ## Produtos
 
@@ -50,6 +50,25 @@ São 80 preços: 20 de nota real, 12 do DIEESE, 4 da pesquisa Procon-SP/DIEESE e
 
 O gate de conteúdo também roda sobre os preços: `verificarPrecos(dados, produtos)` confere o formato, passa a fonte, a embalagem e a descrição da origem pela busca de marca (as duas listas) e de dado pessoal (com a chave de acesso em grupos de 4 dígitos) e barra data com dia na origem.
 
+## Textos educativos
+
+`dados/textos.json` tem 60 dicas curtas, de uma ou duas frases, cada uma paráfrase de uma fonte oficial, com o lugar na fonte (página ou artigo): 24 de alimentação e 36 de finanças, em 24 assuntos, com pelo menos 2 por assunto. Validadas por `validarTextos(dados)` em `regras/textos.js`; fontes lidas, assuntos e decisões no [plano da etapa 3](planos/concluidos/2026-12-10_etapa-3_textos.md).
+
+| Campo | Regra |
+|---|---|
+| `fontes.<id>` | Cadastro das fontes, cada uma com `titulo`, `orgao`, `ano`, `consulta` (`AAAA-MM`, quando foi lida) e `url` `https://` em `gov.br` ou subdomínio |
+| `id` | `minusculas_com_sublinhado`, único |
+| `tema` | `alimentacao` ou `financas`, o mesmo do assunto |
+| `assunto` | Um dos ids de `ASSUNTOS` (grupos NOVA, água, comer em companhia, cozinhar, feira e safra, custo da comida, propaganda, orçamento, lista de compras, promoção, comparar preço, reserva, poupança, imprevistos, juros compostos, cartão de crédito, rotativo, parcelamento, teto dos juros, sair das dívidas, projetos da casa) |
+| `texto` | De 30 a 160 caracteres, no máximo duas frases, maiúscula no começo, ponto (ou interrogação ou reticências) no fim, uma linha só e sem algarismo, salvo o ano da própria fonte para datar um dado: taxas e valores ficam no núcleo, com a fonte e a data deles |
+| `fonte` | `id` de uma fonte do cadastro e `local` com página (`p. 47`) ou artigo (`Art. 28`) |
+
+`escolherTexto(dados, assunto, semente, { evitar })` devolve um texto do assunto, sempre o mesmo para a mesma semente (sorteio de `src/compartilhado/regras/aleatorio.js`), congelado e com a fonte completa; `evitar` são ids já mostrados (sem sobrar nenhum, volta a todos). `textosDoAssunto` lista os textos de um assunto. Os mapas `ASSUNTO_DO_GRUPO_NOVA`, `ASSUNTO_DA_SITUACAO` (balanço do mês), `ASSUNTO_DA_CONSEQUENCIA` (taxas do núcleo) e `ASSUNTOS_DO_MINIJOGO_DE_COMPRAS` ligam o que o jogo mostra ao assunto; o teste confere que cobrem os grupos NOVA, as taxas de `VALORES_DAS_CONSEQUENCIAS` e as situações do balanço.
+
+O gate de conteúdo também roda sobre os textos: `verificarTextos(dados)` confere o formato, passa o título e o órgão das fontes e o texto e o local de cada dica pela busca geral de marcas (sem as palavras comuns, como nas frases educativas) e de dado pessoal, e barra tom de sermão no texto: `PADROES_DE_SERMAO` em `regras/tom.js` são padrões de cobrança e julgamento dirigidos ao jogador ("você deve", "é preciso", "devemos", "não gaste", "fuja", "evite", "porcaria", "vilão", com plural e flexão), por palavra inteira e sem acento, mais o ponto de exclamação. Frases como "Quem deve no rotativo", "Consumir não é errado" e "nem mocinho nem vilão" passam. A lista é uma rede: o tom continua sendo revisado na leitura. `tools/verificar_arquitetura.mjs` confere que o gate, a lista de marcas e a busca de dado pessoal só são importados pelos testes.
+
+Um minijogo ou o núcleo pode importar `regras/textos.js` e `dados/textos.json` (com `with { type: "json" }` nas pastas puras); o gate, não.
+
 ## Arquivos
 
 | Arquivo | O que é |
@@ -59,12 +78,15 @@ O gate de conteúdo também roda sobre os preços: `verificarPrecos(dados, produ
 | `dados/produtos.json` | Os produtos do jogo: id, nome genérico, categoria, grupo NOVA e unidade |
 | `dados/precos.json` | Preço de referência de cada produto (dezembro de 2026), com embalagem e origem |
 | `dados/cesta_referencia.json` | Cesta de compras equilibrada de referência: produtos e quantidades de um mês |
+| `dados/textos.json` | Textos educativos: dicas curtas por assunto, com o cadastro das fontes e o local de cada dica |
 | `regras/produtos.js` | Formato dos produtos (categorias, grupos NOVA, unidades) e `validarProdutos`; é o que o jogo importa, sem a lista de marcas |
 | `regras/precos.js` | Formato dos preços (origens, data de referência, arredondamento a R$ 0,10) e `validarPrecos`, ligado aos produtos |
 | `regras/cesta.js` | `validarCesta`, `resumoDaCesta` (custo de uma lista de compras por grupo NOVA, categoria e origem do preço) e `avaliarCesta` (equilíbrio da cesta: custo, sobra, piso de frutas e legumes, teto de carnes) |
+| `regras/textos.js` | Assuntos dos textos, mapas do que o jogo usa para o assunto, `validarTextos`, `textosDoAssunto` e `escolherTexto` (por semente) |
+| `regras/tom.js` | Padrões de sermão e `procurarSermao`, para o gate dos textos |
 | `regras/normalizar.js` | Normalização de texto (sem acento, minúsculo) para comparar nomes e procurar marcas |
-| `regras/gate_conteudo.js` | Gate de conteúdo: `verificarConteudo` (produtos) e `verificarPrecos` (preços), com formato, marca e dado pessoal; importado só pelos testes |
+| `regras/gate_conteudo.js` | Gate de conteúdo: `verificarConteudo` (produtos), `verificarPrecos` (preços) e `verificarTextos` (textos educativos), com formato, marca e dado pessoal, e o tom nos textos; importado só pelos testes |
 | `regras/marcas_barradas.js` | Marcas barradas (as do conjunto de avaliação, as das notas de origem dos preços, os emitentes das notas de exemplo e as comuns de mercado) e a busca por palavra inteira |
 | `regras/dados_pessoais.js` | Busca de CPF, CNPJ, e-mail, telefone, chave de acesso e número longo |
-| `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste`: formato e arquivo real (`produtos.test.js`), marca e dado pessoal (`gate_conteudo.test.js`), frases educativas que precisam passar (`frases_educativas.test.js`, com as frases em `frases_educativas.js`), gate fora do jogo (`separacao_gate.test.js`), preços e gate dos preços (`precos.test.js`), cesta de referência e coerência com o núcleo (`cesta_referencia.test.js`) |
+| `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste`: formato e arquivo real (`produtos.test.js`), marca e dado pessoal (`gate_conteudo.test.js`), frases educativas que precisam passar (`frases_educativas.test.js`, com as frases em `frases_educativas.js`), gate fora do jogo (`separacao_gate.test.js`), preços e gate dos preços (`precos.test.js`), cesta de referência e coerência com o núcleo (`cesta_referencia.test.js`), textos educativos, cobertura dos assuntos, tom e escolha por semente (`textos.test.js`) |
 | `planos/` | Planos das etapas; os concluídos vão para `planos/concluidos/` |

@@ -2,7 +2,8 @@
 // - toda pasta regras/ dentro de src/ (e o contrato do núcleo) é JavaScript
 //   puro: não importa three nem pastas cena/, interface/ ou som/, e não usa
 //   document/window;
-// - um minijogo não importa outro minijogo nem nada do núcleo além do contrato.
+// - um minijogo não importa outro minijogo nem nada do núcleo além do contrato;
+// - o gate de conteúdo (e a lista de marcas) só é importado pelos testes.
 // Os exemplos que violam as regras são criados numa pasta temporária, fora do
 // repositório.
 import { execFileSync } from "node:child_process";
@@ -12,7 +13,7 @@ import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { verificarArquitetura } from "../../tools/verificar_arquitetura.mjs";
+import { ehTeste, verificarArquitetura } from "../../tools/verificar_arquitetura.mjs";
 
 const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SCRIPT = join(RAIZ_REPO, "tools", "verificar_arquitetura.mjs");
@@ -304,6 +305,59 @@ describe("minijogos independentes (Núcleo 1, critério 3)", () => {
     expect(saida).toContain("outro minijogo");
     expect(saida).toContain("src/nucleo/regras/ruim.js:1");
     expect(saida).toContain("three");
+  });
+});
+
+describe("gate de conteúdo só nos testes (Conteúdo 3, achado 7 do PR #16)", () => {
+  const GATE = "src/conteudo/regras/gate_conteudo.js";
+  const MARCAS = "src/conteudo/regras/marcas_barradas.js";
+  const DADOS = "src/conteudo/regras/dados_pessoais.js";
+
+  beforeEach(() => {
+    escrever(MARCAS, "export const MARCAS = [];\n");
+    escrever(DADOS, "export const procurar = () => [];\n");
+    escrever(GATE, `import { MARCAS } from "./marcas_barradas.js";\nimport { procurar } from "./dados_pessoais.js";\nexport const gate = [MARCAS, procurar];\n`);
+  });
+
+  it.each([
+    ["uma regra de minijogo", "src/minijogos/compras-em-cartoes/regras/lista.js", GATE],
+    ["a interface de um minijogo", "src/minijogos/compras-em-cartoes/interface/tela.js", GATE],
+    ["outra regra do conteúdo", "src/conteudo/regras/textos.js", GATE],
+    ["o núcleo", "src/nucleo/regras/balanco.js", GATE],
+    ["a entrada do jogo", "src/main.js", GATE],
+    ["uma regra que usa a lista de marcas", "src/conteudo/regras/textos.js", MARCAS],
+    ["uma regra que usa a busca de dado pessoal", "src/minijogos/x/regras/y.js", DADOS],
+  ])("recusa %s importando o gate ou a lista", (_nome, arquivo, destino) => {
+    escrever(arquivo, `import * as gate from "${relativo(arquivo, destino)}";\nexport default gate;\n`);
+    const violacoes = verificarArquitetura(raiz);
+    expect(violacoes).toHaveLength(1);
+    expect(violacoes[0]).toMatchObject({ arquivo, linha: 1 });
+    expect(violacoes[0].motivo).toContain("só é importado pelos testes");
+  });
+
+  it("recusa também pela raiz do Vite e no export", () => {
+    escrever("src/minijogos/x/regras/a.js", `import "/${GATE}";\n`);
+    escrever("src/minijogos/x/regras/b.js", `export * from "${relativo("src/minijogos/x/regras/b.js", GATE)}";\n`);
+    expect(verificarArquitetura(raiz).map((v) => v.arquivo).sort()).toEqual(["src/minijogos/x/regras/a.js", "src/minijogos/x/regras/b.js"]);
+  });
+
+  it("aceita os testes dos módulos e o próprio gate importando a lista", () => {
+    for (const arquivo of ["src/conteudo/testes/textos.test.js", "src/minijogos/x/testes/y.test.js", "src/conteudo/testes/sub/apoio.js"]) {
+      escrever(arquivo, `import { gate } from "${relativo(arquivo, GATE)}";\nimport { MARCAS } from "${relativo(arquivo, MARCAS)}";\nexport default [gate, MARCAS];\n`);
+    }
+    expect(verificarArquitetura(raiz)).toEqual([]);
+  });
+
+  it("arquivo de teste é o de uma pasta testes/ de src/ ou o de tests/", () => {
+    expect(ehTeste("tests/unidade/verificar_arquitetura.test.js")).toBe(true);
+    expect(ehTeste("src/conteudo/testes/textos.test.js")).toBe(true);
+    expect(ehTeste("src/conteudo/regras/textos.js")).toBe(false);
+    expect(ehTeste("tools/testes/x.js")).toBe(false);
+  });
+
+  it("um arquivo chamado testes.js não libera", () => {
+    escrever("src/conteudo/regras/testes.js", `import { gate } from "./gate_conteudo.js";\nexport default gate;\n`);
+    expect(verificarArquitetura(raiz).map((v) => v.arquivo)).toEqual(["src/conteudo/regras/testes.js"]);
   });
 });
 

@@ -25,10 +25,9 @@ O que mais de um módulo usa: o sorteio com semente, a detecção de WebGL, a ce
 |---|---|
 | `README.md` | Este subíndice |
 | `regras/aleatorio.js` | Sorteio com semente (mulberry32): a mesma semente gera a mesma partida |
-| `cena/cena_minima.js` | Cena mínima: chão, grade e luz |
-| `cena/suporte_webgl.js` | Detecta se o navegador tem WebGL, sem carregar o Three.js |
-| `interface/aviso.js` | Mensagem no lugar da cena (sem WebGL ou erro) |
+| `cena/suporte_webgl.js` | Detecta se o navegador tem WebGL 2 (o que o Three.js pede), sem carregar o Three.js |
+| `interface/aviso.js` | Mensagem de erro no lugar da cena |
 | `interface/carregando.js` | Esconde a tela de carregamento |
 | `interface/estado.js` | Marca `data-estado` na página (`pronta`, `sem-webgl`, `erro`), lido pela inspeção |
 | `interface/estilos.css` | Estilos da página |
-| `testes/` | Testes do módulo (`aleatorio.test.js`: semente fixa e valores conhecidos) |
+| `testes/` | Testes do módulo (`aleatorio.test.js`: semente fixa e valores conhecidos; `suporte_webgl.test.js`: só WebGL 2 conta) |
