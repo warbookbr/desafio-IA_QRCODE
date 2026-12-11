@@ -52,17 +52,17 @@ Para testar sem ler uma nota sua, clique em **Ver com dados de exemplo** no pain
 Um modelo pequeno, treinado neste projeto, separa os itens. Ele roda no seu computador, sem internet e sem chave de API.
 Quando não tem certeza, marca o item como "Não identificado" em vez de chutar.
 As contas são feitas em Python. A IA externa, se você configurar uma, só escreve o texto do resumo.
-Detalhes do treino e da medição: [`docs/MODELO_IA.md`](docs/MODELO_IA.md).
+Detalhes do treino e da medição: [`docs/guias/modelo_ia.md`](docs/guias/modelo_ia.md).
 
 ## Onde está cada coisa
 
 - [`modules/`](modules/README.md): o código, dividido por função.
-- [`docs/MODELO_IA.md`](docs/MODELO_IA.md): o modelo que classifica os itens.
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): como o app é montado e por quê.
-- [`docs/BASE_CONTRACT.md`](docs/BASE_CONTRACT.md): cada função do app e o teste que a confere.
-- [`docs/CONFIGURACAO.md`](docs/CONFIGURACAO.md): configurações opcionais e como o resumo avalia as compras.
-- [`docs/AGENTE_TERMINAL.md`](docs/AGENTE_TERMINAL.md): como usar o app pelo terminal com um agente de IA.
-- [`docs/ROADMAP.md`](docs/ROADMAP.md): fases do projeto, o que foi feito e o que vem a seguir.
+- [`docs/guias/modelo_ia.md`](docs/guias/modelo_ia.md): o modelo que classifica os itens.
+- [`docs/projeto/arquitetura.md`](docs/projeto/arquitetura.md): como o app é montado e por quê.
+- [`docs/projeto/contrato.md`](docs/projeto/contrato.md): cada função do app e o teste que a confere.
+- [`docs/guias/configuracao.md`](docs/guias/configuracao.md): configurações opcionais e como o resumo avalia as compras.
+- [`docs/guias/agente_terminal.md`](docs/guias/agente_terminal.md): como usar o app pelo terminal com um agente de IA.
+- [`docs/projeto/roadmap.md`](docs/projeto/roadmap.md): fases do projeto, o que foi feito e o que vem a seguir.
 - [`INDEX.md`](INDEX.md): mapa completo dos arquivos.
 
 ## Para quem desenvolve
@@ -73,7 +73,7 @@ Detalhes do treino e da medição: [`docs/MODELO_IA.md`](docs/MODELO_IA.md).
 
 Comandos, regras e testes estão no [`AGENTS.md`](AGENTS.md).
 
-**Para quem avalia:** os gates, os planos (`docs/plans/`) e o `INDEX.md` servem para manter o projeto e não precisam ser lidos na avaliação.
+**Para quem avalia:** os gates, os planos (`docs/planos/`) e o `INDEX.md` servem para manter o projeto e não precisam ser lidos na avaliação.
 
 ## Licença
 

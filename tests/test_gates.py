@@ -59,7 +59,7 @@ from scripts import gates
                 "tests/test_storage.py",
             ],
         ),
-        (["README.md", "docs/ROADMAP.md"], []),
+        (["README.md", "docs/projeto/roadmap.md"], []),
         (
             ["modules\\storage\\database.py"],
             ["tests/test_dados_exemplo.py", "tests/test_storage.py"],
@@ -258,18 +258,20 @@ def test_problemas_do_index_le_o_arquivo_da_raiz(tmp_path):
 
 
 def test_links_relativos_quebrados_sao_apontados(tmp_path):
-    _criar(tmp_path, "docs/ROADMAP.md")
+    _criar(tmp_path, "docs/projeto/roadmap.md")
     _criar(tmp_path, "docs/imagens/a.png")
     _criar(
         tmp_path,
-        "docs/plans/done/plano.md",
-        "[ok](../../ROADMAP.md#fases) [quebrado](../ROADMAP.md)\n"
+        "docs/planos/concluidos/plano.md",
+        "[ok](../../projeto/roadmap.md#fases) [quebrado](../roadmap.md)\n"
         "![img](../../imagens/a.png) [pasta](../../imagens/) [site](https://exemplo.com)\n"
         "[mail](mailto:a@b.c) [ancora](#topo) `[exemplo](em/codigo.md)`\n"
         "```\n[em codigo](nao/existe.md)\n```\n",
     )
-    problemas = gates.links_quebrados(["docs/plans/done/plano.md", "outro.py"], tmp_path)
-    assert problemas == ["docs/plans/done/plano.md:1: link para ../ROADMAP.md, que não existe."]
+    problemas = gates.links_quebrados(["docs/planos/concluidos/plano.md", "outro.py"], tmp_path)
+    assert problemas == [
+        "docs/planos/concluidos/plano.md:1: link para ../roadmap.md, que não existe."
+    ]
 
 
 # --- Contrato e testes -------------------------------------------------------
@@ -283,13 +285,13 @@ def test_contrato_cita_so_testes_que_existem(tmp_path):
     )
     _criar(
         tmp_path,
-        "docs/BASE_CONTRACT.md",
+        "docs/projeto/contrato.md",
         "| `tests/test_a.py` | `test_um`, `test_dois_*` |\n",
     )
     assert gates.problemas_do_contrato(tmp_path) == []
     _criar(
         tmp_path,
-        "docs/BASE_CONTRACT.md",
+        "docs/projeto/contrato.md",
         "| `tests/test_b.py` | `test_tres`, `test_quatro_*`, `test_um` |\n",
     )
     problemas = gates.problemas_do_contrato(tmp_path)
@@ -354,18 +356,18 @@ ROADMAP_EXEMPLO = """# Roadmap
 
 | Fase | Entrega | Status | Plano |
 |---|---|---|---|
-| 1 | Base | {s1} | [001](plans/done/001_base.md) |
-| 2 | Atual | {s2} | [002](plans/002_atual.md) |
+| 1 | Base | {s1} | [001](../planos/concluidos/001_base.md) |
+| 2 | Atual | {s2} | [002](../planos/002_atual.md) |
 | 3 | Futura | A fazer | — |
 """
 
 
 def _planos(raiz, s1="Concluída", s2="Em andamento", ativos=("002_atual.md",)):
-    _criar(raiz, "docs/plans/README.md")
-    _criar(raiz, "docs/plans/done/001_base.md")
+    _criar(raiz, "docs/planos/README.md")
+    _criar(raiz, "docs/planos/concluidos/001_base.md")
     for nome in ativos:
-        _criar(raiz, f"docs/plans/{nome}")
-    _criar(raiz, "docs/ROADMAP.md", ROADMAP_EXEMPLO.format(s1=s1, s2=s2))
+        _criar(raiz, f"docs/planos/{nome}")
+    _criar(raiz, "docs/projeto/roadmap.md", ROADMAP_EXEMPLO.format(s1=s1, s2=s2))
 
 
 def test_planos_e_roadmap_coerentes(tmp_path):
@@ -382,8 +384,8 @@ def test_dois_planos_ativos_sao_permitidos(tmp_path):
     "opcoes, trecho",
     [
         ({"ativos": ("002_atual.md", "003_outro.md", "004_mais.md")}, "3 planos ativos"),
-        ({"s1": "Em andamento"}, "plans/done/001_base.md está em done/"),
-        ({"s2": "Concluída"}, "plans/002_atual.md está ativo"),
+        ({"s1": "Em andamento"}, "concluidos/001_base.md está em concluidos/"),
+        ({"s2": "Concluída"}, "002_atual.md está ativo"),
     ],
     ids=["tres-ativos", "done-sem-concluida", "ativo-concluido"],
 )
@@ -408,7 +410,7 @@ PLANO_COM_CRITERIOS = """# Plano 002
 
 def test_plano_ativo_com_criterios_de_aceite_passa(tmp_path):
     _planos(tmp_path)
-    _criar(tmp_path, "docs/plans/002_atual.md", PLANO_COM_CRITERIOS)
+    _criar(tmp_path, "docs/planos/002_atual.md", PLANO_COM_CRITERIOS)
     assert gates.problemas_dos_criterios_de_aceite(tmp_path) == []
 
 
@@ -426,16 +428,16 @@ def test_plano_ativo_com_criterios_de_aceite_passa(tmp_path):
 )
 def test_plano_ativo_sem_criterios_de_aceite_e_apontado(tmp_path, conteudo, trecho):
     _planos(tmp_path)
-    _criar(tmp_path, "docs/plans/002_atual.md", conteudo)
+    _criar(tmp_path, "docs/planos/002_atual.md", conteudo)
     problemas = gates.problemas_dos_criterios_de_aceite(tmp_path)
     assert len(problemas) == 1 and trecho in problemas[0], problemas
-    assert problemas[0].startswith("docs/plans/002_atual.md")
+    assert problemas[0].startswith("docs/planos/002_atual.md")
 
 
 def test_planos_concluidos_e_readme_nao_precisam_de_criterios(tmp_path):
     _planos(tmp_path, ativos=())
-    _criar(tmp_path, "docs/plans/done/001_base.md", "# Antigo\n\nSem a seção.\n")
-    _criar(tmp_path, "docs/plans/drafts/003_rascunho.md", "# Rascunho\n")
+    _criar(tmp_path, "docs/planos/concluidos/001_base.md", "# Antigo\n\nSem a seção.\n")
+    _criar(tmp_path, "docs/planos/drafts/003_rascunho.md", "# Rascunho\n")
     assert gates.problemas_dos_criterios_de_aceite(tmp_path) == []
 
 

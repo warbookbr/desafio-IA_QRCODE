@@ -1,7 +1,7 @@
 """Constantes dos indicadores: grupos de gasto, faixas, pesos e referências.
 
 Decisões aprovadas pelo usuário em 2026-12-08 (plano 005, seção "Decisões").
-Fontes (Guia Alimentar 2014 e POF 2017-2018): `docs/pesquisa/002_referencias_feedback.md`.
+Fontes (Guia Alimentar 2014 e POF 2017-2018): `docs/pesquisa/002_2026-12-08_referencias_feedback.md`.
 """
 
 from pydantic import BaseModel
@@ -75,7 +75,7 @@ QUANTIDADE_ULTRA_QUE_MAIS_PESAM = 5
 SALARIO_MINIMO_REFERENCIA = 1621.00
 ANO_SALARIO_MINIMO_REFERENCIA = 2026
 
-# Fonte e números conferidos: docs/pesquisa/002_referencias_feedback.md.
+# Fonte e números conferidos: docs/pesquisa/002_2026-12-08_referencias_feedback.md.
 FONTE_POF = "IBGE, POF 2017-2018: Primeiros resultados (Tabelas 6 e 11)"
 
 

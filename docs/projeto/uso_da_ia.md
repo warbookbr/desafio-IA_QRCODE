@@ -1,13 +1,13 @@
 # Como a IA foi usada na criação do projeto
 
-Este documento conta como o projeto foi feito com ajuda de IA: as ferramentas, a divisão do trabalho entre a IA e o autor, os controles de qualidade e os experimentos que não entraram. Tudo aqui pode ser conferido no histórico do git, nos planos em [`docs/plans/done/`](plans/done/), no [`ROADMAP.md`](ROADMAP.md) e no [`MODELO_IA.md`](MODELO_IA.md).
+Este documento conta como o projeto foi feito com ajuda de IA: as ferramentas, a divisão do trabalho entre a IA e o autor, os controles de qualidade e os experimentos que não entraram. Tudo aqui pode ser conferido no histórico do git, nos planos em [`docs/planos/concluidos/`](../planos/concluidos/), no [`roadmap.md`](roadmap.md) e no [`modelo_ia.md`](../guias/modelo_ia.md).
 
-Para a IA que roda dentro do app (o modelo próprio, a IA externa opcional e o agente de terminal), veja a seção "Onde a IA aparece" do [`ROADMAP.md`](ROADMAP.md).
+Para a IA que roda dentro do app (o modelo próprio, a IA externa opcional e o agente de terminal), veja a seção "Onde a IA aparece" do [`roadmap.md`](roadmap.md).
 
 ## Ferramentas
 
 - **Claude Code**, o agente de programação de terminal da Anthropic, escreveu o código, os testes, os planos e a documentação. Quase todos os commits têm o Claude Code como autor. A linha `Co-Authored-By` de cada commit registra o modelo usado: o Claude Opus 5.5 na maior parte, e o Claude Fable 5.2 no rascunho inicial e no experimento com a DESCMERC.
-- **Agentes em paralelo e worktrees:** partes do trabalho foram feitas em branches separadas e juntadas por merge (por exemplo, `fase3-painel`, `fase3-ajustes`, `fase36-interface` e `fase4-ia-externa`). Depois, a regra ficou escrita em [`docs/plans/README.md`](plans/README.md): no máximo dois planos ativos ao mesmo tempo, de fases que não dependem uma da outra, cada um feito por um agente numa worktree e branch próprias. Foi assim que a Fase 4 (IA externa) e a Fase 5a (agente de terminal) andaram juntas.
+- **Agentes em paralelo e worktrees:** partes do trabalho foram feitas em branches separadas e juntadas por merge (por exemplo, `fase3-painel`, `fase3-ajustes`, `fase36-interface` e `fase4-ia-externa`). Depois, a regra ficou escrita em [`docs/planos/README.md`](../planos/README.md): no máximo dois planos ativos ao mesmo tempo, de fases que não dependem uma da outra, cada um feito por um agente numa worktree e branch próprias. Foi assim que a Fase 4 (IA externa) e a Fase 5a (agente de terminal) andaram juntas.
 - **Skills para agentes** em `.agents/skills/`: uma para operar o app pelo terminal (`operar-app-terminal`) e uma receita para mudar a interface (`ajustar-interface`). Foram pensadas para o Claude Code e para outros agentes de terminal, como o Antigravity.
 - **Antigravity**, com o modelo Gemini 4 Neon, foi usado pelo autor na etapa final como segunda ferramenta, independente do Claude Code, para revisão e testes exploratórios no papel de avaliador:
   - leu a documentação principal e comparou o repositório com o enunciado do desafio;
@@ -20,10 +20,10 @@ Para a IA que roda dentro do app (o modelo próprio, a IA externa opcional e o a
 
 ## Como o trabalho foi organizado
 
-1. **Roadmap e planos.** O [`ROADMAP.md`](ROADMAP.md) tem as fases e as decisões de escopo. Cada fase tem um plano em `docs/plans/`, com as decisões, as etapas e uma lista "Pronto quando". O agente só trabalha nos planos ativos.
+1. **Roadmap e planos.** O [`roadmap.md`](roadmap.md) tem as fases e as decisões de escopo. Cada fase tem um plano em `docs/planos/`, com as decisões, as etapas e uma lista "Pronto quando". O agente só trabalha nos planos ativos.
 2. **Decisões antes do código.** Cada plano traz uma seção de decisões. O autor aprovou essas decisões antes da implementação (planos 004, 005 e 011, por exemplo). O que muda de escopo vai primeiro para o roadmap.
-3. **Regras escritas para agentes.** O [`AGENTS.md`](../AGENTS.md) é a fonte de verdade para qualquer agente que trabalhe no repositório: comandos, mapa dos módulos, limites de tamanho dos arquivos, regras de IA e o que nunca fazer.
-4. **Pesquisa registrada.** As escolhas de dados e de referências têm uma pesquisa em [`docs/pesquisa/`](pesquisa/README.md), com as fontes, as licenças e a decisão tomada.
+3. **Regras escritas para agentes.** O [`AGENTS.md`](../../AGENTS.md) é a fonte de verdade para qualquer agente que trabalhe no repositório: comandos, mapa dos módulos, limites de tamanho dos arquivos, regras de IA e o que nunca fazer.
+4. **Pesquisa registrada.** As escolhas de dados e de referências têm uma pesquisa em [`docs/pesquisa/`](../pesquisa/README.md), com as fontes, as licenças e a decisão tomada.
 
 ## O que o autor decidiu
 
@@ -39,7 +39,7 @@ A IA propôs e implementou; as escolhas abaixo foram do autor, como registrado n
 
 - O código dos módulos, os testes (todos sem internet, com a SEFAZ e a IA externa simuladas) e a documentação.
 - O treino e a medição do modelo próprio. As listas próprias de itens a granel e de não alimentos foram escritas pelo agente de memória, sem consultar as descrições do conjunto de avaliação.
-- Os rótulos do conjunto de avaliação (421 itens de oito notas reais): um agente rotulou e um segundo agente revisou. O autor decidiu os casos ambíguos, mas não revisou item por item. Esse limite está registrado no [`MODELO_IA.md`](MODELO_IA.md) e no contrato.
+- Os rótulos do conjunto de avaliação (421 itens de oito notas reais): um agente rotulou e um segundo agente revisou. O autor decidiu os casos ambíguos, mas não revisou item por item. Esse limite está registrado no [`modelo_ia.md`](../guias/modelo_ia.md) e no contrato.
 - As ferramentas para os próprios agentes: o servidor de demonstração sem internet, a auditoria da interface com screenshots e a captura do README (`scripts/dev/`).
 
 ## Controles de qualidade
@@ -56,7 +56,7 @@ A IA propôs e implementou; as escolhas abaixo foram do autor, como registrado n
 
 Nos dois casos, a regra de decisão foi fixada antes de rodar, e o modelo versionado ficou como estava.
 
-- **Fase 3.5, DESCMERC no treino** (plano 006). A base de descrições de notas fiscais entraria se a categoria melhorasse pelo menos 1 ponto percentual sem piorar o grupo NOVA. A categoria foi de 395 para 398 acertos em 421 (0,7 ponto), o grupo NOVA caiu de 271 para 269 em 331 e os "Não identificado" foram de 6 para 10. Não entrou. O script e o mapa ficaram no repositório até a Fase 5g, quando saíram para enxugar o projeto; os números continuam no `MODELO_IA.md`.
+- **Fase 3.5, DESCMERC no treino** (plano 006). A base de descrições de notas fiscais entraria se a categoria melhorasse pelo menos 1 ponto percentual sem piorar o grupo NOVA. A categoria foi de 395 para 398 acertos em 421 (0,7 ponto), o grupo NOVA caiu de 271 para 269 em 331 e os "Não identificado" foram de 6 para 10. Não entrou. O script e o mapa ficaram no repositório até a Fase 5g, quando saíram para enxugar o projeto; os números continuam no `modelo_ia.md`.
 - **Fase 3.7, viés de marca no grupo NOVA** (plano 009). Cortes frescos de marcas que também vendem ultraprocessados saíam como ultraprocessados. Linhas novas no treino deram 3 acertos a mais no grupo NOVA (271 para 274 de 331), mas a categoria perdeu 2 (395 para 393 de 421), e a regra pedia que ela não perdesse acertos. Não entrou.
 
 ## Como foi a colaboração
@@ -68,7 +68,7 @@ Perguntas e pedidos do autor que mudaram o rumo do projeto:
 - Listas sem contorno no celular e janela redimensionada: caixas nas listas e auditoria em duas larguras intermediárias.
 - Se o aviso "não é avaliação de saúde" estava dentro do que o desafio pede: texto do rodapé alinhado ao objetivo.
 - Frango de marca classificado como ultraprocessado: Fase 3.7, com a regra de decisão fixada antes de medir.
-- IA externa como caminho para os itens que o modelo não classifica: guia em `MODELO_IA.md`.
+- IA externa como caminho para os itens que o modelo não classifica: guia em `modelo_ia.md`.
 - README aberto como texto cru no computador: Markdown puro, sem HTML.
 - Captura do README desatualizada e outras automações para agentes: script de captura e verificações da documentação nos gates.
 - Limite de um plano ativo restritivo demais: dois planos em paralelo, cada um na sua worktree.
@@ -103,9 +103,9 @@ Depois da entrega inicial, o autor pediu esta comparação: como seria um fluxo 
 
 A ordem mudou porque o projeto começou pelo risco técnico maior (ler a nota da SEFAZ de verdade) e porque várias práticas só apareceram quando o autor perguntou por elas. Nenhum desses pontos chegou a quebrar o app, mas cada um teria custado menos se viesse antes.
 
-**O que ficou como regra para os próximos ciclos:** o checklist para código e teste novo no [`AGENTS.md`](../AGENTS.md); o `pytest.ini`, que falha o teste com recurso aberto; os gates de documentação; a instalação limpa e os testes lentos no CI; e esta retrospectiva ao fim de cada entrega.
+**O que ficou como regra para os próximos ciclos:** o checklist para código e teste novo no [`AGENTS.md`](../../AGENTS.md); o `pytest.ini`, que falha o teste com recurso aberto; os gates de documentação; a instalação limpa e os testes lentos no CI; e esta retrospectiva ao fim de cada entrega.
 
 ## Outras mudanças de rumo
 
-- O primeiro desenho era serverless, com Google Apps Script e Google Sheets. Foi abandonado porque a SEFAZ bloqueava as requisições vindas da nuvem do Google e porque o projeto dependeria de serviços fora do `.zip` ([`ARCHITECTURE.md`](ARCHITECTURE.md#arquitetura-anterior-descontinuada)).
+- O primeiro desenho era serverless, com Google Apps Script e Google Sheets. Foi abandonado porque a SEFAZ bloqueava as requisições vindas da nuvem do Google e porque o projeto dependeria de serviços fora do `.zip` ([`arquitetura.md`](arquitetura.md#arquitetura-anterior-descontinuada)).
 - No começo, o Gemini classificava os itens. Na Fase 2, o modelo próprio passou a classificar tudo, sem chave e sem internet, e a IA externa ficou só para o texto do resumo.

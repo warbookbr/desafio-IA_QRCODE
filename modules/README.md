@@ -23,4 +23,4 @@ qr_sefaz  ->  ai_categorizer  ->  storage  ->  indicadores  ->  api_ui ou agente
 - `api_ui` e `agente_cli` não importam um ao outro.
 - `servicos/` não conhece HTTP: ele levanta um erro, e cada interface decide como mostrá-lo.
 
-O que cada módulo pode e não pode fazer está no [`AGENTS.md`](../AGENTS.md). O motivo das decisões está em [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
+O que cada módulo pode e não pode fazer está no [`AGENTS.md`](../AGENTS.md). O motivo das decisões está em [`docs/projeto/arquitetura.md`](../docs/projeto/arquitetura.md).

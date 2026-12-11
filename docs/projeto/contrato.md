@@ -1,4 +1,4 @@
-# BASE_CONTRACT.md - Contrato de Funcionalidades
+# Contrato de funcionalidades
 
 Requisitos do desafio e os testes que os garantem.
 
@@ -38,11 +38,11 @@ Nenhum teste usa internet: a SEFAZ é simulada (`sefaz_simulada` em `tests/conft
 | Total pago = categorias + descontos e acréscimos | `test_analytics_total_pago_fecha_com_categorias_e_descontos`, `test_analytics_sem_notas_tem_totais_zerados` |
 | O painel não depende de CDN | `test_painel_usa_bibliotecas_locais_sem_cdn` |
 
-**Limites conhecidos:** a SEFAZ não aceita consulta só pela chave (exige o código do link do QR Code). Só RS e GO foram verificados com notas reais; os outros estados estão na [pesquisa 003](pesquisa/003_2026-12-09_leiautes_nfce_estados.md) e, se o formato não for lido, a leitura falha com mensagem clara.
+**Limites conhecidos:** a SEFAZ não aceita consulta só pela chave (exige o código do link do QR Code). Só RS e GO foram verificados com notas reais; os outros estados estão na [pesquisa 003](../pesquisa/003_2026-12-09_leiautes_nfce_estados.md) e, se o formato não for lido, a leitura falha com mensagem clara.
 
 ## REQ-03 — categorização pelo modelo próprio
 
-Os testes rápidos usam um modelo pequeno treinado na hora; os do modelo real são `lento` (Gate 3). Medição em [`MODELO_IA.md`](MODELO_IA.md#medição-detalhada).
+Os testes rápidos usam um modelo pequeno treinado na hora; os do modelo real são `lento` (Gate 3). Medição em [`modelo_ia.md`](../guias/modelo_ia.md#medição-detalhada).
 
 | Comportamento | Teste |
 |---|---|
@@ -81,7 +81,7 @@ Sem internet e com banco temporário (`tests/test_agente_cli.py`).
 
 ## REQ-04 e REQ-05 — indicadores, perfil e feedback
 
-Regras em [`ARCHITECTURE.md`](ARCHITECTURE.md#indicadores-e-feedback).
+Regras em [`arquitetura.md`](arquitetura.md#indicadores-e-feedback).
 
 | Comportamento | Teste |
 |---|---|

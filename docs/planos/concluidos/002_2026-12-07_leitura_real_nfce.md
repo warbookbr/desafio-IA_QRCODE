@@ -2,7 +2,7 @@
 
 **Status:** Concluído
 **Data:** 2026-12-07
-**Fase do roadmap:** 1 — [ROADMAP](../../ROADMAP.md)
+**Fase do roadmap:** 1 — [ROADMAP](../../projeto/roadmap.md)
 **Requisitos:** `REQ-01`, `REQ-02`
 
 ---
@@ -50,7 +50,7 @@ Hoje o leitor só foi testado com um HTML de exemplo. Nunca leu uma nota real.
 - Um teste por nota real (a partir das fixtures) e um teste por tipo de erro.
 - Teste que decodifica uma imagem de QR Code de verdade (hoje só existe o teste de imagem vazia).
 - Teste da rota principal `/api/scan` com a consulta à SEFAZ simulada (hoje só `/api/scan-html` é testada).
-- Atualizar `docs/BASE_CONTRACT.md`: `REQ-01` e `REQ-02` como implementados, com os testes vinculados.
+- Atualizar `docs/projeto/contrato.md`: `REQ-01` e `REQ-02` como implementados, com os testes vinculados.
 
 ---
 

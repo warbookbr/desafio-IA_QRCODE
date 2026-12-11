@@ -1,7 +1,7 @@
-# ROADMAP — Visão Macro do Projeto
+# Roadmap: visão macro do projeto
 
 Este documento é a visão geral: **quais fases existem, em que ordem e em que estado estão**.
-O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README.md).
+O detalhe de cada fase fica em um plano próprio em [`docs/planos/`](../planos/README.md).
 
 - **Roadmap (macro):** o que entregar e quando.
 - **Plano (micro):** como implementar uma fase, passo a passo.
@@ -12,26 +12,27 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 
 | Fase | Entrega | Status | Plano |
 |---|---|---|---|
-| 0 | Base do projeto | Concluída | [001](plans/done/001_2026-12-07_mvp_qrcode_sefaz.md) |
-| 1 | Leitura real da nota (QR Code → SEFAZ) | Concluída | [002](plans/done/002_2026-12-07_leitura_real_nfce.md) |
-| 1.5 | Qualidade: gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code | Concluída | [003](plans/done/003_2026-12-08_qualidade_gates.md) |
-| 2 | Modelo de IA próprio para categorizar itens | Concluída | [004](plans/done/004_2026-12-08_modelo_ia_proprio.md) |
-| 3 | Feedback financeiro e nutricional + monitoramento | Concluída | [005](plans/done/005_2026-12-08_feedback_monitoramento.md) |
-| 3.5 | Ampliar o treino do modelo com a DESCMERC (experimento medido) | Concluída (não entrou no modelo) | [006](plans/done/006_2026-12-08_descmerc_no_treino.md) |
-| 3.6 | Interface limpa, intuitiva e profissional | Concluída | [007](plans/done/007_2026-12-08_interface.md) |
-| 3.6.1 | Automações para quem trabalha no projeto (agentes de IA e pessoas) | Concluída | [008](plans/done/008_2026-12-08_automacoes.md) |
-| 3.7 | Corrigir o viés de marca no grupo NOVA do modelo | Concluída (não entrou no modelo) | [009](plans/done/009_2026-12-08_vies_de_marca_nova.md) |
-| 4 | IA externa opcional e plugável | Concluída | [010](plans/done/010_2026-12-08_ia_externa.md) |
-| 5a | Agente de terminal (`agente_cli`), skills e documento de como a IA foi usada | Concluída | [011](plans/done/011_2026-12-08_agente_terminal.md) |
-| 5b | Revisão final da documentação e pacote de entrega | Concluída | [012](plans/done/012_2026-12-09_revisao_final_entrega.md) |
+| 0 | Base do projeto | Concluída | [001](../planos/concluidos/001_2026-12-07_mvp_qrcode_sefaz.md) |
+| 1 | Leitura real da nota (QR Code → SEFAZ) | Concluída | [002](../planos/concluidos/002_2026-12-07_leitura_real_nfce.md) |
+| 1.5 | Qualidade: gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code | Concluída | [003](../planos/concluidos/003_2026-12-08_qualidade_gates.md) |
+| 2 | Modelo de IA próprio para categorizar itens | Concluída | [004](../planos/concluidos/004_2026-12-08_modelo_ia_proprio.md) |
+| 3 | Feedback financeiro e nutricional + monitoramento | Concluída | [005](../planos/concluidos/005_2026-12-08_feedback_monitoramento.md) |
+| 3.5 | Ampliar o treino do modelo com a DESCMERC (experimento medido) | Concluída (não entrou no modelo) | [006](../planos/concluidos/006_2026-12-08_descmerc_no_treino.md) |
+| 3.6 | Interface limpa, intuitiva e profissional | Concluída | [007](../planos/concluidos/007_2026-12-08_interface.md) |
+| 3.6.1 | Automações para quem trabalha no projeto (agentes de IA e pessoas) | Concluída | [008](../planos/concluidos/008_2026-12-08_automacoes.md) |
+| 3.7 | Corrigir o viés de marca no grupo NOVA do modelo | Concluída (não entrou no modelo) | [009](../planos/concluidos/009_2026-12-08_vies_de_marca_nova.md) |
+| 4 | IA externa opcional e plugável | Concluída | [010](../planos/concluidos/010_2026-12-08_ia_externa.md) |
+| 5a | Agente de terminal (`agente_cli`), skills e documento de como a IA foi usada | Concluída | [011](../planos/concluidos/011_2026-12-08_agente_terminal.md) |
+| 5b | Revisão final da documentação e pacote de entrega | Concluída | [012](../planos/concluidos/012_2026-12-09_revisao_final_entrega.md) |
 | **Marco** | **Entrega inicial concluída em 2026-12-09 (pacote `.zip`). Daqui em diante: iteração e revisão** | — | — |
-| 5c | Ajustes nos testes: testes lentos e instalação limpa no CI, relatório de cobertura | Concluída | [013](plans/done/013_2026-12-09_ajustes_testes.md) |
-| 5d | Uso real: painel só no próprio computador, notas de outros estados e dependências com faixa testada | Concluída | [014](plans/done/014_2026-12-09_uso_real.md) |
-| 5e | Processo: fluxo ideal comparado com o fluxo do projeto, e verificações que antecipam problemas | Concluída | [015](plans/done/015_2026-12-09_processo.md) |
-| 5f | Pendências de prioridade alta: nota cancelada recusada, critérios de aceite nos planos e checagem de tipos | Concluída | [016](plans/done/016_2026-12-09_prioridade_alta.md) |
-| 5g | Ajustes da revisão independente: README mais claro para o avaliador, nota de exemplo sem o erro conhecido, documentação enxuta e remoção do que sobrou | Concluída | [017](plans/done/017_2026-12-09_ajustes_revisao.md) |
+| 5c | Ajustes nos testes: testes lentos e instalação limpa no CI, relatório de cobertura | Concluída | [013](../planos/concluidos/013_2026-12-09_ajustes_testes.md) |
+| 5d | Uso real: painel só no próprio computador, notas de outros estados e dependências com faixa testada | Concluída | [014](../planos/concluidos/014_2026-12-09_uso_real.md) |
+| 5e | Processo: fluxo ideal comparado com o fluxo do projeto, e verificações que antecipam problemas | Concluída | [015](../planos/concluidos/015_2026-12-09_processo.md) |
+| 5f | Pendências de prioridade alta: nota cancelada recusada, critérios de aceite nos planos e checagem de tipos | Concluída | [016](../planos/concluidos/016_2026-12-09_prioridade_alta.md) |
+| 5g | Ajustes da revisão independente: README mais claro para o avaliador, nota de exemplo sem o erro conhecido, documentação enxuta e remoção do que sobrou | Concluída | [017](../planos/concluidos/017_2026-12-09_ajustes_revisao.md) |
 | M1 | Manutenção: configuração das ferramentas unificada no `pyproject.toml` | Concluída | — |
 | M2 | Manutenção: README curto, com seções movidas para `docs/` | Concluída | — |
+| M3 | Manutenção: `docs/` dividida em guias, projeto, pesquisa e planos; READMEs em `scripts/` e `tests/` | Concluída | — |
 
 ---
 
@@ -51,7 +52,7 @@ Gates em níveis (pre-commit rápido, CI completo, testes lentos separados), CI 
 
 ### Fase 2 — Modelo de IA próprio
 Um modelo pequeno, treinado por nós, que categoriza os itens (categoria de gasto + escala NOVA) e roda dentro do projeto: sem chave, sem internet.
-**Pronta quando:** a taxa de acerto é medida com produtos que o modelo nunca viu, o número está documentado, e itens com baixa certeza aparecem como "não identificado". ✔ Em 421 itens reais: 94% de acerto da categoria, 82% do grupo NOVA e 1% de "Não identificado" (guia em [`MODELO_IA.md`](MODELO_IA.md)).
+**Pronta quando:** a taxa de acerto é medida com produtos que o modelo nunca viu, o número está documentado, e itens com baixa certeza aparecem como "não identificado". ✔ Em 421 itens reais: 94% de acerto da categoria, 82% do grupo NOVA e 1% de "Não identificado" (guia em [`modelo_ia.md`](../guias/modelo_ia.md)).
 
 ### Fase 3 — Feedback e monitoramento
 Indicadores calculados pelo código, evolução dos gastos ao longo do tempo, texto de feedback e gráficos. Inclui dados de exemplo para demonstração.
@@ -63,9 +64,9 @@ Indicadores calculados pelo código, evolução dos gastos ao longo do tempo, te
 **Pronta quando:** cada indicador tem teste com números conhecidos, o painel mostra o feedback de uma nota e do período, funciona com o banco vazio (dados de exemplo, sem misturar com as notas reais) e os gráficos e a câmera não dependem de internet (bibliotecas dentro do projeto). ✔
 
 ### Fase 3.5 — Ampliar o treino com a DESCMERC
-Testar a DESCMERC (descrições reais de notas fiscais, domínio público) no treino da categoria de gasto, como apontado na [pesquisa 001](pesquisa/001_dados_para_treinar_a_ia.md). Só os itens de supermercado, mapeados pelo NCM apenas nos capítulos sem ambiguidade, com amostra ou peso para não dominar as outras fontes. A DESCMERC não traz a escala NOVA e não é usada para ela. Antes, ampliar o conjunto de avaliação com mais notas reais, para que ganhos pequenos sejam mensuráveis.
+Testar a DESCMERC (descrições reais de notas fiscais, domínio público) no treino da categoria de gasto, como apontado na [pesquisa 001](../pesquisa/001_2026-12-08_dados_para_treinar_a_ia.md). Só os itens de supermercado, mapeados pelo NCM apenas nos capítulos sem ambiguidade, com amostra ou peso para não dominar as outras fontes. A DESCMERC não traz a escala NOVA e não é usada para ela. Antes, ampliar o conjunto de avaliação com mais notas reais, para que ganhos pequenos sejam mensuráveis.
 **Pronta quando:** o acerto com e sem a DESCMERC está medido e documentado, e ela só entra no modelo se a categoria melhorar sem piorar a NOVA. ✔
-**Resultado:** não entrou. Com o limite escolhido pela regra, a categoria ganhou 3 itens (0,7 ponto, abaixo do mínimo de 1 ponto) e a NOVA perdeu 2. O experimento fica no repositório para repetir quando o conjunto de avaliação crescer ([MODELO_IA](MODELO_IA.md)).
+**Resultado:** não entrou. Com o limite escolhido pela regra, a categoria ganhou 3 itens (0,7 ponto, abaixo do mínimo de 1 ponto) e a NOVA perdeu 2. O experimento fica no repositório para repetir quando o conjunto de avaliação crescer ([modelo_ia.md](../guias/modelo_ia.md)).
 
 ### Fase 3.6 — Interface limpa, intuitiva e profissional
 Nova organização do painel em três áreas (Resumo, Notas e Perfil da casa), sem informação repetida, e uma base visual única (cores, fontes e espaçamentos num só arquivo, CSS organizado por função). Começa por um protótipo aprovado pelo usuário. Sem framework e sem build.
@@ -80,19 +81,19 @@ Ferramentas e verificações que poupam trabalho manual e pegam esquecimentos an
 ### Fase 3.7 — Corrigir o viés de marca no grupo NOVA
 O modelo classifica cortes frescos como ultraprocessados quando a descrição traz uma marca que também vende ultraprocessados (ex.: "Frango Sadia Kg" sai ultraprocessado; no Open Food Facts, a maioria dos produtos dessas marcas é empanado, salsicha ou presunto). Correção pelo treino, sem copiar itens do conjunto de avaliação: ampliar `itens_granel.csv` com cortes frescos de frango, carne e porco combinados com essas marcas (Sadia, Seara, Perdigão, Aurora e outras), retreinar e medir.
 **Pronta quando:** a medição foi refeita e a mudança só entrou se o grupo NOVA melhorou sem piorar a categoria (mesma regra das fases anteriores). ✔
-**Resultado:** não entrou. O grupo NOVA ganhou 3 acertos (81,9% para 82,8%), mas a categoria perdeu 2 (93,8% para 93,3%), por itens fora das carnes que caíram abaixo do limite. "Frango Sadia Supreme" continuou ultraprocessado. O experimento fica documentado para repetir ([MODELO_IA](MODELO_IA.md)).
+**Resultado:** não entrou. O grupo NOVA ganhou 3 acertos (81,9% para 82,8%), mas a categoria perdeu 2 (93,8% para 93,3%), por itens fora das carnes que caíram abaixo do limite. "Frango Sadia Supreme" continuou ultraprocessado. O experimento fica documentado para repetir ([modelo_ia.md](../guias/modelo_ia.md)).
 
 ### Fase 4 — IA externa opcional
 Conexão com qualquer serviço de IA que siga o padrão compatível com OpenAI, configurada apenas pelo `.env`. Usada só para enriquecer o texto do feedback. Decisão de 2026-12-08: um cliente só, no padrão OpenAI; o Gemini vira uma configuração e a `google-genai` sai das dependências.
 **Pronta quando:** com o `.env` preenchido o texto vem da IA externa; com o `.env` vazio tudo funciona igual, pelo modelo próprio. ✔
-**Resultado:** um cliente só, com `httpx`, configurado por `IA_BASE_URL`, `IA_API_KEY` e `IA_MODELO`; a `google-genai` saiu das dependências e o Gemini virou um exemplo no `.env.example`. O `docs/MODELO_IA.md` traz o guia para estender a IA externa aos itens incertos.
+**Resultado:** um cliente só, com `httpx`, configurado por `IA_BASE_URL`, `IA_API_KEY` e `IA_MODELO`; a `google-genai` saiu das dependências e o Gemini virou um exemplo no `.env.example`. O `docs/guias/modelo_ia.md` traz o guia para estender a IA externa aos itens incertos.
 
 ### Fase 5a — Agente de terminal, skills e uso da IA
 Pode correr em paralelo com a Fase 4. Skills em `.agents/skills/`, incluindo uma que permite a um agente de IA de terminal (ex.: Antigravity, Claude Code) operar o programa e analisar as compras pelo chat, e um documento explicando como a IA foi usada na criação do projeto.
 
 Para a camada 3, um módulo próprio, `modules/agente_cli/`, com uma interface de linha de comando de saída em JSON: ler nota, listar os itens para revisão ("Não identificado" e certeza baixa), gravar as classificações feitas pelo agente e consultar os agregados. O módulo só orquestra, como o `api_ui`. Decisões de 2026-12-08: o modelo próprio classifica sempre e o agente só revisa (sem `MODO_IA`); o agente analisa o feedback no chat, a partir dos números do app, e não grava texto. As classificações do agente passam pelos mesmos schemas Pydantic de qualquer outra IA.
 **Pronta quando:** um agente de terminal consegue, só com a skill, ler uma nota, classificar os itens pendentes e consultar os agregados, com testes sem internet. ✔
-**Resultado:** `python -m modules.agente_cli` com os comandos `ler-nota`, `revisar`, `classificar` e `resumo`, em JSON; classificações do agente com origem `agente` no painel e no cache; skills `operar-app-terminal` e `ajustar-interface`; `docs/USO_DA_IA.md`. Para a 5b: o `agente_cli` reaproveita funções do `api_ui`, que devem ir para um lugar comum.
+**Resultado:** `python -m modules.agente_cli` com os comandos `ler-nota`, `revisar`, `classificar` e `resumo`, em JSON; classificações do agente com origem `agente` no painel e no cache; skills `operar-app-terminal` e `ajustar-interface`; `docs/projeto/uso_da_ia.md`. Para a 5b: o `agente_cli` reaproveita funções do `api_ui`, que devem ir para um lugar comum.
 
 ### Fase 5b — Revisão final e entrega
 Depende de todas as outras fases. README, arquitetura e contrato alinhados com o código real e pacote `.zip` limpo.
@@ -114,9 +115,9 @@ Perguntas de uma revisão experiente que afetam o uso pelo avaliador: (1) o pain
 **Resultado:** Painel em `127.0.0.1` por padrão (`APP_HOST` para abrir na rede); leitor de GO (página em duas etapas) e mensagem clara para leiaute desconhecido; `%7C` só para SP; pesquisa 003 com os estados verificados (RS e GO) e os não verificados; dependências com limite de versão.
 
 ### Fase 5e — Processo
-Uma seção do `docs/USO_DA_IA.md`, pedida pelo autor, compara o fluxo ideal de desenvolvimento (descoberta, requisitos, desenho, protótipo, padrões de qualidade definidos antes, implementação, validação, entrega e iteração) com o fluxo que o projeto seguiu, e aponta o que teria sido antecipado. Junto, as verificações que transformam essas lições em regra automática (por exemplo, recurso aberto em teste passa a falhar o gate).
+Uma seção do `docs/projeto/uso_da_ia.md`, pedida pelo autor, compara o fluxo ideal de desenvolvimento (descoberta, requisitos, desenho, protótipo, padrões de qualidade definidos antes, implementação, validação, entrega e iteração) com o fluxo que o projeto seguiu, e aponta o que teria sido antecipado. Junto, as verificações que transformam essas lições em regra automática (por exemplo, recurso aberto em teste passa a falhar o gate).
 **Pronta quando:** o documento existe, as verificações novas estão nos gates e no `AGENTS.md`, e os gates passam. ✔
-**Resultado:** Retrospectiva no `docs/USO_DA_IA.md`, recurso não fechado falha os testes e checklist para código novo no `AGENTS.md`.
+**Resultado:** Retrospectiva no `docs/projeto/uso_da_ia.md`, recurso não fechado falha os testes e checklist para código novo no `AGENTS.md`.
 
 ### Fase 5f — Pendências de prioridade alta
 Três pendências que mais pesam no uso e na avaliação: o leitor recusa nota cancelada ou denegada em vez de somar no gasto; todo plano novo traz critérios de aceite no formato "dado, quando, então" antes do código (a parte do desenvolvimento guiado por especificação que faltou), com verificação no Gate 2; e a checagem de tipos (`mypy`) entra no Gate 2.
@@ -125,9 +126,9 @@ A verificação de SP, PR e MG com notas reais não entra nesta fase: depende de
 **Resultado:** nota cancelada ou denegada recusada com erro claro (marcadores do manual da ENCAT, ainda não conferidos numa página real), critérios de aceite obrigatórios nos planos ativos e `mypy` no Gate 2.
 
 ### Fase 5g — Ajustes da revisão independente
-Uma revisão independente comparou o sistema com o desafio (os cinco requisitos estão atendidos) e apontou exageros e sobras. Entram: o README diz logo no começo quais estados foram verificados e que gates, planos e `INDEX.md` servem a quem mantém o projeto; a nota de exemplo deixa de mostrar o erro conhecido do grupo NOVA; o `MODELO_IA.md` assume que o limite de certeza foi escolhido no próprio conjunto de avaliação; o `ARCHITECTURE.md` fica só com visão geral e decisões; o código do experimento DESCMERC e o comparador de detectores de QR Code saem (o resultado continua documentado). Ao final, a `main` e o zip são atualizados.
+Uma revisão independente comparou o sistema com o desafio (os cinco requisitos estão atendidos) e apontou exageros e sobras. Entram: o README diz logo no começo quais estados foram verificados e que gates, planos e `INDEX.md` servem a quem mantém o projeto; a nota de exemplo deixa de mostrar o erro conhecido do grupo NOVA; o `modelo_ia.md` assume que o limite de certeza foi escolhido no próprio conjunto de avaliação; o `arquitetura.md` fica só com visão geral e decisões; o código do experimento DESCMERC e o comparador de detectores de QR Code saem (o resultado continua documentado). Ao final, a `main` e o zip são atualizados.
 **Pronta quando:** os critérios de aceite do plano 017 têm teste ou verificação, os gates 2 e 3 passam e o zip novo é gerado. ✔
-**Resultado:** README com os estados verificados e o aviso sobre o andaime; "Manga Kg" no lugar do frango na nota de exemplo; `ARCHITECTURE.md` de 45 KB para 15 KB e `BASE_CONTRACT.md` de 33 KB para 22 KB; código da DESCMERC e comparador de detectores removidos (resultados seguem documentados).
+**Resultado:** README com os estados verificados e o aviso sobre o andaime; "Manga Kg" no lugar do frango na nota de exemplo; `arquitetura.md` de 45 KB para 15 KB e `contrato.md` de 33 KB para 22 KB; código da DESCMERC e comparador de detectores removidos (resultados seguem documentados).
 
 ### Manutenção M1 — Configuração unificada no `pyproject.toml`
 `ruff.toml`, `mypy.ini`, `pytest.ini` e `.coveragerc` viram um único `pyproject.toml` (seções `[tool.ruff]`, `[tool.mypy]`, `[tool.pytest.ini_options]` e `[tool.coverage.report]`), com o mesmo comportamento. Sem `[project]`: as dependências continuam nos `requirements`. Item pequeno, sem plano próprio.
@@ -135,8 +136,12 @@ Uma revisão independente comparou o sistema com o desafio (os cinco requisitos 
 **Resultado:** 443 testes rápidos e 6 lentos, cobertura de 78%, `ruff` e `mypy` sem avisos, antes e depois.
 
 ### Manutenção M2 — README curto
-O `README.md` passa a ter cerca de 80 linhas, sem a captura do topo. "Usar com um agente de terminal" vai para `docs/AGENTE_TERMINAL.md`; "O que o resumo leva em conta" e a configuração opcional vão para `docs/CONFIGURACAO.md`, sem perder conteúdo. Item pequeno, sem plano próprio.
+O `README.md` passa a ter cerca de 80 linhas, sem a captura do topo. "Usar com um agente de terminal" vai para `docs/guias/agente_terminal.md`; "O que o resumo leva em conta" e a configuração opcional vão para `docs/guias/configuracao.md`, sem perder conteúdo. Item pequeno, sem plano próprio.
 **Pronta quando:** o README segue a ordem combinada, não promete nada que o código não faça e o Gate 2 passa. ✔
+
+### Manutenção M3 — Documentação organizada por pasta
+Os arquivos de `docs/` passam para pastas com nomes em português: `guias/` (configuração, agente de terminal e modelo de IA), `projeto/` (arquitetura, contrato, roadmap e uso da IA), `pesquisa/` (com a data no nome de todos os arquivos) e `planos/` (com `concluidos/`). A mudança é feita com `git mv` para manter o histórico. Todas as referências aos nomes antigos são corrigidas; nos planos concluídos, só os links mudam, o texto fica como foi escrito. `docs/`, `scripts/` e `tests/` ganham um README curto. A verificação de links quebrados nos `.md` já existia no Gate 2 e passa a valer para os novos caminhos. Item pequeno, sem plano próprio.
+**Pronta quando:** `git grep` não encontra os nomes antigos fora dos planos concluídos, os links dos `.md` estão certos e os gates 2 e 3 passam. ✔
 
 ---
 
@@ -154,7 +159,7 @@ As camadas 1 e 2 rodam **dentro** do programa. A camada 3 fica **fora**: é o ag
 
 ## Decisões fechadas
 
-Decisões de escopo e de ordem (o que fazer e quando). As decisões técnicas (como fazer) ficam em [`ARCHITECTURE.md`](ARCHITECTURE.md#decisões).
+Decisões de escopo e de ordem (o que fazer e quando). As decisões técnicas (como fazer) ficam em [`arquitetura.md`](arquitetura.md#decisões).
 
 | Decisão | Motivo |
 |---|---|
@@ -179,12 +184,12 @@ Decisões de escopo e de ordem (o que fazer e quando). As decisões técnicas (c
 - Exportar as notas e apagar todos os dados pela interface.
 - Limite de tamanho no envio da foto do QR Code e CI também no Python 3.13.
 - Verificar a leitura de SP, PR e MG com notas reais (depende de notas do autor; o código já trata o link de SP).
-- Jogo educativo 3D sobre saúde financeira e alimentar, na branch `jogo`, publicado no GitHub Pages e fora do pacote de entrega; planejamento e fases no `docs/ROADMAP.md` daquela branch. Ao final, um botão no fim deste README.
+- Jogo educativo 3D sobre saúde financeira e alimentar, na branch `jogo`, publicado no GitHub Pages e fora do pacote de entrega; planejamento e fases no `docs/projeto/roadmap.md` daquela branch. Ao final, um botão no fim deste README.
 
 ---
 
 ## Como manter este roadmap
 
-1. Ao **iniciar** uma fase: crie o plano em `docs/plans/`, coloque o link na tabela e mude o status para "Em andamento".
-2. Ao **concluir** uma fase: mova o plano para `docs/plans/done/`, atualize o link e mude o status para "Concluída".
+1. Ao **iniciar** uma fase: crie o plano em `docs/planos/`, coloque o link na tabela e mude o status para "Em andamento".
+2. Ao **concluir** uma fase: mova o plano para `docs/planos/concluidos/`, atualize o link e mude o status para "Concluída".
 3. Mudou o escopo ou a ordem? Altere aqui primeiro e registre o motivo em "Decisões fechadas".

@@ -35,6 +35,7 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 
 | Caminho | Responsabilidade | Status |
 |---|---|---|
+| `scripts/README.md` | O que tem em `scripts/` e como rodar | Implementado |
 | `scripts/gates.py` | Gates `rapido`, `completo` e `lento`; mapa módulo → testes; verificações de arquivo; `ruff`; `mypy` (Gate 2); lembrete da captura do README e avisos de links e mapa (Gate 1, não bloqueiam); verificações da documentação no Gate 2: `INDEX.md` completo, links relativos dos `.md`, testes citados no contrato, variáveis no `.env.example`, `MAPA_TESTES` completo, planos coerentes com o roadmap e com a seção "Critérios de aceite"; relatório de cobertura no fim do Gate 2 | Implementado |
 | `.githooks/pre-commit` | Hook versionado que roda o Gate 1 | Implementado |
 | `scripts/empacotar.py` | Pacote de entrega: `dist/<nome-da-pasta>.zip` pelo `git archive` do HEAD (avisa das alterações não commitadas), dentro de uma pasta com o nome do projeto; confere o conteúdo com os limites dos gates e falha com `.env`, banco, `.venv/`, caches, `dados_treino/`, `auditoria_interface/`, `dist/` ou arquivo acima de 1 MB; imprime caminho, tamanho e número de arquivos | Implementado |
@@ -72,6 +73,7 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 
 | Arquivo | Cobertura | Status |
 |---|---|---|
+| `tests/README.md` | O que tem em `tests/`, regras (fixtures, marcador `lento`, banco temporário, mapa do `gates.py`) e como rodar | Implementado |
 | `tests/conftest.py` | Utilidades comuns: leitura de fixtures, SEFAZ simulada (sem internet), modelo pequeno treinado na hora e testes rápidos sem o modelo real | Implementado |
 | `tests/fixtures/nfce_exemplo.html` | Nota sintética no padrão SEFAZ | Implementado |
 | `tests/fixtures/nfce_rs_6_itens.html`, `nfce_rs_15_itens.html` | Notas reais da SEFAZ-RS, anonimizadas (sem CPF, chave e protocolo fictícios) | Implementado |
@@ -102,32 +104,33 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 
 | Caminho | Responsabilidade | Status |
 |---|---|---|
-| `docs/ARCHITECTURE.md` | Visão geral da arquitetura e decisões com o motivo | Implementado |
-| `docs/USO_DA_IA.md` | Como a IA foi usada na criação do projeto: Claude Code, agentes em paralelo e worktrees, o que o autor decidiu e o que a IA fez, gates e revisões, experimentos que não entraram | Implementado |
-| `docs/MODELO_IA.md` | Guia do modelo próprio: como foi criado e medido, e como melhorá-lo | Implementado |
-| `docs/AGENTE_TERMINAL.md` | Como operar o app por um agente de terminal (`modules.agente_cli`): banco de teste, comandos, formato do `itens.json` e a skill | Implementado |
-| `docs/CONFIGURACAO.md` | O que o resumo leva em conta (faixas e fontes) e as variáveis opcionais do `.env` | Implementado |
-| `docs/BASE_CONTRACT.md` | Requisitos do desafio (`REQ-01` a `REQ-05`) | Implementado |
-| `docs/ROADMAP.md` | Visão macro: fases, status e decisões fechadas | Implementado |
-| `docs/plans/README.md` | Regras de ciclo de vida dos planos | Implementado |
+| `docs/README.md` | O que tem em cada pasta de `docs/` | Implementado |
+| `docs/projeto/arquitetura.md` | Visão geral da arquitetura e decisões com o motivo | Implementado |
+| `docs/projeto/uso_da_ia.md` | Como a IA foi usada na criação do projeto: Claude Code, agentes em paralelo e worktrees, o que o autor decidiu e o que a IA fez, gates e revisões, experimentos que não entraram | Implementado |
+| `docs/guias/modelo_ia.md` | Guia do modelo próprio: como foi criado e medido, e como melhorá-lo | Implementado |
+| `docs/guias/agente_terminal.md` | Como operar o app por um agente de terminal (`modules.agente_cli`): banco de teste, comandos, formato do `itens.json` e a skill | Implementado |
+| `docs/guias/configuracao.md` | O que o resumo leva em conta (faixas e fontes) e as variáveis opcionais do `.env` | Implementado |
+| `docs/projeto/contrato.md` | Requisitos do desafio (`REQ-01` a `REQ-05`) | Implementado |
+| `docs/projeto/roadmap.md` | Visão macro: fases, status e decisões fechadas | Implementado |
+| `docs/planos/README.md` | Regras de ciclo de vida dos planos | Implementado |
 | `docs/pesquisa/README.md` | Regras e modelo das pesquisas (fontes, achados, decisão) | Implementado |
-| `docs/pesquisa/001_dados_para_treinar_a_ia.md` | Fontes de dados para treinar a IA e escala NOVA (Fase 2) | Concluída |
-| `docs/pesquisa/002_referencias_feedback.md` | Guia Alimentar e POF 2017-2018 como referências do feedback (Fase 3) | Concluída |
+| `docs/pesquisa/001_2026-12-08_dados_para_treinar_a_ia.md` | Fontes de dados para treinar a IA e escala NOVA (Fase 2) | Concluída |
+| `docs/pesquisa/002_2026-12-08_referencias_feedback.md` | Guia Alimentar e POF 2017-2018 como referências do feedback (Fase 3) | Concluída |
 | `docs/pesquisa/003_2026-12-09_leiautes_nfce_estados.md` | Leiaute da página da NFC-e em cada estado e o que o leitor cobre (Fase 5d) | Concluída |
-| `docs/plans/done/001_2026-12-07_mvp_qrcode_sefaz.md` | Plano do MVP inicial (Fase 0) | Concluído |
-| `docs/plans/done/002_2026-12-07_leitura_real_nfce.md` | Plano da leitura real da NFC-e (Fase 1) | Concluído |
-| `docs/plans/done/003_2026-12-08_qualidade_gates.md` | Plano de gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code (Fase 1.5) | Concluído |
-| `docs/plans/done/004_2026-12-08_modelo_ia_proprio.md` | Plano do modelo de IA próprio, com as correções da revisão de 2026-12-08 (Fase 2) | Concluído |
-| `docs/plans/done/005_2026-12-08_feedback_monitoramento.md` | Plano do feedback financeiro e nutricional, perfil da casa e monitoramento (Fase 3) | Concluído |
-| `docs/plans/done/006_2026-12-08_descmerc_no_treino.md` | Plano do experimento com a DESCMERC no treino do modelo (Fase 3.5); a DESCMERC não entrou | Concluído |
-| `docs/plans/done/007_2026-12-08_interface.md` | Plano da interface limpa, intuitiva e profissional (Fase 3.6) | Concluído |
-| `docs/plans/done/008_2026-12-08_automacoes.md` | Plano das automações para quem trabalha no projeto (Fase 3.6.1) | Concluído |
-| `docs/plans/done/009_2026-12-08_vies_de_marca_nova.md` | Plano da correção do viés de marca no grupo NOVA (Fase 3.7) | Concluído |
-| `docs/plans/done/010_2026-12-08_ia_externa.md` | Plano da IA externa opcional no padrão compatível com a OpenAI (Fase 4) | Concluído |
-| `docs/plans/done/011_2026-12-08_agente_terminal.md` | Plano do agente de terminal, das skills e do documento de uso da IA (Fase 5a) | Concluído |
-| `docs/plans/done/012_2026-12-09_revisao_final_entrega.md` | Plano da revisão final e do pacote de entrega (Fase 5b) | Concluído |
-| `docs/plans/done/013_2026-12-09_ajustes_testes.md` | Plano dos ajustes nos testes (Fase 5c) | Concluído |
-| `docs/plans/done/014_2026-12-09_uso_real.md` | Plano do uso real: painel local, notas de outros estados e dependências (Fase 5d) | Concluído |
-| `docs/plans/done/015_2026-12-09_processo.md` | Plano do processo: fluxo ideal comparado com o do projeto e verificações (Fase 5e) | Concluído |
-| `docs/plans/done/016_2026-12-09_prioridade_alta.md` | Plano das pendências de prioridade alta: nota cancelada, critérios de aceite e checagem de tipos (Fase 5f) | Concluído |
-| `docs/plans/done/017_2026-12-09_ajustes_revisao.md` | Plano dos ajustes da revisão independente (Fase 5g) | Concluído |
+| `docs/planos/concluidos/001_2026-12-07_mvp_qrcode_sefaz.md` | Plano do MVP inicial (Fase 0) | Concluído |
+| `docs/planos/concluidos/002_2026-12-07_leitura_real_nfce.md` | Plano da leitura real da NFC-e (Fase 1) | Concluído |
+| `docs/planos/concluidos/003_2026-12-08_qualidade_gates.md` | Plano de gates, pre-commit, CI, ferramentas de desenvolvimento e leitura robusta do QR Code (Fase 1.5) | Concluído |
+| `docs/planos/concluidos/004_2026-12-08_modelo_ia_proprio.md` | Plano do modelo de IA próprio, com as correções da revisão de 2026-12-08 (Fase 2) | Concluído |
+| `docs/planos/concluidos/005_2026-12-08_feedback_monitoramento.md` | Plano do feedback financeiro e nutricional, perfil da casa e monitoramento (Fase 3) | Concluído |
+| `docs/planos/concluidos/006_2026-12-08_descmerc_no_treino.md` | Plano do experimento com a DESCMERC no treino do modelo (Fase 3.5); a DESCMERC não entrou | Concluído |
+| `docs/planos/concluidos/007_2026-12-08_interface.md` | Plano da interface limpa, intuitiva e profissional (Fase 3.6) | Concluído |
+| `docs/planos/concluidos/008_2026-12-08_automacoes.md` | Plano das automações para quem trabalha no projeto (Fase 3.6.1) | Concluído |
+| `docs/planos/concluidos/009_2026-12-08_vies_de_marca_nova.md` | Plano da correção do viés de marca no grupo NOVA (Fase 3.7) | Concluído |
+| `docs/planos/concluidos/010_2026-12-08_ia_externa.md` | Plano da IA externa opcional no padrão compatível com a OpenAI (Fase 4) | Concluído |
+| `docs/planos/concluidos/011_2026-12-08_agente_terminal.md` | Plano do agente de terminal, das skills e do documento de uso da IA (Fase 5a) | Concluído |
+| `docs/planos/concluidos/012_2026-12-09_revisao_final_entrega.md` | Plano da revisão final e do pacote de entrega (Fase 5b) | Concluído |
+| `docs/planos/concluidos/013_2026-12-09_ajustes_testes.md` | Plano dos ajustes nos testes (Fase 5c) | Concluído |
+| `docs/planos/concluidos/014_2026-12-09_uso_real.md` | Plano do uso real: painel local, notas de outros estados e dependências (Fase 5d) | Concluído |
+| `docs/planos/concluidos/015_2026-12-09_processo.md` | Plano do processo: fluxo ideal comparado com o do projeto e verificações (Fase 5e) | Concluído |
+| `docs/planos/concluidos/016_2026-12-09_prioridade_alta.md` | Plano das pendências de prioridade alta: nota cancelada, critérios de aceite e checagem de tipos (Fase 5f) | Concluído |
+| `docs/planos/concluidos/017_2026-12-09_ajustes_revisao.md` | Plano dos ajustes da revisão independente (Fase 5g) | Concluído |

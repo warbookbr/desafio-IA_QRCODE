@@ -2,7 +2,7 @@
 
 **Status:** Concluído em 2026-12-08: o modelo novo **não entrou** (ver "Resultado")
 **Data:** 2026-12-08
-**Fase do roadmap:** 3.7 · [ROADMAP](../../ROADMAP.md)
+**Fase do roadmap:** 3.7 · [ROADMAP](../../projeto/roadmap.md)
 **Requisitos:** `REQ-03`
 
 ---
@@ -25,15 +25,15 @@ O modelo novo só entra se, no conjunto de avaliação, com o limite escolhido p
 - os acertos do grupo NOVA **aumentam** e os erros do grupo NOVA não aumentam;
 - os acertos da categoria **não diminuem** e os erros da categoria não aumentam.
 
-Se não cumprir, o modelo atual fica, o experimento é documentado em `docs/MODELO_IA.md` e a fase fecha como "não entrou", como na 3.5.
+Se não cumprir, o modelo atual fica, o experimento é documentado em `docs/guias/modelo_ia.md` e a fase fecha como "não entrou", como na 3.5.
 
 ## Pronto quando
 
-- [x] Números antes e depois documentados em `docs/MODELO_IA.md`.
+- [x] Números antes e depois documentados em `docs/guias/modelo_ia.md`.
 - [x] A decisão seguiu a regra acima.
 - [x] Teste de regressão do viés de marca em `tests/test_modelo_proprio.py` (só se o modelo novo entrar). Não se aplica: o modelo novo não entrou (ver "Resultado").
 - [x] Gate 2 passa.
 
 ## Resultado
 
-**Não entrou.** Com as linhas novas, o grupo NOVA ganhou 3 acertos (271 para 274 de 331) e perdeu 2 erros (54 para 52), mas a categoria perdeu 2 acertos (395 para 393 de 421, com os mesmos 20 erros), e a regra pede que ela não perca acertos. O modelo `2026-12-08-69ed9bef` e `scripts/treino/itens_granel.csv` ficaram como estavam. Números e linhas testadas em [MODELO_IA.md](../../MODELO_IA.md#experimento-do-viés-de-marca-no-grupo-nova).
+**Não entrou.** Com as linhas novas, o grupo NOVA ganhou 3 acertos (271 para 274 de 331) e perdeu 2 erros (54 para 52), mas a categoria perdeu 2 acertos (395 para 393 de 421, com os mesmos 20 erros), e a regra pede que ela não perca acertos. O modelo `2026-12-08-69ed9bef` e `scripts/treino/itens_granel.csv` ficaram como estavam. Números e linhas testadas em [MODELO_IA.md](../../guias/modelo_ia.md#experimento-do-viés-de-marca-no-grupo-nova).

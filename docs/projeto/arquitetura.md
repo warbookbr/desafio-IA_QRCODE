@@ -1,6 +1,6 @@
 # Arquitetura da Solução
 
-Como o app está montado hoje e por quê. O que ainda é plano fica no [`ROADMAP`](ROADMAP.md); os detalhes de implementação ficam no código e nos testes ([`BASE_CONTRACT.md`](BASE_CONTRACT.md)).
+Como o app está montado hoje e por quê. O que ainda é plano fica no [roadmap](roadmap.md); os detalhes de implementação ficam no código e nos testes ([`contrato.md`](contrato.md)).
 
 ## Visão geral
 
@@ -21,7 +21,7 @@ Monólito modular em Python 3.11+ com FastAPI, Pydantic e SQLite. A API e o pain
 ## Fluxo de uma nota
 
 1. **QR Code.** Pela câmera, o navegador lê o código (`html5-qrcode`) e manda o link. Pela foto, o servidor tenta primeiro o `WeChatQRCode` do OpenCV, com dois modelos pequenos de rede neural (cerca de 1 MB), e depois o `QRCodeDetector`. Sempre dá para colar o link.
-2. **SEFAZ.** O link é validado e a página é buscada no próprio servidor. O leitor entende o leiaute nacional do DANFE em HTML, verificado no RS e em GO. Em GO a página do QR Code é uma casca, e a nota vem de uma segunda rota na mesma sessão. Leiaute desconhecido, nota cancelada ou denegada e SEFAZ fora do ar viram erro claro, sem inventar dados ([pesquisa 003](pesquisa/003_2026-12-09_leiautes_nfce_estados.md)).
+2. **SEFAZ.** O link é validado e a página é buscada no próprio servidor. O leitor entende o leiaute nacional do DANFE em HTML, verificado no RS e em GO. Em GO a página do QR Code é uma casca, e a nota vem de uma segunda rota na mesma sessão. Leiaute desconhecido, nota cancelada ou denegada e SEFAZ fora do ar viram erro claro, sem inventar dados ([pesquisa 003](../pesquisa/003_2026-12-09_leiautes_nfce_estados.md)).
 3. **Repetida.** Se a chave de 44 dígitos já está no banco, a SEFAZ não é consultada de novo.
 4. **Classificação.** Cada item passa pelo cache; só os novos vão para o modelo próprio. Abaixo do limite de certeza, o item vira "Não identificado" e não vai para o cache.
 5. **Indicadores e texto.** O `indicadores` calcula somas e percentuais; o texto só descreve esses números.
@@ -31,7 +31,7 @@ O diagnóstico pode chamar a IA externa e demorar, por isso roda em outra thread
 
 ## Modelo próprio de classificação
 
-Um modelo pequeno, treinado no projeto, classifica os itens sem chave e sem internet. A ordem é cache → modelo próprio → plano B por regras, e as regras só entram se o modelo não carregar. A IA externa não classifica itens. Dados de treino, limite de certeza, medição e como retreinar estão em [`MODELO_IA.md`](MODELO_IA.md).
+Um modelo pequeno, treinado no projeto, classifica os itens sem chave e sem internet. A ordem é cache → modelo próprio → plano B por regras, e as regras só entram se o modelo não carregar. A IA externa não classifica itens. Dados de treino, limite de certeza, medição e como retreinar estão em [`modelo_ia.md`](../guias/modelo_ia.md).
 
 ## Agente de terminal
 
@@ -46,7 +46,7 @@ Toda saída, inclusive de erro, é um schema Pydantic em JSON.
 
 ## Indicadores e feedback
 
-Decisões aprovadas em 2026-12-08 ([plano 005](plans/done/005_2026-12-08_feedback_monitoramento.md)); fontes na [pesquisa 002](pesquisa/002_referencias_feedback.md). As constantes ficam em `modules/indicadores/constantes.py`.
+Decisões aprovadas em 2026-12-08 ([plano 005](../planos/concluidos/005_2026-12-08_feedback_monitoramento.md)); fontes na [pesquisa 002](../pesquisa/002_2026-12-08_referencias_feedback.md). As constantes ficam em `modules/indicadores/constantes.py`.
 
 A base dos valores é a soma dos itens, não o valor pago: descontos e acréscimos ficam fora dos indicadores.
 
@@ -121,7 +121,7 @@ As notas sintéticas usam itens de notas reais, com mercados fictícios e datas 
 | Modelo próprio com n-gramas de caracteres e regressão logística (`scikit-learn`) | Pequeno e rápido no CPU, bom para textos curtos e abreviados da nota. |
 | Modelo salvo em JSON + NPZ, sem `pickle` | Não depende da versão do scikit-learn e não executa código ao ser lido. |
 | Open Food Facts mais listas próprias de granel e não alimentos | Única base aberta com grupo NOVA de produtos brasileiros; granel e não alimentos quase não existem nela. |
-| DESCMERC fora do treino (plano 006) | Diminuiu os erros de categoria, mas o ganho ficou abaixo de 1 ponto e o grupo NOVA piorou. O código saiu na Fase 5g; os números ficam no `MODELO_IA.md`. |
+| DESCMERC fora do treino (plano 006) | Diminuiu os erros de categoria, mas o ganho ficou abaixo de 1 ponto e o grupo NOVA piorou. O código saiu na Fase 5g; os números ficam no `modelo_ia.md`. |
 | Itens reais e anonimizados como conjunto de avaliação | Mede o modelo no texto real da NFC-e. |
 | Limite de certeza de maior saldo, com piso de 80% de acerto | Só o saldo podia cair abaixo de 80%; só o piso deixava 19% sem classificação. |
 | Abaixo do limite, "Não identificado", sem cair nas regras | Melhor admitir a dúvida do que um palpite. |

@@ -2,7 +2,7 @@
 
 **Fase do roadmap:** 3 — Feedback e monitoramento
 **Status:** Concluída (2026-12-08)
-**Plano:** [005](../plans/done/005_2026-12-08_feedback_monitoramento.md)
+**Plano:** [005](../planos/concluidos/005_2026-12-08_feedback_monitoramento.md)
 
 ## Pergunta
 

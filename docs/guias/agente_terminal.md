@@ -37,4 +37,4 @@ O `itens.json` é uma lista com os itens que o `revisar` mostrou. Use a `descric
 ]
 ```
 
-A saída é sempre JSON. A classificação do agente aparece no painel como "Agente" e vale para as próximas notas com o mesmo item. Peça ao agente para seguir a skill [`.agents/skills/operar-app-terminal/SKILL.md`](../.agents/skills/operar-app-terminal/SKILL.md).
+A saída é sempre JSON. A classificação do agente aparece no painel como "Agente" e vale para as próximas notas com o mesmo item. Peça ao agente para seguir a skill [`.agents/skills/operar-app-terminal/SKILL.md`](../../.agents/skills/operar-app-terminal/SKILL.md).
