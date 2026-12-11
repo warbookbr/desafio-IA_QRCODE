@@ -1,11 +1,11 @@
 # Plano: Mundo e interface, etapa 2a.2: a câmera de rua e casa, a grama e o pacote mais leve
 
-**Status:** Em andamento
+**Status:** Concluído (PR #43)
 **Frente:** Mundo e interface · **Etapa:** 2a.2 (segunda parte da 2a)
 
 ## Objetivo
 
-Dar ao jogador as duas vistas da [decisão 003](../../decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md) (seção G), ver a rua e ver a casa, com um botão e um atalho; trazer a tarefa provisória "Cortar a grama", que gasta energia e dá bem-estar; e arrumar a casa por dentro do projeto: o teste de navegador mais lento dividido em partes e o pacote do jogo sem a cena inteira do Modelar.
+Dar ao jogador as duas vistas da [decisão 003](../../../decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md) (seção G), ver a rua e ver a casa, com um botão e um atalho; trazer a tarefa provisória "Cortar a grama", que gasta energia e dá bem-estar; e arrumar a casa por dentro do projeto: o teste de navegador mais lento dividido em partes e o pacote do jogo sem a cena inteira do Modelar.
 
 ## Divisão do resto da 2a
 
@@ -44,8 +44,8 @@ O pedido para a 2a.2 tinha também a plaquinha "À venda" com a tela do conjunto
 
 ## Pronto quando
 
-- [ ] Cada critério de aceite tem teste.
-- [ ] Gates passando localmente e no CI.
+- [x] Cada critério de aceite tem teste.
+- [x] Gates passando localmente e no CI.
 
 ## Como cada critério é verificado
 
