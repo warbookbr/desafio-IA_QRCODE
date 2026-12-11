@@ -144,6 +144,21 @@ describe("critério 5: decisão 004", () => {
     expect(ler("docs/JOGO.md")).toMatch(/"Mercadinho da esquina"/);
   });
 
+  it("a raspadinha (seção P) fica para o Marco 2, com valor esperado negativo e os números do jogo", async () => {
+    const texto = ler(caminho);
+    const secao = texto.slice(texto.indexOf("## P. Raspadinha (Marco 2)"), texto.indexOf("## O que muda na decisão 003"));
+    for (const trecho of ["3 ou 4 vezes no ano", "Custa R$ 5", "valor esperado é negativo", "Recusar não tem penalidade", '"Não quero mais"', "fica no save", '"Raspadinhas: gastou R$ X, ganhou R$ Y"']) {
+      expect(secao, trecho).toContain(trecho);
+    }
+    const { default: bens } = await import("../../src/conteudo/dados/bens.json");
+    const lista = Array.isArray(bens) ? bens : bens.bens;
+    const colchao = lista.find((b) => b.id === "cama").niveis.find((n) => n.nivel === 2);
+    expect(colchao.precoCentavos).toBe(85000);
+    expect(5 * 48).toBe(240);
+    expect(secao).toContain("R$ 5 por semana dá R$ 240 no ano, quase um terço do colchão novo.");
+    expect(ler("src/conteudo/ROADMAP.md")).toMatch(/seção P \(Marco 2\): a raspadinha/);
+  });
+
   it("os anexos estão versionados e conferem com a decisão", () => {
     const csv = ler("docs/decisoes/004_anexos/roteiro_ano1.csv").trim().split("\n").slice(1);
     expect(csv).toHaveLength(48);

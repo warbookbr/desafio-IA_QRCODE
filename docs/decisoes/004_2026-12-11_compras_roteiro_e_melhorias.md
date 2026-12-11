@@ -131,6 +131,20 @@ As regras do dinheiro (juros do cartão, teto de encargos, reserva e o rendiment
 
 **Decisão.** O contrato continua na versão 1. O resultado das compras continua com o gasto em centavos, `variacaoSaude` e `coberturaDaCesta`. Cada item ganha três campos opcionais: `semana` (1 a 4), `perecivel` (sim ou não) e `praticidade` (1 a 3: 1 é cozinhar do zero, 3 é pronto). `coberturaDaCesta` passa a ser as semanas com comida comprada divididas por 4. A ida ao mercadão é o `custoDeEntrada` do registro, em energia e dinheiro; ir comprando no mercadinho não tem custo de entrada.
 
+## P. Raspadinha (Marco 2)
+
+**Contexto.** Aprovada pela autora na revisão do PR #25: um evento raro que ensina, sem sermão, que o jogo de azar tem valor esperado negativo.
+
+**Decisão.**
+- É um evento raro, 3 ou 4 vezes no ano, em semanas fixas do roteiro do ano 1. O jogador não consegue procurar por ele.
+- Custa R$ 5. Quase sempre não paga nada ou paga menos que o preço; às vezes sai um prêmio pequeno. O valor esperado é negativo, e a tabela de prêmios é dado do conteúdo, com origem.
+- Comprar dá um pouco de bem-estar e tira dinheiro. Recusar não tem penalidade. O prêmio aparece sem animação chamativa.
+- Botões: "Comprar (R$ 5)", "Agora não" e "Não quero mais". "Não quero mais" faz a raspadinha nunca mais aparecer, e a escolha fica no save.
+- Na primeira vez, uma dica curta, com os números do jogo (48 semanas no ano e o colchão de casal novo, nível 2 da cama em `bens.json`, a R$ 850): "Dica: quase sempre a raspadinha não paga o que custa. R$ 5 por semana dá R$ 240 no ano, quase um terço do colchão novo." O exemplo pedido citava a cama nova, mas R$ 240 não compra nenhum nível de cama no catálogo (o mais barato é a cama velha, R$ 350); por isso o texto usa o colchão.
+- No resumo do fim do ano: "Raspadinhas: gastou R$ X, ganhou R$ Y".
+
+**Consequências.** Fica para o Marco 2, com os eventos em balão. O núcleo guarda o gasto, o prêmio e a recusa definitiva no save; o conteúdo traz o preço, a tabela de prêmios e as semanas no roteiro; o mundo mostra o balão e a dica.
+
 ## O que muda na decisão 003
 
 | Na decisão 003 | Agora |
