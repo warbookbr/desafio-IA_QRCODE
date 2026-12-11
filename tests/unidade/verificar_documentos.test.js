@@ -27,15 +27,15 @@ const micro = (status) =>
   "\n**Pronta quando:** sempre.\n";
 
 const macro = (progresso) =>
-  "# Roadmap macro\n\n| Frente | O que entrega | Depende de | Progresso | Roadmap micro |\n|---|---|---|---|---|\n" +
-  "| Base | Tudo | — | Concluída | [plano](plans/done/001.md) |\n" +
+  "# Roadmap macro\n\n## Frentes\n\n| Frente | O que entrega | Depende de | Progresso | Roadmap micro |\n|---|---|---|---|---|\n" +
+  "| Base | Tudo | — | 1 de 1 etapas | [plano](plans/done/001.md) |\n" +
   `| Teste | Algo | — | ${progresso} | [\`docs/frentes/teste.md\`](frentes/teste.md) |\n`;
 
 beforeEach(() => {
   raiz = mkdtempSync(join(tmpdir(), "documentos-"));
   execFileSync("git", ["init", "-q"], { cwd: raiz });
   escrever("README.md", "# Projeto\n\nVeja [o roteiro](docs/ROADMAP.md#frentes), [a pasta docs](docs/) e [o site](https://exemplo.com.br/x.md).\n");
-  escrever("docs/plans/done/001.md", "# Plano\n\n[Voltar](../../ROADMAP.md)\n");
+  escrever("docs/plans/done/001.md", "# Plano\n\n**Status:** Concluído em 2026-12-10\n\n[Voltar](../../ROADMAP.md)\n");
   escrever("docs/ROADMAP.md", macro("1 de 3 etapas"));
   escrever("docs/frentes/teste.md", micro(["Concluída", "Em andamento", "A fazer"]));
 });
@@ -71,6 +71,41 @@ describe("links relativos", () => {
     expect(verificarLinks(raiz)).toEqual([]);
   });
 
+  it("ignora notas de rodapé, código por recuo e comentários HTML", () => {
+    escrever(
+      "docs/rodape.md",
+      "# Rodapé\n\nTexto com nota[^1].\n\n    [recuado](nao-existe.md)\n\n<!-- [comentado](sumiu.md)\n[outro](sumiu2.md) -->\n\n[^1]: Fonte: [o roteiro](ROADMAP.md).\n",
+    );
+    expect(verificarLinks(raiz)).toEqual([]);
+  });
+
+  it("o recuo dentro de lista continua sendo texto, e o link é conferido", () => {
+    escrever("docs/lista.md", "# Lista\n\n- item\n\n    [continuação](sumiu.md)\n");
+    expect(verificarLinks(raiz).map((p) => p.mensagem).join("\n")).toMatch(/lista\.md:5: .*sumiu\.md/);
+  });
+
+  it("aceita caminho com parênteses e pega título com aspas simples, entre parênteses e <a href>", () => {
+    escrever("docs/foto (1).md", "# Foto\n");
+    escrever(
+      "docs/titulos.md",
+      "[foto](foto (1).md)\n[a](sumiu-a.md 'título')\n[b](sumiu-b.md (título))\n<a href=\"sumiu-c.md\">c</a>\n<a href='foto (1).md'>d</a>\n",
+    );
+    const mensagens = verificarLinks(raiz).map((p) => p.mensagem);
+    expect(mensagens).toHaveLength(3);
+    expect(mensagens.join("\n")).toMatch(/titulos\.md:2: .*sumiu-a\.md/);
+    expect(mensagens.join("\n")).toMatch(/titulos\.md:3: .*sumiu-b\.md/);
+    expect(mensagens.join("\n")).toMatch(/titulos\.md:4: .*sumiu-c\.md/);
+  });
+
+  it("acusa o link para arquivo que existe no disco, mas fica fora do git", () => {
+    escrever(".gitignore", "local/\n");
+    escrever("local/rascunho.md", "# Rascunho\n");
+    escrever("docs/aponta.md", "[rascunho](../local/rascunho.md) e [pasta](../local/)\n");
+    const mensagens = verificarLinks(raiz).map((p) => p.mensagem);
+    expect(mensagens).toHaveLength(2);
+    expect(mensagens[0]).toMatch(/fora do git/);
+  });
+
   it("aceita caminho com espaço codificado", () => {
     escrever("docs/com espaco.md", "# Com espaço\n");
     escrever("docs/aponta.md", "[outro](com%20espaco.md)\n");
@@ -88,7 +123,7 @@ describe("contagem de etapas do roadmap macro", () => {
     escrever("docs/ROADMAP.md", macro("2 de 3 etapas"));
     const problemas = verificarRoadmap(raiz);
     expect(problemas).toHaveLength(1);
-    expect(problemas[0].mensagem).toMatch(/docs\/ROADMAP\.md:6: .*Teste.*2 de 3.*1 concluída/);
+    expect(problemas[0].mensagem).toMatch(/docs\/ROADMAP\.md:8: .*Teste.*2 de 3.*1 concluída/);
   });
 
   it("acusa o total de etapas errado", () => {
@@ -102,6 +137,27 @@ describe("contagem de etapas do roadmap macro", () => {
     const mensagens = verificarRoadmap(raiz).map((p) => p.mensagem).join("\n");
     expect(mensagens).toMatch(/Outra.*sem link para o roadmap micro/);
     expect(mensagens).toMatch(/Teste.*sem tabela de etapas/);
+  });
+});
+
+describe("toda frente do roadmap macro diz \"X de Y etapas\"", () => {
+  const comProgresso = (progresso) => `${macro("1 de 3 etapas")}| Outra | Algo | — | ${progresso} | [\`teste\`](frentes/teste.md) |\n`;
+
+  it("aceita \"1 de 3 etapas\" e o plano concluído como 1 de 1", () => {
+    expect(verificarRoadmap(raiz)).toEqual([]);
+  });
+
+  for (const progresso of ["5 de 8", "5/8 etapas", "Em andamento", "Concluída"]) {
+    it(`acusa "${progresso}"`, () => {
+      escrever("docs/ROADMAP.md", comProgresso(progresso));
+      const mensagens = verificarRoadmap(raiz).map((p) => p.mensagem).join("\n");
+      expect(mensagens).toMatch(new RegExp(`docs/ROADMAP\\.md:9: Outra: .*"X de Y etapas"`));
+    });
+  }
+
+  it("acusa o plano que não está concluído", () => {
+    escrever("docs/plans/done/001.md", "# Plano\n\n**Status:** Em andamento\n");
+    expect(verificarRoadmap(raiz).map((p) => p.mensagem).join("\n")).toMatch(/Base: diz "1 de 1 etapas", mas .*0 concluída/);
   });
 });
 
