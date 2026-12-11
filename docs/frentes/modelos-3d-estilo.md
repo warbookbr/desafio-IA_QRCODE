@@ -14,6 +14,15 @@ Para quem vai pedir uma peça ao [nos-modelar](https://github.com/warbookbr/nos-
 - **Âncoras:** nós vazios `ancora-<uso>` ou `ancora-<uso>-<n>` (casa: `ancora-geladeira`, `ancora-sofa`, `ancora-porta-entrada`, `ancora-janela-1`, `ancora-telhado`...; fachada: `ancora-janela-3`). O jogo põe móveis, portas e janelas por elas, com o giro delas.
 - **Sem marcas, logotipos ou textos legíveis.**
 
+## Exceção de transparência
+
+A [decisão 003](../decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md) (parte F) permite transparência só na tela de sombreamento e no plástico da estufa, e deixa para esta frente a exceção no guia e no gate. Fica assim:
+
+- Só dois materiais podem ser translúcidos: `tela-sombreamento` (`#111111`, opacidade 0,55), na horta n2 (5 por 3,5 m), e `plastico-estufa` (`#EDEFEA`, opacidade 0,6), na horta n3 (8 por 5 m). São entradas da paleta, com a cor própria; a tela é descrita pelo tipo, sem nome de marca.
+- No GLB: `alphaMode` `BLEND`, o alfa no `baseColorFactor` (menor que 1) e `doubleSided`.
+- O gate (`npm run verificar:modelos`, lista em `transparentes` de `src/compartilhado/visual/orcamento.json`) reprova alfa menor que 1 ou `alphaMode` diferente de `OPAQUE` em qualquer outro material, `MASK` nesses dois, e esses dois opacos ou com a cor de outra entrada.
+- No jogo (`src/compartilhado/visual/cena/carregar_modelo.js`): transparentes, sem escrever profundidade, dos dois lados, desenhados depois dos opacos e sem projetar sombra.
+
 ## Paleta v2
 
 São 36 cores, 34 opacas e as duas translúcidas das hortas. Fonte única: `src/compartilhado/visual/paleta.json` (o mesmo conteúdo de `tools/fixtures/jogo/paleta-v2.json` do nos-modelar, com a tela já no nome `tela-sombreamento`, sem marca), lida pelo jogo (`src/mundo/regras/paleta.js`, `src/compartilhado/visual/regras/cores.js`) e pelo gate. Cores em sRGB; no GLB elas vão em linear (`baseColorFactor`), e o gate aceita uma diferença de até 2 em 255 por canal, da conversão.
