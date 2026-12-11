@@ -72,13 +72,16 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `tools/verificar_peso.mjs` | Peso do código do build (sem `modelos/`) contra o limite |
 | `tools/licencas.mjs` | Gera e confere os avisos de licença, inclusive dos ativos copiados (`public/modelos/terceiros.json`) |
 | `tools/inspecionar.mjs` | Harness: abre o jogo sem tela, screenshots, erros |
+| `tools/foto.mjs` | Foto do jogo numa vista, tamanho e estado (`npm run foto`): sobe o Vite, salva o PNG em `fotos/`, lista erros e elementos cortados; guia na seção [Fotografar o jogo](docs/frentes/evals.md#fotografar-o-jogo) |
+| `tools/foto_regras.mjs` | Regras puras da foto: leitura dos argumentos e elementos cortados pela borda |
 | `tools/hook_lint.mjs` | Hook do Claude Code: lint do arquivo editado |
 | `tests/unidade/` | Testes das ferramentas, dos gates e da estrutura (os dos módulos ficam em `src/<módulo>/testes/`) |
-| `tests/navegador/` | Testes lentos, com Chromium (o harness de inspeção) |
+| `tests/navegador/` | Testes lentos, com Chromium (o harness de inspeção e a foto) |
 | `tools/evals.mjs` | Executor dos evals: roda todo `src/**/robos/eval.js`, grava a rodada no histórico, gera o relatório e confere os limites (`npm run evals`, `npm run evals:relatorio`; `--conferir` nos gates) |
 | `evals/` | Histórico dos evals (`historico.jsonl`, uma rodada por linha) e o relatório gerado (`RELATORIO.md`) |
 | `.githooks/pre-commit` | Gate rápido antes de cada commit |
 | `.claude/settings.json` | Hook do Claude Code |
+| `.claude/skills/` | Skills dos agentes: `fotografar-jogo` (quando e como usar `npm run foto`) |
 | `.github/workflows/gates.yml`, `.github/workflows/pages.yml` | CI: gates e publicação no Pages |
-| `.gitattributes`, `.gitignore` | Fim de linha e arquivos fora do git |
+| `.gitattributes`, `.gitignore` | Fim de linha e arquivos fora do git (inclusive `fotos/`) |
 | `LICENSE` | Licença MIT |

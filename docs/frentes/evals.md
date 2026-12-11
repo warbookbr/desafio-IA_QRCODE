@@ -12,3 +12,21 @@ Os robôs jogadores de cada minijogo e do mês ficam nos próprios módulos. Est
 **Histórico dos evals:** `npm run evals` grava uma rodada em `evals/historico.jsonl` e regenera `evals/RELATORIO.md`. Só o orquestrador roda, na branch `jogo`, depois de cada merge (`evals/` é ponto quente); as branches de frente só conferem, com `node tools/evals.mjs --conferir`, dentro de `npm run gates`. Um módulo entra com um `src/<módulo>/robos/eval.js` que exporta `avaliar({ semente })` (formato no plano da etapa 1).
 
 **Pronta quando:** um agente novo, sem esta conversa, faz as tarefas de manutenção e os evals confirmam que nada quebrou.
+
+## Fotografar o jogo
+
+Para ver o jogo sem escrever script avulso (plano: [ferramenta de foto](planos/2026-12-11_ferramenta-de-foto.md); skill: `.claude/skills/fotografar-jogo/SKILL.md`):
+
+```
+npm run foto -- <vista> <tamanho> [estado] [--terreno n1] [--saida pasta]
+```
+
+| Argumento | Valores |
+|---|---|
+| vista | `rua` (enquadramento inicial), `casa` (câmera perto, sem telhado) ou `movel:<id>` (balão do móvel aberto: `geladeira`, `fogao`, `mesa`, `sofa`, `cama`) |
+| tamanho | `celular` (390x844) ou `computador` (1280x800) |
+| estado | `abertura` (padrão: como o jogo abre, semana 2 do mês 1), `inicio-do-mes` (semana 1 do mês 2, depois do balanço) ou `semana-3`; `rancho` ainda não existe e falha dizendo isso |
+| `--terreno` | `n1`; `n2` e `n3` ainda não existem no jogo e falham dizendo isso |
+| `--saida` | Pasta do PNG; padrão `fotos/`, fora do git |
+
+O comando sobe o Vite em modo de desenvolvimento, joga pela interface até o estado (avança a semana, escolhe a primeira saída do urgente, fecha o balanço), salva o PNG (`<vista>_<tamanho>_<estado>_n<terreno>.png`), imprime o caminho, os erros de console e de página e os elementos da interface cortados pela borda da tela, e encerra o servidor. Código de saída: 0 sem erro de página; 1 com erro de página ou se o jogo não abrir em 3D; 2 para argumento inválido ou o que o jogo ainda não tem. Precisa do Chromium (`/opt/pw-browsers/chromium`, `CHROMIUM_CAMINHO` ou o do Playwright).
