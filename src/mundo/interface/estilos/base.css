@@ -174,7 +174,8 @@ html.tela-mundo #jogo canvas { cursor: grab; touch-action: none; }
   box-shadow: var(--sombra-1);
   cursor: pointer;
   pointer-events: auto;
-  animation: pular 1.6s ease-in-out infinite;
+  /* Pula três vezes e para: chama a atenção sem ficar se mexendo para sempre. */
+  animation: pular 1.6s ease-in-out 3;
 }
 
 /* Aviso curto depois de uma escolha. */

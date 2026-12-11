@@ -23,6 +23,7 @@ import {
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { CAMPO_VERTICAL, aproximar, centralizar, criarCamera, interiorVisivel, passo, posicaoDaCamera, projetarNaTela, reajustar, viajar } from "../regras/camera.js";
+import { pulso } from "../regras/destaque.js";
 import { ENCAIXES, encaixePorId } from "../regras/encaixes.js";
 import { ALVOS_DE_MATERIAL, objetoDoAlvo, objetoPorId } from "../regras/objetos.js";
 import { cor } from "../regras/paleta.js";
@@ -124,8 +125,11 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   let foco = null;
   let focoAlvo = null;
   let destruido = false;
+  // Contadores lidos pelos testes: quadros desenhados e quadros com o telhado no meio da troca.
+  let quadrosDesenhados = 0;
+  let quadrosDeTransicao = 0;
   let viagem = null;
-  let tempo = 0;
+  let inicioDoPulso = 0;
   let modelos = null;
   let niveisAtuais = {};
 
@@ -223,6 +227,11 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
 
   function destacar(objetoId, alvo = null) {
     limparDestaque();
+    // Um objeto novo em foco pulsa de novo; o mesmo, depois de remontar, não.
+    if (objetoId !== foco) {
+      inicioDoPulso = performance.now();
+      pulsoParado = false;
+    }
     foco = objetoId;
     focoAlvo = alvo;
     sujo = true;
@@ -236,7 +245,7 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
         const original = malha.material;
         const brilho = original.clone();
         brilho.emissive = new Color(cor("amarelo"));
-        brilho.emissiveIntensity = 0.22;
+        brilho.emissiveIntensity = pulso(pulsoParado ? Infinity : performance.now() - inicioDoPulso).intensidade;
         malha.material = brilho;
         destacados.push({ malha, original });
       });
@@ -250,13 +259,16 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
     }
   }
 
-  function pulsar(dt) {
-    if (!foco || reduzido()) return false;
-    tempo += dt;
-    const intensidade = 0.16 + 0.1 * (0.5 + 0.5 * Math.sin(tempo / 260));
+  // O pulso dura poucos ciclos (regras/destaque.js); depois fica parado e o mundo não redesenha.
+  let pulsoParado = true;
+  // Conta pelo relógio (não pelos quadros): num aparelho lento, o pulso dura o mesmo tanto.
+  function pulsar(agora) {
+    if (!foco || pulsoParado) return false;
+    const { intensidade, opacidadeAnel, acabou } = pulso(agora - inicioDoPulso, { reduzido: reduzido() });
     for (const { malha } of destacados) malha.material.emissiveIntensity = intensidade;
-    anel.material.opacity = 0.55 + 0.3 * (0.5 + 0.5 * Math.sin(tempo / 260));
-    return destacados.length > 0;
+    anel.material.opacity = opacidadeAnel;
+    pulsoParado = acabou;
+    return true;
   }
 
   async function remontar(id, nivel) {
@@ -324,10 +336,12 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
       aplicarTelhado();
       sujo = true;
     }
-    if (pulsar(dt)) sujo = true;
+    if (pulsar(agora)) sujo = true;
+    if (opacidadeTelhado > 0 && opacidadeTelhado < 1) quadrosDeTransicao += 1;
     if (sujo || mudouVista) {
       aplicarCamera();
       renderizador.render(cena, camera3d);
+      quadrosDesenhados += 1;
       sujo = false;
       mudouVista = true;
     }
@@ -395,6 +409,8 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
       interiorPedido = sim;
     },
     opacidadeDoTelhado: () => opacidadeTelhado,
+    /** Quantos quadros foram desenhados e quantos tiveram o telhado no meio da troca (para os testes). */
+    quadros: () => ({ desenhados: quadrosDesenhados, transicao: quadrosDeTransicao }),
     /** Onde está o anel do destaque (para os testes). */
     anel: () => ({ x: anel.position.x, z: anel.position.z, visivel: anel.visible }),
     definirNiveis,

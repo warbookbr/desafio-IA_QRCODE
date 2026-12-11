@@ -103,10 +103,17 @@ export function ligarControles(elemento, mundo, { reduzido, aoTocar, pausado, fo
     { passive: false },
   );
 
+  // Cursor de mão sobre objetos: um raio por quadro, no máximo, e não a cada movimento do mouse.
+  let sobre = null;
+  let quadroPedido = 0;
   ouvir(elemento, "pointermove", (evento) => {
-    if (ponteiros.size > 0) return;
-    const { x, y } = local(evento);
-    elemento.style.cursor = !pausado() && mundo.tocar(x, y)?.objeto ? "pointer" : "grab";
+    if (ponteiros.size > 0 || evento.pointerType === "touch") return;
+    sobre = local(evento);
+    if (quadroPedido) return;
+    quadroPedido = requestAnimationFrame(() => {
+      quadroPedido = 0;
+      elemento.style.cursor = !pausado() && mundo.tocar(sobre.x, sobre.y)?.objeto ? "pointer" : "grab";
+    });
   });
 
   // Teclado: setas movem e +/- aproximam, só com o foco no mundo.
@@ -128,6 +135,7 @@ export function ligarControles(elemento, mundo, { reduzido, aoTocar, pausado, fo
   return {
     pontoNoChao: (ponto) => pontoNoChao(mundo.obterCamera(), ponto, mundo.tela()),
     desligar() {
+      cancelAnimationFrame(quadroPedido);
       for (const tirar of ouvintes.splice(0)) tirar();
     },
   };

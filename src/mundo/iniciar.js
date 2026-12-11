@@ -274,6 +274,7 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     telhado: () => mundo?.opacidadeDoTelhado() ?? null,
     fonte: (id) => mundo?.fonteDe(id) ?? null,
     anel: () => mundo?.anel() ?? null,
+    quadros: () => mundo?.quadros() ?? null,
   };
 
   if (mundo) {

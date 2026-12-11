@@ -300,18 +300,47 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await fechar();
   });
 
-  it("com movimento reduzido, a câmera para ao soltar e o telhado troca na hora", async () => {
-    const { pagina, fechar } = await abrir(ambiente, 1280, 720, { reducedMotion: "reduce" });
+  it.each([
+    ["reduce", 0],
+    ["no-preference", 1],
+  ])("movimento %s: no reduzido a câmera para ao soltar e o telhado troca sem meio-termo; sem ele, passa pelo meio", async (preferencia, comTransicao) => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720, { reducedMotion: preferencia });
     await pagina.mouse.move(900, 500);
     await pagina.mouse.down();
     await pagina.mouse.move(700, 500, { steps: 3 });
     await pagina.mouse.up();
-    const camera = await pagina.evaluate(() => window.__mundo.camera());
-    expect(camera.velocidade).toEqual([0, 0]);
+    // No reduzido, a inércia é zero ao soltar (sem ele, depende do ritmo do arraste).
+    if (!comTransicao) expect((await pagina.evaluate(() => window.__mundo.camera())).velocidade).toEqual([0, 0]);
+    const antes = await pagina.evaluate(() => window.__mundo.quadros().transicao);
     await pagina.mouse.move(640, 400);
     for (let i = 0; i < 8; i++) await pagina.mouse.wheel(0, 120);
-    await pagina.waitForTimeout(120);
-    expect(await pagina.evaluate(() => window.__mundo.telhado())).toBe(1);
+    await pagina.waitForFunction(() => window.__mundo.telhado() === 1);
+    const quadrosNoMeio = (await pagina.evaluate(() => window.__mundo.quadros().transicao)) - antes;
+    if (comTransicao) expect(quadrosNoMeio).toBeGreaterThan(0);
+    else expect(quadrosNoMeio).toBe(0);
+    await fechar();
+  });
+
+  it("parado, o mundo não redesenha: o pulso do destaque para depois de poucos ciclos", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    await pagina.locator('.alvo-objeto[data-objeto="geladeira"]').focus();
+    const quadros = () => pagina.evaluate(() => window.__mundo.quadros().desenhados);
+    // Pulsando, desenha (o Chromium sem placa desenha poucos quadros por segundo).
+    const a = await quadros();
+    await pagina.waitForTimeout(1000);
+    expect((await quadros()) - a).toBeGreaterThan(1);
+    await pagina.waitForTimeout(5000);
+    const b = await quadros();
+    await pagina.waitForTimeout(1500);
+    expect((await quadros()) - b).toBe(0);
+    await fechar();
+  });
+
+  it("o \"!\" do lembrete pula poucas vezes e o main se chama Casa em Dia", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    expect(await pagina.locator("main#jogo").getAttribute("aria-label")).toBe("Casa em Dia");
+    const repeticoes = await pagina.locator(".marcador").first().evaluate((m) => getComputedStyle(m).animationIterationCount);
+    expect(Number(repeticoes)).toBeLessThanOrEqual(3);
     await fechar();
   });
 });
