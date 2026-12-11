@@ -1,6 +1,8 @@
 // Entrada do mundo: monta a interface por cima do mundo (ou da planta 2D, sem
-// WebGL), guarda o estado da tela (regras/tela.js) e liga tudo: toque, teclado,
-// câmera, balões, menu, lembretes, urgente e balanço. Os GLB da lista dos
+// WebGL), guarda o estado da tela (regras/tela.js, com a partida do núcleo) e
+// liga tudo: toque, teclado, câmera, balões, menu, lembretes, cofrinho, tela
+// inicial, rancho, resumo da semana e balanço. A partida é salva no
+// localStorage a cada ação (save v2, só o registro de ações). Os GLB da lista dos
 // modelos (dados/modelos.json, no código: o manifesto não é baixado) entram
 // depois, sem segurar a tela.
 import "./interface/estilos/base.css";
@@ -8,6 +10,8 @@ import "./interface/estilos/barra.css";
 import "./interface/estilos/balao.css";
 import "./interface/estilos/dialogos.css";
 import "./interface/estilos/planta.css";
+import "./interface/estilos/partida.css";
+import { CHAVE_DA_PARTIDA, chavesAntigasDaPartida, gravarPartida, lerPartida } from "../nucleo/regras/progresso_da_partida.js";
 import { arrastar } from "./regras/camera.js";
 import { encaixePorId, MODELOS_DO_JOGO } from "./regras/encaixes.js";
 import { objetoPorId, pontoDoBalao } from "./regras/objetos.js";
@@ -19,9 +23,10 @@ import { montarDialogos } from "./interface/dialogos.js";
 import { el } from "./interface/dom.js";
 import { carregarFontes } from "./interface/fontes.js";
 import { icone } from "./interface/icones.js";
-import { montarLembretes, montarMenu } from "./interface/menu.js";
+import { montarCofrinho, montarLembretes, montarMenu } from "./interface/menu.js";
 import { montarObjetos } from "./interface/objetos.js";
 import { montarPlanta } from "./interface/planta.js";
+import { montarRancho } from "./interface/rancho.js";
 
 // Distância mínima da borda (px) para um objeto focado pelo teclado contar como visível.
 const MARGEM_DO_FOCO = 24;
@@ -45,6 +50,34 @@ function retanguloDoEncaixe(mundo, encaixe) {
   return { x: Math.min(...xs), y: Math.min(...ys), largura: Math.max(...xs) - Math.min(...xs), altura: Math.max(...ys) - Math.min(...ys) };
 }
 
+/** O save do navegador: lê (e apaga o que não serve) e grava; sem localStorage, o jogo segue sem salvar. */
+function armazenamento() {
+  const local = (() => {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  })();
+  return {
+    ler() {
+      if (!local) return { partida: null, aviso: null };
+      const chaves = Array.from({ length: local.length }, (_, i) => local.key(i));
+      const lido = lerPartida({ texto: local.getItem(CHAVE_DA_PARTIDA), chavesAntigas: chavesAntigasDaPartida(chaves) }, tela.ROTEIRO);
+      for (const chave of lido.apagar) local.removeItem(chave);
+      return lido;
+    },
+    gravar(partida) {
+      try {
+        if (partida) local?.setItem(CHAVE_DA_PARTIDA, gravarPartida(partida));
+        else local?.removeItem(CHAVE_DA_PARTIDA);
+      } catch (erro) {
+        console.warn("Mundo: não deu para salvar a partida neste navegador.", erro);
+      }
+    },
+  };
+}
+
 /**
  * Monta o jogo em `container`. `criarMundo` (sem WebGL 2, null) cria o mundo
  * 3D; se ele falhar, vale a planta. `montarSom(slot)` põe o botão de som na
@@ -59,7 +92,10 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
   const camada = el("div", { class: "interface" });
   document.body.append(camada);
 
-  let estado = tela.criarEstadoInicial();
+  const save = armazenamento();
+  const salvo = save.ler();
+  let estado = tela.criarEstadoInicial(salvo.partida);
+  if (salvo.aviso) estado = Object.freeze({ ...estado, aviso: salvo.aviso });
   let voltarFoco = null;
   /** Aplica uma ação; devolve true se o estado mudou. */
   const despachar = (acao, ...args) => {
@@ -69,11 +105,18 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     estado = novo;
     // O urgente prende o foco; quem pediu antes (menu, balão) não recebe o foco de volta.
     if (estado.urgente && !anterior.urgente) voltarFoco = null;
+    if (estado.partida !== anterior.partida) save.gravar(estado.partida);
+    // A partida começou: a barra ganhou a régua da meta e o enquadramento mede de novo.
+    if (anterior.partida === null && estado.partida) requestAnimationFrame(() => mundo?.reenquadrar());
     atualizar(anterior);
     return true;
   };
 
-  const barra = montarBarra(camada, { aoMenu: () => abrirComFoco(tela.alternarMenu, barra.botaoMenu), aoLembretes: () => abrirComFoco(tela.alternarLembretes, barra.botaoLembretes) });
+  const barra = montarBarra(camada, {
+    aoMenu: () => abrirComFoco(tela.alternarMenu, barra.botaoMenu),
+    aoLembretes: () => abrirComFoco(tela.alternarLembretes, barra.botaoLembretes),
+    aoCofrinho: () => abrirComFoco(tela.alternarCofrinho, barra.chipDinheiro),
+  });
   montarSom(barra.slotSom);
 
   function abrirComFoco(acao, origem, ...args) {
@@ -193,7 +236,7 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
       fechar: () => fecharComFoco(tela.fecharBalao),
       descerMundo: (px) => mundo?.definirCamera(arrastar(mundo.obterCamera(), 0, px, mundo.tela())),
       melhorarEste: (id, alvo) => despachar(tela.melhorarEste, id, alvo),
-      melhorarTodos: (id) => despachar(tela.melhorarTodos, id),
+      melhorarConjunto: (id) => despachar(tela.melhorarConjunto, id),
       escolher: (id, i) => fecharComFoco(tela.escolherNoBalao, id, i),
     },
   });
@@ -202,10 +245,18 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     aoVer: (l) => despachar(tela.abrirBalao, l.objeto),
     aoFechar: () => fecharComFoco(tela.alternarLembretes),
   });
+  const cofrinho = montarCofrinho(camada, {
+    aoGuardar: (valorCentavos) => despachar(tela.jogarAcao, { tipo: "guardar", valorCentavos }),
+    aoTirar: (valorCentavos) => despachar(tela.jogarAcao, { tipo: "tirar", valorCentavos }),
+    aoFechar: () => fecharComFoco(tela.alternarCofrinho),
+  });
   const dialogos = montarDialogos(camada, {
+    aoComecar: (dificuldade) => fecharComFoco(tela.comecarPartida, { semente: Math.floor(Math.random() * 2 ** 31), dificuldade }),
     aoEscolherUrgente: (i) => fecharComFoco(tela.escolherUrgente, i),
+    aoFecharResumo: () => fecharComFoco(tela.fecharResumo),
     aoFecharCartao: () => fecharComFoco(tela.fecharCartao),
   });
+  const rancho = montarRancho(camada, { aoJogar: (acao) => despachar(tela.jogarAcao, acao) });
   const avisoRapido = el("p", { class: "aviso-rapido", role: "status", "aria-live": "polite" });
   camada.append(avisoRapido);
 
@@ -233,10 +284,15 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     planta?.atualizar(estado);
     menu.atualizar(estado);
     lembretes.atualizar(estado);
+    cofrinho.atualizar(estado);
     dialogos.atualizar(estado);
+    rancho.atualizar(estado);
     balao.atualizar(estado);
     avancar.disabled = tela.pausado(estado);
-    avancarDetalhe.textContent = estado.semana >= 4 ? "Fechar o mês" : `Para a semana ${estado.semana + 1}`;
+    avancarDetalhe.textContent = estado.etapa === "rancho" ? "Antes, as compras do mês" : estado.semana >= 4 ? "Fechar o mês" : `Para a semana ${estado.semana + 1}`;
+    // O rancho terminou (ou fechou) com o foco dentro dele: o foco vai para o botão de avançar.
+    if (anterior?.rancho && !estado.rancho && !tela.pausado(estado)) avancar.focus({ preventScroll: true });
+    if (estado.erro && estado.erro !== anterior?.erro) estado = Object.freeze({ ...estado, aviso: estado.erro });
     document.documentElement.dataset.pausado = String(tela.pausado(estado));
     if (estado.aviso !== anterior?.aviso) {
       avisoRapido.textContent = estado.aviso ?? "";
@@ -265,6 +321,14 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
   // build de produção (npm run dev, ou o build em modo "teste" dos testes).
   if (import.meta.env.MODE !== "production") window.__mundo = {
     estado: () => estado,
+    /** Joga uma ação na partida, como a interface: devolve { ok, erro }. */
+    jogar: (acao) => {
+      const antes = estado.partida;
+      despachar(tela.jogarAcao, acao);
+      return { ok: estado.partida !== antes, erro: estado.partida !== antes ? null : estado.erro };
+    },
+    /** Começa a partida na normal com a semente dada (sai da tela inicial). */
+    comecar: (semente = 1) => despachar(tela.comecarPartida, { semente }),
     camera: () => mundo?.obterCamera() ?? null,
     // Põe a câmera num ponto dado (capturas lado a lado com as pranchas do Modelar).
     definirCamera: (alvo, distancia) => mundo?.definirCamera({ ...mundo.obterCamera(), alvo, distancia, velocidade: [0, 0] }),

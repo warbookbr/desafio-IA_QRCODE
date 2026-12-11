@@ -102,10 +102,10 @@ describe("npm run foto", () => {
     expect(texto).toMatch(/passou do limite total de 2 s na etapa "[^"]+"/);
   }, 180_000);
 
-  it("recusa o rancho, que o jogo ainda não tem, com código 2 e sem foto", async () => {
-    const { codigo, texto } = await rodar(["rua", "celular", "rancho"]);
+  it("recusa o terreno n2, que o jogo ainda não tem, com código 2 e sem foto", async () => {
+    const { codigo, texto } = await rodar(["rua", "celular", "--terreno", "n2"]);
     expect(codigo).toBe(2);
     expect(texto).toMatch(/ainda não existe no jogo/);
-    expect(existsSync(join(saida, "rua_celular_rancho_n1.png"))).toBe(false);
+    expect(existsSync(join(saida, "rua_celular_abertura_n2.png"))).toBe(false);
   });
 });

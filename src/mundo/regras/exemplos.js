@@ -1,16 +1,7 @@
-// Dados de exemplo fixos da etapa 1 (as regras de verdade entram na etapa 2,
-// ligadas ao núcleo). Dinheiro em centavos inteiros. Puro.
-
-export const MEDIDORES_INICIAIS = Object.freeze({
-  dinheiro: 324000,
-  saude: 72,
-  energia: 80,
-  bemEstar: 65,
-  reserva: 30000,
-});
-
-export const INICIO = Object.freeze({ mes: 1, semana: 2 });
-export const SEMANAS_POR_MES = 4;
+// Textos dos balões e dados de exemplo que a partida ainda não traz (os
+// eventos chegam na etapa 2b). Os números do jogo vêm da partida do núcleo e
+// os preços, de bens.json (precos.js); os preços daqui só valem para objeto
+// sem bem no catálogo. Dinheiro em centavos inteiros. Puro.
 
 /**
  * Melhorias por objeto: o nome de cada nível (1 a 3), o preço de exemplo de
@@ -71,7 +62,7 @@ export const MELHORIAS = Object.freeze({
 
 /** Balões dos objetos sem nível: título, texto e escolhas (até três). */
 export const BALOES = Object.freeze({
-  portao: { titulo: "Sair de casa", texto: "Para onde a família vai esta semana?", escolhas: ["Mercado", "Feira", "Trabalho extra"] },
+  portao: { titulo: "Sair de casa", texto: "As compras do mês são no Mercadão: uma ida com a lista, no começo do mês.", escolhas: ["Ir ao Mercadão", "Fechar"] },
   carro: { titulo: "Carro", texto: "Carro antigo. A revisão está atrasada.", escolhas: ["Fazer revisão (R$ 320)", "Fechar"] },
   "placa-a-venda": {
     titulo: "Terreno à venda",
@@ -102,20 +93,4 @@ export const URGENTE = Object.freeze({
     Object.freeze({ texto: "Mecânico mais barato", detalhe: "R$ 350; pode quebrar de novo", trabalho: "Vai de ônibus esta semana (R$ 45) e volta de carro na próxima.", custo: 39500 }),
     Object.freeze({ texto: "Deixar parado e ir de ônibus", detalhe: "R$ 180 por mês e energia −10 por mês até consertar", trabalho: "Vai de ônibus todo dia até consertar o carro.", custo: 18000, energia: -10 }),
   ]),
-});
-
-export const BALANCO = Object.freeze({
-  linhas: Object.freeze([
-    Object.freeze({ rotulo: "Salário", valor: 300000 }),
-    Object.freeze({ rotulo: "Contas fixas", valor: -159500 }),
-    Object.freeze({ rotulo: "Comida", valor: -64000 }),
-    Object.freeze({ rotulo: "Imprevistos", valor: -65000 }),
-  ]),
-  sobra: 11500,
-  medidores: Object.freeze([
-    Object.freeze({ id: "saude", rotulo: "Saúde", valor: 72, variacao: 2 }),
-    Object.freeze({ id: "bemEstar", rotulo: "Bem-estar", valor: 62, variacao: -3 }),
-    Object.freeze({ id: "reserva", rotulo: "Reserva", valor: 30000, variacao: 0, dinheiro: true }),
-  ]),
-  frase: "O conserto do carro comeu quase toda a sobra. Com uma reserva maior, o mês teria fechado tranquilo.",
 });

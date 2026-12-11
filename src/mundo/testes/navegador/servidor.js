@@ -42,8 +42,12 @@ export async function subir({ argumentos = [], modo = "teste" } = {}) {
   };
 }
 
-/** Abre uma página no tamanho pedido e espera o mundo (ou a planta) ficar pronto. */
-export async function abrir(ambiente, largura, altura, { antes, ...extra } = {}) {
+/**
+ * Abre uma página no tamanho pedido e espera o mundo (ou a planta) ficar
+ * pronto. Com `comecar` (padrão), sai da tela inicial pela dificuldade normal,
+ * como o jogador, e o teste começa na semana 1 do mês 1.
+ */
+export async function abrir(ambiente, largura, altura, { antes, comecar = true, ...extra } = {}) {
   const contexto = await ambiente.navegador.newContext({ viewport: { width: largura, height: altura }, ...extra });
   if (antes) await contexto.addInitScript(antes);
   const pagina = await contexto.newPage();
@@ -60,6 +64,14 @@ export async function abrir(ambiente, largura, altura, { antes, ...extra } = {})
   await pagina.waitForSelector('html[data-estado="pronta"], html[data-estado="sem-webgl"]', { timeout: 30_000 });
   // Os GLB entram aos poucos depois de a página ficar pronta: o teste começa com todos no lugar.
   await pagina.waitForFunction(() => window.__mundo?.modelosProntos?.() ?? true, null, { timeout: 60_000 });
+  const normal = pagina.locator('[data-dificuldade="normal"]');
+  if (comecar && (await normal.isVisible())) {
+    await normal.click();
+    await normal.waitFor({ state: "hidden" });
+    // O teste começa sem foco em nada, como a página recém-aberta, com a câmera parada.
+    await pagina.evaluate(() => document.activeElement?.blur());
+    await pagina.waitForFunction(() => (window.__mundo?.camera()?.velocidade ?? [0, 0]).every((v) => v === 0));
+  }
   return { pagina, erros, scripts, fechar: () => contexto.close() };
 }
 

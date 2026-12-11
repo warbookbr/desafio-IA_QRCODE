@@ -1,0 +1,135 @@
+// Mundo 2a.1, critérios 9 a 12 na página de verdade: a tela inicial, a barra
+// com quatro indicadores e a régua, o "!" fora da barra, o rancho, o resumo, o
+// balanço e um mês inteiro jogado pela API da partida, com o save v2.
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { dinheiro } from "../../regras/formato.js";
+import { abrir, alvosPequenos, foraDaJanela, semAnimacao, semRolagem, subir } from "./servidor.js";
+
+let ambiente;
+
+beforeAll(async () => {
+  ambiente = await subir();
+}, 180_000);
+
+afterAll(async () => {
+  await ambiente?.fechar();
+});
+
+const RANCHO = [{ tipo: "oferta", levar: true }, ...[1, 2, 3, 4].map((semana) => ({ tipo: "prato", semana, prato: "simples" }))];
+const jogar = (pagina, acao) => pagina.evaluate((a) => window.__mundo.jogar(a), acao);
+const estado = (pagina) => pagina.evaluate(() => window.__mundo.estado());
+
+describe("a partida na página", { timeout: 120_000 }, () => {
+  it("critério 9: sem save, a tela inicial com Normal e as outras desligadas em desenvolvimento", async () => {
+    const { pagina, erros, fechar } = await abrir(ambiente, 390, 844, { comecar: false });
+    const normal = pagina.locator('[data-dificuldade="normal"]');
+    await expect(normal.isVisible()).resolves.toBe(true);
+    for (const outra of ["tranquila", "apertada"]) {
+      const botao = pagina.locator(`[data-dificuldade="${outra}"]`);
+      await expect(botao.isDisabled()).resolves.toBe(true);
+      await expect(botao.textContent()).resolves.toMatch(/Em desenvolvimento/);
+    }
+    await normal.click();
+    expect(await estado(pagina)).toMatchObject({ mes: 1, semana: 1, etapa: "rancho" });
+    expect(erros).toEqual([]);
+    await fechar();
+  });
+
+  it.each([
+    [390, 844],
+    [1280, 720],
+  ])("critério 10 em %ix%i: quatro indicadores, o cofrinho no dinheiro, a régua e o \"!\" fora da barra", async (largura, altura) => {
+    const { pagina, erros, fechar } = await abrir(ambiente, largura, altura);
+    const medidores = await pagina.locator(".barra-medidores [data-medidor]").evaluateAll((els) => els.map((e) => e.dataset.medidor));
+    expect(medidores).toEqual(["dinheiro", "saude", "energia", "bemEstar"]);
+    await expect(pagina.locator(".medidor-dinheiro").getAttribute("aria-label")).resolves.toMatch(/^Dinheiro: R\$ 1\.405; no cofrinho, R\$ 0/);
+    const regua = await pagina.locator(".meta-regua").boundingBox();
+    expect(Math.round(regua.height)).toBe(13);
+    await expect(pagina.locator(".meta-linha").textContent()).resolves.toMatch(/Meta ·.*Vasinhos de temperos.*R\$ 0 de R\$ 180/);
+    // O chip do dinheiro não muda de largura quando o saldo muda.
+    const antes = (await pagina.locator(".medidor-dinheiro").boundingBox()).width;
+    for (const acao of RANCHO) await jogar(pagina, acao);
+    await jogar(pagina, { tipo: "guardar", valorCentavos: 10000 });
+    expect((await pagina.locator(".medidor-dinheiro").boundingBox()).width).toBe(antes);
+    await expect(pagina.locator(".meta-valor").textContent()).resolves.toBe("R$ 100 de R$ 180");
+    // O "!" visível nunca cobre a barra.
+    const barra = await pagina.locator(".barra").boundingBox();
+    const marcadores = await pagina.locator(".marcador:visible").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
+    for (const topo of marcadores) expect(topo).toBeGreaterThanOrEqual(barra.y + barra.height);
+    expect(erros).toEqual([]);
+    await fechar();
+  });
+
+  it("critério 11: avançar abre a oferta e as perguntas; o resumo e o balanço aparecem como cartões", async () => {
+    const { pagina, erros, fechar } = await abrir(ambiente, 390, 844);
+    const conferir = async (nome) => {
+      await semAnimacao(pagina);
+      expect(await semRolagem(pagina), nome).toBe(true);
+      expect(await foraDaJanela(pagina), nome).toEqual([]);
+      expect(await alvosPequenos(pagina), nome).toEqual([]);
+    };
+    await pagina.locator("button.botao-avancar").click();
+    await expect(pagina.locator(".dialogo-rancho .oferta-produto").textContent()).resolves.toMatch(/Fardo de feijão/);
+    await conferir("oferta");
+    await pagina.getByRole("button", { name: "Levar", exact: true }).click();
+    for (let semana = 1; semana <= 4; semana++) {
+      await expect(pagina.locator("#rancho-titulo").textContent()).resolves.toBe(`Semana ${semana}: o que a família vai comer?`);
+      const nomes = await pagina.locator(".dialogo-rancho .prato-nome").allTextContents();
+      expect(nomes).toEqual(["Prato simples", "Prato colorido", "Comida prática"]);
+      if (semana === 1) await conferir("pergunta");
+      await pagina.locator('.dialogo-rancho .prato[data-prato="colorido"]').click();
+    }
+    expect(await estado(pagina)).toMatchObject({ etapa: "semana", rancho: false });
+    await pagina.locator("button.botao-avancar").click();
+    await expect(pagina.locator("#resumo-titulo").textContent()).resolves.toBe("O que mudou nesta semana");
+    await expect(pagina.locator(".resumo-linhas").textContent()).resolves.toMatch(/Rancho no Mercadão/);
+    await conferir("resumo");
+    await pagina.locator(".dialogo-resumo button").click();
+    for (let i = 0; i < 2; i++) {
+      await pagina.locator("button.botao-avancar").click();
+      await pagina.locator(".dialogo-resumo button").click();
+    }
+    await pagina.locator("button.botao-avancar").click();
+    await expect(pagina.locator("#cartao-titulo").textContent()).resolves.toBe("Balanço do mês 1");
+    await conferir("balanço");
+    await pagina.getByRole("button", { name: "Começar o mês 2" }).click();
+    expect(await estado(pagina)).toMatchObject({ mes: 2, semana: 1, etapa: "rancho" });
+    expect(erros).toEqual([]);
+    await fechar();
+  });
+
+  it("critério 12: o mês inteiro pela API da partida, a tela batendo com ela, salvo a cada ação e de volta ao recarregar", async () => {
+    const { pagina, erros, fechar } = await abrir(ambiente, 390, 844);
+    const salvo = () => pagina.evaluate(() => JSON.parse(localStorage.getItem("casa-em-dia.progresso.v2")));
+    for (const [i, acao] of RANCHO.entries()) {
+      expect(await jogar(pagina, acao)).toEqual({ ok: true, erro: null });
+      expect((await salvo()).acoes).toHaveLength(i + 1);
+    }
+    expect((await jogar(pagina, { tipo: "comecarMes" })).ok).toBe(false);
+    await jogar(pagina, { tipo: "guardar", valorCentavos: 5000 });
+    for (let semana = 1; semana <= 4; semana++) {
+      expect((await jogar(pagina, { tipo: "avancar" })).ok).toBe(true);
+      const e = await estado(pagina);
+      if (semana < 4) {
+        await expect(pagina.locator(".tempo-texto").textContent()).resolves.toBe(`Mês 1 · Semana ${semana + 1}`);
+        await pagina.keyboard.press("Escape");
+      } else {
+        expect(e.etapa).toBe("balanco");
+        await expect(pagina.locator(".dialogo-balanco .balanco-total dd").textContent()).resolves.toBe(dinheiro(e.partida.balanco.saldoFinalCentavos));
+      }
+    }
+    const fim = await estado(pagina);
+    const rotuloDoDinheiro = await pagina.locator(".medidor-dinheiro").getAttribute("aria-label");
+    expect(rotuloDoDinheiro).toContain("no cofrinho, R$ 50");
+    expect(fim.medidores.reserva).toBe(fim.partida.mes.reservaCentavos);
+    expect((await salvo()).acoes).toHaveLength(RANCHO.length + 5);
+    await pagina.reload();
+    await pagina.waitForSelector('html[data-estado="pronta"]');
+    const recarregado = await estado(pagina);
+    expect(recarregado.etapa).toBe("balanco");
+    expect(recarregado.partida.balanco.saldoFinalCentavos).toBe(fim.partida.balanco.saldoFinalCentavos);
+    await expect(pagina.locator('[data-dificuldade="normal"]').isVisible()).resolves.toBe(false);
+    expect(erros).toEqual([]);
+    await fechar();
+  });
+});

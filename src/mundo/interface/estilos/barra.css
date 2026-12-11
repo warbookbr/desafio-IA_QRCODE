@@ -6,7 +6,7 @@
   right: 12px;
   display: grid;
   grid-template-columns: auto 1fr auto;
-  grid-template-areas: "tempo medidores acoes";
+  grid-template-areas: "tempo medidores acoes" "meta meta meta";
   align-items: center;
   gap: var(--esp-3);
   min-height: 56px;
@@ -39,8 +39,13 @@
 .medidor-saude .icone { background: var(--cor-saude); }
 .medidor-energia .icone { background: var(--cor-energia); color: var(--cor-texto); }
 .medidor-bemEstar .icone { background: var(--cor-bem-estar); }
-.medidor-reserva .icone { background: var(--cor-reserva); }
-.medidor-textos { display: grid; gap: 2px; }
+.medidor-textos { display: grid; gap: 0; text-align: left; }
+/* O chip do dinheiro tem largura fixa: os indicadores não se mexem quando o saldo muda. */
+button.medidor-dinheiro { width: 150px; min-height: var(--alvo); border: 0; font: inherit; color: inherit; cursor: pointer; }
+.medidor-dinheiro.negativo .medidor-valor { color: var(--cor-urgente); }
+.linha-cofrinho { display: inline-flex; align-items: center; gap: 3px; color: var(--cor-reserva); font-size: var(--t-pequeno); font-weight: 800; white-space: nowrap; }
+.medidor .linha-cofrinho .icone { width: 14px; height: 14px; padding: 0; background: none; color: var(--cor-reserva); }
+.medidor-saude, .medidor-energia, .medidor-bemEstar { flex-direction: column; gap: 3px; padding: 4px 8px; background: transparent; box-shadow: none; }
 .medidor-valor { font-size: var(--t-medio); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .medidor-escala { display: block; width: 100%; min-width: 34px; height: 4px; border-radius: 2px; background: var(--cor-superficie-suave); overflow: hidden; }
 .medidor-escala span { display: block; height: 100%; border-radius: 2px; background: currentColor; }
@@ -78,7 +83,7 @@
 
 .botao-lembretes {
   position: absolute;
-  top: calc(max(10px, env(safe-area-inset-top)) + 66px);
+  top: calc(max(10px, env(safe-area-inset-top)) + 122px);
   left: 12px;
   width: 52px;
   height: 52px;
@@ -106,7 +111,7 @@
 /* Cartões flutuantes do menu e dos lembretes. */
 .cartao-flutuante {
   position: absolute;
-  top: calc(max(10px, env(safe-area-inset-top)) + 66px);
+  top: calc(max(10px, env(safe-area-inset-top)) + 122px);
   width: min(340px, calc(100vw - 24px));
   display: grid;
   gap: var(--esp-3);
@@ -116,7 +121,8 @@
   box-shadow: var(--sombra-2);
 }
 .menu-painel { right: 12px; }
-.lembretes-painel { left: 12px; top: calc(max(10px, env(safe-area-inset-top)) + 126px); }
+.lembretes-painel { left: 12px; top: calc(max(10px, env(safe-area-inset-top)) + 182px); }
+.cofrinho-painel { left: 12px; }
 .cartao-cabeca { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); margin-right: -6px; }
 .linha-menu {
   display: flex;
@@ -151,17 +157,18 @@
     left: 8px;
     right: 8px;
     grid-template-columns: 1fr auto;
-    grid-template-areas: "tempo acoes" "medidores medidores";
+    grid-template-areas: "tempo acoes" "medidores medidores" "meta meta";
     row-gap: 4px;
     padding: 4px 4px 6px 12px;
   }
   .barra-medidores { justify-content: space-between; gap: 2px; margin-left: -6px; }
-  .medidor { flex-direction: column; gap: 1px; min-height: 0; padding: 4px 2px; background: transparent; box-shadow: none; flex: 1; }
+  .medidor { flex-direction: column; gap: 3px; min-height: 0; padding: 4px 2px; background: transparent; box-shadow: none; flex: 1; }
+  button.medidor-dinheiro { flex: none; flex-direction: row; gap: 6px; width: 132px; padding: 0 4px; }
   .medidor .icone { width: 26px; height: 26px; }
   .medidor-valor { font-size: var(--t-pequeno); text-align: center; }
   .medidor-escala { margin: 0 auto; width: 30px; }
-  .botao-lembretes, .cartao-flutuante { top: calc(max(10px, env(safe-area-inset-top)) + 112px); }
-  .lembretes-painel { top: calc(max(10px, env(safe-area-inset-top)) + 172px); }
+  .botao-lembretes, .cartao-flutuante { top: calc(max(10px, env(safe-area-inset-top)) + 168px); }
+  .lembretes-painel { top: calc(max(10px, env(safe-area-inset-top)) + 228px); }
   .botao-lembretes { left: 8px; }
 }
 

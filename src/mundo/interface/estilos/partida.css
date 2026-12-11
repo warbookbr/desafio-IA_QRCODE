@@ -1,0 +1,81 @@
+/* A partida na tela (mundo 2a.1): a meta como régua na barra, o cofrinho, a
+   tela inicial, o rancho (a oferta e a pergunta da semana) e o resumo. */
+.barra-meta { grid-area: meta; display: grid; gap: 6px; margin-top: 8px; padding: 0 8px 4px 0; }
+.meta-regua { display: block; height: 13px; border-radius: 7px; background: var(--cor-borda); overflow: hidden; }
+.meta-preenchida { display: block; height: 100%; border-radius: 7px; background: var(--cor-dinheiro); transition: width 400ms ease; }
+.meta-linha { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-2); font-weight: 800; font-size: var(--t-pequeno); }
+.meta-rotulo { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--cor-texto-suave); }
+.meta-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--cor-texto); }
+.meta-icone .icone { width: 18px; height: 18px; color: var(--cor-dinheiro); }
+.meta-valor { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.cofrinho-painel h2 { display: inline-flex; align-items: center; gap: var(--esp-2); }
+.cofrinho-resumo { font-weight: 800; }
+.cofrinho-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-2); }
+.cofrinho-botoes .botao-secundario { grid-column: 1 / -1; }
+
+.dialogo-inicial .escolha:disabled { opacity: 0.6; cursor: not-allowed; }
+.dialogo-inicial .escolha-principal { box-shadow: inset 0 0 0 2px var(--cor-primario); }
+
+.dialogo-rancho { display: grid; gap: var(--esp-3); }
+.dialogo-rancho[data-fase="oferta"] { justify-items: center; text-align: center; }
+.selo { display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 4px 12px; border-radius: 999px; background: var(--cor-superficie-suave); font-size: var(--t-pequeno); font-weight: 800; }
+.selo .icone { width: 18px; height: 18px; }
+.selo-oferta { justify-self: center; background: var(--cor-dinheiro); color: var(--cor-sobre-primario); }
+.selo-desconto { justify-self: center; }
+.oferta-figura { display: grid; place-items: center; width: 72px; height: 72px; border-radius: var(--raio-m); background: var(--cor-superficie-suave); color: var(--cor-saude); }
+.oferta-figura .icone { width: 40px; height: 40px; }
+.oferta-produto { font-size: var(--t-grande); }
+.oferta-preco { color: var(--cor-dinheiro); font-size: 2rem; font-weight: 800; line-height: 1; }
+.oferta-quilo { display: grid; gap: 4px; width: 100%; margin: 0; padding: 10px 14px; border-radius: var(--raio-m); background: var(--cor-superficie-suave); }
+.oferta-quilo div { display: flex; justify-content: space-between; }
+.oferta-quilo dd { margin: 0; font-weight: 800; }
+.oferta-dura { font-weight: 700; }
+.oferta-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-2); width: 100%; }
+.oferta-botoes .botao { justify-content: center; text-align: center; min-height: 52px; }
+.rancho-retorno { padding: 8px 12px; border-radius: var(--raio-p); background: var(--cor-superficie-suave); font-weight: 700; }
+.pratos { display: grid; gap: var(--esp-2); }
+.prato {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: 72px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--raio-m);
+  background: var(--cor-superficie-suave);
+  box-shadow: inset 0 0 0 2px var(--cor-borda), 0 3px 0 var(--cor-borda);
+  text-align: left;
+  cursor: pointer;
+}
+.prato.escolhido { box-shadow: inset 0 0 0 3px var(--cor-primario), 0 3px 0 var(--cor-borda); }
+.prato:focus-visible { outline: 3px solid transparent; box-shadow: var(--anel-foco); }
+.prato-textos { display: grid; gap: 4px; }
+.prato-nome { font-size: var(--t-medio); font-weight: 800; }
+.prato-icones { display: flex; gap: var(--esp-3); }
+.prato-marcas { display: inline-flex; gap: 2px; }
+.prato-marcas .icone { width: 18px; height: 18px; }
+.coracoes .cheia { color: var(--cor-saude); }
+.raios .cheia { color: var(--cor-energia); }
+.prato-marcas .vazia { color: var(--cor-borda); }
+.prato-preco { color: var(--cor-dinheiro); font-size: var(--t-medio); font-weight: 800; white-space: nowrap; }
+.rancho-semanas { display: flex; flex-wrap: wrap; gap: 6px; }
+.rancho-semanas .atual { background: var(--cor-primario); color: var(--cor-sobre-primario); }
+
+.resumo-linhas { display: grid; gap: var(--esp-2); margin: 0; padding: 0; list-style: none; }
+.resumo-linha { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--esp-3); font-weight: 700; }
+.resumo-linha .icone { width: 22px; height: 22px; }
+.resumo-linha strong { white-space: nowrap; }
+.resumo-linha .negativo { color: var(--cor-urgente); }
+.resumo-linha .positivo { color: var(--cor-primario); }
+
+/* Celular baixo (até 700 px de altura): a barra encolhe para a casa caber entre ela e o botão. */
+@media (max-width: 760px) and (max-height: 700px) {
+  .barra { row-gap: 0; }
+  .barra .medidor .icone { width: 22px; height: 22px; padding: 3px; }
+  .barra .medidor { padding-top: 0; padding-bottom: 0; }
+  .barra-tempo { min-height: 0; }
+  .barra-meta { margin-top: 2px; gap: 2px; }
+  .meta-linha { font-size: 0.75rem; }
+}

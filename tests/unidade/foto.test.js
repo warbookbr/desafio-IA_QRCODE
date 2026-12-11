@@ -45,7 +45,6 @@ describe("lerArgumentos", () => {
   });
 
   it("recusa o que o jogo atual ainda não tem, dizendo isso", () => {
-    expect(() => lerArgumentos(["casa", "celular", "rancho"])).toThrow(/ainda não existe no jogo/);
     expect(() => lerArgumentos(["casa", "celular", "--terreno", "n2"])).toThrow(/ainda não existe no jogo/);
     expect(() => lerArgumentos(["casa", "celular", "--terreno", "n3"])).toThrow(/ainda não existe no jogo/);
   });

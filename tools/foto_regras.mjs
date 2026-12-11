@@ -4,7 +4,7 @@
 import { TERRENO_ATUAL } from "../src/mundo/regras/encaixes.js";
 import { OBJETOS } from "../src/mundo/regras/objetos.js";
 
-export const USO = "Uso: npm run foto -- <rua|casa|movel:<id>> <celular|computador> [abertura|inicio-do-mes|semana-3|rancho] [--terreno n1|n2|n3] [--saida pasta]";
+export const USO = "Uso: npm run foto -- <rua|casa|movel:<id>> <celular|computador> [tela-inicial|abertura|oferta|rancho|resumo|semana-3|balanco|inicio-do-mes] [--terreno n1|n2|n3] [--saida pasta]";
 
 export const TAMANHOS = Object.freeze({
   celular: Object.freeze({ largura: 390, altura: 844 }),
@@ -14,12 +14,18 @@ export const TAMANHOS = Object.freeze({
 /** Ids dos móveis do jogo atual: objetos cujos alvos são todos móveis da casa. */
 export const MOVEIS = Object.freeze(OBJETOS.filter((o) => o.alvos.every((a) => a.startsWith("movel-"))).map((o) => o.id));
 
-// Estados que a ferramenta conhece (abertura: como o jogo abre, sem jogar nada); `falta` diz por que um ainda não dá para fotografar.
+// Estados que a ferramenta conhece (tela-inicial: a escolha da dificuldade;
+// abertura: a partida normal recém-começada, sem jogar nada); `falta` diz por
+// que um ainda não dá para fotografar.
 export const ESTADOS = Object.freeze({
+  "tela-inicial": {},
   abertura: {},
-  "inicio-do-mes": {},
+  oferta: {},
+  rancho: {},
+  resumo: {},
   "semana-3": {},
-  rancho: { falta: "o rancho (a compra grande do mês) ainda não existe no jogo atual; ele entra com a etapa do rancho" },
+  balanco: {},
+  "inicio-do-mes": {},
 });
 
 const TERRENOS = ["n1", "n2", "n3"];

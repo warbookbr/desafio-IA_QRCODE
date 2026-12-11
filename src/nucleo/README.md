@@ -62,6 +62,10 @@ O mês segue em linha: cada versão do mês recebe uma ação só (resultado, se
 
 Faixas de saúde: 0 a 39 ruim, 40 a 69 regular, 70 a 100 boa. Tudo o que as regras devolvem é congelado.
 
+## A partida
+
+Regras puras em `regras/partida.js` (mundo 2a.1, [plano](../../docs/frentes/planos/2026-12-11_etapa-2a1_partida-e-rancho.md)). `criarPartida({ semente, dificuldade }, roteiro)` (só a normal; tranquila e apertada são recusadas como "em desenvolvimento") e `jogar(partida, acao)` devolvem `{ ok, partida }` ou `{ ok: false, erros }`. A partida guarda o registro das ações aceitas (`oferta`, `prato`, `avancar`, `guardar`, `tirar`, `melhorar`, `comecarMes`) e passa pelas etapas `rancho` (a oferta e um prato por semana; na quarta resposta, a compra entra no mês com a ida ao Mercadão e a cobertura da cesta 1), `semana` (avançar guarda o resumo da semana, uma linha por efeito, sem valor zero) e `balanco` (o mês fechou). A melhoria sai do saldo e, se faltar, do cofrinho, e o nível fica em `casa` (`{ alvo: nivel }`). `refazerPartida({ semente, dificuldade, acoes }, roteiro)` refaz o estado; o save v2 (`regras/progresso_da_partida.js`, chave `casa-em-dia.progresso.v2`) grava só o registro. O roteiro (pratos, ida, metas, tarefas e ofertas) entra por parâmetro; o do jogo é o provisório do mundo até o conteúdo 5.
+
 ## As consequências
 
 Regras puras em `regras/consequencias.js`, valores com fonte em `regras/valores_das_consequencias.js` e no [plano da etapa 3](planos/concluidos/2026-12-10_etapa-3_consequencias.md). Taxas em pontos-base (1500 é 15%) e contas só com inteiros.
@@ -134,11 +138,13 @@ Regras puras em `regras/casa.js`, catálogo com a origem de cada número em `reg
 | `regras/valores_da_dificuldade.js` | As três dificuldades (tranquila, normal e apertada): salário, dinheiro e reserva iniciais, casa inicial, limite do cartão e o parâmetro dos eventos, com a origem (núcleo 5) |
 | `regras/dificuldade.js` | Dificuldade pelo id, renda e contas do mês de cada uma e o limite do cartão que sobra para compras novas |
 | `regras/dinheiro.js` | Centavos escritos em reais para o jogador (`emReais`) |
+| `regras/partida.js` | Partida (mundo 2a.1): a máquina de estados da semana (rancho, semana e balanço) sobre o mês, com o registro de ações; só a normal é jogável; o roteiro entra por parâmetro |
+| `regras/progresso_da_partida.js` | Save v2 da partida (`casa-em-dia.progresso.v2`): grava o registro de ações e lê refazendo a partida; o que não serve recomeça com aviso |
 | `regras/progresso.js` | Progresso salvo em regras puras: o início do mês serializado numa chave versionada, lido e validado; dado corrompido ou de outra versão recomeça com aviso (a gravação no `localStorage` é da interface) |
 | `regras/saude.js` | Escala da saúde (0 a 100, sem passar dos limites) e faixas ruim, regular e boa |
 | `robos/robos_do_mes.js` | Robôs do mês (gastador sem planejamento, equilibrado e poupador): recebem os mesmos sorteios e só a regra de decisão muda; jogam vários meses com semente, em qualquer dificuldade, com imprevistos opcionais por mês; o poupador guarda 10% da renda da dificuldade; as compras são na semana 1 e, em cada semana, jogam as partidas de recuperação que a energia acumulada permite; o passeio dá bem-estar; o robô também recebe a casa e pode retirar da reserva e comprar melhorias; `imprevistoDoMes` troca a geladeira quebrada por outro imprevisto enquanto a geladeira está na garantia; eval em `testes/robos_do_mes.test.js` |
 | `robos/robos_da_casa.js` | Robôs da casa (apressado, que compra no cartão tudo o que o limite deixa, e paciente, que junta 10% da renda e compra à vista) e os de controle (cartão sem a geladeira, uma por mês, à vista sem reserva, não guarda e não compra); eval em `testes/robos_da_casa.test.js`, numa grade de cenários de 24 meses |
 | `robos/eval.js` | Eval do núcleo para `npm run evals` (`tools/evals.mjs`): adaptador fino sobre os robôs do mês (e `sementeDoMes`, para ler os sorteios) que mede os invariantes do teste dos robôs com limites em contagem de meses, fração de partidas e margem em fração da renda, as métricas de dinheiro e de saúde dos robôs da casa (juros sobre o preço, cesta comprada, patrimônio mais a casa no mês 24, saúde no mês 12, bônus da casa e saúde perdida pela cesta) as métricas por dificuldade (`dificuldade_<id>_`: a lição em cada uma, a reserva de 10%, o bem-estar da mesa e do passeio, o aperto da apertada e a folga da tranquila), as das semanas e da energia e uma sonda da regra do limite do cartão |
 | `minijogos.js` | Lista dos minijogos do jogo (vazia até o primeiro minijogo) |
-| `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste`; `minijogo_exemplo.js` é o minijogo usado só nos testes |
+| `testes/` | Testes do módulo, descobertos sozinhos pelo `npm run teste`; `minijogo_exemplo.js` é o minijogo usado só nos testes e `roteiro_de_teste.js`, o roteiro pequeno dos testes da partida |
 | `planos/` | Planos das etapas; os concluídos vão para `planos/concluidos/` |

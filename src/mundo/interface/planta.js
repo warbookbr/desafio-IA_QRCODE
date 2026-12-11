@@ -97,7 +97,8 @@ export function montarPlanta(raiz, { aoAbrir }) {
       nav.style.cssText = `left:${util.x + util.w - LISTA_AO_LADO}px;top:${util.y}px;width:${LISTA_AO_LADO}px;max-height:${util.h}px`;
       caixaPlanta = { x: util.x, y: util.y, w: util.w - LISTA_AO_LADO - 16, h: util.h };
     } else {
-      nav.style.cssText = `left:${util.x}px;width:${util.w}px;top:0`;
+      // No celular baixo, a lista rola e fica com no máximo 45% da altura livre: a planta não some atrás dela.
+      nav.style.cssText = `left:${util.x}px;width:${util.w}px;top:0;max-height:${Math.max(56, Math.round(util.h * 0.45))}px`;
       const alturaLista = nav.offsetHeight;
       nav.style.top = `${util.y + util.h - alturaLista}px`;
       caixaPlanta = { x: util.x, y: util.y, w: util.w, h: Math.max(60, util.h - alturaLista - 10) };
@@ -127,7 +128,7 @@ export function montarPlanta(raiz, { aoAbrir }) {
       return paraTela((p.x0 + p.x1) / 2, p.z0);
     },
     atualizar(estado) {
-      planta.inert = estado.urgente !== null || estado.cartao;
+      planta.inert = estado.partida === null || estado.urgente !== null || estado.cartao || estado.rancho || estado.resumo;
       // O nível, como no 3D: no nome para o leitor de tela e escrito no botão.
       for (const [id, botao] of botoes) {
         botao.setAttribute("aria-label", rotuloDoObjeto(estado, id));

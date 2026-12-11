@@ -31,7 +31,7 @@ npm run foto -- <vista> <tamanho> [estado] [--terreno n1] [--saida pasta]
 |---|---|
 | vista | `rua` (enquadramento inicial), `casa` (a casa inteira, de perto e sem telhado) ou `movel:<id>` (balão do móvel aberto: `geladeira`, `fogao`, `mesa`, `sofa`, `cama`) |
 | tamanho | `celular` (390x844, perfil de celular do `inspecionar`: densidade 3 e toque, PNG de 1170x2532) ou `computador` (1280x800) |
-| estado | `abertura` (padrão: como o jogo abre, semana 2 do mês 1), `inicio-do-mes` (semana 1 do mês 2, depois do balanço) ou `semana-3`; `rancho` ainda não existe e falha dizendo isso |
+| estado | `tela-inicial` (a escolha da dificuldade), `abertura` (padrão: a partida normal recém-começada, semana 1 do mês 1), `oferta` e `rancho` (o rancho no Mercadão: o cartão da oferta e a pergunta da semana), `resumo` ("O que mudou nesta semana"), `semana-3`, `balanco` (o cartão do fim do mês) ou `inicio-do-mes` (semana 1 do mês 2); a ferramenta joga pela interface: começa na normal, deixa a oferta, escolhe o primeiro prato, segue o resumo e avança |
 | `--terreno` | `n1`; `n2` e `n3` ainda não existem no jogo e falham dizendo isso |
 | `--saida` | Pasta do PNG; padrão `fotos/`, fora do git |
 
