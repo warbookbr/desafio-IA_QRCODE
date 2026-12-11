@@ -78,7 +78,6 @@ MAPA_TESTES: dict[str, list[str]] = {
     ],
     "scripts/gates.py": ["tests/test_gates.py"],
     ".githooks/": ["tests/test_gates.py"],
-    "mypy.ini": ["tests/test_gates.py"],
     "scripts/dev/qr_sintetico.py": ["tests/test_qr_robustez.py"],
     "scripts/dev/servidor_demo.py": ["tests/test_ferramentas_dev.py"],
     "scripts/dev/auditar_interface.py": ["tests/test_ferramentas_dev.py"],
@@ -93,7 +92,7 @@ MAPA_TESTES: dict[str, list[str]] = {
 }
 
 # Arquivos que afetam todos os testes.
-ARQUIVOS_GLOBAIS = {"tests/conftest.py", "conftest.py", "pytest.ini", "ruff.toml"}
+ARQUIVOS_GLOBAIS = {"tests/conftest.py", "conftest.py", "pyproject.toml"}
 
 # Verificações de arquivo (Gate 1 e Gate 2).
 LIMITE_LINHAS_PYTHON = 800
@@ -603,7 +602,7 @@ def rodar_ruff(arquivos_python: list[str] | None) -> int:
 
 
 def rodar_mypy(arquivos: list[str] | None = None) -> int:
-    """Roda o mypy com a configuração do mypy.ini. None confere os alvos do mypy.ini
+    """Roda o mypy com a configuração do pyproject.toml. None confere os alvos do mypy
     (modules/, scripts/ e main.py)."""
     comando = [sys.executable, "-m", "mypy", *(arquivos or [])]
     print("$", " ".join(comando[2:]), flush=True)
@@ -649,7 +648,7 @@ def gate_rapido() -> int:
 
 
 # Gate 2: relatório de cobertura só informativo (sem meta mínima). A ordem, dos arquivos
-# menos cobertos para os mais cobertos, fica no .coveragerc.
+# menos cobertos para os mais cobertos, fica no pyproject.toml ([tool.coverage.report]).
 ARGUMENTOS_COBERTURA = [
     "--cov=modules",
     "--cov=scripts",

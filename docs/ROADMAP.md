@@ -30,6 +30,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/plans/`](plans/README
 | 5e | Processo: fluxo ideal comparado com o fluxo do projeto, e verificações que antecipam problemas | Concluída | [015](plans/done/015_2026-12-09_processo.md) |
 | 5f | Pendências de prioridade alta: nota cancelada recusada, critérios de aceite nos planos e checagem de tipos | Concluída | [016](plans/done/016_2026-12-09_prioridade_alta.md) |
 | 5g | Ajustes da revisão independente: README mais claro para o avaliador, nota de exemplo sem o erro conhecido, documentação enxuta e remoção do que sobrou | Concluída | [017](plans/done/017_2026-12-09_ajustes_revisao.md) |
+| M1 | Manutenção: configuração das ferramentas unificada no `pyproject.toml` | Concluída | — |
 
 ---
 
@@ -126,6 +127,11 @@ A verificação de SP, PR e MG com notas reais não entra nesta fase: depende de
 Uma revisão independente comparou o sistema com o desafio (os cinco requisitos estão atendidos) e apontou exageros e sobras. Entram: o README diz logo no começo quais estados foram verificados e que gates, planos e `INDEX.md` servem a quem mantém o projeto; a nota de exemplo deixa de mostrar o erro conhecido do grupo NOVA; o `MODELO_IA.md` assume que o limite de certeza foi escolhido no próprio conjunto de avaliação; o `ARCHITECTURE.md` fica só com visão geral e decisões; o código do experimento DESCMERC e o comparador de detectores de QR Code saem (o resultado continua documentado). Ao final, a `main` e o zip são atualizados.
 **Pronta quando:** os critérios de aceite do plano 017 têm teste ou verificação, os gates 2 e 3 passam e o zip novo é gerado. ✔
 **Resultado:** README com os estados verificados e o aviso sobre o andaime; "Manga Kg" no lugar do frango na nota de exemplo; `ARCHITECTURE.md` de 45 KB para 15 KB e `BASE_CONTRACT.md` de 33 KB para 22 KB; código da DESCMERC e comparador de detectores removidos (resultados seguem documentados).
+
+### Manutenção M1 — Configuração unificada no `pyproject.toml`
+`ruff.toml`, `mypy.ini`, `pytest.ini` e `.coveragerc` viram um único `pyproject.toml` (seções `[tool.ruff]`, `[tool.mypy]`, `[tool.pytest.ini_options]` e `[tool.coverage.report]`), com o mesmo comportamento. Sem `[project]`: as dependências continuam nos `requirements`. Item pequeno, sem plano próprio.
+**Pronta quando:** os gates 2 e 3 dão o mesmo resultado de antes (mesma contagem de testes, mesma cobertura, mesmas regras do `ruff` e do `mypy`). ✔
+**Resultado:** 443 testes rápidos e 6 lentos, cobertura de 78%, `ruff` e `mypy` sem avisos, antes e depois.
 
 ---
 

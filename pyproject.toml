@@ -1,0 +1,55 @@
+# Configuração das ferramentas de qualidade (ruff, mypy, pytest e cobertura).
+# Não há [project]: as dependências continuam em requirements.txt e requirements-dev.txt.
+
+# --- ruff (verificação e formatação do código Python) -------------------------------
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+# E/W: estilo (pycodestyle), F: erros (pyflakes), I: ordem dos imports,
+# B: armadilhas comuns (bugbear), UP: sintaxe moderna do Python 3.11.
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+    "E501",   # linhas longas: o `ruff format` cuida do que dá; textos longos ficam como estão
+    "B008",   # File()/Form() como valor padrão é o padrão do FastAPI
+    "UP042",  # (str, Enum) mantém o comportamento atual dos enums nos schemas Pydantic
+]
+
+# --- mypy (Gate 2: python scripts/gates.py completo) ---------------------------------
+# Confere os tipos de modules/, scripts/ e main.py; os testes ficam de fora.
+# Sem python_version: vale a versão do Python que roda o gate (3.11 no CI). Fixar 3.11
+# quebra com o numpy novo, cujos stubs usam sintaxe do 3.12.
+[tool.mypy]
+files = ["modules", "scripts", "main.py"]
+# modules/ e scripts/ não têm __init__.py: o nome do módulo sai do caminho a partir da raiz.
+explicit_package_bases = true
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+# Sem stubs de tipo publicados.
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "scipy.*", "threadpoolctl.*"]
+ignore_missing_imports = true
+
+# --- pytest --------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# Por padrão, `pytest` roda só os testes rápidos. Os lentos rodam com `pytest -m lento`.
+addopts = '-m "not lento"'
+markers = [
+    "lento: teste demorado ou que depende de navegador; roda no Gate 3 (`python scripts/gates.py lento`)",
+]
+# Recurso aberto e não fechado (conexão com o banco, arquivo) falha o teste em vez de só avisar.
+filterwarnings = [
+    "error::ResourceWarning",
+    "error::pytest.PytestUnraisableExceptionWarning",
+]
+
+# --- cobertura (relatório do Gate 2 pelo pytest-cov, só informativo: sem meta mínima) ---
+[tool.coverage.report]
+# Os arquivos menos cobertos primeiro.
+sort = "Cover"
+skip_empty = true

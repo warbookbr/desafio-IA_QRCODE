@@ -5,6 +5,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 
 import pytest
 
@@ -105,7 +106,7 @@ def test_mapa_modulo_para_testes(arquivos, esperado):
         "tests/conftest.py",
         "requirements.txt",
         "requirements-dev.txt",
-        "pytest.ini",
+        "pyproject.toml",
         "modules/qr_sefaz/schemas.py",
         "modules/novo_modulo/codigo.py",
     ],
@@ -455,7 +456,7 @@ def test_documentacao_do_repositorio_atual_passa():
 @pytest.fixture
 def repo_com_hook(tmp_path):
     """Repositório git temporário com o hook e o gates.py do projeto."""
-    for relativo in ("scripts/gates.py", ".githooks/pre-commit", "ruff.toml", "pytest.ini"):
+    for relativo in ("scripts/gates.py", ".githooks/pre-commit", "pyproject.toml"):
         destino = tmp_path / relativo
         destino.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(gates.RAIZ / relativo, destino)
@@ -543,8 +544,8 @@ def test_gate_completo_roda_o_pytest_com_relatorio_de_cobertura(monkeypatch):
     assert any(a.startswith("--cov-report=term") for a in argumentos)
     assert not any(a.startswith("--cov-fail-under") for a in argumentos)
     # Ordem dos menos cobertos primeiro, pelo arquivo de configuração da cobertura.
-    configuracao = (gates.RAIZ / ".coveragerc").read_text(encoding="utf-8")
-    assert "sort = Cover" in configuracao
+    configuracao = tomllib.loads((gates.RAIZ / "pyproject.toml").read_text(encoding="utf-8"))
+    assert configuracao["tool"]["coverage"]["report"]["sort"] == "Cover"
 
 
 def test_gate_completo_para_quando_o_mypy_falha(monkeypatch):
@@ -561,7 +562,7 @@ def test_gate_completo_para_quando_o_mypy_falha(monkeypatch):
 
 
 def test_erro_de_tipo_faz_o_mypy_falhar(tmp_path):
-    """O mypy de verdade, com o mypy.ini do projeto, num arquivo pequeno (rápido)."""
+    """O mypy de verdade, com a configuração do projeto, num arquivo pequeno (rápido)."""
     certo = tmp_path / "certo.py"
     certo.write_text("def dobro(x: int) -> int:\n    return x * 2\n", encoding="utf-8")
     errado = tmp_path / "errado.py"
@@ -571,8 +572,8 @@ def test_erro_de_tipo_faz_o_mypy_falhar(tmp_path):
 
 
 def test_mypy_esta_configurado_para_o_app_e_os_scripts():
-    configuracao = (gates.RAIZ / "mypy.ini").read_text(encoding="utf-8")
-    assert "files = modules, scripts, main.py" in configuracao
+    configuracao = tomllib.loads((gates.RAIZ / "pyproject.toml").read_text(encoding="utf-8"))
+    assert configuracao["tool"]["mypy"]["files"] == ["modules", "scripts", "main.py"]
     requisitos = (gates.RAIZ / "requirements-dev.txt").read_text(encoding="utf-8")
     assert re.search(r"^mypy>=[\d.]+,<\d+$", requisitos, re.MULTILINE)
 
@@ -589,7 +590,7 @@ def test_gate_rapido_e_gate_lento_nao_medem_cobertura(monkeypatch):
     assert chamadas == [["tests/test_gates.py"], ["-m", "lento"]]
 
 
-# --- Recurso aberto em teste falha o gate (pytest.ini) -------------------------------
+# --- Recurso aberto em teste falha o gate (pyproject.toml) -------------------------------
 
 TESTE_CONEXAO = """
 import sqlite3
@@ -624,7 +625,7 @@ def _rodar_teste_isolado(
             "-p",
             "no:cacheprovider",
             "-c",
-            str(gates.RAIZ / "pytest.ini"),
+            str(gates.RAIZ / "pyproject.toml"),
             "--rootdir",
             str(pasta),
             str(pasta),
