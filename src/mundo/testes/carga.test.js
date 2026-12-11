@@ -20,7 +20,7 @@ describe("ordem de carga", () => {
     expect(ordem[0]).toBe("casa");
     expect(ordem).toHaveLength(ENCAIXES.length);
     const daCasa = ordem.filter((id) => ehDaCasa(encaixePorId(id)));
-    expect(daCasa).toEqual(expect.arrayContaining(["fachada", "telhado", "casa-tampa", "porta-entrada", "janela-3", "movel-sofa", "movel-geladeira"]));
+    expect(daCasa).toEqual(expect.arrayContaining(["fachada", "telhado", "casa-tampa-baixa", "casa-tampa-alta", "porta-entrada", "janela-3", "movel-sofa", "movel-geladeira"]));
     expect(ordem.slice(0, daCasa.length).sort()).toEqual([...daCasa].sort());
     expect(daCasa).not.toContain("carro");
   });

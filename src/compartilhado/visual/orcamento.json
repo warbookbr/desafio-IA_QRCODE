@@ -4,12 +4,13 @@
   "totalKb": 4096,
   "categorias": {
     "casa": { "triangulos": 4000, "kb": 110, "descricao": "Casa do jogador, por nível (corpo, fachada e telhado juntos; o guia reparte em corpo 1.500/900/1.000, fachada 800/300/500 e telhado 600/150/400 triângulos)" },
-    "tampa": { "triangulos": 300, "kb": 12, "descricao": "Tampa do vão da ala" },
+    "tampa": { "triangulos": 200, "kb": 8, "descricao": "Tampa do vão da ala, parte baixa e parte alta (cada uma; corte em y 0,6 m, como corpo e fachada da casa)" },
     "ala": { "triangulos": 1500, "kb": 55, "descricao": "Ala de expansão n1 (n2 e n3 em excecoes)" },
     "vizinha-simples": { "triangulos": 1000, "kb": 35, "descricao": "Vizinha simples" },
     "vizinha-chique": { "triangulos": 2000, "kb": 60, "descricao": "Vizinha chique" },
     "movel": { "triangulos": 700, "kb": 25, "descricao": "Móvel ou eletrodoméstico" },
-    "porta-janela": { "triangulos": 700, "kb": 25, "descricao": "Porta e janela: o guia ainda não tem linha própria; vale a do móvel" },
+    "janela": { "triangulos": 250, "kb": 12, "descricao": "Janela, grande ou pequena" },
+    "porta": { "triangulos": 200, "kb": 10, "descricao": "Porta de entrada" },
     "tv": { "triangulos": 300, "kb": 12, "descricao": "TV com rack" },
     "cozinha": { "triangulos": 400, "kb": 15, "descricao": "Cozinha (pia com armário e gavetas)" },
     "banheiro": { "triangulos": 600, "kb": 22, "descricao": "Banheiro em grupo" },
@@ -54,8 +55,8 @@
     "jogo-cama-": "movel",
     "jogo-mesa-": "movel",
     "jogo-sofa-": "movel",
-    "jogo-porta-": "porta-janela",
-    "jogo-janela-": "porta-janela",
+    "jogo-porta-": "porta",
+    "jogo-janela-": "janela",
     "jogo-tv-": "tv",
     "jogo-cozinha-": "cozinha",
     "jogo-banheiro-": "banheiro",
@@ -90,9 +91,7 @@
       "arvore": { "origem": "livre", "motivo": "Guia v2: n1 é uma muda, n2 a árvore do jogo e n3 uma árvore grande; a copa cresce, o tronco fica na origem." },
       "sofa": { "niveisLivres": [1], "motivo": "Guia v2: o sofá n1 é exceção, de dois lugares (1,92 por 1,02 m); o n2 e o n3 têm 2,40 por 1,08 m e a mesma pegada." },
       "carro": { "origem": "livre", "motivo": "Cada nível é outro carro; a vaga cabe o maior. O guia não pede a mesma pegada para o carro." },
-      "casa-jogador-telhado": { "toleranciaM": 0.2, "motivo": "O beiral do telhado n2 é 15 cm mais curto no fundo (7,60 × 6,10 m contra 6,25 m no n1 e no n3); a parede e a origem são as mesmas. Pendência para o Modelar." },
-      "ala": { "toleranciaM": 0.2, "motivo": "A ala n2 tem 15 cm a menos de beiral no fundo (5,55 × 5,10 m contra 5,25 m no n1 e no n3); a parede e a origem são as mesmas. Pendência para o Modelar." },
-      "caminho": { "origem": "livre", "motivo": "O guia pede o mesmo traçado do caminho (da porta ao portão), não a mesma largura das pedras: n1 2,91 × 7,25 m, n2 3,18 × 6,78, n3 3,62 × 6,78. A confirmar com o Modelar." }
+      "caminho": { "origem": "livre", "motivo": "O guia pede o mesmo traçado do caminho (da porta ao portão), não a mesma largura das pedras: n1 3,11 × 7,26 m, n2 3,18 × 6,78, n3 3,62 × 6,78. A confirmar com o Modelar." }
     }
   },
   "transparentes": {

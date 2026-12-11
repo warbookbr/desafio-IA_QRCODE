@@ -9,22 +9,23 @@ Trocar as formas simples do mundo pelas peças do guia de estilo v2 do Modelar (
 
 ## Fonte
 
-- Peças: `entregas/jogo/` do nos-modelar, ramo `rascunho/jogo`, commit `ce35f57` (rodada aprovada pelo usuário em 2026-12-11, `cdd7a83`, mais a horta-n2 com `tela-sombreamento` e a placa À VENDA). O manifesto é o da entrega, só com as entradas das peças copiadas (cada entrada sem mudança).
+- Peças: `entregas/jogo/` do nos-modelar, ramo `rascunho/jogo`, commit `18aa62c`, fonte final desta etapa (a rodada aprovada pelo usuário em `cdd7a83`, a horta-n2 com `tela-sombreamento` e a placa À VENDA em `ce35f57`, e as mudanças de `4653976` e `18aa62c`). O manifesto é o da entrega, só com as entradas das peças copiadas (cada entrada sem mudança).
 - Guia: `rascunho-jogo/GUIA-DE-ESTILO-V2.md`; paleta: `tools/fixtures/jogo/paleta-v2.json` (34 cores com aspereza); cena: `rascunho-jogo/cena-referencia.json`; prancha de comparação: `rascunho-jogo/pranchas/cena-terreno-n1.png`.
 - Licença: o nos-modelar é do mesmo dono, sob MIT. Os GLB ficam com `terceiros.json` (origem, commit, licença e sha256 de cada arquivo) e o `LICENSE` ao lado, como o runtime do nos-sonorizar, e entram no `THIRD-PARTY-NOTICES.md`.
 
 ## Decisões (aprovadas pelo orquestrador em 2026-12-11)
 
 - **Peso por cena, não pelo total guardado.** O limite de 1,5 MB (1.536 KB) vale para o que uma cena baixa no pior caso: a casa e a vizinhança com o terreno n3, a ala e cada item no nível mais pesado que existe, incluindo um carro, o mais pesado. O total guardado em `public/modelos/` tem limite próprio de 4 MB (4.096 KB), só para pegar exageros. O gate informa os dois números e também o que a cena n1 baixa de fato. A regra está no guia de estilo (`docs/frentes/modelos-3d-estilo.md`).
-- Entram os GLB pedidos (92), inclusive `carro-n2` e `carro-n3`, as seis peças reexportadas dentro do teto (`vizinha-chique-2`, `cama-n3`, `mesa-n3`, `portao-n3`, `fachada-n1` e `fachada-n2`) e a rodada aprovada pelo usuário em `cdd7a83`: móveis 1,2 vez maiores com âncoras novas, cama girada, banheiro com divisórias de 1,1 m e sem porta (o objeto Porta fica só com a porta de entrada), sofá n1 novo de dois lugares e as hortas refeitas (n2 5 por 3,5 m com tela de sombreamento, n3 8 por 5 m com plástico de estufa).
+- Entram os GLB pedidos (95), inclusive `carro-n2` e `carro-n3`, as seis peças reexportadas dentro do teto (`vizinha-chique-2`, `cama-n3`, `mesa-n3`, `portao-n3`, `fachada-n1` e `fachada-n2`) e a rodada aprovada pelo usuário em `cdd7a83`: móveis 1,2 vez maiores com âncoras novas, cama girada, banheiro com divisórias de 1,1 m e sem porta (o objeto Porta fica só com a porta de entrada), sofá n1 novo de dois lugares e as hortas refeitas (n2 5 por 3,5 m com tela de sombreamento, n3 8 por 5 m com plástico de estufa).
 - O material da tela chama `tela-sombreamento` (o nome anterior era uma marca; decisão do orquestrador em 2026-12-11). A `horta-n2` reexportada com o nome novo entrou em `ce35f57`, e a paleta do jogo é igual à do Modelar.
 - A placa À VENDA (`placa-a-venda.glb`, 150 triângulos e 8 KB no guia) entra nas posições da cena: no terreno n1 marca a expansão da direita, no n2 a de trás, e sai no n3. É ponto de toque (objeto "Terreno à venda", sem nível); o balão só diz que a compra vem depois.
 - A paleta passa a 36 cores: a tela de sombreamento (`#111111`, opacidade 0,55) e o plástico de estufa (`#EDEFEA`, 0,6) são entradas translúcidas dela, com a cor própria, sempre `BLEND`.
 - Exceções de pegada do guia: a horta cresce por nível (n1 4 por 3 m, n2 5 por 3,5, n3 8 por 5) e o sofá n1 (1,92 por 1,02 m) é diferente do n2 e do n3 (2,40 por 1,08 m). Teto da horta n1: 700 triângulos e 25 KB.
+- Em `4653976` e `18aa62c`: a tampa do vão da ala virou parte baixa (y 0 a 0,6) e parte alta (0,6 a 2,2), com teto de 200 triângulos e 8 KB cada; no corte só a alta some com a fachada. O guia ganhou tetos de janela (250 e 12 KB) e de porta (200 e 10 KB), que o gate usa. O telhado n2 e a ala n2 ganharam calha e o caminho n1 ficou mais largo. O terreno n3 é o lote completo de `lotes.jogador.n3.itens` com a vizinhança de fora dele, sem derivar do n2. A placa À VENDA do n2 fica em (7,0; 0,03; -7,0).
 - A casa é conferida pelo total do nível (corpo, fachada e telhado juntos: 4.000 triângulos e 110 KB).
 - Transparência só em `tela-sombreamento` e `plastico-estufa` (`alphaMode` `BLEND`, dos dois lados), para as hortas n2 e n3, refeitas pelo Modelar com esses materiais.
 - Nenhuma placa de grama ou tufo dentro da pegada da casa, da ala ou da garagem: o jogo filtra por pegada ao montar o terreno, e um teste confere a cena nova.
-- Tolerância de pegada entre níveis com exceção registrada no orçamento: telhado da casa e ala, 0,2 m (o beiral do n2 é 15 cm mais curto); árvore, carro e caminho têm pegada livre por nível.
+- Pegada livre por nível, com exceção registrada no orçamento: árvore, carro e caminho (o caminho n1 ficou mais largo em `4653976`). As exceções de 0,2 m do telhado e da ala saíram: com a calha do n2 (`4653976`), a pegada bate nos três níveis.
 
 ## Critérios de aceite
 
@@ -40,7 +41,7 @@ Trocar as formas simples do mundo pelas peças do guia de estilo v2 do Modelar (
 
 ## Como fazer
 
-1. Copiar os 92 GLB, o manifesto filtrado, o `LICENSE` e um `terceiros.json` gerado com o sha256 de cada arquivo; `tools/licencas.mjs` passa a ler também as pastas de ativos copiados (`public/modelos/`).
+1. Copiar os 95 GLB, o manifesto filtrado, o `LICENSE` e um `terceiros.json` gerado com o sha256 de cada arquivo; `tools/licencas.mjs` passa a ler também as pastas de ativos copiados (`public/modelos/`).
 2. Paleta v2 em `src/compartilhado/visual/paleta.json` (fonte única do jogo e do gate; o mundo deixa a cópia própria), orçamento v2 em `orcamento.json` (tipos, peças, grupos da casa, exceções de nível, total).
 3. `tools/verificar_modelos.mjs` no guia v2, com a leitura do GLB (caixa por nó, triângulos) em `tools/glb.mjs`; `tools/verificar_peso.mjs` sem `modelos/`.
 4. Carregamento v2 em `src/compartilhado/visual/cena/carregar_modelo.js` (o cartoon da etapa 1 sai) e fila de carga em `src/mundo/regras/carga.js` (casa primeiro, até 4 ao mesmo tempo).

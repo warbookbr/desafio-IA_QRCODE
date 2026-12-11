@@ -73,12 +73,13 @@ Fonte única: `src/compartilhado/visual/orcamento.json` (tipo de cada peça, lim
 | Tipo | Triângulos | KB |
 |---|---|---|
 | Casa do jogador, por nível (corpo, fachada e telhado juntos) | 4.000 | 110 |
-| Tampa do vão da ala | 300 | 12 |
+| Tampa do vão da ala, parte baixa e parte alta (cada uma; corte em 0,6 m, como corpo e fachada da casa; no corte só a alta some) | 200 | 8 |
 | Ala de expansão n1 (n2: 500 e 18; n3: 800 e 28) | 1.500 | 55 |
 | Vizinha simples | 1.000 | 35 |
 | Vizinha chique | 2.000 | 60 |
 | Móvel ou eletrodoméstico (geladeira, fogão, cama, mesa, sofá) | 700 | 25 |
-| Porta e janela (sem linha própria no guia; vale a do móvel) | 700 | 25 |
+| Janela, grande ou pequena | 250 | 12 |
+| Porta de entrada | 200 | 10 |
 | TV com rack | 300 | 12 |
 | Cozinha | 400 | 15 |
 | Banheiro em grupo | 600 | 22 |

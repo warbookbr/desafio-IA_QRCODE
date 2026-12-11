@@ -73,6 +73,13 @@ export function semGramaNasConstrucoes(lista) {
 
 /** Itens do terreno do jogador num nível: o n1 é a cena; n2 e n3 somam os extras e tiram os removidos, em sequência. */
 function itensDoTerreno(nivel) {
+  // Um nível com o lote completo ("itens") vale como está, com a vizinhança (o que fica fora do lote);
+  // os outros somam e tiram módulos do anterior.
+  const lote = referencia.lotes.jogador[`n${nivel}`];
+  if (lote?.itens) {
+    const fora = ({ pos: [x, , z] }) => x < lote.x[0] || x > lote.x[1] || z < lote.z[0] || z > lote.z[1];
+    return [...lote.itens, ...referencia.itens.filter(fora)];
+  }
   let itens = referencia.itens;
   for (const n of NIVEIS.filter((x) => x > 1 && x <= nivel)) {
     const { modulos_extras: extras = [], modulos_removidos: removidos = [] } = referencia.lotes.jogador[`n${n}`];

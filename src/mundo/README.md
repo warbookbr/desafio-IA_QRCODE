@@ -9,7 +9,7 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | `README.md` | Este subíndice |
 | `ROADMAP.md` | Aponta para o roadmap da frente em `docs/frentes/` |
 | `planos/` | Planos das etapas; os concluídos em `planos/concluidos/` |
-| `dados/cena-referencia.json` | Cópia da cena de referência do Modelar (commit `ce35f57`): posição, giro e tamanho de cada peça, inclusive portas, janelas e móveis nas âncoras da casa, e os lotes do terreno n1 a n3 e da ala (única fonte das medidas) |
+| `dados/cena-referencia.json` | Cópia da cena de referência do Modelar (commit `18aa62c`): posição, giro e tamanho de cada peça, inclusive portas, janelas e móveis nas âncoras da casa, e os lotes do terreno n1 a n3 e da ala (única fonte das medidas) |
 | `dados/casa-interior.json` | Cores por nível da parede interna e do piso, e as peças que somem com a fachada |
 | `regras/encaixes.js` | Encaixes do mundo (um por item da cena), terrenos n1 a n3 e a ala, sem grama na pegada da casa, da ala ou da garagem, a escolha do GLB por nível (`<peça>-n<nível>.glb`, depois `<peça>.glb`) e as peças do pior caso da cena |
 | `regras/carga.js` | Ordem de carga dos GLB (a casa primeiro, depois por distância) e a fila com no máximo 4 pedidos ao mesmo tempo |
@@ -28,7 +28,7 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | `cena/descarte.js` | Descarte de geometrias e materiais próprios (os da paleta e os do cache de GLB ficam) |
 | `cena/pecas.js` | Peças de montar (caixa arredondada, cilindro com chanfro, esfera, tubo), fusão por material e ajuste ao tamanho do encaixe |
 | `cena/formas.js` | Forma simples de cada encaixe, pelo nome da peça, ajustada ao tamanho |
-| `cena/formas_casa.js` | Casa, tampa do vão de trás, fachada, telhado, portas, janelas e rodapé |
+| `cena/formas_casa.js` | Casa, tampa do vão da ala (parte baixa e alta), fachada, telhado, portas e janelas |
 | `cena/formas_moveis.js` | Geladeira, fogão, mesa, cama e sofá, em três níveis |
 | `cena/formas_patio.js` | Grama, cerca (três níveis), portão, canteiros, carro, árvore, arbusto, calçada e rua |
 | `cena/formas_terreno.js` | Placa de grama, tufo de grama alta, terreno baldio, caminho com curva e portão de carro |

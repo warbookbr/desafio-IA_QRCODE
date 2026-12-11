@@ -998,7 +998,7 @@
       "id": "placa-a-venda-expansao-n3",
       "peca": "placa-a-venda.glb",
       "pos": [
-       1.2,
+       7,
        0.03,
        -7
       ],
@@ -1717,6 +1717,5877 @@
     "tamanho": [
      20,
      22
+    ],
+    "itens": [
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-01-01",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -9,
+       0,
+       -13
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-01-02",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -9,
+       0,
+       -11
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-01-03",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -9,
+       0,
+       -9
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-01-04",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -9,
+       0,
+       -7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-01-05",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -9,
+       0,
+       -5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-01-06",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -9,
+       0,
+       -3
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-01-07",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -9,
+       0,
+       -1
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-01-08",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -9,
+       0,
+       1
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-01-09",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -9,
+       0,
+       3
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-01-10",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -9,
+       0,
+       5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-01-11",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -9,
+       0,
+       7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-02-01",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -7,
+       0,
+       -13
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-02-02",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -7,
+       0,
+       -11
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-02-03",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -7,
+       0,
+       -9
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-02-04",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -7,
+       0,
+       -7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-02-05",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -7,
+       0,
+       -5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-02-08",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -7,
+       0,
+       1
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-02-09",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -7,
+       0,
+       3
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-02-10",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -7,
+       0,
+       5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-02-11",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -7,
+       0,
+       7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-03-01",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -5,
+       0,
+       -13
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-03-02",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -5,
+       0,
+       -11
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-03-03",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -5,
+       0,
+       -9
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-03-04",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -5,
+       0,
+       -7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-03-05",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -5,
+       0,
+       -5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-03-08",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -5,
+       0,
+       1
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-03-09",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -5,
+       0,
+       3
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-03-10",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -5,
+       0,
+       5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-03-11",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -5,
+       0,
+       7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-04-01",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -3,
+       0,
+       -13
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-04-02",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -3,
+       0,
+       -11
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-04-03",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -3,
+       0,
+       -9
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-04-04",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -3,
+       0,
+       -7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-04-05",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -3,
+       0,
+       -5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-04-08",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -3,
+       0,
+       1
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-04-09",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -3,
+       0,
+       3
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-04-10",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -3,
+       0,
+       5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-04-11",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -3,
+       0,
+       7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-05-01",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -1,
+       0,
+       -13
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-05-02",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -1,
+       0,
+       -11
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-05-03",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -1,
+       0,
+       -9
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-05-04",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -1,
+       0,
+       -7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-05-05",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -1,
+       0,
+       -5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-05-06",
+      "peca": "patio-placa-lisa.glb",
+      "pos": [
+       -1,
+       0,
+       -3
+      ],
+      "tamanho": [
+       2,
+       0.06,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-05-07",
+      "peca": "patio-placa-lisa.glb",
+      "pos": [
+       -1,
+       0,
+       -1
+      ],
+      "tamanho": [
+       2,
+       0.06,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-05-08",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -1,
+       0,
+       1
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-05-09",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -1,
+       0,
+       3
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-05-10",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -1,
+       0,
+       5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-05-11",
+      "peca": "patio-placa.glb",
+      "pos": [
+       -1,
+       0,
+       7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-06-01",
+      "peca": "patio-placa.glb",
+      "pos": [
+       1,
+       0,
+       -13
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-06-02",
+      "peca": "patio-placa.glb",
+      "pos": [
+       1,
+       0,
+       -11
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-06-03",
+      "peca": "patio-placa.glb",
+      "pos": [
+       1,
+       0,
+       -9
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-06-04",
+      "peca": "patio-placa.glb",
+      "pos": [
+       1,
+       0,
+       -7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-06-05",
+      "peca": "patio-placa.glb",
+      "pos": [
+       1,
+       0,
+       -5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-06-06",
+      "peca": "patio-placa-lisa.glb",
+      "pos": [
+       1,
+       0,
+       -3
+      ],
+      "tamanho": [
+       2,
+       0.06,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-06-07",
+      "peca": "patio-placa-lisa.glb",
+      "pos": [
+       1,
+       0,
+       -1
+      ],
+      "tamanho": [
+       2,
+       0.06,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-06-08",
+      "peca": "patio-placa.glb",
+      "pos": [
+       1,
+       0,
+       1
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-06-09",
+      "peca": "patio-placa.glb",
+      "pos": [
+       1,
+       0,
+       3
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-06-10",
+      "peca": "patio-placa.glb",
+      "pos": [
+       1,
+       0,
+       5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-06-11",
+      "peca": "patio-placa.glb",
+      "pos": [
+       1,
+       0,
+       7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-07-01",
+      "peca": "patio-placa.glb",
+      "pos": [
+       3,
+       0,
+       -13
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-07-02",
+      "peca": "patio-placa.glb",
+      "pos": [
+       3,
+       0,
+       -11
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-07-03",
+      "peca": "patio-placa.glb",
+      "pos": [
+       3,
+       0,
+       -9
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-07-04",
+      "peca": "patio-placa.glb",
+      "pos": [
+       3,
+       0,
+       -7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-07-05",
+      "peca": "patio-placa.glb",
+      "pos": [
+       3,
+       0,
+       -5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-07-06",
+      "peca": "patio-placa-lisa.glb",
+      "pos": [
+       3,
+       0,
+       -3
+      ],
+      "tamanho": [
+       2,
+       0.06,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-07-07",
+      "peca": "patio-placa-lisa.glb",
+      "pos": [
+       3,
+       0,
+       -1
+      ],
+      "tamanho": [
+       2,
+       0.06,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-07-08",
+      "peca": "patio-placa.glb",
+      "pos": [
+       3,
+       0,
+       1
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-07-09",
+      "peca": "patio-placa.glb",
+      "pos": [
+       3,
+       0,
+       3
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-07-10",
+      "peca": "patio-placa.glb",
+      "pos": [
+       3,
+       0,
+       5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-07-11",
+      "peca": "patio-placa.glb",
+      "pos": [
+       3,
+       0,
+       7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-08-01",
+      "peca": "patio-placa.glb",
+      "pos": [
+       5,
+       0,
+       -13
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-08-02",
+      "peca": "patio-placa.glb",
+      "pos": [
+       5,
+       0,
+       -11
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-08-03",
+      "peca": "patio-placa.glb",
+      "pos": [
+       5,
+       0,
+       -9
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-08-04",
+      "peca": "patio-placa.glb",
+      "pos": [
+       5,
+       0,
+       -7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-08-05",
+      "peca": "patio-placa.glb",
+      "pos": [
+       5,
+       0,
+       -5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-08-06",
+      "peca": "patio-placa.glb",
+      "pos": [
+       5,
+       0,
+       -3
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-08-07",
+      "peca": "patio-placa.glb",
+      "pos": [
+       5,
+       0,
+       -1
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-08-08",
+      "peca": "patio-placa.glb",
+      "pos": [
+       5,
+       0,
+       1
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-08-09",
+      "peca": "patio-placa.glb",
+      "pos": [
+       5,
+       0,
+       3
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-08-10",
+      "peca": "patio-placa.glb",
+      "pos": [
+       5,
+       0,
+       5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-08-11",
+      "peca": "patio-placa.glb",
+      "pos": [
+       5,
+       0,
+       7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-09-01",
+      "peca": "patio-placa.glb",
+      "pos": [
+       7,
+       0,
+       -13
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-09-02",
+      "peca": "patio-placa.glb",
+      "pos": [
+       7,
+       0,
+       -11
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-09-03",
+      "peca": "patio-placa.glb",
+      "pos": [
+       7,
+       0,
+       -9
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-09-04",
+      "peca": "patio-placa.glb",
+      "pos": [
+       7,
+       0,
+       -7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-09-05",
+      "peca": "patio-placa.glb",
+      "pos": [
+       7,
+       0,
+       -5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-09-08",
+      "peca": "patio-placa.glb",
+      "pos": [
+       7,
+       0,
+       1
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-09-09",
+      "peca": "patio-placa.glb",
+      "pos": [
+       7,
+       0,
+       3
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-09-10",
+      "peca": "patio-placa.glb",
+      "pos": [
+       7,
+       0,
+       5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-09-11",
+      "peca": "patio-placa.glb",
+      "pos": [
+       7,
+       0,
+       7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-10-01",
+      "peca": "patio-placa.glb",
+      "pos": [
+       9,
+       0,
+       -13
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-10-02",
+      "peca": "patio-placa.glb",
+      "pos": [
+       9,
+       0,
+       -11
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-10-03",
+      "peca": "patio-placa.glb",
+      "pos": [
+       9,
+       0,
+       -9
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-10-04",
+      "peca": "patio-placa.glb",
+      "pos": [
+       9,
+       0,
+       -7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-10-05",
+      "peca": "patio-placa.glb",
+      "pos": [
+       9,
+       0,
+       -5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-10-06",
+      "peca": "patio-placa-lisa.glb",
+      "pos": [
+       9,
+       0,
+       -3
+      ],
+      "tamanho": [
+       2,
+       0.06,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-10-07",
+      "peca": "patio-placa-lisa.glb",
+      "pos": [
+       9,
+       0,
+       -1
+      ],
+      "tamanho": [
+       2,
+       0.06,
+       2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "placa-10-08",
+      "peca": "patio-placa.glb",
+      "pos": [
+       9,
+       0,
+       1
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "placa-10-09",
+      "peca": "patio-placa.glb",
+      "pos": [
+       9,
+       0,
+       3
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "placa-10-10",
+      "peca": "patio-placa.glb",
+      "pos": [
+       9,
+       0,
+       5
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "placa-10-11",
+      "peca": "patio-placa.glb",
+      "pos": [
+       9,
+       0,
+       7
+      ],
+      "tamanho": [
+       2,
+       0.16,
+       2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-frente-m9p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -9.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-frente-m8p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -8.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-frente-m7p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -7.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-frente-m6p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -6.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-frente-m5p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -5.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-frente-m4p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -4.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-frente-m3p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -3.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-frente-m2p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -2.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-frente-m1p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -1.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-frente-0p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       0.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-frente-1p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       1.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-frente-2p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       2.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-frente-3p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       3.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-frente-4p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       4.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-frente-5p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       5.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-frente-9p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       9.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-m9p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -9.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-m8p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -8.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-m7p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -7.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-m6p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -6.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-m5p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -5.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-m4p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -4.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-m3p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -3.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-m2p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -2.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-m1p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -1.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-m0p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -0.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-0p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       0.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-1p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       1.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-2p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       2.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-3p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       3.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-4p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       4.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-5p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       5.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-6p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       6.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-7p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       7.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-8p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       8.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-fundo-9p5-zm14",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       9.5,
+       0,
+       -14
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-m13p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       -13.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-m13p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       -13.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-m12p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       -12.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-m12p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       -12.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-m11p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       -11.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-m11p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       -11.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-m10p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       -10.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-m10p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       -10.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-m9p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       -9.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-m9p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       -9.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-m8p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       -8.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-m8p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       -8.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-m7p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       -7.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-m7p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       -7.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-m6p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       -6.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-m6p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       -6.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-m5p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       -5.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-m5p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       -5.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-m4p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       -4.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-m4p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       -4.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-m3p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       -3.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-m3p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       -3.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-m2p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       -2.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-m2p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       -2.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-m1p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       -1.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-m1p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       -1.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-m0p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       -0.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-m0p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       -0.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-0p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       0.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-0p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       0.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-1p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       1.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-1p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       1.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-2p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       2.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-2p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       2.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-3p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       3.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-3p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       3.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-4p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       4.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-4p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       4.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-5p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       5.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-5p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       5.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-6p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       6.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-6p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       6.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-esquerda-7p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       -10,
+       0,
+       7.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "cerca-direita-x10-7p5",
+      "peca": "cerca-n1.glb",
+      "pos": [
+       10,
+       0,
+       7.5
+      ],
+      "tamanho": [
+       1,
+       0.75,
+       0.12
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-canto-m10-m14",
+      "peca": "cerca-canto-n1.glb",
+      "pos": [
+       -10,
+       0,
+       -14
+      ],
+      "tamanho": [
+       0.16,
+       0.85,
+       0.16
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-canto-10-m14",
+      "peca": "cerca-canto-n1.glb",
+      "pos": [
+       10,
+       0,
+       -14
+      ],
+      "tamanho": [
+       0.16,
+       0.85,
+       0.16
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-canto-m10-8",
+      "peca": "cerca-canto-n1.glb",
+      "pos": [
+       -10,
+       0,
+       8
+      ],
+      "tamanho": [
+       0.16,
+       0.85,
+       0.16
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "cerca-canto-10-8",
+      "peca": "cerca-canto-n1.glb",
+      "pos": [
+       10,
+       0,
+       8
+      ],
+      "tamanho": [
+       0.16,
+       0.85,
+       0.16
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "portao",
+      "peca": "portao-n1.glb",
+      "pos": [
+       -0.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       1,
+       0.92,
+       0.14
+      ],
+      "nota": "portão de pedestre; dobradiça em x = -1,0; o caminho de pedra chega aqui"
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "portao-carro-n3",
+      "peca": "portao-carro-n1.glb",
+      "pos": [
+       7.5,
+       0,
+       8
+      ],
+      "tamanho": [
+       3,
+       0.92,
+       0.14
+      ],
+      "nota": "portão de carro de 3 m, de x = 6 a 9, em frente à entrada reta da garagem; o do n1 (x -9 a -6) virou cerca"
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "casa-n3",
+      "peca": "casa-jogador-n2.glb",
+      "pos": [
+       -4.5,
+       0,
+       -2.4
+      ],
+      "tamanho": [
+       7.08,
+       2.7,
+       5.58
+      ],
+      "nota": "porta na frente (+z), centro em x = -2,7; banheiro no canto de trás à esquerda; vão de 1 m na parede da direita (z -3,6) para a porta da ala de expansão; os móveis, a porta e as janelas entram pelas âncoras da casa"
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "casa-tampa-baixa-n3",
+      "peca": "casa-jogador-tampa-baixa-n2.glb",
+      "pos": [
+       -1.105,
+       0,
+       -3.6
+      ],
+      "tamanho": [
+       0.29,
+       0.6,
+       1
+      ],
+      "nota": "parte baixa (y 0 a 0,6) da tampa do vão da parede da direita, até o topo da mureta como o corpo da casa; sempre visível; posta pela ancora-expansao da casa (giro 0); sai quando a ala entra"
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "casa-tampa-alta-n3",
+      "peca": "casa-jogador-tampa-alta-n2.glb",
+      "pos": [
+       -1.125,
+       0.6,
+       -3.6
+      ],
+      "tamanho": [
+       0.252,
+       1.6,
+       1
+      ],
+      "nota": "parte alta (y 0,6 a 2,2) da tampa, como a fachada da casa: o jogo esconde junto com a fachada e o telhado no corte de casa de bonecas; posta pela ancora-expansao da casa (giro 0); sai quando a ala entra"
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "porta-entrada-n3",
+      "peca": "porta-n2.glb",
+      "pos": [
+       -2.7,
+       0.1,
+       0.225
+      ],
+      "tamanho": [
+       1,
+       2.1,
+       0.2
+      ]
+     },
+     {
+      "rotY": 180,
+      "grupo": "casa",
+      "id": "janela-1-n3",
+      "peca": "janela-n2.glb",
+      "pos": [
+       -3.8,
+       1,
+       -5.025
+      ],
+      "tamanho": [
+       1.6,
+       1.2,
+       0.2
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "janela-2-n3",
+      "peca": "janela-pequena-n2.glb",
+      "pos": [
+       -7.875,
+       1.3,
+       -3.9
+      ],
+      "tamanho": [
+       0.8,
+       0.8,
+       0.2
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "janela-3-n3",
+      "peca": "janela-n2.glb",
+      "pos": [
+       -6,
+       1,
+       0.225
+      ],
+      "tamanho": [
+       1.6,
+       1.2,
+       0.2
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "movel-cama-n3",
+      "peca": "cama-n2.glb",
+      "pos": [
+       -6.53,
+       0.1,
+       -0.76
+      ],
+      "tamanho": [
+       1.68,
+       1.14,
+       2.4
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "movel-mesa-n3",
+      "peca": "mesa-n2.glb",
+      "pos": [
+       -4.48,
+       0.1,
+       -0.526
+      ],
+      "tamanho": [
+       1.44,
+       0.989,
+       0.948
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "movel-fogao-n3",
+      "peca": "fogao-n2.glb",
+      "pos": [
+       -1.66,
+       0.1,
+       -4.52
+      ],
+      "tamanho": [
+       0.72,
+       1.078,
+       0.703
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "movel-geladeira-n3",
+      "peca": "geladeira-n2.glb",
+      "pos": [
+       -2.51,
+       0.1,
+       -4.46
+      ],
+      "tamanho": [
+       0.9,
+       2.04,
+       0.84
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "movel-tv-n3",
+      "peca": "tv-n2.glb",
+      "pos": [
+       -5.283,
+       0.1,
+       -2.7
+      ],
+      "tamanho": [
+       1.44,
+       1.212,
+       0.535
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "movel-cozinha-n3",
+      "peca": "cozinha-n2.glb",
+      "pos": [
+       -1.64,
+       0.1,
+       -2.3
+      ],
+      "tamanho": [
+       1.44,
+       1.205,
+       0.739
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "movel-banheiro-n3",
+      "peca": "banheiro-n2.glb",
+      "pos": [
+       -6.76,
+       0.13,
+       -3.76
+      ],
+      "tamanho": [
+       1.98,
+       2.4,
+       2.28
+      ]
+     },
+     {
+      "rotY": 270,
+      "grupo": "casa",
+      "id": "movel-sofa-n3",
+      "peca": "sofa-n2.glb",
+      "pos": [
+       -3.56,
+       0.1,
+       -2.7
+      ],
+      "tamanho": [
+       2.4,
+       0.984,
+       1.08
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "fachada-n3",
+      "peca": "casa-jogador-fachada-n2.glb",
+      "pos": [
+       -4.5,
+       0.6,
+       -2.275
+      ],
+      "tamanho": [
+       7,
+       2.1,
+       5.25
+      ],
+      "nota": "parte de cima das paredes da frente e da direita; o jogo liga junto com o telhado e esconde quando olha para dentro"
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "telhado-n3",
+      "peca": "casa-jogador-telhado-n2.glb",
+      "pos": [
+       -4.5,
+       2.7,
+       -2.4
+      ],
+      "tamanho": [
+       7.6,
+       1.49,
+       6.1
+      ],
+      "nota": "mesmo x e z da casa, apoiado em y = 2,7 (ancora-telhado da casa); o jogo esconde quando olha para dentro"
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "caminho",
+      "peca": "caminho-n1.glb",
+      "pos": [
+       -1.62,
+       0,
+       4.191
+      ],
+      "tamanho": [
+       2.92,
+       0.15,
+       7.24
+      ],
+      "nota": "caminho de pedra (caminho-n1/n2/n3.glb, mesmo traçado): sai da porta (x = -2,7, z = 0,4), segue reto e faz uma curva suave de 2,2 m para +x até o portão de pedestre (x = -0,5, z = 8)"
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "arbusto-1",
+      "peca": "arbusto.glb",
+      "pos": [
+       -1.2,
+       0,
+       0.9
+      ],
+      "tamanho": [
+       0.9,
+       0.7,
+       0.9
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "arbusto-2",
+      "peca": "arbusto.glb",
+      "pos": [
+       -5.5,
+       0,
+       0.9
+      ],
+      "tamanho": [
+       0.9,
+       0.7,
+       0.9
+      ]
+     },
+     {
+      "rotY": 275,
+      "grupo": "casa",
+      "id": "grama-alta-001",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -7.274,
+       0.04,
+       1.042
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 232,
+      "grupo": "casa",
+      "id": "grama-alta-002",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -4.234,
+       0.04,
+       1.057
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 327,
+      "grupo": "casa",
+      "id": "grama-alta-003",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       0.596,
+       0.04,
+       1.145
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 332,
+      "grupo": "casa",
+      "id": "grama-alta-004",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -9.24,
+       0.04,
+       4.152
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 38,
+      "grupo": "casa",
+      "id": "grama-alta-005",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -4.83,
+       0.04,
+       1.554
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 236,
+      "grupo": "casa",
+      "id": "grama-alta-006",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -8.981,
+       0.04,
+       -2.129
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 154,
+      "grupo": "casa",
+      "id": "grama-alta-007",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -4.769,
+       0.04,
+       6.201
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 82,
+      "grupo": "casa",
+      "id": "grama-alta-008",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -4.419,
+       0.04,
+       7.104
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 200,
+      "grupo": "casa",
+      "id": "grama-alta-009",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -5.451,
+       0.04,
+       4.46
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 213,
+      "grupo": "casa",
+      "id": "grama-alta-010",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       0.088,
+       0.04,
+       2.256
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 202,
+      "grupo": "casa",
+      "id": "grama-alta-011",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -5.37,
+       0.04,
+       2.181
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 284,
+      "grupo": "casa",
+      "id": "grama-alta-012",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -8.712,
+       0.04,
+       0.366
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 252,
+      "grupo": "casa",
+      "id": "grama-alta-013",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -8.55,
+       0.04,
+       1.294
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 137,
+      "grupo": "casa",
+      "id": "grama-alta-014",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -9.25,
+       0.04,
+       1.579
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 260,
+      "grupo": "casa",
+      "id": "grama-alta-015",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -3.589,
+       0.04,
+       3.569
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 187,
+      "grupo": "casa",
+      "id": "grama-alta-016",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -9.211,
+       0.04,
+       -4.851
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 318,
+      "grupo": "casa",
+      "id": "grama-alta-017",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -4.068,
+       0.04,
+       4.373
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 251,
+      "grupo": "casa",
+      "id": "grama-alta-018",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -8.733,
+       0.04,
+       -3.612
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 218,
+      "grupo": "casa",
+      "id": "grama-alta-019",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -1.918,
+       0.04,
+       6.507
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 228,
+      "grupo": "casa",
+      "id": "grama-alta-020",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -2.525,
+       0.04,
+       5.414
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 315,
+      "grupo": "casa",
+      "id": "grama-alta-021",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       1.116,
+       0.04,
+       5.509
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 5,
+      "grupo": "casa",
+      "id": "grama-alta-022",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -3.43,
+       0.04,
+       6.623
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 192,
+      "grupo": "casa",
+      "id": "grama-alta-023",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -5.229,
+       0.04,
+       3.144
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 203,
+      "grupo": "casa",
+      "id": "grama-alta-024",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -3.65,
+       0.04,
+       5.397
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 329,
+      "grupo": "casa",
+      "id": "grama-alta-025",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -2.437,
+       0.04,
+       7.118
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 231,
+      "grupo": "casa",
+      "id": "grama-alta-026",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -9.237,
+       0.04,
+       -0.896
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 267,
+      "grupo": "casa",
+      "id": "grama-alta-027",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       0.744,
+       0.04,
+       2.812
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 20,
+      "grupo": "casa",
+      "id": "grama-alta-028",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       1.148,
+       0.04,
+       3.797
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 255,
+      "grupo": "casa",
+      "id": "grama-alta-029",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -5.701,
+       0.04,
+       7.018
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 260,
+      "grupo": "casa",
+      "id": "grama-alta-030",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -4.818,
+       0.04,
+       4.931
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 222,
+      "grupo": "casa",
+      "id": "grama-alta-031",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       1.239,
+       0.04,
+       6.25
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 236,
+      "grupo": "casa",
+      "id": "grama-alta-032",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       0.127,
+       0.04,
+       3.236
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 261,
+      "grupo": "casa",
+      "id": "grama-alta-033",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -1.102,
+       0.04,
+       3.263
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 178,
+      "grupo": "casa",
+      "id": "grama-alta-034",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       0.618,
+       0.04,
+       4.582
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 245,
+      "grupo": "casa",
+      "id": "grama-alta-035",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -3.019,
+       0.04,
+       4.426
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 209,
+      "grupo": "casa",
+      "id": "grama-alta-036",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -8.981,
+       0.04,
+       -2.935
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 277,
+      "grupo": "casa",
+      "id": "grama-alta-037",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -0.085,
+       0.04,
+       0.835
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 77,
+      "grupo": "casa",
+      "id": "grama-alta-038",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -1.096,
+       0.04,
+       2.106
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 358,
+      "grupo": "casa",
+      "id": "grama-alta-039",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -3.091,
+       0.04,
+       5.854
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 340,
+      "grupo": "casa",
+      "id": "grama-alta-040",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -4.552,
+       0.04,
+       3.411
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 239,
+      "grupo": "casa",
+      "id": "grama-alta-041",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       0.989,
+       0.04,
+       7.221
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 326,
+      "grupo": "casa",
+      "id": "grama-alta-042",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -3.68,
+       0.04,
+       2.714
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 296,
+      "grupo": "casa",
+      "id": "grama-alta-043",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -5.572,
+       0.04,
+       5.508
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 224,
+      "grupo": "casa",
+      "id": "grama-alta-044",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -6.773,
+       0.04,
+       1.603
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 178,
+      "grupo": "casa",
+      "id": "grama-alta-045",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -0.675,
+       0.04,
+       3.873
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 301,
+      "grupo": "casa",
+      "id": "grama-alta-046",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       1.231,
+       0.04,
+       1.977
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 311,
+      "grupo": "casa",
+      "id": "grama-alta-047",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -3.785,
+       0.04,
+       1.784
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 264,
+      "grupo": "casa",
+      "id": "grama-alta-048",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -4.079,
+       0.04,
+       5.956
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 56,
+      "grupo": "casa",
+      "id": "grama-alta-049",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       0.195,
+       0.04,
+       3.97
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 310,
+      "grupo": "casa",
+      "id": "grama-alta-050",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -4.707,
+       0.04,
+       2.414
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 286,
+      "grupo": "casa",
+      "id": "grama-alta-051",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -9.101,
+       0.04,
+       2.872
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 300,
+      "grupo": "casa",
+      "id": "grama-alta-052",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       0.351,
+       0.04,
+       5.581
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 33,
+      "grupo": "casa",
+      "id": "grama-alta-053",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -0.471,
+       0.04,
+       1.578
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 158,
+      "grupo": "casa",
+      "id": "grama-alta-054",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -8.626,
+       0.04,
+       -1.365
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 80,
+      "grupo": "casa",
+      "id": "grama-alta-055",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       0.6,
+       0.04,
+       6.633
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 309,
+      "grupo": "casa",
+      "id": "grama-alta-056",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -0.16,
+       0.04,
+       4.638
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 289,
+      "grupo": "casa",
+      "id": "grama-alta-057",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -9.126,
+       0.04,
+       6.184
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 40,
+      "grupo": "casa",
+      "id": "grama-alta-058",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -5.883,
+       0.04,
+       2.698
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 185,
+      "grupo": "casa",
+      "id": "grama-alta-059",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -8.472,
+       0.04,
+       -0.634
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 53,
+      "grupo": "casa",
+      "id": "grama-alta-060",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -5.827,
+       0.04,
+       3.605
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 333,
+      "grupo": "casa",
+      "id": "grama-alta-061",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -8.434,
+       0.04,
+       -4.921
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 246,
+      "grupo": "casa",
+      "id": "grama-alta-062",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -7.611,
+       0.04,
+       1.793
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 261,
+      "grupo": "casa",
+      "id": "grama-alta-063",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -9.271,
+       0.04,
+       5.276
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 90,
+      "grupo": "casa",
+      "id": "grama-alta-064",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -9.195,
+       0.04,
+       -0.193
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 113,
+      "grupo": "casa",
+      "id": "grama-alta-065",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -9.103,
+       0.04,
+       7.23
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 235,
+      "grupo": "casa",
+      "id": "grama-alta-066",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -1.87,
+       0.04,
+       5.72
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 333,
+      "grupo": "casa",
+      "id": "grama-alta-067",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -1.546,
+       0.04,
+       7.118
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 50,
+      "grupo": "casa",
+      "id": "grama-alta-068",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -6.048,
+       0.04,
+       1.674
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 47,
+      "grupo": "casa",
+      "id": "grama-alta-069",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -6.466,
+       0.04,
+       0.91
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 292,
+      "grupo": "casa",
+      "id": "grama-alta-070",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -5.474,
+       0.04,
+       6.285
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 187,
+      "grupo": "casa",
+      "id": "grama-alta-071",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       1.121,
+       0.04,
+       0.666
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 13,
+      "grupo": "casa",
+      "id": "grama-alta-072",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -0.506,
+       0.04,
+       2.738
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 32,
+      "grupo": "casa",
+      "id": "grama-alta-2a-001",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -7.276,
+       0.04,
+       3.118
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 98,
+      "grupo": "casa",
+      "id": "grama-alta-2a-002",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -7.941,
+       0.04,
+       5.576
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 299,
+      "grupo": "casa",
+      "id": "grama-alta-2a-003",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -6.802,
+       0.04,
+       2.347
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 97,
+      "grupo": "casa",
+      "id": "grama-alta-2a-004",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -7.448,
+       0.04,
+       3.89
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 88,
+      "grupo": "casa",
+      "id": "grama-alta-2a-005",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -6.816,
+       0.04,
+       5.873
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 345,
+      "grupo": "casa",
+      "id": "grama-alta-2a-006",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -8.27,
+       0.04,
+       2.553
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 311,
+      "grupo": "casa",
+      "id": "grama-alta-2a-007",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -8.248,
+       0.04,
+       4.59
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 283,
+      "grupo": "casa",
+      "id": "grama-alta-2a-008",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -7.21,
+       0.04,
+       6.521
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 37,
+      "grupo": "casa",
+      "id": "grama-alta-2a-009",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -8.196,
+       0.04,
+       3.436
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 351,
+      "grupo": "casa",
+      "id": "grama-alta-2b-001",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       5.094,
+       0.04,
+       2.396
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 304,
+      "grupo": "casa",
+      "id": "grama-alta-2b-002",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       4.937,
+       0.04,
+       -0.532
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 349,
+      "grupo": "casa",
+      "id": "grama-alta-2b-003",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       4.299,
+       0.04,
+       3.221
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 333,
+      "grupo": "casa",
+      "id": "grama-alta-2b-004",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       4.087,
+       0.04,
+       0.828
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 246,
+      "grupo": "casa",
+      "id": "grama-alta-2b-005",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       3.308,
+       0.04,
+       3.49
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 218,
+      "grupo": "casa",
+      "id": "grama-alta-2b-006",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       4.614,
+       0.04,
+       1.518
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 235,
+      "grupo": "casa",
+      "id": "grama-alta-2b-007",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       4.745,
+       0.04,
+       0.472
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 157,
+      "grupo": "casa",
+      "id": "grama-alta-2b-008",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       5.119,
+       0.04,
+       3.449
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 119,
+      "grupo": "casa",
+      "id": "grama-alta-2b-009",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       4.03,
+       0.04,
+       1.912
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 354,
+      "grupo": "casa",
+      "id": "grama-alta-2b-010",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       3.273,
+       0.04,
+       1.995
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 26,
+      "grupo": "casa",
+      "id": "grama-alta-2b-011",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       2.917,
+       0.04,
+       0.764
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 32,
+      "grupo": "casa",
+      "id": "grama-alta-2b-012",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       4.815,
+       0.04,
+       -5.101
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 12,
+      "grupo": "casa",
+      "id": "grama-alta-2b-013",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       4.687,
+       0.04,
+       -3.547
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 282,
+      "grupo": "casa",
+      "id": "grama-alta-2b-014",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       4.769,
+       0.04,
+       -1.998
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 129,
+      "grupo": "casa",
+      "id": "grama-alta-2b-015",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       4.647,
+       0.04,
+       -4.405
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 129,
+      "grupo": "casa",
+      "id": "grama-alta-2b-016",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       3.309,
+       0.04,
+       2.747
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 260,
+      "grupo": "casa",
+      "id": "grama-alta-2b-017",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       5.408,
+       0.04,
+       1.724
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 322,
+      "grupo": "casa",
+      "id": "grama-alta-2b-018",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       4.982,
+       0.04,
+       -2.787
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 185,
+      "grupo": "casa",
+      "id": "grama-alta-2b-019",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       4.839,
+       0.04,
+       -1.276
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 49,
+      "grupo": "casa",
+      "id": "grama-alta-2b-020",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       3.572,
+       0.04,
+       1.337
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 310,
+      "grupo": "casa",
+      "id": "grama-alta-2b-021",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       2.701,
+       0.04,
+       1.49
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "garagem-n3",
+      "peca": "garagem-n2.glb",
+      "pos": [
+       7.5,
+       0,
+       -2
+      ],
+      "tamanho": [
+       4,
+       3.4,
+       6
+      ],
+      "nota": "garagem de 4 por 6 m (x 5,5 a 9,5, z -5 a 1) encostada na cerca da direita, abre para +z; garagem de alvenaria aberta (garagem-n2)"
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "entrada-1",
+      "peca": "entrada-carro.glb",
+      "pos": [
+       7.5,
+       0,
+       1.5
+      ],
+      "tamanho": [
+       3,
+       0.07,
+       1
+      ],
+      "nota": "entrada de carro reta, 7 módulos de 3 por 1 m, da garagem (z = 1) ao portão de carro (z = 8)"
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "entrada-2",
+      "peca": "entrada-carro.glb",
+      "pos": [
+       7.5,
+       0,
+       2.5
+      ],
+      "tamanho": [
+       3,
+       0.07,
+       1
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "entrada-3",
+      "peca": "entrada-carro.glb",
+      "pos": [
+       7.5,
+       0,
+       3.5
+      ],
+      "tamanho": [
+       3,
+       0.07,
+       1
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "entrada-4",
+      "peca": "entrada-carro.glb",
+      "pos": [
+       7.5,
+       0,
+       4.5
+      ],
+      "tamanho": [
+       3,
+       0.07,
+       1
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "entrada-5",
+      "peca": "entrada-carro.glb",
+      "pos": [
+       7.5,
+       0,
+       5.5
+      ],
+      "tamanho": [
+       3,
+       0.07,
+       1
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "entrada-6",
+      "peca": "entrada-carro.glb",
+      "pos": [
+       7.5,
+       0,
+       6.5
+      ],
+      "tamanho": [
+       3,
+       0.07,
+       1
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "entrada-7",
+      "peca": "entrada-carro.glb",
+      "pos": [
+       7.5,
+       0,
+       7.5
+      ],
+      "tamanho": [
+       3,
+       0.07,
+       1
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "carro-n3",
+      "peca": "carro-n1.glb",
+      "pos": [
+       7.5,
+       0.08,
+       -2
+      ],
+      "tamanho": [
+       1.84,
+       1.51,
+       4.11
+      ],
+      "nota": "dentro da garagem, frente para +z"
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "arvore-n3",
+      "peca": "arvore-n2.glb",
+      "pos": [
+       4,
+       0.04,
+       5.39
+      ],
+      "tamanho": [
+       2.9,
+       4.5,
+       2.84
+      ],
+      "nota": "tronco em (3.85; 5.5), à esquerda da entrada de carro; a árvore do jogo (arvore-n2)"
+     },
+     {
+      "rotY": 301,
+      "grupo": "casa",
+      "id": "grama-alta-3-001",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -0.754,
+       0.04,
+       -8.776
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 64,
+      "grupo": "casa",
+      "id": "grama-alta-3-002",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       1.722,
+       0.04,
+       -9.406
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 41,
+      "grupo": "casa",
+      "id": "grama-alta-3-003",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -6.218,
+       0.04,
+       -8.825
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 29,
+      "grupo": "casa",
+      "id": "grama-alta-3-004",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -0.304,
+       0.04,
+       -7.789
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 332,
+      "grupo": "casa",
+      "id": "grama-alta-3-005",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -6.4,
+       0.04,
+       -7.382
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 97,
+      "grupo": "casa",
+      "id": "grama-alta-3-006",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       1.306,
+       0.04,
+       -12.801
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 238,
+      "grupo": "casa",
+      "id": "grama-alta-3-007",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -1.876,
+       0.04,
+       -10.644
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 83,
+      "grupo": "casa",
+      "id": "grama-alta-3-008",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -4.509,
+       0.04,
+       -13.265
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 24,
+      "grupo": "casa",
+      "id": "grama-alta-3-009",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -2.816,
+       0.04,
+       -8.576
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 346,
+      "grupo": "casa",
+      "id": "grama-alta-3-010",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       3.864,
+       0.04,
+       -13.019
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 321,
+      "grupo": "casa",
+      "id": "grama-alta-3-011",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -5.016,
+       0.04,
+       -10.037
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 189,
+      "grupo": "casa",
+      "id": "grama-alta-3-012",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -1.084,
+       0.04,
+       -12.331
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 184,
+      "grupo": "casa",
+      "id": "grama-alta-3-013",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       0.557,
+       0.04,
+       -10.003
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 259,
+      "grupo": "casa",
+      "id": "grama-alta-3-014",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -5.512,
+       0.04,
+       -11.089
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 206,
+      "grupo": "casa",
+      "id": "grama-alta-3-015",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -8.941,
+       0.04,
+       -12.236
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 145,
+      "grupo": "casa",
+      "id": "grama-alta-3-016",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -4.976,
+       0.04,
+       -6.954
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 196,
+      "grupo": "casa",
+      "id": "grama-alta-3-017",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -1.214,
+       0.04,
+       -7.156
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 35,
+      "grupo": "casa",
+      "id": "grama-alta-3-018",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -7.093,
+       0.04,
+       -10.257
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 96,
+      "grupo": "casa",
+      "id": "grama-alta-3-019",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -2.096,
+       0.04,
+       -7.989
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 2,
+      "grupo": "casa",
+      "id": "grama-alta-3-020",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       9.085,
+       0.04,
+       -7.845
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 166,
+      "grupo": "casa",
+      "id": "grama-alta-3-021",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -7.781,
+       0.04,
+       -12.784
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 257,
+      "grupo": "casa",
+      "id": "grama-alta-3-022",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       6.065,
+       0.04,
+       -6.875
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 65,
+      "grupo": "casa",
+      "id": "grama-alta-3-023",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       2.89,
+       0.04,
+       -12.488
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 292,
+      "grupo": "casa",
+      "id": "grama-alta-3-024",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -8.471,
+       0.04,
+       -7.296
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 57,
+      "grupo": "casa",
+      "id": "grama-alta-3-025",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -7.856,
+       0.04,
+       -9.784
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 260,
+      "grupo": "casa",
+      "id": "grama-alta-3-026",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -6.459,
+       0.04,
+       -12.14
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 4,
+      "grupo": "casa",
+      "id": "grama-alta-3-027",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -1.656,
+       0.04,
+       -11.39
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 241,
+      "grupo": "casa",
+      "id": "grama-alta-3-028",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -4.408,
+       0.04,
+       -8.037
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 123,
+      "grupo": "casa",
+      "id": "grama-alta-3-029",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       0.575,
+       0.04,
+       -11.78
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 230,
+      "grupo": "casa",
+      "id": "grama-alta-3-030",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       8.835,
+       0.04,
+       -12.216
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 236,
+      "grupo": "casa",
+      "id": "grama-alta-3-031",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       8.463,
+       0.04,
+       -9.048
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 191,
+      "grupo": "casa",
+      "id": "grama-alta-3-032",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       6.906,
+       0.04,
+       -7.383
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 318,
+      "grupo": "casa",
+      "id": "grama-alta-3-033",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -3.764,
+       0.04,
+       -10.848
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 284,
+      "grupo": "casa",
+      "id": "grama-alta-3-034",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -4.133,
+       0.04,
+       -9.691
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 212,
+      "grupo": "casa",
+      "id": "grama-alta-3-035",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -0.787,
+       0.04,
+       -10.186
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 337,
+      "grupo": "casa",
+      "id": "grama-alta-3-036",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -0.933,
+       0.04,
+       -13.189
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 194,
+      "grupo": "casa",
+      "id": "grama-alta-3-037",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -5.197,
+       0.04,
+       -9.274
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 321,
+      "grupo": "casa",
+      "id": "grama-alta-3-038",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       0.429,
+       0.04,
+       -7.55
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 81,
+      "grupo": "casa",
+      "id": "grama-alta-3-039",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       1.158,
+       0.04,
+       -10.721
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 218,
+      "grupo": "casa",
+      "id": "grama-alta-3-040",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       1.623,
+       0.04,
+       -11.857
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 159,
+      "grupo": "casa",
+      "id": "grama-alta-3-041",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       -3.331,
+       0.04,
+       -12.936
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 310,
+      "grupo": "casa",
+      "id": "grama-alta-3-042",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       -7.155,
+       0.04,
+       -9.151
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 215,
+      "grupo": "casa",
+      "id": "grama-alta-3-043",
+      "peca": "grama-alta-b.glb",
+      "pos": [
+       0.331,
+       0.04,
+       -12.672
+      ],
+      "tamanho": [
+       0.317,
+       0.42,
+       0.319
+      ]
+     },
+     {
+      "rotY": 350,
+      "grupo": "casa",
+      "id": "grama-alta-3-044",
+      "peca": "grama-alta-a.glb",
+      "pos": [
+       -5.283,
+       0.04,
+       -13.108
+      ],
+      "tamanho": [
+       0.329,
+       0.3,
+       0.395
+      ]
+     },
+     {
+      "rotY": 298,
+      "grupo": "casa",
+      "id": "grama-alta-3-045",
+      "peca": "grama-alta-c.glb",
+      "pos": [
+       0.533,
+       0.04,
+       -8.369
+      ],
+      "tamanho": [
+       0.547,
+       0.352,
+       0.579
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "horta",
+      "peca": "horta-n2.glb",
+      "pos": [
+       5,
+       0,
+       -8.25
+      ],
+      "tamanho": [
+       5,
+       2.27,
+       3.5
+      ],
+      "nota": "horta de 5 por 3,5 m sob tela de sombreamento (x 2,5 a 7,5, z -11,75 a -8,25), origem no centro da borda da frente, horta-n2"
+     }
     ],
     "modulos_extras": [
      {
@@ -2987,19 +8858,36 @@
      {
       "rotY": 0,
       "grupo": "casa",
-      "id": "casa-tampa-n3",
-      "peca": "casa-jogador-tampa-n2.glb",
+      "id": "casa-tampa-baixa-n3",
+      "peca": "casa-jogador-tampa-baixa-n2.glb",
       "pos": [
        -1.105,
        0,
        -3.6
       ],
       "tamanho": [
-       0.31,
-       2.2,
+       0.29,
+       0.6,
        1
       ],
-      "nota": "fecha o vão da parede da direita enquanto a ala de expansão não existe; posta pela ancora-expansao da casa (giro 0); sai quando a ala entra"
+      "nota": "parte baixa (y 0 a 0,6) da tampa do vão da parede da direita, até o topo da mureta como o corpo da casa; sempre visível; posta pela ancora-expansao da casa (giro 0); sai quando a ala entra"
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "casa-tampa-alta-n3",
+      "peca": "casa-jogador-tampa-alta-n2.glb",
+      "pos": [
+       -1.125,
+       0.6,
+       -3.6
+      ],
+      "tamanho": [
+       0.252,
+       1.6,
+       1
+      ],
+      "nota": "parte alta (y 0,6 a 2,2) da tampa, como a fachada da casa: o jogo esconde junto com a fachada e o telhado no corte de casa de bonecas; posta pela ancora-expansao da casa (giro 0); sai quando a ala entra"
      },
      {
       "rotY": 0,
@@ -4023,7 +9911,8 @@
      "cerca-canto-m10-m6",
      "cerca-canto-10-m6",
      "casa",
-     "casa-tampa",
+     "casa-tampa-baixa",
+     "casa-tampa-alta",
      "porta-entrada",
      "janela-1",
      "janela-2",
@@ -4085,7 +9974,7 @@
     "nota": "o terreno cresce para o fundo: 20 por 22 m, alinhado ao fundo das vizinhas chiques; horta (horta-n2) no fundo à direita, garagem de alvenaria (garagem-n2), árvore (arvore-n2) e espaço livre atrás da casa para a expansão (cômodo de 3,5 por 4,5 m)"
    },
    "expansao": {
-    "nota": "a ala de expansão (sala e quarto, 5,0 por 4,5 m) entra a partir do terreno n2, no vão da parede da direita da casa, no lugar da tampa (casa-tampa); a cena de expansão mostra a ala, com a porta de ligação e as três janelas postas pelas âncoras dela",
+    "nota": "a ala de expansão (sala e quarto, 5,0 por 4,5 m) entra a partir do terreno n2, no vão da parede da direita da casa, no lugar da tampa (casa-tampa-baixa e casa-tampa-alta); a cena de expansão mostra a ala, com a porta de ligação e as três janelas postas pelas âncoras dela",
     "x": [
      -1.25,
      4.302
@@ -4195,7 +10084,7 @@
       "tamanho": [
        5.55,
        3.998,
-       5.1
+       5.252
       ],
       "grupo": "casa"
      },
@@ -5811,19 +11700,36 @@
   {
    "rotY": 0,
    "grupo": "casa",
-   "id": "casa-tampa",
-   "peca": "casa-jogador-tampa-n1.glb",
+   "id": "casa-tampa-baixa",
+   "peca": "casa-jogador-tampa-baixa-n1.glb",
    "pos": [
     -1.105,
     0,
     -3.6
    ],
    "tamanho": [
-    0.31,
-    2.2,
+    0.29,
+    0.6,
     1
    ],
-   "nota": "fecha o vão da parede da direita enquanto a ala de expansão não existe; posta pela ancora-expansao da casa (giro 0); sai quando a ala entra"
+   "nota": "parte baixa (y 0 a 0,6) da tampa do vão da parede da direita, até o topo da mureta como o corpo da casa; sempre visível; posta pela ancora-expansao da casa (giro 0); sai quando a ala entra"
+  },
+  {
+   "rotY": 0,
+   "grupo": "casa",
+   "id": "casa-tampa-alta",
+   "peca": "casa-jogador-tampa-alta-n1.glb",
+   "pos": [
+    -1.124,
+    0.6,
+    -3.6
+   ],
+   "tamanho": [
+    0.252,
+    1.6,
+    1
+   ],
+   "nota": "parte alta (y 0,6 a 2,2) da tampa, como a fachada da casa: o jogo esconde junto com a fachada e o telhado no corte de casa de bonecas; posta pela ancora-expansao da casa (giro 0); sai quando a ala entra"
   },
   {
    "rotY": 0,
@@ -6057,9 +11963,9 @@
    "id": "caminho",
    "peca": "caminho-n1.glb",
    "pos": [
-    -1.664,
+    -1.62,
     0,
-    4.196
+    4.191
    ],
    "tamanho": [
     2.92,

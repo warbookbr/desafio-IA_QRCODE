@@ -45,12 +45,13 @@
     {
       "peca": "jogo-ala-n2",
       "receita": "procedural/pecas/jogo-ala-n2/receita.js",
-      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
-      "triangulos": 376,
-      "kb": 15.56,
+      "commit": "ce35f571fa7d919412d4b1dda3b9f72ad72cfc7a",
+      "triangulos": 400,
+      "kb": 16.91,
       "cores": [
         "#86453A",
         "#966A4A",
+        "#9A948A",
         "#B05E48",
         "#C49A72",
         "#D3C2A3",
@@ -61,6 +62,7 @@
         "aguas",
         "base",
         "batente",
+        "calha",
         "cumeeira",
         "divisoria",
         "forro",
@@ -395,9 +397,9 @@
     {
       "peca": "jogo-caminho-n1",
       "receita": "procedural/pecas/jogo-caminho-n1/receita.js",
-      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "commit": "ce35f571fa7d919412d4b1dda3b9f72ad72cfc7a",
       "triangulos": 444,
-      "kb": 13.04,
+      "kb": 13.11,
       "cores": [
         "#73985A",
         "#9A948A",
@@ -1005,20 +1007,17 @@
       ]
     },
     {
-      "peca": "jogo-casa-jogador-tampa-n1",
-      "receita": "procedural/pecas/jogo-casa-jogador-tampa-n1/receita.js",
-      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
-      "triangulos": 156,
-      "kb": 7.98,
+      "peca": "jogo-casa-jogador-tampa-alta-n1",
+      "receita": "procedural/pecas/jogo-casa-jogador-tampa-alta-n1/receita.js",
+      "commit": "ce35f571fa7d919412d4b1dda3b9f72ad72cfc7a",
+      "triangulos": 132,
+      "kb": 6.14,
       "cores": [
         "#634632",
-        "#76583F",
         "#86453A",
-        "#D3C2A3",
         "#E9E0CE"
       ],
       "partes": [
-        "base",
         "junta",
         "tampa"
       ],
@@ -1027,9 +1026,62 @@
       ]
     },
     {
-      "peca": "jogo-casa-jogador-tampa-n2",
-      "receita": "procedural/pecas/jogo-casa-jogador-tampa-n2/receita.js",
-      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "peca": "jogo-casa-jogador-tampa-alta-n2",
+      "receita": "procedural/pecas/jogo-casa-jogador-tampa-alta-n2/receita.js",
+      "commit": "ce35f571fa7d919412d4b1dda3b9f72ad72cfc7a",
+      "triangulos": 36,
+      "kb": 2.63,
+      "cores": [
+        "#E9E0CE"
+      ],
+      "partes": [
+        "tampa"
+      ],
+      "ancoras": [
+        "ancora-expansao"
+      ]
+    },
+    {
+      "peca": "jogo-casa-jogador-tampa-alta-n3",
+      "receita": "procedural/pecas/jogo-casa-jogador-tampa-alta-n3/receita.js",
+      "commit": "ce35f571fa7d919412d4b1dda3b9f72ad72cfc7a",
+      "triangulos": 36,
+      "kb": 2.64,
+      "cores": [
+        "#E9E0CE",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "tampa"
+      ],
+      "ancoras": [
+        "ancora-expansao"
+      ]
+    },
+    {
+      "peca": "jogo-casa-jogador-tampa-baixa-n1",
+      "receita": "procedural/pecas/jogo-casa-jogador-tampa-baixa-n1/receita.js",
+      "commit": "ce35f571fa7d919412d4b1dda3b9f72ad72cfc7a",
+      "triangulos": 48,
+      "kb": 4.16,
+      "cores": [
+        "#76583F",
+        "#86453A",
+        "#D3C2A3",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "base",
+        "tampa"
+      ],
+      "ancoras": [
+        "ancora-expansao"
+      ]
+    },
+    {
+      "peca": "jogo-casa-jogador-tampa-baixa-n2",
+      "receita": "procedural/pecas/jogo-casa-jogador-tampa-baixa-n2/receita.js",
+      "commit": "ce35f571fa7d919412d4b1dda3b9f72ad72cfc7a",
       "triangulos": 48,
       "kb": 3.61,
       "cores": [
@@ -1045,11 +1097,11 @@
       ]
     },
     {
-      "peca": "jogo-casa-jogador-tampa-n3",
-      "receita": "procedural/pecas/jogo-casa-jogador-tampa-n3/receita.js",
-      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "peca": "jogo-casa-jogador-tampa-baixa-n3",
+      "receita": "procedural/pecas/jogo-casa-jogador-tampa-baixa-n3/receita.js",
+      "commit": "ce35f571fa7d919412d4b1dda3b9f72ad72cfc7a",
       "triangulos": 48,
-      "kb": 3.61,
+      "kb": 3.62,
       "cores": [
         "#D3C2A3",
         "#E9E0CE",
@@ -1092,15 +1144,17 @@
     {
       "peca": "jogo-casa-jogador-telhado-n2",
       "receita": "procedural/pecas/jogo-casa-jogador-telhado-n2/receita.js",
-      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
-      "triangulos": 96,
-      "kb": 4.08,
+      "commit": "ce35f571fa7d919412d4b1dda3b9f72ad72cfc7a",
+      "triangulos": 120,
+      "kb": 5.43,
       "cores": [
         "#86453A",
+        "#9A948A",
         "#B05E48"
       ],
       "partes": [
         "aguas",
+        "calha",
         "cumeeira",
         "forro"
       ],
