@@ -6,8 +6,10 @@ Peças geradas com o [nos-modelar](https://github.com/warbookbr/nos-modelar) e e
 |---|---|---|---|---|
 | 1 | Estilo cartoon, paleta, orçamento de peso e gate que confere cada GLB | Base técnica, Núcleo 1 | Concluída | [plano](planos/concluidos/2026-12-10_etapa-1_estilo-e-gate-dos-modelos.md) |
 | 2 | Guia de estilo v2 (ícone 3D adulto, paleta de 34 cores, sombreamento suave, normais calculadas na carga) e a casa e a vizinhança: casa com telhado removível, móveis, eletrodomésticos, janelas, paredes, cerca e portão em três níveis (`<peca>-n1` a `-n3`, mesma pegada), pátio, horta, carro, árvores, rua e três casas vizinhas; orçamento dos modelos separado do código (até 1,5 MB no pior caso de uma cena e 4 MB guardados, carregados aos poucos) | Etapa 1, Mundo e interface 1 | Concluída | [plano](planos/concluidos/2026-12-11_etapa-2_casa-e-vizinhanca.md) |
-| 3 | Cômodos novos, melhorias novas (máquina de lavar, cortador) e peças dos minijogos de cortar a grama e de férias | Etapa 2, Núcleo 7 | A fazer | — |
+| 3 | Cômodos novos, melhorias novas (máquina de lavar, cortador), as peças novas da [decisão 004](../decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md) (temperos na janela, a cerca da frente separada, a fachada e o telhado em dois estados) e peças dos minijogos de cortar a grama e de férias | Etapa 2, Núcleo 7 | A fazer | — |
 | 4 | Mercado (carrinho no estilo v2, prateleiras, caixa, embalagens e vilões) | Etapa 2, Corrida do carrinho 2 | A fazer | — |
 | 5 | Corredor da feira: barracas, pista e alimentos | Etapa 2, Corredor da feira 2 | A fazer | — |
 
 **Pronta quando:** cada modelo passou pelo crítico visual e o jogo segue dentro do limite de peso.
+
+**Pendências da arrumação** (registradas na Arrumação 1, para a etapa 3): a expansão n3 na cena de referência do Modelar (`src/mundo/dados/cena-referencia.json`), que ainda não traz a horta e o fundo do terreno 3 como o jogo os monta.

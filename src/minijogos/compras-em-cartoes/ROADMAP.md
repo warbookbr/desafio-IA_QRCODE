@@ -5,7 +5,7 @@ As compras do mês em 2D: a lista, as opções de cada item em cartões e o orç
 | Etapa | Entrega | Depende de | Status | Plano |
 |---|---|---|---|---|
 | 1 | Regras: lista sorteada com semente, opções por item, orçamento, saúde da compra e estrelas; robôs jogadores | Núcleo 1, Conteúdo 1 e 2 | Concluído | [etapa 1](planos/concluidos/2026-12-10_etapa-1_regras.md) |
-| 2 | Interface em cartões, com teclado e toque, no guia de interface (o PR #15 ficou para trás; a tela nova segue a decisão 004) | Etapa 1, Mundo e interface 1 | A fazer | — |
-| 3 | Ligação ao núcleo pelo contrato | Etapa 2 | A fazer | — |
+| 2 | A tela nova da [decisão 004](../../../docs/decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md), no guia de interface, com teclado e toque: o cartão do começo do mês ("Rancho no mercadão" ou "Ir comprando no mercadinho"), o cartão da oferta do mês com "Levar" e "Deixar" e as quatro perguntas ("Semana 1: o que a família vai comer?"), cada uma com "Prato simples", "Prato colorido" e "Comida prática"; regras novas dos pratos e da oferta (boa ou ruim), sem as estrelas | Etapa 1, Mundo e interface 2a, Conteúdo 5 | A fazer | — |
+| 3 | Ligação ao núcleo pelo contrato, com os campos opcionais `semana`, `perecivel` e `praticidade` | Etapa 2 | A fazer | — |
 
-**Pronta quando:** o robô que pega toda promoção fica com no máximo uma estrela e o que compara preço e escolhe o menos processado consegue três.
+**Pronta quando:** nenhum plano de compra domina os outros (o robô do mês joga pelo menos seis meses), o robô que leva toda oferta paga mais que o que compara, e a compra cabe em até seis toques. As estrelas da etapa 1 saem com a etapa 2 (decisão 004).
