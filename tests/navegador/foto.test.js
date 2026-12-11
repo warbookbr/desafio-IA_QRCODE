@@ -89,7 +89,7 @@ describe("npm run foto", () => {
       Object.defineProperty(window, "__mundo", { configurable: false, get: () => undefined, set: () => {} });`;
     const { codigo, texto } = await rodar(["casa", "computador"], { FOTO_INJETAR: injetar });
     expect(codigo, texto).toBe(1);
-    expect(texto).toMatch(/Foto: falhou na etapa "levar à vista": /);
+    expect(texto).toMatch(/Foto: falhou na etapa "levar ao estado abertura": /);
     expect(secao(texto, "Erros de console").itens).toContain("erro de console injetado");
     const arquivo = join(saida, "casa_computador_abertura_n1_falha.png");
     expect(texto).toContain(`Foto do estado em que parou: ${arquivo}`);
