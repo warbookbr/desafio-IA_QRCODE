@@ -253,7 +253,8 @@ describe("verificar_modelos", () => {
     expect(mensagens(verificarModelos(pasta))).toMatch(/caixa\.glb.*buffer externo.*grande\.bin/);
   });
 
-  it("reprova qualquer arquivo que não seja GLB do manifesto, manifesto.json ou .gitkeep, em qualquer nível", () => {
+  // Revisão do PR #24, achado 6: todo byte da pasta é contado; .gitkeep também reprova.
+  it("reprova qualquer arquivo que não seja GLB do manifesto ou manifesto.json (fora a origem), em qualquer nível, .gitkeep também", () => {
     gravarManifesto([gravarPeca("jogo-produtos/caixa", { cor: COR_A })]);
     mkdirSync(join(pasta, "sub", "fundo"), { recursive: true });
     gravar("sub/intruso.glb", criarGlb({ cor: FORA_DA_PALETA, triangulos: 9000 }));
@@ -264,10 +265,9 @@ describe("verificar_modelos", () => {
     gravar(".gitkeep", "");
     gravar("sub/.gitkeep", "");
     const texto = mensagens(verificarModelos(pasta));
-    for (const arquivo of ["sub/intruso.glb", "sub/fundo/tex.png", "solto.gltf", "grande.bin", "sub/manifesto.json"]) {
+    for (const arquivo of ["sub/intruso.glb", "sub/fundo/tex.png", "solto.gltf", "grande.bin", "sub/manifesto.json", ".gitkeep", "sub/.gitkeep"]) {
       expect(texto).toContain(`${arquivo}: arquivo não permitido`);
     }
-    expect(texto).not.toMatch(/^(sub\/)?\.gitkeep:/m);
     expect(texto).not.toMatch(/^caixa\.glb/m);
   });
 

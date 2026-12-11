@@ -1,14 +1,15 @@
 // Entrada do mundo: monta a interface por cima do mundo (ou da planta 2D, sem
 // WebGL), guarda o estado da tela (regras/tela.js) e liga tudo: toque, teclado,
-// câmera, balões, menu, lembretes, urgente e balanço. Os GLB do manifesto
-// entram depois, sem segurar a tela.
+// câmera, balões, menu, lembretes, urgente e balanço. Os GLB da lista dos
+// modelos (dados/modelos.json, no código: o manifesto não é baixado) entram
+// depois, sem segurar a tela.
 import "./interface/estilos/base.css";
 import "./interface/estilos/barra.css";
 import "./interface/estilos/balao.css";
 import "./interface/estilos/dialogos.css";
 import "./interface/estilos/planta.css";
 import { arrastar } from "./regras/camera.js";
-import { arquivosDoManifesto, encaixePorId } from "./regras/encaixes.js";
+import { encaixePorId, MODELOS_DO_JOGO } from "./regras/encaixes.js";
 import { objetoPorId, pontoDoBalao } from "./regras/objetos.js";
 import * as tela from "./regras/tela.js";
 import { TEMA } from "./regras/tema.js";
@@ -42,15 +43,6 @@ function retanguloDoEncaixe(mundo, encaixe) {
   const xs = pontos.map((p) => p.x);
   const ys = pontos.map((p) => p.y);
   return { x: Math.min(...xs), y: Math.min(...ys), largura: Math.max(...xs) - Math.min(...xs), altura: Math.max(...ys) - Math.min(...ys) };
-}
-
-async function lerManifesto() {
-  try {
-    const resposta = await fetch(`${import.meta.env.BASE_URL}modelos/manifesto.json`);
-    return resposta.ok ? await resposta.json() : null;
-  } catch {
-    return null;
-  }
 }
 
 /**
@@ -289,9 +281,8 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
         aoPronto({ em3d: true });
       });
     });
-    lerManifesto()
-      .then(async (manifesto) => {
-      const disponiveis = arquivosDoManifesto(manifesto);
+    Promise.resolve(MODELOS_DO_JOGO)
+      .then(async (disponiveis) => {
       if (disponiveis.size === 0) return;
       const { criarCarregador, montarConteudo } = await import("./cena/modelos.js");
       const carregar = criarCarregador(async (arquivo) => {

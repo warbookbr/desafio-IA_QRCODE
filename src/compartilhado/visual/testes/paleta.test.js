@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import orcamento from "../orcamento.json" with { type: "json" };
 import paleta from "../paleta.json" with { type: "json" };
-import { corDaPaleta, hexParaLinear, linearParaHex, PALETA } from "../regras/cores.js";
+import { corDaPaleta, hexParaLinear, linearParaHex, opacidadePorNome, PALETA } from "../regras/cores.js";
 
 const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 const ler = (caminho) => readFileSync(join(RAIZ_REPO, caminho), "utf8");
@@ -39,6 +39,9 @@ describe("paleta", () => {
       ["plastico-estufa", 0.6],
     ]);
     expect(orcamento.transparentes.materiais).toEqual(transparentes.map((c) => c.nome));
+    // Cada um numa peça só (decisão 003 F): a tela na horta n2, o plástico na n3.
+    expect(orcamento.transparentes.pecas).toEqual({ "jogo-horta-n2": ["tela-sombreamento"], "jogo-horta-n3": ["plastico-estufa"] });
+    expect([opacidadePorNome("tela-sombreamento"), opacidadePorNome("plastico-estufa"), opacidadePorNome("madeira")]).toEqual([0.55, 0.6, null]);
   });
 
   it("toda cor da paleta vai e volta de linear sem perda e é reconhecida", () => {

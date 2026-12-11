@@ -96,8 +96,9 @@
   },
   "transparentes": {
     "materiais": ["tela-sombreamento", "plastico-estufa"],
+    "pecas": { "jogo-horta-n2": ["tela-sombreamento"], "jogo-horta-n3": ["plastico-estufa"] },
     "alphaMode": "BLEND",
-    "motivo": "Mudança do guia em 2026-12-11: só a tela de sombreamento (opacidade perto de 0,55) e o plástico de estufa (perto de 0,6), dos dois lados, para as hortas n2 e n3."
+    "motivo": "Mudança do guia em 2026-12-11 (decisão 003 F): só a tela de sombreamento da horta n2 e o plástico de estufa da horta n3, em BLEND, dos dois lados (doubleSided) e com o alfa da paleta (0,55 e 0,6)."
   },
   "materiaisDeNivel": ["parede-interna", "piso"]
 }

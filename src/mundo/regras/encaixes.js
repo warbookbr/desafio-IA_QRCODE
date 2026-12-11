@@ -8,6 +8,7 @@
 // testes e a etapa do patrimônio. JavaScript puro.
 import referencia from "../dados/cena-referencia.json" with { type: "json" };
 import interior from "../dados/casa-interior.json" with { type: "json" };
+import listaDeModelos from "../dados/modelos.json" with { type: "json" };
 
 export const NIVEIS = Object.freeze([1, 2, 3]);
 export const CAMERA_REFERENCIA = Object.freeze({ ...referencia.camera });
@@ -140,6 +141,13 @@ export function arquivosDoManifesto(manifesto) {
       .map((entrada) => entrada.arquivo ?? `${entrada.peca.split("/").at(-1).replace(/^jogo-/, "")}.glb`),
   );
 }
+
+/**
+ * Os GLB de public/modelos/ que o jogo pode pedir: a lista vem no código
+ * (dados/modelos.json, conferida contra a pasta por verificar:modelos), para o
+ * jogo não baixar o manifesto inteiro só para saber os nomes.
+ */
+export const MODELOS_DO_JOGO = Object.freeze(new Set(listaDeModelos.arquivos));
 
 /** O GLB que substitui a forma simples (o primeiro candidato disponível), ou null. */
 export function escolherGlb(peca, nivel, disponiveis) {

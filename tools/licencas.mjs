@@ -20,7 +20,8 @@ export const MANIFESTO_COPIADO = "terceiros.json";
 const COMANDO_GERAR = "npm run licencas:gerar";
 // Pastas de ativos copiados que não passam pelo bundle (relativas à raiz).
 export const PASTAS_DE_ATIVOS = ["public/modelos"];
-const FORA_DA_LISTA = new Set([MANIFESTO_COPIADO, "LICENSE", ".gitkeep"]);
+// Na pasta de ativos, só o que está no terceiros.json, mais ele e o LICENSE (nem .gitkeep).
+const FORA_DA_LISTA = new Set([MANIFESTO_COPIADO, "LICENSE"]);
 
 const lerJson = (caminho) => JSON.parse(readFileSync(caminho, "utf8"));
 const normalizar = (texto) => texto.replace(/\r\n/g, "\n");

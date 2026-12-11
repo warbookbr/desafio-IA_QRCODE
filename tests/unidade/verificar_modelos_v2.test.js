@@ -3,7 +3,7 @@
 // estufa, orçamento por tipo de peça e a casa somada por nível, níveis com a
 // mesma pegada e origem (a horta cresce de propósito), o total de 1,5 MB e o
 // que a cena n1 baixa. GLB mínimos, gerados aqui.
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -66,31 +66,56 @@ describe("paleta v2 pelo nome do material", () => {
   });
 });
 
-describe("transparência só na tela de sombreamento e no plástico de estufa", () => {
+describe("transparência só na tela de sombreamento da horta n2 e no plástico de estufa da horta n3", () => {
   const blend = (json) => {
     json.materials[0].alphaMode = "BLEND";
     json.materials[0].doubleSided = true;
   };
+  const HORTA = { 2: { pegada: [5, 3.5], centro: [0, -1.75] }, 3: { pegada: [8, 5], centro: [0, -2.5] } };
+  const horta = (nivel, nome, alfa, ajustarJson = blend) => peca(`jogo-horta-n${nivel}`, { nomeMaterial: nome, cor: linear(nome, alfa), ajustarJson, ...HORTA[nivel] });
 
   it.each([
-    ["tela-sombreamento", 0.55],
-    ["plastico-estufa", 0.6],
-  ])("aceita %s em BLEND, dos dois lados, com alfa %s e a cor da entrada dele na paleta", (nome, alfa) => {
-    manifesto([peca("jogo-horta-n2", { nomeMaterial: nome, cor: linear(nome, alfa), ajustarJson: blend, pegada: [5, 3.5], centro: [0, -1.75] })]);
+    [2, "tela-sombreamento", 0.55],
+    [3, "plastico-estufa", 0.6],
+  ])("aceita na horta n%i o material %s em BLEND, dos dois lados, com o alfa da paleta (%s) e a cor da entrada dele", (nivel, nome, alfa) => {
+    manifesto([horta(nivel, nome, alfa)]);
     expect(conferir()).toBe("");
   });
 
+  // Revisão do PR #24, achado 4: a exceção vale só nas duas peças, com o alfa da paleta e dos dois lados.
+  it("reprova o plástico de estufa (ou a tela) fora da peça dele, mesmo em BLEND e com o alfa certo", () => {
+    manifesto([peca("jogo-janela-n1", { nomeMaterial: "plastico-estufa", cor: linear("plastico-estufa", 0.6), ajustarJson: blend })]);
+    expect(conferir()).toMatch(/janela-n1\.glb: material "plastico-estufa" é translúcido e só entra em jogo-horta-n3/);
+    manifesto([horta(3, "tela-sombreamento", 0.55)]);
+    expect(conferir()).toMatch(/horta-n3\.glb: material "tela-sombreamento" é translúcido e só entra em jogo-horta-n2/);
+    manifesto([peca("jogo-janela-n1", { nomeMaterial: "plastico-estufa", cor: linear("plastico-estufa") })]);
+    expect(conferir()).toMatch(/janela-n1\.glb: material "plastico-estufa" é translúcido e só entra em jogo-horta-n3/);
+  });
+
+  it.each([
+    [1, "alfa 1"],
+    [0.05, "alfa 0.05"],
+  ])("reprova a tela de sombreamento com alfa %s (a paleta pede 0,55)", (alfa, texto) => {
+    manifesto([horta(2, "tela-sombreamento", alfa)]);
+    expect(conferir()).toMatch(new RegExp(`horta-n2\\.glb: material "tela-sombreamento" tem ${texto}; a paleta pede 0\\.55`));
+  });
+
+  it("reprova a tela de sombreamento de um lado só (doubleSided ausente ou false)", () => {
+    manifesto([horta(2, "tela-sombreamento", 0.55, (json) => (json.materials[0].alphaMode = "BLEND"))]);
+    expect(conferir()).toMatch(/horta-n2\.glb: material "tela-sombreamento" não é dos dois lados \(doubleSided\)/);
+  });
+
   it("reprova a tela de sombreamento com a cor de outra entrada, e opaca (ela é sempre BLEND)", () => {
-    manifesto([peca("jogo-horta-n2", { nomeMaterial: "tela-sombreamento", cor: linear("branco-quente", 0.55), ajustarJson: blend, pegada: [5, 3.5], centro: [0, -1.75] })]);
+    manifesto([peca("jogo-horta-n2", { nomeMaterial: "tela-sombreamento", cor: linear("branco-quente", 0.55), ajustarJson: blend, ...HORTA[2] })]);
     expect(conferir()).toMatch(/horta-n2\.glb: material "tela-sombreamento" tem a cor #F5F2EB.*"tela-sombreamento" da paleta é #111111/);
-    manifesto([peca("jogo-horta-n2", { nomeMaterial: "plastico-estufa", cor: linear("plastico-estufa"), pegada: [5, 3.5], centro: [0, -1.75] })]);
-    expect(conferir()).toMatch(/horta-n2\.glb: material "plastico-estufa" é opaco; ele é sempre BLEND, com alfa menor que 1/);
+    manifesto([horta(3, "plastico-estufa", 0.6, (json) => (json.materials[0].doubleSided = true))]);
+    expect(conferir()).toMatch(/horta-n3\.glb: material "plastico-estufa" é opaco; ele é sempre BLEND/);
   });
 
   it("reprova BLEND e alfa em qualquer outro material", () => {
     manifesto([peca("jogo-arbusto", { cor: linear("folha", 0.5), ajustarJson: blend })]);
     const texto = conferir();
-    expect(texto).toMatch(/arbusto\.glb: material "folha" tem alphaMode BLEND.*tela-sombreamento.*plastico-estufa/);
+    expect(texto).toMatch(/arbusto\.glb: material "folha" tem alphaMode BLEND.*o estilo é opaco/);
     expect(texto).toMatch(/arbusto\.glb: material "folha" tem alfa 0\.5/);
   });
 
@@ -99,14 +124,37 @@ describe("transparência só na tela de sombreamento e no plástico de estufa", 
       peca("jogo-horta-n2", {
         nomeMaterial: "tela-sombreamento",
         cor: [1, 0, 1, 0.55],
-        ajustarJson: (json) => (json.materials[0].alphaMode = "MASK"),
-        pegada: [5, 3.5],
-        centro: [0, -1.75],
+        ajustarJson: (json) => Object.assign(json.materials[0], { alphaMode: "MASK", doubleSided: true }),
+        ...HORTA[2],
       }),
     ]);
     const texto = conferir();
     expect(texto).toMatch(/horta-n2\.glb: material "tela-sombreamento" tem alphaMode MASK/);
     expect(texto).toMatch(/horta-n2\.glb: material "tela-sombreamento" tem a cor #FF00FF \(fora da paleta\)/);
+  });
+});
+
+// Revisão do PR #24, achado 5: o que a carga não corrige (emissivo, extensão no
+// material) e marca em nome de nó ou de malha também reprovam.
+describe("emissivo, extensões no material e marcas nos nomes", () => {
+  it("reprova emissivo diferente de zero, dizendo o modelo e o material", () => {
+    manifesto([peca("jogo-arbusto", { ajustarJson: (json) => (json.materials[0].emissiveFactor = [1, 0, 0]) })]);
+    expect(conferir()).toMatch(/arbusto\.glb: material "folha" tem emissivo \[1, 0, 0\]; as peças não brilham/);
+    manifesto([peca("jogo-arbusto", { ajustarJson: (json) => (json.materials[0].emissiveFactor = [0, 0, 0]) })]);
+    expect(conferir()).toBe("");
+  });
+
+  it("reprova extensão escrita só dentro do material (sem extensionsUsed)", () => {
+    manifesto([peca("jogo-arbusto", { ajustarJson: (json) => (json.materials[0].extensions = { KHR_materials_transmission: { transmissionFactor: 1 } }) })]);
+    expect(conferir()).toMatch(/arbusto\.glb: material "folha" usa a extensão KHR_materials_transmission, não permitida/);
+  });
+
+  it.each([
+    ["nó", (json) => (json.nodes[0].name = "tela Nestlé")],
+    ["malha", (json) => (json.meshes[0].name = "caixa-nescau")],
+  ])("reprova marca no nome de %s (lista de marcas barradas do conteúdo)", (onde, ajustarJson) => {
+    manifesto([peca("jogo-arbusto", { ajustarJson })]);
+    expect(conferir()).toMatch(new RegExp(`arbusto\\.glb: o nome d[oa] ${onde} ".*" contém a marca "(Nestlé|Nescau)"`));
   });
 });
 
@@ -232,6 +280,37 @@ describe("o que uma cena baixa (1,5 MB no pior caso) e o total guardado (4 MB)",
     expect(resultado.ok).toBe(true);
     expect(resultado.cenaN1).toMatchObject({ arquivos: 2 });
     expect(resultado.cenaN1.kb).toBeCloseTo(a.kb + b.kb, 1);
+  });
+
+  // Revisão do PR #24, achado 6: todo byte de public/modelos/ é contado.
+  it("o total guardado conta todo byte da pasta (GLB, manifesto e origem) e informa o manifesto", () => {
+    const a = peca("jogo-arbusto");
+    manifesto([a]);
+    writeFileSync(join(pasta, "terceiros.json"), JSON.stringify({ nome: "x", arquivos: {} }));
+    writeFileSync(join(pasta, "LICENSE"), "MIT ".repeat(100));
+    const bytes = ["arbusto.glb", "manifesto.json", "terceiros.json", "LICENSE"].reduce((t, nome) => t + statSync(join(pasta, nome)).size, 0);
+    const resultado = verificarModelos(pasta);
+    expect(resultado.ok).toBe(true);
+    expect(resultado.totalKb).toBeCloseTo(bytes / 1024, 6);
+    expect(resultado.manifestoKb).toBeCloseTo(statSync(join(pasta, "manifesto.json")).size / 1024, 6);
+  });
+
+  it("a cena n1 soma a lista dos modelos que o jogo leva no código, e a lista tem de bater com os GLB da pasta", () => {
+    const a = peca("jogo-arbusto");
+    const b = peca("jogo-rua", { cor: linear("asfalto") });
+    manifesto([a, b]);
+    const lista = join(pasta, "..", `lista-${Date.now()}.json`);
+    try {
+      writeFileSync(lista, JSON.stringify({ arquivos: ["arbusto.glb", "rua.glb"] }));
+      const resultado = verificarModelos(pasta, { cenaN1: ["arbusto.glb"], listaDoJogo: lista });
+      expect(resultado.ok).toBe(true);
+      expect(resultado.cenaN1.listaKb).toBeCloseTo(statSync(lista).size / 1024, 6);
+      expect(resultado.cenaN1.kb).toBeCloseTo(a.kb + statSync(lista).size / 1024, 1);
+      writeFileSync(lista, JSON.stringify({ arquivos: ["arbusto.glb", "sofa-n1.glb"] }));
+      expect(verificarModelos(pasta, { listaDoJogo: lista }).problemas.join("\n")).toMatch(/lista dos modelos do jogo .*: falta rua\.glb; sobra sofa-n1\.glb/);
+    } finally {
+      rmSync(lista, { force: true });
+    }
   });
 
   it("no pior caso, cada peça da cena entra no nível mais pesado que existe, cada arquivo uma vez", () => {

@@ -10,6 +10,7 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | `ROADMAP.md` | Aponta para o roadmap da frente em `docs/frentes/` |
 | `planos/` | Planos das etapas; os concluídos em `planos/concluidos/` |
 | `dados/cena-referencia.json` | Cópia da cena de referência do Modelar (commit `18aa62c`): posição, giro e tamanho de cada peça, inclusive portas, janelas e móveis nas âncoras da casa, e os lotes do terreno n1 a n3 e da ala (única fonte das medidas) |
+| `dados/modelos.json` | Lista dos GLB de `public/modelos/` que o jogo pode pedir, no código (o manifesto, de 56 KB, não é baixado); gerada por `node tools/verificar_modelos.mjs --gerar-lista` e conferida pelo `verificar:modelos` |
 | `dados/casa-interior.json` | Cores por nível da parede interna e do piso, e as peças que somem com a fachada |
 | `regras/encaixes.js` | Encaixes do mundo (um por item da cena), terrenos n1 a n3 e a ala, sem grama na pegada da casa, da ala ou da garagem, a escolha do GLB por nível (`<peça>-n<nível>.glb`, depois `<peça>.glb`) e as peças do pior caso da cena |
 | `regras/carga.js` | Ordem de carga dos GLB (a casa primeiro, depois por distância) e a fila com no máximo 4 pedidos ao mesmo tempo |

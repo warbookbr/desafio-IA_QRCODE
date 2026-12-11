@@ -19,6 +19,11 @@ export function corPorNome(nome) {
   return entrada.cor;
 }
 
+const OPACIDADES = new Map(paleta.filter((c) => c.mistura === "transparente").map(({ nome, opacidade }) => [nome, opacidade]));
+
+/** Opacidade (alfa) de uma entrada translúcida da paleta pelo nome, ou null se ela é opaca ou não existe. */
+export const opacidadePorNome = (nome) => OPACIDADES.get(nome) ?? null;
+
 /** Aspereza (roughness) de uma cor da paleta pelo nome, ou null se o nome não for da paleta. */
 export const asperezaPorNome = (nome) => POR_NOME.get(nome)?.aspereza ?? null;
 

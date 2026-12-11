@@ -21,6 +21,7 @@ import {
   encaixesDoTerreno,
   escolherGlb,
   LOTES,
+  MODELOS_DO_JOGO,
   nivelDaPeca,
   pecasDoPiorCaso,
   pegada,
@@ -180,6 +181,11 @@ describe("GLB por nível", () => {
     expect(escolherGlb("cerca.glb", 1, disponiveis)).toBeNull();
     expect(escolherGlb("carro-velho.glb", 1, new Set(["carro-velho.glb"]))).toBe("carro-velho.glb");
     expect(escolherGlb("rua.glb", 3, disponiveis)).toBeNull();
+  });
+
+  // Revisão do PR #24, achado 6: o jogo não baixa o manifesto; leva só os nomes, no código.
+  it("a lista dos modelos que o jogo leva no código é a dos arquivos do manifesto", () => {
+    expect([...MODELOS_DO_JOGO].sort()).toEqual([...DISPONIVEIS].sort());
   });
 
   it("a cena n1 baixa só arquivos de nível 1 (ou sem nível), e todos estão no manifesto", () => {

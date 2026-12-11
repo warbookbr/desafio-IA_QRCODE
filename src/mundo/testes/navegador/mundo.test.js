@@ -512,12 +512,9 @@ describe("teclado no mundo", { timeout: 90_000 }, () => {
 
 describe("GLB do Modelar no mundo", { timeout: 90_000 }, () => {
   it("troca a forma pelo GLB, remonta ao melhorar (vale o último pedido) e, sem o arquivo, fica a forma simples", async () => {
-    // As rotas entram antes da página: o mundo lê o manifesto logo ao abrir.
+    // As rotas entram antes da página: o mundo pede os GLB logo ao abrir (a lista deles vem no código).
     const contexto = await ambiente.navegador.newContext({ viewport: { width: 1280, height: 720 } });
     const glb = Buffer.from(criarGlb({ triangulos: 2 }));
-    await contexto.route("**/modelos/manifesto.json", (rota) =>
-      rota.fulfill({ json: { versao: 1, pecas: ["fogao-n1", "fogao-n2", "fogao-n3", "cerca-n1"].map((p) => ({ peca: `jogo-${p}` })) } }),
-    );
     await contexto.route("**/modelos/*.glb", async (rota) => {
       const arquivo = rota.request().url().split("/").at(-1);
       if (arquivo === "cerca-n1.glb") return rota.fulfill({ status: 404, body: "<html>não achou</html>", contentType: "text/html" });

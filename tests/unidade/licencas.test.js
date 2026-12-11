@@ -214,6 +214,13 @@ describe("licencas", () => {
       await expect(listarDependenciasDoBuild(raiz)).rejects.toThrow(/public\/modelos\/rua\.glb.*não existe/);
     });
 
+    // Revisão do PR #24, achado 6: nada passa sem estar no terceiros.json, nem um .gitkeep.
+    it("falha com um .gitkeep na pasta de ativos, que não está no terceiros.json", async () => {
+      ativos({ "casa.glb": "glb da casa" });
+      escrever("public/modelos/.gitkeep", "x".repeat(1024));
+      await expect(listarDependenciasDoBuild(raiz)).rejects.toThrow(/public\/modelos\/\.gitkeep.*não está em "arquivos"/);
+    });
+
     it("o repositório lista o nos-modelar com a licença MIT e cada peça de public/modelos/", async () => {
       const modelar = (await listarDependenciasDoBuild(RAIZ_REPO)).find((d) => d.nome === "nos-modelar");
       expect(modelar).toMatchObject({ licenca: "MIT" });
