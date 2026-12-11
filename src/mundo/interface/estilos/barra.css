@@ -1,0 +1,173 @@
+/* Barra fina do topo: medidores, mês e semana, som e menu; lembretes abaixo. */
+.barra {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "tempo medidores acoes";
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: 56px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 20px;
+  background: var(--vidro);
+  box-shadow: var(--sombra-1);
+  backdrop-filter: blur(8px);
+}
+
+.barra-tempo { grid-area: tempo; display: flex; align-items: center; gap: var(--esp-2); font-weight: 800; white-space: nowrap; }
+.barra-tempo .icone { color: var(--cor-texto-suave); }
+.tempo-semanas { display: inline-flex; gap: 4px; margin-left: 2px; }
+.tempo-semanas span { width: 8px; height: 8px; border-radius: 50%; background: var(--cor-borda); }
+.tempo-semanas span.feita { background: var(--cor-primario); }
+
+.barra-medidores { grid-area: medidores; display: flex; justify-content: center; gap: var(--esp-2); min-width: 0; }
+.medidor {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  background: var(--cor-superficie);
+  box-shadow: inset 0 0 0 1.5px rgb(211 194 163 / 0.7);
+}
+.medidor .icone { width: 30px; height: 30px; padding: 4px; border-radius: 50%; color: var(--cor-sobre-primario); }
+.medidor-dinheiro .icone { background: var(--cor-dinheiro); }
+.medidor-saude .icone { background: var(--cor-saude); }
+.medidor-energia .icone { background: var(--cor-energia); color: var(--cor-texto); }
+.medidor-bemEstar .icone { background: var(--cor-bem-estar); }
+.medidor-reserva .icone { background: var(--cor-reserva); }
+.medidor-textos { display: grid; gap: 2px; }
+.medidor-valor { font-size: var(--t-medio); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.medidor-escala { display: block; width: 100%; min-width: 34px; height: 4px; border-radius: 2px; background: var(--cor-superficie-suave); overflow: hidden; }
+.medidor-escala span { display: block; height: 100%; border-radius: 2px; background: currentColor; }
+.medidor-saude .medidor-escala { color: var(--cor-saude); }
+.medidor-energia .medidor-escala { color: var(--cor-energia); }
+.medidor-bemEstar .medidor-escala { color: var(--cor-bem-estar); }
+.medidor.mudou { animation: brilho 900ms ease-out; }
+
+.barra-acoes { grid-area: acoes; display: flex; flex-direction: row-reverse; align-items: center; gap: 4px; }
+.barra-som { display: flex; }
+/* O botão de som (src/compartilhado/som) entra na barra como pílula compacta. */
+.barra .botao-som {
+  position: static;
+  min-height: var(--alvo);
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cor-superficie-suave);
+  color: var(--cor-texto);
+  font-weight: 800;
+  box-shadow: inset 0 0 0 2px var(--cor-borda);
+}
+.barra .botao-som::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cor-borda);
+  box-shadow: inset 0 0 0 2px rgb(44 43 45 / 0.25);
+}
+.barra .botao-som[aria-pressed="true"] { background: var(--cor-primario); color: var(--cor-sobre-primario); box-shadow: none; }
+.barra .botao-som[aria-pressed="true"]::before { background: var(--cor-destaque); }
+.barra .botao-som-estado { display: none; }
+.barra .botao-som:focus-visible { outline: 3px solid transparent; box-shadow: var(--anel-foco); }
+
+.botao-lembretes {
+  position: absolute;
+  top: calc(max(10px, env(safe-area-inset-top)) + 66px);
+  left: 12px;
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  background: var(--vidro);
+  box-shadow: var(--sombra-1);
+}
+.botao-lembretes .icone { width: 26px; height: 26px; }
+.lembretes-contador {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 2px solid var(--cor-superficie);
+  border-radius: 999px;
+  background: var(--cor-urgente);
+  color: var(--cor-sobre-primario);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 18px;
+}
+
+/* Cartões flutuantes do menu e dos lembretes. */
+.cartao-flutuante {
+  position: absolute;
+  top: calc(max(10px, env(safe-area-inset-top)) + 66px);
+  width: min(340px, calc(100vw - 24px));
+  display: grid;
+  gap: var(--esp-3);
+  padding: 14px 16px 16px;
+  border-radius: var(--raio-g);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-2);
+}
+.menu-painel { right: 12px; }
+.lembretes-painel { left: 12px; top: calc(max(10px, env(safe-area-inset-top)) + 126px); }
+.cartao-cabeca { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); margin-right: -6px; }
+.linha-menu {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--raio-m);
+  background: var(--cor-superficie-suave);
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.linha-texto { flex: 1; }
+.chave-estado { padding: 4px 10px; border-radius: 999px; background: var(--cor-borda); font-size: var(--t-pequeno); }
+.chave[aria-pressed="true"] .chave-estado { background: var(--cor-primario); color: var(--cor-sobre-primario); }
+.linha-menu-bloco { display: grid; gap: var(--esp-2); }
+.rotulo { font-weight: 800; }
+.nota { color: var(--cor-texto-suave); font-size: var(--t-pequeno); font-weight: 700; }
+.segmentos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: var(--raio-m); background: var(--cor-superficie-suave); }
+.segmento { min-height: var(--alvo); border: 0; border-radius: var(--raio-p); background: transparent; font-weight: 800; cursor: pointer; }
+.segmento[aria-checked="true"] { background: var(--cor-superficie); box-shadow: var(--sombra-1); }
+.lembretes-itens { display: grid; gap: var(--esp-2); margin: 0; padding: 0; list-style: none; }
+.lembrete { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--esp-3); padding: 10px 12px; border-radius: var(--raio-m); background: var(--cor-superficie-suave); }
+.lembrete .icone { color: var(--cor-urgente); }
+.lembrete p { color: var(--cor-texto-suave); font-size: var(--t-pequeno); font-weight: 700; }
+
+/* Celular em retrato: duas linhas (tempo e botões em cima, medidores embaixo). */
+@media (max-width: 760px) {
+  .barra {
+    left: 8px;
+    right: 8px;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "tempo acoes" "medidores medidores";
+    row-gap: 4px;
+    padding: 4px 4px 6px 12px;
+  }
+  .barra-medidores { justify-content: space-between; gap: 2px; margin-left: -6px; }
+  .medidor { flex-direction: column; gap: 1px; min-height: 0; padding: 4px 2px; background: transparent; box-shadow: none; flex: 1; }
+  .medidor .icone { width: 26px; height: 26px; }
+  .medidor-valor { font-size: var(--t-pequeno); text-align: center; }
+  .medidor-escala { margin: 0 auto; width: 30px; }
+  .botao-lembretes, .cartao-flutuante { top: calc(max(10px, env(safe-area-inset-top)) + 112px); }
+  .lembretes-painel { top: calc(max(10px, env(safe-area-inset-top)) + 172px); }
+  .botao-lembretes { left: 8px; }
+}
+
+/* Celular estreito (360 px): o som fica só no menu ("Som do jogo") e os medidores ficam compactos. */
+@media (max-width: 420px) {
+  .barra-som { display: none; }
+  .barra-medidores { margin-left: 0; gap: 0; }
+  .medidor { min-width: 0; padding: 4px 0; }
+}

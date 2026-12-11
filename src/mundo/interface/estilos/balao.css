@@ -1,0 +1,40 @@
+/* Balão ancorado ao objeto: cartão claro com seta para o objeto. */
+.balao {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(312px, calc(100vw - 20px));
+  display: grid;
+  gap: var(--esp-2);
+  padding: 12px 14px 14px 16px;
+  border-radius: var(--raio-g);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-2);
+  will-change: transform;
+}
+.balao-cabeca { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); margin: -4px -6px -2px 0; }
+.balao-titulo { font-size: var(--t-titulo); }
+.balao-nivel { display: flex; align-items: center; gap: var(--esp-2); color: var(--cor-texto-suave); font-size: var(--t-pequeno); font-weight: 800; }
+.nivel-pips { display: inline-flex; gap: 3px; }
+.nivel-pips span { width: 16px; height: 6px; border-radius: 3px; background: var(--cor-borda); }
+.nivel-pips span.cheio { background: var(--cor-destaque); }
+.balao-texto { font-weight: 700; }
+.balao-maximo { display: flex; align-items: center; gap: 6px; color: var(--cor-positivo); font-weight: 800; }
+.balao-botoes { display: grid; gap: var(--esp-2); margin-top: var(--esp-1); }
+.balao-botoes .botao { justify-content: flex-start; width: 100%; }
+.balao-botoes .botao-secundario:last-child:not(:first-child) { justify-content: center; }
+.balao-seta {
+  position: absolute;
+  bottom: -8px;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 3px;
+  background: var(--cor-superficie);
+  transform: rotate(45deg);
+  box-shadow: 4px 4px 8px rgb(44 43 45 / 0.12);
+}
+.balao[data-lado="abaixo"] .balao-seta { top: -8px; bottom: auto; box-shadow: -3px -3px 6px rgb(44 43 45 / 0.08); }
+.balao:not([hidden]) { animation: abrir-balao 160ms ease-out; }
+
+@keyframes abrir-balao { from { opacity: 0; } }

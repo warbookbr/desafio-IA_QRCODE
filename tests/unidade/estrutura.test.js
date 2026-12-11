@@ -15,7 +15,6 @@ describe("pastas por módulo", () => {
 
   it.each([
     "src/compartilhado/regras/aleatorio.js",
-    "src/compartilhado/cena/cena_minima.js",
     "src/compartilhado/cena/suporte_webgl.js",
     "src/compartilhado/interface/aviso.js",
     "src/compartilhado/interface/carregando.js",
@@ -28,6 +27,6 @@ describe("pastas por módulo", () => {
 
   it("em src/ ficam só a entrada da página e as pastas dos módulos", () => {
     const entradas = readdirSync(join(RAIZ_REPO, "src")).sort();
-    expect(entradas).toEqual(["compartilhado", "conteudo", "main.js", "minijogos", "nucleo"]);
+    expect(entradas).toEqual(["compartilhado", "conteudo", "main.js", "minijogos", "mundo", "nucleo"]);
   });
 });

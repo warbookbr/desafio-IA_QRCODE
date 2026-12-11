@@ -1,0 +1,12 @@
+{
+  "nome": "Nunito (fonte)",
+  "versao": "@fontsource/nunito 5.3.1",
+  "licenca": "OFL-1.1",
+  "origem": "https://github.com/googlefonts/nunito (arquivos do pacote npm @fontsource/nunito 5.3.1, pasta files/)",
+  "nota": "Só o recorte latino dos pesos 700 e 800, cópias exatas. Carregados por interface/fontes.js com font-display swap: sem a fonte, a interface usa a fonte do sistema.",
+  "arquivos": {
+    "nunito-latin-700-normal.woff2": "fa89300b9bbb3bd0f60d6991aa055965d98e2ccca27bf8688fe0c39cdc796846",
+    "nunito-latin-800-normal.woff2": "2363d3ed037283ebb961e8c4b4917e40a8bc8853cf9965cf1ea7b4daa1df630a",
+    "LICENSE": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015"
+  }
+}

@@ -23,20 +23,29 @@ export default defineConfig({
   test: {
     // Dois projetos: "unidade" (gate rápido) descobre sozinho os testes de cada
     // módulo em src/**/testes/ e os das ferramentas em tests/unidade/;
-    // "navegador" roda os testes lentos, com Chromium (tests/navegador/).
+    // "navegador" roda os testes lentos, com Chromium (tests/navegador/ e
+    // src/**/testes/navegador/).
     projects: [
       {
         extends: true,
         test: {
           name: "unidade",
           include: ["tests/unidade/**/*.test.js", "src/**/testes/**/*.test.js"],
+          exclude: ["src/**/testes/navegador/**"],
           // Tira GIT_DIR e afins herdados do pre-commit (ver o arquivo).
           setupFiles: ["tests/unidade/limpar_ambiente_git.js"],
         },
       },
       {
         extends: true,
-        test: { name: "navegador", include: ["tests/navegador/**/*.test.js"], setupFiles: ["tests/unidade/limpar_ambiente_git.js"] },
+        test: {
+          name: "navegador",
+          include: ["tests/navegador/**/*.test.js", "src/**/testes/navegador/**/*.test.js"],
+          setupFiles: ["tests/unidade/limpar_ambiente_git.js"],
+          // Um arquivo por vez: sem placa de vídeo (CI), o 3D de um teste toma a
+          // CPU e o outro estoura o tempo esperando a página ficar pronta.
+          fileParallelism: false,
+        },
       },
     ],
   },
