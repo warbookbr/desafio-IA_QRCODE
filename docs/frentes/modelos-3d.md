@@ -13,3 +13,10 @@ Peças geradas com o [nos-modelar](https://github.com/warbookbr/nos-modelar) e e
 **Pronta quando:** cada modelo passou pelo crítico visual e o jogo segue dentro do limite de peso.
 
 **Pendências da arrumação** (registradas na Arrumação 1, para a etapa 3): a expansão n3 na cena de referência do Modelar (`src/mundo/dados/cena-referencia.json`), que ainda não traz a horta e o fundo do terreno 3 como o jogo os monta.
+
+**Interior da casa** (pedido do autor ao Modelar, para a etapa 3):
+
+- na cozinha, a pia embaixo da janela, a geladeira à esquerda e o fogão à direita;
+- o sofá encostado na parede onde estava a pia, e a TV com o rack mais perto e de frente para ele;
+- a geladeira n1 com quinas mais retas;
+- as paredes do banheiro mais finas, até o teto e quase transparentes, com o material novo `parede-translucida` (alfa em torno de 0,3). A exceção de transparência vale só para as peças do banheiro e entra no gate dos modelos quando as peças chegarem.

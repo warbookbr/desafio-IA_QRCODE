@@ -354,7 +354,9 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     expect(await pagina.locator(".barra-medidores").getAttribute("aria-live")).toBe(null);
     expect(await pagina.locator(".barra-tempo").getAttribute("aria-live")).toBe(null);
     const vivas = await pagina.evaluate(() =>
-      [...document.querySelector(".interface").querySelectorAll("[aria-live], [role='status'], [role='alert'], [role='log'], [role='timer'], [role='marquee']")].map((e) => e.className),
+      [...document.querySelectorAll("[aria-live], [role='status'], [role='alert'], [role='log'], [role='timer'], [role='marquee']")]
+        .filter((e) => !e.closest("[hidden]"))
+        .map((e) => e.className || e.id),
     );
     expect(vivas).toEqual(["aviso-rapido"]);
     await fechar();

@@ -32,7 +32,7 @@ Todas da paleta v2, menos o branco puro (`#FFFFFF`) do texto sobre azul e do ane
 | Urgente | `--cor-urgente` | telha-escura | `#86453A` |
 | Destaque (objeto em foco, lembrete) | `--cor-destaque` | amarelo | `#DDB04E` |
 | Ganho / perda | `--cor-positivo` / `--cor-negativo` | folha-escura / vermelho | `#3A5A38` / `#BE544F` |
-| Medidores: dinheiro, saúde, energia, bem-estar, reserva | `--cor-dinheiro` ... | folha, vermelho, amarelo, lilas, azul | |
+| Indicadores: dinheiro (com o cofrinho), saúde, energia, bem-estar | `--cor-dinheiro` ... | folha, vermelho, amarelo, lilas, azul | |
 
 Nunca use cor fora da paleta. Para um tom mais claro, use a cor clara vizinha da paleta (creme, agua-clara, grama-clara), não uma transparência inventada; na interface, a única transparência é o vidro da barra (`--vidro`, branco-quente a 92%). No mundo, só a tela de sombreamento e o plástico da estufa da horta são transparentes ([decisão 003](../decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md)).
 
@@ -50,12 +50,12 @@ Nunca use cor fora da paleta. Para um tom mais claro, use a cor clara vizinha da
 - **Desligado** (ex.: "Faltam R$ 1.757"): fundo creme, texto carvão e borda bege tracejada, sem transparência, para o que falta continuar legível (4,5:1).
 - **Ícone**: 44 px, fundo transparente ou creme; sempre com `aria-label`.
 - **Avançar semana**: o maior botão da tela, embaixo à direita, primário, com uma linha de detalhe ("Para a semana 3"). Desligado enquanto o jogo está pausado.
-- Texto do botão: verbo + objeto e, se custa, o preço entre parênteses: "Melhorar todos (R$ 900)". A segunda linha explica o que acontece ("Nível 2: Reta e pintada") ou o que falta ("Faltam R$ 1.200").
+- Texto do botão: verbo + objeto e, se custa, o preço entre parênteses: "Melhorar o conjunto (R$ 900)". A segunda linha explica o que acontece ("Nível 2: Reta e pintada") ou o que falta ("Faltam R$ 1.200").
 - Foco do teclado: anel duplo (branco 3 px + carvão 3 px, `--anel-foco`), visível sobre qualquer fundo.
 
 ## Balões
 
-- **Balão de objeto**: preso ao objeto, com a seta apontando para ele, e segue o objeto quando a câmera anda. Abre acima do objeto; se não couber, o mundo desce o necessário (na hora, sem animação com movimento reduzido). Tem título, uma ou duas linhas, até três botões e o "x" de fechar. Objetos melhoráveis mostram o nível ("Nível 1 de 3 · Velha", com três tracinhos) e, em grupos (cerca, janelas), "Melhorar este" e "Melhorar todos".
+- **Balão de objeto**: preso ao objeto, com a seta apontando para ele, e segue o objeto quando a câmera anda. Abre acima do objeto; se não couber, o mundo desce o necessário (na hora, sem animação com movimento reduzido). Tem título, uma ou duas linhas, até três botões e o "x" de fechar. Objetos melhoráveis mostram o nível ("Nível 1 de 3 · Velha", com três tracinhos) e no máximo dois botões de compra, "Melhorar este" e "Melhorar o conjunto" ([decisão 004](../decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md)): o do conjunto aparece com duas ou mais peças atrasadas e abre a tela do conjunto, que lista as peças em até quatro linhas.
 - **Urgente**: no centro, por cima de um véu escuro, com a etiqueta "Urgente · o jogo está pausado" em telha-escura. É um `alertdialog`, e o foco vai para o título quando ele abre. Não fecha com Esc nem tocando fora: só escolhendo. O jogo para enquanto ele está aberto. Só eventos de saúde, quebra grave e segurança são urgentes.
 - **Oportunidade**: balão de objeto que não pausa o jogo e some no fim da semana, com o aviso de que expira.
 - **Opção de evento**: cada opção é um botão de duas linhas, a primeira com o que acontece hoje e a segunda com o que acontece ao longo do tempo. Ao lado, os ícones das necessidades (trabalho, comida, sono) mostram se cada uma fica melhor, igual ou pior. Um "Ver detalhes" abre as contas completas.
@@ -78,11 +78,11 @@ Uma câmera só, alta e inclinada, sem girar, com zoom ([decisão 003](../deciso
 
 ## Ícones
 
-Ícones próprios em SVG (`src/mundo/interface/icones.js`), traço de 2 px arredondado, 24 px, na cor do texto ou branco sobre um círculo da cor do medidor. Um ícone por medidor (cifrão, coração, raio, rosto, cofre), mais calendário, menu, sino, som, fechar, avançar e melhorar. Ícone sozinho sempre tem nome acessível.
+Ícones próprios em SVG (`src/mundo/interface/icones.js`), traço de 2 px arredondado, 24 px, na cor do texto ou branco sobre um círculo da cor do medidor. Um ícone por indicador (cifrão, coração, raio, rosto), o cofrinho dentro do dinheiro, mais calendário, menu, sino, som, fechar, avançar e melhorar. Ícone sozinho sempre tem nome acessível.
 
 ## Barra do topo
 
-Uma faixa fina e arredondada: à esquerda "Mês 1 · Semana 2" com quatro pontinhos das semanas, no meio os cinco medidores (ícone + número, com barrinha nos de 0 a 100), à direita menu e som. No celular vira duas linhas (tempo e botões em cima, medidores embaixo); até 420 px o botão de som sai da barra (fica no menu, "Som do jogo") e os medidores ficam compactos, para tudo caber em 360 px. A meta da vez fica sempre visível perto da barra. Os números da barra não ficam em `aria-live`: a única região `aria-live` anuncia o resumo da semana, ao avançar, para o leitor de tela não ouvir cada mudança. O sino dos lembretes fica logo abaixo, à esquerda, com o contador.
+Uma faixa fina e arredondada: à esquerda "Mês 1 · Semana 2" com quatro pontinhos das semanas, no meio os quatro indicadores (ícone + número, com barrinha nos de 0 a 100): Dinheiro, com o cofrinho (a reserva) em letra menor embaixo do saldo e largura fixa, para os outros não se mexerem quando o saldo muda; Saúde; Energia; e Bem-estar ([decisão 004](../decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md)); à direita menu e som. No celular vira duas linhas (tempo e botões em cima, medidores embaixo); até 420 px o botão de som sai da barra (fica no menu, "Som do jogo") e os medidores ficam compactos, para tudo caber em 360 px. **A meta como régua:** a meta da vez é o próprio item. Embaixo dos indicadores, um pouco afastada deles, uma barra fina de 13 px, sem número dentro; embaixo dela, uma linha com "Meta ·", o ícone e o nome do item à esquerda e "R$ X de R$ preço" à direita. O valor guardado é o cofrinho. Nomes de meta curtos, que caibam numa linha (referência em `docs/referencias/meta-regua.png`). Os números da barra não ficam em `aria-live`: a única região `aria-live` anuncia o resumo da semana, ao avançar, para o leitor de tela não ouvir cada mudança. O sino dos lembretes fica logo abaixo, à esquerda, com o contador.
 
 ## Sem placa de vídeo
 

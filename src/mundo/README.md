@@ -7,9 +7,11 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 O [guia de interface](../../docs/frentes/mundo-e-interface-guia.md) já descreve, e o código ainda não faz (etapa 2a, salvo onde diz outra):
 
 - **Câmera de rua e casa:** o botão "Ver a casa" e "Ver a rua" com o atalho de teclado, o botão de zoom (hoje o zoom é só pinça, roda e `+`/`-`), o toque duplo no chão vazio que aproxima, as paredes da frente que baixam de perto e a troca de vista como corte com movimento reduzido; o marcador da plaquinha "À venda" quando a câmera está longe.
-- **Barra do topo:** a meta da vez sempre visível; os quatro indicadores da decisão 004, com o cofrinho dentro do dinheiro (hoje são cinco, com a reserva à parte); os números reais da partida no lugar dos de exemplo.
-- **Resumo da semana:** a região viva única anuncia hoje os avisos curtos; o resumo de verdade, ao avançar a semana, vem com o módulo de partida.
-- **Balão de melhoria:** "Melhorar este" e "Melhorar o conjunto", no máximo dois botões (decisão 004); hoje o balão diz "Melhorar todos".
+- **Barra do topo:** os quatro indicadores da [decisão 004](../../docs/decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md), com o cofrinho dentro do dinheiro e o chip do dinheiro de largura fixa (hoje a barra ainda mostra cinco, com a reserva à parte); a meta como régua (barra fina de 13 px, "Meta ·" com o ícone e o item, e "R$ X de R$ preço"); os números reais da partida no lugar dos de exemplo.
+- **Defeito visto no jogo:** o marcador "!" dos lembretes aparece por cima do chip do bem-estar na barra.
+- **Resumo da semana:** o cartão "O que mudou nesta semana", com a cena da geladeira e do armário e os rótulos embaixo de cada objeto (decisão 004, seção E); a região viva única anuncia hoje os avisos curtos, e o resumo de verdade, ao avançar a semana, vem com o módulo de partida.
+- **Plaquinha "À venda":** abre a compra com o que falta (com o núcleo 7).
+- **Balão de melhoria:** no máximo dois botões, "Melhorar este" e "Melhorar o conjunto", e a tela do conjunto com até quatro linhas de peças (decisão 004); hoje o balão diz "Melhorar todos".
 - **Etapa 2b:** o balão de oportunidade que expira no fim da semana, o botão de opção de evento em duas linhas com os ícones de necessidade e o "Ver detalhes", e o marcador sobre o telhado para objeto de dentro.
 
 ## Arquivos

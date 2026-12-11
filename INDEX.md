@@ -52,7 +52,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `docs/USO_DA_IA.md` | O que o autor decidiu e o que a IA fez, etapa a etapa |
 | `docs/decisoes/` | Mudanças de escopo com motivo |
 | `docs/decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md` | Decisão 003: o loop da semana, os bens em níveis, a casa inicial por dificuldade e a nova ordem das etapas (nome provisório Casa em Dia) |
-| `docs/decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md` | Decisão 004: compras do mês (rancho ou mercadinho), roteiro fixo do ano 1 na dificuldade normal, melhorias por peça ou conjunto, casa nível 2, terreno 2 por acordo e saídas da dívida |
+| `docs/decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md` | Decisão 004: compras do mês (Mercadão ou Mercadinho da esquina), roteiro fixo do ano 1 na dificuldade normal, melhorias por peça ou conjunto, casa nível 2, terreno 2 por acordo e saídas da dívida |
 | `docs/referencias/` | Referências visuais aprovadas pelo autor (PNG reduzido), com o README de o que foi aprovado e quando; fora do build |
 | `docs/frentes/` | Roadmaps micro das frentes que não são módulo de código: mundo e interface, modelos 3D, sons, evals e vitrine |
 | `docs/plans/` | Modelo de plano e o plano concluído da base técnica |
