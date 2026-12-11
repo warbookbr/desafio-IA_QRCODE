@@ -1,6 +1,6 @@
 # O jogo
 
-Nome provisório: **Casa em Dia** ([decisão 003](decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md)).
+Nome provisório: **Casa em Dia** ([decisão 003](decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md)). Compras do mês, roteiro do ano 1 e melhorias em conjunto: [decisão 004](decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md).
 
 ## Ideia
 
@@ -12,14 +12,14 @@ As escolhas têm consequência: o cartão cobra juros, a comida pesa na saúde, 
 
 - **O mundo é a tela inteira:** a casa no centro, o pátio com cerquinha, a rua e as casas vizinhas ao fundo. Câmera alta e inclinada, perto da isométrica.
 - **Uma câmera só, com zoom:** afastada, mostra a rua e os vizinhos; aproximada sobre a casa, esconde o telhado e baixa as paredes da frente. Pinça e roda do mouse fazem o zoom, o toque duplo no chão vazio aproxima e um botão alterna entre "Ver a casa" e "Ver a rua". Detalhes no [guia de interface](frentes/mundo-e-interface-guia.md#câmera-e-toque).
-- **Barra fina no topo:** dinheiro, saúde, energia, bem-estar, reserva e o mês e a semana, em ícones com número. A meta da vez fica sempre visível.
+- **Barra fina no topo:** quatro indicadores (dinheiro, com o cofrinho da reserva dentro dele, saúde, energia e bem-estar) e o mês e a semana, em ícones com número ([decisão 004](decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md)). A meta da vez fica sempre visível.
 - **Tocar num objeto abre um balão ali mesmo:** a geladeira mostra o estado e as opções, o canteiro mostra a horta, o carro mostra a revisão, um objeto da casa guarda a reserva, a porta e o portão levam para fora (as compras do mês, a feira, o trabalho extra, as férias). Uma plaquinha "À venda" marca cada área de expansão e abre a compra.
 - **Poucos botões, grandes:** "Avançar semana", menu (som, dificuldade, recomeçar) e metas. Nada de página com rolagem: o balanço do mês é um cartão por cima do mundo.
 - Por enquanto o jogador só toca nos objetos; não há personagem andando.
 
 ## Começo do jogo e dificuldade
 
-O jogador escolhe a dificuldade ao começar um jogo novo:
+**Por enquanto, só a normal é jogável** ([decisão 004](decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md)): tranquila e apertada ficam no código e nos testes e aparecem na tela inicial como "em desenvolvimento", sem toque, até terem roteiro e balanço próprios. Os números das três:
 
 | | Tranquila | Normal | Apertada |
 |---|---|---|---|
@@ -34,7 +34,7 @@ O jogador escolhe a dificuldade ao começar um jogo novo:
 
 A normal é o jogo das etapas 2 a 4 do núcleo. Na apertada, a sobra do mês (R$ 1.005,00) compra uns 73% da cesta média, o limite não cabe a casa toda parcelada e a lição de planejar aparece no dinheiro e no bem-estar; a saúde só é acompanhada. A casa inicial em níveis está em [A casa inicial](#a-casa-inicial). A chance e a intensidade dos eventos são a proposta inicial para a etapa 6 do núcleo, que sorteia os eventos por saco (ver [Eventos](#eventos)). O limite do cartão barra a compra parcelada que não cabe no que sobra dele; a compra à vista não passa pelo limite. Números, origem e calibração com os robôs no [plano da etapa 5 do núcleo](../src/nucleo/planos/concluidos/2026-12-10_etapa-5_semanas-bem-estar-e-dificuldade.md).
 
-A família é fixa por enquanto: um adulto e uma criança, sem nomes reais. As necessidades dela aparecem nas compras e nos eventos.
+A família é fixa por enquanto: um adulto e uma criança, sem nomes reais. As necessidades dela aparecem nas compras e nos eventos. A cesta de referência do conteúdo, que hoje fala em dois adultos e uma criança, é ajustada a essa família (decisão 004).
 
 ## O tempo
 
@@ -44,7 +44,7 @@ Cada mês tem **4 semanas**.
 2. **Cada semana:** uma decisão de energia (um minijogo ou uma tarefa), pelo menos um acontecimento no mundo e uma decisão de dinheiro opcional. A meta é de 1 a 3 minutos por semana. "Avançar semana" passa para a seguinte.
 3. **Fim do mês:** balanço com o saldo, a saúde, o bem-estar e o que pesou em cada um; consequências para o mês seguinte. O balanço termina com um gancho para o mês seguinte e o botão "Começar o mês 2" (ou o mês que vier).
 
-**A semana nunca fica vazia:** tarefas baratas, sem minijogo, custam de 5 a 10 de energia: cozinhar em casa, arrumar a casa e, por enquanto, cortar a grama (até o minijogo dela ficar pronto). **A compra grande** (as compras do mês) é uma por mês, custa só dinheiro, sem energia, e pode ser feita em qualquer semana; se ainda não foi feita, um lembrete leve aparece na semana 3.
+**A semana nunca fica vazia:** tarefas baratas, sem minijogo, custam de 5 a 10 de energia: cozinhar em casa, arrumar a casa e, por enquanto, cortar a grama (até o minijogo dela ficar pronto). **As compras do mês** ([decisão 004](decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md)): no começo do mês, "Rancho no mercadão" (a ida custa transporte e energia; sem carro, volta com o frete do mercado) ou "Ir comprando no mercadinho" (automático, 25% mais caro, com um aviso leve no resumo). No rancho, no máximo uma oferta do mês ("Levar" ou "Deixar") e uma pergunta por semana ("Semana 1: o que a família vai comer?"), com "Prato simples" (arroz, feijão e ovo), "Prato colorido" (com salada e fruta) e "Comida prática" (congelados e lanches). A comida custa só dinheiro na hora; a saúde, a energia e o bem-estar vêm do consumo em cada semana. A feira é comprada na semana em que é comida e não estraga; só a oferta de perecível em excesso pode estragar, com aviso na hora.
 
 **Progresso salvo:** a partir da etapa 2a do mundo, o jogo guarda o início do mês e um registro das ações do mês, reaplicadas pelas regras, e grava a cada ação, na chave `casa-em-dia.progresso.v2` (até lá, a etapa 5 do núcleo guarda só o início do mês). A migração de uma versão do save para a seguinte, testada com fixtures, começa depois da publicação; até lá, o save de outra versão recomeça a partida com um aviso.
 
@@ -52,13 +52,13 @@ Cada mês tem **4 semanas**.
 
 **Bem-estar (0 a 100, começa em 60):** todo começo de mês, antes dos outros efeitos, ele anda 10% do caminho de volta para 60 (assim não satura em 100). Depois vêm os efeitos do começo do mês: a mesa dá +2; o rotativo do cartão tira 1 a cada R$ 300,00 de dívida, de 1 a 4 (era 4 fixo até a etapa 5 do núcleo; o proporcional entra na etapa 6); as parcelas em aberto (do cartão ou da casa) tiram 1 a cada R$ 500,00 de parcela do mês, de 1 a 4 (o rotativo, quando há, vale no lugar das parcelas); cada coisa quebrada sem conserto tira 2, até 3 coisas. Partidas e passeios mudam o bem-estar até ±10 por partida, e o mês todo muda até ±20 (conta só o que entrou de fato, depois de limitar de 0 a 100).
 
-**Cesta e saúde:** a cesta abaixo de 70% da referência tira até 10 de saúde no fechamento. O minijogo de compras informa `coberturaDaCesta` (de 0 a 1, os itens da lista comprados); com ela, a parte da cesta é essa cobertura mais a comida paga fora do minijogo; sem ela, conta o dinheiro gasto em comida. Item sem pagamento não conta como comida, e a partida de recuperação (o minijogo de tipo `recuperacao`) só devolve a saúde que o mês tirou.
+**Cesta e saúde:** a cesta abaixo de 70% da referência tira até 10 de saúde no fechamento (até o núcleo 6; depois, com a despensa semanal da decisão 004, a saúde da comida é aplicada semana a semana e esta regra sai). O minijogo de compras informa `coberturaDaCesta` (de 0 a 1, os itens da lista comprados); com ela, a parte da cesta é essa cobertura mais a comida paga fora do minijogo; sem ela, conta o dinheiro gasto em comida. Item sem pagamento não conta como comida, e a partida de recuperação (o minijogo de tipo `recuperacao`) só devolve a saúde que o mês tirou.
 
 ## Os medidores
 
 | Medidor | Sobe com | Desce com |
 |---|---|---|
-| Dinheiro (saldo, reserva e cartão) | Salário, trabalho extra, rendimento da reserva | Contas, compras, eventos, juros |
+| Dinheiro (saldo, cofrinho e cartão) | Salário, trabalho extra, rendimento da reserva | Contas, compras, eventos, juros |
 | Saúde | Comida boa, cesta completa, melhorias da casa | Comida ultraprocessada, cesta incompleta |
 | Energia (por semana) | Saúde boa, cama boa | Cada minijogo ou tarefa |
 | Bem-estar | Lazer, férias, casa arrumada, refeição em família | Trabalho extra, dívida, coisa quebrada sem conserto |
@@ -75,7 +75,7 @@ Aparecem como balão sobre o mundo, com duas ou três escolhas; cada escolha mos
 - Os eventos que custam são sorteados por "saco", sem reposição, com um intervalo mínimo entre urgentes; o saco sai da semente da partida.
 - No máximo um urgente por semana e no máximo 3 leves pendentes.
 - Acontecimentos neutros ou bons aparecem quase toda semana.
-- No mês 1, a agenda é roteirizada, para o tutorial.
+- **No ano 1, um roteiro fixo de 48 semanas, sem sorteio** ([decisão 004](decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md)): eventos, tarefa, meta da vez, melhoria sugerida e a oferta do mês, com condições escritas (a geladeira só quebra se o barulho foi ignorado). No máximo um urgente por semana e 8 no ano. Entra a oferta relâmpago na rede social, ruim (uma fritadeira em doze vezes, "só hoje") e boa (o item da meta mais barato). O saco sorteado vale do ano 2 em diante.
 - Pendências e efeitos em curso atravessam os meses.
 
 A dificuldade define a frequência e a intensidade. O catálogo de eventos, com custos e fontes, fica no conteúdo.
@@ -90,7 +90,8 @@ A dificuldade define a frequência e a intensidade. O catálogo de eventos, com 
 - **Bens em níveis:** `src/conteudo/dados/bens.json` é a fonte única de id, nível e preço de cada bem. O núcleo guarda `bens: { id: nivel }` (0 é "não tem"), e o mundo liga cada encaixe a um bem numa tabela só, conferida por um teste entre os módulos.
 - **Três níveis em tudo que melhora:** cerca, portão, janelas, paredes e piso, móveis (sofá, mesa, cama) e eletrodomésticos têm nível 1 (simples e gasto, o começo), 2 (bom) e 3 (o melhor, sem chegar ao luxo das vizinhas chiques). Cada nível vale mais que o anterior e se vê no mundo.
 - **Necessidade e conforto:** os bens de necessidade (geladeira, fogão, cama...) dão vantagem de dinheiro, energia ou saúde; os de conforto (sofá, TV...) dão um bem-estar pequeno, com retorno decrescente.
-- **Melhorar um ou todos:** o jogador melhora um item por vez ou um grupo inteiro de uma vez (toda a cerca, todas as janelas), pagando a soma, à vista ou parcelado no cartão. A cerca e os portões novos, que aparecem quando o terreno cresce, entram no nível 1, e "Melhorar todos" cobra só o que falta.
+- **Melhorar este ou o conjunto** ([decisão 004](decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md)): cada balão tem no máximo dois botões, "Melhorar este" e "Melhorar o conjunto". O do conjunto aparece com duas ou mais peças atrasadas e cobra só o que falta; só a obra (casa por fora, cerca toda, paredes e piso) tem 5% de desconto, e completar um conjunto de loja (cozinha, sala) dá +2 de bem-estar uma vez. Banheiro, janelas e caminho são grupos fechados; eletrodomésticos e móveis são individuais. A cerca e os portões novos, que aparecem quando o terreno cresce, entram no nível 1.
+- **Casa nível 2 é pintura e telhado:** quando a pintura da fachada e o telhado novo estão no nível 2, a casa sobe sozinha; a parte elétrica fica para o nível 3.
 - **"Libera" quer dizer "pode comprar":** um nível do terreno libera bens para compra. A exceção é a árvore, que chega sozinha.
 - **Patrimônio:** as obras contam pelo preço; os móveis e os eletrodomésticos se depreciam (núcleo, etapa 7).
 - **Melhorias novas:** máquina de lavar, cortador de grama e outras, também em níveis.
@@ -126,18 +127,19 @@ Aprovado pelo autor em 2026-12-10; a expansão da casa passou do nível 3 (para 
 | 2 | 20 × 14 (expansão lateral, x até 10) | Libera a garagem nível 1 (x de 5,5 a 9,5, z de −5 a 1) e um portão de carro novo (z 8, x de 6 a 9); o portão antigo vira cerca. A árvore entra no nível 1. Libera também a expansão da casa: a ala lateral de quarto e sala, entre a casa e a garagem |
 | 3 | 20 × 22 (expansão para trás, até z −14, alinhado ao fundo das casas chiques) | Libera só a horta do quintal nível 1 (fundo à direita); a árvore sobe sozinha para o nível 2, e o jogador pode comprar o nível 3 dela |
 
-Cada área de expansão tem uma plaquinha "À venda", sempre visível, que abre a compra do nível seguinte do terreno.
+Cada área de expansão tem uma plaquinha "À venda", sempre visível, que abre a compra do nível seguinte do terreno. O terreno 2 aparece à venda no mês 9 e é comprado por acordo com o vizinho, sem juros e fora do cartão: entrada de R$ 4.000 e 18 parcelas de R$ 778 ([decisão 004](decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md)).
 
 ## Renda
 
 - Salário fixo, todo mês, definido pela dificuldade.
 - Renda extra em minijogos de tipo `renda`: paga pouco por partida, custa bem-estar e saúde e tem um teto natural de 2 a 3 vizinhos, cada um uma vez por mês. O evento da grama de um vizinho é o convite; o minijogo é a execução.
-- Melhora de emprego (curso, promoção) como meta de longo prazo.
-- **Válvulas da dívida:** renegociação, ajuda da família e hora extra, para quem caiu no rotativo ter saída além de cortar gastos (núcleo, etapa 7). O jogo acompanha quantos meses seguidos o jogador passa no rotativo.
+- Melhora de emprego (curso, promoção) como meta de longo prazo; no ano 1, a promoção no trabalho dá +15% na renda para quem fez o curso técnico.
+- **Válvulas da dívida:** renegociação (24 parcelas a 3% ao mês, no ano 1), ajuda da família e hora extra, para quem caiu no rotativo ter saída além de cortar gastos (núcleo, etapa 7). O jogo acompanha quantos meses seguidos o jogador passa no rotativo.
+- **Cansaço:** −1 de bem-estar a cada 10 de energia gasta, arredondado para baixo ([decisão 004](decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md)).
 
 ### Curva de progressão
 
-Alvo na normal, para quem joga bem e faz renda extra: a primeira melhoria no mês 1 ou 2, algo visível a cada 2 ou 3 meses, o terreno 2 perto do mês 12 a 18 e o terreno 3 perto do mês 30. Um robô "jogador típico" mede a curva na etapa 7 do núcleo e calibra a renda extra, a melhora de emprego e os níveis 2 baratos, sem baratear os juros.
+Alvo na normal, para quem joga bem e faz renda extra: a primeira melhoria no mês 1 ou 2, algo visível a cada 2 ou 3 meses, o terreno 2 perto do mês 12 a 18 (no balanço do ano 1, no mês 15) e o terreno 3 perto do mês 30. O jogador médio não passa dez meses sem melhoria visível: o roteiro tem coisas pequenas e baratas no começo. Um robô "jogador típico" mede a curva na etapa 7 do núcleo e calibra a renda extra, a melhora de emprego e os níveis 2 baratos, sem baratear os juros.
 
 ## Metas
 
@@ -196,6 +198,8 @@ Na corrida do carrinho, os vilões são táticas de venda que perseguem o carrin
 | Juros e preços iguais em todas as dificuldades | São a parte que ensina; a dificuldade muda o aperto, não a regra |
 | Semana com decisão de energia, acontecimento e decisão de dinheiro | Toda semana tem o que fazer em 1 a 3 minutos, mesmo com pouca energia ([decisão 003](decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md)) |
 | Eventos em três tipos, sorteados por saco | Pausar só o que é grave; o saco evita o mesmo azar em sequência ([decisão 003](decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md)) |
+| Compras como plano da comida das quatro semanas: rancho ou mercadinho, uma pergunta por semana | A tela de cartões tinha números demais e o efeito só aparecia no fim; assim a escolha pesa nas semanas, e nenhum prato é sempre o certo ([decisão 004](decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md)) |
+| Ano 1 roteirizado, só na dificuldade normal | O autor quer o primeiro ano contado como uma história; uma dificuldade só deixa o roteiro e o balanço calibráveis ([decisão 004](decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md)) |
 | Bens em níveis com fonte única em `bens.json` | Uma lista só de bens para o conteúdo, o núcleo e o mundo ([decisão 003](decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md)) |
 | A partida como módulo puro do núcleo | O mundo só desenha e chama ações; os robôs e o teste de navegador jogam pela mesma API ([decisão 003](decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md)) |
 | Três níveis por item, melhorando um ou todos | Pedido do autor: a casa melhora aos poucos e de forma visível; cada nível é uma peça com a mesma pegada, trocada no mesmo encaixe |

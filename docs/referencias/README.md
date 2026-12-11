@@ -1,0 +1,15 @@
+# Referências visuais aprovadas
+
+Pranchas que o autor aprovou, guardadas como PNG reduzido (paleta indexada, no máximo uns 150 KB cada) para servir de alvo às etapas que as implementam. Ficam fora do build: o Vite só publica `public/` e o que o código importa. As telas são do celular (390 x 844); as de compras e de melhoria são da [decisão 004](../decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md), e as dos modelos, da etapa 2 dos [Modelos 3D](../frentes/modelos-3d.md).
+
+| Arquivo | O que foi aprovado | Quando |
+|---|---|---|
+| `compras-escolha-390x844.png` | O cartão do começo do mês: "Rancho no mercadão" ou "Ir comprando no mercadinho", dois botões grandes de duas linhas (hoje e no mês) com os ícones de dinheiro, saúde e energia, e o cofrinho dentro do dinheiro na barra | 2026-12-11 |
+| `compras-pergunta-390x844.png` | A pergunta da semana ("Semana 1: o que a família vai comer?") com três botões grandes de nome, preço e corações de saúde. Os nomes da prancha são os do rascunho; valem "Prato simples", "Prato colorido" e "Comida prática", com os raiozinhos do cansaço de cozinhar (decisão 004, seção B) | 2026-12-11 |
+| `compras-oferta-390x844.png` | A oferta do mês como cartão rápido antes da lista: preço, preço por quilo ao lado do normal, quanto dura e os botões "Deixar" e "Levar" | 2026-12-11 |
+| `melhoria-390x844.png` | O balão de melhoria da cozinha: a lista curta de peças com o efeito de cada uma, "Melhorar" a peça e o conjunto, que cobra só o que falta e diz quanto falta; a barra com quatro indicadores e a meta da vez | 2026-12-11 |
+| `hortas-niveis.png` | Horta do quintal nos três níveis: canteiros (4 x 3 m), tela de sombreamento (5 x 3,5 m) e estufa de plástico leitoso (8 x 5 m) | 2026-12-11 |
+| `sofas-niveis.png` | Sofá nos três níveis: n1 de dois lugares com remendos pequenos, n2 de três lugares e n3 com chaise | 2026-12-11 |
+| `cena-terreno-n1.png` | A casa n1 precária no terreno 1, com o carro, a cerca, a grama alta, o terreno baldio ao lado e as vizinhas chiques | 2026-12-11 |
+| `cena-terreno-n2.png` | O terreno 2 com a expansão lateral, a garagem caindo aos pedaços e o portão de carro novo | 2026-12-11 |
+| `cena-terreno-n3.png` | O terreno 3, com a expansão para trás, a garagem, a árvore e a horta do quintal com tela de sombreamento | 2026-12-11 |
