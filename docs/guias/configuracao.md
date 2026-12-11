@@ -6,7 +6,7 @@
 - **Parte da renda:** a comparação usa a Pesquisa de Orçamentos Familiares (POF 2017-2018) do IBGE.
 - O resumo avalia a qualidade das compras da casa pelo valor gasto, não o que cada pessoa come. É uma orientação geral e não substitui um nutricionista.
 
-Fontes e números de referência: [`pesquisa/002_referencias_feedback.md`](pesquisa/002_referencias_feedback.md).
+Fontes e números de referência: [`pesquisa/002_2026-12-08_referencias_feedback.md`](../pesquisa/002_2026-12-08_referencias_feedback.md).
 
 ## Configuração opcional
 

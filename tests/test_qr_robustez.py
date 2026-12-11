@@ -11,7 +11,7 @@ from scripts.dev.qr_sintetico import TEXTO_PADRAO, gerar_casos, para_png
 
 CASOS = {caso.nome: caso for caso in gerar_casos()}
 
-# Medido em 2026-12-08 (docs/ARCHITECTURE.md): nenhum dos detectores lê estes dois casos.
+# Medido em 2026-12-08 (docs/projeto/arquitetura.md): nenhum dos detectores lê estes dois casos.
 NAO_LIDOS = {"borrao_forte", "movimento_forte"}
 
 # Casos que o QRCodeDetector sozinho (segunda tentativa) também lê.

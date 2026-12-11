@@ -2,7 +2,7 @@
 
 **Status:** Concluído em 2026-12-08
 **Data:** 2026-12-08
-**Fase do roadmap:** 5a · [ROADMAP](../../ROADMAP.md)
+**Fase do roadmap:** 5a · [ROADMAP](../../projeto/roadmap.md)
 **Requisitos:** `REQ-03`, `REQ-04`, `REQ-05`
 
 ---
@@ -27,9 +27,9 @@ Permitir que um agente de IA de terminal (ex.: Claude Code, Antigravity) opere o
    - Respeita `DATABASE_PATH`; nunca chama internet além da SEFAZ no `ler-nota`.
 2. **Gravação:** pelo `storage`, com origem `agente` no item e no cache. O texto do resumo continua do app ou da IA externa.
 3. **Skills em `.agents/skills/`:** uma para operar o app pelo terminal (comandos acima, como revisar itens com critério, como analisar as compras sem inventar números) e as receitas de manutenção já previstas no roadmap que fizerem sentido agora.
-4. **`docs/USO_DA_IA.md`:** como a IA foi usada na criação: ferramentas (Claude Code, agentes em paralelo, worktrees), divisão do trabalho, gates, revisão independente, o que foi decidido pelo usuário e o que foi feito pela IA, experimentos que não entraram. Sem dados pessoais e sem nome de empresa.
+4. **`docs/projeto/uso_da_ia.md`:** como a IA foi usada na criação: ferramentas (Claude Code, agentes em paralelo, worktrees), divisão do trabalho, gates, revisão independente, o que foi decidido pelo usuário e o que foi feito pela IA, experimentos que não entraram. Sem dados pessoais e sem nome de empresa.
 5. **Testes sem internet** em `tests/test_agente_cli.py` (SEFAZ simulada, banco temporário), no mapa de `scripts/gates.py`.
-6. **Documentação:** `AGENTS.md` (mapa de módulos e regras de IA), `README.md` (seção curta para quem usa um agente de terminal), `docs/ARCHITECTURE.md`, `docs/BASE_CONTRACT.md`, `INDEX.md` e `modules/README.md`.
+6. **Documentação:** `AGENTS.md` (mapa de módulos e regras de IA), `README.md` (seção curta para quem usa um agente de terminal), `docs/projeto/arquitetura.md`, `docs/projeto/contrato.md`, `INDEX.md` e `modules/README.md`.
 
 ## Notas da implementação (2026-12-08)
 
@@ -43,5 +43,5 @@ Permitir que um agente de IA de terminal (ex.: Claude Code, Antigravity) opere o
 
 - [x] Um agente consegue, só com a skill, ler uma nota, revisar os itens incertos e consultar o resumo.
 - [x] Classificações do agente aparecem no painel com a origem "agente" e são reaproveitadas pelo cache.
-- [x] `docs/USO_DA_IA.md` escrito.
+- [x] `docs/projeto/uso_da_ia.md` escrito.
 - [x] Documentação atualizada e Gates 2 e 3 passando.

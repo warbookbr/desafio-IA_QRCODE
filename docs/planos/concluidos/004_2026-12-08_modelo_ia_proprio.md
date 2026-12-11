@@ -2,7 +2,7 @@
 
 **Status:** Concluído em 2026-12-08
 **Data:** 2026-12-08
-**Fase do roadmap:** 2 · [ROADMAP](../../ROADMAP.md)
+**Fase do roadmap:** 2 · [ROADMAP](../../projeto/roadmap.md)
 **Requisitos:** `REQ-03`, `REQ-05`
 
 ---
@@ -47,13 +47,13 @@ Feito: colunas `origem` e `versao`; entradas de bancos antigos viram origem `reg
 - Mapear as categorias do Open Food Facts para as categorias de gasto do projeto.
 - Itens que não são alimento (limpeza, higiene, utilidades) vêm de uma lista própria.
 
-Feito: `scripts/treino/` baixa o recorte do Brasil em streaming (37.208 produtos com nome; 11.438 com categoria mapeada ou grupo NOVA) e gera 74.623 exemplos. Hortifruti e carnes frescas quase não existem no Open Food Facts; por isso também há uma lista própria de itens a granel (`itens_granel.csv`), além da de não alimentos (`nao_alimentos.csv`). Detalhes em `docs/ARCHITECTURE.md`.
+Feito: `scripts/treino/` baixa o recorte do Brasil em streaming (37.208 produtos com nome; 11.438 com categoria mapeada ou grupo NOVA) e gera 74.623 exemplos. Hortifruti e carnes frescas quase não existem no Open Food Facts; por isso também há uma lista própria de itens a granel (`itens_granel.csv`), além da de não alimentos (`nao_alimentos.csv`). Detalhes em `docs/projeto/arquitetura.md`.
 
 ### Etapa 3 — Conjunto de avaliação ✔
 
 - Itens reais de notas, rotulados à mão, que **não** entram no treino.
 - Medir: acerto da categoria de gasto, acerto do grupo NOVA e quantos itens caem em "Não identificado".
-- O número fica documentado em `docs/ARCHITECTURE.md`, com a data e o tamanho do conjunto.
+- O número fica documentado em `docs/projeto/arquitetura.md`, com a data e o tamanho do conjunto.
 
 Feito: `tests/fixtures/avaliacao_itens_reais.csv` tem 421 descrições distintas de oito notas reais, rotuladas pelo agente de IA e revisadas por um segundo agente; os casos ambíguos (café solúvel, creme de leite, margarina, achocolatado e massas frescas) foram decididos pelo usuário. Medição final de 2026-12-08, modelo `2026-12-08-69ed9bef`, limite 0,40: 395/421 categorias (94%), 271/331 grupos NOVA (82%), 6/421 "Não identificado" (1%). Notas novas entram pelo `scripts/treino/adicionar_nota_avaliacao.py`, em duas etapas (sugestão do modelo e incorporação dos rótulos revisados).
 
@@ -69,8 +69,8 @@ Feito: modelo `2026-12-08-69ed9bef` (JSON + NPZ, cerca de 400 KB, sem `pickle`),
 
 ### Etapa 5 — Documentação ✔
 
-- `README.md`, `INDEX.md`, `docs/ARCHITECTURE.md`, `docs/BASE_CONTRACT.md` e `AGENTS.md` (as regras de IA citam o Gemini como classificador).
-- Guia em linguagem simples, `docs/MODELO_IA.md`: como a IA foi criada e medida, e como o usuário pode melhorá-la.
+- `README.md`, `INDEX.md`, `docs/projeto/arquitetura.md`, `docs/projeto/contrato.md` e `AGENTS.md` (as regras de IA citam o Gemini como classificador).
+- Guia em linguagem simples, `docs/guias/modelo_ia.md`: como a IA foi criada e medida, e como o usuário pode melhorá-la.
 
 ---
 
@@ -110,4 +110,4 @@ Confirmadas pelo usuário em 2026-12-08.
 
 - O conjunto de avaliação passou de 150 descrições (421, de oito notas reais).
 - Rótulos: feitos e revisados por agentes de IA; o usuário decidiu os casos ambíguos, mas não revisou item por item. Uma revisão completa pode mudar a medição em alguns pontos.
-- Pontos fracos que sobram: confusão entre processado e ultraprocessado no grupo NOVA e itens de mercearia entre Alimentação Básica e Lanches e Doces. O caminho para melhorar está em `docs/MODELO_IA.md`.
+- Pontos fracos que sobram: confusão entre processado e ultraprocessado no grupo NOVA e itens de mercearia entre Alimentação Básica e Lanches e Doces. O caminho para melhorar está em `docs/guias/modelo_ia.md`.

@@ -320,7 +320,7 @@ def links_quebrados(arquivos: list[str], raiz: Path = RAIZ) -> list[str]:
     return problemas
 
 
-ARQUIVO_CONTRATO = "docs/BASE_CONTRACT.md"
+ARQUIVO_CONTRATO = "docs/projeto/contrato.md"
 PADRAO_CAMINHO_TESTE = re.compile(r"\btests/[\w/.-]+\.py\b")
 PADRAO_NOME_TESTE = re.compile(r"`(test_[\w*]+)`")
 PADRAO_DEF_TESTE = re.compile(r"^\s*(?:async\s+)?def\s+(test_\w+)\s*\(", re.MULTILINE)
@@ -450,10 +450,10 @@ def avisos_do_mapa(arquivos: list[str], raiz: Path = RAIZ) -> list[str]:
     return avisos
 
 
-PASTA_PLANOS = "docs/plans"
+PASTA_PLANOS = "docs/planos"
 LIMITE_PLANOS_ATIVOS = 2
-ARQUIVO_ROADMAP = "docs/ROADMAP.md"
-PADRAO_LINK_PLANO = re.compile(r"\]\((plans/[^)#\s]+)")
+ARQUIVO_ROADMAP = "docs/projeto/roadmap.md"
+PADRAO_LINK_PLANO = re.compile(r"\]\(\.\./planos/([^)#\s]+)")
 
 
 def problemas_dos_planos(raiz: Path = RAIZ) -> list[str]:
@@ -480,9 +480,11 @@ def problemas_dos_planos(raiz: Path = RAIZ) -> list[str]:
             continue
         status, plano = celulas[coluna], link.group(1)
         concluida = status.startswith("Concluída")
-        if plano.startswith("plans/done/") and not concluida:
-            problemas.append(f"{ARQUIVO_ROADMAP}: {plano} está em done/ e o status é {status!r}.")
-        elif plano.count("/") == 1 and concluida:
+        if plano.startswith("concluidos/") and not concluida:
+            problemas.append(
+                f"{ARQUIVO_ROADMAP}: {plano} está em concluidos/ e o status é {status!r}."
+            )
+        elif "/" not in plano and concluida:
             problemas.append(f"{ARQUIVO_ROADMAP}: {plano} está ativo e o status é {status!r}.")
     return problemas
 
@@ -497,7 +499,7 @@ PADRAO_ENTAO = re.compile(r"\bent[ãa]o\b", re.IGNORECASE)
 def problemas_dos_criterios_de_aceite(raiz: Path = RAIZ) -> list[str]:
     """Todo plano ativo tem a seção "Critérios de aceite" com itens "dado, quando, então".
 
-    Só os planos da raiz de docs/plans/; os de done/, drafts/ e frozen/ não são conferidos.
+    Só os planos da raiz de docs/planos/; os de concluidos/, drafts/ e frozen/ não são conferidos.
     """
     problemas = []
     for caminho in sorted((raiz / PASTA_PLANOS).glob("*.md")):

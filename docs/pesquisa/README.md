@@ -9,8 +9,8 @@ Serve para:
 
 ## Como funciona
 
-1. **Uma pesquisa por arquivo**, com nome `NNN_tema.md` (ex.: `001_dados_para_treinar_a_ia.md`).
-2. Cada pesquisa aponta para a **fase do [roadmap](../ROADMAP.md)** que ela apoia.
+1. **Uma pesquisa por arquivo**, com nome `NNN_AAAA-MM-DD_tema.md` (ex.: `001_2026-12-08_dados_para_treinar_a_ia.md`).
+2. Cada pesquisa aponta para a **fase do [roadmap](../projeto/roadmap.md)** que ela apoia.
 3. O plano da fase cita a pesquisa; a pesquisa não substitui o plano.
 4. **Só entra o que foi verificado.** O que não deu para confirmar vai para "Pendências", nunca para "Achados".
 5. Fonte sem licença clara não é usada para treinar nem é copiada para o projeto.
@@ -44,6 +44,6 @@ O que ainda falta confirmar.
 
 | Nº | Tema | Fase | Status |
 |---|---|---|---|
-| [001](001_dados_para_treinar_a_ia.md) | Dados para treinar a IA de categorização | 2 | Concluída (DESCMERC pendente) |
-| [002](002_referencias_feedback.md) | Referências para o feedback financeiro e nutricional | 3 | Concluída |
+| [001](001_2026-12-08_dados_para_treinar_a_ia.md) | Dados para treinar a IA de categorização | 2 | Concluída (DESCMERC pendente) |
+| [002](002_2026-12-08_referencias_feedback.md) | Referências para o feedback financeiro e nutricional | 3 | Concluída |
 | [003](003_2026-12-09_leiautes_nfce_estados.md) | Leiautes da página da NFC-e nos estados | 5d | Concluída (só RS e GO verificados) |

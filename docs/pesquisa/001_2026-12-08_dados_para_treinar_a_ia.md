@@ -63,7 +63,7 @@ Combinar as fontes, cada uma no que faz melhor:
 | Lista revisada à mão | casos que faltarem (hortifrúti vendido por kg, padaria, produtos regionais como erva-mate) |
 | Notas reais | **só para medir** o acerto, nunca para treinar |
 
-## Resultado (Fase 2, plano [004](../plans/done/004_2026-12-08_modelo_ia_proprio.md))
+## Resultado (Fase 2, plano [004](../planos/concluidos/004_2026-12-08_modelo_ia_proprio.md))
 
 O que foi feito difere da proposta em três pontos:
 
@@ -71,9 +71,9 @@ O que foi feito difere da proposta em três pontos:
 - **Open Food Facts pelo CSV completo, não pelo Parquet:** o script lê o CSV em streaming e grava só o recorte do Brasil (37.208 produtos com nome; 7.733 com grupo NOVA).
 - **Listas próprias maiores que o previsto:** itens a granel e não alimentos viraram as listas `scripts/treino/itens_granel.csv` e `nao_alimentos.csv`, porque o Open Food Facts quase não tem hortifruti, carne fresca nem não alimentos.
 
-As notas reais ficaram só para medir, como proposto: 421 descrições de oito notas. Números atuais e como melhorar em [`MODELO_IA.md`](../MODELO_IA.md).
+As notas reais ficaram só para medir, como proposto: 421 descrições de oito notas. Números atuais e como melhorar em [`modelo_ia.md`](../guias/modelo_ia.md).
 
-## Avaliação da DESCMERC (Fase 3.5, plano [006](../plans/done/006_2026-12-08_descmerc_no_treino.md))
+## Avaliação da DESCMERC (Fase 3.5, plano [006](../planos/concluidos/006_2026-12-08_descmerc_no_treino.md))
 
 Feita em 2026-12-08, com a base completa (`BaseDESC_NCM.zip`, CC0 1.0).
 
@@ -101,13 +101,13 @@ Feita em 2026-12-08, com a base completa (`BaseDESC_NCM.zip`, CC0 1.0).
 
 **O mapa** (`scripts/treino/mapa_ncm.csv`): rótulos 30 e 31 → Bebidas; 38 e 39 → Limpeza e Higiene; 41 e 42 → Utilidades e Outros; alimentos por 44 posições NCM sem ambiguidade. Ficam de fora 87.860 linhas (8%): 24% dos alimentos (margarina, achocolatado, cereais e barras, bolos, alimentação infantil, frutas em calda, caldos, suplementos, bebidas lácteas prontas) e, na limpeza, vassouras, rodos e sacos plásticos. Sobram 709.604 exemplos distintos, sem grupo NOVA.
 
-**Resultado:** com uma amostra de 10 mil exemplos por categoria (escolhida nos produtos separados do treino), o modelo acertou 398 dos 421 itens do conjunto de avaliação, contra 395 do modelo atual, com 13 erros de categoria em vez de 20. O grupo NOVA caiu de 271 para 269 acertos e os "Não identificado" subiram de 6 para 10. **A DESCMERC não entrou no modelo:** o ganho de 3 itens fica abaixo do mínimo de 1 ponto percentual (4 itens) fixado no plano, e a NOVA piorou. As tabelas completas estão em [`MODELO_IA.md`](../MODELO_IA.md#experimento-com-a-descmerc).
+**Resultado:** com uma amostra de 10 mil exemplos por categoria (escolhida nos produtos separados do treino), o modelo acertou 398 dos 421 itens do conjunto de avaliação, contra 395 do modelo atual, com 13 erros de categoria em vez de 20. O grupo NOVA caiu de 271 para 269 acertos e os "Não identificado" subiram de 6 para 10. **A DESCMERC não entrou no modelo:** o ganho de 3 itens fica abaixo do mínimo de 1 ponto percentual (4 itens) fixado no plano, e a NOVA piorou. As tabelas completas estão em [`modelo_ia.md`](../guias/modelo_ia.md#experimento-com-a-descmerc).
 
 **O que fica:** o script de download, o mapa, a conversão em exemplos e o experimento estão em `scripts/treino/`, com testes. Vale repetir quando o conjunto de avaliação crescer: a queda nos erros de Utilidades e Outros (de 7 para 2) e de Limpeza e Higiene (de 2 para 0) é consistente com o que a base tem de melhor, mas 421 itens são poucos para confirmar um ganho de poucos itens.
 
 ## Pendências
 
-- [x] Avaliar a DESCMERC no treino (Fase 3.5 do [roadmap](../ROADMAP.md)): base baixada e medida, mapa NCM → categoria de gasto montado e acerto comparado com e sem ela. Não entrou (ver "Avaliação da DESCMERC").
+- [x] Avaliar a DESCMERC no treino (Fase 3.5 do [roadmap](../projeto/roadmap.md)): base baixada e medida, mapa NCM → categoria de gasto montado e acerto comparado com e sem ela. Não entrou (ver "Avaliação da DESCMERC").
 - [ ] Repetir o experimento da DESCMERC quando o conjunto de avaliação tiver mais notas reais (`scripts/treino/experimento_descmerc.py`, removido na Fase 5g; recuperar do histórico do git).
 - [x] Confirmar o Open Food Facts filtrando o Brasil, e quantos produtos têm NOVA (feito com o CSV, não com o Parquet).
 - [x] Rotular os itens reais (gabarito do teste): 421 descrições, rotuladas e revisadas por agentes de IA, com os casos ambíguos decididos pelo autor.

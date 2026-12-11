@@ -2,7 +2,7 @@
 
 **Status:** Concluído em 2026-12-09
 **Data:** 2026-12-09
-**Fase do roadmap:** 5c · [ROADMAP](../../ROADMAP.md)
+**Fase do roadmap:** 5c · [ROADMAP](../../projeto/roadmap.md)
 **Requisitos:** apoio a todos (`REQ-01` a `REQ-05`)
 
 ---
@@ -22,4 +22,4 @@ Fechar uma falha do CI e acrescentar duas verificações que pegam erros que os 
 - [x] O Gate 3 e a instalação limpa rodam no GitHub Actions e passam (conferido por uma execução disparada à mão na branch de trabalho: run 48366410707).
 - [x] O script de instalação limpa roda localmente e tem teste.
 - [x] O Gate 2 mostra o relatório de cobertura.
-- [x] `AGENTS.md`, `INDEX.md`, `docs/ARCHITECTURE.md` e `docs/BASE_CONTRACT.md` atualizados; Gates 2 e 3 passando.
+- [x] `AGENTS.md`, `INDEX.md`, `docs/projeto/arquitetura.md` e `docs/projeto/contrato.md` atualizados; Gates 2 e 3 passando.

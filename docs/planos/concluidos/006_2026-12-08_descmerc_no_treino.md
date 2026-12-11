@@ -2,9 +2,9 @@
 
 **Status:** Concluído em 2026-12-08: a DESCMERC **não entrou** no modelo (ver "Resultado")
 **Data:** 2026-12-08
-**Fase do roadmap:** 3.5 · [ROADMAP](../../ROADMAP.md)
+**Fase do roadmap:** 3.5 · [ROADMAP](../../projeto/roadmap.md)
 **Requisitos:** `REQ-03`
-**Pesquisa:** [001 — Dados para treinar a IA](../../pesquisa/001_dados_para_treinar_a_ia.md)
+**Pesquisa:** [001 — Dados para treinar a IA](../../pesquisa/001_2026-12-08_dados_para_treinar_a_ia.md)
 
 ---
 
@@ -47,15 +47,15 @@ Descobrir, com medição, se a DESCMERC melhora a categoria de gasto do modelo p
 
 ### Etapa 5 — Documentação
 
-- `docs/MODELO_IA.md` (fontes, medição e, se entrar, atribuição), pesquisa 001 (resultado), `INDEX.md`, `AGENTS.md` (comando novo), `docs/BASE_CONTRACT.md` (testes) e `scripts/gates.py` (testes novos).
+- `docs/guias/modelo_ia.md` (fontes, medição e, se entrar, atribuição), pesquisa 001 (resultado), `INDEX.md`, `AGENTS.md` (comando novo), `docs/projeto/contrato.md` (testes) e `scripts/gates.py` (testes novos).
 
 ## Resultado (2026-12-08)
 
-- **Etapa 1, feita.** `scripts/treino/baixar_descmerc.py` baixa e descompacta a base em `dados_treino/descmerc/`. São 1.117.623 linhas; 63% são de produtos que um supermercado vende, e os alimentos são só industrializados (sem hortifruti nem carne fresca). 33 linhas são iguais a 14 itens do conjunto de avaliação e saem pelo filtro. Números na [pesquisa 001](../../pesquisa/001_dados_para_treinar_a_ia.md#avaliação-da-descmerc-fase-35-plano-006).
+- **Etapa 1, feita.** `scripts/treino/baixar_descmerc.py` baixa e descompacta a base em `dados_treino/descmerc/`. São 1.117.623 linhas; 63% são de produtos que um supermercado vende, e os alimentos são só industrializados (sem hortifruti nem carne fresca). 33 linhas são iguais a 14 itens do conjunto de avaliação e saem pelo filtro. Números na [pesquisa 001](../../pesquisa/001_2026-12-08_dados_para_treinar_a_ia.md#avaliação-da-descmerc-fase-35-plano-006).
 - **Etapa 2, feita.** `scripts/treino/mapa_ncm.csv` tem 76 linhas, cada uma com o motivo: 9 dos rótulos que não dependem do NCM (três são exceções), a regra geral dos alimentos, 44 posições de alimentos aceitas e 22 deixadas de fora. Uma amostra de descrições de cada linha foi conferida (`experimento_descmerc.py --amostras`). Os exemplos da DESCMERC não têm grupo NOVA.
 - **Etapa 3, feita.** `scripts/treino/experimento_descmerc.py` testou 1.000, 3.000 e 10.000 exemplos da DESCMERC por categoria e escolheu 10.000 nos produtos separados do treino. O conjunto de avaliação só mediu essa configuração.
 - **Etapa 4, decisão: não entra.** Com o limite escolhido pela regra de sempre, a categoria foi de 395 para 398 acertos em 421 (0,7 ponto, abaixo do mínimo de 1 ponto), o grupo NOVA caiu de 271 para 269 em 331 e os "Não identificado" foram de 6 para 10. Os erros de categoria caíram de 20 para 13. O modelo versionado não mudou.
-- **Etapa 5, feita.** Tabelas em [`MODELO_IA.md`](../../MODELO_IA.md#experimento-com-a-descmerc); pesquisa 001, `INDEX.md`, `AGENTS.md`, `BASE_CONTRACT.md` e `scripts/gates.py` atualizados.
+- **Etapa 5, feita.** Tabelas em [`MODELO_IA.md`](../../guias/modelo_ia.md#experimento-com-a-descmerc); pesquisa 001, `INDEX.md`, `AGENTS.md`, `BASE_CONTRACT.md` e `scripts/gates.py` atualizados.
 
 Não chegaram notas novas durante o experimento: ele rodou com os 421 itens atuais. Para repetir depois de ampliar o conjunto de avaliação: `python scripts/treino/experimento_descmerc.py`.
 

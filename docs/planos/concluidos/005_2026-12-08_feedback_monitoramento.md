@@ -2,9 +2,9 @@
 
 **Status:** Concluído em 2026-12-08
 **Data:** 2026-12-08
-**Fase do roadmap:** 3 · [ROADMAP](../../ROADMAP.md)
+**Fase do roadmap:** 3 · [ROADMAP](../../projeto/roadmap.md)
 **Requisitos:** `REQ-04`, `REQ-05`
-**Pesquisa:** [002 — Referências para o feedback](../../pesquisa/002_referencias_feedback.md)
+**Pesquisa:** [002 — Referências para o feedback](../../pesquisa/002_2026-12-08_referencias_feedback.md)
 
 ---
 
@@ -45,7 +45,7 @@ Novo módulo `modules/indicadores/`: recebe os dados já agregados pelo `storage
 
 ### Etapa 2 — Indicadores financeiros ✔
 
-**Feito (2026-12-08):** todos os indicadores da tabela. A parte da renda usa a referência da POF por classe de rendimento (até 2 salários mínimos, média nacional, mais de 25 salários mínimos), com a renda convertida pelo salário mínimo de referência (`SALARIO_MINIMO_REFERENCIA`); números e fontes em `docs/pesquisa/002_referencias_feedback.md`.
+**Feito (2026-12-08):** todos os indicadores da tabela. A parte da renda usa a referência da POF por classe de rendimento (até 2 salários mínimos, média nacional, mais de 25 salários mínimos), com a renda convertida pelo salário mínimo de referência (`SALARIO_MINIMO_REFERENCIA`); números e fontes em `docs/pesquisa/002_2026-12-08_referencias_feedback.md`.
 
 | Indicador | Precisa de | Cálculo |
 |---|---|---|
@@ -112,7 +112,7 @@ Base: valor gasto em alimentos, sem os itens "Não identificado" (o painel infor
 
 ### Etapa 8 — Documentação
 
-- `README.md`, `INDEX.md`, `docs/ARCHITECTURE.md` (módulo novo, referências e faixas), `docs/BASE_CONTRACT.md` (`REQ-04` e `REQ-05` com os testes), `AGENTS.md` (mapa dos módulos) e `scripts/gates.py` (módulo e testes novos).
+- `README.md`, `INDEX.md`, `docs/projeto/arquitetura.md` (módulo novo, referências e faixas), `docs/projeto/contrato.md` (`REQ-04` e `REQ-05` com os testes), `AGENTS.md` (mapa dos módulos) e `scripts/gates.py` (módulo e testes novos).
 
 ### Ajustes depois da revisão ✔
 
@@ -156,7 +156,7 @@ Base: valor gasto em alimentos, sem os itens "Não identificado" (o painel infor
 - [x] O painel mostra o feedback de uma nota e do período, com tendência mensal e composição por categoria e por grupo NOVA.
 - [x] Com o banco vazio, os dados de exemplo funcionam sem se misturar com as notas reais.
 - [x] A auditoria da interface passa sem internet, em desktop e celular, sem erros no console.
-- [x] As referências (Guia Alimentar e POF) estão citadas com fonte em `docs/pesquisa/002_referencias_feedback.md`, e o `ARCHITECTURE.md` aponta para lá.
+- [x] As referências (Guia Alimentar e POF) estão citadas com fonte em `docs/pesquisa/002_2026-12-08_referencias_feedback.md`, e o `ARCHITECTURE.md` aponta para lá.
 - [x] Gates 1, 2 e 3 passando (2026-12-08, branch `fase3-painel`).
 
 ## Fontes

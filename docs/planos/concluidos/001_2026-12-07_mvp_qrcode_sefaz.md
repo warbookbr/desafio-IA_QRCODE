@@ -38,6 +38,6 @@ Construir e empacotar uma aplicação funcional e autônoma que leia QR Codes de
 - Suporte a leitura de QR Code via câmera do navegador, upload de imagem ou colagem de URL.
 
 ### Etapa 6: Testes, Documentação e Entrega (`Gate`)
-- Implementar `tests/test_qr_sefaz.py`, `tests/test_ai_categorizer.py`, `tests/test_storage.py` e `tests/test_dashboard.py` vinculados ao `docs/BASE_CONTRACT.md`.
+- Implementar `tests/test_qr_sefaz.py`, `tests/test_ai_categorizer.py`, `tests/test_storage.py` e `tests/test_dashboard.py` vinculados ao `docs/projeto/contrato.md`.
 - Atualizar `README.md` com instruções de execução em 1 comando e explicação dos conceitos de IA aplicados.
 - Gerar pacote `.zip` limpo via `git archive` (zero arquivos temporários).

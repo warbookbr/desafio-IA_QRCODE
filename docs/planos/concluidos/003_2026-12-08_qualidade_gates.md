@@ -2,7 +2,7 @@
 
 **Status:** Concluído
 **Data:** 2026-12-08
-**Fase do roadmap:** 1.5 — [ROADMAP](../../ROADMAP.md)
+**Fase do roadmap:** 1.5 — [ROADMAP](../../projeto/roadmap.md)
 **Requisitos:** `REQ-01` (robustez da leitura); os demais apenas pela proteção dos gates
 
 ---
@@ -75,7 +75,7 @@ Teste feito em 2026-12-08 com `opencv-contrib-python-headless` 5.1.0: o `WeChatQ
 - Medir localmente com as fotos reais.
 - Comparar três opções: detector atual, `WeChatQRCode` sem modelos e `WeChatQRCode` com modelos.
 - Trocar só se o ganho for claro. A troca é substituir `opencv-python-headless` por `opencv-contrib-python-headless` (os dois não podem ficar instalados juntos) e manter o detector atual como segunda tentativa.
-- Registrar o resultado e a decisão em `docs/ARCHITECTURE.md`.
+- Registrar o resultado e a decisão em `docs/projeto/arquitetura.md`.
 
 ### Etapa 6 — Ferramentas de desenvolvimento
 
@@ -98,7 +98,7 @@ Ficam em `scripts/dev/`, fora de `modules/`, porque não fazem parte do programa
 
 - `AGENTS.md`: trocar "rode todos os testes" pela regra dos gates (Gate 1 durante o trabalho, Gate 2 antes de concluir) e indicar as ferramentas de `scripts/dev/` para ajustes na interface.
 - `README.md`: comandos dos gates e ativação do hook. Corrigir as menções a `OPENAI_API_KEY`, que não existe no código.
-- `INDEX.md` e `docs/BASE_CONTRACT.md`: novos arquivos e testes.
+- `INDEX.md` e `docs/projeto/contrato.md`: novos arquivos e testes.
 
 ---
 
@@ -109,7 +109,7 @@ Ficam em `scripts/dev/`, fora de `modules/`, porque não fazem parte do programa
 - [x] O CI roda no GitHub Actions em Windows e Linux e fica verde.
 - [x] O servidor de demonstração mostra o painel com dados de exemplo, sem internet e sem tocar no `data/app.db`.
 - [x] A auditoria gera screenshots de desktop e celular e lista erros do console e requisições com falha.
-- [x] A comparação dos detectores de QR Code está documentada, com a decisão tomada. Imagens sintéticas: QRCodeDetector 15 de 25, WeChatQRCode sem modelos 20, com modelos 23. Fotos reais: 2 de 2 em todos os detectores. Decisão: WeChatQRCode com modelos, com o QRCodeDetector como segunda tentativa (`docs/ARCHITECTURE.md`).
+- [x] A comparação dos detectores de QR Code está documentada, com a decisão tomada. Imagens sintéticas: QRCodeDetector 15 de 25, WeChatQRCode sem modelos 20, com modelos 23. Fotos reais: 2 de 2 em todos os detectores. Decisão: WeChatQRCode com modelos, com o QRCodeDetector como segunda tentativa (`docs/projeto/arquitetura.md`).
 - [x] `AGENTS.md`, `README.md`, `INDEX.md` e `BASE_CONTRACT.md` atualizados.
 - [x] Todos os testes passam sem usar internet.
 
