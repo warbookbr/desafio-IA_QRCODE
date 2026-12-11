@@ -57,11 +57,12 @@ export const TRAVA_DO_TOQUE_MS = 300;
 
 /**
  * A entrada escolhe? Tecla segurada (`repeticao`) nunca; clique ou toque
- * (`detalhe` 1, o `detail` do evento) só depois de `prontaEm`; clique duplo
- * (`detalhe` 2 ou mais) nunca. A ativação pelo teclado tem `detalhe` 0.
+ * (`detalhe` 1 ou mais, o `detail` do evento) só depois de `prontaEm`: a trava
+ * já segura o clique duplo, e um segundo clique no mesmo ponto depois dela (que
+ * o navegador marca com `detail` 2) vale. A ativação pelo teclado tem `detalhe` 0.
  */
 export function entradaAceita({ agora, prontaEm, detalhe = 0, repeticao = false }) {
-  if (repeticao || detalhe > 1) return false;
+  if (repeticao) return false;
   return detalhe === 0 || agora >= prontaEm;
 }
 

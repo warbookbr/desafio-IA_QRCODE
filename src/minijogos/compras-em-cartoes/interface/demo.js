@@ -3,7 +3,8 @@
 // e é a página dos testes de navegador. Por baixo, o mundo de src/mundo/ (na
 // planta 2D, sem Three.js; com ?mundo=3d, em 3D), e por cima a tela das compras,
 // como ela vai abrir no jogo. O estado do mês imita a sobra do núcleo; só a
-// semente muda a partida. O resultado fica em window.__resultado.
+// semente muda a partida. O resultado fica em window.__resultado; a montagem,
+// em window.__compras (e window.__montar monta de novo).
 import "../../../compartilhado/interface/estilos.css";
 import { VERSAO_CONTRATO } from "../../../nucleo/contrato/index.js";
 import { montarBotaoSom } from "../../../compartilhado/som/interface/botao_som.js";
@@ -37,15 +38,21 @@ iniciarMundo({
   aoPronto: () => {},
 });
 
-if (!criada.ok) {
-  document.getElementById("compras").textContent = criada.erros.join("\n");
-} else {
-  const { terminou } = montarCompras(document.getElementById("compras"), criada.partida, {
+/** Monta a tela por cima do mundo; a demonstração guarda a montagem em window.__compras (os testes desmontam e montam de novo). */
+function montar() {
+  window.__compras = montarCompras(document.getElementById("compras"), criada.partida, {
     motor,
     aoTerminar: (resultado) => {
       window.__resultadoDoCallback = resultado;
       window.__chamadasDoCallback = (window.__chamadasDoCallback ?? 0) + 1;
     },
   });
-  terminou.then((resultado) => (window.__resultado = resultado));
+  window.__compras.terminou.then((resultado) => (window.__resultado = resultado));
+}
+
+if (!criada.ok) {
+  document.getElementById("compras").textContent = criada.erros.join("\n");
+} else {
+  window.__montar = montar;
+  montar();
 }

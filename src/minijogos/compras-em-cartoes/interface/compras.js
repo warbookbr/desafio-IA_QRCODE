@@ -10,9 +10,9 @@
 import "../../../mundo/interface/estilos/base.css";
 import "../../../mundo/interface/estilos/dialogos.css";
 import "./compras.css";
-import { focaveis } from "../../../mundo/interface/dom.js";
 import { carregarFontes } from "../../../mundo/interface/fontes.js";
 import { RECEITA_EXEMPLO } from "../../../compartilhado/som/receitas.js";
+import { icone } from "../../../mundo/interface/icones.js";
 import { avaliarPartida, resultadoDaPartida } from "../regras/partida.js";
 import { rotulosDoFim } from "../regras/rotulos.js";
 import * as T from "../regras/tela.js";
@@ -20,6 +20,7 @@ import { desenharItem } from "./cartoes.js";
 import { aplicarTema } from "./cores.js";
 import { elemento } from "./dom.js";
 import { desenharFim } from "./fim.js";
+import { isolarDialogo } from "./foco.js";
 import { criarPainel } from "./painel.js";
 
 /** Receitas de som da tela. Ainda não há receitas próprias: as três usam a bolha. */
@@ -32,8 +33,8 @@ const ATIVAR = new Set(["Enter", " ", "Spacebar"]);
 let montagens = 0;
 let fontes = null;
 
-// A lista como uma fila de passos: cada um com o número (ou a marca de escolhido
-// e de pulado, pelo CSS) e o nome; o detalhe (": pulado", ": agora") fica para o
+// A lista como uma fila de passos: cada um com o número (ou a marca de
+// escolhido, pelo CSS, e o ícone de fechar no pulado) e o nome; o detalhe (": pulado", ": agora") fica para o
 // leitor de tela. No celular, só os números ficam à vista.
 function desenharLista(documento, tela) {
   const detalhes = { escolhido: (e) => `: ${e}`, pulado: () => ": pulado", atual: () => ": agora", "a fazer": () => "" };
@@ -42,6 +43,7 @@ function desenharLista(documento, tela) {
       documento,
       "li",
       { class: `compras-lista-item compras-lista-${situacao.replace(" ", "-")}`, "aria-current": situacao === "atual" ? "step" : null },
+      situacao === "pulado" && elemento(documento, "span", { class: "compras-lista-marca" }, icone("fechar", documento)),
       elemento(documento, "span", { class: "compras-lista-nome" }, nome),
       situacao !== "a fazer" && elemento(documento, "span", { class: "compras-lista-detalhe" }, detalhes[situacao](escolha)),
     ),
@@ -86,7 +88,8 @@ export function montarCompras(conteiner, partida, opcoes = {}) {
   const painel = criarPainel(documento, raiz, { nivel, idTitulo });
   const corpo = elemento(documento, "div", { class: "compras-corpo" });
   const rodape = elemento(documento, "div", { class: "compras-rodape compras-acoes" });
-  raiz.append(elemento(documento, "div", { class: "compras-janela" }, painel.elemento, corpo, rodape));
+  // A janela recebe o foco de um toque no texto (tabindex -1), para ele não cair no corpo da página.
+  raiz.append(elemento(documento, "div", { class: "compras-janela", tabindex: "-1" }, painel.elemento, corpo, rodape));
 
   function marcarPronta() {
     if (relogio !== null) janela?.clearTimeout(relogio);
@@ -181,26 +184,7 @@ export function montarCompras(conteiner, partida, opcoes = {}) {
     else if (alvo.classList.contains("compras-concluir")) concluir(alvo);
   }
 
-  // Diálogo modal: o Tab dá a volta dentro do cartão grande.
-  function prenderTab(evento) {
-    const lista = focaveis(raiz);
-    if (lista.length === 0) return;
-    const [primeiro, ultimo] = [lista[0], lista.at(-1)];
-    const ativo = documento.activeElement;
-    if (evento.shiftKey && (ativo === primeiro || !lista.includes(ativo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    } else if (!evento.shiftKey && ativo === ultimo) {
-      evento.preventDefault();
-      primeiro.focus();
-    }
-  }
-
   function aoTeclar(evento) {
-    if (evento.key === "Tab") {
-      prenderTab(evento);
-      return;
-    }
     // Tecla segurada não escolhe os itens seguintes.
     if (evento.repeat && ATIVAR.has(evento.key)) {
       evento.preventDefault();
@@ -236,12 +220,17 @@ export function montarCompras(conteiner, partida, opcoes = {}) {
   desenhar();
   conteiner.append(raiz);
   painel.ligar();
+  // Diálogo modal: o mundo fica inerte, o Tab preso e o Esc segurado até desmontar.
+  const soltar = isolarDialogo(documento, raiz, { semSaida: () => raiz.querySelector(".compras-fim-titulo") ?? raiz.querySelector(".compras-titulo") });
   // O diálogo abre com o foco no título: o primeiro Tab chega ao primeiro cartão.
   raiz.querySelector(".compras-titulo").focus({ preventScroll: true });
 
   return {
     terminou,
-    /** Tira a tela. Antes de concluir, a partida fica abandonada e `terminou` resolve com null. */
+    /**
+     * Tira a tela, solta o mundo e devolve o foco a quem abriu. Antes de
+     * concluir, a partida fica abandonada e `terminou` resolve com null.
+     */
     desmontar() {
       if (!encerrada) {
         encerrada = true;
@@ -252,6 +241,7 @@ export function montarCompras(conteiner, partida, opcoes = {}) {
       raiz.removeEventListener("keydown", aoTeclar);
       raiz.removeEventListener("focusin", aoFocar);
       painel.desligar();
+      soltar();
       raiz.remove();
     },
   };

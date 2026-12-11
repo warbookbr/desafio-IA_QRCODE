@@ -5,7 +5,7 @@
 import { icone } from "../../../mundo/interface/icones.js";
 import { MAXIMO_DE_ESTRELAS } from "../regras/rotulos.js";
 import { botaoVoltar } from "./cartoes.js";
-import { elemento } from "./dom.js";
+import { comDinheiro, elemento } from "./dom.js";
 
 /** Fim: `{ secao, acoes }`. `textos` vem de rotulosDoFim; `id` e `nivel` como em desenharItem. */
 export function desenharFim(documento, { avaliacao, resultado, textos, id, nivel, podeVoltar }) {
@@ -16,10 +16,10 @@ export function desenharFim(documento, { avaliacao, resultado, textos, id, nivel
       "li",
       { class: ganhou ? "compras-criterio-ganhou" : "compras-criterio-faltou" },
       elemento(documento, "span", { "aria-hidden": "true", class: "compras-criterio-icone" }, ganhou ? "★" : "☆"),
-      elemento(documento, "span", {}, texto),
+      elemento(documento, "span", {}, ...comDinheiro(documento, texto)),
     ),
   );
-  const explicacoes = avaliacao.explicacoes.map(({ necessidade, texto }) => elemento(documento, "li", { "data-necessidade": necessidade }, texto));
+  const explicacoes = avaliacao.explicacoes.map(({ necessidade, texto }) => elemento(documento, "li", { "data-necessidade": necessidade }, ...comDinheiro(documento, texto)));
   const secao = elemento(
     documento,
     "section",
@@ -38,7 +38,7 @@ export function desenharFim(documento, { avaliacao, resultado, textos, id, nivel
       ),
       elemento(documento, "ul", { class: "compras-criterios" }, ...criterios),
       elemento(documento, "p", { class: "compras-saude" }, icone("saude", documento), elemento(documento, "span", {}, textos.saude)),
-      elemento(documento, "p", { class: "compras-resumo", id: `${id}-resumo` }, resultado.resumo),
+      elemento(documento, "p", { class: "compras-resumo", id: `${id}-resumo` }, ...comDinheiro(documento, resultado.resumo)),
     ),
     elemento(
       documento,

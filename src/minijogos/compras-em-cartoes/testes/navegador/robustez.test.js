@@ -72,6 +72,80 @@ describe("robustez da tela", { timeout: 90_000 }, () => {
     await teclado.fechar();
   });
 
+  it("critério 11: dois toques em cartões diferentes em menos de 300 ms escolhem um só; um clique entre 300 e 500 ms depois é aceito", async () => {
+    const celular = await navegador.abrir(7, { contexto: A.CELULAR });
+    await A.esperarPronta(celular.pagina);
+    const cartoes = celular.pagina.locator(".compras-cartao");
+    const [a, b] = [await cartoes.nth(0).boundingBox(), await cartoes.nth(2).boundingBox()];
+    await celular.pagina.touchscreen.tap(a.x + 20, a.y + 20);
+    await celular.pagina.waitForTimeout(120);
+    await celular.pagina.touchscreen.tap(b.x + 20, b.y + 20);
+    expect(await A.titulo(celular.pagina)).toMatch(/^Item 2 de /);
+    await celular.fechar();
+    const { pagina, fechar } = await navegador.abrir(7);
+    await A.esperarPronta(pagina);
+    const caixa = await pagina.locator(".compras-cartao").first().boundingBox();
+    await pagina.mouse.click(caixa.x + 30, caixa.y + 30);
+    await pagina.waitForTimeout(400);
+    // Mesmo ponto, ~400 ms depois: o navegador marca detail 2 (o segundo clique de um duplo), e a escolha vale.
+    const detalhe = pagina.evaluate(() => new Promise((r) => document.addEventListener("click", (e) => r(e.detail), { once: true, capture: true })));
+    await pagina.mouse.down({ clickCount: 2 });
+    await pagina.mouse.up({ clickCount: 2 });
+    expect(await detalhe).toBe(2);
+    expect(await A.titulo(pagina)).toMatch(/^Item 3 de /);
+    await fechar();
+  });
+
+  it("critério 18: o valor do caixa é o maior texto de cada cartão", async () => {
+    const { pagina, fechar } = await navegador.abrir(4, { contexto: { ...A.CELULAR, viewport: { width: 360, height: 640 } } });
+    const maiores = await pagina.$$eval(".compras-cartao", (cartoes) =>
+      cartoes.map((c) => {
+        const tamanho = (e) => parseFloat(getComputedStyle(e).fontSize);
+        const pago = tamanho(c.querySelector(".compras-cartao-pago"));
+        const outros = [...c.querySelectorAll("span")].filter((e) => !e.closest(".compras-cartao-pago") && !e.hidden && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+        return pago > Math.max(...outros.map(tamanho));
+      }),
+    );
+    expect(maiores).toEqual([true, true, true]);
+    await fechar();
+  });
+
+  it("valores em dinheiro não se partem em 360 px, no cartão e no fim", async () => {
+    const semente = 2;
+    const { pagina, fechar } = await navegador.abrir(semente, { contexto: { ...A.CELULAR, viewport: { width: 360, height: 640 } } });
+    const conferir = () =>
+      pagina.evaluate(() => {
+        const valores = [...document.querySelectorAll(".compras .compras-dinheiro")];
+        const partidos = valores.filter((e) => e.getClientRects().length > 1).map((e) => e.textContent);
+        // Todo "R$" visível da tela (fora das descrições escondidas) está num valor que não quebra.
+        const caminhante = document.createTreeWalker(document.querySelector(".compras"), NodeFilter.SHOW_TEXT);
+        const soltos = [];
+        for (let n = caminhante.nextNode(); n; n = caminhante.nextNode()) if (n.textContent.includes("R$") && !n.parentElement.closest(".compras-dinheiro, [hidden]")) soltos.push(n.textContent);
+        return { quantos: valores.length, partidos, soltos };
+      });
+    const item = await conferir();
+    expect(item.quantos).toBeGreaterThan(3);
+    expect(item.partidos).toEqual([]);
+    expect(item.soltos).toEqual([]);
+    await A.jogarComToque(pagina, A.partidaDasRegras(semente).lista.itens.map(() => 0));
+    const fim = await conferir();
+    expect(fim.quantos).toBeGreaterThan(8);
+    expect(fim.partidos).toEqual([]);
+    expect(fim.soltos).toEqual([]);
+    await fechar();
+  });
+
+  it("a marca do item pulado é um ícone, sem traço no CSS", async () => {
+    const { pagina, fechar } = await navegador.abrir(7);
+    await A.tocarNoItem(pagina, null, { toque: false });
+    await A.esperarPronta(pagina);
+    const pulado = pagina.locator(".compras-lista-pulado").first();
+    expect(await pulado.locator(".icone-fechar").count()).toBe(1);
+    const marcas = await pagina.$$eval(".compras-lista-item", (lis) => lis.map((li) => getComputedStyle(li, "::before").content));
+    expect(marcas.some((m) => /[\u2010-\u2015-]/.test(m))).toBe(false);
+    await fechar();
+  });
+
   it("critério 11: voltar desfaz a última escolha, também do fim, e o resultado continua igual ao das regras", async () => {
     const semente = 13;
     const partida = A.partidaDasRegras(semente);
@@ -296,13 +370,19 @@ describe("robustez da tela", { timeout: 90_000 }, () => {
         }
         return { quantos: textos.length, ruins };
       });
-    const { pagina, fechar } = await navegador.abrir(7);
-    const item = await medir(pagina);
-    expect(item.quantos).toBeGreaterThan(10);
-    expect(item.ruins).toEqual([]);
-    await A.jogarComToque(pagina, A.partidaDasRegras(7).lista.itens.map((_, i) => (i === 0 ? null : 2)), { toque: false });
-    const fim = await medir(pagina);
-    expect(fim.ruins).toEqual([]);
+    // Semente 4: o item 1 tem a armadilha (etiquetas e "leva a mais"); mede todos os itens e o fim.
+    const semente = 4;
+    const { pagina, fechar } = await navegador.abrir(semente);
+    const primeiro = await medir(pagina);
+    expect(primeiro.quantos).toBeGreaterThan(10);
+    expect(await pagina.locator(".compras-cartao-amais").count()).toBeGreaterThan(0);
+    expect(await pagina.locator(".compras-etiqueta-promocao").count()).toBeGreaterThan(0);
+    for (const _ of A.partidaDasRegras(semente).lista.itens) {
+      expect((await medir(pagina)).ruins).toEqual([]);
+      await A.tocarNoItem(pagina, 2, { toque: false });
+    }
+    await A.esperarPronta(pagina);
+    expect((await medir(pagina)).ruins).toEqual([]);
     await fechar();
   });
 

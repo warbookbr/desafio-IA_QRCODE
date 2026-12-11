@@ -35,14 +35,14 @@ export async function iniciarNavegador() {
   const url = `${servidor.resolvedUrls.local[0]}${DEMO}`;
   const navegador = await chromium.launch({ executablePath });
 
-  async function abrir(semente, { contexto = DESKTOP, somLigado = false } = {}) {
+  async function abrir(semente, { contexto = DESKTOP, somLigado = false, mundo = null } = {}) {
     const ctx = await navegador.newContext(contexto);
     const pagina = await ctx.newPage();
     const erros = [];
     pagina.on("pageerror", (erro) => erros.push(erro.message));
     pagina.on("console", (msg) => msg.type() === "error" && erros.push(msg.text()));
     await pagina.addInitScript(contarAudio, somLigado);
-    await pagina.goto(`${url}?semente=${semente}`);
+    await pagina.goto(`${url}?semente=${semente}${mundo ? `&mundo=${mundo}` : ""}`);
     await pagina.waitForSelector('#compras .compras[data-tela="item"]', { timeout: 20_000 });
     return { pagina, erros, fechar: () => ctx.close() };
   }

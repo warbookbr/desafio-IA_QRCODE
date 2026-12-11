@@ -107,7 +107,10 @@ describe("estado da tela", () => {
     expect(entradaAceita({ agora: 2000, prontaEm: pronta, detalhe: 0, repeticao: true })).toBe(false);
     expect(entradaAceita({ agora: 999, prontaEm: pronta, detalhe: 1 })).toBe(false);
     expect(entradaAceita({ agora: 1000, prontaEm: pronta, detalhe: 1 })).toBe(true);
-    expect(entradaAceita({ agora: 5000, prontaEm: pronta, detalhe: 2 })).toBe(false);
+    // O segundo clique no mesmo ponto (detail 2) vale depois da trava: quem escolhe
+    // em ritmo constante não perde cliques; dentro da trava, continua recusado.
+    expect(entradaAceita({ agora: 5000, prontaEm: pronta, detalhe: 2 })).toBe(true);
+    expect(entradaAceita({ agora: 999, prontaEm: pronta, detalhe: 2 })).toBe(false);
   });
 
   it("as escolhas do robô comparador pela tela dão a mesma partida das regras", () => {

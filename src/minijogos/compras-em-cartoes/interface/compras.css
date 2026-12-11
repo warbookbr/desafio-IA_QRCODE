@@ -25,6 +25,8 @@
 
 .compras *, .compras *::before, .compras *::after { box-sizing: border-box; }
 .compras :where(h1, h2, h3, h4, h5, h6, p, ol, ul) { margin: 0; }
+.compras-dinheiro { white-space: nowrap; }
+.compras-janela:focus { outline: none; }
 :where(.compras) button { font: inherit; color: inherit; -webkit-user-select: none; user-select: none; }
 
 .compras-janela {
@@ -101,7 +103,9 @@
   font-size: var(--t-pequeno);
 }
 .compras-lista-escolhido::before { content: "✓" / ""; background: var(--cor-positivo); box-shadow: none; color: var(--cor-sobre-primario); }
-.compras-lista-pulado::before { content: "–" / ""; }
+.compras-lista-pulado::before { content: none; }
+.compras-lista-marca { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--cor-superficie); box-shadow: inset 0 0 0 2px var(--cor-borda); color: var(--cor-texto-suave); }
+.compras-lista-marca .icone { width: 16px; height: 16px; }
 .compras-lista-pulado .compras-lista-nome { color: var(--cor-texto-suave); }
 .compras-lista-atual { background: var(--cor-primario); color: var(--cor-sobre-primario); }
 .compras-lista-atual::before { background: var(--cor-sobre-primario); box-shadow: none; color: var(--cor-primario-escuro); }
@@ -186,7 +190,7 @@
 .compras .compras-cartao:focus-visible { transform: translateY(-2px); box-shadow: 0 0 0 3px var(--cor-foco-halo), inset 0 0 0 2px var(--cor-borda), inset 0 -4px 0 var(--cor-borda); }
 .compras .botao-primario:focus-visible { box-shadow: 0 0 0 3px var(--cor-foco-halo), inset 0 -3px 0 var(--cor-primario-escuro); }
 .compras .botao-secundario:focus-visible { box-shadow: 0 0 0 3px var(--cor-foco-halo), inset 0 0 0 2px var(--cor-borda), inset 0 -3px 0 var(--cor-borda); }
-.compras .compras-titulo:focus-visible, .compras .compras-fim-titulo:focus-visible { outline: none; box-shadow: none; }
+.compras .compras-titulo:focus-visible, .compras .compras-fim-titulo:focus-visible, .compras .compras-janela:focus-visible { outline: none; box-shadow: none; }
 
 /* Levantar no hover só com mouse: no toque, o cartão ficaria levantado. */
 @media (hover: hover) {

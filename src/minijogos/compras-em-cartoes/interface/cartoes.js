@@ -5,13 +5,13 @@
 // regras/tela.js. Botões e etiquetas com as classes do mundo (.botao, .etiqueta).
 import { rotulosDoCartao } from "../regras/rotulos.js";
 import { icone } from "../../../mundo/interface/icones.js";
-import { elemento } from "./dom.js";
+import { comDinheiro, elemento } from "./dom.js";
 
 const DICA = "Use as setas para passar de um cartão a outro e Enter ou Espaço para escolher.";
 
 function desenharCartao(documento, cartao, indice, foco, idDetalhes) {
   const r = rotulosDoCartao(cartao);
-  const linha = (classe, texto) => texto && elemento(documento, "span", { class: classe }, texto);
+  const linha = (classe, texto) => texto && elemento(documento, "span", { class: classe }, ...comDinheiro(documento, texto));
   const etiquetas = elemento(
     documento,
     "span",

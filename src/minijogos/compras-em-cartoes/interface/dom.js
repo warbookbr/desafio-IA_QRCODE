@@ -13,3 +13,16 @@ export function elemento(documento, tag, atributos = {}, ...filhos) {
   novo.append(...filhos.filter((filho) => filho !== null && filho !== false && filho !== undefined));
   return novo;
 }
+
+const DINHEIRO = /(-?R\$ [\d.]+,\d{2})/;
+
+/**
+ * Texto com cada valor em reais num `<span class="compras-dinheiro">` que não
+ * quebra a linha ("R$" e o número juntos); o texto em si não muda.
+ */
+export function comDinheiro(documento, texto) {
+  return String(texto)
+    .split(DINHEIRO)
+    .filter(Boolean)
+    .map((parte) => (DINHEIRO.test(parte) ? elemento(documento, "span", { class: "compras-dinheiro" }, parte) : parte));
+}

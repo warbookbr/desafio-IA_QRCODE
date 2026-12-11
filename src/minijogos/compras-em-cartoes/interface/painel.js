@@ -4,7 +4,7 @@
 // grande ou tela muito baixa, ela passa a rolar junto com o resto
 // (.compras-painel-solto), para o item continuar à vista.
 import { icone } from "../../../mundo/interface/icones.js";
-import { elemento } from "./dom.js";
+import { comDinheiro, elemento } from "./dom.js";
 
 /** Fração da altura da janela acima da qual a cabeça deixa de ficar presa. */
 export const PAINEL_MAXIMO_DA_JANELA = 0.3;
@@ -24,7 +24,7 @@ export function criarPainel(documento, raiz, { nivel, idTitulo }) {
   let observador = null;
 
   const trocar = (alvo, texto) => {
-    if (alvo.textContent !== texto) alvo.textContent = texto;
+    if (alvo.textContent !== texto) alvo.replaceChildren(...comDinheiro(documento, texto));
   };
 
   function ajustar() {
