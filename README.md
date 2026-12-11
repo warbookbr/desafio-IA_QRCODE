@@ -63,6 +63,7 @@ Detalhes do treino e da medição: [`docs/MODELO_IA.md`](docs/MODELO_IA.md).
 - [`docs/BASE_CONTRACT.md`](docs/BASE_CONTRACT.md): requisitos e os testes de cada um.
 - [`docs/CONFIGURACAO.md`](docs/CONFIGURACAO.md): variáveis opcionais e critérios do resumo.
 - [`docs/AGENTE_TERMINAL.md`](docs/AGENTE_TERMINAL.md): como operar o app por um agente de terminal.
+- [`docs/ROADMAP.md`](docs/ROADMAP.md): fases do projeto, o que foi feito e o que vem a seguir.
 - [`INDEX.md`](INDEX.md): mapa completo dos arquivos.
 
 ## Para quem desenvolve
