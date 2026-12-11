@@ -6,7 +6,17 @@ import { arrastar, pontoNoChao, soltar, zoom } from "../regras/camera.js";
 const LIMIAR_ARRASTE_PX = 7;
 const PASSO_TECLADO_PX = 80;
 
-export function ligarControles(elemento, mundo, { reduzido, aoTocar, pausado }) {
+/**
+ * Liga os gestos em `elemento` (o canvas). `focoNoMundo(alvo)` diz se a tecla
+ * veio do mundo (as setas só agem aí). Devolve `desligar()`, que tira todos os
+ * ouvintes.
+ */
+export function ligarControles(elemento, mundo, { reduzido, aoTocar, pausado, focoNoMundo = () => true }) {
+  const ouvintes = [];
+  const ouvir = (alvo, tipo, fazer, opcoes) => {
+    alvo.addEventListener(tipo, fazer, opcoes);
+    ouvintes.push(() => alvo.removeEventListener(tipo, fazer, opcoes));
+  };
   const ponteiros = new Map();
   let arrastando = false;
   let inicio = null;
@@ -19,7 +29,7 @@ export function ligarControles(elemento, mundo, { reduzido, aoTocar, pausado }) 
     return { x: evento.clientX - caixa.left, y: evento.clientY - caixa.top };
   };
 
-  elemento.addEventListener("pointerdown", (evento) => {
+  ouvir(elemento, "pointerdown", (evento) => {
     if (pausado()) return;
     try {
       elemento.setPointerCapture?.(evento.pointerId);
@@ -39,7 +49,7 @@ export function ligarControles(elemento, mundo, { reduzido, aoTocar, pausado }) 
     }
   });
 
-  elemento.addEventListener("pointermove", (evento) => {
+  ouvir(elemento, "pointermove", (evento) => {
     if (!ponteiros.has(evento.pointerId)) return;
     const atual = local(evento);
     const anterior = ponteiros.get(evento.pointerId);
@@ -79,10 +89,11 @@ export function ligarControles(elemento, mundo, { reduzido, aoTocar, pausado }) 
     const parado = performance.now() - ultimoMovimento > 90;
     mundo.definirCamera(soltar(mundo.obterCamera(), parado ? [0, 0] : velocidade, { reduzido: reduzido() }));
   }
-  elemento.addEventListener("pointerup", terminar);
-  elemento.addEventListener("pointercancel", terminar);
+  ouvir(elemento, "pointerup", terminar);
+  ouvir(elemento, "pointercancel", terminar);
 
-  elemento.addEventListener(
+  ouvir(
+    elemento,
     "wheel",
     (evento) => {
       evento.preventDefault();
@@ -92,17 +103,16 @@ export function ligarControles(elemento, mundo, { reduzido, aoTocar, pausado }) 
     { passive: false },
   );
 
-  elemento.addEventListener("pointermove", (evento) => {
+  ouvir(elemento, "pointermove", (evento) => {
     if (ponteiros.size > 0) return;
     const { x, y } = local(evento);
     elemento.style.cursor = !pausado() && mundo.tocar(x, y)?.objeto ? "pointer" : "grab";
   });
 
-  // Teclado: setas movem e +/- aproximam, quando o foco não está num campo do painel.
-  window.addEventListener("keydown", (evento) => {
+  // Teclado: setas movem e +/- aproximam, só com o foco no mundo.
+  ouvir(window, "keydown", (evento) => {
     if (pausado() || evento.altKey || evento.ctrlKey || evento.metaKey) return;
-    const alvo = evento.target;
-    if (alvo && alvo.closest?.("[role='dialog'], [role='alertdialog'], .menu-painel")) return;
+    if (!focoNoMundo(evento.target)) return;
     const tela = mundo.tela();
     const direcoes = { ArrowLeft: [PASSO_TECLADO_PX, 0], ArrowRight: [-PASSO_TECLADO_PX, 0], ArrowUp: [0, PASSO_TECLADO_PX], ArrowDown: [0, -PASSO_TECLADO_PX] };
     if (direcoes[evento.key]) {
@@ -115,5 +125,10 @@ export function ligarControles(elemento, mundo, { reduzido, aoTocar, pausado }) 
     }
   });
 
-  return { pontoNoChao: (ponto) => pontoNoChao(mundo.obterCamera(), ponto, mundo.tela()) };
+  return {
+    pontoNoChao: (ponto) => pontoNoChao(mundo.obterCamera(), ponto, mundo.tela()),
+    desligar() {
+      for (const tirar of ouvintes.splice(0)) tirar();
+    },
+  };
 }

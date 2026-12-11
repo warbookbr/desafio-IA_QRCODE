@@ -131,6 +131,8 @@ html.tela-mundo #jogo canvas { cursor: grab; touch-action: none; }
 
 /* Lista acessível dos objetos: botões invisíveis sobre os objetos. */
 .objetos-lista { margin: 0; padding: 0; list-style: none; }
+/* O lugar do mundo (botões dos objetos ou planta) não cria caixa: só guarda a ordem do Tab. */
+.camada-do-mundo { display: contents; }
 .alvo-objeto {
   position: absolute;
   left: 0;

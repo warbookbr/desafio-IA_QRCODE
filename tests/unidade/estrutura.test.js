@@ -15,7 +15,6 @@ describe("pastas por módulo", () => {
 
   it.each([
     "src/compartilhado/regras/aleatorio.js",
-    "src/compartilhado/cena/cena_minima.js",
     "src/compartilhado/cena/suporte_webgl.js",
     "src/compartilhado/interface/aviso.js",
     "src/compartilhado/interface/carregando.js",

@@ -52,11 +52,13 @@ async function lerManifesto() {
 }
 
 /**
- * Monta o jogo em `container`. `criarMundo` (sem WebGL, null) cria o mundo 3D;
- * `montarSom(slot)` põe o botão de som na barra; `aoPronto` é chamado quando a
- * tela está de pé (depois do primeiro quadro, com WebGL).
+ * Monta o jogo em `container`. `criarMundo` (sem WebGL 2, null) cria o mundo
+ * 3D; se ele falhar, vale a planta. `montarSom(slot)` põe o botão de som na
+ * barra; `aoPronto({ em3d })` é chamado quando a tela está de pé (depois do
+ * primeiro quadro, com 3D); `aoPerder3d()` quando o contexto do WebGL se perde
+ * e o jogo segue na planta.
  */
-export function iniciarMundo({ container, criarMundo, ligarControles, motor, montarSom, aoPronto }) {
+export function iniciarMundo({ container, criarMundo, ligarControles, motor, montarSom, aoPronto, aoPerder3d = () => {} }) {
   const fontes = carregarFontes();
   aplicarTema();
   document.documentElement.classList.add("tela-mundo");
@@ -90,42 +92,94 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
   const avancar = el("button", { type: "button", class: "botao botao-primario botao-avancar", onclick: () => despachar(tela.avancarSemana) }, el("span", { class: "botao-textos" }, el("span", { texto: "Avançar semana" }), avancarDetalhe), icone("avancar"));
   const reserva = () => ({ topo: barra.elemento.getBoundingClientRect().bottom, base: avancar.isConnected ? innerHeight - avancar.getBoundingClientRect().top : undefined });
 
-  const mundo = criarMundo ? criarMundo(container, { reduzido, reserva, aoMudarVista: () => posicionarTudo() }) : null;
+  // O mundo 3D, os botões sobre os objetos e os gestos; ou, sem 3D, a planta.
+  // Os dois entram no mesmo lugar do DOM (antes do botão de avançar, pela ordem do Tab).
+  const lugarDoMundo = el("div", { class: "camada-do-mundo" });
+  camada.append(lugarDoMundo);
+  let mundo = null;
+  let objetos = null;
+  let controles = null;
+  let planta = null;
   const abrirObjeto = (objetoId, origem, alvo = null) => abrirComFoco(tela.abrirBalao, origem, objetoId, alvo);
 
-  const objetos = mundo
-    ? montarObjetos(camada, {
-        retangulo: (id) => {
-          const objeto = objetoPorId(id);
-          if (objeto.ponto) {
-            const p = mundo.projetar(pontoDoBalao(id));
-            return { x: p.x - 32, y: p.y - 24, largura: 64, altura: 64 };
+  function montar3d() {
+    try {
+      mundo = criarMundo(container, { reduzido, reserva, aoMudarVista: () => posicionarTudo(), aoPerderContexto: () => cairParaPlanta() });
+    } catch (erro) {
+      console.warn("Mundo: o 3D não abriu; fica a planta.", erro);
+      container.replaceChildren();
+      mundo = null;
+      return false;
+    }
+    objetos = montarObjetos(lugarDoMundo, {
+      retangulo: (id) => {
+        const objeto = objetoPorId(id);
+        if (objeto.ponto) {
+          const p = mundo.projetar(pontoDoBalao(id));
+          return { x: p.x - 32, y: p.y - 24, largura: 64, altura: 64 };
+        }
+        return retanguloDoEncaixe(mundo, encaixePorId(objeto.foco));
+      },
+      ancora: (id) => mundo.projetar(pontoDoBalao(id)),
+      aoAbrir: abrirObjeto,
+      aoFocar: (id, sim) => {
+        if (sim) {
+          const caixa = objetos.botoes.get(id).getBoundingClientRect();
+          if (caixa.right < 0 || caixa.left > innerWidth || caixa.bottom < 0 || caixa.top > innerHeight) {
+            const [x, , z] = pontoDoBalao(id);
+            mundo.definirCamera(centralizar(mundo.obterCamera(), [x, z]));
           }
-          return retanguloDoEncaixe(mundo, encaixePorId(objeto.foco));
-        },
-        ancora: (id) => mundo.projetar(pontoDoBalao(id)),
-        aoAbrir: abrirObjeto,
-        aoFocar: (id, sim) => {
-          if (sim) {
-            const caixa = objetos.botoes.get(id).getBoundingClientRect();
-            if (caixa.right < 0 || caixa.left > innerWidth || caixa.bottom < 0 || caixa.top > innerHeight) {
-              const [x, , z] = pontoDoBalao(id);
-              mundo.definirCamera(centralizar(mundo.obterCamera(), [x, z]));
-            }
-            despachar(tela.focar, id);
-          } else if (estado.foco === id && !estado.balao) despachar(tela.focar, null);
-        },
-      })
-    : null;
-  const planta = mundo ? null : montarPlanta(camada, { aoAbrir: abrirObjeto });
+          despachar(tela.focar, id);
+        } else if (estado.foco === id && !estado.balao) despachar(tela.focar, null);
+      },
+    });
+    controles = ligarControles(mundo.elemento, mundo, {
+      reduzido,
+      pausado: () => tela.pausado(estado),
+      // As setas só movem a câmera com o foco no mundo: nada focado, o canvas ou um objeto.
+      focoNoMundo: (alvo) => !alvo || alvo === document.body || alvo === mundo.elemento || Boolean(alvo.closest?.(".objetos")),
+      aoTocar: (achado) => {
+        if (tela.pausado(estado)) return;
+        if (achado?.objeto) abrirObjeto(achado.objeto, objetos.botoes.get(achado.objeto), achado.alvo);
+        else if (achado?.casa) mundo.reenquadrar();
+        else if (estado.balao || estado.menu || estado.listaLembretes) despachar(tela.fecharTudo);
+      },
+    });
+    return true;
+  }
+
   // Sem WebGL, a faixa de aviso (#aviso, de main.js) fica embaixo; a planta não passa por ela.
   const aviso = document.getElementById("aviso");
-  if (planta && aviso && typeof ResizeObserver === "function") new ResizeObserver(() => posicionarTudo()).observe(aviso);
+  let observadorDoAviso = null;
+  function montarPlantaNoLugar() {
+    planta = montarPlanta(lugarDoMundo, { aoAbrir: abrirObjeto });
+    if (aviso && typeof ResizeObserver === "function" && !observadorDoAviso) {
+      observadorDoAviso = new ResizeObserver(() => posicionarTudo());
+      observadorDoAviso.observe(aviso);
+    }
+  }
   const limitesDaPlanta = () => {
     const l = limites();
     const caixa = aviso && !aviso.hidden ? aviso.getBoundingClientRect() : null;
     return caixa && caixa.height > 0 ? { ...l, base: Math.max(l.base, innerHeight - caixa.top + 10) } : l;
   };
+
+  /** O contexto do WebGL se perdeu: desmonta o 3D e segue na planta, com o mesmo estado. */
+  function cairParaPlanta() {
+    if (!mundo) return;
+    const focoNoMundo = lugarDoMundo.contains(document.activeElement);
+    controles?.desligar();
+    objetos?.destruir();
+    mundo.destruir();
+    mundo = objetos = controles = null;
+    montarPlantaNoLugar();
+    atualizar(null);
+    if (focoNoMundo) avancar.focus({ preventScroll: true });
+    aoPerder3d();
+  }
+
+  const em3d = criarMundo ? montar3d() : false;
+  if (!em3d) montarPlantaNoLugar();
 
   camada.append(avancar);
 
@@ -135,7 +189,7 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     limites,
     acoes: {
       fechar: () => fecharComFoco(tela.fecharBalao),
-      descerMundo: mundo ? (px) => mundo.definirCamera(arrastar(mundo.obterCamera(), 0, px, mundo.tela())) : null,
+      descerMundo: (px) => mundo?.definirCamera(arrastar(mundo.obterCamera(), 0, px, mundo.tela())),
       melhorarEste: (id, alvo) => despachar(tela.melhorarEste, id, alvo),
       melhorarTodos: (id) => despachar(tela.melhorarTodos, id),
       escolher: (id, i) => fecharComFoco(tela.escolherNoBalao, id, i),
@@ -200,23 +254,11 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     posicionarTudo();
   }
 
-  document.addEventListener("keydown", (evento) => {
+  const aoTeclar = (evento) => {
     if (evento.key === "Escape") fecharComFoco(tela.fecharTudo);
-  });
+  };
+  document.addEventListener("keydown", aoTeclar);
   addEventListener("resize", posicionarTudo);
-
-  if (mundo) {
-    ligarControles(mundo.elemento, mundo, {
-      reduzido,
-      pausado: () => tela.pausado(estado),
-      aoTocar: (achado) => {
-        if (tela.pausado(estado)) return;
-        if (achado?.objeto) abrirObjeto(achado.objeto, objetos.botoes.get(achado.objeto), achado.alvo);
-        else if (achado?.casa) mundo.reenquadrar();
-        else if (estado.balao || estado.menu || estado.listaLembretes) despachar(tela.fecharTudo);
-      },
-    });
-  }
 
   atualizar(null);
   // Gancho de leitura para os testes de navegador (não muda nada).
@@ -232,10 +274,11 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
   if (mundo) {
     // Enquadra com a barra e o botão já medidos, com a fonte certa (ou depois de 1,5 s sem ela).
     Promise.race([fontes, new Promise((pronto) => setTimeout(pronto, 1500))]).then(() => {
+      if (!mundo) return; // o contexto se perdeu antes: a planta já avisou
       mundo.reenquadrar();
       mundo.iniciar(() => {
         posicionarTudo();
-        aoPronto();
+        aoPronto({ em3d: true });
       });
     });
     lerManifesto().then(async (manifesto) => {
@@ -243,12 +286,28 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
       if (disponiveis.size === 0) return;
       const { criarCarregador, montarConteudo } = await import("./cena/modelos.js");
       const carregar = criarCarregador(async (arquivo) => (await fetch(`${import.meta.env.BASE_URL}modelos/${arquivo}`)).arrayBuffer());
-      await mundo.usarModelos((grupo, encaixe, nivel, niveis) => montarConteudo(grupo, encaixe, nivel, { disponiveis, carregar, niveis }));
+      await mundo?.usarModelos((grupo, encaixe, nivel, niveis) => montarConteudo(grupo, encaixe, nivel, { disponiveis, carregar, niveis }));
     });
   } else {
     requestAnimationFrame(() => {
       posicionarTudo();
-      aoPronto();
+      aoPronto({ em3d: false });
     });
   }
+
+  return {
+    /** Desmonta tudo: o mundo 3D (laço, ouvintes e GPU), os gestos, a interface e os ouvintes da página. */
+    destruir() {
+      controles?.desligar();
+      objetos?.destruir();
+      mundo?.destruir();
+      observadorDoAviso?.disconnect();
+      mundo = objetos = controles = planta = null;
+      document.removeEventListener("keydown", aoTeclar);
+      removeEventListener("resize", posicionarTudo);
+      clearTimeout(temporizadorAviso);
+      camada.remove();
+      document.documentElement.classList.remove("tela-mundo");
+    },
+  };
 }

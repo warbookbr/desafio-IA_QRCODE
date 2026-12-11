@@ -17,7 +17,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | Módulo | O que é | Subíndice |
 |---|---|---|
 | `src/nucleo/` | O mês e a casa, e o contrato e o registro dos minijogos | [`README.md`](src/nucleo/README.md) |
-| `src/compartilhado/` | O que mais de um módulo usa: sorteio com semente, cena mínima, WebGL e peças da página | [`README.md`](src/compartilhado/README.md) |
+| `src/compartilhado/` | O que mais de um módulo usa: sorteio com semente, conferência do WebGL 2 e peças da página | [`README.md`](src/compartilhado/README.md) |
 | `src/compartilhado/visual/` | Estilo dos modelos 3D: paleta, orçamento e carregamento cartoon (frente de modelos 3D) | [`README.md`](src/compartilhado/visual/README.md) |
 | `src/compartilhado/som/` | Sons: runtime e receitas do nos-sonorizar (frente de sons) | [`README.md`](src/compartilhado/som/README.md) |
 | `src/mundo/` | A tela do jogo: mundo 2.5D, câmera, toque nos objetos e interface por cima | [`README.md`](src/mundo/README.md) |
@@ -35,7 +35,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | Arquivo | O que é |
 |---|---|
 | `index.html` | Entrada do Vite |
-| `src/main.js` | Inicia a página: carregamento, WebGL e a cena (código em `src/compartilhado/`) |
+| `src/main.js` | Inicia a página: confere o WebGL 2, baixa o 3D só quando dá e abre o mundo ou a planta |
 | `public/modelos/` | GLB do nos-modelar e o manifesto da entrega (gate `verificar:modelos`) |
 
 ## Documentação

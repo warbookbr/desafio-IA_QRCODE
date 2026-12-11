@@ -22,6 +22,7 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | `regras/paleta.js` | Cor e aspereza por nome da paleta v2 e o contraste entre duas cores |
 | `regras/formato.js` | Dinheiro em texto (`R$ 3.240`) |
 | `cena/materiais.js` | Materiais do guia v2 (MeshStandardMaterial, metal zero) e as cores de nível da parede interna e do piso |
+| `cena/descarte.js` | Descarte de geometrias e materiais próprios (os da paleta e os do cache de GLB ficam) |
 | `cena/pecas.js` | Peças de montar (caixa arredondada, cilindro com chanfro, esfera, tubo), fusão por material e ajuste ao tamanho do encaixe |
 | `cena/formas.js` | Forma simples de cada encaixe, pelo nome da peça, ajustada ao tamanho |
 | `cena/formas_casa.js` | Casa, fachada, telhado, portas, janelas e rodapé |

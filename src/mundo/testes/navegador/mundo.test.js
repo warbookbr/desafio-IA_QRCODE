@@ -4,7 +4,7 @@
 // teclado e leitor de tela, alvos de 44 px, movimento reduzido e enquadramento.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { encaixePorId } from "../../regras/encaixes.js";
-import { abrir, foraDaJanela, semRolagem, subir } from "./servidor.js";
+import { abrir, FALHA_NO_RENDERIZADOR, foraDaJanela, semRolagem, SO_WEBGL1, subir } from "./servidor.js";
 
 let ambiente;
 
@@ -311,6 +311,70 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     for (let i = 0; i < 8; i++) await pagina.mouse.wheel(0, 120);
     await pagina.waitForTimeout(120);
     expect(await pagina.evaluate(() => window.__mundo.telhado())).toBe(1);
+    await fechar();
+  });
+});
+
+/** A planta 2D está no lugar do 3D: aviso, botões da lista, nada do 3D pela metade. */
+async function conferirPlanta(pagina) {
+  await pagina.waitForSelector('html[data-estado="sem-webgl"]');
+  await expect(pagina.locator(".planta").isVisible()).resolves.toBe(true);
+  await expect(pagina.locator("#aviso").isVisible()).resolves.toBe(true);
+  expect(await pagina.locator("canvas").count()).toBe(0);
+  expect(await pagina.locator(".alvo-objeto").count()).toBe(0);
+  expect(await pagina.locator(".barra").count()).toBe(1);
+  await pagina.locator('.planta-botao[data-objeto="geladeira"]').click();
+  await expect(pagina.getByText("Geladeira velha. Gasta mais energia e estraga comida.").isVisible()).resolves.toBe(true);
+}
+
+const semAvisoDoWebgl = (erros) => erros.filter((e) => !/WebGL/i.test(e));
+
+describe("quando o 3D não dá", { timeout: 90_000 }, () => {
+  it("só com WebGL 1, abre a planta sem baixar o Three.js", async () => {
+    const { pagina, erros, scripts, fechar } = await abrir(ambiente, 1280, 720, { antes: SO_WEBGL1 });
+    await conferirPlanta(pagina);
+    const bytes = scripts.reduce((soma, s) => soma + s.bytes, 0);
+    expect(bytes).toBeLessThan(250_000);
+    expect(semAvisoDoWebgl(erros)).toEqual([]);
+    await fechar();
+  });
+
+  it("se o renderizador falha, cai na planta (não no aviso de erro)", async () => {
+    const { pagina, erros, fechar } = await abrir(ambiente, 390, 844, { antes: FALHA_NO_RENDERIZADOR });
+    await conferirPlanta(pagina);
+    expect(semAvisoDoWebgl(erros)).toEqual([]);
+    await fechar();
+  });
+
+  it("se o contexto do WebGL se perde no meio do jogo, cai na planta com o mesmo estado", async () => {
+    const { pagina, erros, fechar } = await abrir(ambiente, 1280, 720);
+    await abrirObjeto(pagina, "cerca");
+    await pagina.getByRole("button", { name: /Melhorar todos/ }).click();
+    const dinheiro = await pagina.evaluate(() => window.__mundo.estado().medidores.dinheiro);
+    await pagina.keyboard.press("Escape");
+    await pagina.locator("canvas").evaluate((canvas) => canvas.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
+    await conferirPlanta(pagina);
+    expect(await pagina.evaluate(() => window.__mundo.estado().medidores.dinheiro)).toBe(dinheiro);
+    expect(semAvisoDoWebgl(erros)).toEqual([]);
+    await fechar();
+  });
+});
+
+describe("teclado no mundo", { timeout: 90_000 }, () => {
+  it("as setas só movem a câmera com o foco no mundo", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    const alvo = () => pagina.evaluate(() => window.__mundo.camera().alvo);
+    const inicio = await alvo();
+    await pagina.getByRole("button", { name: "Menu" }).focus();
+    await pagina.keyboard.press("ArrowLeft");
+    expect(await alvo()).toEqual(inicio);
+    await pagina.evaluate(() => document.activeElement.blur());
+    await pagina.keyboard.press("ArrowLeft");
+    const depois = await alvo();
+    expect(depois).not.toEqual(inicio);
+    await pagina.locator('.alvo-objeto[data-objeto="geladeira"]').focus();
+    await pagina.keyboard.press("ArrowUp");
+    expect(await alvo()).not.toEqual(depois);
     await fechar();
   });
 });

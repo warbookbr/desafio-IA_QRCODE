@@ -16,6 +16,9 @@ export function material(nome) {
   return cache.get(nome);
 }
 
+/** O material é um dos compartilhados da paleta (não se descarta nem se recolore). */
+export const ehCompartilhado = (m) => cache.get(m?.name) === m;
+
 /** A cor da paleta de um material de nível ("parede-interna" ou "piso") num nível. */
 export const corDoNivel = (alvo, nivel) => MATERIAIS_POR_NIVEL[alvo][nivel - 1];
 

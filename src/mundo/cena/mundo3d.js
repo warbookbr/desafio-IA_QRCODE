@@ -27,7 +27,8 @@ import { ENCAIXES, encaixePorId } from "../regras/encaixes.js";
 import { ALVOS_DE_MATERIAL, objetoDoAlvo, objetoPorId } from "../regras/objetos.js";
 import { cor } from "../regras/paleta.js";
 import { criarEncaixe, criarForma } from "./formas.js";
-import { aplicarNiveisDeMaterial, material } from "./materiais.js";
+import { descartar } from "./descarte.js";
+import { aplicarNiveisDeMaterial, ehCompartilhado, material } from "./materiais.js";
 
 const SOMEM_COM_O_TELHADO = new Set(["telhado", "fachada", ...ENCAIXES.filter((e) => e.someCom === "fachada").map((e) => e.id)]);
 const COR_FUNDO = cor("grama-clara");
@@ -61,7 +62,7 @@ function emTodasAsMalhas(objeto, fazer) {
  * `reserva()` diz quanto da tela a interface toma ({ topo, base } em px, medidos);
  * o enquadramento deixa a casa entre os dois.
  */
-export function criarMundo3d(container, { reduzido = () => false, aoMudarVista = () => {}, reserva = () => undefined } = {}) {
+export function criarMundo3d(container, { reduzido = () => false, aoMudarVista = () => {}, reserva = () => undefined, aoPerderContexto = () => {} } = {}) {
   const renderizador = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderizador.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderizador.shadowMap.enabled = true;
@@ -73,8 +74,13 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   const cena = new Scene();
   cena.background = new Color(COR_FUNDO);
   cena.fog = new Fog(COR_FUNDO, 60, 140);
+  // O ambiente é gerado uma vez; o gerador e a cena de onde ele sai são descartados logo.
   const pmrem = new PMREMGenerator(renderizador);
-  cena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const salaDeLuz = new RoomEnvironment();
+  const ambiente = pmrem.fromScene(salaDeLuz, 0.04);
+  salaDeLuz.dispose();
+  pmrem.dispose();
+  cena.environment = ambiente.texture;
   cena.environmentIntensity = 0.55;
   const sol = montarLuz(cena);
 
@@ -93,9 +99,12 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   }
   cena.add(raiz);
 
-  // Materiais próprios para o que some com o telhado (os da paleta são compartilhados).
+  // Materiais próprios para o que some com o telhado: só os da paleta (compartilhados) são clonados.
   function materiaisProprios(id) {
-    emTodasAsMalhas(grupos.get(id), (m) => (m.material = m.material.clone()));
+    emTodasAsMalhas(grupos.get(id), (m) => {
+      if (Array.isArray(m.material)) m.material = m.material.map((x) => (ehCompartilhado(x) ? x.clone() : x));
+      else if (ehCompartilhado(m.material)) m.material = m.material.clone();
+    });
   }
   for (const id of SOMEM_COM_O_TELHADO) materiaisProprios(id);
 
@@ -199,7 +208,10 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
 
   // Destaque leve: cor própria com um brilho amarelo nas malhas do objeto e um anel no chão.
   function limparDestaque() {
-    for (const { malha, original } of destacados) malha.material = original;
+    for (const { malha, original } of destacados) {
+      malha.material.dispose();
+      malha.material = original;
+    }
     destacados = [];
     anel.visible = false;
   }
@@ -246,7 +258,10 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
     const grupo = grupos.get(id);
     if (modelos) await modelos(grupo, encaixe, nivel, niveisAtuais);
     else {
-      for (const antigo of [...grupo.children]) grupo.remove(antigo);
+      for (const antigo of [...grupo.children]) {
+        grupo.remove(antigo);
+        descartar(antigo);
+      }
       grupo.add(criarForma(encaixe, nivel, niveisAtuais));
       grupo.userData.nivel = nivel;
     }
@@ -312,13 +327,34 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   }
 
   redimensionar();
-  window.addEventListener("resize", () => {
+  const aoRedimensionar = () => {
     redimensionar();
     aoMudarVista();
-  });
+  };
+  window.addEventListener("resize", aoRedimensionar);
+  // Contexto perdido (driver, memória, aba em segundo plano no celular): quem chamou cai para a planta.
+  const aoPerder = () => aoPerderContexto();
+  renderizador.domElement.addEventListener("webglcontextlost", aoPerder);
+  let destruido = false;
+
+  /** Para o laço, tira os ouvintes e devolve à GPU tudo o que o mundo criou. */
+  function destruir() {
+    if (destruido) return;
+    destruido = true;
+    renderizador.setAnimationLoop(null);
+    window.removeEventListener("resize", aoRedimensionar);
+    renderizador.domElement.removeEventListener("webglcontextlost", aoPerder);
+    limparDestaque();
+    descartar(cena);
+    ambiente.dispose();
+    sol.shadow.map?.dispose();
+    renderizador.dispose();
+    renderizador.domElement.remove();
+  }
 
   return {
     elemento: renderizador.domElement,
+    destruir,
     /** Começa a desenhar; `aoPrimeiro` é chamado depois do primeiro quadro. */
     iniciar(aoPrimeiro) {
       primeiroQuadro = aoPrimeiro;

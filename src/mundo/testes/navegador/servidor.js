@@ -39,15 +39,22 @@ export async function subir({ argumentos = [] } = {}) {
 }
 
 /** Abre uma página no tamanho pedido e espera o mundo (ou a planta) ficar pronto. */
-export async function abrir(ambiente, largura, altura, extra = {}) {
+export async function abrir(ambiente, largura, altura, { antes, ...extra } = {}) {
   const contexto = await ambiente.navegador.newContext({ viewport: { width: largura, height: altura }, ...extra });
+  if (antes) await contexto.addInitScript(antes);
   const pagina = await contexto.newPage();
+  const scripts = [];
+  pagina.on("response", async (resposta) => {
+    if (!resposta.url().endsWith(".js")) return;
+    const corpo = await resposta.body().catch(() => null);
+    scripts.push({ url: resposta.url(), bytes: corpo?.length ?? 0 });
+  });
   const erros = [];
   pagina.on("pageerror", (erro) => erros.push(String(erro)));
   pagina.on("console", (msg) => msg.type() === "error" && erros.push(msg.text()));
   await pagina.goto(ambiente.url);
   await pagina.waitForSelector('html[data-estado="pronta"], html[data-estado="sem-webgl"]', { timeout: 30_000 });
-  return { pagina, erros, fechar: () => contexto.close() };
+  return { pagina, erros, scripts, fechar: () => contexto.close() };
 }
 
 /** A página não rola: o conteúdo cabe na janela nas duas direções. */
@@ -70,3 +77,21 @@ export const foraDaJanela = (pagina) =>
       .filter(({ r }) => r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5)
       .map(({ nome, r }) => `${nome} ${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}`);
   });
+
+/** Antes da página: o navegador só tem WebGL 1 (o Three.js 0.187 pede WebGL 2). */
+export const SO_WEBGL1 = () => {
+  const original = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (tipo, ...resto) {
+    return tipo === "webgl2" ? null : original.call(this, tipo, ...resto);
+  };
+};
+
+/** Antes da página: o WebGL 2 passa na conferência, mas o renderizador não consegue criar o contexto. */
+export const FALHA_NO_RENDERIZADOR = () => {
+  const original = HTMLCanvasElement.prototype.getContext;
+  let pedidos = 0;
+  HTMLCanvasElement.prototype.getContext = function (tipo, ...resto) {
+    if (tipo === "webgl2" && ++pedidos > 1) return null;
+    return original.call(this, tipo, ...resto);
+  };
+};

@@ -58,6 +58,10 @@ export function montarObjetos(raiz, { retangulo, aoAbrir, aoFocar, ancora }) {
   return {
     botoes,
     posicionar,
+    destruir() {
+      nav.remove();
+      marcadores.remove();
+    },
     atualizar(estado, rotulo) {
       for (const [id, botao] of botoes) botao.setAttribute("aria-label", rotulo(estado, id));
       if (estado.lembretes !== lembretes) {
