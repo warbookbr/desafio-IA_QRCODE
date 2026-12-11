@@ -4,9 +4,9 @@ Pranchas que o autor aprovou, guardadas como PNG reduzido (paleta indexada, no m
 
 | Arquivo | O que foi aprovado | Quando |
 |---|---|---|
-| `compras-escolha-390x844.png` | O cartão do começo do mês: "Rancho no mercadão" ou "Ir comprando no mercadinho", dois botões grandes de duas linhas (hoje e no mês) com os ícones de dinheiro, saúde e energia, e o cofrinho dentro do dinheiro na barra | 2026-12-11 |
-| `compras-pergunta-390x844.png` | A pergunta da semana ("Semana 1: o que a família vai comer?") com três botões grandes de nome, preço e corações de saúde. Os nomes da prancha são os do rascunho; valem "Prato simples", "Prato colorido" e "Comida prática", com os raiozinhos do cansaço de cozinhar (decisão 004, seção B) | 2026-12-11 |
-| `compras-oferta-390x844.png` | A oferta do mês como cartão rápido antes da lista: preço, preço por quilo ao lado do normal, quanto dura e os botões "Deixar" e "Levar" | 2026-12-11 |
+| `compras-escolha-390x844.png` | Onde comprar: "Mercadão" e "Mercadinho da esquina", com a descrição alinhada à esquerda e as etiquetas com o ícone do indicador, verde para bom e vermelho para ruim (versão 4 da prancha) | 2026-12-11 |
+| `compras-pergunta-390x844.png` | A pergunta da semana ("Semana 1: o que a família vai comer?") com três botões de nome, preço e corações de saúde, e a barra com "Meta: guardar R$ 100 · R$ 0 de R$ 100" e "Depois: vasinhos de temperos na janela (R$ 180)" (versão 2). Os nomes da prancha são os do rascunho; valem "Prato simples", "Prato colorido" e "Comida prática", com os raiozinhos do cansaço de cozinhar (decisão 004, seção B) | 2026-12-11 |
+| `compras-oferta-390x844.png` | A oferta do mês como anúncio centralizado de um produto só: preço, "Hoje R$ X o quilo" contra "Normal R$ Y o quilo", o selo de desconto e os botões "Deixar" e "Levar" (versão 2) | 2026-12-11 |
 | `melhoria-390x844.png` | O balão de melhoria da cozinha: a lista curta de peças com o efeito de cada uma, "Melhorar" a peça e o conjunto, que cobra só o que falta e diz quanto falta; a barra com quatro indicadores e a meta da vez | 2026-12-11 |
 | `hortas-niveis.png` | Horta do quintal nos três níveis: canteiros (4 x 3 m), tela de sombreamento (5 x 3,5 m) e estufa de plástico leitoso (8 x 5 m) | 2026-12-11 |
 | `sofas-niveis.png` | Sofá nos três níveis: n1 de dois lugares com remendos pequenos, n2 de três lugares e n3 com chaise | 2026-12-11 |

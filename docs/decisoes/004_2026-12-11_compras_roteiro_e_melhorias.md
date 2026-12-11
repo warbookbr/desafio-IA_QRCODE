@@ -11,7 +11,7 @@ As regras do dinheiro (juros do cartão, teto de encargos, reserva e o rendiment
 **Contexto.** A tela da etapa 2 das compras em cartões tinha 8 itens com 3 cartões cada e mais de 100 números por partida; o robô comparador fazia 3 estrelas em todas as sementes, e o efeito só aparecia num texto no fim. O autor achou a tela cansativa e perguntou qual o sentido de escolher as compras e como isso pesa no jogo.
 
 **Decisão.**
-- No começo do mês, um cartão com dois botões grandes de duas linhas:
+- No começo do mês, um cartão com dois botões grandes. Na tela, eles se chamam **"Mercadão"** ("Mais longe e mais barato. Você faz uma lista e vai uma vez.", com as etiquetas "Mais barato", "Gasta energia", com R$ 9 de combustível, e "Feira toda semana") e **"Mercadinho da esquina"** ("Perto e sem planejar. Você compra quando faltar.", com "Mais caro", "Pouca verdura" e "Não gasta energia"). Cada etiqueta leva o ícone do indicador, verde quando é bom e vermelho quando é ruim. Dentro dos cartões, o texto fica alinhado à esquerda; só selos curtos, números de destaque e botões são centralizados. Nos documentos, as duas escolhas seguem chamadas assim:
   - **"Rancho no mercadão":** mais longe e mais barato; abre as perguntas da seção B. A ida custa transporte e energia: com carro, uns 15 km de combustível (R$ 9,00) e 10 de energia; sem carro, a ida é de ônibus e a **volta é com o frete do mercado** (seção L).
   - **"Ir comprando no mercadinho":** perto, sem tela e sem planejar. É automático: o núcleo compra semana a semana o que falta, **25% mais caro**, com pouca verdura e muito pronto.
 - Quem vai comprando no mercadinho vê um **aviso leve no resumo** da semana e no balanço ("Gasto a mais no mercadinho: R$ 308"), nunca uma bronca; quando é zero, o resumo diz isso também.
@@ -50,7 +50,7 @@ As regras do dinheiro (juros do cartão, teto de encargos, reserva e o rendiment
 
 **Decisão.**
 - No rancho, **no máximo uma oferta por mês**, boa ou ruim, como um cartão rápido com **"Levar"** e **"Deixar"**, antes da primeira pergunta.
-- O cartão mostra o preço, o preço por quilo ao lado do normal e quanto dura, sem letra miúda. Depois do toque, uma linha diz se foi boa compra.
+- O cartão da oferta é centralizado (é o anúncio de um produto só): o preço, "Hoje R$ X o quilo" comparado com "Normal R$ Y o quilo", o selo de desconto e quanto dura, sem letra miúda. Depois do toque, uma linha diz se foi boa compra.
 - Boas: desconto de verdade em algo da lista; pacote maior mais barato por quilo que dura (um fardo de feijão abate o feijão do mês seguinte). Ruins: ultraprocessado em destaque; perecível em excesso; pacote maior mais caro por quilo; "de/por" em que o "por" é o preço de sempre.
 - No ano 1, a oferta de cada mês vem do roteiro (seção G).
 
@@ -68,6 +68,7 @@ As regras do dinheiro (juros do cartão, teto de encargos, reserva e o rendiment
 
 **Decisão.**
 - O painel fica com **Dinheiro, Saúde, Energia e Bem-estar**. A reserva entra no dinheiro como um **cofrinho** pequeno, com o valor guardado embaixo do saldo ("R$ 1.405" e, menor, "cofrinho R$ 300"). As regras da reserva não mudam. O leitor de tela lê "Dinheiro: R$ 1.405; no cofrinho, R$ 300".
+- A meta da vez fica na barra, com o progresso e a próxima melhoria: "Meta: guardar R$ 100 · R$ 0 de R$ 100" e, embaixo, "Depois: vasinhos de temperos na janela (R$ 180)".
 - Por enquanto, **só a dificuldade normal** é jogável. Tranquila e apertada ficam no código e nos testes, marcadas como "em desenvolvimento", e aparecem assim na tela inicial, sem toque. Voltam quando tiverem roteiro e balanço próprios.
 
 ## G. Roteiro fixo do ano 1

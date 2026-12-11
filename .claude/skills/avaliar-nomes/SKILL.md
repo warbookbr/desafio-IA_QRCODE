@@ -1,11 +1,11 @@
 ---
 name: avaliar-nomes
-description: Avalia nomes de itens, opções, botões e eventos do jogo Casa em Dia (por exemplo "Prato simples", "Melhorar o conjunto", "Rancho no mercadão") com um checklist de clareza e um leitor sem contexto. Use antes de fixar um nome numa tela, numa decisão ou no conteúdo, ou quando alguém perguntar se um nome está bom.
+description: Avalia nomes e textos curtos de tela (itens, opções, botões, etiquetas e eventos) do jogo Casa em Dia (por exemplo "Prato simples", "Melhorar o conjunto", "Rancho no mercadão") com um checklist de clareza e um leitor sem contexto. Use antes de fixar um nome numa tela, numa decisão ou no conteúdo, ou quando alguém perguntar se um nome está bom.
 ---
 
 # Avaliar nomes do jogo
 
-Um nome bom é entendido por quem nunca jogou, na hora, sem ler explicação. Esta skill confere cada nome contra o checklist abaixo e com um leitor sem contexto, e devolve uma tabela com o problema e a sugestão.
+Vale para nomes e também para textos curtos de tela (etiquetas, descrições de cartão, linhas da barra). Um nome bom é entendido por quem nunca jogou, na hora, sem ler explicação. Esta skill confere cada nome contra o checklist abaixo e com um leitor sem contexto, e devolve uma tabela com o problema e a sugestão.
 
 ## Entrada
 
@@ -21,7 +21,11 @@ Para cada nome:
 4. **Sem marca e sem julgamento moral:** nenhum nome de empresa, produto ou loja real; nada de "comida ruim", "gasto errado" ou "escolha certa". A consequência aparece no número e no ícone, não no adjetivo.
 5. **Consistente com o ícone:** o ícone ao lado mostra a mesma coisa que o nome (coração é saúde, raio é energia, cifrão é dinheiro, cofrinho é a reserva).
 6. **Não se confunde com outro nome da mesma tela:** dois botões não começam igual nem dizem quase a mesma coisa ("Melhorar este" e "Melhorar o conjunto" diferem na palavra que importa; "Melhorar" e "Melhorar tudo" não).
-7. **Teste com um leitor sem contexto:** um subagente que só vê o nome (e, no máximo, o título da tela), sem esta conversa e sem os documentos do jogo, diz em uma frase o que entende e o que acha que acontece ao tocar. Se a resposta não bate com o que o nome faz, o nome falha.
+7. **Sem frase de efeito nem "cara de IA":** nada de slogan ou rima solta ("Cansa na ida"); diga a coisa como uma pessoa diria.
+8. **Palavras e ícones dos indicadores do jogo:** Dinheiro, Saúde, Energia e Bem-estar, com os ícones deles, em vez de sinônimos ("cansaço", "grana", "disposição").
+9. **Etiqueta objetiva, descrição com a história:** a etiqueta de efeito diz o fato ("Mais barato", "Gasta energia", "Pouca verdura"); a frase da descrição conta a situação ("Perto e sem planejar. Você compra quando faltar.").
+10. **Sem "Hoje:", "No mês:", ponto e vírgula nem setas ambíguas** (uma seta que pode ser "sobe" ou "é melhor").
+11. **Teste com um leitor sem contexto:** um subagente que só vê o nome (e, no máximo, o título da tela), sem esta conversa e sem os documentos do jogo, diz em uma frase o que entende e o que acha que acontece ao tocar. Se a resposta não bate com o que o nome faz, o nome falha.
 
 ## Como rodar o leitor sem contexto
 
