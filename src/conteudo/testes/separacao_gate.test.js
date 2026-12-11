@@ -22,7 +22,7 @@ function alcancados(arquivo, vistos = new Set()) {
 }
 
 describe("separação do gate", () => {
-  it.each(["produtos.js", "normalizar.js", "precos.js", "cesta.js", "textos.js", "tom.js"])("%s não importa a lista de marcas nem o gate", (arquivo) => {
+  it.each(["produtos.js", "normalizar.js", "precos.js", "cesta.js", "textos.js", "tom.js", "bens.js", "eventos.js", "resumo_dos_eventos.js", "catalogo.js"])("%s não importa a lista de marcas nem o gate", (arquivo) => {
     const importados = [...alcancados(arquivo)].filter((nome) => ARQUIVOS_DO_GATE.has(nome));
     expect(importados).toEqual([]);
   });
