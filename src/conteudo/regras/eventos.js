@@ -1,23 +1,36 @@
-// Catálogo de eventos (conteúdo, etapa 4): leves (podem esperar, mas pioram)
-// e urgentes (o jogo pausa até a escolha), cada um com 2 ou 3 opções que dizem
-// antes da escolha o custo de hoje, o custo ao longo do tempo, o risco, os
-// efeitos em saúde, energia e bem-estar e como fica cada necessidade da família
-// (docs/JOGO.md, "Regras das opções"). Aqui ficam o formato, a validação
-// (`dados/eventos.json`, ligada ao catálogo dos bens), o resumo de uma opção em
-// 6 meses, a dominância entre opções, os eventos possíveis num mês e o sorteio
-// por semente, para o núcleo usar na etapa 6. O gate (marca, dado pessoal, tom
-// e dominância) fica em gate_conteudo.js. Plano da etapa 4.
+// Catálogo de eventos (conteúdo, etapa 4): urgentes (pausam o jogo: saúde,
+// quebra grave e segurança), leves (podem esperar, mas pioram, e dizem o que
+// acontece se forem ignorados) e oportunidades (um balão que não pausa, some
+// no fim do prazo e sempre deixa passar sem custo). Cada evento tem 2 ou 3
+// opções que dizem antes da escolha o custo de hoje (com a escala: imprevisto,
+// que a dificuldade pesa, ou preço de tabela, que não muda), o custo ao longo
+// do tempo, o risco, os efeitos em saúde, energia e bem-estar e como fica cada
+// necessidade da família, com a solução concreta e o custo dela (docs/JOGO.md,
+// "Regras das opções"). Aqui ficam o formato, a validação (`dados/eventos.json`,
+// ligada ao catálogo dos bens), a casa inicial de cada dificuldade em bens, os
+// eventos possíveis num mês e o sorteio por semente. O resumo de uma opção em
+// 6 meses e a dominância ficam em resumo_dos_eventos.js; o gate (marca, dado
+// pessoal, tom e dominância), em gate_conteudo.js. Plano da etapa 4.
 // JavaScript puro: roda no navegador e nos testes, sem DOM.
 import { criarAleatorio } from "../../compartilhado/regras/aleatorio.js";
 import { criarValidacao, igual, inteiro, objeto, texto } from "../../nucleo/contrato/validacao.js";
 import { DIFICULDADES } from "../../nucleo/regras/valores_da_dificuldade.js";
-import { VALORES_DO_BEM_ESTAR } from "../../nucleo/regras/valores_do_bem_estar.js";
-import { ID, MULTIPLO_DO_PRECO, ehObjetoSimples, listaDe, reais, umDe, validarOrigem } from "./bens.js";
+import { ID, ehObjetoSimples, listaDe, reais, umDe, validarOrigem } from "./bens.js";
 import { caminhoDoProduto } from "./produtos.js";
 
-export const VERSAO_EVENTOS = 1;
+export const VERSAO_EVENTOS = 2;
 
-export const TIPOS_DE_EVENTO = Object.freeze({ leve: "Pode esperar, mas piora", urgente: "Pausa o jogo até a escolha" });
+export const TIPOS_DE_EVENTO = Object.freeze({
+  urgente: "Pausa o jogo até a escolha (saúde, quebra grave e segurança)",
+  leve: "Pode esperar, mas piora",
+  oportunidade: "Um balão que não pausa e some no fim do prazo",
+});
+
+/** No máximo 40% dos eventos do catálogo são urgentes (pontos-base). */
+export const URGENTES_NO_MAXIMO_PONTOS_BASE = 4000;
+
+/** Prazo de uma oportunidade, em semanas: expira no fim da semana (decisão 003, D). */
+export const PRAZO_DA_OPORTUNIDADE = Object.freeze({ minimo: 1, maximo: 1 });
 
 export const TEMAS_DOS_EVENTOS = Object.freeze({
   casa: "Casa",
@@ -33,8 +46,48 @@ export const TEMAS_DOS_EVENTOS = Object.freeze({
 /** As necessidades da família que um evento pode afetar (docs/JOGO.md). */
 export const NECESSIDADES = Object.freeze({ trabalho: "Trabalho", comida: "Comida", sono: "Sono", higiene: "Higiene" });
 
-/** Como fica uma necessidade com a opção, e quanto vale no eixo das necessidades. */
+/** Como fica uma necessidade com a opção; a dominância compara necessidade por necessidade, sem somar. */
 export const COMO_FICA = Object.freeze({ igual: 0, melhor: 1, pior: -1 });
+
+/**
+ * A solução concreta de cada necessidade (como a família trabalha, come, dorme
+ * ou se lava com a opção), com o custo dela por semana na própria necessidade.
+ */
+export const SOLUCOES = Object.freeze({
+  como_sempre: "Como sempre",
+  carro: "De carro",
+  onibus: "De ônibus",
+  a_pe: "A pé ou de carona",
+  aplicativo: "Carro por aplicativo",
+  bicicleta: "De bicicleta",
+  sai_mais_cedo: "Sai mais cedo de casa",
+  compensar_horas: "Compensa as horas depois",
+  falta_descontada: "Falta com o dia descontado",
+  atestado: "Atestado médico",
+  trabalha_doente: "Trabalha doente",
+  geladeira: "Na geladeira",
+  caixa_termica: "Caixa térmica e compras aos poucos",
+  comida_mole: "Comida mole",
+  despensa: "Despensa cheia",
+  horta: "Da horta",
+  feira: "Na feira",
+  doce_a_mais: "Doce a mais na despensa",
+  remedio: "Remédio em casa",
+  pronto_atendimento: "Pronto atendimento",
+  noite_mal_dormida: "Noite mal dormida",
+  cama: "Na própria cama",
+  colchao_novo: "Colchão novo",
+  sofa: "Alguém no sofá",
+  balde: "Balde embaixo da goteira",
+  lavanderia: "Lavanderia",
+  lavar_a_mao: "Lava à mão",
+  banho_quente: "Banho quente",
+  banho_frio: "Banho frio",
+  agua_de_galao: "Água de galão e banho de balde",
+});
+
+/** Escala de um custo: o imprevisto a dificuldade pesa; o preço de tabela (loja, passagem, salário, desconto) não muda. */
+export const ESCALAS = Object.freeze({ imprevisto: "Imprevisto (a dificuldade pesa)", tabela: "Preço de tabela (não muda)" });
 
 /** Período do que se repete: semanas de cada um (o mês tem 4 semanas, docs/JOGO.md). */
 export const SEMANAS_DO_PERIODO = Object.freeze({ semana: 1, mes: 4 });
@@ -46,6 +99,16 @@ export const HORIZONTE_SEMANAS = HORIZONTE_MESES * SEMANAS_DO_PERIODO.mes;
 /** "Até resolver": o que se repete até o jogador resolver, contado na janela toda. */
 export const ATE_RESOLVER = "ate_resolver";
 
+/** O que acontece com o leve ignorado depois da última piora. */
+export const DEPOIS_DE_IGNORAR = Object.freeze({
+  vira_evento: "Vira um evento urgente",
+  fica_quebrado: "Conta como coisa quebrada até resolver",
+  passa: "Passa, com o custo da espera",
+});
+
+/** Id da opção implícita de ignorar um evento leve (nenhuma opção do arquivo pode usar). */
+export const ID_DE_IGNORAR = "ignorar";
+
 export const LIMITES_DOS_EFEITOS = Object.freeze({
   saude: Object.freeze({ minimo: -10, maximo: 10 }),
   // A energia de um evento só sai: o núcleo só dá energia pela saúde e pela cama.
@@ -53,23 +116,12 @@ export const LIMITES_DOS_EFEITOS = Object.freeze({
   bemEstar: Object.freeze({ minimo: -10, maximo: 10 }),
 });
 
+/** Dias de trabalho perdidos numa parcela: de 0 a 5 (uma semana). */
+export const DIAS_DE_TRABALHO = Object.freeze({ minimo: 0, maximo: 5 });
+
 /** Pesos de sorteio: um por dificuldade do núcleo, de 0 (não sai) a 10. */
 export const PESO_MAXIMO = 10;
-const DIFICULDADES_IDS = Object.keys(DIFICULDADES);
-
-/**
- * Eixos da dominância, com o lado que é melhor: o custo na semana do evento,
- * o custo total esperado em 6 meses, a saúde, a energia e o bem-estar somados
- * e as necessidades (melhor +1, pior -1).
- */
-export const EIXOS_DA_DOMINANCIA = Object.freeze([
-  Object.freeze(["imediatoCentavos", "menor"]),
-  Object.freeze(["totalCentavos", "menor"]),
-  Object.freeze(["saude", "maior"]),
-  Object.freeze(["energia", "maior"]),
-  Object.freeze(["bemEstar", "maior"]),
-  Object.freeze(["necessidades", "maior"]),
-]);
+export const DIFICULDADES_IDS = Object.freeze(Object.keys(DIFICULDADES));
 
 const descrever = (valor) => (typeof valor === "string" ? `o texto ${JSON.stringify(valor)}` : String(valor));
 
@@ -83,22 +135,30 @@ function textoCurto({ minimo, maximo }) {
     return /\d/.test(valor) ? [`${caminho}: não pode ter algarismo; os números ficam nos campos do evento.`] : [];
   };
 }
-export const TAMANHOS = Object.freeze({ titulo: [3, 40], texto: [20, 160], opcao: [3, 40], necessidade: [10, 100], risco: [10, 100] });
+export const TAMANHOS = Object.freeze({
+  titulo: Object.freeze([3, 40]),
+  texto: Object.freeze([20, 160]),
+  opcao: Object.freeze([3, 40]),
+  necessidade: Object.freeze([10, 100]),
+  risco: Object.freeze([10, 100]),
+  justificativa: Object.freeze([20, 200]),
+});
 const tamanho = (nome) => textoCurto({ minimo: TAMANHOS[nome][0], maximo: TAMANHOS[nome][1] });
 
 const efeitos = {
-  custoCentavos: reais(),
   saude: inteiro(LIMITES_DOS_EFEITOS.saude),
   energia: inteiro(LIMITES_DOS_EFEITOS.energia),
   bemEstar: inteiro(LIMITES_DOS_EFEITOS.bemEstar),
 };
-const camposDoAgora = objeto(efeitos);
+const custo = { custoCentavos: reais(), escala: umDe(ESCALAS) };
+const dias = { diasDeTrabalho: inteiro(DIAS_DE_TRABALHO) };
+const camposDoAgora = objeto({ ...custo, ...dias, ...efeitos });
 
 function vezes(valor, caminho) {
   if (valor === ATE_RESOLVER) return [];
   return Number.isSafeInteger(valor) && valor >= 1 ? [] : [`${caminho}: precisa ser um inteiro a partir de 1 ou "ate_resolver"; recebi ${descrever(valor)}.`];
 }
-const camposDoAoLongo = objeto({ ...efeitos, por: umDe(SEMANAS_DO_PERIODO), vezes });
+const camposDoAoLongo = objeto({ ...custo, ...efeitos, por: umDe(SEMANAS_DO_PERIODO), vezes });
 
 function validarAoLongo(valor, caminho, deixaQuebrado) {
   if (valor === null) return [];
@@ -117,6 +177,8 @@ const camposDoRisco = objeto({
   chancePontosBase: inteiro({ minimo: 1, maximo: 9999 }),
   emAteSemanas: inteiro({ minimo: 1, maximo: HORIZONTE_SEMANAS }),
   custoCentavos: reais({ minimo: 0 }),
+  escala: umDe(ESCALAS),
+  ...dias,
   bemEstar: inteiro({ minimo: LIMITES_DOS_EFEITOS.bemEstar.minimo, maximo: 0 }),
   texto: tamanho("risco"),
 });
@@ -124,21 +186,60 @@ const camposDoRisco = objeto({
 function validarRisco(valor, caminho) {
   if (valor === null) return [];
   const erros = camposDoRisco(valor, caminho);
-  if (erros.length === 0 && valor.custoCentavos === 0 && valor.bemEstar === 0) erros.push(`${caminho}: precisa custar dinheiro ou bem-estar; sem custo, use null.`);
+  if (erros.length === 0 && valor.custoCentavos === 0 && valor.diasDeTrabalho === 0 && valor.bemEstar === 0) {
+    erros.push(`${caminho}: precisa custar dinheiro, dia de trabalho ou bem-estar; sem custo, use null.`);
+  }
   return erros;
 }
 
-const camposDaNecessidade = objeto({ fica: umDe(COMO_FICA), texto: tamanho("necessidade") });
+function semanasDaSolucao(valor, caminho) {
+  if (valor === ATE_RESOLVER) return [];
+  return Number.isSafeInteger(valor) && valor >= 0 && valor <= HORIZONTE_SEMANAS
+    ? []
+    : [`${caminho}: precisa ser um inteiro de 0 a ${HORIZONTE_SEMANAS} ou "ate_resolver"; recebi ${descrever(valor)}.`];
+}
 
-function validarNecessidades(valor, caminho, afeta) {
+const camposDaSolucao = objeto({
+  id: umDe(SOLUCOES),
+  ...custo,
+  ...dias,
+  energia: inteiro(LIMITES_DOS_EFEITOS.energia),
+  semanas: semanasDaSolucao,
+});
+
+const solucaoCobra = (s) => s.custoCentavos > 0 || s.diasDeTrabalho > 0 || s.energia < 0;
+
+/** A solução de uma necessidade: o que a família faz, quanto custa por semana e por quantas semanas. */
+function validarSolucao(valor, caminho, fica, deixaQuebrado) {
+  const erros = camposDaSolucao(valor, caminho);
+  if (erros.length > 0) return erros;
+  const muda = valor.custoCentavos !== 0 || valor.diasDeTrabalho > 0 || valor.energia < 0;
+  if (muda && valor.semanas === 0) erros.push(`${caminho}.semanas: a solução que custa algo dura pelo menos uma semana.`);
+  if (!muda && valor.semanas !== 0) erros.push(`${caminho}.semanas: a solução sem custo não dura; use 0.`);
+  if (fica === "pior" && (!solucaoCobra(valor) || valor.id === "como_sempre")) {
+    erros.push(`${caminho}: a necessidade que fica pior diz a solução concreta e o custo dela (dinheiro, dia de trabalho ou energia).`);
+  }
+  if (deixaQuebrado === true && muda && valor.semanas !== ATE_RESOLVER) erros.push(`${caminho}.semanas: o que fica quebrado vale até resolver; use "ate_resolver".`);
+  return erros;
+}
+
+const camposDaNecessidade = objeto({ fica: umDe(COMO_FICA), texto: tamanho("necessidade"), solucao: () => [] });
+
+function validarNecessidades(valor, caminho, afeta, deixaQuebrado) {
   if (!ehObjetoSimples(valor)) return [`${caminho}: precisa ser um objeto (necessidade → como fica); recebi ${descrever(valor)}.`];
   const erros = [];
   for (const necessidade of afeta) {
     if (!Object.hasOwn(valor, necessidade)) erros.push(`${caminho}: não diz como fica a necessidade ${JSON.stringify(necessidade)}, que o evento afeta.`);
   }
   for (const [necessidade, como] of Object.entries(valor)) {
-    if (!afeta.includes(necessidade)) erros.push(`${caminho}.${necessidade}: o evento não afeta ${JSON.stringify(necessidade)}; tire daqui ou ponha em "afeta".`);
-    else erros.push(...camposDaNecessidade(como, `${caminho}.${necessidade}`));
+    const onde = `${caminho}.${necessidade}`;
+    if (!afeta.includes(necessidade)) {
+      erros.push(`${onde}: o evento não afeta ${JSON.stringify(necessidade)}; tire daqui ou ponha em "afeta".`);
+      continue;
+    }
+    const doCampo = camposDaNecessidade(como, onde);
+    erros.push(...doCampo);
+    if (doCampo.length === 0) erros.push(...validarSolucao(como.solucao, `${onde}.solucao`, como.fica, deixaQuebrado));
   }
   return erros;
 }
@@ -150,38 +251,62 @@ const camposDaOpcao = objeto({
   aoLongoDoTempo: () => [],
   risco: () => [],
   deixaQuebrado: (valor, caminho) => (typeof valor === "boolean" ? [] : [`${caminho}: precisa ser true ou false; recebi ${descrever(valor)}.`]),
+  abreMeta: () => [],
   origem: () => [],
   necessidades: () => [],
 });
 
 const SEM_ORIGEM_DO_CUSTO = "o custo precisa de origem (fonte ou estimativa marcada).";
 
-/** A opção tem algum custo em dinheiro (hoje, ao longo do tempo ou no risco)? */
-const temCusto = (opcao) => opcao.agora.custoCentavos !== 0 || (opcao.aoLongoDoTempo?.custoCentavos ?? 0) !== 0 || (opcao.risco?.custoCentavos ?? 0) !== 0;
+const custosDaOpcao = (opcao) => [
+  opcao.agora.custoCentavos,
+  opcao.aoLongoDoTempo?.custoCentavos ?? 0,
+  opcao.risco?.custoCentavos ?? 0,
+  ...Object.values(opcao.necessidades ?? {}).map((n) => n?.solucao?.custoCentavos ?? 0),
+];
+const diasDaOpcao = (opcao) => [opcao.agora.diasDeTrabalho, opcao.risco?.diasDeTrabalho ?? 0, ...Object.values(opcao.necessidades ?? {}).map((n) => n?.solucao?.diasDeTrabalho ?? 0)];
 
-const caminhoDaOpcao = (caminho, indice, opcao) => caminhoDoProduto(caminho, indice, opcao);
+/** A opção tem algum custo em dinheiro ou dia de trabalho (hoje, no tempo, no risco ou numa solução)? */
+const temCusto = (opcao) => custosDaOpcao(opcao).some((c) => c !== 0) || diasDaOpcao(opcao).some((d) => d > 0);
 
-function validarOpcao(opcao, caminho, afeta) {
+function validarOpcao(opcao, caminho, { afeta, tipo, metas }) {
   const erros = camposDaOpcao(opcao, caminho);
   if (!ehObjetoSimples(opcao)) return erros;
   if (Object.hasOwn(opcao, "aoLongoDoTempo")) erros.push(...validarAoLongo(opcao.aoLongoDoTempo, `${caminho}.aoLongoDoTempo`, opcao.deixaQuebrado));
   if (Object.hasOwn(opcao, "risco")) erros.push(...validarRisco(opcao.risco, `${caminho}.risco`));
-  if (Object.hasOwn(opcao, "necessidades")) erros.push(...validarNecessidades(opcao.necessidades, `${caminho}.necessidades`, Array.isArray(afeta) ? afeta : []));
+  if (Object.hasOwn(opcao, "necessidades")) erros.push(...validarNecessidades(opcao.necessidades, `${caminho}.necessidades`, Array.isArray(afeta) ? afeta : [], opcao.deixaQuebrado));
+  if (Object.hasOwn(opcao, "abreMeta") && opcao.abreMeta !== null && !Object.hasOwn(metas, opcao.abreMeta)) {
+    erros.push(`${caminho}.abreMeta: precisa ser null ou uma das metas do arquivo (${Object.keys(metas).join(", ")}); recebi ${descrever(opcao.abreMeta)}.`);
+  }
+  if (tipo === "leve" && opcao.id === ID_DE_IGNORAR) erros.push(`${caminho}.id: "${ID_DE_IGNORAR}" é a opção implícita do evento leve (seIgnorado); use outro id.`);
   if (erros.length > 0 || !Object.hasOwn(opcao, "origem")) return erros;
   if (temCusto(opcao)) erros.push(...validarOrigem(opcao.origem, `${caminho}.origem`, SEM_ORIGEM_DO_CUSTO));
   else if (opcao.origem !== null) erros.push(...validarOrigem(opcao.origem, `${caminho}.origem`, SEM_ORIGEM_DO_CUSTO));
   return erros;
 }
 
-function listaDeOpcoes(valor, caminho, afeta) {
+/** A opção de deixar passar: nenhum custo, nenhum efeito e cada necessidade como sempre. */
+export const ehDeixarPassar = (opcao) =>
+  opcao.agora.custoCentavos === 0 &&
+  opcao.agora.diasDeTrabalho === 0 &&
+  opcao.agora.saude === 0 &&
+  opcao.agora.energia === 0 &&
+  opcao.agora.bemEstar === 0 &&
+  opcao.aoLongoDoTempo === null &&
+  opcao.risco === null &&
+  opcao.deixaQuebrado === false &&
+  opcao.abreMeta === null &&
+  Object.values(opcao.necessidades).every((n) => n.fica === "igual" && n.solucao.id === "como_sempre");
+
+function listaDeOpcoes(valor, caminho, contexto) {
   if (!Array.isArray(valor) || valor.length < 2 || valor.length > 3) {
     return [`${caminho}: precisa ter de 2 a 3 opções; recebi ${Array.isArray(valor) ? valor.length : descrever(valor)}.`];
   }
   const erros = [];
   const ids = new Map();
   valor.forEach((opcao, indice) => {
-    const onde = caminhoDaOpcao(caminho, indice, opcao);
-    erros.push(...validarOpcao(opcao, onde, afeta));
+    const onde = caminhoDoProduto(caminho, indice, opcao);
+    erros.push(...validarOpcao(opcao, onde, contexto));
     if (ids.has(opcao?.id)) erros.push(`${onde}.id: repete o id de opcoes[${ids.get(opcao.id)}].`);
     else if (typeof opcao?.id === "string") ids.set(opcao.id, indice);
   });
@@ -215,22 +340,54 @@ function validarPesos(valor, caminho) {
   return erros;
 }
 
-const camposDaPiora = objeto({
-  aCadaSemanas: inteiro({ minimo: 1, maximo: 8 }),
-  custoPontosBase: inteiro({ minimo: 0, maximo: 10000 }),
+const camposDoIgnorado = objeto({
+  por: umDe(SEMANAS_DO_PERIODO),
+  vezes: inteiro({ minimo: 1, maximo: HORIZONTE_SEMANAS }),
   saude: inteiro({ minimo: -5, maximo: 0 }),
   bemEstar: inteiro({ minimo: -5, maximo: 0 }),
-  vezes: inteiro({ minimo: 1, maximo: 6 }),
+  pioraPorSemanaPontosBase: inteiro({ minimo: 0, maximo: 2000 }),
+  depois: umDe(DEPOIS_DE_IGNORAR),
   viraEvento: (valor, caminho) => (valor === null ? [] : ID(valor, caminho)),
+  necessidades: () => [],
 });
 
-function validarPiora(valor, caminho, tipo) {
-  if (tipo === "urgente") return valor === null ? [] : [`${caminho}: o evento urgente não espera; precisa ser null.`];
-  if (valor === null) return [`${caminho}: o evento leve precisa dizer quanto piora se esperar (aCadaSemanas, custo, saúde, bem-estar, vezes e em que vira).`];
-  const erros = camposDaPiora(valor, caminho);
-  if (erros.length === 0 && valor.custoPontosBase === 0 && valor.saude === 0 && valor.bemEstar === 0) {
-    erros.push(`${caminho}: precisa piorar o custo, a saúde ou o bem-estar; senão, o evento não precisa ser lembrado.`);
-  }
+/**
+ * O leve ignorado: a cada período, quanto tira de saúde e bem-estar (nunca é de
+ * graça), quanto o conserto encarece por semana (composto), quantas vezes piora,
+ * o que acontece depois (vira um urgente, fica quebrado ou passa) e como fica
+ * cada necessidade enquanto espera, com a solução e o custo dela.
+ */
+function validarIgnorado(valor, caminho, { tipo, afeta }) {
+  if (tipo !== "leve") return valor === null ? [] : [`${caminho}: só o evento leve pode ser ignorado; precisa ser null.`];
+  if (valor === null) return [`${caminho}: o evento leve precisa dizer o que acontece se for ignorado (quanto piora por semana e em que vira).`];
+  const erros = camposDoIgnorado(valor, caminho);
+  if (erros.length > 0) return erros;
+  if (valor.saude === 0 && valor.bemEstar === 0) erros.push(`${caminho}: ignorar nunca é de graça; tire saúde ou bem-estar a cada período.`);
+  const maximo = HORIZONTE_SEMANAS / SEMANAS_DO_PERIODO[valor.por];
+  if (valor.vezes > maximo) erros.push(`${caminho}.vezes: cabe no máximo ${maximo} vezes em 6 meses; recebi ${valor.vezes}.`);
+  if ((valor.depois === "vira_evento") !== (valor.viraEvento !== null)) erros.push(`${caminho}.viraEvento: diz o evento só quando "depois" é "vira_evento".`);
+  erros.push(...validarNecessidades(valor.necessidades, `${caminho}.necessidades`, Array.isArray(afeta) ? afeta : [], valor.depois === "fica_quebrado"));
+  return erros;
+}
+
+function validarPrazo(valor, caminho, tipo) {
+  if (tipo !== "oportunidade") return valor === null ? [] : [`${caminho}: só a oportunidade expira; precisa ser null.`];
+  return inteiro(PRAZO_DA_OPORTUNIDADE)(valor, caminho);
+}
+
+const camposDaLicao = objeto({ dominante: ID, dominada: ID, licao: igual(true), justificativa: tamanho("justificativa") });
+
+/** Pares de opções que são a própria lição do evento (saem da contagem da dominância), com a justificativa. */
+function validarLicoes(valor, caminho, evento) {
+  const erros = listaDe(camposDaLicao, { maximo: 3, nomeDoItem: "lições" })(valor, caminho);
+  if (erros.length > 0) return erros;
+  const ids = new Set([...(Array.isArray(evento.opcoes) ? evento.opcoes.map((o) => o?.id) : []), ...(evento.tipo === "leve" ? [ID_DE_IGNORAR] : [])]);
+  valor.forEach((par, i) => {
+    for (const lado of ["dominante", "dominada"]) {
+      if (!ids.has(par[lado])) erros.push(`${caminho}[${i}].${lado}: não há opção ${JSON.stringify(par[lado])} no evento.`);
+    }
+    if (par.dominante === par.dominada) erros.push(`${caminho}[${i}]: a lição compara duas opções diferentes.`);
+  });
   return erros;
 }
 
@@ -243,12 +400,14 @@ const camposDoEvento = objeto({
   gatilho: camposDoGatilho,
   pesos: validarPesos,
   afeta: listaDeNecessidades,
-  piora: () => [],
+  expiraEm: () => [],
+  seIgnorado: () => [],
+  licoes: () => [],
   opcoes: () => [],
 });
 
-/** Lista de eventos: formato, ids, gatilho ligado aos bens e piora ligada a um urgente. */
-function listaDeEventos(valor, caminho, bens) {
+/** Lista de eventos: formato, ids, gatilho ligado aos bens e o leve ignorado ligado a um urgente. */
+function listaDeEventos(valor, caminho, bens, metas) {
   if (!Array.isArray(valor)) return [`${caminho}: precisa ser uma lista; recebi ${descrever(valor)}.`];
   const erros = [];
   const ids = new Map();
@@ -257,8 +416,14 @@ function listaDeEventos(valor, caminho, bens) {
     const onde = caminhoDoProduto(caminho, indice, evento);
     erros.push(...camposDoEvento(evento, onde));
     if (!ehObjetoSimples(evento)) return;
-    if (Object.hasOwn(evento, "piora")) erros.push(...validarPiora(evento.piora, `${onde}.piora`, evento.tipo));
-    if (Object.hasOwn(evento, "opcoes")) erros.push(...listaDeOpcoes(evento.opcoes, `${onde}.opcoes`, evento.afeta));
+    const contexto = { tipo: evento.tipo, afeta: evento.afeta, metas };
+    if (Object.hasOwn(evento, "seIgnorado")) erros.push(...validarIgnorado(evento.seIgnorado, `${onde}.seIgnorado`, contexto));
+    if (Object.hasOwn(evento, "expiraEm")) erros.push(...validarPrazo(evento.expiraEm, `${onde}.expiraEm`, evento.tipo));
+    if (Object.hasOwn(evento, "opcoes")) erros.push(...listaDeOpcoes(evento.opcoes, `${onde}.opcoes`, contexto));
+    if (Object.hasOwn(evento, "licoes")) erros.push(...validarLicoes(evento.licoes, `${onde}.licoes`, evento));
+    if (evento.tipo === "oportunidade" && Array.isArray(evento.opcoes) && erros.length === 0 && !evento.opcoes.some(ehDeixarPassar)) {
+      erros.push(`${onde}.opcoes: a oportunidade sempre tem a opção de deixar passar, sem custo nem efeito e com cada necessidade como sempre.`);
+    }
     if (ids.has(evento.id)) erros.push(`${onde}.id: repete o id de eventos[${ids.get(evento.id)}].`);
     else if (typeof evento.id === "string") ids.set(evento.id, indice);
     (Array.isArray(evento.gatilho?.bens) ? evento.gatilho.bens : []).forEach((condicao, i) => {
@@ -268,16 +433,30 @@ function listaDeEventos(valor, caminho, bens) {
     });
   });
   valor.forEach((evento, indice) => {
-    const alvo = evento?.piora?.viraEvento;
+    const alvo = evento?.seIgnorado?.viraEvento;
     if (typeof alvo !== "string") return;
-    const onde = `${caminhoDoProduto(caminho, indice, evento)}.piora.viraEvento`;
+    const onde = `${caminhoDoProduto(caminho, indice, evento)}.seIgnorado.viraEvento`;
     if (!ids.has(alvo)) erros.push(`${onde}: não há evento com o id ${JSON.stringify(alvo)}.`);
     else if (valor[ids.get(alvo)].tipo !== "urgente") erros.push(`${onde}: ${JSON.stringify(alvo)} precisa ser um evento urgente (o leve esquecido vira urgente).`);
   });
   return erros;
 }
 
-const validarArquivo = objeto({ versao: igual(VERSAO_EVENTOS), eventos: () => [] });
+const camposDaMeta = objeto({
+  nome: texto({ maximo: 60 }),
+  chancePontosBase: inteiro({ minimo: 1, maximo: 10000 }),
+  aumentoDaRendaPontosBase: inteiro({ minimo: 1, maximo: 10000 }),
+  aPartirDoMes: inteiro({ minimo: 1, maximo: 120 }),
+  etapaDoNucleo: inteiro({ minimo: 1, maximo: 20 }),
+  origem: (valor, caminho) => validarOrigem(valor, caminho, "a meta precisa de origem (fonte ou estimativa marcada)."),
+});
+
+function validarMetas(valor, caminho) {
+  if (!ehObjetoSimples(valor)) return [`${caminho}: precisa ser um objeto (id da meta → meta).`];
+  return Object.entries(valor).flatMap(([id, meta]) => [...ID(id, `${caminho} (id)`), ...camposDaMeta(meta, `${caminho}.${id}`)]);
+}
+
+const validarArquivo = objeto({ versao: igual(VERSAO_EVENTOS), metas: validarMetas, eventos: () => [] });
 
 /**
  * Valida o arquivo de eventos (`dados/eventos.json`) contra o catálogo dos bens
@@ -287,83 +466,41 @@ const validarArquivo = objeto({ versao: igual(VERSAO_EVENTOS), eventos: () => []
 export function validarEventos(dados, bens) {
   return criarValidacao("eventos", (valor, caminho) => {
     const erros = validarArquivo(valor, caminho);
-    if (ehObjetoSimples(valor) && Object.hasOwn(valor, "eventos")) erros.push(...listaDeEventos(valor.eventos, `${caminho}.eventos`, bens));
+    const metas = ehObjetoSimples(valor?.metas) ? valor.metas : {};
+    if (ehObjetoSimples(valor) && Object.hasOwn(valor, "eventos")) erros.push(...listaDeEventos(valor.eventos, `${caminho}.eventos`, bens, metas));
     return erros;
   })(dados);
-}
-
-/** Quantas vezes o que se repete cabe na janela de 6 meses. */
-export function vezesNaJanela(aoLongoDoTempo) {
-  if (aoLongoDoTempo === null) return 0;
-  const maximo = HORIZONTE_SEMANAS / SEMANAS_DO_PERIODO[aoLongoDoTempo.por];
-  return aoLongoDoTempo.vezes === ATE_RESOLVER ? maximo : Math.min(aoLongoDoTempo.vezes, maximo);
-}
-
-/**
- * Resumo de uma opção validada nos 6 meses a partir da semana do evento, nos
- * eixos da dominância: `imediatoCentavos` (o que sai na semana do evento: o de
- * hoje e a primeira vez do que se repete), `totalCentavos` (tudo nos 6 meses,
- * com o risco pela chance), `saude`, `energia`, `bemEstar` (somados; o que fica
- * quebrado tira o bem-estar do núcleo no começo de cada mês seguinte) e
- * `necessidades` (melhor +1, pior -1). Custo negativo é ganho.
- */
-export function resumoDaOpcao(opcao) {
-  const longo = opcao.aoLongoDoTempo;
-  const n = vezesNaJanela(longo);
-  const chance = (opcao.risco?.chancePontosBase ?? 0) / 10000;
-  const repetido = (campo) => (longo === null ? 0 : longo[campo] * n);
-  const quebrado = opcao.deixaQuebrado ? VALORES_DO_BEM_ESTAR.quebrado.valor * (HORIZONTE_MESES - 1) : 0;
-  return {
-    imediatoCentavos: opcao.agora.custoCentavos + (longo?.custoCentavos ?? 0),
-    totalCentavos: opcao.agora.custoCentavos + repetido("custoCentavos") + chance * (opcao.risco?.custoCentavos ?? 0),
-    saude: opcao.agora.saude + repetido("saude"),
-    energia: opcao.agora.energia + repetido("energia"),
-    bemEstar: opcao.agora.bemEstar + repetido("bemEstar") + chance * (opcao.risco?.bemEstar ?? 0) + quebrado,
-    necessidades: Object.values(opcao.necessidades).reduce((soma, { fica }) => soma + COMO_FICA[fica], 0),
-  };
-}
-
-/**
- * Eixos em que `a` é estritamente melhor que `b`, ou null se `b` é melhor em
- * algum: `a` domina `b` quando a lista não é null nem vazia. `eixos` é uma
- * lista de [nome, "maior" ou "menor"] (o robô usa os seus).
- */
-export function eixosEmQueVence(a, b, eixos = EIXOS_DA_DOMINANCIA) {
-  const melhores = [];
-  for (const [eixo, lado] of eixos) {
-    const diferenca = lado === "maior" ? a[eixo] - b[eixo] : b[eixo] - a[eixo];
-    if (diferenca < 0) return null;
-    if (diferenca > 0) melhores.push(eixo);
-  }
-  return melhores;
-}
-
-/**
- * Pares dominantes entre resumos `{ id → resumo }`: `[{ dominante, dominada,
- * eixos }]`, na ordem das opções.
- */
-export function dominanciasEntre(resumos, eixos = EIXOS_DA_DOMINANCIA) {
-  const ids = Object.keys(resumos);
-  const pares = [];
-  for (const dominante of ids) {
-    for (const dominada of ids) {
-      if (dominante === dominada) continue;
-      const vence = eixosEmQueVence(resumos[dominante], resumos[dominada], eixos);
-      if (vence !== null && vence.length > 0) pares.push({ dominante, dominada, eixos: vence });
-    }
-  }
-  return pares;
-}
-
-/** Opções dominantes de um evento validado, pelo resumo de 6 meses. */
-export function dominancias(evento) {
-  return dominanciasEntre(Object.fromEntries(evento.opcoes.map((o) => [o.id, resumoDaOpcao(o)])));
 }
 
 function conferirDificuldade(dificuldade) {
   if (!DIFICULDADES_IDS.includes(dificuldade)) {
     throw new RangeError(`A dificuldade ${descrever(dificuldade)} não existe; use ${DIFICULDADES_IDS.join(", ")}.`);
   }
+}
+
+/** Bens no nível 1 nas três dificuldades (decisão 003, E). */
+const NA_CASA_DE_TODOS = ["casa", "terreno", "cerca", "portao", "portao_do_carro", "caminho", "janelas", "portas", "banheiro", "cozinha", "paredes_e_piso"];
+const NIVEL_UM = (ids) => Object.fromEntries(ids.map((id) => [id, 1]));
+
+/**
+ * A casa inicial de cada dificuldade em níveis (`{ id: nível }`; o bem que
+ * falta está no nível 0), pela decisão 003 (E): a normal com geladeira,
+ * fogão, cama, mesa, sofá, TV e carro no nível 1; a tranquila com tudo da
+ * normal e geladeira e fogão no nível 2; a apertada só com geladeira, fogão,
+ * cama e mesa no nível 1. A casa, o terreno, a cerca, os portões, o caminho,
+ * as janelas, as portas, o banheiro, a cozinha e as paredes e piso começam no
+ * nível 1 nas três.
+ */
+export const CASA_INICIAL = Object.freeze({
+  tranquila: Object.freeze({ ...NIVEL_UM(NA_CASA_DE_TODOS), ...NIVEL_UM(["cama", "mesa", "sofa", "tv", "carro"]), geladeira: 2, fogao: 2 }),
+  normal: Object.freeze({ ...NIVEL_UM(NA_CASA_DE_TODOS), ...NIVEL_UM(["geladeira", "fogao", "cama", "mesa", "sofa", "tv", "carro"]) }),
+  apertada: Object.freeze({ ...NIVEL_UM(NA_CASA_DE_TODOS), ...NIVEL_UM(["geladeira", "fogao", "cama", "mesa"]) }),
+});
+
+/** A casa inicial de uma dificuldade (uma cópia). Lança RangeError para a dificuldade que não existe. */
+export function bensIniciais(dificuldade) {
+  conferirDificuldade(dificuldade);
+  return { ...CASA_INICIAL[dificuldade] };
 }
 
 /**
@@ -401,14 +538,4 @@ export function sortearEvento(eventos, { dificuldade, bens, mes, semente }) {
     if (sorteado <= 0) return evento;
   }
   return possiveis.at(-1);
-}
-
-/**
- * Custo com a intensidade da dificuldade (pontos-base: 12500 é 125%),
- * arredondado para cima ao real. Ganho (custo negativo) e zero não mudam: a
- * intensidade pesa nos custos (docs/JOGO.md).
- */
-export function custoComIntensidade(custoCentavos, intensidadePontosBase) {
-  if (custoCentavos <= 0) return custoCentavos;
-  return Math.ceil((custoCentavos * intensidadePontosBase) / 10000 / MULTIPLO_DO_PRECO) * MULTIPLO_DO_PRECO;
 }

@@ -1,74 +1,31 @@
-// Conteúdo 4: catálogo de eventos. Critérios 4 a 9 e 11 do plano da etapa 4
-// (planos/2026-12-11_etapa-4_eventos-e-precos.md): formato, cobertura, o carro
-// quebrado do protótipo, opção completa, dominância, origem do custo, texto no
-// tom do projeto e a leitura pura para o núcleo.
+// Conteúdo 4: catálogo de eventos, formato e validação. Critérios 4, 6, 7, 8,
+// 9 e 13 do plano da etapa 4 (planos/2026-12-11_etapa-4_eventos-e-precos.md):
+// os três tipos (urgente, leve e oportunidade), a opção completa (cada
+// necessidade com a solução e o custo dela), a escala de cada custo, o leve
+// ignorado, as lições marcadas, a meta aberta, a origem do custo e o texto no
+// tom do projeto.
 import { describe, expect, it } from "vitest";
-import { DIFICULDADES } from "../../nucleo/regras/valores_da_dificuldade.js";
-import { VALORES_DO_BEM_ESTAR } from "../../nucleo/regras/valores_do_bem_estar.js";
-import { URGENTE } from "../../mundo/regras/exemplos.js";
 import dadosDosBens from "../dados/bens.json";
-import dadosDosEventos from "../dados/eventos.json";
-import { servicoDoBem, precoDoNivel, validarBens } from "../regras/bens.js";
-import * as catalogo from "../regras/catalogo.js";
-import {
-  EIXOS_DA_DOMINANCIA,
-  HORIZONTE_SEMANAS,
-  NECESSIDADES,
-  TEMAS_DOS_EVENTOS,
-  custoComIntensidade,
-  dominancias,
-  eventosPossiveis,
-  resumoDaOpcao,
-  sortearEvento,
-  validarEventos,
-} from "../regras/eventos.js";
+import { validarBens } from "../regras/bens.js";
+import { NECESSIDADES, SOLUCOES, TAMANHOS, TEMAS_DOS_EVENTOS, TIPOS_DE_EVENTO, validarEventos } from "../regras/eventos.js";
 import { verificarEventos } from "../regras/gate_conteudo.js";
+import {
+  META,
+  arquivoCom,
+  comoSempre,
+  completo,
+  esperar,
+  eventoValido,
+  ignorado,
+  nada,
+  oportunidadeValida,
+  opcao,
+  passar,
+  solucao,
+  urgenteValido,
+} from "./exemplos_de_eventos.js";
 
 const BENS = validarBens(dadosDosBens).valor;
-const estimativa = { tipo: "estimativa", descricao: "Estimativa de dezembro de 2026: conserto simples." };
-const parado = { custoCentavos: 0, saude: 0, energia: 0, bemEstar: 0 };
-
-const opcao = (extra = {}) => ({
-  id: "consertar",
-  texto: "Consertar agora",
-  agora: { ...parado, custoCentavos: 20000 },
-  aoLongoDoTempo: null,
-  risco: null,
-  deixaQuebrado: false,
-  origem: estimativa,
-  necessidades: { comida: { fica: "igual", texto: "A comida continua fresca." } },
-  ...extra,
-});
-const esperar = (extra = {}) =>
-  opcao({
-    id: "esperar",
-    texto: "Deixar como está",
-    agora: { ...parado },
-    aoLongoDoTempo: { ...parado, bemEstar: -1, por: "mes", vezes: "ate_resolver" },
-    deixaQuebrado: true,
-    origem: null,
-    necessidades: { comida: { fica: "pior", texto: "Parte da comida estraga antes da hora." } },
-    ...extra,
-  });
-
-const eventoValido = (extra = {}) => ({
-  id: "geladeira_barulho",
-  tipo: "leve",
-  tema: "eletrodomesticos",
-  titulo: "Geladeira barulhenta",
-  texto: "A geladeira está fazendo um barulho novo à noite.",
-  gatilho: { bens: [{ bem: "geladeira", nivelMinimo: 1, nivelMaximo: 1 }], mesMinimo: 1 },
-  pesos: { tranquila: 2, normal: 3, apertada: 3 },
-  afeta: ["comida"],
-  piora: { aCadaSemanas: 4, custoPontosBase: 3000, saude: 0, bemEstar: -1, vezes: 2, viraEvento: "geladeira_quebrou" },
-  opcoes: [opcao(), esperar()],
-  ...extra,
-});
-const urgenteValido = (extra = {}) =>
-  eventoValido({ id: "geladeira_quebrou", tipo: "urgente", titulo: "A geladeira parou", texto: "A geladeira parou de gelar de vez.", piora: null, ...extra });
-
-const arquivoCom = (...eventos) => ({ versao: 1, eventos });
-const completo = (extra = {}) => arquivoCom(eventoValido(extra), urgenteValido());
 const comOpcao = (extra) => completo({ opcoes: [opcao(extra), esperar()] });
 
 function recusa(validacao, trechos) {
@@ -76,24 +33,26 @@ function recusa(validacao, trechos) {
   const texto = validacao.erros.join("\n");
   for (const trecho of trechos) expect(texto).toContain(trecho);
 }
+const aceita = (validacao) => expect(validacao.ok ? [] : validacao.erros).toEqual([]);
 
 describe("validarEventos: formato (critério 4)", () => {
-  it("aceita um arquivo bem formado e devolve uma cópia congelada", () => {
-    const validacao = validarEventos(completo(), BENS);
-    expect(validacao.ok ? [] : validacao.erros).toEqual([]);
+  it("aceita um arquivo bem formado, com os três tipos, e devolve uma cópia congelada", () => {
+    const validacao = validarEventos(arquivoCom(eventoValido(), urgenteValido(), oportunidadeValida()), BENS);
+    aceita(validacao);
     expect(Object.isFrozen(validacao.valor.eventos[0].opcoes[0].agora)).toBe(true);
+    expect(Object.keys(TIPOS_DE_EVENTO)).toEqual(["urgente", "leve", "oportunidade"]);
   });
 
   it("recusa campo faltando, campo a mais e versão errada", () => {
     const { pesos: _pesos, ...semPesos } = eventoValido();
     recusa(validarEventos(arquivoCom(semPesos, urgenteValido()), BENS), ['eventos.eventos[0] ("geladeira_barulho").pesos: campo obrigatório faltando.']);
     recusa(validarEventos(completo({ cor: "azul" }), BENS), ['("geladeira_barulho").cor: campo desconhecido.']);
-    recusa(validarEventos({ ...completo(), versao: 3 }, BENS), ["eventos.versao:"]);
+    recusa(validarEventos({ ...completo(), versao: 1 }, BENS), ["eventos.versao:"]);
   });
 
   it("recusa id repetido e tipo ou tema desconhecido", () => {
     recusa(validarEventos(arquivoCom(eventoValido(), urgenteValido(), eventoValido()), BENS), ['eventos.eventos[2] ("geladeira_barulho").id: repete o id de eventos[0]']);
-    recusa(validarEventos(completo({ tipo: "grave" }), BENS), ['("geladeira_barulho").tipo: precisa ser um destes valores: leve, urgente']);
+    recusa(validarEventos(completo({ tipo: "grave" }), BENS), ['("geladeira_barulho").tipo: precisa ser um destes valores: urgente, leve, oportunidade']);
     recusa(validarEventos(completo({ tema: "esporte" }), BENS), ['("geladeira_barulho").tema: precisa ser um destes valores']);
     expect(Object.keys(TEMAS_DOS_EVENTOS)).toEqual(["casa", "eletrodomesticos", "carro", "saude", "trabalho", "familia", "promocao", "oportunidade"]);
   });
@@ -120,22 +79,6 @@ describe("validarEventos: formato (critério 4)", () => {
     expect(Object.keys(NECESSIDADES)).toEqual(["trabalho", "comida", "sono", "higiene"]);
   });
 
-  it("exige piora nos leves, que piore algo, e nula nos urgentes", () => {
-    recusa(validarEventos(completo({ piora: null }), BENS), ['("geladeira_barulho").piora: o evento leve precisa dizer quanto piora se esperar']);
-    recusa(validarEventos(completo({ piora: { aCadaSemanas: 4, custoPontosBase: 0, saude: 0, bemEstar: 0, vezes: 2, viraEvento: null } }), BENS), [
-      '("geladeira_barulho").piora: precisa piorar o custo, a saúde ou o bem-estar',
-    ]);
-    const urgenteComPiora = urgenteValido({ piora: eventoValido().piora });
-    recusa(validarEventos(arquivoCom(eventoValido(), urgenteComPiora), BENS), ['("geladeira_quebrou").piora: o evento urgente não espera; precisa ser null']);
-  });
-
-  it("recusa piora que vira um evento que não existe ou não é urgente", () => {
-    const piora = (viraEvento) => ({ ...eventoValido().piora, viraEvento });
-    recusa(validarEventos(completo({ piora: piora("fogao_explodiu") }), BENS), ['("geladeira_barulho").piora.viraEvento: não há evento com o id "fogao_explodiu"']);
-    const outroLeve = eventoValido({ id: "outro_leve", piora: piora(null) });
-    recusa(validarEventos(arquivoCom(eventoValido({ piora: piora("outro_leve") }), outroLeve), BENS), ['("geladeira_barulho").piora.viraEvento: "outro_leve" precisa ser um evento urgente']);
-  });
-
   it("exige de 2 a 3 opções com ids diferentes", () => {
     recusa(validarEventos(completo({ opcoes: [opcao()] }), BENS), ['("geladeira_barulho").opcoes: precisa ter de 2 a 3 opções; recebi 1']);
     recusa(validarEventos(completo({ opcoes: [opcao(), esperar(), opcao({ id: "x" }), opcao({ id: "y" })] }), BENS), ["precisa ter de 2 a 3 opções; recebi 4"]);
@@ -143,30 +86,101 @@ describe("validarEventos: formato (critério 4)", () => {
   });
 });
 
+describe("três tipos de evento (critério 13)", () => {
+  it("a oportunidade expira no fim da semana (decisão 003); urgente e leve não expiram", () => {
+    recusa(validarEventos(arquivoCom(oportunidadeValida({ expiraEm: null }), urgenteValido()), BENS), ['("xepa").expiraEm:']);
+    recusa(validarEventos(arquivoCom(oportunidadeValida({ expiraEm: 2 }), urgenteValido()), BENS), ['("xepa").expiraEm: precisa estar entre 1 e 1']);
+    recusa(validarEventos(completo({ expiraEm: 1 }), BENS), ['("geladeira_barulho").expiraEm: só a oportunidade expira; precisa ser null']);
+  });
+
+  it("a oportunidade sempre tem a opção de deixar passar, sem custo nem efeito", () => {
+    const comEfeito = oportunidadeValida({ opcoes: [opcao({ id: "ir" }), passar({ agora: { ...nada, bemEstar: -1 } })] });
+    recusa(validarEventos(arquivoCom(comEfeito, urgenteValido()), BENS), ['("xepa").opcoes: a oportunidade sempre tem a opção de deixar passar']);
+    const outraSolucao = passar({ necessidades: { comida: { fica: "igual", texto: "As compras seguem iguais.", solucao: solucao({ id: "feira" }) } } });
+    recusa(validarEventos(arquivoCom(oportunidadeValida({ opcoes: [opcao({ id: "ir" }), outraSolucao] }), urgenteValido()), BENS), ["a oportunidade sempre tem a opção de deixar passar"]);
+  });
+
+  it("o leve diz o que acontece se for ignorado; os outros, não", () => {
+    recusa(validarEventos(completo({ seIgnorado: null }), BENS), ['("geladeira_barulho").seIgnorado: o evento leve precisa dizer o que acontece se for ignorado']);
+    recusa(validarEventos(arquivoCom(eventoValido(), urgenteValido({ seIgnorado: ignorado() })), BENS), ['("geladeira_quebrou").seIgnorado: só o evento leve pode ser ignorado']);
+  });
+
+  it("ignorar nunca é de graça: tira saúde ou bem-estar a cada período", () => {
+    recusa(validarEventos(completo({ seIgnorado: ignorado({ bemEstar: 0, saude: 0 }) }), BENS), ['("geladeira_barulho").seIgnorado: ignorar nunca é de graça']);
+    aceita(validarEventos(completo({ seIgnorado: ignorado({ bemEstar: 0, saude: -1 }) }), BENS));
+  });
+
+  it("o leve ignorado vira um urgente que existe, fica quebrado ou passa", () => {
+    recusa(validarEventos(completo({ seIgnorado: ignorado({ viraEvento: "fogao_explodiu" }) }), BENS), ['("geladeira_barulho").seIgnorado.viraEvento: não há evento com o id "fogao_explodiu"']);
+    const outroLeve = eventoValido({ id: "outro_leve", seIgnorado: ignorado({ depois: "passa", viraEvento: null }) });
+    recusa(validarEventos(arquivoCom(eventoValido({ seIgnorado: ignorado({ viraEvento: "outro_leve" }) }), outroLeve), BENS), ['"outro_leve" precisa ser um evento urgente']);
+    recusa(validarEventos(completo({ seIgnorado: ignorado({ depois: "passa" }) }), BENS), ['("geladeira_barulho").seIgnorado.viraEvento: diz o evento só quando "depois" é "vira_evento"']);
+    recusa(validarEventos(completo({ seIgnorado: ignorado({ depois: "some" }) }), BENS), ['("geladeira_barulho").seIgnorado.depois: precisa ser um destes valores: vira_evento, fica_quebrado, passa']);
+    recusa(validarEventos(completo({ seIgnorado: ignorado({ por: "mes", vezes: 7 }) }), BENS), ['("geladeira_barulho").seIgnorado.vezes: cabe no máximo 6 vezes em 6 meses']);
+    recusa(validarEventos(completo({ seIgnorado: ignorado({ pioraPorSemanaPontosBase: 2001 }) }), BENS), ['("geladeira_barulho").seIgnorado.pioraPorSemanaPontosBase: precisa estar entre 0 e 2000']);
+  });
+
+  it("o leve ignorado diz como fica cada necessidade, e a que fica quebrada vale até resolver", () => {
+    recusa(validarEventos(completo({ seIgnorado: ignorado({ necessidades: {} }) }), BENS), ['("geladeira_barulho").seIgnorado.necessidades: não diz como fica a necessidade "comida"']);
+    const comida = { fica: "pior", texto: "Compra pouco por vez.", solucao: solucao({ id: "caixa_termica", custoCentavos: 4000, semanas: 4 }) };
+    const quebrada = ignorado({ depois: "fica_quebrado", viraEvento: null, necessidades: { comida } });
+    recusa(validarEventos(completo({ seIgnorado: quebrada }), BENS), ['("geladeira_barulho").seIgnorado.necessidades.comida.solucao.semanas: o que fica quebrado vale até resolver']);
+  });
+
+  it('"ignorar" é o id da opção implícita do leve', () => {
+    recusa(validarEventos(completo({ opcoes: [opcao({ id: "ignorar" }), esperar()] }), BENS), ['("ignorar").id: "ignorar" é a opção implícita do evento leve']);
+  });
+});
+
 describe("opção completa (critério 6)", () => {
   it("recusa a opção sem a necessidade que o evento afeta, dizendo evento, opção e necessidade", () => {
-    const evento = completo({ afeta: ["comida", "sono"] });
-    const erros = verificarEventos(evento, BENS).join("\n");
+    const erros = verificarEventos(completo({ afeta: ["comida", "sono"] }), BENS).join("\n");
     expect(erros).toContain('eventos.eventos[0] ("geladeira_barulho").opcoes[0] ("consertar").necessidades: não diz como fica a necessidade "sono"');
     expect(erros).toContain('("esperar").necessidades: não diz como fica a necessidade "sono"');
   });
 
   it("recusa necessidade que o evento não afeta e fica desconhecido", () => {
-    recusa(validarEventos(comOpcao({ necessidades: { comida: { fica: "igual", texto: "Igual." }, sono: { fica: "igual", texto: "Igual." } } }), BENS), [
-      '("consertar").necessidades.sono: o evento não afeta "sono"',
-    ]);
-    recusa(validarEventos(comOpcao({ necessidades: { comida: { fica: "talvez", texto: "Igual." } } }), BENS), ['("consertar").necessidades.comida.fica: precisa ser um destes valores: igual, melhor, pior']);
+    const igual = { fica: "igual", texto: "Igual a sempre.", solucao: comoSempre };
+    recusa(validarEventos(comOpcao({ necessidades: { comida: igual, sono: igual } }), BENS), ['("consertar").necessidades.sono: o evento não afeta "sono"']);
+    recusa(validarEventos(comOpcao({ necessidades: { comida: { ...igual, fica: "talvez" } } }), BENS), ['("consertar").necessidades.comida.fica: precisa ser um destes valores: igual, melhor, pior']);
+  });
+
+  it("cada necessidade tem a solução concreta; a que fica pior diz o custo dela", () => {
+    const com = (fica, extra) => comOpcao({ necessidades: { comida: { fica, texto: "Come diferente esta semana.", solucao: solucao(extra) } } });
+    recusa(validarEventos(comOpcao({ necessidades: { comida: { fica: "igual", texto: "Igual a sempre." } } }), BENS), ['("consertar").necessidades.comida.solucao: campo obrigatório faltando']);
+    recusa(validarEventos(com("pior", {}), BENS), ['("consertar").necessidades.comida.solucao: a necessidade que fica pior diz a solução concreta e o custo dela']);
+    recusa(validarEventos(com("pior", { energia: -5, semanas: 1 }), BENS), ['("consertar").necessidades.comida.solucao: a necessidade que fica pior diz a solução concreta']);
+    aceita(validarEventos(com("pior", { id: "comida_mole", energia: -5, semanas: 1 }), BENS));
+    recusa(validarEventos(com("pior", { id: "comida_mole", custoCentavos: 1000, semanas: 0 }), BENS), ['("consertar").necessidades.comida.solucao.semanas: a solução que custa algo dura pelo menos uma semana']);
+    recusa(validarEventos(com("igual", { id: "geladeira", semanas: 2 }), BENS), ['("consertar").necessidades.comida.solucao.semanas: a solução sem custo não dura; use 0']);
+    recusa(validarEventos(com("igual", { id: "teletransporte" }), BENS), ['("consertar").necessidades.comida.solucao.id: precisa ser um destes valores']);
+    recusa(validarEventos(com("pior", { id: "comida_mole", custoCentavos: 1050, semanas: 1 }), BENS), ['("consertar").necessidades.comida.solucao.custoCentavos: precisa ser múltiplo de 100']);
+    expect(Object.keys(SOLUCOES)).toContain("como_sempre");
+  });
+
+  it("cada custo diz a escala: o imprevisto pesa na dificuldade, a tabela não", () => {
+    recusa(validarEventos(comOpcao({ agora: { ...nada, custoCentavos: 20000, escala: "grande" } }), BENS), ['("consertar").agora.escala: precisa ser um destes valores: imprevisto, tabela']);
+    const { escala: _escala, ...semEscala } = opcao().agora;
+    recusa(validarEventos(comOpcao({ agora: semEscala }), BENS), ['("consertar").agora.escala: campo obrigatório faltando']);
+    const risco = { chancePontosBase: 3000, emAteSemanas: 12, custoCentavos: 20000, diasDeTrabalho: 0, bemEstar: 0, texto: "Pode quebrar de novo." };
+    recusa(validarEventos(comOpcao({ risco }), BENS), ['("consertar").risco.escala: campo obrigatório faltando']);
+  });
+
+  it("o dia de trabalho perdido é um número de dias, não um valor fixo", () => {
+    aceita(validarEventos(comOpcao({ agora: { ...nada, diasDeTrabalho: 1 } }), BENS));
+    recusa(validarEventos(comOpcao({ agora: { ...nada, diasDeTrabalho: 6 } }), BENS), ['("consertar").agora.diasDeTrabalho: precisa estar entre 0 e 5']);
+    expect(verificarEventos(comOpcao({ agora: { ...nada, diasDeTrabalho: 1 }, origem: null }), BENS).join("\n")).toContain('("consertar").origem: o custo precisa de origem');
   });
 
   it("recusa custo fora de reais inteiros e efeito fora dos limites", () => {
-    recusa(validarEventos(comOpcao({ agora: { ...parado, custoCentavos: 20050 } }), BENS), ['("consertar").agora.custoCentavos: precisa ser múltiplo de 100']);
-    recusa(validarEventos(comOpcao({ agora: { ...parado, custoCentavos: 20000, saude: 11 } }), BENS), ['("consertar").agora.saude: precisa estar entre -10 e 10']);
-    recusa(validarEventos(comOpcao({ agora: { ...parado, custoCentavos: 20000, energia: 5 } }), BENS), ['("consertar").agora.energia: precisa estar entre -20 e 0']);
+    recusa(validarEventos(comOpcao({ agora: { ...nada, custoCentavos: 20050 } }), BENS), ['("consertar").agora.custoCentavos: precisa ser múltiplo de 100']);
+    recusa(validarEventos(comOpcao({ agora: { ...nada, custoCentavos: 20000, saude: 11 } }), BENS), ['("consertar").agora.saude: precisa estar entre -10 e 10']);
+    recusa(validarEventos(comOpcao({ agora: { ...nada, custoCentavos: 20000, energia: 5 } }), BENS), ['("consertar").agora.energia: precisa estar entre -20 e 0']);
   });
 
   it("recusa ao longo do tempo sem período, vazio ou além de 6 meses", () => {
-    const longo = (extra) => comOpcao({ aoLongoDoTempo: { ...parado, custoCentavos: 4500, por: "semana", vezes: 1, ...extra } });
-    expect(validarEventos(longo({}), BENS).ok).toBe(true);
+    const longo = (extra) => comOpcao({ aoLongoDoTempo: { custoCentavos: 4500, escala: "tabela", saude: 0, energia: 0, bemEstar: 0, por: "semana", vezes: 1, ...extra } });
+    aceita(validarEventos(longo({}), BENS));
     recusa(validarEventos(longo({ por: "ano" }), BENS), ['("consertar").aoLongoDoTempo.por: precisa ser um destes valores: semana, mes']);
     recusa(validarEventos(longo({ custoCentavos: 0 }), BENS), ['("consertar").aoLongoDoTempo: não muda nada; use null']);
     recusa(validarEventos(longo({ vezes: 25 }), BENS), ['("consertar").aoLongoDoTempo.vezes: cabe no máximo 24 vezes em 6 meses']);
@@ -175,32 +189,58 @@ describe("opção completa (critério 6)", () => {
   });
 
   it("deixar quebrado vale até resolver", () => {
-    recusa(validarEventos(completo({ opcoes: [opcao(), esperar({ aoLongoDoTempo: { ...parado, bemEstar: -1, por: "mes", vezes: 2 } })] }), BENS), [
-      '("esperar").aoLongoDoTempo.vezes: o que fica quebrado vale até resolver; use "ate_resolver"',
-    ]);
+    const longo = { custoCentavos: 0, escala: "tabela", saude: 0, energia: 0, bemEstar: -1, por: "mes", vezes: 2 };
+    recusa(validarEventos(completo({ opcoes: [opcao(), esperar({ aoLongoDoTempo: longo })] }), BENS), ['("esperar").aoLongoDoTempo.vezes: o que fica quebrado vale até resolver; use "ate_resolver"']);
   });
 
   it("recusa risco que não custa nada ou com chance fora de 1 a 9999 pontos-base", () => {
-    const risco = (extra) => comOpcao({ risco: { chancePontosBase: 3000, emAteSemanas: 12, custoCentavos: 20000, bemEstar: 0, texto: "Pode quebrar de novo.", ...extra } });
-    expect(validarEventos(risco({}), BENS).ok).toBe(true);
-    recusa(validarEventos(risco({ custoCentavos: 0 }), BENS), ['("consertar").risco: precisa custar dinheiro ou bem-estar']);
+    const risco = (extra) =>
+      comOpcao({ risco: { chancePontosBase: 3000, emAteSemanas: 12, custoCentavos: 20000, escala: "imprevisto", diasDeTrabalho: 0, bemEstar: 0, texto: "Pode quebrar de novo.", ...extra } });
+    aceita(validarEventos(risco({}), BENS));
+    aceita(validarEventos(risco({ custoCentavos: 0, diasDeTrabalho: 1 }), BENS));
+    recusa(validarEventos(risco({ custoCentavos: 0 }), BENS), ['("consertar").risco: precisa custar dinheiro, dia de trabalho ou bem-estar']);
     recusa(validarEventos(risco({ chancePontosBase: 10000 }), BENS), ['("consertar").risco.chancePontosBase: precisa estar entre 1 e 9999']);
     recusa(validarEventos(risco({ emAteSemanas: 30 }), BENS), ['("consertar").risco.emAteSemanas: precisa estar entre 1 e 24']);
+  });
+
+  it("a meta que a opção abre existe no arquivo, com a chance de renda para o núcleo", () => {
+    aceita(validarEventos(comOpcao({ abreMeta: "melhora_de_emprego" }), BENS));
+    recusa(validarEventos(comOpcao({ abreMeta: "ficar_rico" }), BENS), ['("consertar").abreMeta: precisa ser null ou uma das metas do arquivo (melhora_de_emprego)']);
+    recusa(validarEventos({ ...completo(), metas: { melhora_de_emprego: { ...META, chancePontosBase: 0 } } }, BENS), ["eventos.metas.melhora_de_emprego.chancePontosBase: precisa estar entre 1 e 10000"]);
+    recusa(validarEventos({ ...completo(), metas: { melhora_de_emprego: { ...META, origem: null } } }, BENS), ["eventos.metas.melhora_de_emprego.origem: a meta precisa de origem"]);
+  });
+});
+
+describe("lições marcadas (critério 7)", () => {
+  const licao = (extra = {}) => ({ dominante: "consertar", dominada: "esperar", licao: true, justificativa: "Sem reserva, o conserto adiado custa mais: é a lição do evento.", ...extra });
+
+  it("aceita o par que é a lição, com a justificativa, também com a opção de ignorar do leve", () => {
+    aceita(validarEventos(completo({ licoes: [licao()] }), BENS));
+    aceita(validarEventos(completo({ licoes: [licao({ dominante: "ignorar" })] }), BENS));
+  });
+
+  it("recusa lição sem justificativa, com opção que não existe, sem licao: true ou de uma opção com ela mesma", () => {
+    recusa(validarEventos(completo({ licoes: [licao({ justificativa: "Curta." })] }), BENS), ['("geladeira_barulho").licoes[0].justificativa: precisa ter pelo menos 20 caracteres']);
+    recusa(validarEventos(completo({ licoes: [licao({ dominada: "vender" })] }), BENS), ['("geladeira_barulho").licoes[0].dominada: não há opção "vender" no evento']);
+    recusa(validarEventos(completo({ licoes: [licao({ licao: false })] }), BENS), ['("geladeira_barulho").licoes[0].licao:']);
+    recusa(validarEventos(completo({ licoes: [licao({ dominada: "consertar" })] }), BENS), ['("geladeira_barulho").licoes[0]: a lição compara duas opções diferentes']);
+    const urgente = urgenteValido({ licoes: [licao({ dominante: "ignorar" })] });
+    recusa(validarEventos(arquivoCom(eventoValido(), urgente), BENS), ['("geladeira_quebrou").licoes[0].dominante: não há opção "ignorar" no evento']);
   });
 });
 
 describe("origem do custo (critério 8)", () => {
   it("barra opção com custo e sem origem", () => {
-    expect(verificarEventos(comOpcao({ origem: null }), BENS).join("\n")).toContain(
-      '("consertar").origem: o custo precisa de origem (fonte ou estimativa marcada)',
-    );
+    expect(verificarEventos(comOpcao({ origem: null }), BENS).join("\n")).toContain('("consertar").origem: o custo precisa de origem (fonte ou estimativa marcada)');
   });
 
-  it("barra custo só no tempo ou só no risco sem origem", () => {
-    const tempo = esperar({ aoLongoDoTempo: { ...parado, custoCentavos: 18000, por: "mes", vezes: "ate_resolver" } });
+  it("barra custo só no tempo, só no risco ou só na solução de uma necessidade sem origem", () => {
+    const tempo = esperar({ aoLongoDoTempo: { custoCentavos: 18000, escala: "tabela", saude: 0, energia: 0, bemEstar: 0, por: "mes", vezes: "ate_resolver" } });
     expect(verificarEventos(completo({ opcoes: [opcao(), tempo] }), BENS).join("\n")).toContain('("esperar").origem: o custo precisa de origem');
-    const risco = esperar({ risco: { chancePontosBase: 3000, emAteSemanas: 12, custoCentavos: 20000, bemEstar: 0, texto: "Pode piorar." } });
+    const risco = esperar({ risco: { chancePontosBase: 3000, emAteSemanas: 12, custoCentavos: 20000, escala: "imprevisto", diasDeTrabalho: 0, bemEstar: 0, texto: "Pode piorar." } });
     expect(verificarEventos(completo({ opcoes: [opcao(), risco] }), BENS).join("\n")).toContain('("esperar").origem: o custo precisa de origem');
+    const comida = { fica: "pior", texto: "Compra pouco por vez.", solucao: solucao({ id: "caixa_termica", custoCentavos: 4000, semanas: "ate_resolver" }) };
+    expect(verificarEventos(completo({ opcoes: [opcao(), esperar({ necessidades: { comida } })] }), BENS).join("\n")).toContain('("esperar").origem: o custo precisa de origem');
   });
 
   it("barra origem de outro tipo ou estimativa sem a marca", () => {
@@ -215,48 +255,8 @@ describe("origem do custo (critério 8)", () => {
   });
 });
 
-describe("dominância (critério 7)", () => {
-  it("resume a opção em 6 meses: semana do evento, total esperado, efeitos e necessidades", () => {
-    const carro = opcao({
-      agora: { ...parado, custoCentavos: 35000 },
-      aoLongoDoTempo: { ...parado, custoCentavos: 4500, por: "semana", vezes: 1 },
-      risco: { chancePontosBase: 5000, emAteSemanas: 12, custoCentavos: 69500, bemEstar: -2, texto: "Pode quebrar de novo." },
-    });
-    expect(resumoDaOpcao(carro)).toEqual({ imediatoCentavos: 39500, totalCentavos: 74250, saude: 0, energia: 0, bemEstar: -1, necessidades: 0 });
-    const parar = esperar({ aoLongoDoTempo: { ...parado, custoCentavos: 18000, energia: -10, por: "mes", vezes: "ate_resolver" } });
-    expect(resumoDaOpcao(parar)).toEqual({
-      imediatoCentavos: 18000,
-      totalCentavos: 108000,
-      saude: 0,
-      energia: -60,
-      bemEstar: 5 * VALORES_DO_BEM_ESTAR.quebrado.valor,
-      necessidades: -1,
-    });
-    expect(HORIZONTE_SEMANAS).toBe(24);
-    expect(EIXOS_DA_DOMINANCIA.map(([eixo]) => eixo)).toEqual(["imediatoCentavos", "totalCentavos", "saude", "energia", "bemEstar", "necessidades"]);
-  });
-
-  it("barra a opção melhor ou igual em tudo e estritamente melhor em um, dizendo as duas", () => {
-    const mais = opcao({ id: "mais_caro", texto: "Pagar mais", agora: { ...parado, custoCentavos: 30000 } });
-    const evento = completo({ opcoes: [opcao(), mais] });
-    expect(dominancias(validarEventos(evento, BENS).valor.eventos[0])).toEqual([{ dominante: "consertar", dominada: "mais_caro", eixos: ["imediatoCentavos", "totalCentavos"] }]);
-    expect(verificarEventos(evento, BENS).join("\n")).toContain('("geladeira_barulho").opcoes: a opção "consertar" domina "mais_caro"');
-  });
-
-  it("não barra opções iguais nem a troca de dinheiro por efeito", () => {
-    expect(dominancias(validarEventos(completo({ opcoes: [opcao(), opcao({ id: "igual" })] }), BENS).valor.eventos[0])).toEqual([]);
-    const barata = opcao({ id: "barata", agora: { ...parado, custoCentavos: 10000, bemEstar: -1 } });
-    expect(dominancias(validarEventos(completo({ opcoes: [opcao(), barata] }), BENS).valor.eventos[0])).toEqual([]);
-  });
-
-  it("conta as necessidades: igual em tudo e pior numa necessidade é dominada", () => {
-    const pior = opcao({ id: "pior", necessidades: { comida: { fica: "pior", texto: "Come pior." } } });
-    expect(dominancias(validarEventos(completo({ opcoes: [opcao(), pior] }), BENS).valor.eventos[0])).toEqual([{ dominante: "consertar", dominada: "pior", eixos: ["necessidades"] }]);
-  });
-});
-
 describe("gate: texto (critério 9)", () => {
-  it("barra marca, dado pessoal, sermão e algarismo nos textos do evento", () => {
+  it("barra marca, dado pessoal, sermão e algarismo nos textos do evento, também no leve ignorado", () => {
     const erros = (extra) => verificarEventos(completo(extra), BENS).join("\n");
     expect(erros({ texto: "A geladeira Brastemp está fazendo barulho." })).toContain('("geladeira_barulho").texto: contém a marca "Brastemp"');
     expect(erros({ opcoes: [opcao({ texto: "Chamar o Uber" }), esperar()] })).toContain('("consertar").texto: contém a marca "Uber"');
@@ -264,146 +264,31 @@ describe("gate: texto (critério 9)", () => {
     expect(erros({ texto: "Você deve consertar a geladeira hoje mesmo." })).toContain('("geladeira_barulho").texto: tom de sermão ("você deve")');
     expect(erros({ titulo: "Geladeira barulhenta!" })).toContain('("geladeira_barulho").titulo: tom de sermão ("!")');
     expect(erros({ texto: "A geladeira está fazendo barulho há 3 dias." })).toContain('("geladeira_barulho").texto: não pode ter algarismo');
-    const necessidade = { comida: { fica: "igual", texto: "Evite abrir a porta toda hora." } };
+    const necessidade = { comida: { fica: "igual", texto: "Evite abrir a porta toda hora.", solucao: comoSempre } };
     expect(erros({ opcoes: [opcao({ necessidades: necessidade }), esperar()] })).toContain('("consertar").necessidades.comida.texto: tom de sermão ("evite")');
+    expect(erros({ seIgnorado: ignorado({ necessidades: necessidade }) })).toContain('("geladeira_barulho").seIgnorado.necessidades.comida.texto: tom de sermão ("evite")');
+    const licoes = [{ dominante: "consertar", dominada: "esperar", licao: true, justificativa: "Na loja Casas Bahia sai mais barato, é a lição." }];
+    expect(erros({ licoes })).toContain('("geladeira_barulho").licoes[0].justificativa: contém a marca "Casas Bahia"');
   });
 
-  it("recusa título e texto curtos ou longos demais", () => {
-    recusa(validarEventos(completo({ titulo: "x".repeat(41) }), BENS), ['("geladeira_barulho").titulo:']);
-    recusa(validarEventos(completo({ texto: "x".repeat(161) }), BENS), ['("geladeira_barulho").texto:']);
-  });
-});
-
-const EVENTOS = validarEventos(dadosDosEventos, BENS);
-
-describe("arquivo real: cobertura (critério 5)", () => {
-  const eventos = EVENTOS.valor?.eventos ?? [];
-
-  it("valida e passa no gate", () => {
-    expect(EVENTOS.ok ? [] : EVENTOS.erros).toEqual([]);
-    expect(verificarEventos(dadosDosEventos, BENS)).toEqual([]);
-  });
-
-  it("tem pelo menos 24 eventos, leves e urgentes, em todos os temas", () => {
-    expect(eventos.length).toBeGreaterThanOrEqual(24);
-    expect(new Set(eventos.map((e) => e.tipo))).toEqual(new Set(["leve", "urgente"]));
-    expect(eventos.filter((e) => e.tipo === "leve").length).toBeGreaterThanOrEqual(8);
-    expect(eventos.filter((e) => e.tipo === "urgente").length).toBeGreaterThanOrEqual(8);
-    expect(new Set(eventos.map((e) => e.tema))).toEqual(new Set(Object.keys(TEMAS_DOS_EVENTOS)));
-  });
-
-  it("tem eventos bons: uma opção que dá dinheiro ou bem-estar sem tirar nada além de energia", () => {
-    const boa = (o) => {
-      const r = resumoDaOpcao(o);
-      return (r.totalCentavos < 0 || r.bemEstar > 0) && r.totalCentavos <= 0 && r.saude >= 0 && r.bemEstar >= 0 && r.necessidades >= 0;
+  it("cada texto tem o tamanho mínimo e o máximo de TAMANHOS", () => {
+    const licao = (justificativa) => [{ dominante: "consertar", dominada: "esperar", licao: true, justificativa }];
+    const risco = (texto) => ({ chancePontosBase: 3000, emAteSemanas: 12, custoCentavos: 20000, escala: "imprevisto", diasDeTrabalho: 0, bemEstar: 0, texto });
+    const campos = {
+      titulo: [(t) => completo({ titulo: t }), '("geladeira_barulho").titulo:'],
+      texto: [(t) => completo({ texto: t }), '("geladeira_barulho").texto:'],
+      opcao: [(t) => comOpcao({ texto: t }), '("consertar").texto:'],
+      necessidade: [(t) => comOpcao({ necessidades: { comida: { fica: "igual", texto: t, solucao: comoSempre } } }), '("consertar").necessidades.comida.texto:'],
+      risco: [(t) => comOpcao({ risco: risco(t) }), '("consertar").risco.texto:'],
+      justificativa: [(t) => completo({ licoes: licao(t) }), '("geladeira_barulho").licoes[0].justificativa:'],
     };
-    expect(eventos.filter((e) => e.opcoes.some(boa)).length).toBeGreaterThanOrEqual(3);
-  });
-
-  it("cada dificuldade tem eventos para sortear e cada necessidade aparece", () => {
-    for (const dificuldade of Object.keys(DIFICULDADES)) expect(eventos.filter((e) => e.pesos[dificuldade] > 0).length).toBeGreaterThanOrEqual(20);
-    expect(new Set(eventos.flatMap((e) => e.afeta))).toEqual(new Set(Object.keys(NECESSIDADES)));
-  });
-
-  it("todo evento urgente tem uma opção que cabe no limite do cartão da apertada com a intensidade dela", () => {
-    const { limiteCartaoCentavos, eventos: { intensidadePontosBase } } = DIFICULDADES.apertada;
-    for (const evento of eventos.filter((e) => e.tipo === "urgente")) {
-      const menor = Math.min(...evento.opcoes.map((o) => custoComIntensidade(resumoDaOpcao(o).imediatoCentavos, intensidadePontosBase)));
-      expect([evento.id, menor <= limiteCartaoCentavos]).toEqual([evento.id, true]);
+    expect(Object.keys(campos).sort()).toEqual(Object.keys(TAMANHOS).sort());
+    for (const [nome, [montar, caminho]] of Object.entries(campos)) {
+      const [minimo, maximo] = TAMANHOS[nome];
+      aceita(validarEventos(montar("a".repeat(minimo)), BENS));
+      aceita(validarEventos(montar("a".repeat(maximo)), BENS));
+      recusa(validarEventos(montar("a".repeat(minimo - 1)), BENS), [caminho]);
+      recusa(validarEventos(montar("a".repeat(maximo + 1)), BENS), [caminho]);
     }
-  });
-
-  it("os custos que repetem o catálogo dos bens batem com ele", () => {
-    const evento = (id) => eventos.find((e) => e.id === id);
-    const agora = (eventoId, opcaoId) => evento(eventoId).opcoes.find((o) => o.id === opcaoId).agora.custoCentavos;
-    const servico = (id) => servicoDoBem(BENS, "carro", id).precoCentavos;
-    expect(agora("revisao_atrasada", "revisao_completa")).toBe(servico("revisao"));
-    expect(agora("pneu_furado", "pneu_novo")).toBe(servico("pneu"));
-    expect(agora("freio_chiando", "trocar_pastilhas")).toBe(servico("freio"));
-    expect(agora("geladeira_quebrou", "geladeira_nova")).toBe(precoDoNivel(BENS, "geladeira", 2));
-    expect(agora("maquina_parou", "consertar")).toBe(servicoDoBem(BENS, "maquina_de_lavar", "conserto").precoCentavos);
-  });
-});
-
-describe("o carro quebrou do protótipo (critério 5)", () => {
-  const carro = EVENTOS.valor?.eventos.find((e) => e.id === "carro_quebrou");
-
-  it("é urgente, depende de ter carro e afeta o trabalho", () => {
-    expect(carro).toMatchObject({ tipo: "urgente", tema: "carro", titulo: URGENTE.titulo, texto: URGENTE.texto, afeta: ["trabalho"], piora: null });
-    expect(carro.gatilho.bens).toEqual([{ bem: "carro", nivelMinimo: 1, nivelMaximo: 3 }]);
-    expect(carro.opcoes.map((o) => o.texto)).toEqual(URGENTE.escolhas.map((e) => e.texto));
-  });
-
-  it("tem as três opções do protótipo, com os preços do catálogo dos bens", () => {
-    const [mecanico, barato, onibus] = carro.opcoes;
-    const servico = (id) => servicoDoBem(BENS, "carro", id).precoCentavos;
-    expect(mecanico.agora.custoCentavos).toBe(servico("conserto"));
-    expect(mecanico.aoLongoDoTempo).toMatchObject({ custoCentavos: 4500, por: "semana", vezes: 1 });
-    expect(barato.agora.custoCentavos).toBe(servico("conserto_barato"));
-    expect(barato.aoLongoDoTempo).toMatchObject({ custoCentavos: 4500, por: "semana", vezes: 1 });
-    expect(barato.risco).toMatchObject({ custoCentavos: servico("conserto") });
-    expect(barato.risco.chancePontosBase).toBeGreaterThan(0);
-    expect(onibus.agora.custoCentavos).toBe(0);
-    expect(onibus.aoLongoDoTempo).toMatchObject({ custoCentavos: 18000, energia: -10, por: "mes", vezes: "ate_resolver" });
-    expect(onibus.deixaQuebrado).toBe(true);
-    expect(carro.opcoes.map((o) => resumoDaOpcao(o).imediatoCentavos)).toEqual(URGENTE.escolhas.map((e) => e.custo));
-  });
-
-  it("diz como fica o trabalho em cada opção, com o texto do protótipo sem o valor (os números ficam nos campos)", () => {
-    const semValor = (texto) => texto.replace(/\s*\(R\$ [\d.,]+\)/, "");
-    expect(carro.opcoes.map((o) => o.necessidades.trabalho.texto)).toEqual(URGENTE.escolhas.map((e) => semValor(e.trabalho)));
-    expect(carro.opcoes.map((o) => o.necessidades.trabalho.fica)).toEqual(["igual", "igual", "pior"]);
-  });
-});
-
-describe("leitura para o núcleo (critério 11)", () => {
-  it("entrega os catálogos validados e congelados", () => {
-    expect(catalogo.CATALOGO_DE_BENS).toEqual(BENS);
-    expect(catalogo.CATALOGO_DE_EVENTOS).toEqual(EVENTOS.valor);
-    expect(Object.isFrozen(catalogo.CATALOGO_DE_EVENTOS.eventos[0].opcoes[0])).toBe(true);
-    for (const nome of ["eventosPossiveis", "sortearEvento", "resumoDaOpcao", "custoComIntensidade", "precoDoNivel", "servicoDoBem", "dominancias"]) {
-      expect([nome, typeof catalogo[nome]]).toEqual([nome, "function"]);
-    }
-  });
-
-  it("eventosPossiveis segue o gatilho, o mês e o peso da dificuldade", () => {
-    const eventos = EVENTOS.valor.eventos;
-    const semCarro = eventosPossiveis(eventos, { dificuldade: "normal", bens: { geladeira: 1 }, mes: 1 });
-    expect(semCarro.some((e) => e.id === "carro_quebrou")).toBe(false);
-    const comCarro = eventosPossiveis(eventos, { dificuldade: "normal", bens: { carro: 1, geladeira: 1 }, mes: 1 });
-    expect(comCarro.some((e) => e.id === "carro_quebrou")).toBe(true);
-    for (const e of comCarro) expect(e.pesos.normal).toBeGreaterThan(0);
-    const geladeiraBoa = eventosPossiveis(eventos, { dificuldade: "normal", bens: { geladeira: 2 }, mes: 1 }).map((e) => e.id);
-    expect(geladeiraBoa).toContain("geladeira_quebrou");
-    expect(geladeiraBoa).not.toContain("geladeira_barulho");
-    const unico = eventoValido({ pesos: { tranquila: 0, normal: 1, apertada: 1 }, gatilho: { bens: [], mesMinimo: 3 } });
-    expect(eventosPossiveis([unico], { dificuldade: "tranquila", bens: {}, mes: 5 })).toEqual([]);
-    expect(eventosPossiveis([unico], { dificuldade: "normal", bens: {}, mes: 2 })).toEqual([]);
-    expect(eventosPossiveis([unico], { dificuldade: "normal", bens: {}, mes: 3 })).toEqual([unico]);
-    expect(() => eventosPossiveis(eventos, { dificuldade: "dificil", bens: {}, mes: 1 })).toThrow(RangeError);
-  });
-
-  it("sortearEvento: a mesma semente dá o mesmo evento, pelo peso, e null sem evento possível", () => {
-    const eventos = EVENTOS.valor.eventos;
-    const pedido = { dificuldade: "apertada", bens: { carro: 1, geladeira: 1 }, mes: 2 };
-    expect(sortearEvento(eventos, { ...pedido, semente: 7 })).toBe(sortearEvento(eventos, { ...pedido, semente: 7 }));
-    const sorteados = new Set(Array.from({ length: 300 }, (_, i) => sortearEvento(eventos, { ...pedido, semente: i }).id));
-    expect(sorteados.size).toBeGreaterThan(15);
-    const leve = eventoValido({ id: "a", pesos: { tranquila: 1, normal: 1, apertada: 1 }, gatilho: { bens: [], mesMinimo: 1 } });
-    const pesado = eventoValido({ id: "b", pesos: { tranquila: 9, normal: 9, apertada: 9 }, gatilho: { bens: [], mesMinimo: 1 } });
-    const contagem = Array.from({ length: 1000 }, (_, i) => sortearEvento([leve, pesado], { dificuldade: "normal", bens: {}, mes: 1, semente: i }).id).filter((id) => id === "b").length;
-    expect(contagem).toBeGreaterThan(820);
-    expect(contagem).toBeLessThan(970);
-    expect(sortearEvento([], { dificuldade: "normal", bens: {}, mes: 1, semente: 1 })).toBeNull();
-    expect(() => sortearEvento(eventos, { ...pedido, semente: 1.5 })).toThrow(TypeError);
-  });
-
-  it("custoComIntensidade aplica os pontos-base da dificuldade, para cima ao real, e não mexe em ganho", () => {
-    expect(custoComIntensidade(65000, 12500)).toBe(81300);
-    expect(custoComIntensidade(65000, 7500)).toBe(48800);
-    expect(custoComIntensidade(65000, 10000)).toBe(65000);
-    expect(custoComIntensidade(10100, 12500)).toBe(12700);
-    expect(custoComIntensidade(-24000, 12500)).toBe(-24000);
-    expect(custoComIntensidade(0, 12500)).toBe(0);
   });
 });

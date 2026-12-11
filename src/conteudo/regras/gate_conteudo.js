@@ -7,7 +7,8 @@
 import { procurarDadosPessoais } from "./dados_pessoais.js";
 import { procurarMarcas } from "./marcas_barradas.js";
 import { validarBens } from "./bens.js";
-import { dominancias, validarEventos } from "./eventos.js";
+import { validarEventos } from "./eventos.js";
+import { dominanciasDoEvento } from "./resumo_dos_eventos.js";
 import { validarPrecos } from "./precos.js";
 import { CAMPOS_DO_PRODUTO, caminhoDoProduto, validarProdutos } from "./produtos.js";
 import { validarTextos } from "./textos.js";
@@ -191,21 +192,32 @@ function textosDoEvento(evento, onde) {
     if (typeof opcao?.texto === "string") textos.push([`${daOpcao}.texto`, opcao.texto, true]);
     if (typeof opcao?.risco?.texto === "string") textos.push([`${daOpcao}.risco.texto`, opcao.risco.texto, true]);
     if (typeof opcao?.origem?.descricao === "string") textos.push([`${daOpcao}.origem.descricao`, opcao.origem.descricao, false]);
-    const necessidades = opcao?.necessidades !== null && typeof opcao?.necessidades === "object" ? opcao.necessidades : {};
-    for (const [necessidade, como] of Object.entries(necessidades)) {
-      if (typeof como?.texto === "string") textos.push([`${daOpcao}.necessidades.${necessidade}.texto`, como.texto, true]);
-    }
+    textos.push(...textosDasNecessidades(opcao?.necessidades, `${daOpcao}.necessidades`));
+  });
+  textos.push(...textosDasNecessidades(evento?.seIgnorado?.necessidades, `${onde}.seIgnorado.necessidades`));
+  (Array.isArray(evento?.licoes) ? evento.licoes : []).forEach((licao, i) => {
+    if (typeof licao?.justificativa === "string") textos.push([`${onde}.licoes[${i}].justificativa`, licao.justificativa, false]);
   });
   return textos;
 }
+
+function textosDasNecessidades(necessidades, onde) {
+  const lista = necessidades !== null && typeof necessidades === "object" ? necessidades : {};
+  return Object.entries(lista).flatMap(([necessidade, como]) => (typeof como?.texto === "string" ? [[`${onde}.${necessidade}.texto`, como.texto, true]] : []));
+}
+
+/** Dificuldade em que o gate exige zero opções dominantes: a padrão, onde a maioria joga. */
+export const DIFICULDADE_DO_GATE = "normal";
 
 /**
  * Gate de conteúdo dos eventos: formato, opção que não diz como fica uma
  * necessidade afetada e custo sem origem (pela validação, contra o catálogo dos
  * bens validado), marca (lista geral) e dado pessoal em todo texto, tom de
- * sermão nos textos que o jogador lê e opção dominante (melhor ou igual em
- * todos os eixos do resumo de 6 meses e estritamente melhor em um). Devolve a
- * lista de mensagens; vazia quando está tudo certo.
+ * sermão nos textos que o jogador lê e opção dominante na dificuldade normal
+ * (melhor ou igual em todos os eixos do resumo de 6 meses, cada necessidade
+ * uma por uma, e estritamente melhor em um; no leve, com a opção de ignorar;
+ * os pares marcados como lição não contam). Devolve a lista de mensagens;
+ * vazia quando está tudo certo.
  */
 export function verificarEventos(dados, bens) {
   const validacao = validarEventos(dados, bens);
@@ -221,11 +233,12 @@ export function verificarEventos(dados, bens) {
     }
   });
   if (validacao.ok) {
-    validacao.valor.eventos.forEach((evento, indice) => {
+    const validados = validacao.valor.eventos;
+    validados.forEach((evento, indice) => {
       const onde = caminhoDoProduto("eventos.eventos", indice, evento);
-      for (const { dominante, dominada, eixos } of dominancias(evento)) {
+      for (const { dominante, dominada, eixos } of dominanciasDoEvento(evento, validados, { dificuldade: DIFICULDADE_DO_GATE }).contam) {
         problemas.push(
-          `${onde}.opcoes: a opção ${JSON.stringify(dominante)} domina ${JSON.stringify(dominada)} (melhor em ${eixos.join(", ")} e igual ou melhor no resto, em 6 meses); a que custa menos precisa cobrar em outra necessidade ou no tempo.`,
+          `${onde}.opcoes: a opção ${JSON.stringify(dominante)} domina ${JSON.stringify(dominada)} na dificuldade ${DIFICULDADE_DO_GATE} (melhor em ${eixos.join(", ")} e igual ou melhor no resto, em 6 meses); a que custa menos precisa cobrar em outra necessidade ou no tempo, ou o par é a lição do evento (licoes, com a justificativa).`,
         );
       }
     });
