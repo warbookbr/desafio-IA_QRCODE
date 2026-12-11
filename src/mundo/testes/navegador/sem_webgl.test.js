@@ -6,7 +6,7 @@ import { abrir, foraDaJanela, SEM_WEBGL, semRolagem, subir } from "./servidor.js
 let ambiente;
 
 beforeAll(async () => {
-  ambiente = await subir({ argumentos: SEM_WEBGL });
+  ambiente = await subir({ argumentos: SEM_WEBGL, modo: "production" });
 }, 180_000);
 
 afterAll(async () => {
@@ -21,6 +21,8 @@ describe("mundo sem WebGL", { timeout: 90_000 }, () => {
     const { pagina, erros, fechar } = await abrir(ambiente, largura, altura);
     expect(await pagina.evaluate(() => document.documentElement.dataset.estado)).toBe("sem-webgl");
     expect(await pagina.locator("canvas").count()).toBe(0);
+    // Build de produção: o gancho dos testes (window.__mundo) não vai junto.
+    expect(await pagina.evaluate(() => "__mundo" in window)).toBe(false);
     await expect(pagina.locator("#aviso").isVisible()).resolves.toBe(true);
     expect(await pagina.locator("#aviso").textContent()).toContain("WebGL");
     await expect(pagina.locator(".planta").isVisible()).resolves.toBe(true);

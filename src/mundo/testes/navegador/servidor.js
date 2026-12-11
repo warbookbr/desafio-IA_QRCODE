@@ -13,10 +13,14 @@ const CHROMIUM_LOCAL = "/opt/pw-browsers/chromium";
 const executablePath = process.env.CHROMIUM_CAMINHO ?? (existsSync(CHROMIUM_LOCAL) ? CHROMIUM_LOCAL : undefined);
 export const SEM_WEBGL = ["--disable-webgl", "--disable-webgl2", "--disable-3d-apis"];
 
-/** Sobe o build e o navegador; devolve { url, navegador, fechar }. */
-export async function subir({ argumentos = [] } = {}) {
+/**
+ * Sobe o build e o navegador; devolve { url, navegador, fechar }. O modo
+ * "teste" (padrão) liga o gancho de leitura window.__mundo; "production" é o
+ * build publicado, sem ele.
+ */
+export async function subir({ argumentos = [], modo = "teste" } = {}) {
   const pasta = mkdtempSync(join(tmpdir(), "mundo-"));
-  await build({ root: RAIZ, logLevel: "silent", build: { outDir: pasta, emptyOutDir: true } });
+  await build({ root: RAIZ, mode: modo, logLevel: "silent", build: { outDir: pasta, emptyOutDir: true } });
   const servidor = await preview({
     configFile: false,
     root: RAIZ,

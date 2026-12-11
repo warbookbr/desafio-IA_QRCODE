@@ -265,8 +265,9 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
   addEventListener("resize", posicionarTudo);
 
   atualizar(null);
-  // Gancho de leitura para os testes de navegador (não muda nada).
-  window.__mundo = {
+  // Gancho de leitura para os testes de navegador (não muda nada): só fora do
+  // build de produção (npm run dev, ou o build em modo "teste" dos testes).
+  if (import.meta.env.MODE !== "production") window.__mundo = {
     estado: () => estado,
     camera: () => mundo?.obterCamera() ?? null,
     projetar: (ponto) => mundo?.projetar(ponto) ?? null,
