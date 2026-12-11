@@ -93,6 +93,8 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
   const salvo = save.ler();
   let estado = tela.criarEstadoInicial(salvo.partida, { avisoDoSave: salvo.aviso });
   let voltarFoco = null;
+  // O enquadramento do começo da partida espera um quadro (para os testes saberem quando a câmera assentou).
+  let reenquadrarPendente = false;
   /** Aplica uma ação; devolve true se o estado mudou. */
   const despachar = (acao, ...args) => {
     const novo = acao(estado, ...args);
@@ -103,7 +105,13 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     if (estado.urgente && !anterior.urgente) voltarFoco = null;
     if (estado.partida !== anterior.partida) save.gravar(estado.partida);
     // A partida começou: a barra ganhou a régua da meta e o enquadramento mede de novo.
-    if (anterior.partida === null && estado.partida) requestAnimationFrame(() => mundo?.reenquadrar());
+    if (anterior.partida === null && estado.partida) {
+      reenquadrarPendente = true;
+      requestAnimationFrame(() => {
+        reenquadrarPendente = false;
+        mundo?.reenquadrar();
+      });
+    }
     atualizar(anterior);
     return true;
   };
@@ -331,6 +339,8 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     /** Começa a partida na normal com a semente dada (sai da tela inicial). */
     comecar: (semente = 1) => despachar(tela.comecarPartida, { semente }),
     camera: () => mundo?.obterCamera() ?? null,
+    /** A câmera ainda vai ser reenquadrada pelo começo da partida. */
+    enquadrando: () => reenquadrarPendente,
     // Põe a câmera num ponto dado (capturas lado a lado com as pranchas do Modelar).
     definirCamera: (alvo, distancia) => mundo?.definirCamera({ ...mundo.obterCamera(), alvo, distancia, velocidade: [0, 0] }),
     projetar: (ponto) => mundo?.projetar(ponto) ?? null,

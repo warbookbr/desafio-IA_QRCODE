@@ -81,7 +81,8 @@ export async function abrir(ambiente, largura, altura, { antes, comecar = true, 
     await normal.waitFor({ state: "hidden" });
     // O teste começa sem foco em nada, como a página recém-aberta, com a câmera parada.
     await pagina.evaluate(() => document.activeElement?.blur());
-    await pagina.waitForFunction(() => (window.__mundo?.camera()?.velocidade ?? [0, 0]).every((v) => v === 0));
+    // O começo da partida reenquadra a câmera no quadro seguinte: espera esse enquadramento antes de medir.
+    await pagina.waitForFunction(() => !window.__mundo?.enquadrando?.() && (window.__mundo?.camera()?.velocidade ?? [0, 0]).every((v) => v === 0));
     if (rancho) {
       await fazerRancho(pagina);
       await pagina.waitForFunction(() => !window.__mundo.estado().aviso, null, { timeout: 10_000 }).catch(() => {});
