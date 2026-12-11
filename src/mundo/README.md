@@ -21,7 +21,7 @@ A 2a foi dividida ([plano da 2a.1](../../docs/frentes/planos/2026-12-11_etapa-2a
 | `ROADMAP.md` | Aponta para o roadmap da frente em `docs/frentes/` |
 | `planos/` | Planos das etapas; os concluídos em `planos/concluidos/` |
 | `dados/cena-referencia.json` | Cópia da cena de referência do Modelar (commit `18aa62c`): posição, giro e tamanho de cada peça, inclusive portas, janelas e móveis nas âncoras da casa, e os lotes do terreno n1 a n3 e da ala (única fonte das medidas) |
-| `dados/precos-dos-bens.json` | Cópia enxuta de `src/conteudo/dados/bens.json` (nome e preço de cada nível, sem as origens), para o bundle; conferida por `testes/roteiro.test.js` |
+| `dados/precos-dos-bens.json` | Cópia enxuta de `src/conteudo/dados/bens.json` (só os bens que o mundo usa, com o nome e o preço de cada nível, sem as origens), para o bundle; conferida por `testes/roteiro.test.js` |
 | `dados/modelos.json` | Lista dos GLB de `public/modelos/` que o jogo pode pedir, no código (o manifesto, de 56 KB, não é baixado); gerada por `node tools/verificar_modelos.mjs --gerar-lista` e conferida pelo `verificar:modelos` |
 | `dados/casa-interior.json` | Cores por nível da parede interna e do piso, e as peças que somem com a fachada |
 | `regras/encaixes.js` | Encaixes do mundo (um por item da cena, com id estável entre terrenos: `carro`, `casa`, `garagem`, `placa-a-venda`), terrenos n1 a n3 com ou sem a ala (no lugar da tampa do vão), sem grama na pegada da casa, da ala ou da garagem, o terreno atual, a escolha do GLB por nível (`<peça>-n<nível>.glb`, depois `<peça>.glb`) e as peças do pior caso da cena |

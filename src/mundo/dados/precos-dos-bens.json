@@ -1,427 +1,170 @@
 {
-  "carro": [
-    {
-      "nivel": 1,
-      "nome": "Carro popular antigo",
-      "precoCentavos": 1600000
-    },
-    {
-      "nivel": 2,
-      "nome": "Carro popular seminovo",
-      "precoCentavos": 2200000
-    },
-    {
-      "nivel": 3,
-      "nome": "Carro popular quase novo",
-      "precoCentavos": 2400000
-    }
+ "cortador_de_grama": [
+  [
+   "Cortador elétrico simples",
+   45000
   ],
-  "cortador_de_grama": [
-    {
-      "nivel": 1,
-      "nome": "Cortador elétrico simples",
-      "precoCentavos": 45000
-    },
-    {
-      "nivel": 2,
-      "nome": "Cortador elétrico com coletor",
-      "precoCentavos": 90000
-    },
-    {
-      "nivel": 3,
-      "nome": "Cortador a gasolina",
-      "precoCentavos": 180000
-    }
+  [
+   "Cortador elétrico com coletor",
+   90000
   ],
-  "maquina_de_lavar": [
-    {
-      "nivel": 1,
-      "nome": "Tanquinho",
-      "precoCentavos": 60000
-    },
-    {
-      "nivel": 2,
-      "nome": "Máquina automática",
-      "precoCentavos": 210000
-    },
-    {
-      "nivel": 3,
-      "nome": "Lava e seca",
-      "precoCentavos": 380000
-    }
-  ],
-  "terreno": [
-    {
-      "nivel": 1,
-      "nome": "Terreno de 12 × 14 m",
-      "precoCentavos": 0
-    },
-    {
-      "nivel": 2,
-      "nome": "Expansão para o lado (20 × 14 m)",
-      "precoCentavos": 1800000
-    },
-    {
-      "nivel": 3,
-      "nome": "Expansão para trás (20 × 22 m)",
-      "precoCentavos": 2500000
-    }
-  ],
-  "garagem": [
-    {
-      "nivel": 1,
-      "nome": "Garagem coberta",
-      "precoCentavos": 600000
-    },
-    {
-      "nivel": 2,
-      "nome": "Garagem fechada",
-      "precoCentavos": 500000
-    },
-    {
-      "nivel": 3,
-      "nome": "Garagem acabada",
-      "precoCentavos": 450000
-    }
-  ],
-  "arvore": [
-    {
-      "nivel": 1,
-      "nome": "Árvore jovem",
-      "precoCentavos": 0
-    },
-    {
-      "nivel": 2,
-      "nome": "Árvore crescida",
-      "precoCentavos": 0
-    },
-    {
-      "nivel": 3,
-      "nome": "Árvore com canteiro e banco",
-      "precoCentavos": 120000
-    }
-  ],
-  "horta": [
-    {
-      "nivel": 1,
-      "nome": "Canteiros (4 × 3 m)",
-      "precoCentavos": 60000
-    },
-    {
-      "nivel": 2,
-      "nome": "Horta com tela de sombreamento (5 × 3,5 m)",
-      "precoCentavos": 130000
-    },
-    {
-      "nivel": 3,
-      "nome": "Estufa (8 × 5 m)",
-      "precoCentavos": 450000
-    }
-  ],
-  "ala_quarto_e_sala": [
-    {
-      "nivel": 1,
-      "nome": "Ala no tijolo",
-      "precoCentavos": 3600000
-    },
-    {
-      "nivel": 2,
-      "nome": "Ala com acabamento",
-      "precoCentavos": 1200000
-    },
-    {
-      "nivel": 3,
-      "nome": "Ala completa",
-      "precoCentavos": 900000
-    }
-  ],
-  "banheiro": [
-    {
-      "nivel": 1,
-      "nome": "Banheiro antigo",
-      "precoCentavos": 0
-    },
-    {
-      "nivel": 2,
-      "nome": "Banheiro novo com box simples",
-      "precoCentavos": 180000
-    },
-    {
-      "nivel": 3,
-      "nome": "Banheiro com box de vidro",
-      "precoCentavos": 350000
-    }
-  ],
-  "cozinha": [
-    {
-      "nivel": 1,
-      "nome": "Pia e armário velhos",
-      "precoCentavos": 0
-    },
-    {
-      "nivel": 2,
-      "nome": "Cozinha com armário de gavetas",
-      "precoCentavos": 220000
-    },
-    {
-      "nivel": 3,
-      "nome": "Cozinha planejada simples",
-      "precoCentavos": 600000
-    }
-  ],
-  "tv": [
-    {
-      "nivel": 1,
-      "nome": "TV usada de 32 polegadas",
-      "precoCentavos": 50000
-    },
-    {
-      "nivel": 2,
-      "nome": "TV de 43 polegadas",
-      "precoCentavos": 200000
-    },
-    {
-      "nivel": 3,
-      "nome": "TV de 55 polegadas",
-      "precoCentavos": 320000
-    }
-  ],
-  "sofa": [
-    {
-      "nivel": 1,
-      "nome": "Sofá usado",
-      "precoCentavos": 40000
-    },
-    {
-      "nivel": 2,
-      "nome": "Sofá de três lugares",
-      "precoCentavos": 150000
-    },
-    {
-      "nivel": 3,
-      "nome": "Sofá retrátil",
-      "precoCentavos": 280000
-    }
-  ],
-  "geladeira": [
-    {
-      "nivel": 1,
-      "nome": "Geladeira velha de uma porta",
-      "precoCentavos": 80000
-    },
-    {
-      "nivel": 2,
-      "nome": "Geladeira frost-free nova",
-      "precoCentavos": 249900
-    },
-    {
-      "nivel": 3,
-      "nome": "Geladeira grande inverter",
-      "precoCentavos": 420000
-    }
-  ],
-  "micro_ondas": [
-    {
-      "nivel": 1,
-      "nome": "Micro-ondas",
-      "precoCentavos": 30000
-    },
-    {
-      "nivel": 2,
-      "nome": "Micro-ondas",
-      "precoCentavos": 30000
-    },
-    {
-      "nivel": 3,
-      "nome": "Micro-ondas",
-      "precoCentavos": 30000
-    }
-  ],
-  "fogao": [
-    {
-      "nivel": 1,
-      "nome": "Fogão usado",
-      "precoCentavos": 30000
-    },
-    {
-      "nivel": 2,
-      "nome": "Fogão de 4 bocas com forno",
-      "precoCentavos": 89900
-    },
-    {
-      "nivel": 3,
-      "nome": "Fogão de 5 bocas",
-      "precoCentavos": 180000
-    }
-  ],
-  "cama": [
-    {
-      "nivel": 1,
-      "nome": "Cama velha",
-      "precoCentavos": 35000
-    },
-    {
-      "nivel": 2,
-      "nome": "Colchão de casal novo",
-      "precoCentavos": 85000
-    },
-    {
-      "nivel": 3,
-      "nome": "Cama box com colchão de molas",
-      "precoCentavos": 220000
-    }
-  ],
-  "mesa": [
-    {
-      "nivel": 1,
-      "nome": "Mesa usada com duas cadeiras",
-      "precoCentavos": 20000
-    },
-    {
-      "nivel": 2,
-      "nome": "Mesa com 4 cadeiras",
-      "precoCentavos": 65000
-    },
-    {
-      "nivel": 3,
-      "nome": "Mesa de madeira com 6 cadeiras",
-      "precoCentavos": 180000
-    }
-  ],
-  "janelas": [
-    {
-      "nivel": 1,
-      "nome": "Janela de ferro antiga",
-      "precoCentavos": 0
-    },
-    {
-      "nivel": 2,
-      "nome": "Janela de alumínio",
-      "precoCentavos": 70000
-    },
-    {
-      "nivel": 3,
-      "nome": "Janela com vidro temperado e persiana",
-      "precoCentavos": 140000
-    }
-  ],
-  "portas": [
-    {
-      "nivel": 1,
-      "nome": "Porta velha",
-      "precoCentavos": 0
-    },
-    {
-      "nivel": 2,
-      "nome": "Porta de madeira nova",
-      "precoCentavos": 50000
-    },
-    {
-      "nivel": 3,
-      "nome": "Porta maciça",
-      "precoCentavos": 120000
-    }
-  ],
-  "cerca": [
-    {
-      "nivel": 1,
-      "nome": "Cerca de tábuas tortas",
-      "precoCentavos": 0
-    },
-    {
-      "nivel": 2,
-      "nome": "Cerca reta e pintada",
-      "precoCentavos": 6000
-    },
-    {
-      "nivel": 3,
-      "nome": "Cerca de acabamento fino",
-      "precoCentavos": 12000
-    }
-  ],
-  "portao": [
-    {
-      "nivel": 1,
-      "nome": "Portão de madeira gasto",
-      "precoCentavos": 0
-    },
-    {
-      "nivel": 2,
-      "nome": "Portão de ferro pintado",
-      "precoCentavos": 120000
-    },
-    {
-      "nivel": 3,
-      "nome": "Portão de alumínio",
-      "precoCentavos": 250000
-    }
-  ],
-  "portao_do_carro": [
-    {
-      "nivel": 1,
-      "nome": "Portão de carro de tela",
-      "precoCentavos": 0
-    },
-    {
-      "nivel": 2,
-      "nome": "Portão de carro de ferro",
-      "precoCentavos": 220000
-    },
-    {
-      "nivel": 3,
-      "nome": "Portão de carro automático",
-      "precoCentavos": 420000
-    }
-  ],
-  "caminho": [
-    {
-      "nivel": 1,
-      "nome": "Caminho de terra",
-      "precoCentavos": 0
-    },
-    {
-      "nivel": 2,
-      "nome": "Caminho de cimento",
-      "precoCentavos": 60000
-    },
-    {
-      "nivel": 3,
-      "nome": "Caminho de pedra",
-      "precoCentavos": 150000
-    }
-  ],
-  "paredes_e_piso": [
-    {
-      "nivel": 1,
-      "nome": "Paredes descascadas e chão de cimento",
-      "precoCentavos": 0
-    },
-    {
-      "nivel": 2,
-      "nome": "Reboco, pintura e piso cerâmico",
-      "precoCentavos": 900000
-    },
-    {
-      "nivel": 3,
-      "nome": "Massa corrida e porcelanato",
-      "precoCentavos": 1500000
-    }
-  ],
-  "casa": [
-    {
-      "nivel": 1,
-      "nome": "Casa simples",
-      "precoCentavos": 0
-    },
-    {
-      "nivel": 2,
-      "nome": "Casa reformada",
-      "precoCentavos": 2000000
-    },
-    {
-      "nivel": 3,
-      "nome": "Casa caprichada",
-      "precoCentavos": 3500000
-    }
+  [
+   "Cortador a gasolina",
+   180000
   ]
+ ],
+ "maquina_de_lavar": [
+  [
+   "Tanquinho",
+   60000
+  ],
+  [
+   "Máquina automática",
+   210000
+  ],
+  [
+   "Lava e seca",
+   380000
+  ]
+ ],
+ "sofa": [
+  [
+   "Sofá usado",
+   40000
+  ],
+  [
+   "Sofá de três lugares",
+   150000
+  ],
+  [
+   "Sofá retrátil",
+   280000
+  ]
+ ],
+ "geladeira": [
+  [
+   "Geladeira velha de uma porta",
+   80000
+  ],
+  [
+   "Geladeira frost-free nova",
+   249900
+  ],
+  [
+   "Geladeira grande inverter",
+   420000
+  ]
+ ],
+ "fogao": [
+  [
+   "Fogão usado",
+   30000
+  ],
+  [
+   "Fogão de 4 bocas com forno",
+   89900
+  ],
+  [
+   "Fogão de 5 bocas",
+   180000
+  ]
+ ],
+ "cama": [
+  [
+   "Cama velha",
+   35000
+  ],
+  [
+   "Colchão de casal novo",
+   85000
+  ],
+  [
+   "Cama box com colchão de molas",
+   220000
+  ]
+ ],
+ "mesa": [
+  [
+   "Mesa usada com duas cadeiras",
+   20000
+  ],
+  [
+   "Mesa com 4 cadeiras",
+   65000
+  ],
+  [
+   "Mesa de madeira com 6 cadeiras",
+   180000
+  ]
+ ],
+ "janelas": [
+  [
+   "Janela de ferro antiga",
+   0
+  ],
+  [
+   "Janela de alumínio",
+   70000
+  ],
+  [
+   "Janela com vidro temperado e persiana",
+   140000
+  ]
+ ],
+ "portas": [
+  [
+   "Porta velha",
+   0
+  ],
+  [
+   "Porta de madeira nova",
+   50000
+  ],
+  [
+   "Porta maciça",
+   120000
+  ]
+ ],
+ "cerca": [
+  [
+   "Cerca de tábuas tortas",
+   0
+  ],
+  [
+   "Cerca reta e pintada",
+   6000
+  ],
+  [
+   "Cerca de acabamento fino",
+   12000
+  ]
+ ],
+ "caminho": [
+  [
+   "Caminho de terra",
+   0
+  ],
+  [
+   "Caminho de cimento",
+   60000
+  ],
+  [
+   "Caminho de pedra",
+   150000
+  ]
+ ],
+ "paredes_e_piso": [
+  [
+   "Paredes descascadas e chão de cimento",
+   0
+  ],
+  [
+   "Reboco, pintura e piso cerâmico",
+   900000
+  ],
+  [
+   "Massa corrida e porcelanato",
+   1500000
+  ]
+ ]
 }

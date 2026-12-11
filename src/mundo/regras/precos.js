@@ -8,7 +8,8 @@
 // inteiro); na cerca (preço por metro), cada módulo conta como um metro. Puro.
 import precos from "../dados/precos-dos-bens.json" with { type: "json" };
 
-const BENS = new Map(Object.entries(precos).map(([id, niveis]) => [id, { niveis }]));
+// Formato enxuto: { id: [[nome, precoCentavos] do nível 1, do 2 e do 3] }.
+const BENS = new Map(Object.entries(precos).map(([id, niveis]) => [id, { niveis: niveis.map(([nome, precoCentavos], i) => ({ nivel: i + 1, nome, precoCentavos })) }]));
 
 /** Objeto do mundo → { bem, metade }: o preço do alvo é o do bem, ou uma das metades dele. */
 const BEM_DO_OBJETO = Object.freeze({

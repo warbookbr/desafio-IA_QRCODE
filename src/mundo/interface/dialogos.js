@@ -84,7 +84,7 @@ export function montarDialogos(raiz, { aoComecar, aoEscolherUrgente, aoFecharRes
     el("p", { id: "recomeco-texto", class: "dialogo-texto", texto: "A partida salva neste navegador será apagada." }),
     el(
       "div",
-      { class: "oferta-botoes" },
+      { class: "dialogo-dois-botoes" },
       el("button", { type: "button", class: "botao botao-secundario", texto: "Continuar jogando", onclick: aoCancelarRecomeco }),
       el("button", { type: "button", class: "botao botao-primario", texto: "Recomeçar", onclick: aoConfirmarRecomeco }),
     ),

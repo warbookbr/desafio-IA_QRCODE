@@ -59,7 +59,7 @@ describe("mundo sem WebGL", { timeout: 90_000 }, () => {
   });
 
   it("a lista da planta diz o nível de cada objeto melhorável e muda ao melhorar", async () => {
-    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
     const cerca = pagina.locator('.planta-botao[data-objeto="cerca"]');
     expect(await cerca.getAttribute("aria-label")).toBe("Cerca, nível 1 de 3");
     expect(await cerca.textContent()).toContain("nível 1");

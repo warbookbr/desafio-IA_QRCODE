@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { criarGlb } from "../../../compartilhado/visual/testes/glb_minimo.js";
 import { encaixePorId } from "../../regras/encaixes.js";
 import { contraste } from "../../regras/paleta.js";
-import { abrir, alvosPequenos, FALHA_NO_RENDERIZADOR, foraDaJanela, semAnimacao, semRolagem, SO_WEBGL1, subir } from "./servidor.js";
+import { abrir, alvosPequenos, fazerRancho, FALHA_NO_RENDERIZADOR, foraDaJanela, semAnimacao, semRolagem, SO_WEBGL1, subir } from "./servidor.js";
 
 let ambiente;
 
@@ -182,7 +182,7 @@ describe("mundo na página", { timeout: 90_000 }, () => {
   });
 
   it("cerca: o balão mostra o nível, \"Melhorar este\" e \"Melhorar o conjunto\", que diz quanto falta", async () => {
-    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
     await abrirObjeto(pagina, "cerca");
     await expect(pagina.getByText(/Nível 1 de 3/).isVisible()).resolves.toBe(true);
     const compras = pagina.locator(".balao").getByRole("button", { name: /^Melhorar/ });
@@ -222,20 +222,21 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await fechar();
   });
 
-  it("balão: melhorar desconta o dinheiro na barra, o nível 3 não tem botão e o desligado diz quanto falta, legível", async () => {
-    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+  it("balão: melhorar desconta o dinheiro na barra e o desligado diz quanto falta, legível", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
     const dinheiro = () => pagina.locator(".medidor-dinheiro .medidor-valor").textContent();
-    // Mês 1 da normal: R$ 3.000 de salário menos R$ 1.595 de contas; preços de bens.json.
-    expect(await dinheiro()).toBe("R$ 1.405");
-    await abrirObjeto(pagina, "fogao");
+    // Mês 1 da normal: R$ 3.000 de salário menos R$ 1.595 de contas e R$ 1.045 do rancho; preços de bens.json.
+    expect(await dinheiro()).toBe("R$ 360");
+    await abrirObjeto(pagina, "cerca");
     await expect(pagina.getByText(/Nível 1 de 3/).isVisible()).resolves.toBe(true);
-    await pagina.getByRole("button", { name: /^Melhorar este \(R\$ 899\)/ }).click();
-    expect(await dinheiro()).toBe("R$ 506");
-    await expect(pagina.getByText(/Nível 2 de 3/).isVisible()).resolves.toBe(true);
-    // O nível 3 custa mais do que sobrou: o botão fica desligado e diz quanto falta.
+    await pagina.getByRole("button", { name: /^Melhorar este \(R\$ 60\)/ }).click();
+    expect(await dinheiro()).toBe("R$ 300");
+    await pagina.keyboard.press("Escape");
+    // O fogão novo custa mais do que sobrou: o botão fica desligado e diz quanto falta.
+    await abrirObjeto(pagina, "fogao");
     const desligado = pagina.locator(".balao").getByRole("button", { name: /^Melhorar este/ });
     await expect(desligado.isDisabled()).resolves.toBe(true);
-    expect(await desligado.textContent()).toContain("Faltam R$ 1.294");
+    expect(await desligado.textContent()).toContain("Faltam R$ 599");
     const cores = await desligado.evaluate((b) => {
       const rgb = (texto) => "#" + texto.match(/\d+/g).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
       const detalhe = b.querySelector(".botao-detalhe");
@@ -248,7 +249,7 @@ describe("mundo na página", { timeout: 90_000 }, () => {
   });
 
   it("cerca: \"Melhorar este\" melhora só o módulo tocado", async () => {
-    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
     await abrirObjeto(pagina, "cerca");
     await pagina.getByRole("button", { name: /Melhorar este/ }).click();
     const niveis = await pagina.evaluate(() => window.__mundo.estado().niveis);
@@ -428,7 +429,7 @@ describe("quando o 3D não dá", { timeout: 90_000 }, () => {
   });
 
   it("se o contexto do WebGL se perde no meio do jogo, cai na planta com o mesmo estado", async () => {
-    const { pagina, erros, fechar } = await abrir(ambiente, 1280, 720);
+    const { pagina, erros, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
     await abrirObjeto(pagina, "cerca");
     await pagina.getByRole("button", { name: /Melhorar este/ }).click();
     const dinheiro = await pagina.evaluate(() => window.__mundo.estado().medidores.dinheiro);
@@ -535,6 +536,7 @@ describe("GLB do Modelar no mundo", { timeout: 90_000 }, () => {
     await p.goto(ambiente.url);
     await p.waitForSelector('html[data-estado="pronta"]');
     await p.locator('[data-dificuldade="normal"]').click();
+    await fazerRancho(p);
     const modulo = "cerca-frente-m1p5";
     await p.waitForFunction((id) => window.__mundo.fonte(id) === "cerca-n1.glb", modulo);
     // Sem o arquivo (404 em HTML), a geladeira fica com a forma simples, sem erro.
@@ -553,7 +555,7 @@ describe("GLB do Modelar no mundo", { timeout: 90_000 }, () => {
   });
 
   it("depois de melhorar um módulo da cerca, o anel continua nele", async () => {
-    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
     expect(await tocarNoEncaixe(pagina, "cerca-direita-x2-m3p5", { objeto: "cerca", alvo: "cerca-direita-x2-m3p5" })).not.toBe(null);
     expect(await pagina.evaluate(() => window.__mundo.estado().balao)).toEqual({ objeto: "cerca", alvo: "cerca-direita-x2-m3p5" });
     const { pos } = encaixePorId("cerca-direita-x2-m3p5");

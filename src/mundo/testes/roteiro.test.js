@@ -86,8 +86,10 @@ describe("roteiro provisório do ano 1", () => {
 describe("preços da casa", () => {
   it("a cópia enxuta (dados/precos-dos-bens.json) é igual a bens.json", async () => {
     const { default: copia } = await import("../dados/precos-dos-bens.json");
-    const doCatalogo = Object.fromEntries(catalogo.bens.map((b) => [b.id, b.niveis.map(({ nivel, nome, precoCentavos }) => ({ nivel, nome, precoCentavos }))]));
-    // Para refazer: gere o JSON com { id: [{ nivel, nome, precoCentavos }] } de cada bem de bens.json.
+    // Só os bens que o mundo usa (o peso do pacote sem 3D tem limite). Para refazer: gere o JSON com
+    // { id: [[nome, precoCentavos], ...] } (nível 1, 2 e 3) de cada um destes bens de bens.json.
+    const usados = ["cama", "caminho", "cerca", "cortador_de_grama", "fogao", "geladeira", "janelas", "maquina_de_lavar", "mesa", "paredes_e_piso", "portas", "sofa", "temperos_na_janela"];
+    const doCatalogo = Object.fromEntries(catalogo.bens.filter((b) => usados.includes(b.id)).map((b) => [b.id, b.niveis.map(({ nome, precoCentavos }) => [nome, precoCentavos])]));
     expect(copia).toEqual(doCatalogo);
   });
 

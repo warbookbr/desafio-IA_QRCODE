@@ -47,7 +47,18 @@ export async function subir({ argumentos = [], modo = "teste" } = {}) {
  * pronto. Com `comecar` (padrão), sai da tela inicial pela dificuldade normal,
  * como o jogador, e o teste começa na semana 1 do mês 1.
  */
-export async function abrir(ambiente, largura, altura, { antes, comecar = true, ...extra } = {}) {
+/** Faz o rancho do mês pela tela (deixa a oferta, o primeiro prato nas quatro semanas e paga): cofrinho e melhoria só valem depois dele. */
+export async function fazerRancho(pagina) {
+  await pagina.locator("button.botao-avancar").click();
+  await pagina.locator(".dialogo-rancho").waitFor();
+  const deixar = pagina.locator(".dialogo-rancho .oferta-botoes .botao-secundario");
+  if (await deixar.isVisible()) await deixar.click();
+  for (let semana = 1; semana <= 4; semana++) await pagina.locator(".dialogo-rancho .prato").first().click();
+  await pagina.locator(".dialogo-rancho .botao-pagar").click();
+  await pagina.locator(".dialogo-rancho").waitFor({ state: "hidden" });
+}
+
+export async function abrir(ambiente, largura, altura, { antes, comecar = true, rancho = false, ...extra } = {}) {
   const contexto = await ambiente.navegador.newContext({ viewport: { width: largura, height: altura }, ...extra });
   if (antes) await contexto.addInitScript(antes);
   const pagina = await contexto.newPage();
@@ -71,6 +82,10 @@ export async function abrir(ambiente, largura, altura, { antes, comecar = true, 
     // O teste começa sem foco em nada, como a página recém-aberta, com a câmera parada.
     await pagina.evaluate(() => document.activeElement?.blur());
     await pagina.waitForFunction(() => (window.__mundo?.camera()?.velocidade ?? [0, 0]).every((v) => v === 0));
+    if (rancho) {
+      await fazerRancho(pagina);
+      await pagina.waitForFunction(() => !window.__mundo.estado().aviso, null, { timeout: 10_000 }).catch(() => {});
+    }
   }
   return { pagina, erros, scripts, fechar: () => contexto.close() };
 }

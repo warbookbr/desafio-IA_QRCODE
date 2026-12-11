@@ -34,8 +34,10 @@
 .oferta-quilo div { display: flex; justify-content: space-between; }
 .oferta-quilo dd { margin: 0; font-weight: 800; }
 .oferta-dura { font-weight: 700; }
-.oferta-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-2); width: 100%; }
-.oferta-botoes .botao { justify-content: center; text-align: center; min-height: 52px; }
+/* 48 px: mesmo na animação de abrir (escala), o alvo passa de 44 px. */
+.dialogo-rancho .botao-fechar { flex-shrink: 0; width: 48px; min-width: 48px; height: 48px; min-height: 48px; }
+.oferta-botoes, .dialogo-dois-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-2); width: 100%; }
+.oferta-botoes .botao, .dialogo-dois-botoes .botao { justify-content: center; text-align: center; min-height: 52px; }
 .pratos { display: grid; gap: var(--esp-2); }
 .prato {
   display: grid;
