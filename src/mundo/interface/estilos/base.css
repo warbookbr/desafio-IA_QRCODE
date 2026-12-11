@@ -151,6 +151,8 @@ html.tela-mundo #jogo canvas { cursor: grab; touch-action: none; }
   background: transparent;
   pointer-events: none;
 }
+/* A placa À VENDA: o botão recebe o toque (alvo de 44 px), se está sobre ela na área livre. */
+.alvo-objeto-tocavel:not([data-fora]) { pointer-events: auto; cursor: pointer; }
 .alvo-objeto:focus-visible::after {
   content: attr(data-nome);
   position: absolute;

@@ -84,7 +84,11 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
   // O botão de avançar nasce aqui (o mundo mede onde ele começa), mas entra no DOM depois dos objetos.
   const avancarDetalhe = el("span", { class: "botao-detalhe" });
   const avancar = el("button", { type: "button", class: "botao botao-primario botao-avancar", onclick: () => despachar(tela.avancarSemana) }, el("span", { class: "botao-textos" }, el("span", { texto: "Avançar semana" }), avancarDetalhe), icone("avancar"));
-  const reserva = () => ({ topo: barra.elemento.getBoundingClientRect().bottom, base: avancar.isConnected ? innerHeight - avancar.getBoundingClientRect().top : undefined });
+  const reserva = () => {
+    const botao = avancar.isConnected ? avancar.getBoundingClientRect() : null;
+    // O canto do botão de avançar fica livre para a placa À VENDA no enquadramento.
+    return { topo: barra.elemento.getBoundingClientRect().bottom, base: botao ? innerHeight - botao.top : undefined, canto: botao ? { x: botao.left, y: botao.top } : undefined };
+  };
 
   // O mundo 3D, os botões sobre os objetos e os gestos; ou, sem 3D, a planta.
   // Os dois entram no mesmo lugar do DOM (antes do botão de avançar, pela ordem do Tab).
@@ -115,6 +119,8 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
         return retanguloDoEncaixe(mundo, encaixePorId(objeto.foco));
       },
       ancora: (id) => mundo.projetar(pontoDoBalao(id)),
+      // Área livre para o toque no botão: abaixo da barra (o botão de avançar fica por cima no DOM).
+      livre: (caixa) => caixa.y >= barra.elemento.getBoundingClientRect().bottom,
       aoAbrir: abrirObjeto,
       aoFocar: (id, sim) => {
         if (sim) {

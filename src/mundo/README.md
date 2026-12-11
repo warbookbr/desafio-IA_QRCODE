@@ -18,7 +18,7 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | `regras/objetos.js` | Objetos tocáveis de um terreno (`objetosDoTerreno`; o jogo usa o atual): alvos de cada um, grupos (cerca, janelas, portas), foco, ponto do balão e ordem da lista acessível |
 | `regras/exemplos.js` | Dados de exemplo fixos: medidores, níveis e preços das melhorias, balões (o da placa À VENDA por terreno), lembrete, evento urgente e balanço |
 | `regras/tela.js` | Estado da tela: balão, foco, menu, lembretes, urgente que pausa, cartão do balanço, semanas e melhorar este ou todos |
-| `regras/camera.js` | Câmera: enquadramento pela barra medida, arrastar, aproximar, viajar até um objeto, limites, inércia e quando o interior aparece |
+| `regras/camera.js` | Câmera: enquadramento pela barra medida (com a placa À VENDA e o alvo de 44 px dela na tela, fora do canto do botão de avançar), arrastar, aproximar, viajar até um objeto, limites, inércia e quando o interior aparece |
 | `regras/destaque.js` | Pulso do destaque do objeto em foco: poucos ciclos e para |
 | `regras/qualidade.js` | Qualidade do desenho: sem placa de vídeo, menos pixels, sem antisserrilhado e sombra menor |
 | `regras/balao.js` | Posição do balão ancorado, dentro da tela e abaixo da barra, e quanto o mundo desce para o balão caber acima do objeto |
@@ -48,7 +48,7 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | `interface/menu.js` | Painel do menu (som, dificuldade de exemplo, recomeçar) e o de lembretes |
 | `interface/balao.js` | Balão ancorado ao objeto: nível, melhorar este ou todos, escolhas e fechar |
 | `interface/dialogos.js` | Evento urgente (pausa o jogo) e cartão do balanço do mês |
-| `interface/objetos.js` | Botões invisíveis sobre os objetos do mundo, para o Tab e o leitor de tela, e o marcador de lembrete |
+| `interface/objetos.js` | Botões invisíveis sobre os objetos do mundo, para o Tab e o leitor de tela (o da placa À VENDA recebe também o toque, com 44 px no mínimo), e o marcador de lembrete |
 | `interface/planta.js` | Planta 2D sem WebGL: o lote visto de cima, as mesmas peças tocáveis e a lista de objetos |
 | `interface/estilos/` | CSS da interface: `base.css` (medidas, botões, foco), `barra.css`, `balao.css`, `dialogos.css` e `planta.css` |
 | `testes/` | Testes do módulo; os de `testes/navegador/` rodam no projeto `navegador`, com Chromium |

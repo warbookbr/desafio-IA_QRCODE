@@ -492,6 +492,42 @@ describe("teclado no mundo", { timeout: 90_000 }, () => {
     await fechar();
   });
 
+  // Revisão do PR #24, achado 2: um toque só, no centro do alvo de 44 px da placa,
+  // abre o balão dela; o alvo fica na tela, fora do botão de avançar e da barra.
+  it.each([
+    [360, 640, true],
+    [390, 844, true],
+    [1280, 720, false],
+  ])("em %ix%i, um toque no centro do alvo da placa À VENDA abre o balão dela", async (largura, altura, toque) => {
+    const { pagina, erros, fechar } = await abrir(ambiente, largura, altura, toque ? { hasTouch: true } : {});
+    await semAnimacao(pagina);
+    const alvo = await caixa(pagina, '.alvo-objeto[data-objeto="placa-a-venda"]');
+    const botao = await caixa(pagina, ".botao-avancar");
+    const barra = await caixa(pagina, ".barra");
+    expect(alvo.width).toBeGreaterThanOrEqual(44);
+    expect(alvo.height).toBeGreaterThanOrEqual(44);
+    expect(alvo.x).toBeGreaterThanOrEqual(0);
+    expect(alvo.x + alvo.width).toBeLessThanOrEqual(largura);
+    expect(alvo.y).toBeGreaterThanOrEqual(barra.y + barra.height);
+    expect(alvo.y + alvo.height).toBeLessThanOrEqual(altura);
+    const sobreOBotao = alvo.x + alvo.width > botao.x && alvo.y + alvo.height > botao.y;
+    expect(sobreOBotao, JSON.stringify({ alvo, botao })).toBe(false);
+    // A placa está mesmo ali: o centro do alvo cai dentro da caixa dela projetada.
+    const centro = { x: alvo.x + alvo.width / 2, y: alvo.y + alvo.height / 2 };
+    const placa = await pagina.evaluate(() => window.__mundo.projetar(window.__mundo.pontoDoBalao("placa-a-venda")));
+    expect(Math.abs(placa.x - centro.x)).toBeLessThan(alvo.width);
+    // Quem recebe o toque ali é o botão da placa (o alvo de 44 px), não o canvas atrás dele.
+    const noPonto = await pagina.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.dataset.objeto ?? null, centro);
+    expect(noPonto).toBe("placa-a-venda");
+    if (toque) await pagina.touchscreen.tap(centro.x, centro.y);
+    else await pagina.mouse.click(centro.x, centro.y);
+    expect(await pagina.evaluate(() => window.__mundo.estado().balao)).toEqual({ objeto: "placa-a-venda", alvo: "placa-a-venda" });
+    await expect(pagina.locator(".balao").isVisible()).resolves.toBe(true);
+    await expect(pagina.locator(".balao").textContent()).resolves.toMatch(/terreno ao lado/);
+    expect(erros).toEqual([]);
+    await fechar();
+  });
+
   it("as setas só movem a câmera com o foco no mundo", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
     const alvo = () => pagina.evaluate(() => window.__mundo.camera().alvo);

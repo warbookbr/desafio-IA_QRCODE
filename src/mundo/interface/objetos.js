@@ -2,14 +2,17 @@
 // de regras/objetos.js, posto sobre o objeto na tela. O clique e o toque do
 // mouse passam direto para o mundo (pointer-events: none); o teclado usa os
 // botões: Tab percorre, Enter abre o balão e o anel de foco aparece em volta do
-// objeto. Também mostra o marcador "!" sobre o objeto de um lembrete.
+// objeto. Nos objetos com `toqueNoBotao` (a placa À VENDA, de malha fina), o
+// botão recebe o toque, com pelo menos 44 por 44 px, enquanto está inteiro na
+// área livre (`livre(caixa)`): preso na borda ou sobre a barra, não. Também
+// mostra o marcador "!" sobre o objeto de um lembrete.
 import { OBJETOS } from "../regras/objetos.js";
 import { el } from "./dom.js";
 
 const MINIMO = 44;
 const MAXIMO = 160;
 
-export function montarObjetos(raiz, { retangulo, aoAbrir, aoFocar, ancora }) {
+export function montarObjetos(raiz, { retangulo, aoAbrir, aoFocar, ancora, livre = () => true }) {
   const botoes = new Map();
   const lista = el(
     "ul",
@@ -17,7 +20,7 @@ export function montarObjetos(raiz, { retangulo, aoAbrir, aoFocar, ancora }) {
     OBJETOS.map((objeto) => {
       const botao = el("button", {
         type: "button",
-        class: "alvo-objeto",
+        class: objeto.toqueNoBotao ? "alvo-objeto alvo-objeto-tocavel" : "alvo-objeto",
         "data-objeto": objeto.id,
         "data-nome": objeto.nome,
         "aria-haspopup": "dialog",
@@ -43,8 +46,13 @@ export function montarObjetos(raiz, { retangulo, aoAbrir, aoFocar, ancora }) {
       if (!r) continue;
       const w = Math.min(MAXIMO, Math.max(MINIMO, r.largura));
       const h = Math.min(MAXIMO, Math.max(MINIMO, r.altura));
-      const x = Math.min(largura - w, Math.max(0, r.x + r.largura / 2 - w / 2));
-      const y = Math.min(altura - h, Math.max(0, r.y + r.altura / 2 - h / 2));
+      const xLivre = r.x + r.largura / 2 - w / 2;
+      const yLivre = r.y + r.altura / 2 - h / 2;
+      const x = Math.min(largura - w, Math.max(0, xLivre));
+      const y = Math.min(altura - h, Math.max(0, yLivre));
+      // O toque no botão só vale com ele sobre o objeto, inteiro na área livre.
+      const tocavel = x === xLivre && y === yLivre && livre({ x, y, largura: w, altura: h });
+      botao.toggleAttribute("data-fora", !tocavel);
       botao.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
       botao.style.width = `${Math.round(w)}px`;
       botao.style.height = `${Math.round(h)}px`;

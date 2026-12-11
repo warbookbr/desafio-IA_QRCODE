@@ -18,9 +18,14 @@ export const LIMITES = Object.freeze({
 
 /**
  * Espaço da tela tomado pela interface (px) quando ninguém mediu: a barra em
- * cima, o botão embaixo. O mundo passa a medida real em `tela.reserva`.
+ * cima, o botão embaixo. O mundo passa a medida real em `tela.reserva`, que
+ * pode trazer também `canto` ({ x, y }: onde começa o botão "Avançar semana",
+ * no canto de baixo à direita).
  */
 export const RESERVA = Object.freeze({ topo: 96, base: 84, lado: 12 });
+// Alvo de toque mínimo (px) e a folga dele até a borda e o botão.
+export const ALVO_MINIMO = 44;
+const FOLGA_DO_ALVO = 6;
 // Telhado volta quando a câmera se afasta mais que isto da distância enquadrada.
 const FOLGA_DO_INTERIOR = 1.25;
 const INERCIA_MS = 140;
@@ -159,7 +164,31 @@ function cabe(camera, pontos, tela, area) {
   });
 }
 
-/** Câmera inicial: a menor distância em que a área de foco cabe entre a barra e o botão, centrada nesse espaço. */
+/**
+ * Se o alvo de toque da placa À VENDA (a caixa dela na tela, com pelo menos
+ * 44 por 44 px) fica inteiro na tela, abaixo da barra e fora do canto do
+ * botão. Sem placa no terreno, vale sempre.
+ */
+function placaLivre(camera, tela, area, canto) {
+  const placa = encaixePorId("placa-a-venda");
+  if (!placa) return true;
+  const pontos = cantos(placa).map((p) => projetarNaTela(camera, p, tela));
+  if (pontos.some((p) => p.atras)) return false;
+  const xs = pontos.map((p) => p.x);
+  const ys = pontos.map((p) => p.y);
+  const [cx, cy] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  const meiaL = Math.max(ALVO_MINIMO, Math.max(...xs) - Math.min(...xs)) / 2 + FOLGA_DO_ALVO;
+  const meiaA = Math.max(ALVO_MINIMO, Math.max(...ys) - Math.min(...ys)) / 2 + FOLGA_DO_ALVO;
+  const [esquerda, direita, topo, base] = [cx - meiaL, cx + meiaL, cy - meiaA, cy + meiaA];
+  if (esquerda < 0 || direita > tela.largura || topo < area.topo || base > tela.altura) return false;
+  return !(direita > canto.x && base > canto.y);
+}
+
+/**
+ * Câmera inicial: a menor distância em que a área de foco cabe entre a barra e
+ * o botão, centrada nesse espaço, com a placa À VENDA (e o alvo de toque dela)
+ * na tela, fora do canto do botão de avançar.
+ */
 export function criarCamera(tela) {
   const retrato = tela.largura < tela.altura;
   const { pontos, alvo, fixo } = pontosDeFoco(retrato);
@@ -172,6 +201,13 @@ export function criarCamera(tela) {
     topo: Math.max(reserva.topo, RESERVA.topo),
     base: tela.altura - reserva.base,
   };
+  // O canto do botão de avançar; sem medida, toda a faixa de baixo.
+  const medido = tela.reserva?.canto;
+  const canto = Number.isFinite(medido?.x) && Number.isFinite(medido?.y) ? medido : { x: 0, y: area.base };
+  // No celular, o centro leva em conta a placa À VENDA também: a casa sobe um pouco em vez de a câmera se afastar.
+  const placa = encaixePorId("placa-a-venda");
+  const pontosDaPlaca = placa ? cantos(placa) : [];
+  const enquadra = (c) => cabe(c, pontos, tela, area) && placaLivre(c, tela, area, canto);
   let camera = congelar({ alvo, distancia: LIMITES.distancia[1], velocidade: [0, 0], distanciaBase: LIMITES.distancia[1] });
   // No computador o alvo fica fixo (casa no meio, uma chique de cada lado), a
   // não ser que a barra medida tome mais que o padrão: aí o foco desce junto.
@@ -180,19 +216,19 @@ export function criarCamera(tela) {
     let [perto, longe] = LIMITES.distancia;
     for (let i = 0; i < 40; i++) {
       const meio = (perto + longe) / 2;
-      if (cabe({ ...camera, distancia: meio }, pontos, tela, area)) longe = meio;
+      if (enquadra({ ...camera, distancia: meio })) longe = meio;
       else perto = meio;
     }
     camera = congelar({ ...camera, distancia: longe });
     // Centra o foco no espaço livre: desloca o alvo pela diferença, em px.
-    const ys = pontos.map((p) => projetarNaTela(camera, p, tela).y);
+    const ys = [...pontos, ...pontosDaPlaca].map((p) => projetarNaTela(camera, p, tela).y);
     const desvio = (Math.min(...ys) + Math.max(...ys)) / 2 - (area.topo + area.base) / 2;
     if (recentrar) camera = arrastar(camera, 0, -desvio, tela);
   }
   let [perto, longe] = [LIMITES.distancia[0], camera.distancia * 1.2];
   for (let i = 0; i < 40; i++) {
     const meio = (perto + longe) / 2;
-    if (cabe({ ...camera, distancia: meio }, pontos, tela, area)) longe = meio;
+    if (enquadra({ ...camera, distancia: meio })) longe = meio;
     else perto = meio;
   }
   return congelar({ ...camera, distancia: longe * 1.02, distanciaBase: longe * 1.02 });

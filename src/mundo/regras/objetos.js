@@ -30,7 +30,8 @@ const DEFINICOES = [
   { id: "cerca", nome: "Cerca", alvos: { prefixo: "cerca-" }, grupo: true, foco: "cerca-frente-m1p5" },
   { id: "portao", nome: "Portão", alvos: ["portao", "portao-carro"], foco: "portao", melhoravel: false },
   // A placa À VENDA do terreno da expansão (ao lado no n1, nos fundos no n2; o n3 não tem): ponto de toque; a compra vem depois.
-  { id: "placa-a-venda", nome: "Terreno à venda", alvos: ["placa-a-venda"], melhoravel: false },
+  // O toque vale no botão acessível (alvo de 44 px em volta da placa), não só na malha fina dela.
+  { id: "placa-a-venda", nome: "Terreno à venda", alvos: ["placa-a-venda"], melhoravel: false, toqueNoBotao: true },
 ];
 
 const INTERIOR = new Set(["porta", "geladeira", "fogao", "mesa", "sofa", "cama"]);
@@ -53,6 +54,7 @@ export function objetosDoTerreno(terreno) {
           grupo: false,
           melhoravel: true,
           ponto: null,
+          toqueNoBotao: false,
           ...definicao,
           foco: definicao.alvos.includes(definicao.foco) ? definicao.foco : definicao.alvos[0],
           interior: definicao.interior ?? INTERIOR.has(definicao.id),
