@@ -3,11 +3,25 @@
 // da vez e a oferta de cada mês, do anexo da decisão 004
 // (docs/decisoes/004_anexos/roteiro_ano1.csv), e os três pratos e a ida ao
 // Mercadão, com os preços do rascunho (seção B). O preço das metas vem de
-// bens.json quando o bem existe lá. Dinheiro em centavos inteiros. Puro.
-import { nivelDoBem } from "./precos.js";
+// bens.json quando o bem existe lá. A tabela de melhorias (o preço de cada
+// nível por peça e o nome com gênero, "Sofá novo") vem dos objetos do mundo e
+// de bens.json. Dinheiro em centavos inteiros. Puro.
+import { MELHORIAS } from "./exemplos.js";
+import { OBJETOS } from "./objetos.js";
+import { nivelDoBem, precoDoNivel } from "./precos.js";
 
-/** Preço do nível de um bem; sem o bem no catálogo, o provisório dado (com a origem no comentário). */
-const doCatalogo = (bem, nivel, provisorio = null) => nivelDoBem(bem, nivel)?.precoCentavos ?? provisorio;
+/**
+ * Versão do roteiro: entra no save. Troque quando um preço, um prato, uma
+ * oferta ou a tabela de melhorias mudar, para um save antigo não refazer outra partida.
+ */
+export const VERSAO_DO_ROTEIRO = "ano1-provisorio-2";
+
+/** Preço do nível de um bem; sem o bem no catálogo, o provisório dado (com a origem no comentário). Sem os dois, é erro. */
+function doCatalogo(bem, nivel, provisorio = null) {
+  const preco = nivelDoBem(bem, nivel)?.precoCentavos ?? provisorio;
+  if (!Number.isSafeInteger(preco) || preco < 1) throw new Error(`Roteiro: ${bem} nível ${nivel} não tem preço em bens.json.`);
+  return preco;
+}
 
 const TAREFAS = Object.freeze(["Compras do mês", "Cortar a grama de casa", "Cozinhar junto", "Arrumar a casa"]);
 
@@ -32,12 +46,13 @@ const METAS = {
  * que o mesmo produto da lista), a ruim soma (o que não estava na lista).
  */
 const OFERTAS = {
-  feijao_fardo: { id: "feijao_fardo", produto: "Fardo de feijão, 10 kg", boa: true, precoCentavos: 7040, hojePorKgCentavos: 704, normalPorKgCentavos: 880, selo: "20% mais barato", dura: "Dura meses no armário", efeitoCentavos: -1760, retorno: "Boa compra: o feijão do fardo sai mais barato que o da lista." },
-  pizza_l3p2: { id: "pizza_l3p2", produto: "Pizza congelada, leve 3 pague 2", boa: false, precoCentavos: 5380, hojePorKgCentavos: 3587, normalPorKgCentavos: 3587, selo: "Leve 3, pague 2", dura: "Fica no congelador", efeitoCentavos: 5380, retorno: "A pizza não estava na lista: o rancho ficou mais caro." },
-  arroz_20: { id: "arroz_20", produto: "Arroz, 20 kg", boa: true, precoCentavos: 9600, hojePorKgCentavos: 480, normalPorKgCentavos: 560, selo: "14% mais barato", dura: "Dura meses no armário", efeitoCentavos: -1600, retorno: "Boa compra: o arroz do pacote grande sai mais barato." },
-  tomate_3kg: { id: "tomate_3kg", produto: "Tomate, 3 kg", boa: false, precoCentavos: 1890, hojePorKgCentavos: 630, normalPorKgCentavos: 790, selo: "20% mais barato", dura: "Estraga em uma semana", efeitoCentavos: 1100, retorno: "A família come menos de 1 kg por semana: o resto estragou." },
-  arroz_familia: { id: "arroz_familia", produto: "Arroz, pacote família 10 kg", boa: false, precoCentavos: 6290, hojePorKgCentavos: 629, normalPorKgCentavos: 560, selo: "Pacote família", dura: "Dura meses no armário", efeitoCentavos: 690, retorno: "O pacote grande saiu mais caro por quilo que o de 5 kg." },
-  cafe_de_por: { id: "cafe_de_por", produto: "Café, 500 g", boa: false, precoCentavos: 1890, hojePorKgCentavos: 3780, normalPorKgCentavos: 3780, selo: "De R$ 24,90 por R$ 18,90", dura: "Dura um mês", efeitoCentavos: 0, retorno: "O \"por\" era o preço de sempre: nada mudou." },
+  feijao_fardo: { id: "feijao_fardo", produto: "Fardo de feijão, 10 kg", boa: true, precoCentavos: 7040, hojePorKgCentavos: 704, normalPorKgCentavos: 880, selo: "20% mais barato", dura: "Dura meses no armário", efeitoCentavos: -1760, retorno: "Boa compra: o feijão do fardo sai mais barato que o da lista.", retornoDeixar: "Era boa compra: o feijão do fardo sairia mais barato que o da lista." },
+  // Leve 3, pague 2: o quilo de hoje é 2/3 do normal.
+  pizza_l3p2: { id: "pizza_l3p2", produto: "Pizza congelada, leve 3 pague 2", boa: false, precoCentavos: 5380, hojePorKgCentavos: 2391, normalPorKgCentavos: 3587, selo: "Leve 3, pague 2", dura: "Fica no congelador", efeitoCentavos: 5380, retorno: "A pizza não estava na lista: o rancho ficou mais caro.", retornoDeixar: "A pizza não estava na lista: o rancho ficou como planejado." },
+  arroz_20: { id: "arroz_20", produto: "Arroz, 20 kg", boa: true, precoCentavos: 9600, hojePorKgCentavos: 480, normalPorKgCentavos: 560, selo: "14% mais barato", dura: "Dura meses no armário", efeitoCentavos: -1600, retorno: "Boa compra: o arroz do pacote grande sai mais barato.", retornoDeixar: "Era boa compra: o arroz do pacote grande sairia mais barato." },
+  tomate_3kg: { id: "tomate_3kg", produto: "Tomate, 3 kg", boa: false, precoCentavos: 1890, hojePorKgCentavos: 630, normalPorKgCentavos: 790, selo: "20% mais barato", dura: "Estraga em uma semana", efeitoCentavos: 1100, retorno: "A família come menos de 1 kg por semana: o resto estragou.", retornoDeixar: "A família come menos de 1 kg por semana: 3 kg estragariam." },
+  arroz_familia: { id: "arroz_familia", produto: "Arroz, pacote família 10 kg", boa: false, precoCentavos: 6290, hojePorKgCentavos: 629, normalPorKgCentavos: 560, selo: "Pacote família", dura: "Dura meses no armário", efeitoCentavos: 690, retorno: "O pacote grande saiu mais caro por quilo que o de 5 kg.", retornoDeixar: "O pacote família sairia mais caro por quilo que o de 5 kg." },
+  cafe_de_por: { id: "cafe_de_por", produto: "Café, 500 g", boa: false, precoCentavos: 1890, hojePorKgCentavos: 3780, normalPorKgCentavos: 3780, selo: "De R$ 24,90 por R$ 18,90", dura: "Dura um mês", efeitoCentavos: 0, retorno: "O \"por\" era o preço de sempre: o café custou o mesmo.", retornoDeixar: "O \"por\" era o preço de sempre: não era desconto." },
 };
 
 const MESES = [
@@ -63,7 +78,38 @@ function congelar(valor) {
   return valor;
 }
 
+/** O nome da melhoria no resumo, com o gênero da peça. */
+const NOVO = {
+  porta: "Porta nova",
+  geladeira: "Geladeira nova",
+  fogao: "Fogão novo",
+  mesa: "Mesa nova",
+  sofa: "Sofá novo",
+  cama: "Cama nova",
+  janelas: "Janelas novas",
+  "parede-interna": "Paredes de dentro novas",
+  piso: "Piso novo",
+  cerca: "Cerca nova",
+};
+/** Objetos que só melhoram em conjunto (decisão 004, seção H). */
+const SO_CONJUNTO = new Set(["janelas"]);
+
+/** A tabela de melhorias da partida: por objeto, as peças, o nome e o preço de cada nível por peça. */
+const MELHORIAS_DA_CASA = Object.fromEntries(
+  OBJETOS.filter((o) => o.melhoravel && MELHORIAS[o.id]).map((o) => [
+    o.id,
+    {
+      novo: NOVO[o.id],
+      alvos: [...o.alvos],
+      ...(SO_CONJUNTO.has(o.id) ? { soConjunto: true } : {}),
+      precos: Object.fromEntries([2, 3].map((n) => [n, precoDoNivel(o.id, n) ?? MELHORIAS[o.id].precos[n]])),
+    },
+  ]),
+);
+
 export const ROTEIRO_DO_ANO_1 = congelar({
+  versao: VERSAO_DO_ROTEIRO,
+  melhorias: MELHORIAS_DA_CASA,
   pratos: [
     { id: "simples", nome: "Prato simples", conteudo: "Arroz, feijão e ovo.", motivoSaude: "falta verdura", motivoEnergia: "cozinhar", precoSemanaCentavos: 25900, saude: 2, energia: 2 },
     { id: "colorido", nome: "Prato colorido", conteudo: "Arroz, feijão, salada e fruta.", motivoSaude: "tem verdura e fruta", motivoEnergia: "cozinhar e ir à feira", precoSemanaCentavos: 31300, saude: 3, energia: 3 },

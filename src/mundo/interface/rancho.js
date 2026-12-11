@@ -3,6 +3,7 @@
 // semana ("Semana N: o que a família vai comer?") com os três pratos, o preço
 // da semana, os corações de saúde e os raios da energia para cozinhar. Uma
 // semana já respondida volta pelo número dela. Cada toque é uma ação da partida.
+import { totalDoRancho } from "../../nucleo/regras/partida.js";
 import { dinheiro } from "../regras/formato.js";
 import { el, prenderFoco } from "./dom.js";
 import { icone } from "./icones.js";
@@ -32,47 +33,76 @@ function cartaoDaOferta(oferta, { aoResponder }) {
   ];
 }
 
+function cartaoDoPrato(p, semana, escolhido, aoEscolher) {
+  const energia = p.energia > 0 ? `energia para cozinhar ${p.energia} de 3` : "sem energia para cozinhar";
+  return el(
+    "button",
+    { type: "button", class: `prato ${escolhido ? "escolhido" : ""}`, "data-prato": p.id, "aria-label": `${p.nome}, ${dinheiro(p.precoSemanaCentavos)} na semana. ${p.conteudo} Saúde ${p.saude} de 3: ${p.motivoSaude}. ${energia}: ${p.motivoEnergia}.`, "aria-pressed": String(escolhido), onclick: () => aoEscolher(semana, p.id) },
+    // Linha 1: nome e preço; linha 2: ingredientes; depois uma fileira por indicador com o motivo.
+    el("span", { class: "prato-topo" }, el("span", { class: "prato-nome", texto: p.nome }), el("span", { class: "prato-preco", texto: dinheiro(p.precoSemanaCentavos) })),
+    el("span", { class: "prato-conteudo", texto: p.conteudo }),
+    el("span", { class: "prato-fileira prato-saude" }, marcas("saude", p.saude, "coracoes"), el("span", { class: "prato-motivo", texto: p.motivoSaude })),
+    // As três posições de raios aparecem sempre, mesmo vazias.
+    el("span", { class: "prato-fileira prato-energia" }, marcas("energia", p.energia, "raios"), el("span", { class: "prato-motivo", texto: p.motivoEnergia })),
+  );
+}
+
+/** O total do rancho até aqui e, se o dinheiro do mês não cobre, o aviso. */
+function linhaDoTotal(partida) {
+  const { totalCentavos, cabe } = totalDoRancho(partida);
+  return el(
+    "div",
+    { class: "rancho-total" },
+    el("p", { class: "rancho-total-linha" }, el("span", { texto: "Total do rancho" }), el("strong", { texto: dinheiro(totalCentavos) })),
+    cabe ? null : el("p", { class: "rancho-nao-cobre", texto: `O dinheiro do mês (${dinheiro(Math.max(0, partida.mes.saldoCentavos))}) não cobre: o que faltar sai do cofrinho ou vai para o cartão no fim do mês.` }),
+  );
+}
+
+/** As semanas já respondidas, para trocar uma (a que está por responder não entra). */
+function semanasRespondidas(rancho, semana, aoVoltar) {
+  if (rancho.pratos.length === 0) return null;
+  return el(
+    "div",
+    { class: "rancho-semanas", role: "group", "aria-label": "Trocar uma semana já respondida" },
+    rancho.pratos.map((_, i) => el("button", { type: "button", class: `botao botao-pequeno ${i + 1 === semana ? "atual" : ""}`, "aria-current": i + 1 === semana ? "step" : null, texto: `Semana ${i + 1}`, onclick: () => aoVoltar(i + 1) })),
+  );
+}
+
 function cartaoDaPergunta(partida, semana, { aoEscolher, aoVoltar }) {
   const { roteiro, rancho } = partida;
-  const partes = [el("p", { class: "selo selo-rancho" }, icone("carrinho"), el("span", { texto: "Rancho no Mercadão" }))];
-  partes.push(el("h2", { id: "rancho-titulo", texto: `Semana ${semana}: o que a família vai comer?` }));
-  partes.push(
+  return [
+    el("h2", { id: "rancho-titulo", tabindex: "-1", texto: `Semana ${semana}: o que a família vai comer?` }),
     el(
       "div",
       { class: "pratos" },
-      roteiro.pratos.map((p) => {
-        const escolhido = rancho.pratos[semana - 1] === p.id;
-        const energia = p.energia > 0 ? `energia para cozinhar ${p.energia} de 3` : "sem energia para cozinhar";
-        return el(
-          "button",
-          { type: "button", class: `prato ${escolhido ? "escolhido" : ""}`, "data-prato": p.id, "aria-label": `${p.nome}, ${dinheiro(p.precoSemanaCentavos)} na semana. ${p.conteudo} Saúde ${p.saude} de 3: ${p.motivoSaude}. ${energia}: ${p.motivoEnergia}.`, "aria-pressed": String(escolhido), onclick: () => aoEscolher(semana, p.id) },
-          // Linha 1: nome e preço; linha 2: ingredientes; depois uma fileira por indicador com o motivo.
-          el("span", { class: "prato-topo" }, el("span", { class: "prato-nome", texto: p.nome }), el("span", { class: "prato-preco", texto: dinheiro(p.precoSemanaCentavos) })),
-          el("span", { class: "prato-conteudo", texto: p.conteudo }),
-          el("span", { class: "prato-fileira prato-saude" }, marcas("saude", p.saude, "coracoes"), el("span", { class: "prato-motivo", texto: p.motivoSaude })),
-          // As três posições de raios aparecem sempre, mesmo vazias.
-          el("span", { class: "prato-fileira prato-energia" }, marcas("energia", p.energia, "raios"), el("span", { class: "prato-motivo", texto: p.motivoEnergia })),
-        );
-      }),
+      roteiro.pratos.map((p) => cartaoDoPrato(p, semana, rancho.pratos[semana - 1] === p.id, aoEscolher)),
     ),
-  );
-  if (rancho.pratos.length > 0) {
-    partes.push(
-      el(
-        "div",
-        { class: "rancho-semanas", role: "group", "aria-label": "Semanas já respondidas" },
-        Array.from({ length: Math.min(SEMANAS, rancho.pratos.length + 1) }, (_, i) =>
-          el("button", { type: "button", class: `botao botao-pequeno ${i + 1 === semana ? "atual" : ""}`, "aria-current": i + 1 === semana ? "step" : null, texto: `Semana ${i + 1}`, onclick: () => aoVoltar(i + 1) }),
-        ),
-      ),
-    );
-  }
-  return partes;
+    linhaDoTotal(partida),
+    semanasRespondidas(rancho, semana, aoVoltar),
+  ];
 }
 
-/** Monta o diálogo do rancho. `aoJogar(acao)` joga uma ação na partida. */
-export function montarRancho(raiz, { aoJogar }) {
+/** Com as quatro semanas respondidas: o que vai em cada uma, o total e "Pagar". */
+function cartaoDoFechamento(partida, { aoVoltar, aoPagar }) {
+  const { roteiro, rancho } = partida;
+  const nome = (id) => roteiro.pratos.find((p) => p.id === id).nome;
+  return [
+    el("h2", { id: "rancho-titulo", tabindex: "-1", texto: "As compras do mês" }),
+    el("ul", { class: "rancho-lista" }, rancho.pratos.map((id, i) => el("li", {}, el("span", { texto: `Semana ${i + 1}` }), el("strong", { texto: nome(id) })))),
+    linhaDoTotal(partida),
+    semanasRespondidas(rancho, null, aoVoltar),
+    el("button", { type: "button", class: "botao botao-primario botao-largo botao-pagar", onclick: aoPagar }, el("span", { texto: `Pagar ${dinheiro(totalDoRancho(partida).totalCentavos)}` }), icone("avancar")),
+  ];
+}
+
+/**
+ * Monta o diálogo do rancho. `aoJogar(acao)` joga uma ação na partida;
+ * `aoFechar()` fecha o diálogo sem pagar (o rancho continua por fazer).
+ */
+export function montarRancho(raiz, { aoJogar, aoFechar }) {
   const caixa = el("section", { class: "dialogo dialogo-rancho", role: "dialog", "aria-modal": "true", "aria-labelledby": "rancho-titulo", hidden: true });
+  // A troca de semana é anunciada: o diálogo é redesenhado e o foco vai para o primeiro prato.
+  const anuncio = el("p", { class: "so-leitor", role: "status", "aria-live": "polite" });
   raiz.append(caixa);
   let soltar = null;
   let semanaVista = null;
@@ -81,27 +111,37 @@ export function montarRancho(raiz, { aoJogar }) {
   function desenhar(estado) {
     const p = estado.partida;
     const naOferta = p.roteiroDoMes.oferta && p.rancho.oferta === null;
-    const proxima = Math.min(SEMANAS, p.rancho.pratos.length + 1);
+    const respondidas = p.rancho.pratos.length;
+    const noFechamento = !naOferta && respondidas === SEMANAS && semanaVista === null;
+    const proxima = Math.min(SEMANAS, respondidas + 1);
     const semana = semanaVista && semanaVista <= proxima ? semanaVista : proxima;
-    caixa.dataset.fase = naOferta ? "oferta" : "pergunta";
-    caixa.replaceChildren(
-      ...(naOferta
-        ? cartaoDaOferta(p.roteiroDoMes.oferta, { aoResponder: (levar) => aoJogar({ tipo: "oferta", levar }) })
+    caixa.dataset.fase = naOferta ? "oferta" : noFechamento ? "fechamento" : "pergunta";
+    const aoVoltar = (s) => {
+      semanaVista = s;
+      desenhar(estado);
+    };
+    const conteudo = naOferta
+      ? cartaoDaOferta(p.roteiroDoMes.oferta, { aoResponder: (levar) => aoJogar({ tipo: "oferta", levar }) })
+      : noFechamento
+        ? cartaoDoFechamento(p, { aoVoltar, aoPagar: () => aoJogar({ tipo: "pagar" }) })
         : cartaoDaPergunta(p, semana, {
             aoEscolher: (s, prato) => {
               semanaVista = null;
               aoJogar({ tipo: "prato", semana: s, prato });
             },
-            aoVoltar: (s) => {
-              semanaVista = s;
-              desenhar(estado);
-              caixa.querySelector(".prato")?.focus({ preventScroll: true });
-            },
-          })),
+            aoVoltar,
+          });
+    const cabeca = el(
+      "div",
+      { class: "cartao-cabeca" },
+      el("p", { class: "selo selo-rancho" }, icone("carrinho"), el("span", { texto: "Rancho no Mercadão" })),
+      el("button", { type: "button", class: "botao-icone botao-fechar", "aria-label": "Fechar o rancho (as compras ficam para depois)", onclick: aoFechar }, icone("fechar")),
     );
+    caixa.replaceChildren(cabeca, ...conteudo, anuncio);
+    anuncio.textContent = caixa.querySelector("#rancho-titulo")?.textContent ?? "";
     soltar?.();
     soltar = prenderFoco(caixa);
-    (caixa.querySelector(".prato, .oferta-botoes .botao-primario") ?? caixa.querySelector("button"))?.focus({ preventScroll: true });
+    (caixa.querySelector(".prato, .oferta-botoes .botao-primario, .botao-pagar") ?? caixa.querySelector("button"))?.focus({ preventScroll: true });
   }
 
   return {

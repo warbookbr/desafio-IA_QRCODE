@@ -3,11 +3,12 @@
 // o foco, o menu, os lembretes, o rancho, o resumo da semana, o cofrinho, o
 // cartão do balanço e o nível de cada alvo melhorável. Cada ação devolve um
 // estado novo e congelado; uma ação que não vale no momento devolve o mesmo estado.
-import { criarPartida, jogar } from "../../nucleo/regras/partida.js";
+import { PREFIXO_DA_MELHORIA, criarPartida, jogar } from "../../nucleo/regras/partida.js";
+import { dinheiro } from "./formato.js";
 import { NIVEIS } from "./encaixes.js";
 import { BALOES, LEMBRETES, MELHORIAS, URGENTE } from "./exemplos.js";
 import { ALVOS_COM_NIVEL, objetoPorId } from "./objetos.js";
-import { nomeDoNivel, precoDoNivel } from "./precos.js";
+import { nomeDoNivel } from "./precos.js";
 import { ROTEIRO_DO_ANO_1 } from "./roteiro.js";
 
 export const ROTEIRO = ROTEIRO_DO_ANO_1;
@@ -24,12 +25,16 @@ function congelar(estado) {
   });
 }
 
-const mudar = (estado, mudancas) => congelar({ ...estado, ...mudancas });
+/** O cartão do balanço aparece com o mês fechado e o resumo da semana 4 já fechado. */
+const mudar = (estado, mudancas) => {
+  const novo = { ...estado, ...mudancas };
+  return congelar({ ...novo, cartao: Boolean(novo.balanco && !novo.resumo) });
+};
 
 /** O que a tela mostra da partida: medidores, mês, semana, níveis, meta e etapa. */
 function daPartida(partida) {
   if (!partida) {
-    return { mes: 1, semana: 1, medidores: { dinheiro: 0, reserva: 0, saude: 0, energia: 0, bemEstar: 0 }, niveis: NIVEIS_INICIAIS, meta: null, etapa: null, cartao: false };
+    return { mes: 1, semana: 1, medidores: { dinheiro: 0, reserva: 0, saude: 0, energia: 0, bemEstar: 0 }, niveis: NIVEIS_INICIAIS, meta: null, etapa: null, balanco: false };
   }
   const { mes } = partida;
   return {
@@ -39,13 +44,15 @@ function daPartida(partida) {
     niveis: { ...NIVEIS_INICIAIS, ...partida.casa },
     meta: partida.roteiroDoMes.meta,
     etapa: partida.etapa,
-    cartao: partida.etapa === "balanco",
+    balanco: partida.etapa === "balanco",
   };
 }
 
 /** Estado da tela. Sem partida, a tela inicial (escolha da dificuldade). */
-export function criarEstadoInicial(partida = null) {
-  return congelar({
+export function criarEstadoInicial(partida = null, { avisoDoSave = null } = {}) {
+  return mudar({}, {
+    avisoDoSave: partida ? null : avisoDoSave,
+    confirmarRecomeco: false,
     partida,
     ...daPartida(partida),
     balao: null,
@@ -66,14 +73,27 @@ export function criarEstadoInicial(partida = null) {
 export const naTelaInicial = (estado) => estado.partida === null;
 
 /** O jogo está pausado: tela inicial, evento urgente, rancho, resumo ou cartão do balanço por cima. */
-export const pausado = (estado) => naTelaInicial(estado) || estado.urgente !== null || estado.cartao || estado.rancho || estado.resumo;
+export const pausado = (estado) => naTelaInicial(estado) || estado.urgente !== null || estado.cartao || estado.rancho || estado.resumo || estado.confirmarRecomeco;
 
 /** Começa a partida na dificuldade dada (só a normal é jogável). */
 export function comecarPartida(estado, { semente, dificuldade = "normal" }) {
   if (!naTelaInicial(estado)) return estado;
   const r = criarPartida({ semente, dificuldade }, ROTEIRO);
-  if (!r.ok) return mudar(estado, { erro: r.erros[0] });
+  if (!r.ok) return mudar(estado, { erro: erroNovo(estado, r.erros[0]) });
   return criarEstadoInicial(r.partida);
+}
+
+/** O erro vira um objeto novo a cada recusa, para a mesma recusa repetida aparecer de novo. */
+const erroNovo = (estado, texto) => Object.freeze({ texto, vez: (estado.erro?.vez ?? 0) + 1 });
+
+/** O texto da recusa para quem joga: em reais e com os nomes da tela (cofrinho, não reserva). */
+function textoDaRecusa(estado, acao, erroDoNucleo) {
+  const { dinheiro: saldo, reserva } = estado.medidores;
+  if (estado.etapa === "rancho" && ["guardar", "tirar", "melhorar"].includes(acao.tipo)) return "Antes, as compras do mês.";
+  if (acao.tipo === "guardar") return `Não dá para guardar ${dinheiro(acao.valorCentavos)}: o dinheiro do mês é ${dinheiro(Math.max(0, saldo))}.`;
+  if (acao.tipo === "tirar") return `Não dá para tirar ${dinheiro(acao.valorCentavos)}: o cofrinho tem ${dinheiro(reserva)}.`;
+  if (acao.tipo === "melhorar") return "Não deu para fazer essa melhoria agora.";
+  return erroDoNucleo;
 }
 
 /**
@@ -84,13 +104,17 @@ export function comecarPartida(estado, { semente, dificuldade = "normal" }) {
 export function jogarAcao(estado, acao) {
   if (naTelaInicial(estado) || estado.urgente) return estado;
   const r = jogar(estado.partida, acao);
-  if (!r.ok) return mudar(estado, { erro: r.erros[0] });
+  if (!r.ok) return mudar(estado, { erro: erroNovo(estado, textoDaRecusa(estado, acao, r.erros[0])) });
   const partida = r.partida;
   const mudancas = { partida, ...daPartida(partida), erro: null };
-  if (acao.tipo === "avancar") Object.assign(mudancas, { balao: null, menu: false, listaLembretes: false, cofrinho: false, aviso: null, resumo: partida.resumo !== null && partida.etapa === "semana" });
+  // Avançar abre o resumo da semana; na semana 4, ele vem antes do balanço.
+  if (acao.tipo === "avancar") Object.assign(mudancas, { balao: null, menu: false, listaLembretes: false, cofrinho: false, aviso: null, resumo: partida.resumo !== null });
   if (partida.etapa !== "rancho") mudancas.rancho = false;
-  // A resposta à oferta vira um aviso rápido, fora do cartão do rancho.
-  if (acao.tipo === "oferta") mudancas.aviso = acao.levar ? estado.partida.roteiroDoMes.oferta.retorno : "Você deixou a oferta.";
+  // A resposta à oferta vira um aviso, fora do cartão do rancho: diz se era boa compra.
+  if (acao.tipo === "oferta") {
+    const { oferta } = estado.partida.roteiroDoMes;
+    mudancas.aviso = acao.levar ? oferta.retorno : oferta.retornoDeixar;
+  }
   if (acao.tipo === "comecarMes") Object.assign(mudancas, { aviso: `Começou o mês ${partida.mes.mes}.` });
   return mudar(estado, mudancas);
 }
@@ -127,8 +151,10 @@ export function alternarCofrinho(estado) {
 
 /** Fecha o que estiver aberto e puder ser fechado (Esc). O urgente, o balanço e a tela inicial não fecham. */
 export function fecharTudo(estado) {
-  if (estado.urgente || estado.cartao || naTelaInicial(estado)) return estado;
+  if (estado.urgente || naTelaInicial(estado)) return estado;
   if (estado.resumo) return fecharResumo(estado);
+  if (estado.cartao) return estado;
+  if (estado.confirmarRecomeco) return mudar(estado, { confirmarRecomeco: false });
   if (estado.rancho) return mudar(estado, { rancho: false });
   if (!estado.balao && !estado.menu && !estado.listaLembretes && !estado.cofrinho) return estado;
   return mudar(estado, { balao: null, foco: estado.balao ? null : estado.foco, menu: false, listaLembretes: false, cofrinho: false });
@@ -180,16 +206,18 @@ const disponivel = (estado) => Math.max(0, estado.medidores.dinheiro) + estado.m
 export function ofertaDeMelhoria(estado, objetoId, alvo = null) {
   const objeto = objetoPorId(objetoId);
   const melhoria = MELHORIAS[objetoId];
-  if (!objeto?.melhoravel || !melhoria) return null;
+  const tabela = ROTEIRO.melhorias[objetoId];
+  if (!objeto?.melhoravel || !melhoria || !tabela) return null;
   const alvoEste = alvo && objeto.alvos.includes(alvo) ? alvo : objeto.foco;
   const nivel = estado.niveis[alvoEste];
-  const preco = (n) => precoDoNivel(objetoId, n) ?? melhoria.precos[n];
-  const este = nivel < NIVEL_MAXIMO ? { alvos: [alvoEste], nivel: nivel + 1, preco: preco(nivel + 1) } : null;
+  const preco = (n) => tabela.precos[n];
+  // Num objeto "só conjunto" (as janelas), não há "Melhorar este".
+  const este = nivel < NIVEL_MAXIMO && !tabela.soConjunto ? { alvos: [alvoEste], nivel: nivel + 1, preco: preco(nivel + 1) } : null;
   let conjunto = null;
   if (objeto.grupo) {
     const menor = Math.min(...objeto.alvos.map((a) => estado.niveis[a]));
     const alvos = objeto.alvos.filter((a) => estado.niveis[a] === menor);
-    if (menor < NIVEL_MAXIMO && alvos.length >= 2) conjunto = { alvos, nivel: menor + 1, preco: alvos.length * preco(menor + 1) };
+    if (menor < NIVEL_MAXIMO && (alvos.length >= 2 || tabela.soConjunto)) conjunto = { alvos, nivel: menor + 1, preco: alvos.length * preco(menor + 1) };
   }
   const comFalta = (opcao) => opcao && Object.freeze({ ...opcao, alvos: Object.freeze(opcao.alvos), falta: Math.max(0, opcao.preco - disponivel(estado)) });
   const nomes = [1, 2, 3].map((n) => nomeDoNivel(objetoId, n) ?? melhoria.niveis[n - 1]);
@@ -197,25 +225,25 @@ export function ofertaDeMelhoria(estado, objetoId, alvo = null) {
     nivel,
     nomeNivel: nomes[nivel - 1],
     texto: melhoria.textos[nivel - 1],
-    proximoNome: este ? nomes[nivel] : null,
+    proximoNome: este ? nomes[nivel] : conjunto ? nomes[conjunto.nivel - 1] : null,
     este: comFalta(este),
     conjunto: comFalta(conjunto),
     nomes: Object.freeze(nomes),
   });
 }
 
-function aplicarMelhoria(estado, opcao, nome) {
+function aplicarMelhoria(estado, objetoId, opcao) {
   if (!opcao || opcao.falta > 0 || pausado(estado)) return estado;
-  const depois = jogarAcao(estado, { tipo: "melhorar", nome, alvos: [...opcao.alvos], nivel: opcao.nivel, precoCentavos: opcao.preco });
-  return depois.erro ? depois : mudar(depois, { aviso: `${nome}: nível ${opcao.nivel}.` });
+  const depois = jogarAcao(estado, { tipo: "melhorar", objeto: objetoId, alvos: [...opcao.alvos], nivel: opcao.nivel });
+  return depois.erro ? depois : mudar(depois, { aviso: `${objetoPorId(objetoId).nome}: nível ${opcao.nivel}.` });
 }
 
 export function melhorarEste(estado, objetoId, alvo = null) {
-  return aplicarMelhoria(estado, ofertaDeMelhoria(estado, objetoId, alvo)?.este, objetoPorId(objetoId)?.nome);
+  return aplicarMelhoria(estado, objetoId, ofertaDeMelhoria(estado, objetoId, alvo)?.este);
 }
 
 export function melhorarConjunto(estado, objetoId) {
-  return aplicarMelhoria(estado, ofertaDeMelhoria(estado, objetoId)?.conjunto, objetoPorId(objetoId)?.nome);
+  return aplicarMelhoria(estado, objetoId, ofertaDeMelhoria(estado, objetoId)?.conjunto);
 }
 
 /** Uma escolha dos balões sem nível: "Ir ao Mercadão" no portão abre o rancho; as outras fecham com um aviso curto. */
@@ -229,12 +257,43 @@ export function escolherNoBalao(estado, objetoId, indice) {
 }
 
 export const limparAviso = (estado) => (estado.aviso ? mudar(estado, { aviso: null }) : estado);
-/** Recomeçar: volta para a tela inicial, sem partida. */
-export const recomecar = () => criarEstadoInicial(null);
+/** Recomeçar pede confirmação: o primeiro toque só pergunta. */
+export const pedirRecomeco = (estado) => (naTelaInicial(estado) ? estado : mudar(estado, { confirmarRecomeco: true, menu: false }));
+export const cancelarRecomeco = (estado) => (estado.confirmarRecomeco ? mudar(estado, { confirmarRecomeco: false }) : estado);
+/** Recomeçar (confirmado): volta para a tela inicial, sem partida; o save é apagado. */
+export const recomecar = (estado) => (estado.confirmarRecomeco ? criarEstadoInicial(null) : estado);
 
 /** Nome do objeto para a lista acessível (3D e planta): com o nível, nos melhoráveis ("Cerca, nível 2 de 3"). */
 export function rotuloDoObjeto(estado, id) {
   const objeto = objetoPorId(id);
   const oferta = ofertaDeMelhoria(estado, id);
   return oferta ? `${objeto.nome}, nível ${oferta.nivel} de 3` : objeto.nome;
+}
+
+const somaDe = (lancamentos, filtro) => lancamentos.filter(filtro).reduce((s, l) => s + l.valorCentavos, 0);
+const daMelhoria = (l) => l.tipo === "imprevisto" && l.descricao.startsWith(PREFIXO_DA_MELHORIA);
+
+/**
+ * As linhas do balanço para o cartão, que somam o "Sobrou": o saldo que veio
+ * do mês anterior, o salário, as contas, o cartão, a comida, as melhorias, os
+ * imprevistos, o que foi guardado e o que foi tirado do cofrinho, e o resto
+ * (se houver). O rendimento do cofrinho fica no próprio cofrinho e aparece
+ * junto dele, não aqui. Sem linhas de valor zero, fora o salário.
+ */
+export function linhasDoBalanco(b) {
+  const { lancamentos } = b;
+  const contadas = [
+    ["Salário", (l) => l.tipo === "renda"],
+    ["Contas fixas", (l) => l.tipo === "conta"],
+    ["Cartão", (l) => l.tipo === "cartao"],
+    ["Comida", (l) => l.tipo === "minijogo"],
+    ["Melhorias da casa", daMelhoria],
+    ["Imprevistos", (l) => l.tipo === "imprevisto" && !daMelhoria(l)],
+    ["Guardado no cofrinho", (l) => l.tipo === "reserva" && l.valorCentavos < 0],
+    ["Tirado do cofrinho", (l) => l.tipo === "reserva" && l.valorCentavos > 0],
+  ];
+  const linhas = [{ rotulo: "Do mês anterior", valor: b.saldoInicialCentavos }, ...contadas.map(([rotulo, filtro]) => ({ rotulo, valor: somaDe(lancamentos, filtro) }))];
+  const outros = b.saldoFinalCentavos - linhas.reduce((s, l) => s + l.valor, 0);
+  linhas.push({ rotulo: "Outros", valor: outros });
+  return linhas.filter((l) => l.rotulo === "Salário" || l.valor !== 0);
 }

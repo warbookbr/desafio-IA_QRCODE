@@ -32,8 +32,10 @@ function conteudoMelhoria(estado, objeto, alvo, acoes) {
     el("p", { class: "balao-texto", texto: oferta.texto }),
   ];
   const botoes = [];
-  const opcao = (o, rotulo, iconeNome, primario, aoClicar) =>
-    botao(`${rotulo} (${dinheiro(o.preco)})`, { primario, iconeNome, desligado: o.falta > 0, detalhe: o.falta > 0 ? `Faltam ${dinheiro(o.falta)}` : `Nível ${o.nivel}: ${oferta.nomes[o.nivel - 1]}`, aoClicar });
+  // Antes do rancho do mês, a melhoria espera: o dinheiro do mês ainda vai pagar as compras.
+  const noRancho = estado.etapa === "rancho";
+  const detalhe = (o) => (noRancho ? "Antes, as compras do mês" : o.falta > 0 ? `Faltam ${dinheiro(o.falta)}` : `Nível ${o.nivel}: ${oferta.nomes[o.nivel - 1]}`);
+  const opcao = (o, rotulo, iconeNome, primario, aoClicar) => botao(`${rotulo} (${dinheiro(o.preco)})`, { primario, iconeNome, desligado: noRancho || o.falta > 0, detalhe: detalhe(o), aoClicar });
   // No máximo dois botões de compra (decisão 004, seção H).
   if (oferta.este) botoes.push(opcao(oferta.este, "Melhorar este", "melhorar", true, () => acoes.melhorarEste(objeto.id, alvo)));
   if (oferta.conjunto) botoes.push(opcao(oferta.conjunto, "Melhorar o conjunto", "todos", !oferta.este, () => acoes.melhorarConjunto(objeto.id)));

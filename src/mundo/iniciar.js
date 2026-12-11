@@ -11,7 +11,7 @@ import "./interface/estilos/balao.css";
 import "./interface/estilos/dialogos.css";
 import "./interface/estilos/planta.css";
 import "./interface/estilos/partida.css";
-import { CHAVE_DA_PARTIDA, chavesAntigasDaPartida, gravarPartida, lerPartida } from "../nucleo/regras/progresso_da_partida.js";
+import { CHAVE_DA_PARTIDA, gravarPartida, lerPartida } from "../nucleo/regras/progresso_da_partida.js";
 import { arrastar } from "./regras/camera.js";
 import { encaixePorId, MODELOS_DO_JOGO } from "./regras/encaixes.js";
 import { objetoPorId, pontoDoBalao } from "./regras/objetos.js";
@@ -50,7 +50,7 @@ function retanguloDoEncaixe(mundo, encaixe) {
   return { x: Math.min(...xs), y: Math.min(...ys), largura: Math.max(...xs) - Math.min(...xs), altura: Math.max(...ys) - Math.min(...ys) };
 }
 
-/** O save do navegador: lê (e apaga o que não serve) e grava; sem localStorage, o jogo segue sem salvar. */
+/** O save do navegador: lê e grava (um save que não serve só sai quando a pessoa começa outra partida); sem localStorage, o jogo segue sem salvar. */
 function armazenamento() {
   const local = (() => {
     try {
@@ -62,10 +62,7 @@ function armazenamento() {
   return {
     ler() {
       if (!local) return { partida: null, aviso: null };
-      const chaves = Array.from({ length: local.length }, (_, i) => local.key(i));
-      const lido = lerPartida({ texto: local.getItem(CHAVE_DA_PARTIDA), chavesAntigas: chavesAntigasDaPartida(chaves) }, tela.ROTEIRO);
-      for (const chave of lido.apagar) local.removeItem(chave);
-      return lido;
+      return lerPartida({ texto: local.getItem(CHAVE_DA_PARTIDA) }, tela.ROTEIRO);
     },
     gravar(partida) {
       try {
@@ -94,8 +91,7 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
 
   const save = armazenamento();
   const salvo = save.ler();
-  let estado = tela.criarEstadoInicial(salvo.partida);
-  if (salvo.aviso) estado = Object.freeze({ ...estado, aviso: salvo.aviso });
+  let estado = tela.criarEstadoInicial(salvo.partida, { avisoDoSave: salvo.aviso });
   let voltarFoco = null;
   /** Aplica uma ação; devolve true se o estado mudou. */
   const despachar = (acao, ...args) => {
@@ -240,7 +236,7 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
       escolher: (id, i) => fecharComFoco(tela.escolherNoBalao, id, i),
     },
   });
-  const menu = montarMenu(camada, { motor, aoFechar: () => fecharComFoco(tela.alternarMenu), aoRecomecar: () => fecharComFoco(tela.recomecar) });
+  const menu = montarMenu(camada, { motor, aoFechar: () => fecharComFoco(tela.alternarMenu), aoRecomecar: () => despachar(tela.pedirRecomeco) });
   const lembretes = montarLembretes(camada, {
     aoVer: (l) => despachar(tela.abrirBalao, l.objeto),
     aoFechar: () => fecharComFoco(tela.alternarLembretes),
@@ -255,8 +251,10 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     aoEscolherUrgente: (i) => fecharComFoco(tela.escolherUrgente, i),
     aoFecharResumo: () => fecharComFoco(tela.fecharResumo),
     aoFecharCartao: () => fecharComFoco(tela.fecharCartao),
+    aoConfirmarRecomeco: () => despachar(tela.recomecar),
+    aoCancelarRecomeco: () => fecharComFoco(tela.cancelarRecomeco),
   });
-  const rancho = montarRancho(camada, { aoJogar: (acao) => despachar(tela.jogarAcao, acao) });
+  const rancho = montarRancho(camada, { aoJogar: (acao) => despachar(tela.jogarAcao, acao), aoFechar: () => fecharComFoco(tela.fecharTudo) });
   const avisoRapido = el("p", { class: "aviso-rapido", role: "status", "aria-live": "polite" });
   camada.append(avisoRapido);
 
@@ -292,13 +290,15 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     avancarDetalhe.textContent = estado.etapa === "rancho" ? "Antes, as compras do mês" : estado.semana >= 4 ? "Fechar o mês" : `Para a semana ${estado.semana + 1}`;
     // O rancho terminou (ou fechou) com o foco dentro dele: o foco vai para o botão de avançar.
     if (anterior?.rancho && !estado.rancho && !tela.pausado(estado)) avancar.focus({ preventScroll: true });
-    if (estado.erro && estado.erro !== anterior?.erro) estado = Object.freeze({ ...estado, aviso: estado.erro });
+    // Cada recusa é um objeto novo: a mesma recusa duas vezes aparece duas vezes.
+    if (estado.erro && estado.erro !== anterior?.erro) estado = Object.freeze({ ...estado, aviso: estado.erro.texto });
     document.documentElement.dataset.pausado = String(tela.pausado(estado));
     document.documentElement.dataset.telaInicial = String(tela.naTelaInicial(estado));
     if (estado.aviso !== anterior?.aviso) {
       avisoRapido.textContent = estado.aviso ?? "";
       clearTimeout(temporizadorAviso);
-      if (estado.aviso) temporizadorAviso = setTimeout(() => despachar(tela.limparAviso), 3200);
+      // Texto mais longo fica mais tempo (o retorno da oferta tem uma frase inteira).
+      if (estado.aviso) temporizadorAviso = setTimeout(() => despachar(tela.limparAviso), Math.max(3200, estado.aviso.length * 70));
     }
     if (mundo) {
       const objetoFoco = objetoPorId(estado.balao?.objeto ?? estado.foco);
@@ -326,7 +326,7 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     jogar: (acao) => {
       const antes = estado.partida;
       despachar(tela.jogarAcao, acao);
-      return { ok: estado.partida !== antes, erro: estado.partida !== antes ? null : estado.erro };
+      return { ok: estado.partida !== antes, erro: estado.partida !== antes ? null : (estado.erro?.texto ?? null) };
     },
     /** Começa a partida na normal com a semente dada (sai da tela inicial). */
     comecar: (semente = 1) => despachar(tela.comecarPartida, { semente }),

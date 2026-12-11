@@ -30,8 +30,8 @@ A 2a foi dividida ([plano da 2a.1](../../docs/frentes/planos/2026-12-11_etapa-2a
 | `regras/objetos.js` | Objetos tocáveis de um terreno (`objetosDoTerreno`; o jogo usa o atual): alvos de cada um, grupos (cerca, janelas, portas), foco, ponto do balão e ordem da lista acessível |
 | `regras/exemplos.js` | Textos dos balões e dados de exemplo que a partida ainda não traz: nomes e textos dos níveis (os preços daqui só valem sem bem no catálogo), balões (o do portão abre o rancho; o da placa À VENDA por terreno), lembrete e evento urgente (volta na 2b) |
 | `regras/precos.js` | Preços da casa pelo catálogo do conteúdo (`bens.json`): objeto do mundo para bem, preço e nome de cada nível por alvo (paredes e piso, metade cada; a cerca, um módulo por metro) |
-| `regras/roteiro.js` | Roteiro provisório do ano 1 (até o conteúdo 5): tarefa de cada semana, meta da vez e oferta de cada mês, do anexo da decisão 004; os três pratos e a ida ao Mercadão, com os preços do rascunho; as metas com preço de `bens.json` |
-| `regras/tela.js` | Estado da tela sobre a partida do núcleo (`nucleo/regras/partida.js`): tela inicial, números da barra, meta da vez, balão, foco, menu, lembretes, cofrinho, rancho, resumo da semana, cartão do balanço e "Melhorar este" ou "Melhorar o conjunto" |
+| `regras/roteiro.js` | Roteiro provisório do ano 1 (até o conteúdo 5): tarefa de cada semana, meta da vez e oferta de cada mês, do anexo da decisão 004; os três pratos e a ida ao Mercadão, com os preços do rascunho; as metas com preço de `bens.json`; a tabela de melhorias (preço por peça, nome com gênero, janelas só em conjunto) e a versão do roteiro, que entra no save |
+| `regras/tela.js` | Estado da tela sobre a partida do núcleo (`nucleo/regras/partida.js`): tela inicial, números da barra, meta da vez, balão, foco, menu, lembretes, cofrinho, rancho, resumo da semana, cartão do balanço (com as linhas que somam o "Sobrou"), confirmação de "Recomeçar", recusas em reais e "Melhorar este" ou "Melhorar o conjunto" |
 | `regras/camera.js` | Câmera: enquadramento pela barra medida (com a placa À VENDA e o alvo de 44 px dela na tela, fora do canto do botão de avançar), arrastar, aproximar, viajar até um objeto, limites, inércia e quando o interior aparece |
 | `regras/destaque.js` | Pulso do destaque do objeto em foco: poucos ciclos e para |
 | `regras/qualidade.js` | Qualidade do desenho: sem placa de vídeo, menos pixels, sem antisserrilhado e sombra menor |
@@ -62,7 +62,7 @@ A 2a foi dividida ([plano da 2a.1](../../docs/frentes/planos/2026-12-11_etapa-2a
 | `interface/menu.js` | Painel do menu (som, a dificuldade da partida, recomeçar), o de lembretes e o do cofrinho (guardar e tirar) |
 | `interface/balao.js` | Balão ancorado ao objeto: nível, "Melhorar este" e "Melhorar o conjunto", escolhas e fechar |
 | `interface/dialogos.js` | Tela inicial (normal; tranquila e apertada em desenvolvimento), evento urgente (`alertdialog`, volta na 2b), resumo "O que mudou nesta semana" e cartão do balanço com "Começar o mês N" |
-| `interface/rancho.js` | O rancho no Mercadão: o cartão da oferta, com "Deixar" e "Levar", e uma pergunta por semana com os três pratos |
+| `interface/rancho.js` | O rancho no Mercadão: o cartão da oferta, com "Deixar" e "Levar", uma pergunta por semana com os três pratos e o total, e no fim a lista das semanas com "Pagar R$ X"; tem botão de fechar e anuncia a troca de semana |
 | `interface/objetos.js` | Botões invisíveis sobre os objetos do mundo, para o Tab e o leitor de tela (o da placa À VENDA recebe também o toque, com 44 px no mínimo), e o marcador de lembrete |
 | `interface/planta.js` | Planta 2D sem WebGL: o lote visto de cima, as mesmas peças tocáveis e a lista de objetos |
 | `interface/estilos/` | CSS da interface: `base.css` (medidas, botões, foco), `barra.css`, `balao.css`, `dialogos.css`, `planta.css` e `partida.css` (régua, cofrinho, tela inicial, rancho e resumo) |

@@ -16,6 +16,8 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 
 **A etapa 2a toca o núcleo:** o módulo de partida fica em `src/nucleo/regras/`, porque é regra pura. Por isso a 2a não roda junto com uma etapa do núcleo, e a etapa 6 do núcleo começa depois dela.
 
+**Pendência da cerca (revisão do PR da 2a.1):** a decisão 004 (seção H) vende a cerca "só a frente, 8 m, ou toda, 48 m"; o jogo vende módulo a módulo (R$ 60 cada) e o conjunto tem 52 módulos (R$ 3.120, contra R$ 2.880 dos 48 m). A meta do mês 3, "Cerca da frente" (R$ 480), não tem compra que a cumpra. Fica para a 2a.2, com a tela do conjunto.
+
 **Pendências da arrumação** (registradas na Arrumação 1, para a etapa 2a; o que o guia descreve e o código ainda não faz está no [README do mundo](../../src/mundo/README.md#pendente-da-etapa-2a)):
 
 - **Mapa encaixe para bem no mundo:** hoje a tabela de encaixes por bem está no conteúdo (`ENCAIXES_DO_MUNDO`, `encaixesDoBem`); a decisão 003 pede uma tabela só, no mundo, conferida por um teste entre módulos.

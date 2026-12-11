@@ -68,7 +68,10 @@ export function montarLembretes(raiz, { aoVer, aoFechar }) {
 
 /** O cofrinho, aberto pelo chip do dinheiro: guardar e tirar, pela partida. */
 export function montarCofrinho(raiz, { aoGuardar, aoTirar, aoFechar }) {
-  const resumo = el("p", { class: "cofrinho-resumo" });
+  const noCofrinho = el("dd");
+  const doMes = el("dd");
+  const resumo = el("dl", { class: "cofrinho-resumo" }, el("div", {}, el("dt", { texto: "No cofrinho" }), noCofrinho), el("div", {}, el("dt", { texto: "Dinheiro do mês" }), doMes));
+  const antes = el("p", { class: "nota", texto: "Antes, as compras do mês.", hidden: true });
   const guardar = PASSO_DO_COFRINHO.map((valor) => ({ valor, botao: el("button", { type: "button", class: "botao botao-primario", texto: `Guardar ${dinheiro(valor)}`, onclick: () => aoGuardar(valor) }) }));
   const tirar = { valor: PASSO_DO_COFRINHO[0], botao: el("button", { type: "button", class: "botao botao-secundario", texto: `Tirar ${dinheiro(PASSO_DO_COFRINHO[0])}`, onclick: () => aoTirar(PASSO_DO_COFRINHO[0]) }) };
   const painel = el(
@@ -76,6 +79,7 @@ export function montarCofrinho(raiz, { aoGuardar, aoTirar, aoFechar }) {
     { id: "cofrinho-painel", class: "cartao-flutuante cofrinho-painel", role: "dialog", "aria-labelledby": "cofrinho-titulo", hidden: true },
     el("div", { class: "cartao-cabeca" }, el("h2", { id: "cofrinho-titulo" }, icone("reserva"), el("span", { texto: "Cofrinho" })), el("button", { type: "button", class: "botao-icone botao-fechar", "aria-label": "Fechar o cofrinho", onclick: aoFechar }, icone("fechar"))),
     resumo,
+    antes,
     el("p", { class: "nota", texto: "O que fica no cofrinho rende um pouco e cobre o mês se faltar dinheiro." }),
     el("div", { class: "cofrinho-botoes" }, guardar.map((g) => g.botao), tirar.botao),
   );
@@ -85,9 +89,16 @@ export function montarCofrinho(raiz, { aoGuardar, aoTirar, aoFechar }) {
     elemento: painel,
     atualizar(estado) {
       const m = estado.medidores;
-      resumo.textContent = `Guardado: ${dinheiro(m.reserva)}. No dinheiro: ${dinheiro(m.dinheiro)}.`;
-      for (const g of guardar) g.botao.disabled = g.valor > m.dinheiro;
-      tirar.botao.disabled = tirar.valor > m.reserva;
+      noCofrinho.textContent = dinheiro(m.reserva);
+      doMes.textContent = dinheiro(m.dinheiro);
+      // Guardar e tirar só valem depois do rancho do mês.
+      const noRancho = estado.etapa === "rancho";
+      antes.hidden = !noRancho;
+      const focado = painel.contains(document.activeElement) ? document.activeElement : null;
+      for (const g of guardar) g.botao.disabled = noRancho || g.valor > m.dinheiro;
+      tirar.botao.disabled = noRancho || tirar.valor > m.reserva;
+      // O botão que desligou com o foco nele passa o foco para o próximo que vale (ou o fechar).
+      if (focado?.disabled) (painel.querySelector(".cofrinho-botoes button:not([disabled])") ?? painel.querySelector(".botao-fechar")).focus();
       if (estado.cofrinho === aberto) return;
       aberto = estado.cofrinho;
       painel.hidden = !aberto;

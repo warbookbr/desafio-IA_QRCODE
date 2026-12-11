@@ -43,8 +43,8 @@
 /* O chip do dinheiro tem largura fixa: os indicadores não se mexem quando o saldo muda. */
 button.medidor-dinheiro { width: 150px; min-height: var(--alvo); border: 0; font: inherit; color: inherit; cursor: pointer; }
 .medidor-dinheiro.negativo .medidor-valor { color: var(--cor-urgente); }
-.linha-cofrinho { display: inline-flex; align-items: center; gap: 3px; color: var(--cor-reserva); font-size: var(--t-pequeno); font-weight: 800; white-space: nowrap; }
-.medidor .linha-cofrinho .icone { width: 14px; height: 14px; padding: 0; background: none; color: var(--cor-reserva); }
+.linha-cofrinho { display: inline-flex; align-items: center; gap: 3px; color: var(--cor-texto-reserva); font-size: var(--t-pequeno); font-weight: 800; white-space: nowrap; }
+.medidor .linha-cofrinho .icone { width: 14px; height: 14px; padding: 0; background: none; color: var(--cor-texto-reserva); }
 .medidor-saude, .medidor-energia, .medidor-bemEstar { flex-direction: column; gap: 3px; padding: 4px 8px; background: transparent; box-shadow: none; }
 .medidor-valor { font-size: var(--t-medio); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .medidor-escala { display: block; width: 100%; min-width: 34px; height: 4px; border-radius: 2px; background: var(--cor-superficie-suave); overflow: hidden; }

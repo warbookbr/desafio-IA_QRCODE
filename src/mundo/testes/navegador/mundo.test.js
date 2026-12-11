@@ -88,6 +88,7 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await pagina.getByRole("button", { name: "Deixar", exact: true }).click();
     await conferir("pergunta");
     for (let semana = 1; semana <= 4; semana++) await pagina.locator(".dialogo-rancho .prato").first().click();
+    await pagina.locator(".dialogo-rancho .botao-pagar").click();
     await pagina.getByRole("button", { name: /Avançar semana/ }).click();
     await expect(pagina.locator(".dialogo-resumo").isVisible()).resolves.toBe(true);
     await conferir("resumo");

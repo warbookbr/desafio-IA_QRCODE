@@ -3,24 +3,25 @@
 // nível, para o bundle não levar as origens; um teste confere a cópia):
 // o objeto do mundo aponta para um bem, e o preço de chegar a um nível é o do
 // nível no catálogo, por alvo. Até o conteúdo 5 separar as paredes do piso, as
-// duas metades de "paredes_e_piso" valem metade cada; na cerca (preço por
-// metro), cada módulo conta como um metro. Puro.
+// duas metades de "paredes_e_piso" valem metade cada (as paredes ficam com a
+// metade arredondada para baixo e o piso com o resto, para somarem o preço
+// inteiro); na cerca (preço por metro), cada módulo conta como um metro. Puro.
 import precos from "../dados/precos-dos-bens.json" with { type: "json" };
 
 const BENS = new Map(Object.entries(precos).map(([id, niveis]) => [id, { niveis }]));
 
-/** Objeto do mundo → { bem, fator }: o preço do alvo é o do bem vezes o fator. */
+/** Objeto do mundo → { bem, metade }: o preço do alvo é o do bem, ou uma das metades dele. */
 const BEM_DO_OBJETO = Object.freeze({
-  geladeira: { bem: "geladeira", fator: 1 },
-  fogao: { bem: "fogao", fator: 1 },
-  mesa: { bem: "mesa", fator: 1 },
-  sofa: { bem: "sofa", fator: 1 },
-  cama: { bem: "cama", fator: 1 },
-  porta: { bem: "portas", fator: 1 },
-  janelas: { bem: "janelas", fator: 1 },
-  "parede-interna": { bem: "paredes_e_piso", fator: 0.5 },
-  piso: { bem: "paredes_e_piso", fator: 0.5 },
-  cerca: { bem: "cerca", fator: 1 },
+  geladeira: { bem: "geladeira" },
+  fogao: { bem: "fogao" },
+  mesa: { bem: "mesa" },
+  sofa: { bem: "sofa" },
+  cama: { bem: "cama" },
+  porta: { bem: "portas" },
+  janelas: { bem: "janelas" },
+  "parede-interna": { bem: "paredes_e_piso", metade: "primeira" },
+  piso: { bem: "paredes_e_piso", metade: "segunda" },
+  cerca: { bem: "cerca" },
 });
 
 /** O nível de um bem do catálogo ({ nome, precoCentavos }), ou null se o bem ou o nível não existe. */
@@ -33,7 +34,11 @@ export function nivelDoBem(id, nivel) {
 export function precoDoNivel(objetoId, nivel) {
   const ligacao = BEM_DO_OBJETO[objetoId];
   const doBem = ligacao && nivelDoBem(ligacao.bem, nivel);
-  return doBem ? Math.round(doBem.precoCentavos * ligacao.fator) : null;
+  if (!doBem) return null;
+  const primeira = Math.floor(doBem.precoCentavos / 2);
+  if (ligacao.metade === "primeira") return primeira;
+  if (ligacao.metade === "segunda") return doBem.precoCentavos - primeira;
+  return doBem.precoCentavos;
 }
 
 /** Nome do nível no catálogo, para o balão (null sem bem). */

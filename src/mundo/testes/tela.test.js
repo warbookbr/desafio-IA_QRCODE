@@ -16,16 +16,20 @@ import {
   fecharCartao,
   fecharTudo,
   jogarAcao,
+  linhasDoBalanco,
   melhorarConjunto,
   melhorarEste,
   naTelaInicial,
   nivelDe,
   ofertaDeMelhoria,
   pausado,
+  pedirRecomeco,
+  recomecar,
+  cancelarRecomeco,
 } from "../regras/tela.js";
 
 const cerca = objetoPorId("cerca");
-const RANCHO = [{ tipo: "oferta", levar: false }, ...[1, 2, 3, 4].map((semana) => ({ tipo: "prato", semana, prato: "simples" }))];
+const RANCHO = [{ tipo: "oferta", levar: false }, ...[1, 2, 3, 4].map((semana) => ({ tipo: "prato", semana, prato: "simples" })), { tipo: "pagar" }];
 
 /** Partida começada na normal, com o rancho feito e, se dado, dinheiro guardado no cofrinho. */
 function emJogo() {
@@ -34,11 +38,10 @@ function emJogo() {
 const SALDO_DEPOIS_DO_RANCHO = 140500 - 4 * 25900 - 900;
 
 describe("tela inicial e partida", () => {
-  it("a resposta à oferta vira aviso rápido", () => {
+  it("a resposta à oferta vira aviso e diz se era boa compra, levando ou deixando", () => {
     const inicio = comecarPartida(criarEstadoInicial(), { semente: 5 });
-    expect(jogarAcao(inicio, { tipo: "oferta", levar: false }).aviso).toBe("Você deixou a oferta.");
-    const levou = jogarAcao(inicio, { tipo: "oferta", levar: true });
-    expect(levou.aviso).toMatch(/^Boa compra/);
+    expect(jogarAcao(inicio, { tipo: "oferta", levar: false }).aviso).toBe("Era boa compra: o feijão do fardo sairia mais barato que o da lista.");
+    expect(jogarAcao(inicio, { tipo: "oferta", levar: true }).aviso).toMatch(/^Boa compra/);
   });
 
   it("sem partida, a tela inicial pausa o jogo; começar na normal abre o mês 1 na etapa do rancho", () => {
@@ -54,7 +57,7 @@ describe("tela inicial e partida", () => {
   it("tranquila e apertada não começam (em desenvolvimento)", () => {
     const e = comecarPartida(criarEstadoInicial(), { semente: 1, dificuldade: "apertada" });
     expect(naTelaInicial(e)).toBe(true);
-    expect(e.erro).toMatch(/em desenvolvimento/);
+    expect(e.erro.texto).toMatch(/em desenvolvimento/);
   });
 
   it("avançar com o rancho por fazer abre o rancho; o portão também", () => {
@@ -70,6 +73,16 @@ describe("tela inicial e partida", () => {
     const e = emJogo();
     expect(e).toMatchObject({ etapa: "semana", rancho: false });
     expect(e.medidores.dinheiro).toBe(SALDO_DEPOIS_DO_RANCHO);
+  });
+
+  it("na semana 4, o que mudou nela aparece num resumo antes do cartão do balanço", () => {
+    let e = emJogo();
+    for (let i = 0; i < 3; i++) e = fecharTudo(avancarSemana(e));
+    e = avancarSemana(jogarAcao(e, { tipo: "guardar", valorCentavos: 5000 }));
+    expect(e).toMatchObject({ resumo: true, cartao: false, etapa: "balanco" });
+    expect(e.partida.resumo.semana).toBe(4);
+    e = fecharTudo(e);
+    expect(e).toMatchObject({ resumo: false, cartao: true });
   });
 
   it("avançar abre o resumo da semana; na semana 4 abre o cartão, e fechar começa o mês 2", () => {
@@ -92,15 +105,92 @@ describe("tela inicial e partida", () => {
     expect(e.medidores).toMatchObject({ dinheiro: SALDO_DEPOIS_DO_RANCHO - 10000, reserva: 10000 });
   });
 
-  it("uma ação recusada não muda a partida e guarda o erro", () => {
+  it("uma ação recusada não muda a partida e guarda o erro em reais, sem \"reserva\"", () => {
     const e = emJogo();
     const recusada = jogarAcao(e, { tipo: "guardar", valorCentavos: 99999999 });
     expect(recusada.partida).toBe(e.partida);
-    expect(recusada.erro).toBeTruthy();
+    expect(recusada.erro.texto).toBe("Não dá para guardar R$ 999.999,99: o dinheiro do mês é R$ 360.");
+    expect(jogarAcao(e, { tipo: "tirar", valorCentavos: 5000 }).erro.texto).toBe("Não dá para tirar R$ 50: o cofrinho tem R$ 0.");
+    expect(recusada.erro.texto).not.toMatch(/reserva|centavos/i);
+  });
+
+  it("a mesma recusa duas vezes é um erro novo, para aparecer de novo", () => {
+    const primeira = jogarAcao(emJogo(), { tipo: "tirar", valorCentavos: 5000 });
+    const segunda = jogarAcao(primeira, { tipo: "tirar", valorCentavos: 5000 });
+    expect(segunda.erro).not.toBe(primeira.erro);
+    expect(segunda.erro.texto).toBe(primeira.erro.texto);
+  });
+
+  it("no rancho, guardar e melhorar são recusados com \"Antes, as compras do mês.\"", () => {
+    const inicio = comecarPartida(criarEstadoInicial(), { semente: 5 });
+    expect(jogarAcao(inicio, { tipo: "guardar", valorCentavos: 5000 }).erro.texto).toBe("Antes, as compras do mês.");
+  });
+
+  it("Recomeçar pede confirmação; cancelar volta ao jogo e confirmar volta à tela inicial", () => {
+    const e = emJogo();
+    expect(recomecar(e)).toBe(e);
+    const pergunta = pedirRecomeco(e);
+    expect(pergunta.confirmarRecomeco).toBe(true);
+    expect(pausado(pergunta)).toBe(true);
+    expect(cancelarRecomeco(pergunta).partida).toBe(e.partida);
+    expect(fecharTudo(pergunta).confirmarRecomeco).toBe(false);
+    expect(naTelaInicial(recomecar(pergunta))).toBe(true);
+  });
+
+  it("o aviso do save fica na tela inicial até a partida começar", () => {
+    const e = criarEstadoInicial(null, { avisoDoSave: "outra versão" });
+    expect(e.avisoDoSave).toBe("outra versão");
+    expect(comecarPartida(e, { semente: 1 }).avisoDoSave).toBeNull();
+  });
+});
+
+describe("balanço", () => {
+  it("as linhas somam o que sobrou, com o mês anterior, e separam guardado, tirado, melhoria e imprevisto", () => {
+    const b = {
+      saldoInicialCentavos: 5000,
+      saldoFinalCentavos: 5000 + 300000 - 159500 - 104500 - 10000 + 4000 - 21000 - 11500,
+      lancamentos: [
+        { tipo: "renda", descricao: "Renda", valorCentavos: 300000 },
+        { tipo: "conta", descricao: "Luz", valorCentavos: -159500 },
+        { tipo: "minijogo", descricao: "Rancho", valorCentavos: -104500 },
+        { tipo: "reserva", descricao: "Guardado", valorCentavos: -10000 },
+        { tipo: "reserva", descricao: "Retirado", valorCentavos: 4000 },
+        { tipo: "imprevisto", descricao: "Melhoria da casa: Sofá novo (nível 2)", valorCentavos: -21000 },
+        { tipo: "imprevisto", descricao: "O botijão acabou antes.", valorCentavos: -11500 },
+      ],
+    };
+    const linhas = linhasDoBalanco(b);
+    expect(linhas.map((l) => l.rotulo)).toEqual(["Do mês anterior", "Salário", "Contas fixas", "Comida", "Melhorias da casa", "Imprevistos", "Guardado no cofrinho", "Tirado do cofrinho"]);
+    expect(linhas.reduce((s, l) => s + l.valor, 0)).toBe(b.saldoFinalCentavos);
+  });
+
+  it("no mês 2 da partida, as linhas do cartão somam o saldo final", () => {
+    let e = emJogo();
+    for (let i = 0; i < 4; i++) e = fecharTudo(avancarSemana(e));
+    e = fecharCartao(e);
+    for (const acao of RANCHO) e = jogarAcao(e, acao);
+    e = jogarAcao(e, { tipo: "guardar", valorCentavos: 5000 });
+    for (let i = 0; i < 4; i++) e = fecharTudo(avancarSemana(e));
+    const b = e.partida.balanco;
+    expect(b.mes).toBe(2);
+    expect(linhasDoBalanco(b).reduce((s, l) => s + l.valor, 0)).toBe(b.saldoFinalCentavos);
+    expect(linhasDoBalanco(b)[0].rotulo).toBe("Do mês anterior");
   });
 });
 
 describe("melhorar este e melhorar o conjunto (critério 8)", () => {
+  it("as janelas só melhoram em conjunto: o balão não tem \"Melhorar este\"", () => {
+    const oferta = ofertaDeMelhoria(emJogo(), "janelas");
+    expect(oferta.este).toBeNull();
+    expect(oferta.conjunto.alvos).toEqual(objetoPorId("janelas").alvos);
+    expect(oferta.proximoNome).toBe(oferta.nomes[1]);
+  });
+
+  it("o resumo diz o nome da melhoria com o gênero da peça", () => {
+    const e = fecharTudo(avancarSemana(melhorarEste(jogarAcao(emJogo(), { tipo: "guardar", valorCentavos: 1 }), "cerca")));
+    expect(e.partida.resumo.linhas.map((l) => l.causa)).toContain("Cerca nova");
+  });
+
   it("o preço vem de bens.json; a geladeira não tem conjunto", () => {
     const oferta = ofertaDeMelhoria(emJogo(), "geladeira");
     expect(oferta.nivel).toBe(1);

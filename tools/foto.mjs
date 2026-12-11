@@ -56,7 +56,7 @@ const CHEGOU = {
   "inicio-do-mes": (e) => livre(e) && e.mes > 1 && e.semana === 1,
 };
 
-/** Joga pela interface, como o jogador: começa na normal, faz o rancho (deixa a oferta e escolhe o primeiro prato), segue o resumo, avança e fecha o balanço. */
+/** Joga pela interface, como o jogador: começa na normal, faz o rancho (deixa a oferta, escolhe o primeiro prato e paga), segue o resumo, avança e fecha o balanço. */
 async function levarAoEstado(pagina, estado) {
   for (let passo = 0; passo < 40; passo++) {
     const atual = await pagina.evaluate(() => window.__mundo.estado());
@@ -66,6 +66,7 @@ async function levarAoEstado(pagina, estado) {
     else if (atual.cartao) await pagina.locator(".dialogo-balanco button.botao-largo").click();
     else if (atual.resumo) await pagina.locator(".dialogo-resumo button.botao-largo").click();
     else if (atual.rancho && CHEGOU.oferta(atual)) await pagina.locator(".oferta-botoes .botao-secundario").click();
+    else if (atual.rancho && atual.partida.rancho.pratos.length === 4) await pagina.locator(".dialogo-rancho .botao-pagar").click();
     else if (atual.rancho) await pagina.locator(".dialogo-rancho .prato").first().click();
     else await pagina.locator("button.botao-avancar").click();
     await pagina.waitForFunction((antes) => JSON.stringify(window.__mundo.estado()) !== antes, JSON.stringify(atual), { timeout: ESPERA_MS });

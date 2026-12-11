@@ -2,11 +2,15 @@
 // contraste de pelo menos 4,5:1, e todas as cores vêm da paleta v2 (ou branco).
 import { describe, expect, it } from "vitest";
 import { contraste, PALETA_V2 } from "../regras/paleta.js";
-import { PARES_DE_CONTRASTE, TEMA } from "../regras/tema.js";
+import { PARES_DE_CONTRASTE, PARES_DE_CONTRASTE_GRAFICO, TEMA } from "../regras/tema.js";
 
 describe("cores da interface", () => {
   it.each(PARES_DE_CONTRASTE)("%s sobre %s tem contraste de 4,5:1 ou mais", (frente, fundo) => {
     expect(contraste(TEMA[frente], TEMA[fundo])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(PARES_DE_CONTRASTE_GRAFICO)("o ícone %s sobre %s tem contraste de 3:1 ou mais", (frente, fundo) => {
+    expect(contraste(TEMA[frente], TEMA[fundo])).toBeGreaterThanOrEqual(3);
   });
 
   it("toda cor do tema é da paleta v2 ou branco", () => {

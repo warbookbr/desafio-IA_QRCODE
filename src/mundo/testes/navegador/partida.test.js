@@ -15,7 +15,7 @@ afterAll(async () => {
   await ambiente?.fechar();
 });
 
-const RANCHO = [{ tipo: "oferta", levar: true }, ...[1, 2, 3, 4].map((semana) => ({ tipo: "prato", semana, prato: "simples" }))];
+const RANCHO = [{ tipo: "oferta", levar: true }, ...[1, 2, 3, 4].map((semana) => ({ tipo: "prato", semana, prato: "simples" })), { tipo: "pagar" }];
 const jogar = (pagina, acao) => pagina.evaluate((a) => window.__mundo.jogar(a), acao);
 const estado = (pagina) => pagina.evaluate(() => window.__mundo.estado());
 
@@ -26,9 +26,15 @@ describe("a partida na página", { timeout: 120_000 }, () => {
     await expect(normal.isVisible()).resolves.toBe(true);
     for (const outra of ["tranquila", "apertada"]) {
       const botao = pagina.locator(`[data-dificuldade="${outra}"]`);
-      await expect(botao.isDisabled()).resolves.toBe(true);
+      // aria-disabled: segue no Tab, e o toque não começa nada.
+      await expect(botao.getAttribute("aria-disabled")).resolves.toBe("true");
       await expect(botao.textContent()).resolves.toMatch(/Em desenvolvimento/);
+      await botao.click({ force: true });
+      expect(await estado(pagina)).toMatchObject({ partida: null });
     }
+    await normal.focus();
+    await pagina.keyboard.press("Tab");
+    await expect(pagina.evaluate(() => document.activeElement?.dataset.dificuldade)).resolves.toBe("tranquila");
     await normal.click();
     expect(await estado(pagina)).toMatchObject({ mes: 1, semana: 1, etapa: "rancho" });
     expect(erros).toEqual([]);
@@ -95,9 +101,13 @@ describe("a partida na página", { timeout: 120_000 }, () => {
       }
       await pagina.locator('.dialogo-rancho .prato[data-prato="colorido"]').click();
     }
+    // Com as quatro respondidas: a lista, o total e "Pagar".
+    await expect(pagina.locator("#rancho-titulo").textContent()).resolves.toBe("As compras do mês");
+    await expect(pagina.locator(".dialogo-rancho .botao-pagar").textContent()).resolves.toBe(`Pagar ${dinheiro(4 * 31300 + 900 - 1760)}`);
+    await pagina.locator(".dialogo-rancho .botao-pagar").click();
     expect(await estado(pagina)).toMatchObject({ etapa: "semana", rancho: false });
     await pagina.locator("button.botao-avancar").click();
-    await expect(pagina.locator("#resumo-titulo").textContent()).resolves.toBe("O que mudou nesta semana");
+    await expect(pagina.locator("#resumo-titulo").textContent()).resolves.toBe("O que mudou na semana 1");
     await expect(pagina.locator(".resumo-linhas").textContent()).resolves.toMatch(/Rancho no Mercadão/);
     await conferir("resumo");
     await pagina.locator(".dialogo-resumo button").click();
@@ -138,6 +148,8 @@ describe("a partida na página", { timeout: 120_000 }, () => {
     const rotuloDoDinheiro = await pagina.locator(".medidor-dinheiro").getAttribute("aria-label");
     expect(rotuloDoDinheiro).toContain("no cofrinho, R$ 50");
     expect(fim.medidores.reserva).toBe(fim.partida.mes.reservaCentavos);
+    // O dinheiro da barra é o saldo da partida.
+    await expect(pagina.locator(".medidor-dinheiro .medidor-valor").textContent()).resolves.toBe(dinheiro(fim.partida.balanco.saldoFinalCentavos));
     expect((await salvo()).acoes).toHaveLength(RANCHO.length + 5);
     await pagina.reload();
     await pagina.waitForSelector('html[data-estado="pronta"]');
@@ -145,6 +157,92 @@ describe("a partida na página", { timeout: 120_000 }, () => {
     expect(recarregado.etapa).toBe("balanco");
     expect(recarregado.partida.balanco.saldoFinalCentavos).toBe(fim.partida.balanco.saldoFinalCentavos);
     await expect(pagina.locator('[data-dificuldade="normal"]').isVisible()).resolves.toBe(false);
+    expect(erros).toEqual([]);
+    await fechar();
+  });
+
+  it("save de outra versão: a tela inicial avisa e o save só sai quando a pessoa começa", async () => {
+    const velho = JSON.stringify({ versao: 2, versaoDoJogo: "0/velho", semente: 1, dificuldade: "normal", acoes: [] });
+    const { pagina, erros, fechar } = await abrir(ambiente, 390, 844, { comecar: false, antes: `if (!sessionStorage.getItem("ja")) { sessionStorage.setItem("ja", "1"); localStorage.setItem("casa-em-dia.progresso.v2", ${JSON.stringify(velho)}); }` });
+    await expect(pagina.locator(".aviso-do-save").textContent()).resolves.toMatch(/outra versão do jogo/);
+    expect(await pagina.evaluate(() => localStorage.getItem("casa-em-dia.progresso.v2"))).toBe(velho);
+    await pagina.locator('[data-dificuldade="normal"]').click();
+    const novo = JSON.parse(await pagina.evaluate(() => localStorage.getItem("casa-em-dia.progresso.v2")));
+    expect(novo.versaoDoJogo).not.toBe("0/velho");
+    expect(erros).toEqual([]);
+    await fechar();
+  });
+
+  it("save danificado: a tela inicial avisa, sem apagar", async () => {
+    const { pagina, erros, fechar } = await abrir(ambiente, 390, 844, { comecar: false, antes: `if (!sessionStorage.getItem("ja")) { sessionStorage.setItem("ja", "1"); localStorage.setItem("casa-em-dia.progresso.v2", "{"); }` });
+    await expect(pagina.locator(".aviso-do-save").textContent()).resolves.toMatch(/danificado/);
+    expect(await pagina.evaluate(() => localStorage.getItem("casa-em-dia.progresso.v2"))).toBe("{");
+    expect(erros).toEqual([]);
+    await fechar();
+  });
+
+  it("teclado no rancho e no resumo: o foco fica preso, Esc fecha e o foco volta ao avançar", async () => {
+    const { pagina, erros, fechar } = await abrir(ambiente, 390, 844);
+    await pagina.locator("button.botao-avancar").click();
+    await pagina.getByRole("button", { name: "Deixar", exact: true }).click();
+    await expect(pagina.locator(".dialogo-rancho .so-leitor").textContent()).resolves.toBe("Semana 1: o que a família vai comer?");
+    for (let i = 0; i < 12; i++) {
+      await pagina.keyboard.press("Tab");
+      expect(await pagina.evaluate(() => Boolean(document.activeElement?.closest(".dialogo-rancho")))).toBe(true);
+    }
+    await pagina.keyboard.press("Escape");
+    expect(await estado(pagina)).toMatchObject({ rancho: false, etapa: "rancho" });
+    await expect(pagina.evaluate(() => document.activeElement?.classList.contains("botao-avancar"))).resolves.toBe(true);
+    // O botão de fechar do rancho também fecha, para quem usa toque.
+    await pagina.locator("button.botao-avancar").click();
+    await pagina.locator(".dialogo-rancho .botao-fechar").click();
+    expect(await estado(pagina)).toMatchObject({ rancho: false });
+    for (const acao of [...[1, 2, 3, 4].map((semana) => ({ tipo: "prato", semana, prato: "simples" })), { tipo: "pagar" }]) await jogar(pagina, acao);
+    await pagina.locator("button.botao-avancar").click();
+    await expect(pagina.evaluate(() => Boolean(document.activeElement?.closest(".dialogo-resumo")))).resolves.toBe(true);
+    await pagina.keyboard.press("Tab");
+    expect(await pagina.evaluate(() => Boolean(document.activeElement?.closest(".dialogo-resumo")))).toBe(true);
+    await pagina.keyboard.press("Escape");
+    await expect(pagina.evaluate(() => document.activeElement?.classList.contains("botao-avancar"))).resolves.toBe(true);
+    expect(erros).toEqual([]);
+    await fechar();
+  });
+
+  it("o cofrinho e a melhoria esperam o rancho; depois, guardar e melhorar pela tela mudam a barra", async () => {
+    const { pagina, erros, fechar } = await abrir(ambiente, 390, 844);
+    await pagina.locator(".medidor-dinheiro").click();
+    await expect(pagina.locator(".cofrinho-painel").textContent()).resolves.toMatch(/Antes, as compras do mês/);
+    await expect(pagina.getByRole("button", { name: "Guardar R$ 50" }).isDisabled()).resolves.toBe(true);
+    await pagina.keyboard.press("Escape");
+    for (const acao of RANCHO) await jogar(pagina, acao);
+    await pagina.locator(".medidor-dinheiro").click();
+    await pagina.getByRole("button", { name: "Guardar R$ 50" }).click();
+    await expect(pagina.locator(".cofrinho-resumo").textContent()).resolves.toMatch(/No cofrinho\s*R\$ 50/);
+    await pagina.keyboard.press("Escape");
+    const antes = (await estado(pagina)).medidores.dinheiro;
+    await pagina.locator('.alvo-objeto[data-objeto="cerca"]').focus();
+    await pagina.keyboard.press("Enter");
+    await pagina.getByRole("button", { name: /Melhorar este/ }).click();
+    const depois = await estado(pagina);
+    expect(depois.medidores.dinheiro).toBeLessThan(antes);
+    await expect(pagina.locator(".medidor-dinheiro .medidor-valor").textContent()).resolves.toBe(dinheiro(depois.medidores.dinheiro));
+    expect(erros).toEqual([]);
+    await fechar();
+  });
+
+  it("Recomeçar pede confirmação; \"Continuar jogando\" mantém o save e \"Recomeçar\" apaga", async () => {
+    const { pagina, erros, fechar } = await abrir(ambiente, 390, 844);
+    for (const acao of RANCHO) await jogar(pagina, acao);
+    await pagina.locator(".botao-menu").click();
+    await pagina.getByRole("button", { name: "Recomeçar" }).click();
+    await expect(pagina.locator("#recomeco-titulo").isVisible()).resolves.toBe(true);
+    await pagina.getByRole("button", { name: "Continuar jogando" }).click();
+    expect((await estado(pagina)).partida).not.toBeNull();
+    await pagina.locator(".botao-menu").click();
+    await pagina.getByRole("button", { name: "Recomeçar" }).click();
+    await pagina.locator(".dialogo-recomeco").getByRole("button", { name: "Recomeçar" }).click();
+    expect((await estado(pagina)).partida).toBeNull();
+    expect(await pagina.evaluate(() => localStorage.getItem("casa-em-dia.progresso.v2"))).toBeNull();
     expect(erros).toEqual([]);
     await fechar();
   });

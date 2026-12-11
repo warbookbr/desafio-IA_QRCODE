@@ -3,10 +3,11 @@
 // dificuldade e a lista de ações aceitas; o estado é o resultado de aplicar as
 // ações em ordem (refazerPartida), e por isso o save grava só o registro.
 //
-// Etapas: "rancho" (semana 1, antes das compras: a oferta do mês e uma
-// pergunta por semana), "semana" (avançar, cofrinho e melhorias) e "balanco"
-// (o mês fechou; "comecarMes" abre o seguinte). O roteiro (pratos, ida ao
-// Mercadão, metas, tarefas e ofertas) entra por parâmetro: o núcleo não guarda
+// Etapas: "rancho" (semana 1, antes das compras: a oferta do mês, uma
+// pergunta por semana e "pagar"), "semana" (avançar, cofrinho e melhorias) e
+// "balanco" (o mês fechou; "comecarMes" abre o seguinte). O roteiro (versão,
+// pratos, ida ao Mercadão, metas, tarefas, ofertas e a tabela de melhorias,
+// com o preço de cada nível por peça) entra por parâmetro: o núcleo não guarda
 // preço. Dinheiro em centavos inteiros. Puro.
 import {
   aplicarImprevisto,
@@ -25,15 +26,20 @@ export const DIFICULDADES_JOGAVEIS = Object.freeze(["normal"]);
 export const DIFICULDADES_EM_DESENVOLVIMENTO = Object.freeze(["tranquila", "apertada"]);
 export const SEMANAS_DO_RANCHO = 4;
 const NIVEL_MAXIMO = 3;
+/** Versão das regras da partida: entra no save junto da versão do roteiro. */
+export const VERSAO_DAS_REGRAS = 2;
+/** Começo da descrição do lançamento de uma melhoria, para o balanço separar dos imprevistos. */
+export const PREFIXO_DA_MELHORIA = "Melhoria da casa: ";
 const MINIJOGO_DO_RANCHO = "rancho";
 
 const CAMPOS = Object.freeze({
   oferta: ["levar"],
   prato: ["semana", "prato"],
+  pagar: [],
   avancar: [],
   guardar: ["valorCentavos"],
   tirar: ["valorCentavos"],
-  melhorar: ["nome", "alvos", "nivel", "precoCentavos"],
+  melhorar: ["objeto", "alvos", "nivel"],
   comecarMes: [],
 });
 
@@ -48,7 +54,10 @@ function congelar(valor) {
 const ehObjeto = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const centavos = (v) => Number.isSafeInteger(v);
 
-/** O mês do roteiro para o mês da partida (depois do último, o roteiro repete o último ano). */
+/**
+ * O mês do roteiro para o mês da partida. Pendência: depois do mês 12 o roteiro
+ * repete o ano 1; a decisão 004 (seção G) manda voltar ao saco sorteado no ano 2.
+ */
 export function mesDoRoteiro(roteiro, numero) {
   return roteiro.meses[(numero - 1) % roteiro.meses.length];
 }
@@ -57,13 +66,21 @@ function errosDoRoteiro(roteiro) {
   if (!ehObjeto(roteiro) || !Array.isArray(roteiro.meses) || roteiro.meses.length === 0) return ["roteiro: precisa ter a lista de meses."];
   if (!Array.isArray(roteiro.pratos) || roteiro.pratos.length === 0) return ["roteiro: precisa ter a lista de pratos."];
   const erros = [];
+  if (typeof roteiro.versao !== "string" || roteiro.versao.length === 0) erros.push("roteiro.versao: precisa ser um texto.");
+  if (!ehObjeto(roteiro.melhorias)) erros.push("roteiro.melhorias: precisa ser a tabela de melhorias por objeto.");
+  for (const [id, m] of Object.entries(ehObjeto(roteiro.melhorias) ? roteiro.melhorias : {})) {
+    if (typeof m?.novo !== "string" || !Array.isArray(m.alvos) || m.alvos.length === 0) erros.push(`roteiro.melhorias.${id}: precisa ter o texto "novo" e a lista de alvos.`);
+    for (let n = 2; n <= NIVEL_MAXIMO; n++) {
+      if (!centavos(m?.precos?.[n]) || m.precos[n] < 1) erros.push(`roteiro.melhorias.${id}.precos[${n}]: precisa ser inteiro de centavos a partir de 1.`);
+    }
+  }
   roteiro.pratos.forEach((p, i) => {
     if (!centavos(p?.precoSemanaCentavos) || p.precoSemanaCentavos < 0) erros.push(`roteiro.pratos[${i}].precoSemanaCentavos: precisa ser inteiro de centavos.`);
   });
   const ida = roteiro.idaAoMercadao;
   if (!centavos(ida?.custoCentavos) || !Number.isInteger(ida?.energia)) erros.push("roteiro.idaAoMercadao: precisa ter custoCentavos e energia inteiros.");
   roteiro.meses.forEach((m, i) => {
-    if (!centavos(m?.meta?.precoCentavos)) erros.push(`roteiro.meses[${i}].meta.precoCentavos: precisa ser inteiro de centavos.`);
+    if (!centavos(m?.meta?.precoCentavos) || m.meta.precoCentavos < 1) erros.push(`roteiro.meses[${i}].meta.precoCentavos: precisa ser inteiro de centavos a partir de 1.`);
     if (m?.oferta && !centavos(m.oferta.efeitoCentavos)) erros.push(`roteiro.meses[${i}].oferta.efeitoCentavos: precisa ser inteiro de centavos.`);
   });
   return erros;
@@ -118,16 +135,29 @@ function oferta(estado, { levar }) {
   return { estado: { ...estado, rancho: { ...estado.rancho, oferta: levar ? "levar" : "deixar" } } };
 }
 
+/**
+ * O total do rancho até aqui: os pratos já escolhidos, a ida ao Mercadão e o
+ * efeito da oferta levada. `cabe` diz se o dinheiro do mês cobre.
+ */
+export function totalDoRancho(partida) {
+  const { roteiro, roteiroDoMes, rancho, mes } = partida;
+  const porId = new Map(roteiro.pratos.map((p) => [p.id, p]));
+  const pratos = rancho.pratos.reduce((s, id) => s + porId.get(id).precoSemanaCentavos, 0);
+  const efeito = rancho.oferta === "levar" ? roteiroDoMes.oferta.efeitoCentavos : 0;
+  const totalCentavos = pratos + roteiro.idaAoMercadao.custoCentavos + efeito;
+  return { totalCentavos, cabe: totalCentavos <= mes.saldoCentavos };
+}
+
 /** Aplica o rancho no mês do núcleo: os quatro pratos, a ida e o efeito da oferta levada. */
-function fecharRancho(estado, pratos) {
+function fecharRancho(estado) {
   const { roteiro, roteiroDoMes, mes } = estado;
+  const { pratos } = estado.rancho;
   const porId = new Map(roteiro.pratos.map((p) => [p.id, p]));
   const ida = roteiro.idaAoMercadao;
   const levou = estado.rancho.oferta === "levar";
-  const efeito = levou ? roteiroDoMes.oferta.efeitoCentavos : 0;
   const itens = pratos.map((id, i) => ({ produto: `${porId.get(id).nome} (semana ${i + 1})`, quantidade: 1, precoUnitarioCentavos: porId.get(id).precoSemanaCentavos }));
   itens.push({ produto: ida.nome, quantidade: 1, precoUnitarioCentavos: ida.custoCentavos });
-  const total = itens.reduce((s, item) => s + item.precoUnitarioCentavos, 0) + efeito;
+  const { totalCentavos: total } = totalDoRancho(estado);
   const resultado = {
     minijogo: MINIJOGO_DO_RANCHO,
     variacaoDinheiroCentavos: -total,
@@ -139,7 +169,13 @@ function fecharRancho(estado, pratos) {
   const r = aplicarResultado(mes, resultado, { custoEnergia: Math.min(mes.energia, ida.energia), tipo: "compras" });
   if (!r.ok) return { erros: r.erros };
   const daSemana = [...estado.daSemana, { indicador: "dinheiro", causa: "Rancho no Mercadão", variacao: -total }, { indicador: "energia", causa: ida.nome, variacao: -(mes.energia - r.mes.energia) }];
-  return { estado: { ...estado, mes: r.mes, etapa: "semana", rancho: { ...estado.rancho, pratos }, daSemana } };
+  return { estado: { ...estado, mes: r.mes, etapa: "semana", daSemana } };
+}
+
+function pagar(estado) {
+  if (estado.etapa !== "rancho") return recusar("O rancho do mês já foi feito.");
+  if (estado.rancho.pratos.length < SEMANAS_DO_RANCHO) return recusar(`Responda as ${SEMANAS_DO_RANCHO} semanas antes de pagar o rancho.`);
+  return fecharRancho(estado);
 }
 
 function prato(estado, { semana, prato: id }) {
@@ -147,13 +183,13 @@ function prato(estado, { semana, prato: id }) {
   if (estado.roteiroDoMes.oferta && estado.rancho.oferta === null) return recusar("Responda a oferta do mês antes das perguntas.");
   if (!estado.roteiro.pratos.some((p) => p.id === id)) return recusar(`acao.prato: desconhecido (${JSON.stringify(id)}).`);
   const respondidas = estado.rancho.pratos.length;
-  if (!Number.isInteger(semana) || semana < 1 || semana > respondidas + 1) {
-    return recusar(`acao.semana: a próxima pergunta é a da semana ${respondidas + 1}; recebi ${JSON.stringify(semana)}.`);
+  const ultima = Math.min(respondidas + 1, SEMANAS_DO_RANCHO);
+  if (!Number.isInteger(semana) || semana < 1 || semana > ultima) {
+    return recusar(`acao.semana: dá para responder da semana 1 à ${ultima}; recebi ${JSON.stringify(semana)}.`);
   }
   const pratos = [...estado.rancho.pratos];
   pratos[semana - 1] = id;
-  if (pratos.length < SEMANAS_DO_RANCHO) return { estado: { ...estado, rancho: { ...estado.rancho, pratos } } };
-  return fecharRancho(estado, pratos);
+  return { estado: { ...estado, rancho: { ...estado.rancho, pratos } } };
 }
 
 /** As linhas do resumo da semana: as do mesmo indicador e causa somadas, sem as de valor zero. */
@@ -172,17 +208,21 @@ function avancar(estado) {
   if (estado.etapa === "balanco") return recusar("O mês já fechou: comece o mês seguinte.");
   const { mes } = estado;
   if (mes.semana >= SEMANAS_DO_RANCHO) {
+    // A semana 4 também tem resumo (o que mudou nela), antes do balanço; sem nada, não há resumo.
+    const linhas = linhasDoResumo(estado.daSemana);
     const balanco = fecharMes(mes);
-    return { estado: { ...estado, etapa: "balanco", balanco, resumo: null, daSemana: [] } };
+    return { estado: { ...estado, etapa: "balanco", balanco, resumo: linhas.length > 0 ? { semana: mes.semana, linhas } : null, daSemana: [] } };
   }
   const r = doNucleo(avancarSemana(mes));
   if (r.erros) return { erros: r.erros };
-  const entrou = { indicador: "energia", causa: `Energia da semana ${mes.semana + 1}`, variacao: r.mes.energia - mes.energia };
+  const entrou = { indicador: "energia", causa: "Descanso do fim de semana", variacao: r.mes.energia - mes.energia };
   const resumo = { semana: mes.semana, linhas: linhasDoResumo([...estado.daSemana, entrou]) };
   return { estado: { ...estado, mes: r.mes, resumo, daSemana: [] } };
 }
 
+/** Cofrinho e melhoria só valem na etapa da semana: depois do rancho e antes do balanço. */
 function naSemana(estado) {
+  if (estado.etapa === "rancho") return ["Faça o rancho do mês antes."];
   return estado.etapa === "balanco" ? ["O mês já fechou: comece o mês seguinte."] : [];
 }
 
@@ -191,22 +231,42 @@ function cofrinho(estado, { valorCentavos }, guardar) {
   if (erros.length > 0) return { erros };
   const r = doNucleo(guardar ? guardarNaReserva(estado.mes, valorCentavos) : retirarDaReserva(estado.mes, valorCentavos));
   if (r.erros) return r;
-  const linha = { indicador: "cofrinho", causa: "Guardado no cofrinho", variacao: guardar ? valorCentavos : -valorCentavos };
-  return { estado: { ...estado, mes: r.mes, daSemana: [...estado.daSemana, linha] } };
+  const causa = guardar ? "Guardado no cofrinho" : "Tirado do cofrinho";
+  const sinal = guardar ? 1 : -1;
+  const linhas = [
+    { indicador: "dinheiro", causa, variacao: -sinal * valorCentavos },
+    { indicador: "cofrinho", causa, variacao: sinal * valorCentavos },
+  ];
+  return { estado: { ...estado, mes: r.mes, daSemana: [...estado.daSemana, ...linhas] } };
 }
 
-function melhorar(estado, { nome, alvos, nivel, precoCentavos }) {
+/**
+ * Melhoria da casa: `{ objeto, alvos, nivel }`. O objeto e os alvos vêm da
+ * tabela de melhorias do roteiro; cada alvo sobe um nível só (do atual para o
+ * seguinte), e num objeto "só conjunto" vão todas as peças no menor nível. O
+ * preço é o da tabela, por peça. Paga com o dinheiro e, se faltar, com o cofrinho.
+ */
+function melhorar(estado, { objeto, alvos, nivel }) {
   const erros = naSemana(estado);
   if (erros.length > 0) return { erros };
-  if (typeof nome !== "string" || nome.length === 0) return recusar("acao.nome: precisa ser um texto.");
-  if (!Array.isArray(alvos) || alvos.length === 0 || !alvos.every((a) => typeof a === "string")) return recusar("acao.alvos: precisa ser uma lista de textos.");
+  const tabela = Object.hasOwn(estado.roteiro.melhorias, objeto) ? estado.roteiro.melhorias[objeto] : null;
+  if (!tabela) return recusar(`acao.objeto: desconhecido (${JSON.stringify(objeto)}).`);
+  if (!Array.isArray(alvos) || alvos.length === 0 || new Set(alvos).size !== alvos.length) return recusar("acao.alvos: precisa ser uma lista de alvos sem repetição.");
+  const estranhos = alvos.filter((a) => !tabela.alvos.includes(a));
+  if (estranhos.length > 0) return recusar(`acao.alvos: ${estranhos.join(", ")} não é peça de ${objeto}.`);
   if (!Number.isInteger(nivel) || nivel < 2 || nivel > NIVEL_MAXIMO) return recusar(`acao.nivel: precisa ser de 2 a ${NIVEL_MAXIMO}.`);
-  if (!centavos(precoCentavos) || precoCentavos < 1) return recusar("acao.precoCentavos: precisa ser inteiro de centavos a partir de 1.");
-  const atrasado = alvos.filter((a) => (estado.casa[a] ?? 1) >= nivel);
-  if (atrasado.length > 0) return recusar(`${nome}: ${atrasado.join(", ")} já está no nível ${nivel} ou acima.`);
+  const nivelDe = (a) => estado.casa[a] ?? 1;
+  const fora = alvos.filter((a) => nivelDe(a) !== nivel - 1);
+  if (fora.length > 0) return recusar(`${tabela.novo}: ${fora.join(", ")} não está no nível ${nivel - 1}; cada peça sobe um nível por vez.`);
+  if (tabela.soConjunto) {
+    const menor = Math.min(...tabela.alvos.map(nivelDe));
+    const doConjunto = tabela.alvos.filter((a) => nivelDe(a) === menor);
+    if (menor !== nivel - 1 || doConjunto.length !== alvos.length) return recusar(`${tabela.novo}: aqui só dá para melhorar o conjunto.`);
+  }
+  const precoCentavos = alvos.length * tabela.precos[nivel];
   const { mes } = estado;
   const doSaldo = Math.max(0, mes.saldoCentavos);
-  if (precoCentavos > doSaldo + mes.reservaCentavos) return recusar(`${nome}: o preço passa do dinheiro mais o cofrinho.`);
+  if (precoCentavos > doSaldo + mes.reservaCentavos) return recusar(`${tabela.novo}: o preço passa do dinheiro mais o cofrinho.`);
   let atual = mes;
   const doCofrinho = Math.max(0, precoCentavos - doSaldo);
   if (doCofrinho > 0) {
@@ -214,11 +274,14 @@ function melhorar(estado, { nome, alvos, nivel, precoCentavos }) {
     if (tirado.erros) return tirado;
     atual = tirado.mes;
   }
-  const pago = doNucleo(aplicarImprevisto(atual, { descricao: `Melhoria da casa: ${nome} (nível ${nivel})`, valorCentavos: precoCentavos }));
+  const pago = doNucleo(aplicarImprevisto(atual, { descricao: `${PREFIXO_DA_MELHORIA}${tabela.novo} (nível ${nivel})`, valorCentavos: precoCentavos }));
   if (pago.erros) return pago;
   const casa = { ...estado.casa, ...Object.fromEntries(alvos.map((a) => [a, nivel])) };
-  const linhas = [{ indicador: "dinheiro", causa: `${nome} nova`, variacao: -precoCentavos }];
-  if (doCofrinho > 0) linhas.push({ indicador: "cofrinho", causa: `${nome}: pago com o cofrinho`, variacao: -doCofrinho });
+  // Cada real sai de um lugar só: a parte do dinheiro numa linha, a do cofrinho em outra.
+  const linhas = [
+    { indicador: "dinheiro", causa: tabela.novo, variacao: -(precoCentavos - doCofrinho) },
+    { indicador: "cofrinho", causa: tabela.novo, variacao: -doCofrinho },
+  ];
   return { estado: { ...estado, mes: pago.mes, casa, daSemana: [...estado.daSemana, ...linhas] } };
 }
 
@@ -230,6 +293,7 @@ function comecarMes(estado) {
 const ACOES = {
   oferta,
   prato,
+  pagar,
   avancar,
   guardar: (e, a) => cofrinho(e, a, true),
   tirar: (e, a) => cofrinho(e, a, false),

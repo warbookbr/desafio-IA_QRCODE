@@ -39,17 +39,42 @@ describe("roteiro provisório do ano 1", () => {
     }
   });
 
-  it("a meta de cada mês segue o anexo, com nome curto e preço de bens.json quando o bem existe", () => {
-    const esperadas = ["temperos", "cortador", "cerca", "mesa", "cofrinho", "colch", "caminho", "tanquinho", "terreno", "terreno", "terreno", "terreno"];
-    ROTEIRO_DO_ANO_1.meses.forEach((mes, i) => {
-      expect(mes.meta.nome.toLowerCase()).toContain(esperadas[i]);
+  it("a meta de cada mês segue a coluna meta_da_vez do anexo; o mês 1 segue o texto da decisão (temperos)", () => {
+    for (const linha of linhas.filter((l) => l.semana === "1")) {
+      const mes = ROTEIRO_DO_ANO_1.meses[Number(linha.mes) - 1];
       expect(mes.meta.nome.length).toBeLessThanOrEqual(22);
       expect(Number.isSafeInteger(mes.meta.precoCentavos) && mes.meta.precoCentavos > 0).toBe(true);
-    });
+      // Diferença registrada no plano da 2a.1: o anexo põe "Fechar o mês no azul e guardar R$ 100" no mês 1.
+      if (linha.mes === "1") expect(mes.meta.nome).toBe("Vasinhos de temperos");
+      else expect(mes.meta.nome.split(" ")[0], `mês ${linha.mes}`).toBe(linha.meta_da_vez.split(" ")[0]);
+    }
+  });
+
+  it("o preço das metas com bem no catálogo é o de bens.json", () => {
     const bem = (id, nivel) => catalogo.bens.find((b) => b.id === id).niveis[nivel - 1].precoCentavos;
-    expect(ROTEIRO_DO_ANO_1.meses[1].meta.precoCentavos).toBe(bem("cortador_de_grama", 1));
-    expect(ROTEIRO_DO_ANO_1.meses[3].meta.precoCentavos).toBe(bem("mesa", 2));
-    expect(ROTEIRO_DO_ANO_1.meses[5].meta.precoCentavos).toBe(bem("cama", 2));
+    const metas = ROTEIRO_DO_ANO_1.meses.map((m) => m.meta.precoCentavos);
+    expect(metas[1]).toBe(bem("cortador_de_grama", 1));
+    expect(metas[2]).toBe(8 * bem("cerca", 2));
+    expect(metas[3]).toBe(bem("mesa", 2));
+    expect(metas[5]).toBe(bem("cama", 2));
+    expect(metas[6]).toBe(bem("caminho", 2));
+    expect(metas[7]).toBe(bem("maquina_de_lavar", 1));
+  });
+
+  it("a tabela de melhorias tem o preço de bens.json por peça, nome com gênero e as janelas só em conjunto", () => {
+    const { melhorias } = ROTEIRO_DO_ANO_1;
+    for (const id of OBJETOS_COM_PRECO) {
+      for (const nivel of [2, 3]) expect(melhorias[id].precos[nivel], `${id} ${nivel}`).toBe(precoDoNivel(id, nivel));
+    }
+    const bem = (id, nivel) => catalogo.bens.find((b) => b.id === id).niveis[nivel - 1].precoCentavos;
+    expect(melhorias.sofa.precos[2]).toBe(bem("sofa", 2));
+    // As duas metades de paredes e piso somam o preço inteiro, sem centavo a mais.
+    for (const nivel of [2, 3]) expect(melhorias["parede-interna"].precos[nivel] + melhorias.piso.precos[nivel]).toBe(bem("paredes_e_piso", nivel));
+    expect(melhorias.sofa.novo).toBe("Sofá novo");
+    expect(melhorias.porta.novo).toBe("Porta nova");
+    expect(melhorias.janelas.novo).toBe("Janelas novas");
+    expect(melhorias.janelas.soConjunto).toBe(true);
+    expect(typeof ROTEIRO_DO_ANO_1.versao).toBe("string");
   });
 
   it("os três pratos têm os nomes da decisão 004 e a partida aceita o roteiro", () => {
