@@ -1,24 +1,21 @@
 """Rotas da API FastAPI para escaneamento de NFC-e e analytics."""
 
-import os
 from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from starlette.concurrency import run_in_threadpool
 
+from modules.configuracao import carregar_configuracao
 from modules.qr_sefaz import ErroLeituraNota, decodificar_qr_bytes, parse_nfce_html
 from modules.servicos import detalhar_nota, ler_nota_pelo_link, processar_nota_extraida
 from modules.storage import buscar_nota_por_chave, obter_analytics
 
 router = APIRouter(prefix="/api", tags=["NFC-e"])
 
-VARIAVEL_MODO_DEMONSTRACAO = "MODO_DEMONSTRACAO"
-VALORES_LIGADO = {"1", "true", "sim", "on"}
-
 
 def modo_demonstracao_ligado() -> bool:
     """Lê a variável de ambiente a cada requisição, para valer sem reiniciar o app."""
-    return os.getenv(VARIAVEL_MODO_DEMONSTRACAO, "").strip().lower() in VALORES_LIGADO
+    return carregar_configuracao().modo_demonstracao
 
 
 @router.get("/health")

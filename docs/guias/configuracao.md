@@ -20,5 +20,6 @@ Copie `.env.example` para `.env` se quiser mudar algo.
 | `DATABASE_PATH` | Onde fica o banco |
 | `APP_PORT` | Porta do app |
 | `APP_HOST` | Endereço em que o app escuta. Padrão `127.0.0.1`: só o seu computador abre o painel. O app não tem login; com `0.0.0.0`, quem estiver na mesma rede vê suas notas e sua renda |
+| `LOG_NIVEL` | Quanto o app registra no terminal: `DEBUG`, `INFO` (padrão), `WARNING`, `ERROR` ou `CRITICAL`. Os logs nunca trazem CPF, chave de acesso, link do QR Code, renda nem chave de API |
 
-A IA externa só é usada com as três `IA_*` preenchidas; sem alguma delas, ou se a chamada falhar, o resumo usa o texto do próprio app. As demais estão descritas no próprio `.env.example`.
+A IA externa só é usada com as três `IA_*` preenchidas; se a chamada falhar, o resumo usa o texto do próprio app. Deixe as três vazias para não usar a IA externa: com só uma ou duas preenchidas, o app não sobe e diz qual falta. O app também não sobe com porta fora da faixa de 1 a 65535 ou com nível de log desconhecido; a mensagem diz qual variável corrigir. As demais estão descritas no próprio `.env.example`.

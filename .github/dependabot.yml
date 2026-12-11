@@ -1,0 +1,14 @@
+# Atualizações automáticas das dependências (pip: requirements*.txt da raiz) e das
+# ações do CI. Cada PR do Dependabot passa pelos mesmos gates do CI antes do merge.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5

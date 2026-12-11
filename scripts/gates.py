@@ -43,7 +43,11 @@ MAPA_TESTES: dict[str, list[str]] = {
     ],
     # Base visual: cores e tamanhos só pelas variáveis de static/tokens.css.
     "modules/api_ui/static/": ["tests/test_interface_estilo.py"],
-    "main.py": ["tests/test_api_dashboard.py"],
+    "main.py": [
+        "tests/test_api_dashboard.py",
+        "tests/test_logs.py",
+        "tests/test_configuracao.py",
+    ],
     # Fase 3: indicadores, perfil da casa e feedback em texto.
     "modules/indicadores/": [
         "tests/test_indicadores.py",
@@ -51,6 +55,7 @@ MAPA_TESTES: dict[str, list[str]] = {
         "tests/test_api_indicadores.py",
     ],
     "modules/ai_categorizer/feedback.py": [
+        "tests/test_logs.py",
         "tests/test_feedback.py",
         "tests/test_api_indicadores.py",
     ],
@@ -65,7 +70,7 @@ MAPA_TESTES: dict[str, list[str]] = {
     # Fase 5a: agente de terminal. Ele reaproveita a leitura, a revisão e os indicadores.
     "modules/agente_cli/": ["tests/test_agente_cli.py"],
     "modules/ai_categorizer/revisao.py": ["tests/test_agente_cli.py"],
-    "modules/ai_categorizer/classifier.py": ["tests/test_agente_cli.py"],
+    "modules/ai_categorizer/classifier.py": ["tests/test_agente_cli.py", "tests/test_logs.py"],
     "modules/storage/revisao.py": ["tests/test_agente_cli.py"],
     "modules/storage/repository.py": ["tests/test_agente_cli.py"],
     "modules/api_ui/routes.py": ["tests/test_agente_cli.py"],
@@ -76,6 +81,16 @@ MAPA_TESTES: dict[str, list[str]] = {
         "tests/test_api_indicadores.py",
         "tests/test_dados_exemplo.py",
     ],
+    # M5: configuração, logs, versão do banco e arquivos do repositório.
+    "modules/configuracao.py": ["tests/test_configuracao.py", "tests/test_logs.py"],
+    "modules/storage/migracoes.py": ["tests/test_migracoes.py"],
+    "modules/storage/database.py": ["tests/test_migracoes.py"],
+    "modules/servicos/leitura.py": ["tests/test_logs.py"],
+    ".env.example": ["tests/test_configuracao.py"],
+    "LICENSE": ["tests/test_repositorio.py"],
+    ".editorconfig": ["tests/test_repositorio.py"],
+    ".gitattributes": ["tests/test_repositorio.py"],
+    ".github/dependabot.yml": ["tests/test_repositorio.py"],
     "scripts/gates.py": ["tests/test_gates.py"],
     ".githooks/": ["tests/test_gates.py"],
     "scripts/dev/qr_sintetico.py": ["tests/test_qr_robustez.py"],

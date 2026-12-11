@@ -21,7 +21,7 @@ Checklist para código ou teste novo:
 - Sem internet nem `data/app.db` nos testes.
 - Entrada validada por Pydantic e mensagens de erro claras.
 - Nenhum dado pessoal em fixture.
-- Variável nova no `.env.example`.
+- Variável nova no `.env.example` e no objeto de `modules/configuracao.py`.
 - Arquivo novo no `INDEX.md` e no `MAPA_TESTES`.
 - Comportamento novo no `docs/projeto/contrato.md`.
 

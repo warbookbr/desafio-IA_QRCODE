@@ -1,14 +1,14 @@
 """Gerenciamento de conexão e inicialização automática do SQLite."""
 
-import os
 import sqlite3
 import threading
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from contextvars import ContextVar
 from pathlib import Path
 
-DEFAULT_DB_PATH = "data/app.db"
+from modules.configuracao import carregar_configuracao
+from modules.storage.migracoes import aplicar_migracoes
 
 # Banco dos dados de exemplo: separado do banco real. Sem `DATABASE_EXEMPLO_PATH`, fica
 # na mesma pasta do banco real, com este nome.
@@ -16,80 +16,6 @@ NOME_BANCO_EXEMPLO = "exemplo.db"
 
 # Ligado só durante uma requisição (ou bloco) que pediu os dados de exemplo.
 _usando_exemplo: ContextVar[bool] = ContextVar("usando_banco_exemplo", default=False)
-
-# Origem atribuída às entradas de cache gravadas antes da Etapa 1 do plano 004.
-# Elas não tinham origem nem versão: contam como plano B por regras, versão
-# desconhecida (NULL), para serem refeitas pelo classificador atual.
-ORIGEM_LEGADA = "regras"
-
-_SCHEMA = """
-CREATE TABLE IF NOT EXISTS notas_fiscais (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    chave_acesso TEXT NOT NULL UNIQUE,
-    url_origem TEXT NOT NULL,
-    estabelecimento TEXT NOT NULL,
-    cnpj TEXT,
-    data_emissao TEXT NOT NULL,
-    valor_total REAL NOT NULL,
-    diagnostico_ia TEXT,
-    criado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS itens_nota (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nota_id INTEGER NOT NULL,
-    descricao_original TEXT NOT NULL,
-    nome_padronizado TEXT NOT NULL,
-    quantidade REAL NOT NULL,
-    unidade TEXT NOT NULL,
-    valor_unitario REAL NOT NULL,
-    valor_total REAL NOT NULL,
-    eh_alimento INTEGER NOT NULL,
-    categoria_financeira TEXT NOT NULL,
-    classificacao_nutricional TEXT NOT NULL,
-    origem_classificacao TEXT,
-    classificacao_do_cache INTEGER NOT NULL DEFAULT 0,
-    certeza_categoria REAL,
-    certeza_nova REAL,
-    FOREIGN KEY (nota_id) REFERENCES notas_fiscais(id) ON DELETE CASCADE
-);
-
-CREATE TABLE IF NOT EXISTS cache_classificacao (
-    descricao_normalizada TEXT PRIMARY KEY,
-    nome_padronizado TEXT NOT NULL,
-    eh_alimento INTEGER NOT NULL,
-    categoria_financeira TEXT NOT NULL,
-    classificacao_nutricional TEXT NOT NULL,
-    origem TEXT NOT NULL DEFAULT 'regras',
-    versao TEXT,
-    certeza_categoria REAL,
-    certeza_nova REAL,
-    atualizado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
--- Perfil da casa (opcional): uma linha só, id sempre 1. Bancos antigos ganham a
--- tabela na inicialização, pelo CREATE TABLE IF NOT EXISTS.
-CREATE TABLE IF NOT EXISTS perfil_casa (
-    id INTEGER PRIMARY KEY CHECK (id = 1),
-    renda_mensal REAL,
-    pessoas INTEGER,
-    adultos INTEGER,
-    criancas INTEGER,
-    meta_mensal REAL,
-    atualizado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
--- Textos de feedback reescritos pela IA externa. A chave é um hash dos indicadores que
--- foram no prompt, da versão do prompt e do modelo: números novos geram chave nova.
-CREATE TABLE IF NOT EXISTS cache_texto_ia (
-    chave TEXT PRIMARY KEY,
-    texto TEXT NOT NULL,
-    criado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE INDEX IF NOT EXISTS idx_notas_data ON notas_fiscais(data_emissao);
-CREATE INDEX IF NOT EXISTS idx_itens_nota_id ON itens_nota(nota_id);
-"""
 
 # Bancos cujo schema já foi conferido neste processo (caminho absoluto).
 _inicializados: set[Path] = set()
@@ -102,15 +28,13 @@ class BancoExemploInvalido(RuntimeError):
 
 def caminho_banco_real() -> Path:
     """Banco das notas reais (`DATABASE_PATH`)."""
-    return Path(os.getenv("DATABASE_PATH", DEFAULT_DB_PATH))
+    return carregar_configuracao().database_path
 
 
 def caminho_banco_exemplo() -> Path:
     """Banco dos dados de exemplo. Nunca é o mesmo arquivo do banco real."""
-    configurado = os.getenv("DATABASE_EXEMPLO_PATH", "").strip()
-    caminho = (
-        Path(configurado) if configurado else caminho_banco_real().with_name(NOME_BANCO_EXEMPLO)
-    )
+    configurado = carregar_configuracao().database_exemplo_path
+    caminho = configurado or caminho_banco_real().with_name(NOME_BANCO_EXEMPLO)
     if caminho.resolve() == caminho_banco_real().resolve():
         raise BancoExemploInvalido(
             "DATABASE_EXEMPLO_PATH aponta para o banco real; use outro arquivo."
@@ -148,51 +72,18 @@ def recriar_banco_exemplo() -> Path:
     return init_db(str(caminho))
 
 
-def _colunas(conn: sqlite3.Connection, tabela: str) -> set[str]:
-    return {linha[1] for linha in conn.execute(f"PRAGMA table_info({tabela})")}
-
-
-def _migrar(conn: sqlite3.Connection) -> None:
-    """Acrescenta colunas novas a bancos antigos, sem perder os dados."""
-    colunas_cache = _colunas(conn, "cache_classificacao")
-    if "origem" not in colunas_cache:
-        conn.execute(
-            "ALTER TABLE cache_classificacao "
-            f"ADD COLUMN origem TEXT NOT NULL DEFAULT '{ORIGEM_LEGADA}'"
-        )
-    if "versao" not in colunas_cache:
-        conn.execute("ALTER TABLE cache_classificacao ADD COLUMN versao TEXT")
-    # Certeza do modelo próprio (Etapa 4.3 do plano 007). Bancos antigos ficam com NULL:
-    # a tela mostra a origem sem a certeza.
-    for coluna in ("certeza_categoria", "certeza_nova"):
-        if coluna not in colunas_cache:
-            conn.execute(f"ALTER TABLE cache_classificacao ADD COLUMN {coluna} REAL")
-    colunas_itens = _colunas(conn, "itens_nota")
-    novas_itens = {
-        "origem_classificacao": "TEXT",
-        "classificacao_do_cache": "INTEGER NOT NULL DEFAULT 0",
-        "certeza_categoria": "REAL",
-        "certeza_nova": "REAL",
-    }
-    for coluna, tipo in novas_itens.items():
-        if coluna not in colunas_itens:
-            conn.execute(f"ALTER TABLE itens_nota ADD COLUMN {coluna} {tipo}")
-
-
 def init_db(db_path: str | None = None) -> Path:
     """Cria o diretório e as tabelas do banco e migra bancos antigos.
 
-    Pode ser chamada várias vezes: o schema é criado só se faltar.
+    Pode ser chamada várias vezes: só roda as migrações que faltam (`PRAGMA user_version`).
+    Banco de versão maior que a do código levanta `ErroVersaoBanco` sem mudar nada.
     """
     path = get_db_path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    with sqlite3.connect(path) as conn:
+    with closing(sqlite3.connect(path)) as conn:
         conn.execute("PRAGMA foreign_keys = ON;")
-        conn.executescript(_SCHEMA)
-        _migrar(conn)
-        conn.commit()
-    conn.close()
+        aplicar_migracoes(conn)
     with _trava:
         _inicializados.add(path.resolve())
     return path

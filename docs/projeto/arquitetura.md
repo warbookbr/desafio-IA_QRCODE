@@ -134,6 +134,11 @@ As notas sintéticas usam itens de notas reais, com mercados fictícios e datas 
 | Mapa manual módulo → testes e hook próprio em `.githooks/` | Sem dependência nova; o hook funciona igual no Windows. |
 | `ruff` (E, F, W, I, B, UP) e `mypy` só no Gate 2 | Pegam erros sem deixar o pre-commit lento. O `mypy` usa a versão do Python que roda o gate, porque fixar 3.11 quebrava com os stubs novos do numpy. |
 | Critérios de aceite "dado, quando, então" nos planos ativos | Cada fase diz antes do código o que vai ser testado. |
+| Logs com o `logging` da biblioteca padrão, configurados uma vez no `main.py`, nível por `LOG_NIVEL` | Sem dependência nova. Cada arquivo usa `logging.getLogger(__name__)`, abaixo do logger `modules`. |
+| Logs só com UF, contagens, tempos e tipo do erro | O link do QR Code tem a chave de acesso e a renda é dado sensível. Os logs do `httpx` e do `httpcore` ficam em `WARNING`, porque as linhas de requisição trazem o link. O erro não tratado registra a rota no formato do código (`/api/receipts/{chave_acesso}`), nunca o caminho real. Há teste que procura esses dados nos logs. |
+| Configuração num `BaseModel` do Pydantic (`modules/configuracao.py`), sem `pydantic-settings` | O Pydantic já é dependência e o objeto só precisa ler `os.environ`. Cada variável é lida pelo nome, para o gate do `.env.example` continuar conferindo. O objeto é lido a cada uso, para mudanças no ambiente valerem nos testes sem reiniciar. |
+| A partida valida a configuração; IA externa pela metade só é erro na partida | Um valor errado aparece logo, com a variável na mensagem. Durante o uso, a IA pela metade continua só desligada, como antes. |
+| Versão do banco no `PRAGMA user_version`, com migrações numeradas em `storage/migracoes.py` | Não precisa de tabela nem de biblioteca de migração. Banco sem versão conta como versão 1 e recebe as migrações seguintes, sem perder dados. Banco de versão maior que a do código dá erro claro e não é alterado, para um código antigo nunca estragar um banco novo. |
 
 ## Medição dos detectores de QR Code
 

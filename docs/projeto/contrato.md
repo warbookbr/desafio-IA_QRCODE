@@ -159,3 +159,21 @@ Não são requisitos do desafio, mas protegem os requisitos acima.
 | Captura do README (lento) | `test_captura_do_readme_grava_o_resumo_sem_a_faixa`, `test_captura_do_readme_esconde_a_faixa_e_mede_a_secao_de_categorias` |
 | Pacote de entrega só com o que está commitado, recusando o que não pode ir | `test_pacote_limpo_passa_na_conferencia`, `test_conferencia_do_pacote_recusa_o_que_nao_pode_ir`, `test_conferencia_do_pacote_recusa_arquivo_grande_e_falta_de_essencial`, `test_pacote_real_tem_so_os_arquivos_versionados` |
 | Instalação limpa só com o `requirements.txt` (lento) | `test_instalacao_limpa_instala_o_pacote_e_o_app_responde`, `test_instalacao_limpa_acha_o_python_do_venv_e_isola_o_servidor` |
+
+## Operação: logs, configuração e versão do banco
+
+| Comportamento | Teste |
+|---|---|
+| A leitura da nota registra início, UF, quantidade de itens, tempo da SEFAZ e itens por origem da classificação | `test_leitura_de_nota_registra_os_passos` |
+| A falha na leitura registra o motivo (tipo do erro) e a UF | `test_falha_da_sefaz_registra_o_motivo` |
+| A chamada à IA externa registra sucesso ou falha e o tempo, sem o conteúdo | `test_chamada_da_ia_externa_registra_resultado_e_tempo` |
+| Erro não tratado da API vai para o log com o tipo e a rota, sem a chave da nota | `test_erro_nao_tratado_da_api_vai_para_o_log` |
+| Nenhum CPF, chave de acesso, link do QR Code, renda ou chave de API nos logs | `test_logs_nao_tem_dados_pessoais` |
+| Nível do log por `LOG_NIVEL`, sem linhas duplicadas | `test_configurar_logs_usa_o_nivel_e_nao_duplica` |
+| Configuração com valores padrão e conversão dos valores lidos | `test_configuracao_padrao`, `test_configuracao_le_e_converte_os_valores` |
+| Porta fora da faixa, nível de log desconhecido ou IA externa pela metade param a partida com mensagem clara | `test_configuracao_invalida_para_a_partida`, `test_app_nao_sobe_com_configuracao_invalida`, `test_ia_pela_metade_durante_o_uso_so_desliga_a_ia` |
+| Toda variável do `.env.example` é campo do objeto de configuração | `test_configuracao_cobre_o_env_exemplo` |
+| Banco novo é criado com a versão atual | `test_banco_novo_ganha_a_versao_atual`, `test_migracoes_numeradas_em_sequencia` |
+| Banco sem versão conta como versão 1 e é migrado sem perder dados | `test_banco_sem_versao_e_migrado_sem_perder_dados` |
+| Banco de versão maior que a do código dá erro claro sem apagar nada | `test_banco_de_versao_maior_da_erro_sem_apagar` |
+| Licença MIT, Dependabot semanal e `.editorconfig` coerente com o `.gitattributes` | `test_licenca_mit_e_readme`, `test_dependabot_pip_e_actions_semanal`, `test_editorconfig_combina_com_gitattributes` |
