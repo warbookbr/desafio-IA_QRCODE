@@ -1,11 +1,11 @@
 # Plano: Mundo e interface, etapa 2a.1: a partida, o rancho e a barra de verdade
 
-**Status:** Em andamento
+**Status:** Concluído (PR #27)
 **Frente:** Mundo e interface · **Etapa:** 2a.1 (primeira parte da 2a)
 
 ## Objetivo
 
-A primeira fatia jogável do Marco 1 ([decisão 004](../../decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md), seção "Ordem"): a pessoa escolhe a dificuldade normal, faz o rancho no Mercadão (a oferta do mês e uma pergunta por semana), avança as quatro semanas vendo o que mudou, guarda no cofrinho para a meta da vez, melhora a casa com o dinheiro de verdade e vê o balanço do mês num cartão, com "Começar o mês 2". Tudo passa pelo módulo puro de partida no núcleo e fica salvo a cada ação.
+A primeira fatia jogável do Marco 1 ([decisão 004](../../../decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md), seção "Ordem"): a pessoa escolhe a dificuldade normal, faz o rancho no Mercadão (a oferta do mês e uma pergunta por semana), avança as quatro semanas vendo o que mudou, guarda no cofrinho para a meta da vez, melhora a casa com o dinheiro de verdade e vê o balanço do mês num cartão, com "Começar o mês 2". Tudo passa pelo módulo puro de partida no núcleo e fica salvo a cada ação.
 
 ## Divisão da etapa 2a
 
