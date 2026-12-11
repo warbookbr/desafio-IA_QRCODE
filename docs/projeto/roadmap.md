@@ -34,6 +34,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/planos/`](../planos/R
 | M2 | Manutenção: README curto, com seções movidas para `docs/` | Concluída | — |
 | M3 | Manutenção: `docs/` dividida em guias, projeto, pesquisa e planos; READMEs em `scripts/` e `tests/` | Concluída | — |
 | M4 | Manutenção: `AGENTS.md` enxuto, com comandos e detalhes movidos para os READMEs de `scripts/` e `tests/` | Concluída | — |
+| M5 | Manutenção: logs sem dados pessoais, licença MIT, configuração validada na partida, versão do banco, Dependabot e `.editorconfig` | Em andamento | [018](../planos/018_2026-12-11_manutencao_m5.md) |
 
 ---
 
