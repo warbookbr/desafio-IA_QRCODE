@@ -52,6 +52,8 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `docs/USO_DA_IA.md` | O que o autor decidiu e o que a IA fez, etapa a etapa |
 | `docs/decisoes/` | Mudanças de escopo com motivo |
 | `docs/decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md` | Decisão 003: o loop da semana, os bens em níveis, a casa inicial por dificuldade e a nova ordem das etapas (nome provisório Casa em Dia) |
+| `docs/decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md` | Decisão 004: compras do mês (Mercadão ou Mercadinho da esquina), roteiro fixo do ano 1 na dificuldade normal, melhorias por peça ou conjunto, casa nível 2, terreno 2 por acordo e saídas da dívida |
+| `docs/referencias/` | Referências visuais aprovadas pelo autor (PNG reduzido), com o README de o que foi aprovado e quando; fora do build |
 | `docs/frentes/` | Roadmaps micro das frentes que não são módulo de código: mundo e interface, modelos 3D, sons, evals e vitrine |
 | `docs/plans/` | Modelo de plano e o plano concluído da base técnica |
 
@@ -67,6 +69,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `tools/verificar_arquitetura.mjs` | Todo `regras/`, todo `robos/` e o contrato puros (JSON com `with { type: "json" }`); minijogo não importa outro minijogo nem o núcleo fora do contrato; o gate de conteúdo só nos testes |
 | `tools/verificar_indice.mjs` | Todo arquivo versionado no índice do seu módulo ou neste |
 | `tools/verificar_planos.mjs` | Todo plano ativo em `planos/` com critérios de aceite "dado, quando, então" |
+| `tools/verificar_documentos.mjs` | Todo link relativo dos `.md` aponta para algo que existe, e o progresso "X de Y etapas" do roadmap macro bate com os roadmaps micro |
 | `tools/verificar_modelos.mjs` | Gate dos modelos 3D no guia v2: manifesto, orçamento por tipo, a casa por nível, nome do material igual à cor da paleta, transparência, níveis com a mesma pegada, sem textura, o pior caso da cena e o total guardado |
 | `tools/glb.mjs` | Leitura de GLB sem navegador: JSON, triângulos e caixa pelos nós |
 | `tools/verificar_peso.mjs` | Peso do código do build (sem `modelos/`) contra o limite |
@@ -81,7 +84,8 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `evals/` | Histórico dos evals (`historico.jsonl`, uma rodada por linha) e o relatório gerado (`RELATORIO.md`) |
 | `.githooks/pre-commit` | Gate rápido antes de cada commit |
 | `.claude/settings.json` | Hook do Claude Code |
-| `.claude/skills/` | Skills dos agentes: `fotografar-jogo` (quando e como usar `npm run foto`) |
+| `.claude/skills/fotografar-jogo/SKILL.md` | Skill de projeto: `fotografar-jogo` (quando e como usar `npm run foto`) |
+| `.claude/skills/avaliar-nomes/SKILL.md` | Skill de projeto: avalia nomes de itens, opções, botões e eventos com um checklist e um leitor sem contexto; devolve a tabela "nome, o que um leigo entende, problema, sugestão" |
 | `.github/workflows/gates.yml`, `.github/workflows/pages.yml` | CI: gates e publicação no Pages |
 | `.gitattributes`, `.gitignore` | Fim de linha e arquivos fora do git (inclusive `fotos/`) |
 | `LICENSE` | Licença MIT |

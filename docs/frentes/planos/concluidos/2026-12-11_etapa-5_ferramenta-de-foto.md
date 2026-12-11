@@ -1,7 +1,7 @@
-# Plano: Evals, ferramenta: foto do jogo
+# Plano: Evals, etapa 5: foto do jogo
 
-**Status:** Em revisão
-**Frente:** Evals · **Etapa:** ferramenta de apoio (sem número no roadmap)
+**Status:** Concluído (PR #26)
+**Frente:** Evals · **Etapa:** 5
 
 ## Objetivo
 
@@ -36,7 +36,7 @@ Um comando documentado, `npm run foto -- <vista> <tamanho> [estado]`, para o orq
 ## Pronto quando
 
 - [x] Cada critério de aceite tem teste.
-- [ ] Gates passando localmente e no CI.
+- [x] Gates passando localmente e no CI.
 
 ## Como cada critério é verificado
 

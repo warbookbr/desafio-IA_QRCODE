@@ -1,6 +1,8 @@
 // Os dois cartões que pausam o jogo, no centro e por cima do mundo escurecido:
 // o evento urgente (só fecha com uma escolha) e o balanço do mês (fecha com o
-// botão ou Esc e começa o mês seguinte). O foco fica preso dentro deles.
+// botão ou Esc e começa o mês seguinte). O foco fica preso dentro deles. O
+// urgente é um alertdialog e abre com o foco no título (decisão 003 J); o
+// cartão abre com o foco no botão de seguir.
 import { BALANCO, URGENTE } from "../regras/exemplos.js";
 import { dinheiro } from "../regras/formato.js";
 import { el, prenderFoco } from "./dom.js";
@@ -19,7 +21,7 @@ export function montarDialogos(raiz, { aoEscolherUrgente, aoFecharCartao }) {
     "section",
     { class: "dialogo dialogo-urgente", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "urgente-titulo", "aria-describedby": "urgente-texto", hidden: true },
     el("p", { class: "etiqueta etiqueta-urgente" }, icone("alerta"), el("span", { texto: "Urgente · o jogo está pausado" })),
-    el("h2", { id: "urgente-titulo", texto: URGENTE.titulo }),
+    el("h2", { id: "urgente-titulo", tabindex: "-1", texto: URGENTE.titulo }),
     el("p", { id: "urgente-texto", class: "dialogo-texto", texto: URGENTE.texto }),
     el(
       "div",
@@ -54,10 +56,10 @@ export function montarDialogos(raiz, { aoEscolherUrgente, aoFecharCartao }) {
   let soltar = null;
   let estadoAnterior = { urgente: null, cartao: false };
 
-  function abrir(dialogo) {
+  function abrir(dialogo, alvo = dialogo.querySelector("button")) {
     soltar?.();
     soltar = prenderFoco(dialogo);
-    dialogo.querySelector("button")?.focus({ preventScroll: true });
+    alvo?.focus({ preventScroll: true });
   }
 
   return {
@@ -72,7 +74,7 @@ export function montarDialogos(raiz, { aoEscolherUrgente, aoFecharCartao }) {
         tituloCartao.textContent = `Balanço do mês ${estado.mes}`;
         cartao.querySelector(".rotulo-proximo-mes").textContent = `Começar o mês ${estado.mes + 1}`;
       }
-      if (estado.urgente && mudouUrgente) abrir(urgente);
+      if (estado.urgente && mudouUrgente) abrir(urgente, urgente.querySelector("#urgente-titulo"));
       else if (estado.cartao && mudouCartao) abrir(cartao);
       else if (fundo.hidden) {
         soltar?.();

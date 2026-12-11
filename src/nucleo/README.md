@@ -47,7 +47,7 @@ Um minijogo é um objeto `{ id, nome, jogar(estadoDoMes), tipo? }`; `id` é o no
 
 ## O mês
 
-Regras puras em `regras/`, valores e justificativas no [plano da etapa 2](planos/2026-12-10_etapa-2_o-mes.md). Dinheiro em centavos inteiros.
+Regras puras em `regras/`, valores e justificativas no [plano da etapa 2](planos/concluidos/2026-12-10_etapa-2_o-mes.md). Dinheiro em centavos inteiros.
 
 1. `iniciarPartida({ semente, dificuldade })`: mês 1, saúde 60, energia 100, bem-estar 60, dívida do cartão 0 e o saldo, a reserva e a casa da dificuldade (padrão `"normal"`: saldo 0, reserva 0 e a casa vazia).
 2. `iniciarMes(inicio)`: a reserva rende, o saldo anterior (nunca negativo) recebe a renda da dificuldade (na normal, R$ 3.000,00), paga as contas fixas (R$ 1.595,00: aluguel, energia, água, gás, internet e celular, transporte, as mesmas nas três dificuldades), recebe as vantagens da casa e paga o cartão (juros, fatura do rotativo e parcela; o que não couber vira parcelamento); cada movimento vira um lançamento. O bem-estar recebe o começo do mês (a volta para 60, a mesa, a dívida, as coisas quebradas). O mês começa na semana 1, com a primeira parcela da energia. Início inválido lança `RangeError` com mensagem em português.

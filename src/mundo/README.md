@@ -2,6 +2,18 @@
 
 A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o toque nos objetos e a interface por cima (barra do topo, balões e botões). Só mostra e orquestra; as regras do mês ficam no núcleo. Roadmap: [`ROADMAP.md`](ROADMAP.md).
 
+## Pendente da etapa 2a
+
+O [guia de interface](../../docs/frentes/mundo-e-interface-guia.md) já descreve, e o código ainda não faz (etapa 2a, salvo onde diz outra):
+
+- **Câmera de rua e casa:** o botão "Ver a casa" e "Ver a rua" com o atalho de teclado, o botão de zoom (hoje o zoom é só pinça, roda e `+`/`-`), o toque duplo no chão vazio que aproxima, as paredes da frente que baixam de perto e a troca de vista como corte com movimento reduzido; o marcador da plaquinha "À venda" quando a câmera está longe.
+- **Barra do topo:** os quatro indicadores da [decisão 004](../../docs/decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md), com o cofrinho dentro do dinheiro e o chip do dinheiro de largura fixa (hoje a barra ainda mostra cinco, com a reserva à parte); a meta como régua (barra fina de 13 px, "Meta ·" com o ícone e o item, e "R$ X de R$ preço"); os números reais da partida no lugar dos de exemplo.
+- **Defeito visto no jogo:** o marcador "!" dos lembretes aparece por cima do chip do bem-estar na barra.
+- **Resumo da semana:** o cartão "O que mudou nesta semana", com a cena da geladeira e do armário e os rótulos embaixo de cada objeto (decisão 004, seção E); a região viva única anuncia hoje os avisos curtos, e o resumo de verdade, ao avançar a semana, vem com o módulo de partida.
+- **Plaquinha "À venda":** abre a compra com o que falta (com o núcleo 7).
+- **Balão de melhoria:** no máximo dois botões, "Melhorar este" e "Melhorar o conjunto", e a tela do conjunto com até quatro linhas de peças (decisão 004); hoje o balão diz "Melhorar todos".
+- **Etapa 2b:** o balão de oportunidade que expira no fim da semana, o botão de opção de evento em duas linhas com os ícones de necessidade e o "Ver detalhes", e o marcador sobre o telhado para objeto de dentro.
+
 ## Arquivos
 
 | Arquivo | O que é |
@@ -44,10 +56,10 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 | `interface/icones.js` | Ícones SVG próprios (dinheiro, saúde, energia, bem-estar, reserva, menu, sino e outros) |
 | `interface/fontes.js` | Carrega a Nunito (OFL) da pasta `interface/fontes/nunito/` |
 | `interface/fontes/nunito/` | Nunito 700 e 800, com `LICENSE` (OFL 1.1) e `terceiros.json` |
-| `interface/barra.js` | Barra do topo: mês e semana, medidores com aria-live, menu, som e lembretes |
+| `interface/barra.js` | Barra do topo: mês e semana, medidores (sem aria-live: a única região viva do mundo é o aviso rápido), menu, som e lembretes |
 | `interface/menu.js` | Painel do menu (som, dificuldade de exemplo, recomeçar) e o de lembretes |
 | `interface/balao.js` | Balão ancorado ao objeto: nível, melhorar este ou todos, escolhas e fechar |
-| `interface/dialogos.js` | Evento urgente (pausa o jogo) e cartão do balanço do mês |
+| `interface/dialogos.js` | Evento urgente (pausa o jogo; `alertdialog` com o foco no título) e cartão do balanço do mês |
 | `interface/objetos.js` | Botões invisíveis sobre os objetos do mundo, para o Tab e o leitor de tela (o da placa À VENDA recebe também o toque, com 44 px no mínimo), e o marcador de lembrete |
 | `interface/planta.js` | Planta 2D sem WebGL: o lote visto de cima, as mesmas peças tocáveis e a lista de objetos |
 | `interface/estilos/` | CSS da interface: `base.css` (medidas, botões, foco), `barra.css`, `balao.css`, `dialogos.css` e `planta.css` |

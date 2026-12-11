@@ -12,13 +12,16 @@ O jogo é organizado em **frentes** (ver `docs/ROADMAP.md`). Cada módulo de có
 
 | Pasta | Faz | Não faz |
 |---|---|---|
-| `src/nucleo/` | O mês e a casa: renda, contas, balanço, consequências, melhorias e o contrato dos minijogos | Não sabe como um minijogo funciona por dentro |
+| `src/nucleo/` | O mês e a casa: renda, contas, balanço, consequências, bens e o contrato dos minijogos | Não sabe como um minijogo funciona por dentro |
+| `src/mundo/` | A tela do jogo: o mundo em 2.5D, a câmera, o toque nos objetos e a interface por cima (barra, balões e diálogos) | Não decide resultado: as regras do mês ficam no núcleo |
 | `src/minijogos/<nome>/` | Um minijogo completo: `regras/` (JavaScript puro), cena ou interface, testes e robôs jogadores | Não importa outro minijogo; fala com o núcleo só pelo contrato |
 | `src/conteudo/` | Produtos, preços, textos educativos e imprevistos, em JSON validado | Nada de dado pessoal nem marca real |
-| `src/compartilhado/` | O que mais de um módulo usa (sorteio com semente, cena mínima, detecção de WebGL, peças da página; depois, carregador de modelos e runtime de som) | Não contém regra de um minijogo |
+| `src/compartilhado/` | O que mais de um módulo usa (sorteio com semente, cena mínima, detecção de WebGL, peças da página, carregador de modelos e runtime de som) | Não contém regra de um minijogo |
 | `public/modelos/` | Modelos 3D exportados do nos-modelar (GLB) | Não guarda a receita do modelo |
-| `docs/frentes/` | Roadmaps micro das frentes que não são um módulo de código (modelos, sons, evals, vitrine) | |
+| `docs/frentes/` | Roadmaps micro das frentes que não são um módulo de código (mundo e interface, modelos, sons, evals, vitrine e arrumação) | |
 | `tools/` | Gates e harness: jogar sem tela, screenshots, erros do console | Não faz parte do jogo publicado |
+| `tests/` | Testes das ferramentas, dos gates e da estrutura (`unidade/`) e os lentos, com Chromium (`navegador/`); os dos módulos ficam em `src/<módulo>/testes/` | Não testa regra de um módulo |
+| `evals/` | Histórico dos evals (`historico.jsonl`) e o relatório gerado (`RELATORIO.md`); só o orquestrador grava, na `jogo` | Não é editado à mão |
 
 Dentro de um módulo, as pastas seguem o mesmo padrão: `regras/` (JavaScript puro), `cena/` (Three.js), `interface/` (DOM e CSS), `testes/` (descobertos sozinhos pelo `npm run teste`), `robos/` e `planos/`. A entrada da página é `src/main.js`. O contrato dos minijogos (estado do mês e resultado, dinheiro em centavos inteiros) e o registro estão descritos em [`src/nucleo/README.md`](src/nucleo/README.md).
 
@@ -46,7 +49,7 @@ Node 22.12 ou mais novo. Execute na raiz do repositório.
 | Ativar o hook de pre-commit (uma vez por clone) | `git config core.hooksPath .githooks` |
 | Rodar o jogo em desenvolvimento | `npm run dev` |
 | Gate rápido: lint e testes de unidade, os de `tests/unidade/` e os de `src/**/testes/` (o mesmo do pre-commit) | `npm run gates:rapido` |
-| Todos os gates: lint, testes, arquitetura, índice, planos, licenças, build, peso, teste do harness e inspeção | `npm run gates` |
+| Todos os gates: lint, testes, arquitetura, índice, planos, documentos, licenças, build, peso, teste do harness e inspeção | `npm run gates` |
 | Gerar o build em `dist/` | `npm run build` |
 | Inspecionar o build no Chromium sem tela (screenshots em `inspecao/`) | `npm run inspecionar` |
 | Fotografar o jogo numa vista, tamanho e estado (PNG em `fotos/`; guia em `docs/frentes/evals.md`) | `npm run foto -- casa celular` |
@@ -54,6 +57,8 @@ Node 22.12 ou mais novo. Execute na raiz do repositório.
 | Gravar uma rodada dos evals (só o orquestrador, na branch `jogo`, depois de cada merge) | `npm run evals` |
 | Regenerar `evals/RELATORIO.md` a partir do histórico | `npm run evals:relatorio` |
 
-Verificações avulsas: `npm run verificar:arquitetura`, `npm run verificar:indice`, `npm run verificar:planos`, `npm run verificar:licencas`, `npm run verificar:modelos` (paleta e orçamento em `src/compartilhado/visual/`), `npm run verificar:peso` (limite em `peso.config.json`). Sem `/opt/pw-browsers/chromium`, a inspeção usa o Chromium do Playwright (`npx playwright install chromium`); o caminho também pode vir de `CHROMIUM_CAMINHO`.
+Verificações avulsas: `npm run verificar:arquitetura`, `npm run verificar:indice`, `npm run verificar:planos`, `npm run verificar:documentos` (links relativos e progresso do roadmap macro), `npm run verificar:licencas`, `npm run verificar:modelos` (paleta e orçamento em `src/compartilhado/visual/`), `npm run verificar:peso` (limite em `peso.config.json`). Sem `/opt/pw-browsers/chromium`, a inspeção usa o Chromium do Playwright (`npx playwright install chromium`); o caminho também pode vir de `CHROMIUM_CAMINHO`.
 
 Hook do Claude Code: `.claude/settings.json` roda o ESLint no arquivo `.js`/`.mjs` editado depois de cada Edit/Write (`tools/hook_lint.mjs`).
+
+Skill do Claude Code: `.claude/skills/avaliar-nomes/` avalia nomes de itens, opções, botões e eventos (checklist e leitor sem contexto) antes de fixá-los numa tela ou numa decisão.
