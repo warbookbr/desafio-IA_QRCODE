@@ -27,6 +27,7 @@
     "tufo": { "triangulos": 150, "kb": 7, "descricao": "Tufo de grama alta" },
     "garagem": { "triangulos": 900, "kb": 35, "descricao": "Garagem de 4 por 6 m" },
     "horta": { "triangulos": 700, "kb": 22, "descricao": "Horta" },
+    "placa-a-venda": { "triangulos": 150, "kb": 8, "descricao": "Placa À VENDA na estaca, ponto de toque da compra de uma expansão do terreno" },
     "produto": { "triangulos": 200, "kb": 20, "descricao": "Produto (embalagem), do guia v1, até a etapa do mercado" },
     "fruta": { "triangulos": 150, "kb": 20, "descricao": "Produto (fruta), do guia v1, até a etapa do mercado" }
   },
@@ -37,7 +38,8 @@
     "jogo-arbusto": "arbusto",
     "jogo-rua": "modulo-rua",
     "jogo-calcada": "modulo-rua",
-    "jogo-entrada-carro": "placa"
+    "jogo-entrada-carro": "placa",
+    "jogo-placa-a-venda": "placa-a-venda"
   },
   "prefixos": {
     "jogo-produtos/": "produto",

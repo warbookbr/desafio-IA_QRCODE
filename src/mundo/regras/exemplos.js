@@ -73,6 +73,7 @@ export const MELHORIAS = Object.freeze({
 export const BALOES = Object.freeze({
   portao: { titulo: "Sair de casa", texto: "Para onde a família vai esta semana?", escolhas: ["Mercado", "Feira", "Trabalho extra"] },
   carro: { titulo: "Carro", texto: "Carro antigo. A revisão está atrasada.", escolhas: ["Fazer revisão (R$ 320)", "Fechar"] },
+  "placa-a-venda": { titulo: "Terreno à venda", texto: "O terreno ao lado está à venda. A compra chega numa próxima versão do jogo.", escolhas: ["Fechar"] },
   grama: { titulo: "Grama alta", texto: "O quintal está cheio de tufos de grama alta.", escolhas: ["Cortar a grama no sábado", "Fechar"] },
 });
 

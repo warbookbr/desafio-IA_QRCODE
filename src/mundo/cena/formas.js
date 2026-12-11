@@ -59,6 +59,7 @@ const CONSTRUTORES = {
   garagem: caixaDaCor("pedra-clara"),
   horta: caixaDaCor("terra", true),
   ala: caixaDaCor("bege"),
+  "placa-a-venda": caixaDaCor("branco-quente"),
 };
 
 // Só recebem sombra (o chão e o que é rente a ele).

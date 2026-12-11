@@ -28,6 +28,8 @@ const DEFINICOES = [
   { id: "carro", nome: "Carro", alvos: ["carro"], melhoravel: false },
   { id: "cerca", nome: "Cerca", alvos: [...idsQueComecamCom("cerca-")], grupo: true, foco: "cerca-frente-m1p5" },
   { id: "portao", nome: "Portão", alvos: ["portao", "portao-carro"], foco: "portao", melhoravel: false },
+  // A placa À VENDA do terreno ao lado: ponto de toque; a compra da expansão vem depois.
+  { id: "placa-a-venda", nome: "Terreno à venda", alvos: idsQueComecamCom("placa-a-venda-"), foco: "placa-a-venda-expansao-n2", melhoravel: false },
 ];
 
 export const OBJETOS = Object.freeze(

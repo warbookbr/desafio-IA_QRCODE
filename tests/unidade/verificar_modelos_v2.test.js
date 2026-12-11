@@ -140,6 +140,7 @@ describe("orçamento v2", () => {
     ["jogo-rua", 100, 6],
     ["jogo-vizinha-simples", 1000, 35],
     ["jogo-vizinha-chique-2", 2000, 60],
+    ["jogo-placa-a-venda", 150, 8],
   ])("%s: até %i triângulos e %i KB (tabela do guia)", (nome, triangulos, kb) => {
     expect(limiteDaPeca(nome, orcamento)).toMatchObject({ triangulos, kb });
   });

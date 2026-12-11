@@ -83,7 +83,7 @@ describe("encaixes da cena de referência", () => {
   });
 });
 
-describe("cena n1 do Modelar (rascunho/jogo cdd7a83)", () => {
+describe("cena n1 do Modelar (rascunho/jogo ce35f57)", () => {
   it("usa o terreno n1 de lotes.jogador (12 por 14 m) e a casa n1, com tudo do lote dentro dele", () => {
     expect(LOTES.jogador.n1.x).toEqual([-10, 2]);
     expect(LOTES.jogador.n1.z).toEqual([-6, 8]);
@@ -91,12 +91,19 @@ describe("cena n1 do Modelar (rascunho/jogo cdd7a83)", () => {
     expect(encaixePorId("fachada").peca).toBe("casa-jogador-fachada-n1.glb");
     expect(encaixePorId("telhado").peca).toBe("casa-jogador-telhado-n1.glb");
     expect(encaixePorId("casa-tampa").peca).toBe("casa-jogador-tampa-n1.glb");
-    for (const e of ENCAIXES.filter((x) => /^(cerca|placa|grama-alta|portao|caminho|carro$|arbusto|movel)/.test(x.id))) {
+    for (const e of ENCAIXES.filter((x) => /^(cerca|placa(?!-a-venda)|grama-alta|portao|caminho|carro$|arbusto|movel)/.test(x.id))) {
       expect(e.pos[0], e.id).toBeGreaterThanOrEqual(-10);
       expect(e.pos[0], e.id).toBeLessThanOrEqual(2);
       expect(e.pos[2], e.id).toBeGreaterThanOrEqual(-6);
       expect(e.pos[2], e.id).toBeLessThanOrEqual(8);
     }
+  });
+
+  it("a placa À VENDA marca o terreno ao lado no n1, o de trás no n2 e sai no n3, nas posições da cena", () => {
+    const placas = (nivel) => encaixesDoTerreno(nivel).filter((e) => e.peca === "placa-a-venda.glb").map((e) => [e.id, e.pos, e.rotY]);
+    expect(placas(1)).toEqual([["placa-a-venda-expansao-n2", [3.4, 0.03, 6.8], 45]]);
+    expect(placas(2)).toEqual([["placa-a-venda-expansao-n3", [1.2, 0.03, -7], 45]]);
+    expect(placas(3)).toEqual([]);
   });
 
   it("a tampa do vão da ala (2,2 m, mais alta que a parede baixa) some com a fachada, para não esconder o fogão", () => {
@@ -107,7 +114,7 @@ describe("cena n1 do Modelar (rascunho/jogo cdd7a83)", () => {
   });
 
   it("o sofá é o de verdade (sofa-n1.glb, dois lugares, 1,93 por 1,02 m) e há TV, cozinha e banheiro, sem porta no banheiro", () => {
-    expect(encaixePorId("movel-sofa")).toMatchObject({ peca: "sofa-n1.glb", rotY: 270, tamanho: [1.927, 0.96, 1.02] });
+    expect(encaixePorId("movel-sofa")).toMatchObject({ peca: "sofa-n1.glb", rotY: 270, tamanho: [1.928, 0.96, 1.02] });
     expect(encaixePorId("porta-banheiro")).toBeUndefined();
     for (const id of ["movel-tv", "movel-cozinha", "movel-banheiro"]) expect(encaixePorId(id), id).toBeDefined();
   });
@@ -200,7 +207,7 @@ describe("terrenos n2 e n3 e a ala de expansão (dados prontos, sem botão no jo
     expect(gramaDentro(lista)).toEqual([]);
     expect(gramaDentro(semGramaNasConstrucoes([...lista, ...encaixesDaExpansao(nivel)]))).toEqual([]);
     const lote = LOTES.jogador[`n${nivel}`];
-    const doLote = /^(cerca|placa|grama-alta|portao|caminho|carro($|-n)|arbusto|movel|garagem|horta|arvore|entrada|casa|porta|janela|fachada|telhado)/;
+    const doLote = /^(cerca|placa(?!-a-venda)|grama-alta|portao|caminho|carro($|-n)|arbusto|movel|garagem|horta|arvore|entrada|casa|porta|janela|fachada|telhado)/;
     for (const e of lista.filter((x) => doLote.test(x.id))) {
       expect(e.pos[0], e.id).toBeGreaterThanOrEqual(lote.x[0]);
       expect(e.pos[0], e.id).toBeLessThanOrEqual(lote.x[1]);

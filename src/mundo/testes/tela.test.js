@@ -144,3 +144,17 @@ describe("rótulo dos objetos na lista acessível", () => {
     expect(tela.rotuloDoObjeto(tela.melhorarEste(tela.abrirBalao(estado, "fogao"), "fogao", "fogao"), "fogao")).toBe("Fogão, nível 2 de 3");
   });
 });
+
+describe("placa À VENDA (Modelos 3D 2: ponto de toque da compra da expansão)", () => {
+  it("é um objeto tocável sem nível, na placa da cena n1, com balão provisório sem compra", async () => {
+    const { objetoDoAlvo } = await import("../regras/objetos.js");
+    const { encaixePorId } = await import("../regras/encaixes.js");
+    const { BALOES } = await import("../regras/exemplos.js");
+    const tela = await import("../regras/tela.js");
+    expect(encaixePorId("placa-a-venda-expansao-n2")).toMatchObject({ peca: "placa-a-venda.glb", rotY: 45 });
+    expect(objetoDoAlvo("placa-a-venda-expansao-n2")).toBe("placa-a-venda");
+    expect(objetoPorId("placa-a-venda").melhoravel).toBe(false);
+    expect(tela.ofertaDeMelhoria(tela.criarEstadoInicial(), "placa-a-venda")).toBeNull();
+    expect(BALOES["placa-a-venda"].escolhas).toEqual(["Fechar"]);
+  });
+});

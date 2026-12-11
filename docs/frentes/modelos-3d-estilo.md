@@ -12,7 +12,7 @@ Para quem vai pedir uma peça ao [nos-modelar](https://github.com/warbookbr/nos-
 - **Escala em metros**, y para cima, origem no chão, frente da peça em +Z. Pé-direito de 2,6 m, porta de 1,0 por 2,1 m.
 - **Níveis:** o que o jogador melhora sai em `<peça>-n1`, `-n2` e `-n3`, com a mesma pegada, a mesma origem e a mesma frente; a diferença lê pela silhueta, não só pela cor. Exceções: a horta cresce por nível de propósito (n1 4 por 3 m, n2 5 por 3,5, n3 8 por 5), com a origem no centro da borda da frente; o sofá n1 é de dois lugares (1,92 por 1,02 m) e só o n2 e o n3 (2,40 por 1,08 m) têm a mesma pegada.
 - **Âncoras:** nós vazios `ancora-<uso>` ou `ancora-<uso>-<n>` (casa: `ancora-geladeira`, `ancora-sofa`, `ancora-porta-entrada`, `ancora-janela-1`, `ancora-telhado`...; fachada: `ancora-janela-3`). O jogo põe móveis, portas e janelas por elas, com o giro delas.
-- **Sem marcas, logotipos ou textos legíveis.**
+- **Sem marcas, logotipos ou textos legíveis**, exceto o "À VENDA" da placa das expansões do terreno (decisão 003).
 
 ## Exceção de transparência
 
@@ -95,6 +95,7 @@ Fonte única: `src/compartilhado/visual/orcamento.json` (tipo de cada peça, lim
 | Placa de chão (grama, lisa, terreno baldio) e entrada de carro | 100 | 6 |
 | Tufo de grama alta | 150 | 7 |
 | Garagem | 900 | 35 |
+| Placa À VENDA na estaca (1,0 por 0,7 m, 1,4 m de altura), ponto de toque da compra de uma expansão | 150 | 8 |
 | Horta n2 (5 por 3,5 m, tela de sombreamento) e n3 (túnel de 8 por 5 m, plástico de estufa); n1 (4 por 3 m): 700 e 25 | 700 | 22 |
 | Produto (embalagem), do guia v1, até a etapa do mercado | 200 | 20 |
 | Produto (fruta), do guia v1, até a etapa do mercado | 150 | 20 |

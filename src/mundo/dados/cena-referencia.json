@@ -993,6 +993,23 @@
       "nota": "portão de carro de 3 m, de x = 6 a 9, em frente à entrada reta da garagem; o do n1 (x -9 a -6) virou cerca"
      },
      {
+      "rotY": 45,
+      "grupo": "casa",
+      "id": "placa-a-venda-expansao-n3",
+      "peca": "placa-a-venda.glb",
+      "pos": [
+       1.2,
+       0.03,
+       -7
+      ],
+      "tamanho": [
+       1,
+       1.4,
+       0.22
+      ],
+      "nota": "ponto de toque que abre a compra da expansão n3 (terreno de trás, z -14 a -6); perto da cerca dos fundos, sobre o terreno baldio, virada para a câmera; sai no n3"
+     },
+     {
       "rotY": 32,
       "grupo": "casa",
       "id": "grama-alta-2a-001",
@@ -1683,6 +1700,7 @@
      "baldio-10-09",
      "baldio-10-10",
      "baldio-10-11",
+     "placa-a-venda-expansao-n2",
      "carro"
     ],
     "nota": "o terreno cresce para o lado: 20 por 14 m; garagem (garagem-n1) com entrada de carro reta até um portão novo (x 6 a 9), o portão antigo vira cerca e o pátio vira grama; muda de árvore (arvore-n1)"
@@ -4060,6 +4078,7 @@
      "baldio-10-02",
      "baldio-10-03",
      "baldio-10-04",
+     "placa-a-venda-expansao-n3",
      "garagem",
      "arvore"
     ],
@@ -5993,7 +6012,7 @@
     -2.7
    ],
    "tamanho": [
-    1.927,
+    1.928,
     0.96,
     1.02
    ]
@@ -8320,6 +8339,23 @@
     0.352,
     0.579
    ]
+  },
+  {
+   "rotY": 45,
+   "grupo": "casa",
+   "id": "placa-a-venda-expansao-n2",
+   "peca": "placa-a-venda.glb",
+   "pos": [
+    3.4,
+    0.03,
+    6.8
+   ],
+   "tamanho": [
+    1,
+    1.4,
+    0.22
+   ],
+   "nota": "ponto de toque que abre a compra da expansão n2 (terreno da direita, x 2 a 10); perto da calçada, sobre o terreno baldio, virada para a câmera; sai no n2"
   },
   {
    "rotY": 0,
