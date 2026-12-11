@@ -392,14 +392,21 @@ def _corpo_requisicao(modelo: str, prompt: str) -> dict[str, Any]:
     }
 
 
-def _chamar_ia(config: ConfigIA, prompt: str) -> TextoReescritoIA:
-    """Chama `POST {base}/chat/completions` e valida a resposta. Levanta exceção em falha."""
+def _chamar_ia(
+    config: ConfigIA, prompt: str, estado: dict[str, int] | None = None
+) -> TextoReescritoIA:
+    """Chama `POST {base}/chat/completions` e valida a resposta. Levanta exceção em falha.
+
+    Guarda o código de status HTTP em `estado["status"]`, para o log.
+    """
     with _abrir_cliente() as cliente:
         resp = cliente.post(
             f"{config.base_url}/chat/completions",
             headers={"Authorization": f"Bearer {config.api_key}"},
             json=_corpo_requisicao(config.modelo, prompt),
         )
+        if estado is not None:
+            estado["status"] = resp.status_code
         resp.raise_for_status()
     envelope = RespostaChatIA.model_validate_json(resp.content)
     return TextoReescritoIA.model_validate_json(envelope.choices[0].message.content or "")
@@ -424,21 +431,35 @@ def reescrever_com_ia(
     if not config:
         return None
     inicio = time.perf_counter()
+    estado: dict[str, int] = {}
     try:
         prompt = montar_prompt_reescrita(texto_codigo, indicadores, assunto, maximo_frases)
-        saida = _chamar_ia(config, prompt)
+        saida = _chamar_ia(config, prompt, estado)
     except Exception as erro:
-        # Só o tipo do erro: a mensagem pode trazer o endereço ou parte da resposta.
+        # Só o tipo do erro e o status: a mensagem pode trazer o endereço ou a resposta.
         logger.warning(
-            "IA externa falhou em %d ms (%s); fica o texto do código.",
+            "IA externa falhou em %d ms (%s, status HTTP %s); fica o texto do código.",
             _milissegundos(inicio),
             type(erro).__name__,
+            estado.get("status", "sem resposta"),
         )
         return None
-    logger.info("IA externa respondeu em %d ms (%s).", _milissegundos(inicio), assunto)
+    logger.info(
+        "IA externa respondeu em %d ms (status HTTP %s, %s).",
+        _milissegundos(inicio),
+        estado.get("status", "desconhecido"),
+        assunto,
+    )
     texto = saida.texto.strip()
+    if not texto:
+        logger.warning("IA externa: texto vazio descartado; fica o texto do código.")
+        return None
     # A IA só reescreve: um número que não está no texto do código foi inventado.
-    if not texto or not numeros_do_texto(texto) <= numeros_do_texto(texto_codigo):
+    if not numeros_do_texto(texto) <= numeros_do_texto(texto_codigo):
+        logger.warning(
+            "IA externa: texto descartado por citar número que não veio do código; "
+            "fica o texto do código."
+        )
         return None
     return texto
 

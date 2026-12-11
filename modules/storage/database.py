@@ -14,6 +14,9 @@ from modules.storage.migracoes import aplicar_migracoes
 # na mesma pasta do banco real, com este nome.
 NOME_BANCO_EXEMPLO = "exemplo.db"
 
+# Segundos que uma conexão espera pela trava de escrita de outra antes de desistir.
+TEMPO_ESPERA_TRAVA = 30.0
+
 # Ligado só durante uma requisição (ou bloco) que pediu os dados de exemplo.
 _usando_exemplo: ContextVar[bool] = ContextVar("usando_banco_exemplo", default=False)
 
@@ -81,8 +84,9 @@ def init_db(db_path: str | None = None) -> Path:
     path = get_db_path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    with closing(sqlite3.connect(path)) as conn:
-        conn.execute("PRAGMA foreign_keys = ON;")
+    # Transação manual (as migrações abrem `BEGIN IMMEDIATE`) e espera longa pela trava,
+    # para dois processos abrindo o mesmo banco antigo não falharem.
+    with closing(sqlite3.connect(path, timeout=TEMPO_ESPERA_TRAVA, isolation_level=None)) as conn:
         aplicar_migracoes(conn)
     with _trava:
         _inicializados.add(path.resolve())

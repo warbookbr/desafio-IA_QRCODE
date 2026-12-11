@@ -73,3 +73,10 @@ def test_editorconfig_combina_com_gitattributes():
     gitattributes = (RAIZ / ".gitattributes").read_text(encoding="utf-8")
     assert "eol=crlf" not in gitattributes or tem_windows
     assert ".githooks/* text eol=lf" in gitattributes
+    assert secoes["tests/fixtures/**"] == {
+        "trim_trailing_whitespace": "false",
+        "insert_final_newline": "false",
+    }
+    # O comentário descreve o que o .gitattributes faz de verdade.
+    comentario = (RAIZ / ".editorconfig").read_text(encoding="utf-8").split("root")[0]
+    assert "só força LF no Git para o hook" in comentario

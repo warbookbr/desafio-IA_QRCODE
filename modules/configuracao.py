@@ -1,8 +1,11 @@
-"""Configuração do app: todas as variáveis do `.env.example`, com tipos e valores padrão.
+"""Configuração do app e do treino: todas as variáveis do `.env.example`, com tipos e padrões.
 
-O objeto é lido de `os.environ` a cada chamada de `carregar_configuracao()`, para que uma
-mudança no ambiente (por exemplo, nos testes) valha sem reiniciar. A partida do app chama
-`validar_configuracao_partida()`, que também recusa a IA externa preenchida pela metade.
+- Valor vazio (ou só espaços) vale o padrão, em todas as variáveis.
+- `carregar_configuracao()` é tolerante: um valor inválido vale o padrão. Quem valida é a
+  partida de cada processo, com `validar_configuracao_partida(CAMPOS_...)`, só nos campos
+  que aquele processo usa. Assim, um erro numa variável do treino não impede o app de subir.
+- O objeto fica em cache enquanto as variáveis não mudam; `limpar_cache_configuracao()`
+  esvazia o cache (os testes chamam antes de cada teste).
 """
 
 import logging
@@ -13,7 +16,6 @@ from typing import Any, NamedTuple
 from pydantic import (
     BaseModel,
     ConfigDict,
-    Field,
     ValidationError,
     ValidationInfo,
     field_validator,
@@ -23,9 +25,10 @@ from pydantic import (
 # Valor de exemplo de `IA_API_KEY` no `.env.example`: conta como "sem chave".
 VALOR_EXEMPLO_CHAVE = "sua_chave_aqui"
 
-NIVEIS_LOG = ("CRITICAL", "ERROR", "WARNING", "INFO", "DEBUG")
-VALORES_LIGADO = {"1", "true", "sim", "on"}
-VALORES_DESLIGADO = {"", "0", "false", "nao", "não", "off"}
+NIVEIS_LOG = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
+VALORES_LIGADO = ("1", "true", "sim", "on")
+VALORES_DESLIGADO = ("0", "false", "nao", "não", "off")
+PORTA_MINIMA, PORTA_MAXIMA = 1, 65535
 
 # Variável de ambiente → campo do objeto. Todas estão no `.env.example` (há teste).
 VARIAVEIS: dict[str, str] = {
@@ -42,6 +45,14 @@ VARIAVEIS: dict[str, str] = {
     "LOG_NIVEL": "log_nivel",
 }
 _CAMPO_PARA_VARIAVEL = {campo: nome for nome, campo in VARIAVEIS.items()}
+CAMPOS_IA = frozenset({"ia_base_url", "ia_api_key", "ia_modelo"})
+
+# O que cada processo usa e, portanto, valida na partida.
+CAMPOS_APP = frozenset(set(VARIAVEIS.values()) - {"pasta_dados_treino"})
+CAMPOS_AGENTE = frozenset(
+    {"database_path", "database_exemplo_path", "modelo_proprio_pasta", "log_nivel"}
+)
+CAMPOS_TREINO = frozenset({"pasta_dados_treino", "modelo_proprio_pasta"})
 
 
 class ErroConfiguracao(ValueError):
@@ -56,10 +67,18 @@ class ConfigIA(NamedTuple):
     modelo: str
 
 
-def _vazio_para_none(valor: Any) -> Any:
-    if isinstance(valor, str) and not valor.strip():
+def _caminho(valor: Any, obrigatorio: bool) -> Path | None:
+    """Caminho de arquivo ou pasta. Recusa caractere nulo e o "." sozinho (a pasta atual)."""
+    texto = str(valor).strip()
+    if "\x00" in texto:
+        raise ValueError("o caminho tem um caractere inválido")
+    if texto in (".", "./", ".\\"):
+        raise ValueError("informe um caminho de arquivo ou pasta, não só um ponto")
+    if not texto:
+        if obrigatorio:
+            raise ValueError("informe um caminho")
         return None
-    return valor.strip() if isinstance(valor, str) else valor
+    return Path(texto)
 
 
 class Configuracao(BaseModel):
@@ -72,70 +91,79 @@ class Configuracao(BaseModel):
     ia_modelo: str = ""
     database_path: Path = Path("data/app.db")
     database_exemplo_path: Path | None = None
-    app_port: int = Field(default=8000, ge=1, le=65535)
+    app_port: int = 8000
     app_host: str = "127.0.0.1"
     modo_demonstracao: bool = False
     modelo_proprio_pasta: Path | None = None
     pasta_dados_treino: Path = Path("dados_treino")
     log_nivel: str = "INFO"
 
-    @field_validator("ia_base_url", "ia_api_key", "ia_modelo", "app_host", mode="before")
+    @field_validator("ia_base_url", mode="before")
     @classmethod
-    def _limpar_texto(cls, valor: Any) -> Any:
-        return valor.strip() if isinstance(valor, str) else valor
+    def _url_sem_barra(cls, valor: Any) -> str:
+        return str(valor).strip().rstrip("/")
 
-    @field_validator("ia_base_url")
+    @field_validator("ia_api_key", mode="before")
     @classmethod
-    def _sem_barra_no_fim(cls, valor: str) -> str:
-        return valor.rstrip("/")
+    def _chave(cls, valor: Any) -> str:
+        texto = str(valor).strip()
+        return "" if texto == VALOR_EXEMPLO_CHAVE else texto
 
-    @field_validator("ia_api_key")
+    @field_validator("ia_modelo", "app_host", mode="before")
     @classmethod
-    def _chave_de_exemplo_e_vazia(cls, valor: str) -> str:
-        return "" if valor == VALOR_EXEMPLO_CHAVE else valor
+    def _texto(cls, valor: Any) -> str:
+        return str(valor).strip()
 
-    @field_validator("app_host")
+    @field_validator("database_path", "pasta_dados_treino", mode="before")
     @classmethod
-    def _host_padrao(cls, valor: str) -> str:
-        return valor or "127.0.0.1"
+    def _caminho_obrigatorio(cls, valor: Any) -> Path | None:
+        return _caminho(valor, obrigatorio=True)
 
     @field_validator("database_exemplo_path", "modelo_proprio_pasta", mode="before")
     @classmethod
-    def _caminho_opcional(cls, valor: Any) -> Any:
-        return _vazio_para_none(valor)
+    def _caminho_opcional(cls, valor: Any) -> Path | None:
+        return _caminho(valor, obrigatorio=False)
 
-    @field_validator("database_path", "pasta_dados_treino", "app_port", mode="before")
+    @field_validator("app_port", mode="before")
     @classmethod
-    def _sem_espacos(cls, valor: Any) -> Any:
-        return valor.strip() if isinstance(valor, str) else valor
+    def _porta(cls, valor: Any) -> int:
+        texto = str(valor).strip()
+        if not texto.isdigit():
+            raise ValueError(f"use um número inteiro de {PORTA_MINIMA} a {PORTA_MAXIMA}")
+        porta = int(texto)
+        if not PORTA_MINIMA <= porta <= PORTA_MAXIMA:
+            raise ValueError(f"a porta precisa ficar entre {PORTA_MINIMA} e {PORTA_MAXIMA}")
+        return porta
 
     @field_validator("modo_demonstracao", mode="before")
     @classmethod
-    def _ligado_ou_desligado(cls, valor: Any) -> Any:
-        if not isinstance(valor, str):
+    def _ligado_ou_desligado(cls, valor: Any) -> bool:
+        if isinstance(valor, bool):
             return valor
-        texto = valor.strip().lower()
+        texto = str(valor).strip().lower()
         if texto in VALORES_LIGADO:
             return True
         if texto in VALORES_DESLIGADO:
             return False
-        raise ValueError("use 1 para ligar ou 0 para desligar")
+        aceitos = ", ".join(VALORES_LIGADO + VALORES_DESLIGADO)
+        raise ValueError(f"use um destes valores: {aceitos}")
 
     @field_validator("log_nivel", mode="before")
     @classmethod
-    def _nivel_conhecido(cls, valor: Any) -> Any:
-        texto = str(valor).strip().upper() or "INFO"
+    def _nivel_conhecido(cls, valor: Any) -> str:
+        texto = str(valor).strip().upper()
         if texto not in NIVEIS_LOG:
             raise ValueError(f"use um destes níveis: {', '.join(NIVEIS_LOG)}")
         return texto
 
     @model_validator(mode="after")
-    def _ia_completa_na_partida(self, info: ValidationInfo) -> "Configuracao":
-        """Na partida, a IA externa tem as três variáveis preenchidas ou nenhuma.
+    def _ia_completa(self, info: ValidationInfo) -> "Configuracao":
+        """Quando o processo usa a IA externa, ela tem as três variáveis ou nenhuma.
 
-        Durante o uso (sem o contexto da partida), a IA pela metade só fica desligada.
+        Fora da partida, a IA pela metade só fica desligada.
         """
-        if not (info.context or {}).get("partida"):
+        usados = (info.context or {}).get("usados") or frozenset()
+        if not CAMPOS_IA <= usados:
             return self
         preenchidas = {
             "IA_BASE_URL": bool(self.ia_base_url),
@@ -161,7 +189,10 @@ class Configuracao(BaseModel):
 
 
 def _ler_ambiente() -> dict[str, str]:
-    """Lê cada variável pelo nome, para o gate do `.env.example` conferir os nomes."""
+    """Lê cada variável pelo nome (o gate do `.env.example` confere os nomes).
+
+    Valor vazio ou só com espaços fica de fora: vale o padrão do campo.
+    """
     lidas = {
         "IA_BASE_URL": os.environ.get("IA_BASE_URL"),
         "IA_API_KEY": os.environ.get("IA_API_KEY"),
@@ -175,32 +206,58 @@ def _ler_ambiente() -> dict[str, str]:
         "PASTA_DADOS_TREINO": os.environ.get("PASTA_DADOS_TREINO"),
         "LOG_NIVEL": os.environ.get("LOG_NIVEL"),
     }
-    return {VARIAVEIS[nome]: valor for nome, valor in lidas.items() if valor is not None}
+    return {VARIAVEIS[nome]: valor for nome, valor in lidas.items() if valor and valor.strip()}
 
 
-def _mensagem(erro: ValidationError) -> str:
-    """Uma linha por variável errada, sem repetir o valor (pode ser uma chave)."""
+def _campo(erro: Any) -> str:
+    return str(erro["loc"][0]) if erro["loc"] else ""
+
+
+def _mensagem(erros: list[Any]) -> str:
+    """Uma linha por variável errada, em português e sem repetir o valor (pode ser chave)."""
     linhas = []
-    for detalhe in erro.errors():
-        campo = str(detalhe["loc"][0]) if detalhe["loc"] else ""
-        nome = _CAMPO_PARA_VARIAVEL.get(campo, "IA externa")
-        texto = str(detalhe["msg"]).removeprefix("Value error, ")
-        linhas.append(f"- {nome}: {texto}" if campo else f"- {texto}")
+    for erro in erros:
+        campo = _campo(erro)
+        texto = str((erro.get("ctx") or {}).get("error") or "valor inválido")
+        linhas.append(f"- {_CAMPO_PARA_VARIAVEL[campo]}: {texto}" if campo else f"- {texto}")
     return "Configuração inválida no .env ou no ambiente:\n" + "\n".join(linhas)
 
 
-def _validar(partida: bool) -> Configuracao:
+def _validar(usados: frozenset[str], estrito: bool) -> Configuracao:
+    """Valida o ambiente. Erros fora de `usados` (ou todos, se não for estrito) valem o padrão."""
+    dados = _ler_ambiente()
     try:
-        return Configuracao.model_validate(_ler_ambiente(), context={"partida": partida})
+        return Configuracao.model_validate(dados, context={"usados": usados})
     except ValidationError as erro:
-        raise ErroConfiguracao(_mensagem(erro)) from None
+        erros = erro.errors()
+    relevantes = [e for e in erros if _campo(e) in usados or not _campo(e)]
+    if estrito and relevantes:
+        raise ErroConfiguracao(_mensagem(relevantes)) from None
+    ruins = {_campo(e) for e in erros}
+    restantes = {campo: valor for campo, valor in dados.items() if campo not in ruins}
+    return Configuracao.model_validate(restantes)
+
+
+_cache: dict[tuple[tuple[str, str], ...], Configuracao] = {}
 
 
 def carregar_configuracao() -> Configuracao:
-    """Configuração atual, lida do ambiente. Levanta `ErroConfiguracao` se houver valor inválido."""
-    return _validar(partida=False)
+    """Configuração atual, em cache enquanto as variáveis não mudam. Valor inválido vale o padrão."""
+    chave = tuple(sorted(_ler_ambiente().items()))
+    config = _cache.get(chave)
+    if config is None:
+        config = _cache[chave] = _validar(frozenset(), estrito=False)
+    return config
 
 
-def validar_configuracao_partida() -> Configuracao:
-    """Validação da partida do app: também recusa a IA externa preenchida pela metade."""
-    return _validar(partida=True)
+def limpar_cache_configuracao() -> None:
+    """Esvazia o cache da configuração (usado pelos testes)."""
+    _cache.clear()
+
+
+def validar_configuracao_partida(usados: frozenset[str] = CAMPOS_APP) -> Configuracao:
+    """Validação da partida: erro claro em qualquer campo que o processo usa.
+
+    Com os campos da IA externa em `usados`, também recusa a IA preenchida pela metade.
+    """
+    return _validar(usados, estrito=True)

@@ -1,13 +1,14 @@
 """Versão do banco (PRAGMA user_version) e migrações numeradas."""
 
 import sqlite3
+import threading
 from contextlib import closing
 from pathlib import Path
 
 import pytest
 
 from modules.storage import init_db
-from modules.storage.migracoes import MIGRACOES, VERSAO_ATUAL, ErroVersaoBanco
+from modules.storage.migracoes import MIGRACOES, SCHEMA_V1, VERSAO_ATUAL, ErroVersaoBanco
 
 TABELAS = {
     "notas_fiscais",
@@ -44,34 +45,57 @@ def test_banco_novo_ganha_a_versao_atual(tmp_path: Path):
     assert _versao(caminho) == VERSAO_ATUAL
 
 
-def test_banco_sem_versao_e_migrado_sem_perder_dados(tmp_path: Path):
-    caminho = tmp_path / "antigo.db"
+def _schema(caminho: Path) -> dict[str, object]:
+    """Colunas (nome, tipo, não nulo, padrão, chave) de cada tabela e os índices."""
     with closing(sqlite3.connect(caminho)) as conn:
+        tabelas = [
+            linha[0]
+            for linha in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table' "
+                "AND name NOT LIKE 'sqlite_%' ORDER BY name"
+            )
+        ]
+        schema: dict[str, object] = {
+            tabela: [tuple(c[1:]) for c in conn.execute(f"PRAGMA table_info({tabela})")]
+            for tabela in tabelas
+        }
+        schema["indices"] = sorted(
+            linha[0]
+            for linha in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL"
+            )
+        )
+    return schema
+
+
+def _criar_banco_antigo(caminho: Path) -> None:
+    """Banco sem versão no schema congelado da versão 1, com linhas nas tabelas."""
+    with closing(sqlite3.connect(caminho)) as conn:
+        conn.executescript(SCHEMA_V1)
         conn.executescript(
             """
-            CREATE TABLE notas_fiscais (
-                id INTEGER PRIMARY KEY AUTOINCREMENT, chave_acesso TEXT NOT NULL UNIQUE,
-                url_origem TEXT NOT NULL, estabelecimento TEXT NOT NULL, cnpj TEXT,
-                data_emissao TEXT NOT NULL, valor_total REAL NOT NULL, diagnostico_ia TEXT,
-                criado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
-            CREATE TABLE itens_nota (
-                id INTEGER PRIMARY KEY AUTOINCREMENT, nota_id INTEGER NOT NULL,
-                descricao_original TEXT NOT NULL, nome_padronizado TEXT NOT NULL,
-                quantidade REAL NOT NULL, unidade TEXT NOT NULL, valor_unitario REAL NOT NULL,
-                valor_total REAL NOT NULL, eh_alimento INTEGER NOT NULL,
-                categoria_financeira TEXT NOT NULL, classificacao_nutricional TEXT NOT NULL);
-            CREATE TABLE cache_classificacao (
-                descricao_normalizada TEXT PRIMARY KEY, nome_padronizado TEXT NOT NULL,
-                eh_alimento INTEGER NOT NULL, categoria_financeira TEXT NOT NULL,
-                classificacao_nutricional TEXT NOT NULL,
-                atualizado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
             INSERT INTO notas_fiscais (chave_acesso, url_origem, estabelecimento,
                 data_emissao, valor_total) VALUES ('1', 'u', 'Mercado', '2026-12-01', 10.0);
+            INSERT INTO itens_nota (nota_id, descricao_original, nome_padronizado, quantidade,
+                unidade, valor_unitario, valor_total, eh_alimento, categoria_financeira,
+                classificacao_nutricional)
+                VALUES (1, 'ARROZ 5KG', 'Arroz', 1, 'UN', 10.0, 10.0, 1, 'Mercearia',
+                'Alimento in natura ou minimamente processado');
+            INSERT INTO cache_classificacao (descricao_normalizada, nome_padronizado,
+                eh_alimento, categoria_financeira, classificacao_nutricional)
+                VALUES ('arroz 5kg', 'Arroz', 1, 'Mercearia',
+                'Alimento in natura ou minimamente processado');
             """
         )
     assert _versao(caminho) == 0
 
+
+def test_banco_sem_versao_e_migrado_sem_perder_dados(tmp_path: Path):
+    caminho = tmp_path / "antigo.db"
+    _criar_banco_antigo(caminho)
+
     init_db(str(caminho))
+    init_db(str(caminho))  # rodar de novo não muda nada
 
     assert _versao(caminho) == VERSAO_ATUAL
     assert TABELAS <= _tabelas(caminho)
@@ -79,8 +103,47 @@ def test_banco_sem_versao_e_migrado_sem_perder_dados(tmp_path: Path):
         assert conn.execute("SELECT estabelecimento FROM notas_fiscais").fetchall() == [
             ("Mercado",)
         ]
-        colunas = {linha[1] for linha in conn.execute("PRAGMA table_info(itens_nota)")}
-    assert {"origem_classificacao", "certeza_categoria"} <= colunas
+        assert conn.execute(
+            "SELECT descricao_original, origem_classificacao, classificacao_do_cache, "
+            "certeza_categoria FROM itens_nota"
+        ).fetchall() == [("ARROZ 5KG", None, 0, None)]
+        assert conn.execute(
+            "SELECT nome_padronizado, origem, versao, certeza_categoria, certeza_nova "
+            "FROM cache_classificacao"
+        ).fetchall() == [("Arroz", "regras", None, None, None)]
+
+
+def test_banco_migrado_tem_o_mesmo_schema_de_um_banco_novo(tmp_path: Path):
+    novo, antigo = tmp_path / "novo.db", tmp_path / "antigo.db"
+    init_db(str(novo))
+    _criar_banco_antigo(antigo)
+    init_db(str(antigo))
+    assert _schema(antigo) == _schema(novo)
+
+
+def test_migracao_de_banco_antigo_com_varias_threads(tmp_path: Path):
+    caminho = tmp_path / "antigo.db"
+    _criar_banco_antigo(caminho)
+    erros: list[BaseException] = []
+    largada = threading.Barrier(8)
+
+    def abrir() -> None:
+        try:
+            largada.wait()
+            init_db(str(caminho))
+        except BaseException as erro:
+            erros.append(erro)
+
+    threads = [threading.Thread(target=abrir) for _ in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert erros == []
+    assert _versao(caminho) == VERSAO_ATUAL
+    with closing(sqlite3.connect(caminho)) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM notas_fiscais").fetchone()[0] == 1
 
 
 def test_banco_de_versao_maior_da_erro_sem_apagar(tmp_path: Path):

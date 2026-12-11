@@ -35,7 +35,7 @@ Cada módulo de `modules/` tem uma única responsabilidade. O que cada um faz es
 1. Máximo de 800 linhas por arquivo Python e 300 por arquivo de `static/`. Se passar, divida.
 2. Tudo que entra ou sai de um módulo usa os modelos Pydantic de `schemas.py`.
 3. Funções, variáveis e textos em português, no padrão existente.
-4. Configuração só por variável de ambiente (`.env`, modelo em `.env.example`), lida pelo objeto de `modules/configuracao.py`. Nada de chave, porta ou caminho fixo no código.
+4. Configuração só por variável de ambiente (`.env`, modelo em `.env.example`). No app e no treino (`scripts/treino/`), ela é lida pelo objeto de `modules/configuracao.py`; as ferramentas de `scripts/dev/` têm variáveis próprias (`DEMO_*`, em `scripts/README.md`). Nada de chave, porta ou caminho fixo no código.
 5. Estilo da interface só pelas variáveis de `modules/api_ui/static/tokens.css`: nenhuma cor em outro CSS, no HTML ou no JS (o gráfico usa `getComputedStyle`). Um tema só (papel e tinta), CSS por função e classes em português. `tests/test_interface_estilo.py` confere.
 
 ## Regras de IA

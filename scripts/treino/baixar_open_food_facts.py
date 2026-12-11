@@ -26,6 +26,9 @@ import time
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+from modules.configuracao import CAMPOS_TREINO, validar_configuracao_partida  # noqa: E402
+
 URL_PADRAO = "https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz"
 # Identificação genérica pedida pelo Open Food Facts para clientes automáticos.
 USER_AGENT = "desafio-ia-treino/0.1"
@@ -47,7 +50,7 @@ NOME_ARQUIVO = "open_food_facts_brasil.csv"
 
 def pasta_dados_treino() -> Path:
     raiz = Path(__file__).resolve().parent.parent.parent
-    return raiz / os.getenv("PASTA_DADOS_TREINO", "dados_treino")
+    return raiz / validar_configuracao_partida(CAMPOS_TREINO).pasta_dados_treino
 
 
 def filtrar_brasil(linhas: io.TextIOBase, saida: io.TextIOBase) -> tuple[int, int]:

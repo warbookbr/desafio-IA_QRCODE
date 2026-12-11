@@ -1,6 +1,6 @@
 """Ponto de entrada principal da aplicação NFC-e SEFAZ + IA."""
 
-import logging
+import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -12,56 +12,59 @@ from fastapi.staticfiles import StaticFiles
 
 from modules.api_ui import MiddlewareDadosExemplo, router_exemplos, router_indicadores
 from modules.api_ui import router as api_router
-from modules.configuracao import carregar_configuracao, validar_configuracao_partida
-from modules.storage import init_db
+from modules.configuracao import (
+    ErroConfiguracao,
+    carregar_configuracao,
+    validar_configuracao_partida,
+)
+from modules.logs import (
+    LOGGER_APP,
+    LOGGERS_SILENCIADOS,
+    configurar_logs,
+    instalar_filtros_uvicorn,
+    linhas_do_erro,
+    logger,
+    modelos_de_rota,
+    rota_do_codigo,
+)
+from modules.storage import ErroVersaoBanco, init_db
 
 load_dotenv()
 
 STATIC_DIR = Path(__file__).resolve().parent / "modules" / "api_ui" / "static"
+SAIDA_ERRO_PARTIDA = 2
 
-# Logger de todo o app: cada arquivo de `modules/` usa `logging.getLogger(__name__)`.
-LOGGER_APP = "modules"
-FORMATO_LOG = "%(asctime)s %(levelname)s %(name)s: %(message)s"
-# Bibliotecas que registram o endereço pedido (o link do QR Code tem a chave de acesso):
-# só avisos e erros delas, nunca as linhas de requisição.
-LOGGERS_SILENCIADOS = ("httpx", "httpcore")
-logger = logging.getLogger(LOGGER_APP)
-
-
-def configurar_logs() -> None:
-    """Configura os logs do app uma vez, com o nível de `LOG_NIVEL` (padrão INFO).
-
-    Chamar de novo só troca o nível: o manipulador não é duplicado.
-    """
-    logger.setLevel(carregar_configuracao().nivel_log())
-    for nome in LOGGERS_SILENCIADOS:
-        logging.getLogger(nome).setLevel(logging.WARNING)
-    if not any(getattr(h, "_monitor_nfce", False) for h in logger.handlers):
-        manipulador = logging.StreamHandler()
-        manipulador.setFormatter(logging.Formatter(FORMATO_LOG))
-        manipulador._monitor_nfce = True  # type: ignore[attr-defined]  # marca do app
-        logger.addHandler(manipulador)
+__all__ = ["LOGGER_APP", "LOGGERS_SILENCIADOS", "app", "configurar_logs", "instalar_log_de_erros"]
 
 
 def instalar_log_de_erros(aplicacao: FastAPI) -> None:
-    """Registra no log os erros não tratados, só com o tipo e a rota.
+    """Registra no log os erros não tratados com o tipo, a rota e as linhas do código.
 
-    A rota vem no formato do código (`/api/receipts/{chave_acesso}`), nunca com os valores:
-    o caminho real pode ter a chave de acesso da nota.
+    A rota vem no formato do código (`/api/receipts/{chave_acesso}`), nunca com os valores, e
+    a mensagem da exceção fica de fora: as duas podem ter a chave de acesso ou um link.
     """
 
     @aplicacao.exception_handler(Exception)
     async def erro_nao_tratado(request: Request, erro: Exception) -> JSONResponse:
-        rota = getattr(request.scope.get("route"), "path", "rota desconhecida")
-        logger.error("Erro não tratado em %s %s: %s", request.method, rota, type(erro).__name__)
+        rota = getattr(request.scope.get("route"), "path", None) or rota_do_codigo(
+            modelos_de_rota(aplicacao), request.url.path
+        )
+        logger.error(
+            "Erro não tratado em %s %s: %s\n%s",
+            request.method,
+            rota,
+            type(erro).__name__,
+            linhas_do_erro(erro),
+        )
         return JSONResponse(status_code=500, content={"detail": "Erro interno do servidor."})
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
+async def lifespan(aplicacao: FastAPI):
     """Valida a configuração, liga os logs e inicializa o banco na subida da aplicação."""
     validar_configuracao_partida()
     configurar_logs()
+    instalar_filtros_uvicorn(lambda: modelos_de_rota(aplicacao))
     init_db()
     yield
 
@@ -94,8 +97,24 @@ def endereco_servidor() -> tuple[str, int]:
     return config.app_host, config.app_port
 
 
-if __name__ == "__main__":
+def preparar_partida() -> tuple[str, int]:
+    """Valida a configuração e o banco antes de subir o servidor. Levanta erro claro."""
     validar_configuracao_partida()
     configurar_logs()
-    host, porta = endereco_servidor()
+    init_db()
+    return endereco_servidor()
+
+
+def principal() -> int:
+    """Sobe o servidor. Erro de configuração ou de versão do banco sai limpo, sem traceback."""
+    try:
+        host, porta = preparar_partida()
+    except (ErroConfiguracao, ErroVersaoBanco) as erro:
+        print(f"O app não subiu.\n{erro}", file=sys.stderr)
+        return SAIDA_ERRO_PARTIDA
     uvicorn.run("main:app", host=host, port=porta, reload=False)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(principal())

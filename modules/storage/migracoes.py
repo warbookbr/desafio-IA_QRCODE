@@ -3,6 +3,16 @@
 A versão fica no `PRAGMA user_version` do SQLite. Cada migração leva o banco da versão
 anterior para a sua. Bancos criados antes da versão existir (`user_version` 0, mas com
 tabelas) são tratados como versão 1. Banco de versão maior que a do código não é tocado.
+
+As migrações rodam numa transação só (`BEGIN IMMEDIATE`), com a versão gravada nela: dois
+processos (ou threads) abrindo o mesmo banco antigo esperam um pelo outro, e o segundo já
+encontra a versão nova. Por isso não se usa `executescript`, que confirmaria a transação.
+
+Regras para quem acrescenta uma migração:
+- Número seguinte ao último, no fim de `MIGRACOES`. Nunca altere uma migração já publicada
+  nem o `SCHEMA_V1`: crie uma nova.
+- Toda migração precisa ser idempotente (`IF NOT EXISTS`, conferir a coluna antes do
+  `ALTER TABLE`): bancos sem versão chegam aqui em estados intermediários diferentes.
 """
 
 import sqlite3
@@ -19,7 +29,9 @@ class ErroVersaoBanco(RuntimeError):
 # desconhecida (NULL), para serem refeitas pelo classificador atual.
 ORIGEM_LEGADA = "regras"
 
-_SCHEMA = """
+# Versão 1, congelada: o schema dos primeiros bancos, antes da procedência, do perfil da
+# casa e dos textos da IA. Não mude: o que veio depois entra por migração.
+SCHEMA_V1 = """
 CREATE TABLE IF NOT EXISTS notas_fiscais (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     chave_acesso TEXT NOT NULL UNIQUE,
@@ -44,10 +56,6 @@ CREATE TABLE IF NOT EXISTS itens_nota (
     eh_alimento INTEGER NOT NULL,
     categoria_financeira TEXT NOT NULL,
     classificacao_nutricional TEXT NOT NULL,
-    origem_classificacao TEXT,
-    classificacao_do_cache INTEGER NOT NULL DEFAULT 0,
-    certeza_categoria REAL,
-    certeza_nova REAL,
     FOREIGN KEY (nota_id) REFERENCES notas_fiscais(id) ON DELETE CASCADE
 );
 
@@ -57,15 +65,16 @@ CREATE TABLE IF NOT EXISTS cache_classificacao (
     eh_alimento INTEGER NOT NULL,
     categoria_financeira TEXT NOT NULL,
     classificacao_nutricional TEXT NOT NULL,
-    origem TEXT NOT NULL DEFAULT 'regras',
-    versao TEXT,
-    certeza_categoria REAL,
-    certeza_nova REAL,
     atualizado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Perfil da casa (opcional): uma linha só, id sempre 1. Bancos antigos ganham a
--- tabela na inicialização, pelo CREATE TABLE IF NOT EXISTS.
+CREATE INDEX IF NOT EXISTS idx_notas_data ON notas_fiscais(data_emissao);
+CREATE INDEX IF NOT EXISTS idx_itens_nota_id ON itens_nota(nota_id);
+"""
+
+# Tabelas da versão 2.
+_TABELAS_V2 = """
+-- Perfil da casa (opcional): uma linha só, id sempre 1.
 CREATE TABLE IF NOT EXISTS perfil_casa (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     renda_mensal REAL,
@@ -83,56 +92,60 @@ CREATE TABLE IF NOT EXISTS cache_texto_ia (
     texto TEXT NOT NULL,
     criado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-
-CREATE INDEX IF NOT EXISTS idx_notas_data ON notas_fiscais(data_emissao);
-CREATE INDEX IF NOT EXISTS idx_itens_nota_id ON itens_nota(nota_id);
 """
+
+# Colunas da versão 2, na ordem em que entram (a ordem define o schema final).
+_COLUNAS_V2: dict[str, tuple[tuple[str, str], ...]] = {
+    "cache_classificacao": (
+        ("origem", f"TEXT NOT NULL DEFAULT '{ORIGEM_LEGADA}'"),
+        ("versao", "TEXT"),
+        # Certeza do modelo próprio. Bancos antigos ficam com NULL.
+        ("certeza_categoria", "REAL"),
+        ("certeza_nova", "REAL"),
+    ),
+    "itens_nota": (
+        ("origem_classificacao", "TEXT"),
+        ("classificacao_do_cache", "INTEGER NOT NULL DEFAULT 0"),
+        ("certeza_categoria", "REAL"),
+        ("certeza_nova", "REAL"),
+    ),
+}
+
+
+def _executar_comandos(conn: sqlite3.Connection, script: str) -> None:
+    """Executa um script comando a comando, dentro da transação aberta."""
+    atual = ""
+    for linha in script.splitlines(keepends=True):
+        if linha.strip().startswith("--"):
+            continue
+        atual += linha
+        if sqlite3.complete_statement(atual):
+            conn.execute(atual)
+            atual = ""
+    if atual.strip():
+        raise ValueError("Comando SQL incompleto no script de migração.")
 
 
 def _colunas(conn: sqlite3.Connection, tabela: str) -> set[str]:
     return {linha[1] for linha in conn.execute(f"PRAGMA table_info({tabela})")}
 
 
-def _migrar(conn: sqlite3.Connection) -> None:
-    """Acrescenta colunas novas a bancos antigos, sem perder os dados."""
-    colunas_cache = _colunas(conn, "cache_classificacao")
-    if "origem" not in colunas_cache:
-        conn.execute(
-            "ALTER TABLE cache_classificacao "
-            f"ADD COLUMN origem TEXT NOT NULL DEFAULT '{ORIGEM_LEGADA}'"
-        )
-    if "versao" not in colunas_cache:
-        conn.execute("ALTER TABLE cache_classificacao ADD COLUMN versao TEXT")
-    # Certeza do modelo próprio (Etapa 4.3 do plano 007). Bancos antigos ficam com NULL:
-    # a tela mostra a origem sem a certeza.
-    for coluna in ("certeza_categoria", "certeza_nova"):
-        if coluna not in colunas_cache:
-            conn.execute(f"ALTER TABLE cache_classificacao ADD COLUMN {coluna} REAL")
-    colunas_itens = _colunas(conn, "itens_nota")
-    novas_itens = {
-        "origem_classificacao": "TEXT",
-        "classificacao_do_cache": "INTEGER NOT NULL DEFAULT 0",
-        "certeza_categoria": "REAL",
-        "certeza_nova": "REAL",
-    }
-    for coluna, tipo in novas_itens.items():
-        if coluna not in colunas_itens:
-            conn.execute(f"ALTER TABLE itens_nota ADD COLUMN {coluna} {tipo}")
+def _criar_schema_v1(conn: sqlite3.Connection) -> None:
+    """Versão 1: as tabelas e índices dos primeiros bancos."""
+    _executar_comandos(conn, SCHEMA_V1)
 
 
-def _criar_schema(conn: sqlite3.Connection) -> None:
-    """Versão 1: todas as tabelas e índices (só os que faltam)."""
-    conn.executescript(_SCHEMA)
+def _procedencia_perfil_e_textos(conn: sqlite3.Connection) -> None:
+    """Versão 2: perfil da casa, textos da IA e as colunas de procedência e certeza.
 
-
-def _completar_banco_sem_versao(conn: sqlite3.Connection) -> None:
-    """Versão 2: completa bancos de antes da versão.
-
-    Cria as tabelas que vieram depois (perfil da casa, textos da IA) e acrescenta as
-    colunas de procedência e certeza, sem perder os dados. Num banco novo não muda nada.
+    Idempotente: bancos sem versão podem já ter parte disso.
     """
-    conn.executescript(_SCHEMA)
-    _migrar(conn)
+    _executar_comandos(conn, SCHEMA_V1 + _TABELAS_V2)
+    for tabela, colunas in _COLUNAS_V2.items():
+        existentes = _colunas(conn, tabela)
+        for coluna, tipo in colunas:
+            if coluna not in existentes:
+                conn.execute(f"ALTER TABLE {tabela} ADD COLUMN {coluna} {tipo}")
 
 
 class Migracao(NamedTuple):
@@ -141,10 +154,10 @@ class Migracao(NamedTuple):
     aplicar: Callable[[sqlite3.Connection], None]
 
 
-# Para mudar o schema, acrescente uma migração no fim, com o número seguinte.
+# Para mudar o schema, acrescente uma migração idempotente no fim, com o número seguinte.
 MIGRACOES: tuple[Migracao, ...] = (
-    Migracao(1, "Tabelas e índices", _criar_schema),
-    Migracao(2, "Completa bancos sem versão", _completar_banco_sem_versao),
+    Migracao(1, "Schema inicial (notas, itens e cache)", _criar_schema_v1),
+    Migracao(2, "Procedência, perfil da casa e textos da IA", _procedencia_perfil_e_textos),
 )
 VERSAO_ATUAL = MIGRACOES[-1].numero
 
@@ -160,18 +173,36 @@ def versao_do_banco(conn: sqlite3.Connection) -> int:
     return versao
 
 
+def _erro_versao_maior(versao: int) -> ErroVersaoBanco:
+    return ErroVersaoBanco(
+        f"O banco está na versão {versao}, mas este código só conhece até a versão "
+        f"{VERSAO_ATUAL}. Ele foi criado por uma versão mais nova do app: atualize o "
+        "código. Nada foi alterado no banco."
+    )
+
+
 def aplicar_migracoes(conn: sqlite3.Connection) -> int:
-    """Roda as migrações que faltam, em ordem, e grava a versão. Devolve a versão final."""
+    """Roda as migrações que faltam numa transação só e grava a versão nela.
+
+    A conexão precisa estar em modo de transação manual (`isolation_level=None`).
+    """
     versao = versao_do_banco(conn)
     if versao > VERSAO_ATUAL:
-        raise ErroVersaoBanco(
-            f"O banco está na versão {versao}, mas este código só conhece até a versão "
-            f"{VERSAO_ATUAL}. Ele foi criado por uma versão mais nova do app: atualize o "
-            "código. Nada foi alterado no banco."
-        )
-    for migracao in MIGRACOES:
-        if migracao.numero > versao:
-            migracao.aplicar(conn)
-            conn.execute(f"PRAGMA user_version = {migracao.numero}")
-            conn.commit()
+        raise _erro_versao_maior(versao)
+    if versao == VERSAO_ATUAL:
+        return versao
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        # Outro processo pode ter migrado enquanto esperávamos a trava: lê de novo.
+        versao = versao_do_banco(conn)
+        if versao > VERSAO_ATUAL:
+            raise _erro_versao_maior(versao)
+        for migracao in MIGRACOES:
+            if migracao.numero > versao:
+                migracao.aplicar(conn)
+        conn.execute(f"PRAGMA user_version = {VERSAO_ATUAL}")
+        conn.execute("COMMIT")
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
     return VERSAO_ATUAL

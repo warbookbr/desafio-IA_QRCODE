@@ -166,14 +166,19 @@ Não são requisitos do desafio, mas protegem os requisitos acima.
 |---|---|
 | A leitura da nota registra início, UF, quantidade de itens, tempo da SEFAZ e itens por origem da classificação | `test_leitura_de_nota_registra_os_passos` |
 | A falha na leitura registra o motivo (tipo do erro) e a UF | `test_falha_da_sefaz_registra_o_motivo` |
-| A chamada à IA externa registra sucesso ou falha e o tempo, sem o conteúdo | `test_chamada_da_ia_externa_registra_resultado_e_tempo` |
-| Erro não tratado da API vai para o log com o tipo e a rota, sem a chave da nota | `test_erro_nao_tratado_da_api_vai_para_o_log` |
-| Nenhum CPF, chave de acesso, link do QR Code, renda ou chave de API nos logs | `test_logs_nao_tem_dados_pessoais` |
-| Nível do log por `LOG_NIVEL`, sem linhas duplicadas | `test_configurar_logs_usa_o_nivel_e_nao_duplica` |
-| Configuração com valores padrão e conversão dos valores lidos | `test_configuracao_padrao`, `test_configuracao_le_e_converte_os_valores` |
-| Porta fora da faixa, nível de log desconhecido ou IA externa pela metade param a partida com mensagem clara | `test_configuracao_invalida_para_a_partida`, `test_app_nao_sobe_com_configuracao_invalida`, `test_ia_pela_metade_durante_o_uso_so_desliga_a_ia` |
+| A chamada à IA externa registra sucesso ou falha, status HTTP e tempo, sem o conteúdo | `test_chamada_da_ia_externa_registra_resultado_status_e_tempo` |
+| Texto da IA com número inventado é descartado e o descarte vai para o log | `test_texto_da_ia_com_numero_inventado_e_descartado_no_log` |
+| Erro não tratado vai para o log com tipo, rota e linhas do código, sem a mensagem da exceção; o uvicorn não a repete | `test_erro_nao_tratado_da_api_vai_para_o_log_sem_a_mensagem` |
+| O log de acesso do uvicorn mostra a rota no formato do código, sem a chave nem a query | `test_log_de_acesso_do_uvicorn_mostra_a_rota_sem_a_chave` |
+| Nenhum CPF, chave de acesso, link do QR Code, renda ou chave de API nos logs, nos tracebacks e nos loggers do uvicorn | `test_logs_nao_tem_dados_pessoais` |
+| Nível do log por `LOG_NIVEL`, sem linhas duplicadas; o agente de terminal registra no stderr | `test_configurar_logs_usa_o_nivel_e_nao_duplica`, `test_agente_de_terminal_registra_logs_no_stderr` |
+| Configuração com valores padrão (também para valor vazio) e conversão dos valores lidos | `test_configuracao_padrao`, `test_configuracao_le_e_converte_os_valores`, `test_valor_vazio_vale_o_padrao_em_todas_as_variaveis` |
+| Valor inválido para a partida com mensagem em português que cita a variável e os valores aceitos | `test_configuracao_invalida_para_a_partida`, `test_mensagens_em_portugues_com_os_valores_aceitos`, `test_app_nao_sobe_com_configuracao_invalida`, `test_ia_pela_metade_durante_o_uso_so_desliga_a_ia` |
+| Cada processo valida só o que usa; a configuração fica em cache até o ambiente mudar | `test_cada_processo_valida_so_o_que_usa`, `test_configuracao_fica_em_cache_ate_o_ambiente_mudar` |
+| O `main.py` sai sem traceback quando a configuração é inválida ou o banco é mais novo | `test_main_com_configuracao_invalida_sai_com_mensagem_limpa`, `test_main_com_banco_mais_novo_sai_com_mensagem_limpa` |
 | Toda variável do `.env.example` é campo do objeto de configuração | `test_configuracao_cobre_o_env_exemplo` |
 | Banco novo é criado com a versão atual | `test_banco_novo_ganha_a_versao_atual`, `test_migracoes_numeradas_em_sequencia` |
-| Banco sem versão conta como versão 1 e é migrado sem perder dados | `test_banco_sem_versao_e_migrado_sem_perder_dados` |
+| Banco sem versão conta como versão 1, é migrado sem perder dados e fica igual a um banco novo | `test_banco_sem_versao_e_migrado_sem_perder_dados`, `test_banco_migrado_tem_o_mesmo_schema_de_um_banco_novo` |
+| Várias threads abrindo o mesmo banco antigo migram uma vez só, sem erro | `test_migracao_de_banco_antigo_com_varias_threads` |
 | Banco de versão maior que a do código dá erro claro sem apagar nada | `test_banco_de_versao_maior_da_erro_sem_apagar` |
 | Licença MIT, Dependabot semanal e `.editorconfig` coerente com o `.gitattributes` | `test_licenca_mit_e_readme`, `test_dependabot_pip_e_actions_semanal`, `test_editorconfig_combina_com_gitattributes` |

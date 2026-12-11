@@ -17,6 +17,16 @@ URL_NOTA_6_ITENS = (
 
 
 @pytest.fixture(autouse=True)
+def configuracao_sem_cache():
+    """Cada teste começa sem configuração em cache (o cache já troca quando o ambiente muda)."""
+    from modules.configuracao import limpar_cache_configuracao
+
+    limpar_cache_configuracao()
+    yield
+    limpar_cache_configuracao()
+
+
+@pytest.fixture(autouse=True)
 def sem_modelo_real(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch):
     """Os testes rápidos não dependem do modelo versionado: por padrão não há modelo.
 

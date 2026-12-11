@@ -68,7 +68,7 @@ MAPA_TESTES: dict[str, list[str]] = {
         "tests/test_agente_cli.py",
     ],
     # Fase 5a: agente de terminal. Ele reaproveita a leitura, a revisão e os indicadores.
-    "modules/agente_cli/": ["tests/test_agente_cli.py"],
+    "modules/agente_cli/": ["tests/test_agente_cli.py", "tests/test_logs.py"],
     "modules/ai_categorizer/revisao.py": ["tests/test_agente_cli.py"],
     "modules/ai_categorizer/classifier.py": ["tests/test_agente_cli.py", "tests/test_logs.py"],
     "modules/storage/revisao.py": ["tests/test_agente_cli.py"],
@@ -83,6 +83,7 @@ MAPA_TESTES: dict[str, list[str]] = {
     ],
     # M5: configuração, logs, versão do banco e arquivos do repositório.
     "modules/configuracao.py": ["tests/test_configuracao.py", "tests/test_logs.py"],
+    "modules/logs.py": ["tests/test_logs.py"],
     "modules/storage/migracoes.py": ["tests/test_migracoes.py"],
     "modules/storage/database.py": ["tests/test_migracoes.py"],
     "modules/servicos/leitura.py": ["tests/test_logs.py"],
