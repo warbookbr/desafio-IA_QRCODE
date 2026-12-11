@@ -1,0 +1,2619 @@
+{
+  "versao": 1,
+  "eventos": [
+    {
+      "id": "carro_quebrou",
+      "tipo": "urgente",
+      "tema": "carro",
+      "titulo": "O carro quebrou",
+      "texto": "O carro não liga, e amanhã tem trabalho. Como você vai?",
+      "gatilho": {
+        "bens": [
+          {
+            "bem": "carro",
+            "nivelMinimo": 1,
+            "nivelMaximo": 3
+          }
+        ],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "trabalho"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "mecanico",
+          "texto": "Levar ao mecânico",
+          "agora": {
+            "custoCentavos": 65000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": {
+            "custoCentavos": 4500,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0,
+            "por": "semana",
+            "vezes": 1
+          },
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: o conserto do catálogo dos bens (R$ 650) e uma semana de ônibus (nove passagens de R$ 5,00) até o carro voltar; valores do evento do protótipo do mundo."
+          },
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Vai de ônibus esta semana e volta de carro na próxima."
+            }
+          }
+        },
+        {
+          "id": "mecanico_barato",
+          "texto": "Mecânico mais barato",
+          "agora": {
+            "custoCentavos": 35000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": {
+            "custoCentavos": 4500,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0,
+            "por": "semana",
+            "vezes": 1
+          },
+          "risco": {
+            "chancePontosBase": 5000,
+            "emAteSemanas": 12,
+            "custoCentavos": 65000,
+            "bemEstar": -2,
+            "texto": "Com peça usada, pode quebrar de novo em até três meses."
+          },
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: o conserto barato do catálogo dos bens (R$ 350), com peça usada e sem garantia, a semana de ônibus e, metade das vezes, o conserto completo de novo."
+          },
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Vai de ônibus esta semana e volta de carro na próxima."
+            }
+          }
+        },
+        {
+          "id": "deixar_parado",
+          "texto": "Deixar parado e ir de ônibus",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": {
+            "custoCentavos": 18000,
+            "saude": 0,
+            "energia": -10,
+            "bemEstar": 0,
+            "por": "mes",
+            "vezes": "ate_resolver"
+          },
+          "risco": null,
+          "deixaQuebrado": true,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: um mês de ônibus para o trabalho (36 passagens de R$ 5,00) e o cansaço da viagem mais longa, até consertar; valores do evento do protótipo do mundo."
+          },
+          "necessidades": {
+            "trabalho": {
+              "fica": "pior",
+              "texto": "Vai de ônibus todo dia até consertar o carro."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "revisao_atrasada",
+      "tipo": "leve",
+      "tema": "carro",
+      "titulo": "Revisão atrasada",
+      "texto": "A luz do painel acendeu: a revisão do carro está atrasada.",
+      "gatilho": {
+        "bens": [
+          {
+            "bem": "carro",
+            "nivelMinimo": 1,
+            "nivelMaximo": 3
+          }
+        ],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 3,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "trabalho"
+      ],
+      "piora": {
+        "aCadaSemanas": 4,
+        "custoPontosBase": 2500,
+        "saude": 0,
+        "bemEstar": -1,
+        "vezes": 2,
+        "viraEvento": "carro_quebrou"
+      },
+      "opcoes": [
+        {
+          "id": "revisao_completa",
+          "texto": "Fazer a revisão completa",
+          "agora": {
+            "custoCentavos": 32000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: a revisão do catálogo dos bens (R$ 320)."
+          },
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Leva o carro no sábado e não perde dia de trabalho."
+            }
+          }
+        },
+        {
+          "id": "so_o_oleo",
+          "texto": "Trocar só o óleo",
+          "agora": {
+            "custoCentavos": 12000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": {
+            "chancePontosBase": 3500,
+            "emAteSemanas": 12,
+            "custoCentavos": 65000,
+            "bemEstar": -2,
+            "texto": "Sem a revisão, o carro pode quebrar antes da próxima."
+          },
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: troca de óleo e filtro (R$ 120) e, em uma de cada três vezes, o conserto do catálogo dos bens."
+          },
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Leva o carro no sábado e não perde dia de trabalho."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pneu_furado",
+      "tipo": "urgente",
+      "tema": "carro",
+      "titulo": "Pneu furado",
+      "texto": "O pneu amanheceu murcho, e o carro precisa sair cedo.",
+      "gatilho": {
+        "bens": [
+          {
+            "bem": "carro",
+            "nivelMinimo": 1,
+            "nivelMaximo": 3
+          }
+        ],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "trabalho"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "pneu_novo",
+          "texto": "Comprar um pneu novo",
+          "agora": {
+            "custoCentavos": 38000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: o pneu do catálogo dos bens (R$ 380)."
+          },
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Chega no horário, com o pneu novo."
+            }
+          }
+        },
+        {
+          "id": "remendo",
+          "texto": "Remendar o pneu",
+          "agora": {
+            "custoCentavos": 5000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": {
+            "chancePontosBase": 4000,
+            "emAteSemanas": 8,
+            "custoCentavos": 38000,
+            "bemEstar": -1,
+            "texto": "O remendo pode não segurar, e aí o pneu precisa ser trocado."
+          },
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: remendo na borracharia (R$ 50) e, quatro em cada dez vezes, o pneu novo do catálogo dos bens."
+          },
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Passa na borracharia no caminho e chega no horário."
+            }
+          }
+        },
+        {
+          "id": "estepe",
+          "texto": "Pôr o estepe e seguir",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": -1
+          },
+          "aoLongoDoTempo": null,
+          "risco": {
+            "chancePontosBase": 3000,
+            "emAteSemanas": 4,
+            "custoCentavos": 38000,
+            "bemEstar": -2,
+            "texto": "Sem estepe, um novo furo deixa o carro parado."
+          },
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: nada agora; três em cada dez vezes, outro furo antes de arrumar o pneu e o pneu novo do catálogo dos bens."
+          },
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Troca o pneu na garagem e sai no horário."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "freio_chiando",
+      "tipo": "leve",
+      "tema": "carro",
+      "titulo": "Freio chiando",
+      "texto": "O freio do carro começou a chiar nas descidas.",
+      "gatilho": {
+        "bens": [
+          {
+            "bem": "carro",
+            "nivelMinimo": 1,
+            "nivelMaximo": 3
+          }
+        ],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 2,
+        "apertada": 3
+      },
+      "afeta": [
+        "trabalho"
+      ],
+      "piora": {
+        "aCadaSemanas": 2,
+        "custoPontosBase": 5000,
+        "saude": 0,
+        "bemEstar": -1,
+        "vezes": 2,
+        "viraEvento": "carro_quebrou"
+      },
+      "opcoes": [
+        {
+          "id": "trocar_pastilhas",
+          "texto": "Trocar as pastilhas",
+          "agora": {
+            "custoCentavos": 25000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: as pastilhas do catálogo dos bens (R$ 250)."
+          },
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Segue indo de carro, com o freio novo."
+            }
+          }
+        },
+        {
+          "id": "pastilha_barata",
+          "texto": "Pastilha mais barata",
+          "agora": {
+            "custoCentavos": 14000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": {
+            "chancePontosBase": 3000,
+            "emAteSemanas": 12,
+            "custoCentavos": 25000,
+            "bemEstar": -1,
+            "texto": "A pastilha barata gasta rápido e pode pedir troca de novo."
+          },
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: pastilhas de segunda linha com a mão de obra (R$ 140) e, três em cada dez vezes, as pastilhas do catálogo dos bens."
+          },
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Segue indo de carro, com o freio arrumado."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "geladeira_barulho",
+      "tipo": "leve",
+      "tema": "eletrodomesticos",
+      "titulo": "Geladeira barulhenta",
+      "texto": "A geladeira está fazendo um barulho novo à noite.",
+      "gatilho": {
+        "bens": [
+          {
+            "bem": "geladeira",
+            "nivelMinimo": 1,
+            "nivelMaximo": 1
+          }
+        ],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 3,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "comida"
+      ],
+      "piora": {
+        "aCadaSemanas": 4,
+        "custoPontosBase": 3000,
+        "saude": 0,
+        "bemEstar": -1,
+        "vezes": 2,
+        "viraEvento": "geladeira_quebrou"
+      },
+      "opcoes": [
+        {
+          "id": "chamar_tecnico",
+          "texto": "Chamar o técnico",
+          "agora": {
+            "custoCentavos": 18000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": {
+            "chancePontosBase": 2000,
+            "emAteSemanas": 24,
+            "custoCentavos": 45000,
+            "bemEstar": 0,
+            "texto": "A geladeira velha ainda pode parar de vez."
+          },
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: o ajuste do técnico do catálogo dos bens (R$ 180) e, duas em cada dez vezes, o conserto grande da geladeira velha."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "A comida continua bem guardada."
+            }
+          }
+        },
+        {
+          "id": "geladeira_nova",
+          "texto": "Trocar por uma nova",
+          "agora": {
+            "custoCentavos": 249900,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 2
+          },
+          "aoLongoDoTempo": {
+            "custoCentavos": -3000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0,
+            "por": "mes",
+            "vezes": 6
+          },
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: a geladeira frost-free do catálogo dos bens (R$ 2.499) e R$ 30 por mês a menos de luz e de comida estragada, como no catálogo da casa do núcleo."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "melhor",
+              "texto": "Menos comida estragada e mais espaço na geladeira."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "geladeira_quebrou",
+      "tipo": "urgente",
+      "tema": "eletrodomesticos",
+      "titulo": "A geladeira parou",
+      "texto": "A geladeira parou de gelar, e a comida da semana está lá dentro.",
+      "gatilho": {
+        "bens": [
+          {
+            "bem": "geladeira",
+            "nivelMinimo": 1,
+            "nivelMaximo": 2
+          }
+        ],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "comida"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "consertar",
+          "texto": "Consertar a geladeira",
+          "agora": {
+            "custoCentavos": 45000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": {
+            "chancePontosBase": 3000,
+            "emAteSemanas": 24,
+            "custoCentavos": 45000,
+            "bemEstar": -1,
+            "texto": "Geladeira antiga consertada pode parar de novo."
+          },
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: o conserto grande do catálogo dos bens (R$ 450) e, três em cada dez vezes, outro conserto em seis meses."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "A comida volta para a geladeira no mesmo dia."
+            }
+          }
+        },
+        {
+          "id": "geladeira_nova",
+          "texto": "Comprar uma geladeira nova",
+          "agora": {
+            "custoCentavos": 249900,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 2
+          },
+          "aoLongoDoTempo": {
+            "custoCentavos": -3000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0,
+            "por": "mes",
+            "vezes": 6
+          },
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: a geladeira frost-free do catálogo dos bens (R$ 2.499) e R$ 30 por mês a menos de luz e de comida estragada, como no catálogo da casa do núcleo."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "melhor",
+              "texto": "Menos comida estragada e mais espaço na geladeira."
+            }
+          }
+        },
+        {
+          "id": "caixa_termica",
+          "texto": "Usar caixa térmica por um tempo",
+          "agora": {
+            "custoCentavos": 6000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": {
+            "custoCentavos": 16000,
+            "saude": -2,
+            "energia": 0,
+            "bemEstar": 0,
+            "por": "mes",
+            "vezes": "ate_resolver"
+          },
+          "risco": null,
+          "deixaQuebrado": true,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: caixa térmica (R$ 60) e gelo e comida comprada aos poucos, mais cara, R$ 160 por mês até resolver."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "pior",
+              "texto": "Compra pouco por vez, e parte da comida estraga."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "maquina_parou",
+      "tipo": "leve",
+      "tema": "eletrodomesticos",
+      "titulo": "A máquina de lavar parou",
+      "texto": "A máquina de lavar parou no meio da roupa e não centrifuga mais.",
+      "gatilho": {
+        "bens": [
+          {
+            "bem": "maquina_de_lavar",
+            "nivelMinimo": 1,
+            "nivelMaximo": 3
+          }
+        ],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "higiene"
+      ],
+      "piora": {
+        "aCadaSemanas": 4,
+        "custoPontosBase": 2000,
+        "saude": 0,
+        "bemEstar": -1,
+        "vezes": 2,
+        "viraEvento": null
+      },
+      "opcoes": [
+        {
+          "id": "consertar",
+          "texto": "Chamar o técnico",
+          "agora": {
+            "custoCentavos": 22000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: o conserto da máquina do catálogo dos bens (R$ 220)."
+          },
+          "necessidades": {
+            "higiene": {
+              "fica": "igual",
+              "texto": "A roupa volta a ser lavada em casa."
+            }
+          }
+        },
+        {
+          "id": "lavanderia",
+          "texto": "Lavar na lavanderia",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": {
+            "custoCentavos": 12000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0,
+            "por": "mes",
+            "vezes": "ate_resolver"
+          },
+          "risco": null,
+          "deixaQuebrado": true,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: uns três cestos por mês na lavanderia do bairro, a R$ 40 cada, até consertar."
+          },
+          "necessidades": {
+            "higiene": {
+              "fica": "igual",
+              "texto": "A roupa fica limpa, mas sai de casa toda semana."
+            }
+          }
+        },
+        {
+          "id": "lavar_a_mao",
+          "texto": "Lavar à mão",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": -10,
+            "bemEstar": 0,
+            "por": "mes",
+            "vezes": "ate_resolver"
+          },
+          "risco": null,
+          "deixaQuebrado": true,
+          "origem": null,
+          "necessidades": {
+            "higiene": {
+              "fica": "pior",
+              "texto": "A roupa demora a secar, e falta toalha limpa."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cheiro_de_gas",
+      "tipo": "urgente",
+      "tema": "eletrodomesticos",
+      "titulo": "Cheiro de gás",
+      "texto": "Tem cheiro de gás perto do fogão. O registro já foi fechado.",
+      "gatilho": {
+        "bens": [
+          {
+            "bem": "fogao",
+            "nivelMinimo": 1,
+            "nivelMaximo": 3
+          }
+        ],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 2,
+        "apertada": 2
+      },
+      "afeta": [
+        "comida"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "trocar_mangueira",
+          "texto": "Trocar mangueira e registro",
+          "agora": {
+            "custoCentavos": 8000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": {
+            "chancePontosBase": 1500,
+            "emAteSemanas": 24,
+            "custoCentavos": 20000,
+            "bemEstar": 0,
+            "texto": "Se o vazamento era no fogão, ele ainda precisa de revisão."
+          },
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: a mangueira e o registro do catálogo dos bens (R$ 80) e, em uma de cada sete vezes, a revisão do fogão."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "Volta a cozinhar no mesmo dia."
+            }
+          }
+        },
+        {
+          "id": "revisar_fogao",
+          "texto": "Chamar o técnico do fogão",
+          "agora": {
+            "custoCentavos": 20000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 1
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: a revisão do fogão do catálogo dos bens (R$ 200), com a mangueira trocada junto."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "Volta a cozinhar no dia seguinte, com o fogão revisado."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "chuveiro_queimou",
+      "tipo": "urgente",
+      "tema": "casa",
+      "titulo": "O chuveiro queimou",
+      "texto": "O chuveiro queimou, e a água saiu gelada no banho da manhã.",
+      "gatilho": {
+        "bens": [],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 3,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "higiene"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "trocar_resistencia",
+          "texto": "Trocar a resistência",
+          "agora": {
+            "custoCentavos": 4000,
+            "saude": 0,
+            "energia": -5,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: uma resistência nova de chuveiro elétrico (R$ 40), trocada em casa com o disjuntor desligado."
+          },
+          "necessidades": {
+            "higiene": {
+              "fica": "igual",
+              "texto": "O banho quente volta na mesma noite."
+            }
+          }
+        },
+        {
+          "id": "eletricista",
+          "texto": "Chamar um eletricista",
+          "agora": {
+            "custoCentavos": 15000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: visita de eletricista do bairro com a resistência (R$ 150)."
+          },
+          "necessidades": {
+            "higiene": {
+              "fica": "igual",
+              "texto": "O banho quente volta no dia seguinte."
+            }
+          }
+        },
+        {
+          "id": "banho_frio",
+          "texto": "Tomar banho frio por um tempo",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": -1,
+            "por": "mes",
+            "vezes": "ate_resolver"
+          },
+          "risco": null,
+          "deixaQuebrado": true,
+          "origem": null,
+          "necessidades": {
+            "higiene": {
+              "fica": "pior",
+              "texto": "Os banhos ficam curtos e frios até resolver."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "goteira",
+      "tipo": "leve",
+      "tema": "casa",
+      "titulo": "Goteira no quarto",
+      "texto": "Quando chove, pinga água no canto do quarto.",
+      "gatilho": {
+        "bens": [],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 3,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "sono"
+      ],
+      "piora": {
+        "aCadaSemanas": 4,
+        "custoPontosBase": 5000,
+        "saude": 0,
+        "bemEstar": -1,
+        "vezes": 3,
+        "viraEvento": null
+      },
+      "opcoes": [
+        {
+          "id": "trocar_telhas",
+          "texto": "Trocar as telhas",
+          "agora": {
+            "custoCentavos": 30000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: meio dia de pedreiro (R$ 150) e telhas, cumeeira e massa (R$ 150)."
+          },
+          "necessidades": {
+            "sono": {
+              "fica": "igual",
+              "texto": "O quarto fica seco nas noites de chuva."
+            }
+          }
+        },
+        {
+          "id": "balde_e_lona",
+          "texto": "Balde e lona por enquanto",
+          "agora": {
+            "custoCentavos": 3000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": {
+            "chancePontosBase": 5000,
+            "emAteSemanas": 12,
+            "custoCentavos": 45000,
+            "bemEstar": -2,
+            "texto": "Numa chuva forte, a lona pode soltar e molhar o forro."
+          },
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: lona e balde (R$ 30) e, metade das vezes, telhas e o forro molhado para trocar (R$ 450)."
+          },
+          "necessidades": {
+            "sono": {
+              "fica": "pior",
+              "texto": "Dorme com o barulho da goteira no balde."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cano_estourou",
+      "tipo": "urgente",
+      "tema": "casa",
+      "titulo": "Cano estourado",
+      "texto": "Um cano estourou embaixo da pia, e a água está correndo.",
+      "gatilho": {
+        "bens": [],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "higiene",
+        "comida"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "encanador",
+          "texto": "Chamar o encanador",
+          "agora": {
+            "custoCentavos": 25000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: visita de encanador do bairro, peças e um pedaço de parede quebrado e refeito (R$ 250)."
+          },
+          "necessidades": {
+            "higiene": {
+              "fica": "igual",
+              "texto": "A água volta na mesma tarde."
+            },
+            "comida": {
+              "fica": "igual",
+              "texto": "A pia volta a funcionar no mesmo dia."
+            }
+          }
+        },
+        {
+          "id": "conserto_proprio",
+          "texto": "Consertar com um vizinho",
+          "agora": {
+            "custoCentavos": 6000,
+            "saude": 0,
+            "energia": -10,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": {
+            "chancePontosBase": 3000,
+            "emAteSemanas": 8,
+            "custoCentavos": 25000,
+            "bemEstar": 0,
+            "texto": "O conserto caseiro pode vazar de novo."
+          },
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: cano, conexões e cola (R$ 60) e, três em cada dez vezes, o encanador depois."
+          },
+          "necessidades": {
+            "higiene": {
+              "fica": "igual",
+              "texto": "A água volta à noite, depois do conserto."
+            },
+            "comida": {
+              "fica": "igual",
+              "texto": "A janta sai mais tarde, mas sai."
+            }
+          }
+        },
+        {
+          "id": "fechar_registro",
+          "texto": "Fechar o registro e esperar",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": -3
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": true,
+          "origem": null,
+          "necessidades": {
+            "higiene": {
+              "fica": "pior",
+              "texto": "Banho de balde, com água do vizinho, até resolver."
+            },
+            "comida": {
+              "fica": "pior",
+              "texto": "A louça é lavada no tanque, com água contada."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "portao_emperrado",
+      "tipo": "leve",
+      "tema": "casa",
+      "titulo": "Portão emperrado",
+      "texto": "O portão está emperrando e atrasa a saída de manhã.",
+      "gatilho": {
+        "bens": [
+          {
+            "bem": "portao",
+            "nivelMinimo": 1,
+            "nivelMaximo": 1
+          }
+        ],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 2,
+        "apertada": 2
+      },
+      "afeta": [
+        "trabalho"
+      ],
+      "piora": {
+        "aCadaSemanas": 4,
+        "custoPontosBase": 0,
+        "saude": 0,
+        "bemEstar": -1,
+        "vezes": 2,
+        "viraEvento": null
+      },
+      "opcoes": [
+        {
+          "id": "ajustar",
+          "texto": "Ajustar e lubrificar",
+          "agora": {
+            "custoCentavos": 2000,
+            "saude": 0,
+            "energia": -5,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: óleo lubrificante e parafusos (R$ 20), com uma tarde de serviço."
+          },
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Sai no horário de novo."
+            }
+          }
+        },
+        {
+          "id": "serralheiro",
+          "texto": "Chamar o serralheiro",
+          "agora": {
+            "custoCentavos": 12000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: visita de serralheiro para alinhar o portão e trocar as dobradiças (R$ 120)."
+          },
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Sai no horário de novo."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mofo_na_parede",
+      "tipo": "leve",
+      "tema": "casa",
+      "titulo": "Mofo na parede",
+      "texto": "Apareceu mofo na parede do quarto, atrás da cama.",
+      "gatilho": {
+        "bens": [],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 2,
+        "apertada": 3
+      },
+      "afeta": [
+        "sono"
+      ],
+      "piora": {
+        "aCadaSemanas": 4,
+        "custoPontosBase": 2000,
+        "saude": -1,
+        "bemEstar": 0,
+        "vezes": 3,
+        "viraEvento": null
+      },
+      "opcoes": [
+        {
+          "id": "limpar_e_pintar",
+          "texto": "Limpar e pintar",
+          "agora": {
+            "custoCentavos": 15000,
+            "saude": 0,
+            "energia": -10,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: produto contra mofo, massa e uma lata de tinta (R$ 150), com um fim de semana de trabalho."
+          },
+          "necessidades": {
+            "sono": {
+              "fica": "igual",
+              "texto": "O quarto fica limpo e sem cheiro."
+            }
+          }
+        },
+        {
+          "id": "impermeabilizar",
+          "texto": "Impermeabilizar a parede",
+          "agora": {
+            "custoCentavos": 60000,
+            "saude": 1,
+            "energia": 0,
+            "bemEstar": 2
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: impermeabilização da parede por fora e pintura por dentro, com material e pedreiro (R$ 600)."
+          },
+          "necessidades": {
+            "sono": {
+              "fica": "melhor",
+              "texto": "O quarto fica seco e arejado."
+            }
+          }
+        },
+        {
+          "id": "janela_aberta",
+          "texto": "Abrir a janela e limpar",
+          "agora": {
+            "custoCentavos": 1000,
+            "saude": 0,
+            "energia": -5,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": {
+            "custoCentavos": 0,
+            "saude": -1,
+            "energia": 0,
+            "bemEstar": 0,
+            "por": "mes",
+            "vezes": 3
+          },
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: água sanitária e pano (R$ 10)."
+          },
+          "necessidades": {
+            "sono": {
+              "fica": "pior",
+              "texto": "O cheiro de mofo continua por algumas semanas."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "remedio_crianca",
+      "tipo": "urgente",
+      "tema": "saude",
+      "titulo": "Remédio para a criança",
+      "texto": "A criança está com febre à noite, e o remédio acabou.",
+      "gatilho": {
+        "bens": [],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 3,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "sono"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "farmacia",
+          "texto": "Comprar na farmácia agora",
+          "agora": {
+            "custoCentavos": 6000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: um antitérmico infantil genérico na farmácia do bairro (R$ 60)."
+          },
+          "necessidades": {
+            "sono": {
+              "fica": "igual",
+              "texto": "A febre baixa, e todos dormem."
+            }
+          }
+        },
+        {
+          "id": "posto",
+          "texto": "Esperar o posto de saúde abrir",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": -10,
+            "bemEstar": -1
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "sono": {
+              "fica": "pior",
+              "texto": "A noite é mal dormida até o posto abrir de manhã."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "dor_de_dente",
+      "tipo": "urgente",
+      "tema": "saude",
+      "titulo": "Dor de dente",
+      "texto": "Uma dor de dente forte não deixa mastigar nem dormir direito.",
+      "gatilho": {
+        "bens": [],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "comida",
+        "sono"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "dentista",
+          "texto": "Ir ao dentista particular",
+          "agora": {
+            "custoCentavos": 30000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: consulta e restauração simples num consultório do bairro (R$ 300)."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "Volta a comer normalmente no dia seguinte."
+            },
+            "sono": {
+              "fica": "igual",
+              "texto": "Dorme bem já na primeira noite."
+            }
+          }
+        },
+        {
+          "id": "posto",
+          "texto": "Marcar no posto de saúde",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": -10,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": {
+            "custoCentavos": 0,
+            "saude": -1,
+            "energia": 0,
+            "bemEstar": 0,
+            "por": "semana",
+            "vezes": 2
+          },
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "comida": {
+              "fica": "pior",
+              "texto": "Come comida mole até a consulta."
+            },
+            "sono": {
+              "fica": "pior",
+              "texto": "Dorme mal até a consulta."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gripe_forte",
+      "tipo": "urgente",
+      "tema": "saude",
+      "titulo": "Gripe forte",
+      "texto": "Acordou com febre e dor no corpo em dia de trabalho.",
+      "gatilho": {
+        "bens": [],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 3,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "trabalho",
+        "sono"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "atestado",
+          "texto": "Ir ao posto e pegar atestado",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 1,
+            "energia": -10,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Fica em casa com atestado, sem perder o dia."
+            },
+            "sono": {
+              "fica": "melhor",
+              "texto": "Descansa e dorme a tarde toda."
+            }
+          }
+        },
+        {
+          "id": "trabalhar",
+          "texto": "Trabalhar assim mesmo",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": -3,
+            "energia": 0,
+            "bemEstar": -2
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Vai trabalhar, mas rende pouco."
+            },
+            "sono": {
+              "fica": "pior",
+              "texto": "Dorme mal com a febre."
+            }
+          }
+        },
+        {
+          "id": "faltar",
+          "texto": "Faltar sem atestado",
+          "agora": {
+            "custoCentavos": 13600,
+            "saude": 1,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: um dia descontado de uma renda de R$ 3.000 dividida em 22 dias de trabalho (R$ 136)."
+          },
+          "necessidades": {
+            "trabalho": {
+              "fica": "pior",
+              "texto": "Perde um dia de salário."
+            },
+            "sono": {
+              "fica": "melhor",
+              "texto": "Descansa e dorme a tarde toda."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "hora_extra",
+      "tipo": "urgente",
+      "tema": "trabalho",
+      "titulo": "Horas extras no sábado",
+      "texto": "O trabalho ofereceu horas extras pagas neste sábado.",
+      "gatilho": {
+        "bens": [],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 3,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "sono"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "sabado_inteiro",
+          "texto": "Aceitar o sábado inteiro",
+          "agora": {
+            "custoCentavos": -24000,
+            "saude": 0,
+            "energia": -20,
+            "bemEstar": -3
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: oito horas extras com 50% a mais sobre a hora de uma renda de R$ 3.000 (uns R$ 20 a hora): R$ 240."
+          },
+          "necessidades": {
+            "sono": {
+              "fica": "pior",
+              "texto": "O sábado começa cedo, e o descanso fica para domingo."
+            }
+          }
+        },
+        {
+          "id": "so_a_manha",
+          "texto": "Aceitar só a manhã",
+          "agora": {
+            "custoCentavos": -12000,
+            "saude": 0,
+            "energia": -10,
+            "bemEstar": -1
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: quatro horas extras, metade do sábado inteiro (R$ 120)."
+          },
+          "necessidades": {
+            "sono": {
+              "fica": "igual",
+              "texto": "Dorme um pouco menos, mas descansa à tarde."
+            }
+          }
+        },
+        {
+          "id": "descansar",
+          "texto": "Descansar no sábado",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "sono": {
+              "fica": "igual",
+              "texto": "O fim de semana fica livre para descansar."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "greve_de_onibus",
+      "tipo": "urgente",
+      "tema": "trabalho",
+      "titulo": "Greve de ônibus",
+      "texto": "Amanhã não tem ônibus por causa de uma greve.",
+      "gatilho": {
+        "bens": [
+          {
+            "bem": "carro",
+            "nivelMinimo": 0,
+            "nivelMaximo": 0
+          }
+        ],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 2,
+        "apertada": 3
+      },
+      "afeta": [
+        "trabalho"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "aplicativo",
+          "texto": "Ir de carro por aplicativo",
+          "agora": {
+            "custoCentavos": 6000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: corrida de ida e volta de uns dez quilômetros por aplicativo (R$ 30 cada)."
+          },
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Chega no horário e volta no fim do dia."
+            }
+          }
+        },
+        {
+          "id": "a_pe",
+          "texto": "Ir a pé ou de carona",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": -10,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Sai bem mais cedo e chega cansado."
+            }
+          }
+        },
+        {
+          "id": "compensar",
+          "texto": "Faltar e compensar depois",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": -2
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "trabalho": {
+              "fica": "pior",
+              "texto": "Compensa o dia no sábado seguinte."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "curso_tecnico",
+      "tipo": "urgente",
+      "tema": "trabalho",
+      "titulo": "Curso técnico à noite",
+      "texto": "Abriram vagas num curso técnico gratuito, à noite, perto de casa.",
+      "gatilho": {
+        "bens": [],
+        "mesMinimo": 3
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 2,
+        "apertada": 2
+      },
+      "afeta": [
+        "sono"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "fazer_o_curso",
+          "texto": "Fazer o curso",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 3
+          },
+          "aoLongoDoTempo": {
+            "custoCentavos": 4000,
+            "saude": 0,
+            "energia": -10,
+            "bemEstar": 0,
+            "por": "mes",
+            "vezes": 6
+          },
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: ônibus a mais para as aulas, oito passagens de R$ 5,00 por mês."
+          },
+          "necessidades": {
+            "sono": {
+              "fica": "pior",
+              "texto": "Chega tarde em casa nas noites de aula."
+            }
+          }
+        },
+        {
+          "id": "outra_vez",
+          "texto": "Deixar para outra vez",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "sono": {
+              "fica": "igual",
+              "texto": "As noites continuam livres."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "grama_dos_vizinhos",
+      "tipo": "urgente",
+      "tema": "oportunidade",
+      "titulo": "Grama dos vizinhos",
+      "texto": "Dois vizinhos querem pagar para alguém cortar a grama deles.",
+      "gatilho": {
+        "bens": [
+          {
+            "bem": "cortador_de_grama",
+            "nivelMinimo": 1,
+            "nivelMaximo": 3
+          }
+        ],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 3,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "sono"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "os_dois",
+          "texto": "Cortar a grama dos dois",
+          "agora": {
+            "custoCentavos": -12000,
+            "saude": 1,
+            "energia": -20,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: R$ 60 por gramado pequeno, preço comum de serviço no bairro."
+          },
+          "necessidades": {
+            "sono": {
+              "fica": "pior",
+              "texto": "O sábado começa cedo e cansa."
+            }
+          }
+        },
+        {
+          "id": "um_so",
+          "texto": "Cortar só um",
+          "agora": {
+            "custoCentavos": -6000,
+            "saude": 0,
+            "energia": -10,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: R$ 60 por um gramado pequeno."
+          },
+          "necessidades": {
+            "sono": {
+              "fica": "igual",
+              "texto": "Sobra a tarde para descansar."
+            }
+          }
+        },
+        {
+          "id": "recusar",
+          "texto": "Agradecer e recusar",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "sono": {
+              "fica": "igual",
+              "texto": "O sábado fica livre."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "aniversario_crianca",
+      "tipo": "leve",
+      "tema": "familia",
+      "titulo": "Aniversário da criança",
+      "texto": "O aniversário da criança é daqui a duas semanas.",
+      "gatilho": {
+        "bens": [],
+        "mesMinimo": 2
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 2,
+        "apertada": 2
+      },
+      "afeta": [
+        "comida"
+      ],
+      "piora": {
+        "aCadaSemanas": 2,
+        "custoPontosBase": 0,
+        "saude": 0,
+        "bemEstar": -2,
+        "vezes": 1,
+        "viraEvento": null
+      },
+      "opcoes": [
+        {
+          "id": "festa_em_casa",
+          "texto": "Festa em casa",
+          "agora": {
+            "custoCentavos": 15000,
+            "saude": 0,
+            "energia": -10,
+            "bemEstar": 4
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: bolo, salgados e suco feitos em casa para uns 15 convidados (R$ 150)."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "Bolo e salgados feitos em casa."
+            }
+          }
+        },
+        {
+          "id": "bolo_simples",
+          "texto": "Só um bolo em família",
+          "agora": {
+            "custoCentavos": 4000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 2
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: ingredientes de um bolo e uma vela (R$ 40)."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "Um bolo caseiro depois do jantar."
+            }
+          }
+        },
+        {
+          "id": "festa_no_salao",
+          "texto": "Festa no salão",
+          "agora": {
+            "custoCentavos": 60000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 5
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: aluguel de salão de festas do bairro, com bolo e salgados encomendados (R$ 600)."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "Bolo e salgados encomendados."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "visita_da_tia",
+      "tipo": "urgente",
+      "tema": "familia",
+      "titulo": "Visita no fim de semana",
+      "texto": "Uma tia avisou que quer passar o fim de semana com a família.",
+      "gatilho": {
+        "bens": [],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 2,
+        "apertada": 2
+      },
+      "afeta": [
+        "comida",
+        "sono"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "receber",
+          "texto": "Receber em casa",
+          "agora": {
+            "custoCentavos": 8000,
+            "saude": 0,
+            "energia": -5,
+            "bemEstar": 3
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: comida a mais para três refeições de quatro pessoas (R$ 80)."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "Cozinha um pouco mais no fim de semana."
+            },
+            "sono": {
+              "fica": "pior",
+              "texto": "Alguém dorme no sofá."
+            }
+          }
+        },
+        {
+          "id": "receber_e_passear",
+          "texto": "Receber e passear juntos",
+          "agora": {
+            "custoCentavos": 15000,
+            "saude": 0,
+            "energia": -5,
+            "bemEstar": 4
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: a comida a mais e um passeio de ônibus ao parque, com lanche (R$ 150)."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "Cozinha um pouco mais e lancha fora."
+            },
+            "sono": {
+              "fica": "pior",
+              "texto": "Alguém dorme no sofá."
+            }
+          }
+        },
+        {
+          "id": "outra_data",
+          "texto": "Combinar outra data",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": -1
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "As refeições seguem como sempre."
+            },
+            "sono": {
+              "fica": "igual",
+              "texto": "Cada um dorme na própria cama."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reuniao_escola",
+      "tipo": "urgente",
+      "tema": "familia",
+      "titulo": "Reunião na escola",
+      "texto": "A escola chamou para uma reunião no horário do trabalho.",
+      "gatilho": {
+        "bens": [],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 2,
+        "apertada": 2
+      },
+      "afeta": [
+        "trabalho"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "ir_e_compensar",
+          "texto": "Ir e compensar as horas",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": -10,
+            "bemEstar": 1
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "trabalho": {
+              "fica": "pior",
+              "texto": "Sai mais cedo e compensa as horas no sábado."
+            }
+          }
+        },
+        {
+          "id": "recado",
+          "texto": "Pedir o recado por escrito",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": -2
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Fica no trabalho e lê o recado à noite."
+            }
+          }
+        },
+        {
+          "id": "dia_descontado",
+          "texto": "Ir e ter o dia descontado",
+          "agora": {
+            "custoCentavos": 13600,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 1
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: um dia descontado de uma renda de R$ 3.000 dividida em 22 dias de trabalho (R$ 136)."
+          },
+          "necessidades": {
+            "trabalho": {
+              "fica": "pior",
+              "texto": "Perde um dia de salário."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "promocao_relampago",
+      "tipo": "urgente",
+      "tema": "promocao",
+      "titulo": "Promoção relâmpago",
+      "texto": "Arroz e feijão com desconto grande no atacado, só hoje.",
+      "gatilho": {
+        "bens": [],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "comida"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "seis_meses",
+          "texto": "Comprar para seis meses",
+          "agora": {
+            "custoCentavos": 30000,
+            "saude": 0,
+            "energia": -5,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": {
+            "custoCentavos": -7000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0,
+            "por": "mes",
+            "vezes": 6
+          },
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: seis meses de arroz e feijão da família (uns R$ 70 por mês pelos preços do conteúdo) com 30% de desconto: R$ 300 agora e R$ 70 a menos nas compras de cada mês."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "Arroz e feijão garantidos por meses."
+            }
+          }
+        },
+        {
+          "id": "so_o_do_mes",
+          "texto": "Comprar só o do mês",
+          "agora": {
+            "custoCentavos": 5000,
+            "saude": 0,
+            "energia": -5,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": {
+            "custoCentavos": -7000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0,
+            "por": "mes",
+            "vezes": 1
+          },
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: um mês de arroz e feijão com o desconto (R$ 50) no lugar dos R$ 70 de sempre."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "A despensa do mês fica completa."
+            }
+          }
+        },
+        {
+          "id": "passar",
+          "texto": "Passar a promoção",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "As compras seguem como planejado."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "colchao_em_promocao",
+      "tipo": "urgente",
+      "tema": "promocao",
+      "titulo": "Colchão em promoção",
+      "texto": "Uma loja anuncia colchão de casal com desconto só até amanhã.",
+      "gatilho": {
+        "bens": [
+          {
+            "bem": "cama",
+            "nivelMinimo": 1,
+            "nivelMaximo": 1
+          }
+        ],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 2,
+        "apertada": 2
+      },
+      "afeta": [
+        "sono"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "comprar",
+          "texto": "Comprar o colchão",
+          "agora": {
+            "custoCentavos": 59500,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 2
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: o colchão de casal do catálogo dos bens (R$ 850) com 30% de desconto."
+          },
+          "necessidades": {
+            "sono": {
+              "fica": "melhor",
+              "texto": "As noites ficam mais bem dormidas."
+            }
+          }
+        },
+        {
+          "id": "esperar",
+          "texto": "Esperar e juntar o dinheiro",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "sono": {
+              "fica": "igual",
+              "texto": "Continua no colchão velho por enquanto."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "leve_tres_pague_dois",
+      "tipo": "urgente",
+      "tema": "promocao",
+      "titulo": "Leve três, pague dois",
+      "texto": "No mercado, o biscoito recheado está em leve três, pague dois.",
+      "gatilho": {
+        "bens": [],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 3,
+        "normal": 3,
+        "apertada": 2
+      },
+      "afeta": [
+        "comida"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "levar_tres",
+          "texto": "Levar os três pacotes",
+          "agora": {
+            "custoCentavos": 1000,
+            "saude": -1,
+            "energia": 0,
+            "bemEstar": 1
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: três pacotes pelo preço de dois, R$ 10 a mais que o pacote que já estava na lista."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "pior",
+              "texto": "Mais doce na despensa do que o planejado."
+            }
+          }
+        },
+        {
+          "id": "levar_um",
+          "texto": "Levar só o pacote da lista",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "Fica só o que estava na lista."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "xepa_da_feira",
+      "tipo": "urgente",
+      "tema": "oportunidade",
+      "titulo": "Xepa da feira",
+      "texto": "No fim da feira, frutas e verduras estão pela metade do preço.",
+      "gatilho": {
+        "bens": [],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 3,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "comida"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "passar_na_xepa",
+          "texto": "Passar na xepa",
+          "agora": {
+            "custoCentavos": -3000,
+            "saude": 1,
+            "energia": -5,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: metade do preço em uns R$ 60 de frutas e verduras da semana."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "melhor",
+              "texto": "Mais frutas e verduras na semana."
+            }
+          }
+        },
+        {
+          "id": "ficar_em_casa",
+          "texto": "Ficar em casa",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "As compras da semana seguem iguais."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bicicleta_usada",
+      "tipo": "urgente",
+      "tema": "oportunidade",
+      "titulo": "Bicicleta usada",
+      "texto": "Um vizinho está vendendo uma bicicleta usada em bom estado.",
+      "gatilho": {
+        "bens": [
+          {
+            "bem": "carro",
+            "nivelMinimo": 0,
+            "nivelMaximo": 0
+          }
+        ],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 2,
+        "normal": 2,
+        "apertada": 2
+      },
+      "afeta": [
+        "trabalho"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "comprar",
+          "texto": "Comprar a bicicleta",
+          "agora": {
+            "custoCentavos": 25000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": {
+            "custoCentavos": -11000,
+            "saude": 1,
+            "energia": -5,
+            "bemEstar": 0,
+            "por": "mes",
+            "vezes": 6
+          },
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: bicicleta usada (R$ 250); indo de bicicleta, a família gasta R$ 110 a menos de ônibus por mês, metade das passagens do núcleo."
+          },
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Vai de bicicleta nos dias de sol."
+            }
+          }
+        },
+        {
+          "id": "deixar_passar",
+          "texto": "Deixar passar",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "trabalho": {
+              "fica": "igual",
+              "texto": "Continua indo de ônibus."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mudas_de_presente",
+      "tipo": "urgente",
+      "tema": "oportunidade",
+      "titulo": "Mudas de presente",
+      "texto": "Uma vizinha ofereceu mudas de couve e tempero para a horta.",
+      "gatilho": {
+        "bens": [
+          {
+            "bem": "horta",
+            "nivelMinimo": 1,
+            "nivelMaximo": 3
+          }
+        ],
+        "mesMinimo": 1
+      },
+      "pesos": {
+        "tranquila": 3,
+        "normal": 3,
+        "apertada": 3
+      },
+      "afeta": [
+        "comida"
+      ],
+      "piora": null,
+      "opcoes": [
+        {
+          "id": "plantar",
+          "texto": "Plantar as mudas",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": -10,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": {
+            "custoCentavos": -2000,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0,
+            "por": "mes",
+            "vezes": 6
+          },
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: uns dois maços de couve e cheiro-verde por mês que a família deixa de comprar (R$ 20)."
+          },
+          "necessidades": {
+            "comida": {
+              "fica": "melhor",
+              "texto": "Couve e tempero frescos da horta."
+            }
+          }
+        },
+        {
+          "id": "agradecer",
+          "texto": "Agradecer e deixar para depois",
+          "agora": {
+            "custoCentavos": 0,
+            "saude": 0,
+            "energia": 0,
+            "bemEstar": 0
+          },
+          "aoLongoDoTempo": null,
+          "risco": null,
+          "deixaQuebrado": false,
+          "origem": null,
+          "necessidades": {
+            "comida": {
+              "fica": "igual",
+              "texto": "A horta segue como está."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -59,6 +59,14 @@ export const MARCAS_BARRADAS = Object.freeze([
   "Listerine", "Kolynos", "Unilever", "Mondelez", "Arisco", "Kitano", "Predilecta", "Pomarola",
   "Bonduelle", "Café do Ponto", "Matte Leão", "Lipton", "Red Bull",
   "Powerade", "Ypióca", "McDonald's", "Burger King", "iFood",
+  // Carros, eletrodomésticos, material de construção, lojas e aplicativos
+  // (conteúdo, etapa 4: bens e eventos)
+  "Fiat", "Chevrolet", "Volkswagen", "Renault", "Hyundai", "Toyota", "Honda", "Peugeot", "Citroën", "Nissan",
+  "Jeep", "Ford", "Onix", "HB20", "Kwid", "Pirelli", "Goodyear", "Bridgestone", "Michelin", "Petrobras", "Shell",
+  "Brastemp", "Consul", "Electrolux", "Samsung", "Philco", "Mondial", "Britânia", "Midea", "Panasonic", "Esmaltec",
+  "Tramontina", "Lorenzetti", "Suvinil", "Eternit", "Brasilit", "Amanco", "Docol", "Bosch", "Makita", "Stihl",
+  "Ortobom", "Casas Bahia", "Magazine Luiza", "Magalu", "Americanas", "Mercado Livre", "Leroy Merlin",
+  "Telhanorte", "Tok&Stok", "Uber", "Netflix",
 ]);
 
 /**
@@ -86,6 +94,8 @@ export const MARCAS_PALAVRA_COMUM = Object.freeze([
   "Sadia", "Kraft", "Minuano", "Orquídea", "Bis", "Royal", "Atacadão", "Ouro Branco", "Diamante Negro",
   "Prato Fino", "Do Chalé", "Da Bisa", "Delícias e Sabores", "Havaianas", "Tinindo", "Lux", "Bourbon",
   "Elan", "Duralex", "Swift", "Monster", "Comfort", "Kinder", "Ajax", "Always", "Crystal",
+  // Carros, eletrodomésticos e material de construção (etapa 4) que são palavra comum
+  "Gol", "Uno", "Mobi", "Tigre", "Coral", "Castor", "Atlas", "Arno", "Deca", "Fame", "Ipiranga",
 ]);
 
 const preparar = (marcas) =>

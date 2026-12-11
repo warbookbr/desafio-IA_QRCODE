@@ -1,10 +1,13 @@
-// Gate de conteúdo dos produtos, dos preços e dos textos educativos: formato,
-// marca e dado pessoal; nos textos, também o tom (sem sermão).
+// Gate de conteúdo dos produtos, dos preços, dos textos educativos, dos bens e
+// dos eventos: formato, marca e dado pessoal; nos textos e nos eventos, também
+// o tom (sem sermão); nos eventos, a opção dominante (etapa 4).
 // Importado só pelos testes (dentro do npm run gates:rapido), nunca pelo jogo:
 // assim a lista de marcas reais não vai para a página publicada.
 // JavaScript puro: roda no navegador e nos testes, sem DOM.
 import { procurarDadosPessoais } from "./dados_pessoais.js";
 import { procurarMarcas } from "./marcas_barradas.js";
+import { validarBens } from "./bens.js";
+import { dominancias, validarEventos } from "./eventos.js";
 import { validarPrecos } from "./precos.js";
 import { CAMPOS_DO_PRODUTO, caminhoDoProduto, validarProdutos } from "./produtos.js";
 import { validarTextos } from "./textos.js";
@@ -142,4 +145,90 @@ function sermaoNasDicas(dados) {
 export function verificarTextos(dados) {
   const validacao = validarTextos(dados);
   return [...(validacao.ok ? [] : validacao.erros), ...procurarNosTextos(textosDasDicas(dados)), ...sermaoNasDicas(dados)];
+}
+
+/**
+ * Textos do arquivo dos bens para o gate: o nome de cada bem, nível e serviço
+ * (também contra as marcas que são palavra comum, como o nome do produto) e a
+ * descrição de cada origem (lista geral).
+ */
+function textosDosBens(dados) {
+  const textos = [];
+  if (!Array.isArray(dados?.bens)) return textos;
+  dados.bens.forEach((bem, indice) => {
+    const onde = caminhoDoProduto("bens.bens", indice, bem);
+    if (typeof bem?.nome === "string") textos.push([`${onde}.nome`, bem.nome, true]);
+    for (const lista of ["niveis", "servicos"]) {
+      (Array.isArray(bem?.[lista]) ? bem[lista] : []).forEach((item, i) => {
+        if (typeof item?.nome === "string") textos.push([`${onde}.${lista}[${i}].nome`, item.nome, true]);
+        if (typeof item?.origem?.descricao === "string") textos.push([`${onde}.${lista}[${i}].origem.descricao`, item.origem.descricao, false]);
+      });
+    }
+  });
+  return textos;
+}
+
+/**
+ * Gate de conteúdo dos bens: formato, preço e origem (pela validação), marca e
+ * dado pessoal nos nomes e nas origens. Devolve a lista de mensagens; vazia
+ * quando está tudo certo.
+ */
+export function verificarBens(dados) {
+  const validacao = validarBens(dados);
+  return [...(validacao.ok ? [] : validacao.erros), ...procurarNosTextos(textosDosBens(dados))];
+}
+
+/**
+ * Textos de um evento para o gate: [caminho, texto, éTextoDoJogador]. Os
+ * textos que o jogador lê (título, texto, opção, necessidade e risco) também
+ * passam pelo tom; a origem, só por marca e dado pessoal.
+ */
+function textosDoEvento(evento, onde) {
+  const textos = [];
+  for (const campo of ["titulo", "texto"]) if (typeof evento?.[campo] === "string") textos.push([`${onde}.${campo}`, evento[campo], true]);
+  (Array.isArray(evento?.opcoes) ? evento.opcoes : []).forEach((opcao, i) => {
+    const daOpcao = caminhoDoProduto(`${onde}.opcoes`, i, opcao);
+    if (typeof opcao?.texto === "string") textos.push([`${daOpcao}.texto`, opcao.texto, true]);
+    if (typeof opcao?.risco?.texto === "string") textos.push([`${daOpcao}.risco.texto`, opcao.risco.texto, true]);
+    if (typeof opcao?.origem?.descricao === "string") textos.push([`${daOpcao}.origem.descricao`, opcao.origem.descricao, false]);
+    const necessidades = opcao?.necessidades !== null && typeof opcao?.necessidades === "object" ? opcao.necessidades : {};
+    for (const [necessidade, como] of Object.entries(necessidades)) {
+      if (typeof como?.texto === "string") textos.push([`${daOpcao}.necessidades.${necessidade}.texto`, como.texto, true]);
+    }
+  });
+  return textos;
+}
+
+/**
+ * Gate de conteúdo dos eventos: formato, opção que não diz como fica uma
+ * necessidade afetada e custo sem origem (pela validação, contra o catálogo dos
+ * bens validado), marca (lista geral) e dado pessoal em todo texto, tom de
+ * sermão nos textos que o jogador lê e opção dominante (melhor ou igual em
+ * todos os eixos do resumo de 6 meses e estritamente melhor em um). Devolve a
+ * lista de mensagens; vazia quando está tudo certo.
+ */
+export function verificarEventos(dados, bens) {
+  const validacao = validarEventos(dados, bens);
+  const problemas = validacao.ok ? [] : [...validacao.erros];
+  const eventos = Array.isArray(dados?.eventos) ? dados.eventos : [];
+  eventos.forEach((evento, indice) => {
+    const onde = caminhoDoProduto("eventos.eventos", indice, evento);
+    const textos = textosDoEvento(evento, onde);
+    problemas.push(...procurarNosTextos(textos.map(([caminho, valor]) => [caminho, valor, false])));
+    for (const [caminho, valor, doJogador] of textos) {
+      if (!doJogador) continue;
+      for (const palavra of procurarSermao(valor)) problemas.push(`${caminho}: tom de sermão (${JSON.stringify(palavra)}); diga o mesmo com calma, sem ordem nem culpa.`);
+    }
+  });
+  if (validacao.ok) {
+    validacao.valor.eventos.forEach((evento, indice) => {
+      const onde = caminhoDoProduto("eventos.eventos", indice, evento);
+      for (const { dominante, dominada, eixos } of dominancias(evento)) {
+        problemas.push(
+          `${onde}.opcoes: a opção ${JSON.stringify(dominante)} domina ${JSON.stringify(dominada)} (melhor em ${eixos.join(", ")} e igual ou melhor no resto, em 6 meses); a que custa menos precisa cobrar em outra necessidade ou no tempo.`,
+        );
+      }
+    });
+  }
+  return problemas;
 }
