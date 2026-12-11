@@ -67,6 +67,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `tools/verificar_arquitetura.mjs` | Todo `regras/`, todo `robos/` e o contrato puros (JSON com `with { type: "json" }`); minijogo não importa outro minijogo nem o núcleo fora do contrato; o gate de conteúdo só nos testes |
 | `tools/verificar_indice.mjs` | Todo arquivo versionado no índice do seu módulo ou neste |
 | `tools/verificar_planos.mjs` | Todo plano ativo em `planos/` com critérios de aceite "dado, quando, então" |
+| `tools/verificar_documentos.mjs` | Todo link relativo dos `.md` aponta para algo que existe, e o progresso "X de Y etapas" do roadmap macro bate com os roadmaps micro |
 | `tools/verificar_modelos.mjs` | Gate dos modelos 3D no guia v2: manifesto, orçamento por tipo, a casa por nível, nome do material igual à cor da paleta, transparência, níveis com a mesma pegada, sem textura, o pior caso da cena e o total guardado |
 | `tools/glb.mjs` | Leitura de GLB sem navegador: JSON, triângulos e caixa pelos nós |
 | `tools/verificar_peso.mjs` | Peso do código do build (sem `modelos/`) contra o limite |

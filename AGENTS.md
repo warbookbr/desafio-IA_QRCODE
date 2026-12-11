@@ -46,13 +46,13 @@ Node 22.12 ou mais novo. Execute na raiz do repositório.
 | Ativar o hook de pre-commit (uma vez por clone) | `git config core.hooksPath .githooks` |
 | Rodar o jogo em desenvolvimento | `npm run dev` |
 | Gate rápido: lint e testes de unidade, os de `tests/unidade/` e os de `src/**/testes/` (o mesmo do pre-commit) | `npm run gates:rapido` |
-| Todos os gates: lint, testes, arquitetura, índice, planos, licenças, build, peso, teste do harness e inspeção | `npm run gates` |
+| Todos os gates: lint, testes, arquitetura, índice, planos, documentos, licenças, build, peso, teste do harness e inspeção | `npm run gates` |
 | Gerar o build em `dist/` | `npm run build` |
 | Inspecionar o build no Chromium sem tela (screenshots em `inspecao/`) | `npm run inspecionar` |
 | Regenerar `THIRD-PARTY-NOTICES.md` depois de mudar dependências | `npm run licencas:gerar` |
 | Gravar uma rodada dos evals (só o orquestrador, na branch `jogo`, depois de cada merge) | `npm run evals` |
 | Regenerar `evals/RELATORIO.md` a partir do histórico | `npm run evals:relatorio` |
 
-Verificações avulsas: `npm run verificar:arquitetura`, `npm run verificar:indice`, `npm run verificar:planos`, `npm run verificar:licencas`, `npm run verificar:modelos` (paleta e orçamento em `src/compartilhado/visual/`), `npm run verificar:peso` (limite em `peso.config.json`). Sem `/opt/pw-browsers/chromium`, a inspeção usa o Chromium do Playwright (`npx playwright install chromium`); o caminho também pode vir de `CHROMIUM_CAMINHO`.
+Verificações avulsas: `npm run verificar:arquitetura`, `npm run verificar:indice`, `npm run verificar:planos`, `npm run verificar:documentos` (links relativos e progresso do roadmap macro), `npm run verificar:licencas`, `npm run verificar:modelos` (paleta e orçamento em `src/compartilhado/visual/`), `npm run verificar:peso` (limite em `peso.config.json`). Sem `/opt/pw-browsers/chromium`, a inspeção usa o Chromium do Playwright (`npx playwright install chromium`); o caminho também pode vir de `CHROMIUM_CAMINHO`.
 
 Hook do Claude Code: `.claude/settings.json` roda o ESLint no arquivo `.js`/`.mjs` editado depois de cada Edit/Write (`tools/hook_lint.mjs`).

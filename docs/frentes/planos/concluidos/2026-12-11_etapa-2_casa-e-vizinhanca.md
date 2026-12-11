@@ -1,7 +1,7 @@
 # Plano: Modelos 3D, etapa 2: casa e vizinhança
 
 **Status:** Em andamento
-**Frente:** Modelos 3D · **Etapa:** 2 · **Roadmap:** [`docs/frentes/modelos-3d.md`](../modelos-3d.md)
+**Frente:** Modelos 3D · **Etapa:** 2 · **Roadmap:** [`docs/frentes/modelos-3d.md`](../../modelos-3d.md)
 
 ## Objetivo
 
