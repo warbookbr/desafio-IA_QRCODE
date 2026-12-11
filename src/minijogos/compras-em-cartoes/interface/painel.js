@@ -1,19 +1,26 @@
-// Painel de gasto e orçamento: título da tela e a região viva (role=status) com
-// o gasto e o saldo, trocada só quando o texto muda. Fica fixo no topo (sticky)
-// enquanto couber; se ocupar mais de 30% da altura da janela (tela baixa ou
-// texto grande), deixa de ser fixo. Publica a própria altura em
-// --compras-altura-painel, que o scroll-margin-top do título e dos cartões usa.
+// Cabeça do cartão grande das compras: o título da tela e a região viva
+// (role=status) com o gasto e o saldo, trocada só quando o texto muda. Fica
+// presa no alto do cartão enquanto ocupa até 30% da altura da janela; com texto
+// grande ou tela muito baixa, ela passa a rolar junto com o resto
+// (.compras-painel-solto), para o item continuar à vista.
+import { icone } from "../../../mundo/interface/icones.js";
 import { elemento } from "./dom.js";
 
-/** Fração da altura da janela acima da qual o painel deixa de ser fixo. */
+/** Fração da altura da janela acima da qual a cabeça deixa de ficar presa. */
 export const PAINEL_MAXIMO_DA_JANELA = 0.3;
 
-export function criarPainel(documento, raiz, nivel) {
+export function criarPainel(documento, raiz, { nivel, idTitulo }) {
   const janela = documento.defaultView;
   const gasto = elemento(documento, "span", { class: "compras-gasto-valor" });
   const saldo = elemento(documento, "span", { class: "compras-gasto-saldo" });
   const anuncio = elemento(documento, "p", { class: "compras-gasto", role: "status", "aria-live": "polite", "aria-atomic": "true" }, gasto, " ", saldo);
-  const painel = elemento(documento, "div", { class: "compras-painel" }, elemento(documento, `h${nivel}`, { class: "compras-titulo" }, "Compras do mês"), anuncio);
+  const painel = elemento(
+    documento,
+    "header",
+    { class: "compras-painel" },
+    elemento(documento, `h${nivel}`, { class: "compras-titulo", id: idTitulo, tabindex: "-1" }, "Compras do mês"),
+    elemento(documento, "div", { class: "compras-carteira" }, icone("dinheiro", documento), anuncio),
+  );
   let observador = null;
 
   const trocar = (alvo, texto) => {
@@ -23,10 +30,8 @@ export function criarPainel(documento, raiz, nivel) {
   function ajustar() {
     if (!janela || !painel.isConnected) return;
     raiz.classList.remove("compras-painel-solto");
-    const altura = painel.getBoundingClientRect().height;
-    const solto = altura > janela.innerHeight * PAINEL_MAXIMO_DA_JANELA;
+    const solto = painel.getBoundingClientRect().height > janela.innerHeight * PAINEL_MAXIMO_DA_JANELA;
     raiz.classList.toggle("compras-painel-solto", solto);
-    raiz.style.setProperty("--compras-altura-painel", `${solto ? 0 : Math.ceil(altura)}px`);
   }
 
   return {
@@ -35,7 +40,6 @@ export function criarPainel(documento, raiz, nivel) {
       trocar(gasto, `${dados.textoGasto}.`);
       trocar(saldo, `${dados.textoSaldo}.`);
       raiz.classList.toggle("compras-estourou", dados.estouroCentavos > 0);
-      ajustar();
     },
     ligar() {
       janela?.addEventListener("resize", ajustar);

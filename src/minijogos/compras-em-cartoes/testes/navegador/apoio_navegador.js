@@ -83,12 +83,18 @@ export const resultadoDasRegras = (semente, escolhas) => resultadoDaPartida(joga
 export const focado = (pagina) => pagina.evaluate(() => document.activeElement?.className ?? "");
 export const indiceFocado = (pagina) => pagina.evaluate(() => [...document.querySelectorAll("#compras .compras-cartao")].indexOf(document.activeElement));
 export const textosDosCartoes = (pagina) => pagina.$$eval("#compras .compras-cartao", (b) => b.map((x) => x.innerText.replace(/\s+/g, " ").trim()));
-export const titulo = (pagina) => pagina.locator("#compras .compras-item-titulo, #compras .compras-fim-titulo").first().innerText();
+export const titulo = (pagina) => pagina.locator("#compras .compras-item-titulo, #compras .compras-fim-titulo").first().textContent();
 export const resultadoDaTela = (pagina) => pagina.evaluate(() => window.__resultado ?? null);
 export const audio = (pagina) => pagina.evaluate(() => ({ contextos: window.__contextos, iniciadas: window.__iniciadas }));
 export const semRolagemHorizontal = (pagina) => pagina.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 /** Espera a tela aceitar toque e clique (passou a trava depois do desenho). */
 export const esperarPronta = (pagina, seletor = "#compras") => pagina.waitForSelector(`${seletor} .compras[data-pronta]`);
+
+/** Aperta Tab até o foco chegar ao elemento com a classe `classe` (no máximo 5 vezes). */
+export async function tabAte(pagina, classe) {
+  for (let vez = 0; vez < 5 && !(await focado(pagina)).includes(classe); vez += 1) await pagina.keyboard.press("Tab");
+  return focado(pagina);
+}
 
 /** Joga só com o teclado; devolve os textos dos cartões de cada item. */
 export async function jogarComTeclado(pagina, escolhas, expect) {
@@ -98,8 +104,7 @@ export async function jogarComTeclado(pagina, escolhas, expect) {
     expect(await indiceFocado(pagina)).toBe(0);
     vistos.push(await textosDosCartoes(pagina));
     if (escolha === null) {
-      await pagina.keyboard.press("Tab");
-      expect(await focado(pagina)).toContain("compras-pular");
+      expect(await tabAte(pagina, "compras-pular")).toContain("compras-pular");
       await pagina.keyboard.press("Enter");
     } else {
       for (let passo = 0; passo < escolha; passo += 1) await pagina.keyboard.press("ArrowRight");
@@ -108,8 +113,7 @@ export async function jogarComTeclado(pagina, escolhas, expect) {
     }
   }
   await pagina.waitForSelector('#compras .compras[data-tela="fim"]');
-  await pagina.keyboard.press("Tab");
-  expect(await focado(pagina)).toContain("compras-concluir");
+  expect(await tabAte(pagina, "compras-concluir")).toContain("compras-concluir");
   await pagina.keyboard.press("Enter");
   await pagina.waitForFunction(() => window.__resultado);
   return vistos;

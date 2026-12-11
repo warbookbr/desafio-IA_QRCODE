@@ -1,8 +1,10 @@
-// Desenho de um item: o título "Item n de N", os três cartões (botões com foco
-// itinerante, nome acessível curto e os detalhes em aria-describedby), a dica
-// das setas (só para quem usa teclado) e os botões de pular e de voltar. Os
-// textos vêm de regras/rotulos.js; o estado, de regras/tela.js.
+// Desenho de um item: o título ("Item n de N" e o nome da necessidade), os três
+// cartões (botões com foco itinerante, nome acessível curto e os detalhes em
+// aria-describedby), a dica das setas (só para quem usa teclado) e os botões do
+// rodapé (pular e voltar). Os textos vêm de regras/rotulos.js; o estado, de
+// regras/tela.js. Botões e etiquetas com as classes do mundo (.botao, .etiqueta).
 import { rotulosDoCartao } from "../regras/rotulos.js";
+import { icone } from "../../../mundo/interface/icones.js";
 import { elemento } from "./dom.js";
 
 const DICA = "Use as setas para passar de um cartão a outro e Enter ou Espaço para escolher.";
@@ -28,39 +30,65 @@ function desenharCartao(documento, cartao, indice, foco, idDetalhes) {
       tabindex: indice === foco ? "0" : "-1",
       "data-indice": indice,
     },
-    etiquetas,
-    linha("compras-cartao-nome", r.nome),
-    linha("compras-cartao-leva", r.leva),
-    linha("compras-cartao-preco", r.pelaLista),
-    linha("compras-cartao-antes", r.antes),
-    linha("compras-cartao-medida", r.porMedida),
+    elemento(
+      documento,
+      "span",
+      { class: "compras-cartao-produto" },
+      etiquetas.childElementCount > 0 && etiquetas,
+      linha("compras-cartao-nome", r.nome),
+      linha("compras-cartao-leva", r.leva),
+    ),
+    elemento(
+      documento,
+      "span",
+      { class: "compras-cartao-conta" },
+      elemento(documento, "span", { class: "compras-cartao-preco" }, linha("compras-cartao-paga", "Você paga"), linha("compras-cartao-pago", r.pago), linha("compras-cartao-amais", r.aMais)),
+      linha("compras-cartao-antes", r.antes),
+      linha("compras-cartao-medida", r.porMedida),
+    ),
     elemento(documento, "span", { id: idDetalhes, hidden: true }, r.descricao),
   );
 }
 
-/** Botão "Voltar ao item anterior", ou null no primeiro item. */
+/** Botão "Voltar ao item anterior" (no celular, só "Voltar" à vista), ou null no primeiro item. */
 export function botaoVoltar(documento, podeVoltar) {
-  return podeVoltar && elemento(documento, "button", { type: "button", class: "compras-voltar" }, "Voltar ao item anterior");
+  return (
+    podeVoltar &&
+    elemento(
+      documento,
+      "button",
+      { type: "button", class: "botao botao-secundario compras-voltar" },
+      elemento(documento, "span", {}, "Voltar", elemento(documento, "span", { class: "compras-voltar-resto" }, " ao item anterior")),
+    )
+  );
 }
 
-/** Seção do item atual. `id` é o prefixo único da montagem; `nivel`, o do título da tela. */
+/**
+ * Item atual: `{ secao, acoes }`. A seção vai no corpo do cartão grande e as
+ * ações no rodapé. `id` é o prefixo único da montagem; `nivel`, o do título da tela.
+ */
 export function desenharItem(documento, { item, painel, foco, id, nivel, podeVoltar, teclado }) {
   const idTitulo = `${id}-item`;
   const idDica = `${id}-dica`;
   const cartoes = item.cartoes.map((cartao, indice) => desenharCartao(documento, cartao, indice, foco, `${id}-cartao-${indice}`));
-  return elemento(
+  const secao = elemento(
     documento,
     "section",
-    { class: "compras-item" },
-    elemento(documento, `h${nivel + 1}`, { class: "compras-item-titulo", id: idTitulo }, `${painel.textoItem}: ${item.nome}`),
-    elemento(documento, "p", { class: "compras-dica", id: idDica, hidden: !teclado }, DICA),
-    elemento(documento, "div", { class: "compras-cartoes", role: "group", "aria-labelledby": idTitulo, "aria-describedby": idDica }, ...cartoes),
+    { class: "compras-item", "aria-labelledby": idTitulo },
     elemento(
       documento,
-      "div",
-      { class: "compras-acoes" },
-      elemento(documento, "button", { type: "button", class: "compras-pular" }, "Pular este item"),
-      botaoVoltar(documento, podeVoltar),
+      `h${nivel + 1}`,
+      { class: "compras-item-titulo", id: idTitulo },
+      elemento(documento, "span", { class: "compras-item-numero" }, painel.textoItem),
+      elemento(documento, "span", { class: "so-leitor" }, ": "),
+      elemento(documento, "span", { class: "compras-item-nome" }, item.nome),
     ),
+    elemento(documento, "p", { class: "compras-dica", id: idDica, hidden: !teclado }, DICA),
+    elemento(documento, "div", { class: "compras-cartoes", role: "group", "aria-labelledby": idTitulo, "aria-describedby": idDica }, ...cartoes),
   );
+  const acoes = [
+    botaoVoltar(documento, podeVoltar),
+    elemento(documento, "button", { type: "button", class: "botao botao-secundario compras-pular" }, elemento(documento, "span", {}, "Pular este item"), icone("avancar", documento)),
+  ];
+  return { secao, acoes };
 }

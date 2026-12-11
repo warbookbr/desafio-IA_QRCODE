@@ -1,203 +1,253 @@
-/* Tela da compra em cartões: calma e cartoon, só com as cores da paleta
-   (variáveis --cor-* postas por cores.js a partir de paleta.json). */
+/* Tela da compra em cartões: um cartão grande por cima do mundo, no guia de
+   interface (docs/frentes/mundo-e-interface-guia.md). Medidas, botões
+   (.botao), .etiqueta e .so-leitor vêm de src/mundo/interface/estilos/; as
+   cores --cor-* do tema do mundo (paleta v2), postas por cores.js. Nada de
+   rolagem de página: a cabeça e o rodapé ficam presos e só o meio rola, se
+   precisar. */
 
 .compras {
-  --borda: 3px solid var(--cor-preto-suave);
-  --sombra: 0 0.3rem 0 var(--cor-madeira-escura);
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 64rem;
-  margin: 0 auto;
-  padding: 0 0.75rem 2rem;
-  color: var(--cor-preto-suave);
-  font-family: system-ui, sans-serif;
-  line-height: 1.4;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: rgb(44 43 45 / 0.42);
+  backdrop-filter: blur(2px) saturate(0.85);
+  color: var(--cor-texto);
+  font-family: var(--fonte);
+  font-size: var(--t-base);
+  font-weight: 700;
+  line-height: 1.3;
+  overscroll-behavior: contain;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .compras *, .compras *::before, .compras *::after { box-sizing: border-box; }
+.compras :where(h1, h2, h3, h4, h5, h6, p, ol, ul) { margin: 0; }
+:where(.compras) button { font: inherit; color: inherit; -webkit-user-select: none; user-select: none; }
 
-/* O painel fica à vista (sticky) enquanto couber; painel.js o solta
-   (.compras-painel-solto) quando ocupa mais de 30% da altura da janela.
-   --compras-recuo-direito: espaço que a página reserva no canto direito do
-   painel (por exemplo, para o botão de som dela); o minijogo não sabe o que há lá. */
-.compras-painel {
-  position: sticky;
-  top: 0;
-  z-index: 1;
+.compras-janela {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  margin: 0 -0.75rem 1rem;
-  padding: 0.6rem 0.75rem;
-  background: var(--cor-creme);
-  border-bottom: var(--borda);
+  width: min(1000px, 100%);
+  max-height: 100%;
+  border-radius: 26px;
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-2);
+  overflow: hidden;
+  animation: compras-abrir 180ms ease-out;
 }
 
-.compras-painel-solto .compras-painel { position: static; }
-
-.compras-titulo { display: flex; align-items: center; min-height: 2.75rem; margin: 0; padding-right: var(--compras-recuo-direito, 0); font-size: 1.25rem; }
-
-.compras-gasto {
+/* Cabeça: título e carteira (gasto e saldo). */
+.compras-painel {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.5rem;
-  margin: 0;
-  padding: 0.3rem 0.8rem;
-  border: var(--borda);
-  border-radius: 1rem;
-  background: var(--cor-branco-quente);
-  font-weight: 700;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2) var(--esp-3);
+  padding: 12px 16px;
+  background: var(--cor-superficie-suave);
+  box-shadow: inset 0 -2px 0 var(--cor-borda);
 }
+.compras-titulo { font-size: var(--t-titulo); font-weight: 800; line-height: 1.2; }
+.compras-titulo:focus { outline: none; }
+.compras-carteira { display: flex; align-items: center; gap: var(--esp-2); margin-left: auto; }
+.compras-carteira .icone { width: 32px; height: 32px; padding: 4px; border-radius: 50%; background: var(--cor-dinheiro); color: var(--cor-sobre-primario); }
+.compras-gasto { display: grid; text-align: right; font-variant-numeric: tabular-nums; }
+.compras-gasto-valor { color: var(--cor-texto-suave); font-size: var(--t-pequeno); font-weight: 800; }
+.compras-gasto-saldo { color: var(--cor-positivo); font-size: var(--t-medio); font-weight: 800; }
+.compras-estourou .compras-gasto-saldo { color: var(--cor-urgente); }
+.compras-estourou .compras-carteira .icone { background: var(--cor-urgente); }
 
-@media (min-width: 40rem) {
-  .compras-painel { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-right: calc(0.75rem + var(--compras-recuo-direito, 0rem)); }
-  .compras-titulo { padding-right: 0; }
-}
-
-/* Tela baixa (celular de 640 px ou deitado): painel compacto. */
-@media (max-height: 45rem) {
-  .compras-painel { gap: 0.25rem; padding-block: 0.3rem; margin-bottom: 0.75rem; }
-  .compras-titulo { font-size: 1.05rem; }
-  .compras-gasto { padding: 0.15rem 0.6rem; font-size: 0.9rem; }
-}
-
-/* O título do item e os cartões rolam para baixo do painel, não para trás dele. */
-.compras-item-titulo, .compras-fim-titulo, .compras-cartao, .compras-acoes button {
-  scroll-margin-top: calc(var(--compras-altura-painel, 0px) + 0.5rem);
-}
-
-.compras-estourou .compras-gasto { background: var(--cor-rosa); }
-
-.compras-lista {
+/* Meio: a lista em passos, o item e os cartões (ou o fim). Rola só se não couber. */
+.compras-corpo {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
-  font-size: 0.875rem;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--esp-3);
+  min-height: 0;
+  padding: 12px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
+/* Cabeça grande demais (texto a 200%): o cartão inteiro rola e a cabeça vai junto. */
+.compras-painel-solto .compras-janela { overflow: auto; }
+.compras-painel-solto .compras-corpo { flex: none; overflow: visible; }
+
+.compras-lista { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; counter-reset: passo; }
 .compras-lista-item {
-  padding: 0.2rem 0.6rem;
-  border: 2px solid var(--cor-madeira-clara);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 3px 12px 3px 3px;
   border-radius: 999px;
-  background: var(--cor-branco-quente);
+  background: var(--cor-superficie-suave);
+  font-size: 0.875rem;
+  font-weight: 800;
+  counter-increment: passo;
 }
-
-.compras-lista-escolhido { background: var(--cor-verde-folha); border-color: var(--cor-verde-escuro); }
-.compras-lista-pulado { background: var(--cor-cinza-claro); border-color: var(--cor-grafite); }
-.compras-lista-atual { border: var(--borda); font-weight: 700; }
-
-.compras-item-titulo, .compras-fim-titulo { margin: 0 0 0.25rem; font-size: 1.4rem; }
-.compras-dica { margin: 0 0 0.75rem; color: var(--cor-grafite); }
-
-.compras-cartoes {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.9rem;
+.compras-lista-item::before {
+  content: counter(passo);
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--cor-superficie);
+  box-shadow: inset 0 0 0 2px var(--cor-borda);
+  font-size: var(--t-pequeno);
 }
+.compras-lista-escolhido::before { content: "✓" / ""; background: var(--cor-positivo); box-shadow: none; color: var(--cor-sobre-primario); }
+.compras-lista-pulado::before { content: "–" / ""; }
+.compras-lista-pulado .compras-lista-nome { color: var(--cor-texto-suave); }
+.compras-lista-atual { background: var(--cor-primario); color: var(--cor-sobre-primario); }
+.compras-lista-atual::before { background: var(--cor-sobre-primario); box-shadow: none; color: var(--cor-primario-escuro); }
+.compras-lista-detalhe { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-@media (min-width: 40rem) {
-  .compras-cartoes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
+/* Item: número, nome e cartões. */
+.compras-item { display: grid; gap: var(--esp-2); }
+.compras-item-titulo { display: grid; gap: 2px; line-height: 1.2; }
+.compras-item-numero { color: var(--cor-texto-suave); font-size: var(--t-pequeno); font-weight: 800; }
+.compras-item-nome { font-size: var(--t-titulo); font-weight: 800; }
+.compras-dica { color: var(--cor-texto-suave); font-size: var(--t-pequeno); }
+
+.compras-cartoes { display: grid; grid-template-columns: 1fr; gap: var(--esp-2); }
 
 .compras-cartao {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.2rem;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--esp-3);
   min-width: 44px;
   min-height: 44px;
-  padding: 0.75rem 0.9rem 0.85rem;
-  border: var(--borda);
-  border-radius: 1.25rem;
-  background: var(--cor-branco-quente);
-  box-shadow: var(--sombra);
-  color: inherit;
-  font: inherit;
+  padding: 10px 14px 12px;
+  border: 0;
+  border-radius: var(--raio-m);
+  background: var(--cor-superficie-suave);
+  box-shadow: inset 0 0 0 2px var(--cor-borda), inset 0 -4px 0 var(--cor-borda);
   text-align: left;
   cursor: pointer;
   transition: transform 140ms ease-out, box-shadow 140ms ease-out;
 }
+.compras-cartao-destaque { box-shadow: inset 0 0 0 3px var(--cor-destaque), inset 0 -5px 0 var(--cor-destaque); }
 
-.compras-cartao:focus-visible { transform: translateY(-0.2rem); box-shadow: 0 0.5rem 0 var(--cor-madeira-escura); }
+.compras-cartao-produto { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.compras-cartao-conta { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 2px; max-width: 48%; text-align: right; }
+.compras-cartao-preco { display: flex; flex-direction: column; align-items: inherit; }
+.compras-cartao-nome { font-size: var(--t-medio); font-weight: 800; line-height: 1.2; }
+.compras-cartao-leva, .compras-cartao-paga, .compras-cartao-antes, .compras-cartao-medida { color: var(--cor-texto-suave); font-size: var(--t-pequeno); font-weight: 800; }
+.compras-cartao-pago { font-size: var(--t-grande); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+/* O que a promoção faz levar além da lista: a pista justa da armadilha, à vista no cartão. */
+.compras-cartao-amais { color: var(--cor-urgente); font-size: var(--t-pequeno); font-weight: 800; }
+
+.compras-etiquetas { display: flex; flex-wrap: wrap; gap: 4px; }
+.compras-etiqueta { padding: 1px 10px; border-radius: 999px; white-space: nowrap; font-size: 0.875rem; font-weight: 800; }
+.compras-etiqueta-destaque { background: var(--cor-primario-escuro); color: var(--cor-sobre-primario); }
+.compras-etiqueta-promocao { background: var(--cor-destaque); color: var(--cor-texto); }
+
+/* Rodapé: pular e voltar (ou concluir e voltar). */
+.compras-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  padding: 10px 16px 14px;
+  box-shadow: inset 0 2px 0 var(--cor-borda);
+}
+.compras-rodape:empty { display: none; }
+.compras-rodape .botao { min-width: var(--alvo); }
+.compras-pular, .compras-concluir { flex: 1 1 auto; justify-content: space-between; }
+.compras-rodape .icone { width: 22px; height: 22px; }
+
+/* Fim: placar à esquerda e escolhas à direita (no computador). */
+.compras-fim { display: grid; gap: var(--esp-3); }
+.compras-fim-placar { display: grid; gap: var(--esp-2); align-content: start; }
+.compras-fim-titulo { font-size: var(--t-grande); font-weight: 800; }
+.compras-fim-titulo:focus { outline: none; }
+.compras-estrelas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-3); }
+.compras-estrelas-desenho { color: var(--cor-destaque); font-size: 2.5rem; line-height: 1; letter-spacing: 4px; -webkit-text-stroke: 1.5px var(--cor-texto-suave); }
+.compras-criterios { display: grid; gap: 6px; padding: 0; list-style: none; }
+.compras-criterios li { display: flex; align-items: flex-start; gap: var(--esp-2); }
+.compras-criterio-icone { display: inline-grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--cor-destaque); color: var(--cor-texto); }
+.compras-criterio-faltou .compras-criterio-icone { background: var(--cor-superficie-suave); box-shadow: inset 0 0 0 2px var(--cor-borda); }
+.compras-saude { display: flex; align-items: center; gap: var(--esp-2); }
+.compras-saude .icone { color: var(--cor-saude); }
+.compras-resumo { padding: 10px 14px; border-radius: var(--raio-m); background: var(--cor-superficie-suave); overflow-wrap: anywhere; }
+.compras-fim-escolhas { display: grid; gap: var(--esp-2); align-content: start; }
+.compras-explicacoes-titulo { font-size: var(--t-medio); font-weight: 800; }
+.compras-explicacoes { display: grid; gap: 6px; padding-left: 1.4rem; font-size: var(--t-pequeno); }
+.compras-explicacoes li { overflow-wrap: anywhere; }
+
+/* Foco do teclado: anel duplo do guia (branco 3 px por dentro, carvão 3 px por fora). */
+.compras :focus { outline: none; }
+.compras :focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 3px; box-shadow: 0 0 0 3px var(--cor-foco-halo); }
+.compras .compras-cartao:focus-visible { transform: translateY(-2px); box-shadow: 0 0 0 3px var(--cor-foco-halo), inset 0 0 0 2px var(--cor-borda), inset 0 -4px 0 var(--cor-borda); }
+.compras .botao-primario:focus-visible { box-shadow: 0 0 0 3px var(--cor-foco-halo), inset 0 -3px 0 var(--cor-primario-escuro); }
+.compras .botao-secundario:focus-visible { box-shadow: 0 0 0 3px var(--cor-foco-halo), inset 0 0 0 2px var(--cor-borda), inset 0 -3px 0 var(--cor-borda); }
+.compras .compras-titulo:focus-visible, .compras .compras-fim-titulo:focus-visible { outline: none; box-shadow: none; }
 
 /* Levantar no hover só com mouse: no toque, o cartão ficaria levantado. */
 @media (hover: hover) {
-  .compras-cartao:hover { transform: translateY(-0.2rem); box-shadow: 0 0.5rem 0 var(--cor-madeira-escura); }
-  .compras-cartao:active { transform: translateY(0.1rem); box-shadow: 0 0.1rem 0 var(--cor-madeira-escura); }
-}
-.compras-cartao-destaque { background: var(--cor-creme); }
-
-.compras-etiquetas { display: flex; flex-wrap: wrap; gap: 0.3rem; min-height: 0; }
-
-.compras-etiqueta {
-  padding: 0.1rem 0.55rem;
-  border: 2px solid var(--cor-preto-suave);
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 700;
+  .compras-cartao:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 2px var(--cor-texto-suave), inset 0 -4px 0 var(--cor-texto-suave); }
+  .compras-cartao:active { transform: translateY(1px); }
 }
 
-.compras-etiqueta-destaque { background: var(--cor-laranja); }
-.compras-etiqueta-promocao { background: var(--cor-amarelo); }
-
-.compras-cartao-nome { font-size: 1.15rem; font-weight: 700; }
-.compras-cartao-leva, .compras-cartao-antes, .compras-cartao-medida { font-size: 0.9rem; color: var(--cor-grafite); }
-.compras-cartao-preco { font-size: 1.15rem; font-weight: 800; }
-
-.compras-acoes { display: flex; flex-wrap: wrap; gap: 0 0.75rem; }
-
-.compras-pular, .compras-voltar, .compras-concluir {
-  min-width: 44px;
-  min-height: 44px;
-  margin-top: 1rem;
-  padding: 0.6rem 1.2rem;
-  border: var(--borda);
-  border-radius: 999px;
-  box-shadow: var(--sombra);
-  color: var(--cor-preto-suave);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
+/* Celular: só os números da lista à vista; "Voltar" curto. */
+@media (max-width: 47.99rem) {
+  .compras-lista-item { padding-right: 3px; }
+  .compras-lista-nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .compras-voltar-resto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
-.compras-pular { background: var(--cor-cinza-claro); }
-.compras-voltar { background: var(--cor-branco-quente); }
-.compras-concluir { background: var(--cor-verde-folha); }
-.compras-concluir:disabled { cursor: default; opacity: 0.7; }
-
-/* Foco em preto suave: 5,8:1 ou mais sobre todos os fundos da tela (creme,
-   branco quente, cinza claro, verde folha). */
-.compras :focus-visible { outline: 4px solid var(--cor-preto-suave); outline-offset: 3px; }
-.compras-fim-titulo:focus { outline: none; }
-.compras-fim-titulo:focus-visible { outline: 4px solid var(--cor-preto-suave); }
-
-.compras-estrelas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0.5rem 0; }
-.compras-estrelas-desenho { font-size: 2.5rem; color: var(--cor-madeira-escura); letter-spacing: 0.2rem; }
-.compras-estrelas-texto { font-weight: 700; }
-
-.compras-criterios { margin: 0 0 1rem; padding: 0; list-style: none; }
-.compras-criterios li { display: flex; gap: 0.5rem; padding: 0.15rem 0; }
-.compras-saude { margin: 0 0 1rem; font-weight: 700; }
-.compras-criterio-icone { color: var(--cor-madeira-escura); }
-.compras-criterio-faltou { color: var(--cor-grafite); }
-
-.compras-resumo {
-  margin: 0 0 1rem;
-  padding: 0.75rem 1rem;
-  border: var(--borda);
-  border-radius: 1rem;
-  background: var(--cor-creme);
-  overflow-wrap: anywhere;
+/* Telas largas: três cartões lado a lado, em pé. */
+@media (min-width: 40rem) {
+  .compras-cartoes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-3); }
+  .compras-cartao { flex-direction: column; padding: 14px 16px 16px; }
+  .compras-cartao-conta { align-items: flex-start; max-width: none; padding-top: var(--esp-2); border-top: 2px dashed var(--cor-borda); text-align: left; }
+  .compras-pular, .compras-concluir { flex: 0 1 auto; min-width: 200px; }
+  .compras-rodape { justify-content: flex-end; }
 }
 
-.compras-explicacoes-titulo { margin: 0 0 0.5rem; font-size: 1.1rem; }
-.compras-explicacoes { margin: 0; padding-left: 1.4rem; }
-.compras-explicacoes li { margin-bottom: 0.4rem; overflow-wrap: anywhere; }
+@media (min-width: 56rem) {
+  .compras-fim { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--esp-5); }
+  .compras-corpo, .compras-painel, .compras-rodape { padding-inline: 24px; }
+  .compras-corpo { gap: var(--esp-4); padding-block: 16px; }
+}
+
+@media (min-width: 64rem) and (min-height: 50rem) {
+  .compras-janela { width: min(1080px, 100%); }
+  .compras-cartao { padding: 18px 20px 20px; gap: var(--esp-4); }
+  .compras-cartao-nome { font-size: var(--t-titulo); }
+}
+
+/* Telas grandes (1920x1080): o cartão e as letras crescem junto. */
+@media (min-width: 100rem) and (min-height: 56rem) {
+  .compras { --t-pequeno: 0.9375rem; --t-base: 1.0625rem; --t-medio: 1.1875rem; --t-titulo: 1.4375rem; --t-grande: 1.75rem; }
+  .compras-janela { width: min(1240px, 100%); }
+  .compras-lista-item, .compras-etiqueta { font-size: 1rem; }
+}
+
+/* Telas baixas (celular deitado): cabeça e rodapé mais finos. */
+@media (max-height: 30rem) {
+  .compras { padding-block: 6px; }
+  .compras-painel { padding-block: 6px; }
+  .compras-corpo { gap: var(--esp-2); padding-block: 8px; }
+  .compras-rodape { padding-block: 6px 8px; }
+  .compras-cartao { gap: var(--esp-1); padding: 8px 12px 10px; }
+  .compras-cartao-conta { padding-top: var(--esp-1); }
+  .compras-cartao-pago { font-size: var(--t-titulo); }
+  .compras-cartao-nome { font-size: var(--t-base); }
+  .compras-rodape { padding-block: 4px 6px; }
+  /* A fila de passos sai da vista (fica para o leitor de tela); o "Item n de N" do título continua. */
+  .compras-lista { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .compras-item-titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--esp-2); }
+}
+
+@keyframes compras-abrir { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .compras-cartao { transition: none; }
-  .compras-cartao:hover, .compras-cartao:focus-visible, .compras-cartao:active { transform: none; }
+  .compras *, .compras *::before, .compras *::after { animation: none !important; transition: none !important; }
+  .compras .compras-cartao, .compras .compras-cartao:hover, .compras .compras-cartao:focus-visible, .compras .compras-cartao:active { transform: none; }
 }

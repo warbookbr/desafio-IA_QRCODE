@@ -15,17 +15,22 @@ function textoDaPromocao(promocao) {
 
 /**
  * Textos de um cartão. `pelaLista` é o que o jogador paga no caixa para levar o
- * que a lista pede (no leve 3 pague 2, com as unidades a mais); nenhum valor
+ * que a lista pede (no leve 3 pague 2, com as unidades a mais), e o cartão o
+ * mostra em duas partes: `pago` (o valor do caixa) e `aMais` (o que leva além da
+ * lista, ou null); nenhum valor
  * rateado aparece. `nomeAcessivel` é curto (nome, pela lista, promoção); os
  * detalhes vão em `descricao` (aria-describedby).
  */
 export function rotulosDoCartao(cartao) {
   const medida = precoPorMedida(cartao);
+  const aMais = cartao.quantidadeLevada === cartao.quantidade ? null : `e leva ${cartao.quantidadeLevada} (a lista pede ${cartao.quantidade})`;
   const rotulos = {
     nome: cartao.nome,
     destaque: cartao.destaque ? "Destaque da loja" : null,
     promocao: textoDaPromocao(cartao.promocao),
     leva: `Leva ${cartao.quantidadeLevada} × ${cartao.embalagem}`,
+    pago: formatarReais(cartao.custoCentavos),
+    aMais,
     pelaLista: `Você paga ${textoPagaLeva(cartao, "leva", "pede")}`,
     antes: cartao.promocao?.tipo === "desconto" ? `Sem desconto, ${formatarReais(cartao.custoDaListaCentavos)}` : null,
     porMedida: medida ? `${formatarReais(medida.centavos)} por ${medida.unidade}` : null,

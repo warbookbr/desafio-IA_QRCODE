@@ -37,6 +37,8 @@ describe("textos do cartão", () => {
       destaque: "Destaque da loja",
       promocao: "Leve 3 pague 2",
       leva: "Leva 12 × 350 g",
+      pago: "R$ 80,00",
+      aMais: "e leva 12 (a lista pede 4)",
       pelaLista: "Você paga R$ 80,00 e leva 12 (a lista pede 4)",
       antes: null,
       porMedida: "R$ 19,05 por kg",

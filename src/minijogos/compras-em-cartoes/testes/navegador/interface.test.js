@@ -24,6 +24,8 @@ describe("interface da compra em cartões", { timeout: 60_000 }, () => {
       const { pagina, erros, fechar } = await navegador.abrir(semente);
       vistos.push(await A.jogarComTeclado(pagina, robo.partida.escolhas, expect));
       expect(await A.resultadoDaTela(pagina)).toEqual(robo.resultado);
+      // Critério 20: o resultado já leva a cobertura da cesta (lista completa: 1).
+      expect((await A.resultadoDaTela(pagina)).coberturaDaCesta).toBe(1);
       expect(await pagina.evaluate(() => [window.__resultadoDoCallback, window.__chamadasDoCallback])).toEqual([robo.resultado, 1]);
       expect(await pagina.locator(".compras-estrelas-texto").innerText()).toBe("3 de 3 estrelas");
       // Depois de concluir, o foco fica no título do fim, que existe e não está desabilitado.
@@ -101,12 +103,15 @@ describe("interface da compra em cartões", { timeout: 60_000 }, () => {
     await fechar();
   });
 
-  it("critério 6: desktop com cartões em 3 colunas, painel fixo no topo e sem rolagem horizontal", async () => {
+  it("critério 6: desktop com cartões em 3 colunas, num cartão grande por cima do mundo, e sem rolagem horizontal", async () => {
     const { pagina, fechar } = await navegador.abrir(7);
     expect(await A.semRolagemHorizontal(pagina)).toBe(true);
     const topos = await pagina.$$eval(".compras-cartao", (b) => b.map((x) => Math.round(x.getBoundingClientRect().top)));
     expect(new Set(topos).size).toBe(1);
-    expect(await estilo(pagina, ".compras-painel", "position")).toBe("sticky");
+    expect(await estilo(pagina, ".compras", "position")).toBe("fixed");
+    expect(await pagina.locator(".compras").evaluate((e) => [e.getAttribute("role"), e.getAttribute("aria-modal"), document.getElementById(e.getAttribute("aria-labelledby")).textContent])).toEqual(["dialog", "true", "Compras do mês"]);
+    // O mundo continua por baixo.
+    expect(await pagina.locator(".interface .barra").count()).toBe(1);
     await A.fotografar(pagina, "desktop-item", { fullPage: true });
     await A.jogarComToque(pagina, jogarComRobo("promocao", estadoDeTeste(7)).partida.escolhas, { toque: false });
     expect(await A.semRolagemHorizontal(pagina)).toBe(true);
@@ -138,7 +143,7 @@ describe("interface da compra em cartões", { timeout: 60_000 }, () => {
     expect(await pagina.evaluate(() => window.__trocas)).toBeGreaterThan(0);
     expect(await textoDaRegiao()).toBe(`Gasto ${A.formatar(cartao.custoCentavos)} de ${A.formatar(partida.orcamentoCentavos)}. Sobram ${A.formatar(partida.orcamentoCentavos - cartao.custoCentavos)}.`);
     expect(await A.titulo(pagina)).toBe(`Item 4 de ${partida.lista.itens.length}: ${partida.lista.itens[3].nome}`);
-    const lista = await pagina.$$eval(".compras-lista li", (lis) => lis.map((li) => [li.innerText.replace(/\s+/g, " ").trim(), li.getAttribute("aria-current")]));
+    const lista = await pagina.$$eval(".compras-lista li", (lis) => lis.map((li) => [li.textContent, li.getAttribute("aria-current")]));
     const nomes = partida.lista.itens.map((item) => item.nome);
     expect(lista.slice(0, 4)).toEqual([[`${nomes[0]}: pulado`, null], [`${nomes[1]}: pulado`, null], [`${nomes[2]}: ${cartao.nome}`, null], [`${nomes[3]}: agora`, "step"]]);
     expect(lista.slice(4)).toEqual(nomes.slice(4).map((nome) => [nome, null]));

@@ -24,14 +24,28 @@ function noModulo(pagina, corpo) {
   })()`);
 }
 
-/** Posições do painel, do título e do elemento focado (relativas à janela). */
-const posicoes = (pagina) =>
+/** Rolagem da página e do corpo do cartão, e posições da cabeça, do título e do foco (relativas à janela). */
+const vista = (pagina) =>
   pagina.evaluate(() => {
     const caixa = (e) => e?.getBoundingClientRect();
+    const raiz = document.documentElement;
+    const janela = caixa(document.querySelector("#compras .compras-janela"));
+    const corpo = document.querySelector("#compras .compras-corpo");
     const painel = caixa(document.querySelector("#compras .compras-painel"));
     const titulo = caixa(document.querySelector("#compras .compras-item-titulo, #compras .compras-fim-titulo"));
     const ativo = caixa(document.activeElement);
-    return { painelBaixo: painel.bottom, tituloTopo: titulo.top, tituloBaixo: titulo.bottom, ativoTopo: ativo.top, ativoBaixo: ativo.bottom, altura: innerHeight };
+    return {
+      paginaRola: raiz.scrollHeight > innerHeight || raiz.scrollWidth > innerWidth || scrollY !== 0,
+      janelaDentro: janela.top >= 0 && janela.left >= 0 && janela.bottom <= innerHeight && janela.right <= innerWidth,
+      corpoRola: corpo.scrollHeight > corpo.clientHeight + 1,
+      corpoBaixo: caixa(corpo).bottom,
+      painelBaixo: painel.bottom,
+      tituloTopo: titulo.top,
+      tituloBaixo: titulo.bottom,
+      ativoTopo: ativo.top,
+      ativoBaixo: ativo.bottom,
+      altura: innerHeight,
+    };
   });
 
 describe("robustez da tela", { timeout: 90_000 }, () => {
@@ -81,41 +95,73 @@ describe("robustez da tela", { timeout: 90_000 }, () => {
     await fechar();
   });
 
-  it("critério 12: em 360x640, 360x740 e 640x360, o título do item novo e o cartão focado ficam abaixo do painel", async () => {
-    for (const viewport of [{ width: 360, height: 640 }, { width: 360, height: 740 }, { width: 640, height: 360 }]) {
-      const { pagina, fechar } = await navegador.abrir(4, { contexto: { ...A.CELULAR, viewport } });
-      const painel = await pagina.locator(".compras-painel").boundingBox();
-      expect(painel.height).toBeLessThanOrEqual(viewport.height * 0.3);
-      for (const escolha of [null, 1, null, 0]) {
-        await A.tocarNoItem(pagina, escolha);
-        const p = await posicoes(pagina);
-        expect(p.tituloTopo).toBeGreaterThanOrEqual(p.painelBaixo - 1);
-        expect(p.tituloBaixo).toBeLessThanOrEqual(p.altura);
-        expect(p.ativoTopo).toBeGreaterThanOrEqual(p.painelBaixo - 1);
+  it("critério 12: sem rolagem de página em 360x640, 390x844, 1280x720 e 1920x1080; o item cabe no cartão e o título e o foco ficam à vista", async () => {
+    const tamanhos = [
+      { viewport: { width: 360, height: 640 }, celular: true },
+      { viewport: { width: 390, height: 844 }, celular: true },
+      { viewport: { width: 1280, height: 720 } },
+      { viewport: { width: 1920, height: 1080 } },
+    ];
+    for (const { viewport, celular } of tamanhos) {
+      // Sementes com armadilha de nome longo e com 8 itens.
+      for (const semente of [4, 7]) {
+        const { pagina, fechar } = await navegador.abrir(semente, { contexto: celular ? { ...A.CELULAR, viewport } : { viewport } });
+        const painel = await pagina.locator(".compras-painel").boundingBox();
+        expect(painel.height).toBeLessThanOrEqual(viewport.height * 0.3);
+        for (const escolha of [null, 1, null, 0, 2]) {
+          const v = await vista(pagina);
+          expect(v.paginaRola, `${viewport.width}x${viewport.height}`).toBe(false);
+          expect(v.janelaDentro).toBe(true);
+          expect(v.corpoRola, `item cabe em ${viewport.width}x${viewport.height}, semente ${semente}`).toBe(false);
+          expect(v.tituloTopo).toBeGreaterThanOrEqual(v.painelBaixo - 1);
+          expect(v.tituloBaixo).toBeLessThanOrEqual(v.corpoBaixo);
+          await A.tocarNoItem(pagina, escolha, { toque: Boolean(celular) });
+          const p = await vista(pagina);
+          expect(p.ativoTopo).toBeGreaterThanOrEqual(p.painelBaixo - 1);
+          expect(p.ativoBaixo).toBeLessThanOrEqual(p.corpoBaixo + 1);
+        }
+        await fechar();
       }
-      await A.fotografar(pagina, `celular-${viewport.width}x${viewport.height}-apos-escolhas`);
+    }
+    // No fim, também sem rolagem de página e com os botões à vista.
+    for (const { viewport, celular } of tamanhos) {
+      const semente = 9;
+      const { pagina, fechar } = await navegador.abrir(semente, { contexto: celular ? { ...A.CELULAR, viewport } : { viewport } });
+      await A.jogarComToque(pagina, A.partidaDasRegras(semente).lista.itens.map(() => 0), { toque: Boolean(celular) });
+      const v = await vista(pagina);
+      expect(v.paginaRola).toBe(false);
+      expect(v.janelaDentro).toBe(true);
+      const concluir = await pagina.locator(".compras-concluir").boundingBox();
+      expect(concluir.y + concluir.height).toBeLessThanOrEqual(viewport.height);
       await fechar();
     }
-    // Pelo teclado, numa tela baixa: o cartão focado pelas setas fica abaixo do painel.
-    const { pagina, fechar } = await navegador.abrir(4, { contexto: { viewport: { width: 360, height: 500 } } });
-    await pagina.keyboard.press("Tab");
-    for (const tecla of ["ArrowDown", "ArrowDown", "ArrowDown", "ArrowUp"]) {
-      await pagina.keyboard.press(tecla);
-      const p = await posicoes(pagina);
-      expect(p.ativoTopo).toBeGreaterThanOrEqual(p.painelBaixo - 1);
-      expect(p.ativoTopo).toBeLessThan(p.altura);
-    }
-    await fechar();
   });
 
-  it("critério 12: com texto a 200%, o painel deixa de ser fixo e o título continua visível", async () => {
+  it("critério 12: celular deitado (640x360) e tela baixa pelo teclado: o cartão focado fica dentro do cartão grande, abaixo da cabeça", async () => {
+    for (const contexto of [{ ...A.CELULAR, viewport: { width: 640, height: 360 } }, { viewport: { width: 360, height: 500 } }]) {
+      const { pagina, fechar } = await navegador.abrir(4, { contexto });
+      await pagina.keyboard.press("Tab");
+      for (const tecla of ["ArrowDown", "ArrowDown", "ArrowDown", "ArrowUp"]) {
+        await pagina.keyboard.press(tecla);
+        const p = await vista(pagina);
+        expect(p.paginaRola).toBe(false);
+        expect(p.ativoTopo).toBeGreaterThanOrEqual(p.painelBaixo - 1);
+        expect(p.ativoBaixo).toBeLessThanOrEqual(p.corpoBaixo + 1);
+      }
+      await fechar();
+    }
+  });
+
+  it("critério 12: com texto a 200%, a cabeça passa a rolar junto e o título continua visível", async () => {
     const { pagina, fechar } = await navegador.abrir(4, { contexto: { ...A.CELULAR, viewport: { width: 360, height: 640 } } });
-    expect(await pagina.locator(".compras-painel").evaluate((e) => getComputedStyle(e).position)).toBe("sticky");
+    const solto = () => pagina.locator(".compras").evaluate((e) => e.classList.contains("compras-painel-solto"));
+    expect(await solto()).toBe(false);
     await pagina.evaluate(() => (document.documentElement.style.fontSize = "200%"));
-    await pagina.waitForFunction(() => getComputedStyle(document.querySelector(".compras-painel")).position === "static");
+    await pagina.waitForFunction(() => document.querySelector(".compras").classList.contains("compras-painel-solto"));
     expect(await A.semRolagemHorizontal(pagina)).toBe(true);
     await A.tocarNoItem(pagina, null);
-    const p = await posicoes(pagina);
+    const p = await vista(pagina);
+    expect(p.paginaRola).toBe(false);
     expect(p.tituloTopo).toBeGreaterThanOrEqual(0);
     expect(p.tituloTopo).toBeLessThan(p.altura);
     await A.fotografar(pagina, "celular-360x640-texto-200");
@@ -214,9 +260,8 @@ describe("robustez da tela", { timeout: 90_000 }, () => {
     vistos.push(await contraste());
     await pagina.keyboard.press("Enter");
     await pagina.keyboard.press("Tab");
-    await pagina.keyboard.press("Tab");
     vistos.push(await contraste());
-    expect(vistos.map((v) => v.classe.split(" ")[0])).toEqual(["compras-cartao", "compras-pular", "compras-voltar"]);
+    expect(vistos.map((v) => v.classe.split(" ").find((c) => /^compras-(cartao|pular|voltar)$/.test(c)))).toEqual(["compras-cartao", "compras-pular", "compras-voltar"]);
     for (const visto of vistos) {
       expect(visto.largura).toBeGreaterThanOrEqual(3);
       expect(visto.proprio).toBeGreaterThanOrEqual(4.5);
@@ -225,6 +270,53 @@ describe("robustez da tela", { timeout: 90_000 }, () => {
     const etiquetas = await pagina.$$eval(".compras-etiqueta, .compras-lista-item", (es) => es.map((e) => parseFloat(getComputedStyle(e).fontSize)));
     expect(etiquetas.length).toBeGreaterThan(0);
     for (const tamanho of etiquetas) expect(tamanho).toBeGreaterThanOrEqual(14);
+    await fechar();
+  });
+
+  // As estrelas desenhadas são enfeite (aria-hidden), com contorno escuro; o número delas está no texto ao lado.
+  it("critério 17: todo texto da tela, no item e no fim, tem contraste de 4,5:1 ou mais sobre o próprio fundo", async () => {
+    const medir = (pagina) =>
+      pagina.evaluate(() => {
+        const rgba = (cor) => cor.match(/[\d.]+/g).map(Number);
+        const luz = (cor) => rgba(cor).slice(0, 3).map((c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((t, c, i) => t + c * [0.2126, 0.7152, 0.0722][i], 0);
+        const razao = (a, b) => (Math.max(luz(a), luz(b)) + 0.05) / (Math.min(luz(a), luz(b)) + 0.05);
+        const fundo = (e) => {
+          for (let no = e; no; no = no.parentElement) {
+            const cor = getComputedStyle(no).backgroundColor;
+            const partes = rgba(cor);
+            if (partes.length === 3 || partes[3] === 1) return cor;
+          }
+          return "rgb(255, 255, 255)";
+        };
+        const ruins = [];
+        const textos = [...document.querySelectorAll(".compras *")].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && e.getClientRects().length && !e.closest("[hidden], .so-leitor, .compras-lista-detalhe, .compras-estrelas-desenho"));
+        for (const e of textos) {
+          const r = razao(getComputedStyle(e).color, fundo(e));
+          if (r < 4.5) ruins.push(`${e.className || e.tagName}: ${r.toFixed(2)}`);
+        }
+        return { quantos: textos.length, ruins };
+      });
+    const { pagina, fechar } = await navegador.abrir(7);
+    const item = await medir(pagina);
+    expect(item.quantos).toBeGreaterThan(10);
+    expect(item.ruins).toEqual([]);
+    await A.jogarComToque(pagina, A.partidaDasRegras(7).lista.itens.map((_, i) => (i === 0 ? null : 2)), { toque: false });
+    const fim = await medir(pagina);
+    expect(fim.ruins).toEqual([]);
+    await fechar();
+  });
+
+  it("diálogo: abre com o foco no título, o primeiro Tab chega ao primeiro cartão e o Tab dá a volta dentro do cartão grande", async () => {
+    const { pagina, fechar } = await navegador.abrir(7);
+    expect(await A.focado(pagina)).toContain("compras-titulo");
+    await pagina.keyboard.press("Tab");
+    expect(await A.indiceFocado(pagina)).toBe(0);
+    await pagina.keyboard.press("Tab");
+    expect(await A.focado(pagina)).toContain("compras-pular");
+    await pagina.keyboard.press("Tab");
+    expect(await A.indiceFocado(pagina)).toBe(0);
+    await pagina.keyboard.press("Shift+Tab");
+    expect(await A.focado(pagina)).toContain("compras-pular");
     await fechar();
   });
 

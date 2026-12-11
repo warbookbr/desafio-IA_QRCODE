@@ -1,16 +1,23 @@
-// Tela da compra em cartões (DOM e CSS, sem Three.js). Recebe um contêiner e uma
-// partida das regras (criarPartida) e devolve { terminou, desmontar }: a
-// promessa `terminou` resolve com o resultado do contrato quando o jogador
-// conclui no fim (e `aoTerminar(resultado)` é chamado depois), ou com null se a
-// tela for desmontada antes. O estado vive em regras/tela.js; aqui só se
-// desenha e se ligam teclado, toque e som. Não se registra no núcleo (etapa 3).
+// Tela da compra em cartões (DOM e CSS, sem Three.js). Abre por cima do mundo
+// como um cartão grande (diálogo modal), no visual do guia de interface
+// (docs/frentes/mundo-e-interface-guia.md): reaproveita os estilos, a fonte, os
+// ícones e as cores de src/mundo/. Recebe um contêiner e uma partida das regras
+// (criarPartida) e devolve { terminou, desmontar }: a promessa `terminou`
+// resolve com o resultado do contrato quando o jogador conclui no fim (e
+// `aoTerminar(resultado)` é chamado depois), ou com null se a tela for
+// desmontada antes. O estado vive em regras/tela.js; aqui só se desenha e se
+// ligam teclado, toque e som. Não se registra no núcleo (etapa 3).
+import "../../../mundo/interface/estilos/base.css";
+import "../../../mundo/interface/estilos/dialogos.css";
 import "./compras.css";
+import { focaveis } from "../../../mundo/interface/dom.js";
+import { carregarFontes } from "../../../mundo/interface/fontes.js";
 import { RECEITA_EXEMPLO } from "../../../compartilhado/som/receitas.js";
 import { avaliarPartida, resultadoDaPartida } from "../regras/partida.js";
 import { rotulosDoFim } from "../regras/rotulos.js";
 import * as T from "../regras/tela.js";
 import { desenharItem } from "./cartoes.js";
-import { aplicarPaleta } from "./cores.js";
+import { aplicarTema } from "./cores.js";
 import { elemento } from "./dom.js";
 import { desenharFim } from "./fim.js";
 import { criarPainel } from "./painel.js";
@@ -23,7 +30,11 @@ const PASSOS = Object.freeze({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, Arrow
 const ATIVAR = new Set(["Enter", " ", "Spacebar"]);
 
 let montagens = 0;
+let fontes = null;
 
+// A lista como uma fila de passos: cada um com o número (ou a marca de escolhido
+// e de pulado, pelo CSS) e o nome; o detalhe (": pulado", ": agora") fica para o
+// leitor de tela. No celular, só os números ficam à vista.
 function desenharLista(documento, tela) {
   const detalhes = { escolhido: (e) => `: ${e}`, pulado: () => ": pulado", atual: () => ": agora", "a fazer": () => "" };
   const linhas = T.estadoDaLista(tela).map(({ nome, situacao, escolha }) =>
@@ -31,7 +42,7 @@ function desenharLista(documento, tela) {
       documento,
       "li",
       { class: `compras-lista-item compras-lista-${situacao.replace(" ", "-")}`, "aria-current": situacao === "atual" ? "step" : null },
-      nome,
+      elemento(documento, "span", { class: "compras-lista-nome" }, nome),
       situacao !== "a fazer" && elemento(documento, "span", { class: "compras-lista-detalhe" }, detalhes[situacao](escolha)),
     ),
   );
@@ -68,11 +79,14 @@ export function montarCompras(conteiner, partida, opcoes = {}) {
     }
   };
 
-  const raiz = elemento(documento, "div", { class: "compras", "data-tela": "item", id });
-  aplicarPaleta(raiz);
-  const painel = criarPainel(documento, raiz, nivel);
+  fontes ??= carregarFontes();
+  const idTitulo = `${id}-titulo`;
+  const raiz = elemento(documento, "div", { class: "compras", "data-tela": "item", id, role: "dialog", "aria-modal": "true", "aria-labelledby": idTitulo });
+  aplicarTema(raiz);
+  const painel = criarPainel(documento, raiz, { nivel, idTitulo });
   const corpo = elemento(documento, "div", { class: "compras-corpo" });
-  raiz.append(painel.elemento, corpo);
+  const rodape = elemento(documento, "div", { class: "compras-rodape compras-acoes" });
+  raiz.append(elemento(documento, "div", { class: "compras-janela" }, painel.elemento, corpo, rodape));
 
   function marcarPronta() {
     if (relogio !== null) janela?.clearTimeout(relogio);
@@ -89,25 +103,32 @@ export function montarCompras(conteiner, partida, opcoes = {}) {
       const avaliacao = avaliarPartida(tela.partida);
       resultado = resultadoDaPartida(tela.partida);
       const textos = rotulosDoFim(avaliacao, tela.partida.lista.itens.length);
-      corpo.replaceChildren(desenharFim(documento, { avaliacao, resultado, textos, id, nivel, podeVoltar }));
+      const { secao, acoes } = desenharFim(documento, { avaliacao, resultado, textos, id, nivel, podeVoltar });
+      corpo.replaceChildren(secao);
+      rodape.replaceChildren(...acoes.filter(Boolean));
       marcarPronta();
-      if (focar) mostrar(corpo.querySelector(".compras-fim-titulo"));
+      if (focar) {
+        rolarAoTopo();
+        corpo.querySelector(".compras-fim-titulo").focus({ preventScroll: true });
+      }
       return;
     }
     raiz.dataset.tela = "item";
     resultado = null;
-    corpo.replaceChildren(desenharLista(documento, tela), desenharItem(documento, { item: T.itemDaTela(tela), painel: T.painelDaTela(tela), foco: tela.foco, id, nivel, podeVoltar, teclado }));
+    const { secao, acoes } = desenharItem(documento, { item: T.itemDaTela(tela), painel: T.painelDaTela(tela), foco: tela.foco, id, nivel, podeVoltar, teclado });
+    corpo.replaceChildren(desenharLista(documento, tela), secao);
+    rodape.replaceChildren(...acoes.filter(Boolean));
     marcarPronta();
     if (focar) {
-      corpo.querySelector(".compras-item-titulo").scrollIntoView?.({ block: "start" });
+      rolarAoTopo();
       focarCartaoAtual();
     }
   }
 
-  // Rola até o elemento (abaixo do painel, pelo scroll-margin-top) e põe o foco nele.
-  function mostrar(alvo) {
-    alvo.scrollIntoView?.({ block: "start" });
-    alvo.focus({ preventScroll: true });
+  // Item novo começa do alto: o título fica à vista (com a cabeça solta, ela rola junto).
+  function rolarAoTopo() {
+    corpo.scrollTop = 0;
+    raiz.querySelector(".compras-janela").scrollTop = 0;
   }
 
   function atualizarTabindex() {
@@ -116,7 +137,9 @@ export function montarCompras(conteiner, partida, opcoes = {}) {
 
   function focarCartaoAtual() {
     atualizarTabindex();
-    corpo.querySelector(`.compras-cartao[data-indice="${tela.foco}"]`)?.focus();
+    const cartao = corpo.querySelector(`.compras-cartao[data-indice="${tela.foco}"]`);
+    cartao?.focus({ preventScroll: true });
+    cartao?.scrollIntoView?.({ block: "nearest" });
   }
 
   function decidir(indiceCartao) {
@@ -158,7 +181,26 @@ export function montarCompras(conteiner, partida, opcoes = {}) {
     else if (alvo.classList.contains("compras-concluir")) concluir(alvo);
   }
 
+  // Diálogo modal: o Tab dá a volta dentro do cartão grande.
+  function prenderTab(evento) {
+    const lista = focaveis(raiz);
+    if (lista.length === 0) return;
+    const [primeiro, ultimo] = [lista[0], lista.at(-1)];
+    const ativo = documento.activeElement;
+    if (evento.shiftKey && (ativo === primeiro || !lista.includes(ativo))) {
+      evento.preventDefault();
+      ultimo.focus();
+    } else if (!evento.shiftKey && ativo === ultimo) {
+      evento.preventDefault();
+      primeiro.focus();
+    }
+  }
+
   function aoTeclar(evento) {
+    if (evento.key === "Tab") {
+      prenderTab(evento);
+      return;
+    }
     // Tecla segurada não escolhe os itens seguintes.
     if (evento.repeat && ATIVAR.has(evento.key)) {
       evento.preventDefault();
@@ -194,6 +236,8 @@ export function montarCompras(conteiner, partida, opcoes = {}) {
   desenhar();
   conteiner.append(raiz);
   painel.ligar();
+  // O diálogo abre com o foco no título: o primeiro Tab chega ao primeiro cartão.
+  raiz.querySelector(".compras-titulo").focus({ preventScroll: true });
 
   return {
     terminou,

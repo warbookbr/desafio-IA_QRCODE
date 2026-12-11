@@ -132,6 +132,15 @@ function resumo(partida, avaliacao) {
   );
 }
 
+/**
+ * Cobertura da cesta: itens comprados / itens da lista, de 0 a 1. Vai no
+ * resultado (campo opcional do contrato) para o núcleo medir a cesta do mês.
+ */
+export function coberturaDaCesta(partida) {
+  const total = partida.lista.itens.length;
+  return partida.escolhas.filter((escolha) => escolha !== null).length / total;
+}
+
 /** Resultado do contrato, validado e congelado. Um resultado inválido lança Error (é erro de programação). */
 export function resultadoDaPartida(partida) {
   const avaliacao = avaliarPartida(partida);
@@ -141,6 +150,7 @@ export function resultadoDaPartida(partida) {
     variacaoSaude: avaliacao.variacaoSaude,
     itens: escolhidos(partida).flatMap(({ cartao }) => (cartao === null ? [] : linhasDoCartao(cartao))),
     resumo: resumo(partida, avaliacao),
+    coberturaDaCesta: coberturaDaCesta(partida),
   };
   const validado = validarResultado(resultado);
   if (!validado.ok) throw new Error(`Resultado inválido da compra em cartões: ${validado.erros.join(" ")}`);
