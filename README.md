@@ -1,6 +1,6 @@
-# Jogo da casa (nome provisório)
+# Casa em Dia
 
-Jogo calmo e educativo sobre saúde financeira e alimentar. Cada rodada é um mês: o jogador recebe a renda, paga as contas, faz as compras e, no fim do mês, vê o balanço da casa, com consequências no mês seguinte. Minijogos curtos movimentam o dinheiro e a saúde: a corrida do carrinho no mercado, uma corrida pela feira, um jogo da memória e um tabuleiro de finanças.
+Jogo calmo e educativo sobre saúde financeira e alimentar, visto de cima, numa casa simples que melhora aos poucos. Cada semana tem uma escolha; cada mês, a renda, as contas, as compras do mês (o rancho no mercadão ou ir comprando no mercadinho) e o balanço, com consequências no mês seguinte. Minijogos curtos movimentam o dinheiro, a saúde e o bem-estar: cortar a grama, as férias da família, a corrida do carrinho no mercado, uma corrida pela feira, um jogo da memória e um tabuleiro de finanças.
 
 É um extra do projeto [Monitor de NFC-e](https://github.com/warbookbr/desafio-IA_QRCODE) e fica só nesta branch (`jogo`), fora do pacote de entrega. Roda no GitHub Pages, sem servidor.
 
