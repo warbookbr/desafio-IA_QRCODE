@@ -61,16 +61,19 @@
 .prato-marcas .icone { width: 18px; height: 18px; }
 /* Cheio é preenchido; vazio é só o contorno: a diferença não fica só na cor. */
 .coracoes .cheia { color: var(--cor-saude); }
-.coracoes .cheia path:first-child { fill-opacity: 0.45; }
+.coracoes .cheia path:first-child { fill-opacity: 1; }
 .raios .cheia { color: var(--cor-contorno-de-icone); }
 .raios .cheia path:first-child { fill: var(--cor-energia); fill-opacity: 1; }
-.prato-marcas .vazia { color: var(--cor-contorno-de-icone); }
+/* Vazio: só contorno fino e claro, decorativo (o número está no rótulo do prato). */
+.prato-marcas .vazia { color: var(--cor-icone-vazio); }
+.prato-marcas .vazia svg { stroke-width: 1.25; }
 .prato-marcas .vazia path:first-child { fill-opacity: 0; }
 .prato-preco { color: var(--cor-texto-dinheiro); font-size: var(--t-medio); font-weight: 800; white-space: nowrap; }
 .rancho-semanas { display: flex; flex-wrap: wrap; gap: 6px; }
 .rancho-total { display: grid; gap: 4px; }
 .rancho-total-linha { display: flex; justify-content: space-between; margin: 0; font-weight: 800; }
 .rancho-total-linha strong { color: var(--cor-texto-dinheiro); }
+.rancho-total-nota { margin: 0; font-size: var(--t-pequeno); font-weight: 700; color: var(--cor-texto-suave); }
 .rancho-nao-cobre { margin: 0; color: var(--cor-urgente); font-size: var(--t-pequeno); font-weight: 700; }
 .rancho-lista { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .rancho-lista li { display: flex; justify-content: space-between; gap: var(--esp-3); }

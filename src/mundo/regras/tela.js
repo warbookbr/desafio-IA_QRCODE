@@ -3,7 +3,7 @@
 // o foco, o menu, os lembretes, o rancho, o resumo da semana, o cofrinho, o
 // cartão do balanço e o nível de cada alvo melhorável. Cada ação devolve um
 // estado novo e congelado; uma ação que não vale no momento devolve o mesmo estado.
-import { PREFIXO_DA_MELHORIA, criarPartida, jogar } from "../../nucleo/regras/partida.js";
+import { PREFIXO_DA_MELHORIA, criarPartida, jogar, totalDoRancho } from "../../nucleo/regras/partida.js";
 import { dinheiro } from "./formato.js";
 import { NIVEIS } from "./encaixes.js";
 import { BALOES, LEMBRETES, MELHORIAS, URGENTE } from "./exemplos.js";
@@ -220,7 +220,7 @@ export function ofertaDeMelhoria(estado, objetoId, alvo = null) {
     if (menor < NIVEL_MAXIMO && (alvos.length >= 2 || tabela.soConjunto)) conjunto = { alvos, nivel: menor + 1, preco: alvos.length * preco(menor + 1) };
   }
   const comFalta = (opcao) => opcao && Object.freeze({ ...opcao, alvos: Object.freeze(opcao.alvos), falta: Math.max(0, opcao.preco - disponivel(estado)) });
-  const nomes = [1, 2, 3].map((n) => nomeDoNivel(objetoId, n) ?? melhoria.niveis[n - 1]);
+  const nomes = [1, 2, 3].map((n) => nomeDoNivel(objetoId, n));
   return Object.freeze({
     nivel,
     nomeNivel: nomes[nivel - 1],
@@ -296,4 +296,51 @@ export function linhasDoBalanco(b) {
   const outros = b.saldoFinalCentavos - linhas.reduce((s, l) => s + l.valor, 0);
   linhas.push({ rotulo: "Outros", valor: outros });
   return linhas.filter((l) => l.rotulo === "Salário" || l.valor !== 0);
+}
+
+/**
+ * A frase do fim do mês do núcleo em reais inteiros (como o resto da tela)
+ * e com "cofrinho" no lugar de "reserva". O texto é do próprio núcleo, não de IA.
+ */
+export const fraseDoBalanco = (b) =>
+  b.mensagemSituacao
+    .replace(/,00\b/g, "")
+    .replace(/([aA]) reserva de emergência/g, (_, a) => (a === "a" ? "o" : "O") + " cofrinho")
+    .replace("na reserva", "no cofrinho");
+
+/** Variação com sinal ("+5", "−3", "+R$ 100") ou "sem mudança", e a classe da cor. */
+function variacaoDoMedidor(variacao, emDinheiro) {
+  if (variacao === 0) return { variacaoTexto: "sem mudança", classe: "" };
+  const valor = emDinheiro ? dinheiro(Math.abs(variacao)) : String(Math.abs(variacao));
+  return { variacaoTexto: `${variacao > 0 ? "+" : "−"}${valor}`, classe: variacao > 0 ? "positivo" : "negativo" };
+}
+
+/**
+ * Os medidores do cartão do balanço. A energia mostra a do mês que vem (vem
+ * da saúde) comparada com a deste mês; a que sobrou não passa de um mês para outro.
+ */
+export function medidoresDoBalanco(b) {
+  const rendeu = b.rendimentoReservaCentavos > 0 ? ` (rendeu ${dinheiro(b.rendimentoReservaCentavos)})` : "";
+  return [
+    { id: "saude", rotulo: "Saúde", valor: String(b.saudeFinal), variacao: b.saudeFinal - b.saudeInicial },
+    { id: "energia", rotulo: "Energia no mês que vem", valor: String(b.energiaDoProximoMes), variacao: b.energiaDoProximoMes - b.energiaDoMes },
+    { id: "bemEstar", rotulo: "Bem-estar", valor: String(b.bemEstarFinal), variacao: b.bemEstarFinal - b.bemEstarInicial },
+    { id: "reserva", rotulo: `Cofrinho${rendeu}`, valor: dinheiro(b.reservaFinalCentavos), variacao: b.reservaFinalCentavos - b.reservaInicialCentavos, emDinheiro: true },
+  ].map((m) => ({ ...m, ...variacaoDoMedidor(m.variacao, m.emDinheiro) }));
+}
+
+/**
+ * A linha do total no rancho. Antes da primeira escolha, só a ida, explicada; depois, o total das semanas escolhidas com a ida.
+ */
+export function linhaDoTotalDoRancho(partida) {
+  const { totalCentavos } = totalDoRancho(partida);
+  const n = partida.rancho.pratos.length;
+  const ida = partida.roteiro.idaAoMercadao;
+  if (n === 0) {
+    // Só a ida: o desconto de uma oferta boa, sozinho, daria um total negativo.
+    const oferta = partida.rancho.oferta === "levar" ? " A oferta e os pratos" : " Os pratos";
+    return { rotulo: ida.nome, valorCentavos: ida.custoCentavos, nota: `O transporte até o Mercadão.${oferta} entram no total quando você escolher a primeira semana.` };
+  }
+  const rotulo = n === 4 ? "Total do mês (4 semanas)" : n === 1 ? "Total da semana 1" : n === 2 ? "Total das semanas 1 e 2" : `Total das semanas 1 a ${n}`;
+  return { rotulo, valorCentavos: totalCentavos, nota: `Com a ida ao Mercadão (${dinheiro(ida.custoCentavos)}).` };
 }

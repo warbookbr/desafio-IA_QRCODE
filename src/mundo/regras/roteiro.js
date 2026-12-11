@@ -102,7 +102,7 @@ const MELHORIAS_DA_CASA = Object.fromEntries(
       novo: NOVO[o.id],
       alvos: [...o.alvos],
       ...(SO_CONJUNTO.has(o.id) ? { soConjunto: true } : {}),
-      precos: Object.fromEntries([2, 3].map((n) => [n, precoDoNivel(o.id, n) ?? MELHORIAS[o.id].precos[n]])),
+      precos: Object.fromEntries([2, 3].map((n) => [n, precoDoNivel(o.id, n)])),
     },
   ]),
 );

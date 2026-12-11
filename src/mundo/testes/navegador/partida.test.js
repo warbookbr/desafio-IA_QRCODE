@@ -100,7 +100,21 @@ describe("a partida na página", { timeout: 120_000 }, () => {
         expect(raios).toEqual([[3, 2], [3, 3], [3, 0]]);
         const precos = await pagina.locator(".dialogo-rancho .prato-preco").allTextContents();
         for (const preco of precos) expect(preco).toMatch(/^R\$ \d+$/);
+        // Ícone vazio: só contorno fino e claro, sem preenchimento; o cheio é preenchido.
+        const estilo = (seletor) => pagina.locator(seletor).first().evaluate((s) => { const svg = s.querySelector("svg"); const p = svg.querySelector("path"); const c = getComputedStyle(p); return { cor: getComputedStyle(svg).color, preenche: Number(c.fillOpacity), traco: parseFloat(c.strokeWidth) }; });
+        const vazio = await estilo(".prato[data-prato='pratica'] .raios .vazia");
+        const cheio = await estilo(".prato[data-prato='colorido'] .raios .cheia");
+        const coracaoCheio = await estilo(".prato[data-prato='colorido'] .coracoes .cheia");
+        const coracaoVazio = await estilo(".prato[data-prato='simples'] .coracoes .vazia");
+        for (const v of [vazio, coracaoVazio]) expect(v).toMatchObject({ preenche: 0, traco: 1.25 });
+        for (const c of [cheio, coracaoCheio]) expect(c.preenche).toBe(1);
+        expect(vazio.cor).not.toBe(cheio.cor);
+        expect(coracaoVazio.cor).not.toBe(coracaoCheio.cor);
+        // Antes da primeira escolha, a linha do total é a ida (com a oferta levada), explicada.
+        await expect(pagina.locator(".rancho-total-linha").textContent()).resolves.toBe(`Ida ao Mercadão${dinheiro(900)}`);
+        await expect(pagina.locator(".rancho-total-nota").textContent()).resolves.toMatch(/A oferta e os pratos entram no total/);
       }
+      if (semana === 2) await expect(pagina.locator(".rancho-total-linha").textContent()).resolves.toBe(`Total da semana 1${dinheiro(31300 + 900 - 1760)}`);
       await pagina.locator('.dialogo-rancho .prato[data-prato="colorido"]').click();
     }
     // Com as quatro respondidas: a lista, o total e "Pagar".
@@ -120,6 +134,10 @@ describe("a partida na página", { timeout: 120_000 }, () => {
     await pagina.locator("button.botao-avancar").click();
     await expect(pagina.locator("#cartao-titulo").textContent()).resolves.toBe("Balanço do mês 1");
     await conferir("balanço");
+    // A frase em reais inteiros, os quatro medidores (com a energia) e nada de "=".
+    await expect(pagina.locator(".dialogo-balanco .dialogo-texto").textContent()).resolves.not.toMatch(/,00/);
+    expect(await pagina.locator(".balanco-medidores .balanco-rotulo").allTextContents()).toEqual(["Saúde", "Energia no mês que vem", "Bem-estar", "Cofrinho"]);
+    for (const v of await pagina.locator(".balanco-variacao").allTextContents()) expect(v).toMatch(/^(sem mudança|[+−](R\$ )?\d+)$/);
     await pagina.getByRole("button", { name: "Começar o mês 2" }).click();
     expect(await estado(pagina)).toMatchObject({ mes: 2, semana: 1, etapa: "rancho" });
     expect(erros).toEqual([]);

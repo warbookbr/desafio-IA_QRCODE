@@ -7,7 +7,7 @@
 import { valoresDoMesDaDificuldade } from "../../nucleo/regras/dificuldade.js";
 import { URGENTE } from "../regras/exemplos.js";
 import { dinheiro } from "../regras/formato.js";
-import { linhasDoBalanco } from "../regras/tela.js";
+import { fraseDoBalanco, linhasDoBalanco, medidoresDoBalanco } from "../regras/tela.js";
 import { el, prenderFoco } from "./dom.js";
 import { icone } from "./icones.js";
 
@@ -99,17 +99,12 @@ export function montarDialogos(raiz, { aoComecar, aoEscolherUrgente, aoFecharRes
       // No vermelho, o total diz "Faltou" e mostra o valor sem sinal; a frase abaixo conta quem cobriu.
       el("div", { class: "balanco-linha balanco-total" }, el("dt", { texto: b.saldoFinalCentavos < 0 ? "Faltou" : "Sobrou" }), el("dd", { class: b.saldoFinalCentavos < 0 ? "negativo" : "", texto: dinheiro(Math.abs(b.saldoFinalCentavos)) })),
     );
-    const medidores = [
-      { id: "saude", rotulo: "Saúde", valor: String(b.saudeFinal), variacao: b.saudeFinal - b.saudeInicial },
-      { id: "bemEstar", rotulo: "Bem-estar", valor: String(b.bemEstarFinal), variacao: b.bemEstarFinal - b.bemEstarInicial },
-      { id: "reserva", rotulo: b.rendimentoReservaCentavos > 0 ? `Cofrinho (rendeu ${dinheiro(b.rendimentoReservaCentavos)})` : "Cofrinho", valor: dinheiro(b.reservaFinalCentavos), variacao: b.reservaFinalCentavos - b.reservaInicialCentavos, dinheiro: true },
-    ];
     medidoresDoCartao.replaceChildren(
-      ...medidores.map((m) =>
-        el("li", { class: `medidor-${m.id}` }, icone(m.id), el("span", { class: "balanco-rotulo", texto: m.rotulo }), el("strong", { texto: m.valor }), el("span", { class: `balanco-variacao ${classeDoSinal(m.variacao)}`, texto: m.variacao === 0 ? "=" : `${m.variacao > 0 ? "+" : "−"}${m.dinheiro ? dinheiro(Math.abs(m.variacao)) : Math.abs(m.variacao)}` })),
+      ...medidoresDoBalanco(b).map((m) =>
+        el("li", { class: `medidor-${m.id}` }, icone(m.id), el("span", { class: "balanco-rotulo", texto: m.rotulo }), el("strong", { texto: m.valor }), el("span", { class: `balanco-variacao ${m.classe}`, texto: m.variacaoTexto })),
       ),
     );
-    fraseDoCartao.textContent = b.mensagemSituacao;
+    fraseDoCartao.textContent = fraseDoBalanco(b);
     cartao.querySelector(".rotulo-proximo-mes").textContent = `Começar o mês ${b.mes + 1}`;
   }
 

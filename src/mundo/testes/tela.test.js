@@ -15,8 +15,11 @@ import {
   escolherNoBalao,
   fecharCartao,
   fecharTudo,
+  fraseDoBalanco,
   jogarAcao,
+  linhaDoTotalDoRancho,
   linhasDoBalanco,
+  medidoresDoBalanco,
   melhorarConjunto,
   melhorarEste,
   naTelaInicial,
@@ -310,5 +313,57 @@ describe("placa À VENDA (Modelos 3D 2: ponto de toque da compra da expansão)",
     expect(textoDoBalao("placa-a-venda", 2)).toMatch(/terreno nos fundos/);
     expect(textoDoBalao("placa-a-venda")).toBe(textoDoBalao("placa-a-venda", 1));
     expect(textoDoBalao("carro", 2)).toBe(BALOES.carro.texto);
+  });
+});
+
+describe("cartão do balanço: frase e medidores", () => {
+
+  it("a frase usa reais inteiros, como o resto da tela, e fala em cofrinho", () => {
+    expect(fraseDoBalanco({ mensagemSituacao: "O mês fechou com R$ 360,00 de sobra." })).toBe("O mês fechou com R$ 360 de sobra.");
+    expect(fraseDoBalanco({ mensagemSituacao: "O mês fechou com R$ 1.360,50 de sobra." })).toBe("O mês fechou com R$ 1.360,50 de sobra.");
+    expect(fraseDoBalanco({ mensagemSituacao: "O mês fechou R$ 50,00 no vermelho e a reserva de emergência cobriu tudo: nada foi para o cartão. Sobram R$ 20,00 na reserva." })).toBe("O mês fechou R$ 50 no vermelho e o cofrinho cobriu tudo: nada foi para o cartão. Sobram R$ 20 no cofrinho.");
+    expect(fraseDoBalanco({ mensagemSituacao: "O mês fechou R$ 50,00 no vermelho. A reserva de emergência cobriu R$ 20,00 e R$ 30,00 foram para o cartão." })).toBe("O mês fechou R$ 50 no vermelho. O cofrinho cobriu R$ 20 e R$ 30 foram para o cartão.");
+  });
+
+  it("os medidores incluem a energia e mostram a variação com sinal ou \"sem mudança\"", () => {
+    const b = { saudeInicial: 60, saudeFinal: 65, energiaDoMes: 70, energiaDoProximoMes: 67, bemEstarInicial: 50, bemEstarFinal: 50, reservaInicialCentavos: 0, reservaFinalCentavos: 10000, rendimentoReservaCentavos: 0 };
+    const m = medidoresDoBalanco(b);
+    expect(m.map((x) => x.id)).toEqual(["saude", "energia", "bemEstar", "reserva"]);
+    expect(m.map((x) => [x.variacaoTexto, x.classe])).toEqual([["+5", "positivo"], ["−3", "negativo"], ["sem mudança", ""], ["+R$ 100", "positivo"]]);
+    expect(m.every((x) => !x.variacaoTexto.includes("="))).toBe(true);
+  });
+
+  it("o balanço da partida real tem os quatro medidores e a frase sem centavos", () => {
+    let e = emJogo();
+    for (let i = 0; i < 4; i++) e = fecharTudo(avancarSemana(e));
+    const b = e.partida.balanco;
+    expect(medidoresDoBalanco(b)).toHaveLength(4);
+    if (b.saldoFinalCentavos % 100 === 0) expect(fraseDoBalanco(b)).not.toMatch(/,\d\d/);
+  });
+});
+
+describe("linha do total no rancho", () => {
+  const inicio = () => jogarAcao(comecarPartida(criarEstadoInicial(), { semente: 5 }), { tipo: "oferta", levar: false });
+
+  it("antes da primeira escolha, mostra só a ida ao Mercadão, explicada", () => {
+    const l = linhaDoTotalDoRancho(inicio().partida);
+    expect(l.rotulo).toBe("Ida ao Mercadão");
+    expect(l.valorCentavos).toBe(900);
+    expect(l.nota).toMatch(/pratos entram no total/);
+    const levou = linhaDoTotalDoRancho(jogarAcao(comecarPartida(criarEstadoInicial(), { semente: 5 }), { tipo: "oferta", levar: true }).partida);
+    expect(levou).toMatchObject({ rotulo: "Ida ao Mercadão", valorCentavos: 900 });
+    expect(levou.nota).toMatch(/A oferta e os pratos entram no total/);
+  });
+
+  it("com semanas escolhidas, mostra o total delas com a ida", () => {
+    let e = inicio();
+    e = jogarAcao(e, { tipo: "prato", semana: 1, prato: "simples" });
+    expect(linhaDoTotalDoRancho(e.partida)).toMatchObject({ rotulo: "Total da semana 1", valorCentavos: 25900 + 900 });
+    e = jogarAcao(e, { tipo: "prato", semana: 2, prato: "simples" });
+    const l = linhaDoTotalDoRancho(e.partida);
+    expect(l).toMatchObject({ rotulo: "Total das semanas 1 e 2", valorCentavos: 2 * 25900 + 900 });
+    expect(l.nota).toBe("Com a ida ao Mercadão (R$ 9).");
+    for (const s of [3, 4]) e = jogarAcao(e, { tipo: "prato", semana: s, prato: "simples" });
+    expect(linhaDoTotalDoRancho(e.partida).rotulo).toBe("Total do mês (4 semanas)");
   });
 });

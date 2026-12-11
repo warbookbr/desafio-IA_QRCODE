@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import catalogo from "../../conteudo/dados/bens.json" with { type: "json" };
 import { criarPartida } from "../../nucleo/regras/partida.js";
-import { OBJETOS_COM_PRECO, precoDoNivel } from "../regras/precos.js";
+import { MELHORIAS } from "../regras/exemplos.js";
+import { OBJETOS_COM_PRECO, nomeDoNivel, precoDoNivel } from "../regras/precos.js";
 import { ROTEIRO_DO_ANO_1 } from "../regras/roteiro.js";
 
 const CSV = readFileSync(new URL("../../../docs/decisoes/004_anexos/roteiro_ano1.csv", import.meta.url), "utf8");
@@ -84,6 +85,14 @@ describe("roteiro provisório do ano 1", () => {
 });
 
 describe("preços da casa", () => {
+  it("todo objeto melhorável tem preço e nome de cada nível no catálogo; o exemplo guarda só os textos", () => {
+    for (const id of Object.keys(MELHORIAS)) {
+      for (const n of [2, 3]) expect(precoDoNivel(id, n), `${id} ${n}`).toBeGreaterThan(0);
+      for (const n of [1, 2, 3]) expect(nomeDoNivel(id, n), `${id} ${n}`).toBeTruthy();
+      expect(Object.keys(MELHORIAS[id])).toEqual(["textos"]);
+    }
+  });
+
   it("a cópia enxuta (dados/precos-dos-bens.json) é igual a bens.json", async () => {
     const { default: copia } = await import("../dados/precos-dos-bens.json");
     // Só os bens que o mundo usa (o peso do pacote sem 3D tem limite). Para refazer: gere o JSON com

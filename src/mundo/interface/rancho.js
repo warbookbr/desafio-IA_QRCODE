@@ -5,6 +5,7 @@
 // semana já respondida volta pelo número dela. Cada toque é uma ação da partida.
 import { totalDoRancho } from "../../nucleo/regras/partida.js";
 import { dinheiro } from "../regras/formato.js";
+import { linhaDoTotalDoRancho } from "../regras/tela.js";
 import { el, prenderFoco } from "./dom.js";
 import { icone } from "./icones.js";
 
@@ -49,11 +50,13 @@ function cartaoDoPrato(p, semana, escolhido, aoEscolher) {
 
 /** O total do rancho até aqui e, se o dinheiro do mês não cobre, o aviso. */
 function linhaDoTotal(partida) {
-  const { totalCentavos, cabe } = totalDoRancho(partida);
+  const { cabe } = totalDoRancho(partida);
+  const linha = linhaDoTotalDoRancho(partida);
   return el(
     "div",
     { class: "rancho-total" },
-    el("p", { class: "rancho-total-linha" }, el("span", { texto: "Total do rancho" }), el("strong", { texto: dinheiro(totalCentavos) })),
+    el("p", { class: "rancho-total-linha" }, el("span", { texto: linha.rotulo }), el("strong", { texto: dinheiro(linha.valorCentavos) })),
+    el("p", { class: "rancho-total-nota", texto: linha.nota }),
     cabe ? null : el("p", { class: "rancho-nao-cobre", texto: `O dinheiro do mês (${dinheiro(Math.max(0, partida.mes.saldoCentavos))}) não cobre: o que faltar sai do cofrinho ou vai para o cartão no fim do mês.` }),
   );
 }

@@ -93,3 +93,9 @@ Feita só pelo agente, sem leitor sem contexto. Os textos citados na revisão do
 | 7 | `src/mundo/testes/roteiro.test.js` |
 | 8 | `src/mundo/testes/tela.test.js` |
 | 9 a 12 | `src/mundo/testes/navegador/partida.test.js` |
+
+## Ajustes depois das fotos da revisão
+
+- Ícones de escala: o cheio é preenchido e passa de 3:1 sobre o fundo; o vazio é só um contorno fino (1,25) e claro (bege), sem preenchimento. O vazio é decorativo, porque o número está no texto acessível do prato, e por isso fica fora de `PARES_DE_CONTRASTE_GRAFICO` (teste em `cores.test.js`).
+- Total do rancho: antes da primeira escolha, a linha é "Ida ao Mercadão R$ 9" com a explicação (a oferta levada e os pratos entram quando a primeira semana é escolhida). Depois, a linha é "Total da semana 1", "Total das semanas 1 e 2", e assim por diante, até "Total do mês (4 semanas)", sempre com a ida.
+- Balanço: a frase usa reais inteiros, como o resto da tela, e fala em cofrinho. Os medidores mostram a variação com sinal (em verde ou vermelho) ou "sem mudança". A energia entrou como "Energia no mês que vem": ela vem da saúde, e a energia que sobrou no mês não passa para o seguinte.
