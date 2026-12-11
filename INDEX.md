@@ -35,7 +35,7 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 
 | Caminho | Responsabilidade | Status |
 |---|---|---|
-| `scripts/README.md` | O que tem em `scripts/` e como rodar | Implementado |
+| `scripts/README.md` | O que tem em `scripts/`, todos os comandos, o que cada gate confere e as variáveis do servidor de demonstração | Implementado |
 | `scripts/gates.py` | Gates `rapido`, `completo` e `lento`; mapa módulo → testes; verificações de arquivo; `ruff`; `mypy` (Gate 2); lembrete da captura do README e avisos de links e mapa (Gate 1, não bloqueiam); verificações da documentação no Gate 2: `INDEX.md` completo, links relativos dos `.md`, testes citados no contrato, variáveis no `.env.example`, `MAPA_TESTES` completo, planos coerentes com o roadmap e com a seção "Critérios de aceite"; relatório de cobertura no fim do Gate 2 | Implementado |
 | `.githooks/pre-commit` | Hook versionado que roda o Gate 1 | Implementado |
 | `scripts/empacotar.py` | Pacote de entrega: `dist/<nome-da-pasta>.zip` pelo `git archive` do HEAD (avisa das alterações não commitadas), dentro de uma pasta com o nome do projeto; confere o conteúdo com os limites dos gates e falha com `.env`, banco, `.venv/`, caches, `dados_treino/`, `auditoria_interface/`, `dist/` ou arquivo acima de 1 MB; imprime caminho, tamanho e número de arquivos | Implementado |
@@ -73,7 +73,7 @@ Não faz parte do programa que roda para o usuário; o app nunca baixa nada.
 
 | Arquivo | Cobertura | Status |
 |---|---|---|
-| `tests/README.md` | O que tem em `tests/`, regras (fixtures, marcador `lento`, banco temporário, mapa do `gates.py`) e como rodar | Implementado |
+| `tests/README.md` | O que tem em `tests/`, regras (fixtures, marcador `lento`, banco temporário, mapa do `gates.py`) e como rodar, recursos abertos e checklist de código novo | Implementado |
 | `tests/conftest.py` | Utilidades comuns: leitura de fixtures, SEFAZ simulada (sem internet), modelo pequeno treinado na hora e testes rápidos sem o modelo real | Implementado |
 | `tests/fixtures/nfce_exemplo.html` | Nota sintética no padrão SEFAZ | Implementado |
 | `tests/fixtures/nfce_rs_6_itens.html`, `nfce_rs_15_itens.html` | Notas reais da SEFAZ-RS, anonimizadas (sem CPF, chave e protocolo fictícios) | Implementado |
