@@ -5,13 +5,20 @@
 import { describe, expect, it } from "vitest";
 import { DIFICULDADES } from "../../nucleo/regras/valores_da_dificuldade.js";
 import { CATALOGO_DA_CASA } from "../../nucleo/regras/valores_da_casa.js";
+import { VALORES_DO_MES } from "../../nucleo/regras/valores_do_mes.js";
+import { ALVOS_DE_MATERIAL } from "../../mundo/regras/objetos.js";
+import { ENCAIXES } from "../../mundo/regras/encaixes.js";
 import dadosDosBens from "../dados/bens.json";
 import {
   AQUISICOES,
   GRUPOS_DOS_BENS,
   GRUPOS_TROCADOS_INTEIROS,
+  ENCAIXES_DOS_BENS,
+  ENCAIXES_DO_MUNDO,
   PRECO_POR,
+  SEM_MODELO,
   bemPeloId,
+  encaixesDoBem,
   precoDoNivel,
   servicoDoBem,
   validarBens,
@@ -150,8 +157,9 @@ describe("arquivo real: cobertura (critério 3)", () => {
 
   it("o carro tem os serviços dos eventos", () => {
     const carro = bemPeloId(BENS.valor, "carro");
-    expect(carro.servicos.map((s) => s.id)).toEqual(["revisao", "conserto", "conserto_barato", "pneu", "freio", "custo_do_mes"]);
-    expect(servicoDoBem(BENS.valor, "carro", "custo_do_mes").por).toBe("mes");
+    expect(carro.servicos.map((s) => s.id)).toEqual(["revisao", "conserto", "conserto_barato", "pneu", "freio", "combustivel", "seguro_e_documentos"]);
+    expect(servicoDoBem(BENS.valor, "carro", "combustivel").por).toBe("mes");
+    expect(servicoDoBem(BENS.valor, "carro", "seguro_e_documentos").por).toBe("mes");
     expect(servicoDoBem(BENS.valor, "carro", "conserto").precoCentavos).toBe(65000);
     expect(servicoDoBem(BENS.valor, "carro", "conserto_barato").precoCentavos).toBe(35000);
     expect(servicoDoBem(BENS.valor, "carro", "revisao").precoCentavos).toBe(32000);
@@ -168,6 +176,35 @@ describe("arquivo real: cobertura (critério 3)", () => {
     expect(arvore[0].requer).toEqual([{ bem: "terreno", nivel: 2 }]);
     expect(arvore[1].requer).toEqual([{ bem: "terreno", nivel: 3 }]);
     expect(bemPeloId(BENS.valor, "terreno").niveis.map((n) => n.aquisicao)).toEqual(["inicial", "compra", "compra"]);
+  });
+
+  it("a horta do quintal pede o terreno 3, com o nível 2 de 5 × 3,5 m e tela de sombreamento (decisão 003)", () => {
+    const horta = bemPeloId(BENS.valor, "horta");
+    expect(horta.niveis[0].requer).toEqual([{ bem: "terreno", nivel: 3 }]);
+    expect(horta.niveis[1].nome).toBe("Horta com tela de sombreamento (5 × 3,5 m)");
+  });
+
+  it("a TV nível 1 é comprada: a apertada começa sem TV (decisão 003)", () => {
+    expect(bemPeloId(BENS.valor, "tv").niveis[0]).toMatchObject({ aquisicao: "compra" });
+  });
+
+  it('"libera" quer dizer "pode comprar": o que pede o terreno é comprado, menos a árvore, que chega sozinha', () => {
+    const pedemTerreno = BENS.valor.bens.flatMap((b) => b.niveis.filter((n) => n.requer.some((r) => r.bem === "terreno")).map((n) => [b.id, n.nivel, n.aquisicao]));
+    expect(pedemTerreno).toEqual([
+      ["terreno", 3, "compra"],
+      ["garagem", 1, "compra"],
+      ["arvore", 1, "automatico"],
+      ["arvore", 2, "automatico"],
+      ["horta", 1, "compra"],
+      ["ala_quarto_e_sala", 1, "compra"],
+    ]);
+  });
+
+  it("o carro de quem tem carro: combustível no lugar da conta de transporte e o seguro, que continua com o carro parado", () => {
+    const combustivel = servicoDoBem(BENS.valor, "carro", "combustivel");
+    expect(combustivel.precoCentavos).toBe(24000);
+    expect(VALORES_DO_MES.contas.find((c) => c.nome === "Transporte").valorCentavos).toBe(44 * 500);
+    expect(combustivel.origem.descricao).toContain("44 passagens de R$ 5,00");
   });
 
   it("janelas, portas e cerca têm preço por unidade ou por metro", () => {
@@ -207,8 +244,9 @@ describe("coerência com a renda (critério 3)", () => {
     }
   });
 
-  it("o custo do carro por mês fica em até 20% da renda da apertada", () => {
-    expect(servicoDoBem(BENS.valor, "carro", "custo_do_mes").precoCentavos).toBeLessThanOrEqual(RENDA.apertada / 5);
+  it("o custo do carro por mês (combustível, seguro e documentos) fica em até 20% da renda da apertada", () => {
+    const porMes = ["combustivel", "seguro_e_documentos"].reduce((soma, id) => soma + servicoDoBem(BENS.valor, "carro", id).precoCentavos, 0);
+    expect(porMes).toBeLessThanOrEqual(RENDA.apertada / 5);
   });
 
   it("o nível 2 da geladeira, do fogão, da mesa e da cama é o preço do catálogo da casa do núcleo", () => {
@@ -221,9 +259,39 @@ describe("coerência com a renda (critério 3)", () => {
   });
 });
 
+describe("encaixes do mundo (critério 12)", () => {
+  it("todo bem do arquivo tem encaixe ou está marcado sem modelo, e o mapa não tem bem a mais", () => {
+    expect(Object.keys(ENCAIXES_DOS_BENS).sort()).toEqual(BENS.valor.bens.map((b) => b.id).sort());
+    for (const [id, encaixes] of Object.entries(ENCAIXES_DOS_BENS)) {
+      const ok = encaixes === SEM_MODELO || (encaixes.length > 0 && encaixes.every((e) => ENCAIXES_DO_MUNDO.includes(e)));
+      expect([id, ok]).toEqual([id, true]);
+    }
+    expect(Object.entries(ENCAIXES_DOS_BENS).filter(([, e]) => e === SEM_MODELO).map(([id]) => id)).toEqual(["cortador_de_grama", "maquina_de_lavar", "terreno"]);
+  });
+
+  it("cada encaixe do mundo é de um bem só e o rodapé faz parte das paredes e piso", () => {
+    const usados = Object.values(ENCAIXES_DOS_BENS).flatMap((e) => (e === SEM_MODELO ? [] : e));
+    expect([...usados].sort()).toEqual([...ENCAIXES_DO_MUNDO].sort());
+    expect(encaixesDoBem("paredes_e_piso")).toEqual(["parede-interna", "piso", "rodape"]);
+    expect(encaixesDoBem("portao_do_carro")).toEqual(["portao-carro"]);
+    expect(encaixesDoBem("terreno")).toEqual([]);
+    expect(() => encaixesDoBem("piscina")).toThrow(RangeError);
+  });
+
+  it("os encaixes que já têm peça na cena existem no mundo com o mesmo nome", () => {
+    const existe = (nome) => ENCAIXES.some((e) => e.id === nome || e.id.startsWith(`${nome}-`)) || ALVOS_DE_MATERIAL.includes(nome);
+    const semPeca = ENCAIXES_DO_MUNDO.filter((nome) => !existe(nome));
+    expect(semPeca).toEqual(["tv", "cozinha", "banheiro", "garagem", "arvore", "horta", "ala"]);
+  });
+});
+
 describe("gate dos bens (critério 9)", () => {
-  it("o arquivo real passa", () => {
+  it("o arquivo real passa, sem marca nem julgamento nas origens", () => {
     expect(verificarBens(dadosDosBens)).toEqual([]);
+    const texto = JSON.stringify(dadosDosBens).toLowerCase();
+    expect(texto).not.toContain("sombrite");
+    expect(texto).not.toContain("chique");
+    expect(verificarBens(arquivoCom(bemValido({ nome: "Horta com Sombrite" }), terreno())).join("\n")).toContain('contém a marca "Sombrite"');
   });
 
   it("barra marca no nome (também as de palavra comum), na origem e dado pessoal", () => {

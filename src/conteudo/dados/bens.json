@@ -38,7 +38,7 @@
           "requer": [],
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: troca: dá o seminovo (R$ 38.000) e paga a diferença para um popular de uns 2 anos (perto de R$ 62.000), sem chegar ao carro das vizinhas chiques."
+            "descricao": "Estimativa de dezembro de 2026: troca: dá o seminovo (R$ 38.000) e paga a diferença para um popular de uns 2 anos (perto de R$ 62.000), sem chegar ao carro das vizinhas de alto padrão."
           }
         }
       ],
@@ -94,13 +94,23 @@
           }
         },
         {
-          "id": "custo_do_mes",
-          "nome": "Custo do carro no mês",
-          "precoCentavos": 45000,
+          "id": "combustivel",
+          "nome": "Combustível do mês",
+          "precoCentavos": 24000,
           "por": "mes",
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: uns 100 km por semana a 11 km por litro e R$ 6,30 o litro (R$ 230), mais o seguro, o IPVA e o licenciamento de um carro antigo divididos por mês (R$ 220)."
+            "descricao": "Estimativa de dezembro de 2026: uns 100 km por semana a 11 km por litro e R$ 6,30 o litro (R$ 240 por mês, R$ 60 por semana); quem tem carro vai de carro e não paga a conta de transporte do núcleo (44 passagens de R$ 5,00, R$ 220 por mês), e o carro parado não gasta combustível."
+          }
+        },
+        {
+          "id": "seguro_e_documentos",
+          "nome": "Seguro e documentos no mês",
+          "precoCentavos": 22000,
+          "por": "mes",
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: o seguro, o IPVA e o licenciamento de um carro antigo divididos por mês; continuam com o carro parado."
           }
         }
       ]
@@ -372,13 +382,13 @@
         },
         {
           "nivel": 2,
-          "nome": "Horta com sombrite (6 × 4 m)",
+          "nome": "Horta com tela de sombreamento (5 × 3,5 m)",
           "aquisicao": "compra",
-          "precoCentavos": 150000,
+          "precoCentavos": 130000,
           "requer": [],
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: mais canteiros, estrutura de madeira e tela de sombreamento de 24 m²."
+            "descricao": "Estimativa de dezembro de 2026: mais canteiros, estrutura de madeira e tela de sombreamento de uns 18 m² (decisão 003: a horta do quintal de 5 × 3,5 m)."
           }
         },
         {
@@ -528,11 +538,14 @@
       "niveis": [
         {
           "nivel": 1,
-          "nome": "TV antiga",
-          "aquisicao": "inicial",
-          "precoCentavos": 0,
+          "nome": "TV usada de 32 polegadas",
+          "aquisicao": "compra",
+          "precoCentavos": 50000,
           "requer": [],
-          "origem": null
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: televisor usado de 32 polegadas, em anúncio do bairro; a apertada começa sem TV (decisão 003)."
+          }
         },
         {
           "nivel": 2,

@@ -63,7 +63,7 @@ export const MARCAS_BARRADAS = Object.freeze([
   // (conteúdo, etapa 4: bens e eventos)
   "Fiat", "Chevrolet", "Volkswagen", "Renault", "Hyundai", "Toyota", "Honda", "Peugeot", "Citroën", "Nissan",
   "Jeep", "Ford", "Onix", "HB20", "Kwid", "Pirelli", "Goodyear", "Bridgestone", "Michelin", "Petrobras", "Shell",
-  "Brastemp", "Consul", "Electrolux", "Samsung", "Philco", "Mondial", "Britânia", "Midea", "Panasonic", "Esmaltec",
+  "Brastemp", "Sombrite", "Consul", "Electrolux", "Samsung", "Philco", "Mondial", "Britânia", "Midea", "Panasonic", "Esmaltec",
   "Tramontina", "Lorenzetti", "Suvinil", "Eternit", "Brasilit", "Amanco", "Docol", "Bosch", "Makita", "Stihl",
   "Ortobom", "Casas Bahia", "Magazine Luiza", "Magalu", "Americanas", "Mercado Livre", "Leroy Merlin",
   "Telhanorte", "Tok&Stok", "Uber", "Netflix",

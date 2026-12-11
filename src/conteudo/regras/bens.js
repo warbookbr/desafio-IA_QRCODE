@@ -224,3 +224,75 @@ export function servicoDoBem(bens, id, servicoId) {
   if (!servico) throw new RangeError(`O bem ${JSON.stringify(id)} não tem o serviço ${descrever(servicoId)}.`);
   return servico;
 }
+
+/**
+ * Encaixes do mundo (src/mundo) que mostram os bens: os nomes que o mundo usa
+ * para as peças e os materiais da casa trocados por nível. Alguns ainda não
+ * têm peça na cena (TV, cozinha, banheiro, garagem, árvore, horta e ala).
+ */
+export const ENCAIXES_DO_MUNDO = Object.freeze([
+  "geladeira",
+  "fogao",
+  "cama",
+  "mesa",
+  "sofa",
+  "tv",
+  "cozinha",
+  "banheiro",
+  "janela",
+  "porta",
+  "cerca",
+  "portao",
+  "portao-carro",
+  "caminho",
+  "garagem",
+  "arvore",
+  "horta",
+  "ala",
+  "casa",
+  "parede-interna",
+  "piso",
+  "rodape",
+  "carro",
+]);
+
+/** Marca do bem que não tem modelo no mundo (aparece só nos números e nos eventos). */
+export const SEM_MODELO = "sem_modelo";
+
+/**
+ * O id de cada bem de `dados/bens.json` (a fonte única dos ids) e os encaixes
+ * do mundo que o mostram, ou SEM_MODELO. O rodapé faz parte das paredes e piso.
+ */
+export const ENCAIXES_DOS_BENS = Object.freeze({
+  carro: Object.freeze(["carro"]),
+  cortador_de_grama: SEM_MODELO,
+  maquina_de_lavar: SEM_MODELO,
+  terreno: SEM_MODELO,
+  garagem: Object.freeze(["garagem"]),
+  arvore: Object.freeze(["arvore"]),
+  horta: Object.freeze(["horta"]),
+  ala_quarto_e_sala: Object.freeze(["ala"]),
+  banheiro: Object.freeze(["banheiro"]),
+  cozinha: Object.freeze(["cozinha"]),
+  tv: Object.freeze(["tv"]),
+  sofa: Object.freeze(["sofa"]),
+  geladeira: Object.freeze(["geladeira"]),
+  fogao: Object.freeze(["fogao"]),
+  cama: Object.freeze(["cama"]),
+  mesa: Object.freeze(["mesa"]),
+  janelas: Object.freeze(["janela"]),
+  portas: Object.freeze(["porta"]),
+  cerca: Object.freeze(["cerca"]),
+  portao: Object.freeze(["portao"]),
+  portao_do_carro: Object.freeze(["portao-carro"]),
+  caminho: Object.freeze(["caminho"]),
+  paredes_e_piso: Object.freeze(["parede-interna", "piso", "rodape"]),
+  casa: Object.freeze(["casa"]),
+});
+
+/** Os encaixes do mundo de um bem (lista vazia para o bem sem modelo). Lança RangeError para um id desconhecido. */
+export function encaixesDoBem(id) {
+  if (!Object.hasOwn(ENCAIXES_DOS_BENS, id)) throw new RangeError(`Não há bem com o id ${descrever(id)} no mapa dos encaixes.`);
+  const encaixes = ENCAIXES_DOS_BENS[id];
+  return encaixes === SEM_MODELO ? [] : [...encaixes];
+}
