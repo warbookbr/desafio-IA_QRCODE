@@ -9,10 +9,7 @@ Mapa estrutural completo do monólito modular para leitura de NFC-e (SEFAZ), cat
 | `main.py` | Ponto de entrada FastAPI, inicialização do SQLite e servidor web | Implementado |
 | `requirements.txt` | Dependências de execução (inclui `scikit-learn`, usado pelo modelo próprio) | Implementado |
 | `requirements-dev.txt` | Dependências de desenvolvimento: `pytest`, `ruff`, `playwright`, `pytest-cov`, `mypy` | Implementado |
-| `.coveragerc` | Relatório de cobertura do Gate 2: arquivos menos cobertos primeiro, sem meta mínima | Implementado |
-| `pytest.ini` | Marcador `lento`, seleção padrão dos testes rápidos e conexão ou arquivo não fechado como erro | Implementado |
-| `ruff.toml` | Regras de verificação e formatação do `ruff` | Implementado |
-| `mypy.ini` | Configuração do `mypy` (Gate 2): confere os tipos de `modules/`, `scripts/` e `main.py` | Implementado |
+| `pyproject.toml` | Configuração única das ferramentas: `ruff` (regras e formatação), `mypy` (Gate 2: tipos de `modules/`, `scripts/` e `main.py`), `pytest` (marcador `lento`, seleção padrão dos rápidos, conexão ou arquivo não fechado como erro) e cobertura (menos cobertos primeiro, sem meta mínima). Sem `[project]`: as dependências ficam nos `requirements` | Implementado |
 | `.gitattributes` | Fim de linha LF no hook; modelos do QR Code e pesos do modelo próprio como binários | Implementado |
 | `.env.example` | Modelo de variáveis de ambiente (`IA_BASE_URL`, `IA_API_KEY`, `IA_MODELO`, `DATABASE_PATH`, `DATABASE_EXEMPLO_PATH`, `APP_PORT`, `MODO_DEMONSTRACAO`, `MODELO_PROPRIO_PASTA`, `PASTA_DADOS_TREINO`) | Implementado |
 | `.gitignore` | Exclusões de ambiente virtual, cache, banco local, saída da auditoria, dados brutos do treino (`dados_treino/`: recorte do Open Food Facts), pacote de entrega (`dist/`) e saída da cobertura (`.coverage`, `htmlcov/`) | Implementado |
