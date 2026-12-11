@@ -48,14 +48,18 @@ Node 22.12 ou mais novo. Execute na raiz do repositório.
 | Instalar as dependências | `npm ci` |
 | Ativar o hook de pre-commit (uma vez por clone) | `git config core.hooksPath .githooks` |
 | Rodar o jogo em desenvolvimento | `npm run dev` |
-| Gate rápido: lint e testes de unidade, os de `tests/unidade/` e os de `src/**/testes/` (o mesmo do pre-commit) | `npm run gates:rapido` |
-| Todos os gates: lint, testes, arquitetura, índice, planos, documentos, licenças, build, peso, teste do harness e inspeção | `npm run gates` |
+| Gate rápido roteado: só o que os arquivos em stage afetam (o mesmo do pre-commit); sem nada em stage, usa as mudanças da árvore de trabalho e avisa | `npm run gates:rapido` |
+| Ver o que o gate rápido rodaria e por quê, sem rodar | `node tools/gates.mjs rapido --explicar` (ou `--arquivos a b`) |
+| Gate rápido inteiro: lint e todos os testes de unidade, os de `tests/unidade/` e os de `src/**/testes/` | `npm run gates:rapido:tudo` |
+| Todos os gates: lint, testes, arquitetura, índice, planos, documentos, evals, licenças, modelos, build, peso, teste do harness e inspeção, com o tempo de cada passo | `npm run gates` |
 | Gerar o build em `dist/` | `npm run build` |
 | Inspecionar o build no Chromium sem tela (screenshots em `inspecao/`) | `npm run inspecionar` |
 | Fotografar o jogo numa vista, tamanho e estado (PNG em `fotos/`; guia em `docs/frentes/evals.md`) | `npm run foto -- casa celular` |
 | Regenerar `THIRD-PARTY-NOTICES.md` depois de mudar dependências | `npm run licencas:gerar` |
 | Gravar uma rodada dos evals (só o orquestrador, na branch `jogo`, depois de cada merge) | `npm run evals` |
 | Regenerar `evals/RELATORIO.md` a partir do histórico | `npm run evals:relatorio` |
+
+Quando rodar cada gate: o pre-commit roda o `gates:rapido` roteado a cada commit (rotas em [Gates roteados](docs/frentes/evals.md#gates-roteados)); rode o `gates:rapido:tudo` depois de mudar configuração ou quando o roteado parecer pouco; rode o `npm run gates` antes de enviar a branch, que é o mesmo que o CI roda em todo PR e antes de publicar.
 
 Verificações avulsas: `npm run verificar:arquitetura`, `npm run verificar:indice`, `npm run verificar:planos`, `npm run verificar:documentos` (links relativos e progresso do roadmap macro), `npm run verificar:licencas`, `npm run verificar:modelos` (paleta e orçamento em `src/compartilhado/visual/`), `npm run verificar:peso` (limite em `peso.config.json`). Sem `/opt/pw-browsers/chromium`, a inspeção usa o Chromium do Playwright (`npx playwright install chromium`); o caminho também pode vir de `CHROMIUM_CAMINHO`.
 

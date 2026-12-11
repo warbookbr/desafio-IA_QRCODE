@@ -9,6 +9,7 @@ Os robôs jogadores de cada minijogo e do mês ficam nos próprios módulos. Est
 | 3 | Crítico visual: agente sem contexto compara screenshots com a referência | Modelos 3D 2 | A fazer | — |
 | 4 | Tarefas de manutenção para agentes (acrescentar produto, mudar uma regra, trocar um modelo) com resultado conferido por teste | Marco 1 | A fazer | — |
 | 5 | Foto do jogo: `npm run foto` numa vista, tamanho e estado, com erros e elementos fora da tela, e a skill `fotografar-jogo` | Mundo e interface 1 | Concluído | [Ferramenta de foto](planos/concluidos/2026-12-11_etapa-5_ferramenta-de-foto.md) |
+| 6 | Gates roteados: o pre-commit roda só o que os arquivos em stage afetam; o completo mede o tempo de cada passo | Evals 5 | Concluído | [Gates roteados](planos/concluidos/2026-12-11_etapa-6_gates-roteados.md) |
 
 **Histórico dos evals:** `npm run evals` grava uma rodada em `evals/historico.jsonl` e regenera `evals/RELATORIO.md`. Só o orquestrador roda, na branch `jogo`, depois de cada merge (`evals/` é ponto quente); as branches de frente só conferem, com `node tools/evals.mjs --conferir`, dentro de `npm run gates`. Um módulo entra com um `src/<módulo>/robos/eval.js` que exporta `avaliar({ semente })` (formato no plano da etapa 1).
 
@@ -36,3 +37,38 @@ npm run foto -- <vista> <tamanho> [estado] [--terreno n1] [--saida pasta]
 | `--saida` | Pasta do PNG; padrão `fotos/`, fora do git |
 
 O comando sobe o Vite em modo de desenvolvimento, joga pela interface até o estado (avança a semana, escolhe a primeira saída do urgente, fecha o balanço), espera as animações, a câmera e o aviso temporário sumirem, salva o PNG (`<vista>_<tamanho>_<estado>_n<terreno>.png`), imprime o caminho, os erros de console e de página e os elementos da interface cortados ou fora da tela (`nome x,y larguraxaltura`, o mesmo critério do `foraDaJanela`), e encerra o servidor. Se uma etapa falha ou passa do limite total (150 s; cada espera tem 60 s), diz qual, lista os erros já coletados e salva `<nome>_falha.png` do estado em que parou. Código de saída: 0 sem erro de página; 1 com erro de página, falha ou limite estourado; 2 para argumento inválido ou o que o jogo ainda não tem. Precisa do Chromium (`/opt/pw-browsers/chromium`, `CHROMIUM_CAMINHO` ou o do Playwright).
+
+## Gates roteados
+
+Plano: [gates roteados](planos/concluidos/2026-12-11_etapa-6_gates-roteados.md). O executor é `tools/gates.mjs`; o mapa de rotas, puro e testado, é `tools/gates_rotas.mjs`.
+
+| Comando | Faz |
+|---|---|
+| `npm run gates:rapido` (`node tools/gates.mjs rapido`) | O do pre-commit. Lê os arquivos em stage (`git diff --cached --name-status --no-renames -z`) e roda só o que eles afetam. Sem nada em stage (rodado à mão), usa as mudanças da árvore de trabalho (`git diff HEAD` e os arquivos novos) e avisa |
+| `node tools/gates.mjs rapido --arquivos a b` | O mesmo, para a lista dada; arquivo que não existe conta como removido |
+| `npm run gates:rapido:tudo` | O gate rápido antigo: lint e todos os testes de unidade |
+| `npm run gates` (`node tools/gates.mjs completo`) | Os 13 passos de sempre, na mesma ordem, com a tabela de tempos no fim; `--json caminho` grava os tempos |
+| `--explicar` (nos dois modos) | Mostra o que rodaria e por quê, sem rodar nada |
+
+Rotas do modo rápido:
+
+| Arquivo | Roda |
+|---|---|
+| `.js` e `.mjs` | ESLint nesses arquivos e `vitest related --run --project unidade` neles |
+| Arquivo lido pelo disco por um teste de unidade (`readFileSync`, `readdirSync`, git, processo filho) | Esse teste: cada um declara o que lê em `VARREDURAS` (`tools/gates_rotas.mjs`), e um teste falha se um teste de unidade ler o disco sem declaração |
+| `.json` de `src/` | `vitest related` nele |
+| JS de `src/` | Também `verificar:arquitetura` |
+| `src/**/regras/` e `src/**/robos/` | Também `node tools/evals.mjs --conferir` e `tests/unidade/evals.test.js` (os evals são carregados por import de caminho calculado, que o `vitest related` não segue) |
+| `tools/verificar_<x>.mjs` | Também o `verificar:<x>` |
+| `docs/` ou `*.md` | `verificar:documentos`, `verificar:indice` e `verificar:planos`; qualquer arquivo de `docs/` roda também `tests/unidade/arrumacao.test.js` |
+| `public/modelos/` ou `src/compartilhado/visual/` | `verificar:modelos` |
+| Pasta com `terceiros.json` (`PASTAS_COPIADAS`: `public/modelos/`, a cópia do nos-sonorizar e a fonte Nunito), `LICENSE`, `THIRD-PARTY-NOTICES.md` | `verificar:licencas` e `tests/unidade/licencas.test.js` |
+| `evals/` ou `tools/evals.mjs` | `node tools/evals.mjs --conferir` |
+| Arquivo citado pelo nome num teste de unidade (código ou não) | Esse teste |
+| Arquivo novo ou removido | Também `verificar:indice` |
+| Configuração (`vite.config`, `vitest.config`, `eslint.config`, `tools/gates*`, `.githooks/`, `tests/unidade/limpar_ambiente_git.js`, `peso.config.json`, `package.json`, `package-lock.json`) | Tudo (`gates:rapido:tudo`); `package*.json` liga também `verificar:licencas` |
+| Código removido | Tudo, porque o `vitest related` não acha quem importava o arquivo |
+| `index.html`, `.gitignore`, `.gitattributes`, `.claude/settings.json`, ativos de `src/` que não são código (CSS, fontes) | Tudo, de propósito: nenhum gate rápido os confere |
+| Qualquer outro | Tudo; um teste confere que todo arquivo de `git ls-files` tem uma regra com nome |
+
+Quando o resultado é "tudo", os verificadores ligados pelos arquivos rodam depois do `gates:rapido:tudo`. Os comandos rodam sem shell (o npm pelo `npm-cli.js`, o ESLint e o Vitest pelo node), para caminhos com espaço no Windows. Sai com código diferente de zero na primeira falha (2 para argumento inválido). O CI continua rodando o completo (`npm run gates`).
