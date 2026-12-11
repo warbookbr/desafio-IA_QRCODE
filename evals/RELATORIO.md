@@ -6,28 +6,51 @@ Marcas: "(regressão)" piorou em relação à rodada anterior da mesma semente, 
 
 ## Última rodada
 
-`3fdc9a7` 2026-12-11 s1, semente 1: todas as métricas dentro dos limites.
+`ebbb4f3` 2026-12-11 s1, semente 1: todas as métricas dentro dos limites.
 
-- Nada piorou em relação à rodada anterior da mesma semente.
+- métrica nova: conteudo · eventos_opcoes_dominantes_tranquila (0)
+- métrica nova: conteudo · eventos_opcoes_dominantes_normal (0)
+- métrica nova: conteudo · eventos_opcoes_dominantes_apertada (0)
+- métrica nova: conteudo · eventos_pares_da_licao (39)
+- métrica nova: conteudo · eventos_jogados (29)
+- métrica nova: conteudo · eventos_opcoes_jogadas (80)
+
+## conteudo
+
+| Métrica | Limite | Melhor | `ebbb4f3` 2026-12-11 s1 |
+|---|---|---|---|
+| `eventos_opcoes_dominantes_tranquila` | máximo 0 | menor | 0 |
+| `eventos_opcoes_dominantes_normal` | máximo 0 | menor | 0 |
+| `eventos_opcoes_dominantes_apertada` | máximo 0 | menor | 0 |
+| `eventos_pares_da_licao` | — | — | 39 |
+| `eventos_jogados` | mínimo 24 | maior | 29 |
+| `eventos_opcoes_jogadas` | — | — | 80 |
+
+- `eventos_opcoes_dominantes_tranquila`: Pares de opções do mesmo evento (com a de ignorar nos leves) em que uma vence a outra em tudo (dinheiro na semana, patrimônio no fim com e sem o piso da cesta, saúde, energia, bem-estar e meta aberta), jogando 6 meses com as regras do núcleo na dificuldade tranquila, com a intensidade dela; o maior número entre os 16 contextos (semanas 1 a 4 dos meses 1 e 3, as duas famílias); os pares que são a lição do evento ali não contam.
+- `eventos_opcoes_dominantes_normal`: Pares de opções do mesmo evento (com a de ignorar nos leves) em que uma vence a outra em tudo (dinheiro na semana, patrimônio no fim com e sem o piso da cesta, saúde, energia, bem-estar e meta aberta), jogando 6 meses com as regras do núcleo na dificuldade normal, com a intensidade dela; o maior número entre os 16 contextos (semanas 1 a 4 dos meses 1 e 3, as duas famílias); os pares que são a lição do evento ali não contam.
+- `eventos_opcoes_dominantes_apertada`: Pares de opções do mesmo evento (com a de ignorar nos leves) em que uma vence a outra em tudo (dinheiro na semana, patrimônio no fim com e sem o piso da cesta, saúde, energia, bem-estar e meta aberta), jogando 6 meses com as regras do núcleo na dificuldade apertada, com a intensidade dela; o maior número entre os 16 contextos (semanas 1 a 4 dos meses 1 e 3, as duas famílias); os pares que são a lição do evento ali não contam.
+- `eventos_pares_da_licao`: Pares dominantes marcados como a lição do evento, distintos por dificuldade e família, somados nas três dificuldades (só acompanhada).
+- `eventos_jogados`: Eventos do catálogo jogados pelo robô dos eventos.
+- `eventos_opcoes_jogadas`: Opções dos eventos jogadas pelo robô em cada contexto, com a de ignorar nos leves (só acompanhada).
 
 ## minijogos/compras-em-cartoes
 
-| Métrica | Limite | Melhor | `d7c980b` 2026-12-10 s1 | `c44b553` 2026-12-10 s1 | `91127bf` 2026-12-10 s1 | `2fb8566` 2026-12-10 s1 | `3fdc9a7` 2026-12-11 s1 |
-|---|---|---|---|---|---|---|---|
-| `promocao_ate_1_estrela_fracao` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 |
-| `comparador_3_estrelas_fracao` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 |
-| `comparador_pega_promocao_fracao` | mínimo 0.9 | maior | 0.98 | 0.98 | 0.98 | 0.98 | 0.98 |
-| `evita_promocao_abaixo_do_comparador` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 |
-| `aleatorio_no_meio` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 |
-| `promocao_acima_do_orcamento_fracao` | — | — | 1 | 1 | 1 | 1 | 1 |
-| `promocao_estrelas_media` | — | — | 1 | 1 | 1 | 1 | 1 |
-| `promocao_saude_media` | — | — | -5.22 | -5.22 | -5.22 | -5.22 | -5.22 |
-| `comparador_estrelas_media` | — | — | 3 | 3 | 3 | 3 | 3 |
-| `comparador_saude_media` | — | — | 10 | 10 | 10 | 10 | 10 |
-| `evita_promocao_estrelas_media` | — | — | 2.92 | 2.92 | 2.92 | 2.92 | 2.92 |
-| `evita_promocao_saude_media` | — | — | 7.54 | 7.54 | 7.54 | 7.54 | 7.54 |
-| `aleatorio_estrelas_media` | — | — | 1.55 | 1.55 | 1.55 | 1.55 | 1.55 |
-| `aleatorio_saude_media` | — | — | 0.41 | 0.41 | 0.41 | 0.41 | 0.41 |
+| Métrica | Limite | Melhor | `d7c980b` 2026-12-10 s1 | `c44b553` 2026-12-10 s1 | `91127bf` 2026-12-10 s1 | `2fb8566` 2026-12-10 s1 | `3fdc9a7` 2026-12-11 s1 | `ebbb4f3` 2026-12-11 s1 |
+|---|---|---|---|---|---|---|---|---|
+| `promocao_ate_1_estrela_fracao` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 | 1 |
+| `comparador_3_estrelas_fracao` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 | 1 |
+| `comparador_pega_promocao_fracao` | mínimo 0.9 | maior | 0.98 | 0.98 | 0.98 | 0.98 | 0.98 | 0.98 |
+| `evita_promocao_abaixo_do_comparador` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 | 1 |
+| `aleatorio_no_meio` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 | 1 |
+| `promocao_acima_do_orcamento_fracao` | — | — | 1 | 1 | 1 | 1 | 1 | 1 |
+| `promocao_estrelas_media` | — | — | 1 | 1 | 1 | 1 | 1 | 1 |
+| `promocao_saude_media` | — | — | -5.22 | -5.22 | -5.22 | -5.22 | -5.22 | -5.22 |
+| `comparador_estrelas_media` | — | — | 3 | 3 | 3 | 3 | 3 | 3 |
+| `comparador_saude_media` | — | — | 10 | 10 | 10 | 10 | 10 | 10 |
+| `evita_promocao_estrelas_media` | — | — | 2.92 | 2.92 | 2.92 | 2.92 | 2.92 | 2.92 |
+| `evita_promocao_saude_media` | — | — | 7.54 | 7.54 | 7.54 | 7.54 | 7.54 | 7.54 |
+| `aleatorio_estrelas_media` | — | — | 1.55 | 1.55 | 1.55 | 1.55 | 1.55 | 1.55 |
+| `aleatorio_saude_media` | — | — | 0.41 | 0.41 | 0.41 | 0.41 | 0.41 | 0.41 |
 
 - `promocao_ate_1_estrela_fracao`: Sementes em que o robô que pega toda promoção fica com no máximo uma estrela.
 - `comparador_3_estrelas_fracao`: Sementes em que o robô que compara preço e escolhe o menos processado fica com três estrelas.
@@ -46,85 +69,85 @@ Marcas: "(regressão)" piorou em relação à rodada anterior da mesma semente, 
 
 ## nucleo
 
-| Métrica | Limite | Melhor | `97e2446` 2026-12-10 s1 | `d7c980b` 2026-12-10 s1 | `c44b553` 2026-12-10 s1 | `91127bf` 2026-12-10 s1 | `2fb8566` 2026-12-10 s1 | `3fdc9a7` 2026-12-11 s1 |
-|---|---|---|---|---|---|---|---|---|
-| `gastador_negativo_fracao` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 | 1 |
-| `equilibrado_nao_negativo_fracao` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 | 1 |
-| `poupador_patrimonio_positivo_fracao` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 | 1 |
-| `gastador_meses_sem_comprar_tudo` | máximo 0 | menor | 0 | 0 | 0 | 0 | 0 | 0 |
-| `equilibrado_meses_acima_da_sobra` | máximo 0 | menor | 0 | 0 | 0 | 0 | 0 | 0 |
-| `equilibrado_meses_sem_a_cesta_que_cabia` | máximo 0 | menor | 0 | 0 | 0 | 0 | 0 | 0 |
-| `poupador_meses_acima_do_que_sobra_da_reserva` | máximo 0 | menor | 0 | 0 | 0 | 0 | 0 | 0 |
-| `poupador_meses_sem_a_cesta_que_cabia` | máximo 0 | menor | 0 | 0 | 0 | 0 | 0 | 0 |
-| `poupador_reserva_final_media_sobre_renda` | mínimo 0.3 | maior | 0.611 | 0.611 | 0.611 | 0.611 | 0.611 | 0.611 |
-| `gastador_deficit_medio_sobre_renda` | mínimo 0.1 | maior | 0.14 | 0.14 | 0.14 | 0.14 | 0.14 | 0.14 |
-| `poupador_menos_equilibrado_patrimonio_medio_sobre_renda` | mínimo 0.3 | maior | 0.585 | 0.585 | 0.585 | 0.585 | 0.585 | 0.585 |
-| `equilibrado_menos_gastador_patrimonio_medio_sobre_renda` | mínimo 0.6 | maior | 1.23 | 1.23 | 1.23 | 1.23 | 1.23 | 1.23 |
-| `poupador_menos_gastador_saude_media` | mínimo 12 | maior | 50.22 | 50.22 | 50.22 | 50.22 | 23.66 (regressão) | 23.66 |
-| `equilibrado_menos_gastador_saude_media` | mínimo 15 | maior | 50.82 | 50.82 | 50.82 | 50.82 | 30 (regressão) | 30 |
-| `sementes_com_resultado_distinto_fracao` | mínimo 0.8 | maior | 1 | 1 | 1 | 1 | 1 | 1 |
-| `gastador_patrimonio_medio_centavos` | — | — | -361299 | -361299 | -361299 | -361299 | -361299 | -361299 |
-| `equilibrado_patrimonio_medio_centavos` | — | — | 7570 | 7570 | 7570 | 7570 | 7570 | 7570 |
-| `poupador_patrimonio_medio_centavos` | — | — | 183177 | 183177 | 183177 | 183177 | 183177 | 183177 |
-| `gastador_saude_media` | — | — | 49.18 | 49.18 | 49.18 | 49.18 | 47.3 | 47.3 |
-| `equilibrado_saude_media` | — | — | 100 | 100 | 100 | 100 | 77.3 | 77.3 |
-| `poupador_saude_media` | — | — | 99.4 | 99.4 | 99.4 | 99.4 | 70.96 | 70.96 |
-| `casa_apressado_juros_sobre_preco_minimo` | mínimo 0.36 | maior | — | — | 0.718 | 0.718 | 0.718 | 0.718 |
-| `casa_paciente_sem_cartao_fracao` | mínimo 1 | maior | — | — | 1 | 1 | 1 | 1 |
-| `casa_reserva_do_paciente_cobre_imprevisto_fracao` | mínimo 1 | maior | — | — | 1 | 1 | 1 | 1 |
-| `casa_cesta_paciente_menos_apressado` | mínimo 12 | maior | — | — | 24.49 | 24.49 | 24.49 | 24.49 |
-| `casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda` | mínimo 0.23 | maior | — | — | 0.466 | 0.466 | 0.466 | 0.466 |
-| `casa_paciente_menos_apressado_saude_mes12` | mínimo 13 | maior | — | — | — | — | 26.86 | 26.86 |
-| `casa_paciente_bonus_de_saude_da_casa_24m` | mínimo 7 | maior | — | — | — | — | 14.48 | 14.48 |
-| `casa_apressado_saude_perdida_pela_cesta_24m` | mínimo 11 | maior | — | — | — | — | 23.48 | 23.48 |
-| `casa_apressado_saude_mes12` | — | — | — | — | 100 | 100 | 65.66 | 65.66 |
-| `casa_paciente_saude_mes12` | — | — | — | — | 100 | 100 | 92.52 | 92.52 |
-| `dificuldade_tranquila_poupador_menos_gastador_patrimonio_sobre_renda` | mínimo 0.35 | maior | — | — | — | — | 0.714 | 0.714 |
-| `dificuldade_tranquila_planejadores_meses_negativos` | máximo 0 | menor | — | — | — | — | 0 | 0 |
-| `dificuldade_tranquila_planejadores_meses_sem_guardar_10_por_cento_da_renda` | máximo 0 | menor | — | — | — | — | 0 | 0 |
-| `dificuldade_tranquila_casa_paciente_sem_cartao_fracao` | mínimo 1 | maior | — | — | — | — | 1 | 1 |
-| `dificuldade_tranquila_casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda` | mínimo 0.22 | maior | — | — | — | — | 0.451 | 0.451 |
-| `dificuldade_tranquila_casa_patrimonio_com_casa_mes24_com_imprevisto_paciente_menos_apressado_sobre_renda` | mínimo 0.22 | maior | — | — | — | — | 0.451 | 0.451 |
-| `dificuldade_tranquila_casa_apressado_juros_sobre_preco_minimo` | mínimo 0.36 | maior | — | — | — | — | 0.718 | 0.718 |
-| `dificuldade_tranquila_casa_paciente_bem_estar_mes24_acima_de_60` | 10 a 30 | maior | — | — | — | — | 20 | 20 |
-| `dificuldade_tranquila_casa_paciente_menos_apressado_bem_estar_mes12` | mínimo 2.5 | maior | — | — | — | — | 5 | 5 |
-| `dificuldade_tranquila_equilibrado_menos_poupador_bem_estar_mes6` | mínimo 5.5 | maior | — | — | — | — | 11 | 11 |
-| `dificuldade_tranquila_casa_paciente_menos_apressado_saude_mes12` | — | — | — | — | — | — | 0 | 0 |
-| `dificuldade_tranquila_gastador_meses_negativos` | máximo 0 | menor | — | — | — | — | 0 | 0 |
-| `dificuldade_tranquila_equilibrado_cesta_completa_fracao` | mínimo 1 | maior | — | — | — | — | 1 | 1 |
-| `dificuldade_tranquila_casa_paciente_primeira_compra_mes_maximo` | máximo 1 | menor | — | — | — | — | 1 | 1 |
-| `dificuldade_tranquila_casa_paciente_valor_da_casa_mes1_sobre_renda` | mínimo 0.47 | maior | — | — | — | — | 0.942 | 0.942 |
-| `dificuldade_tranquila_casa_apressado_limite_que_sobra_mes1_sobre_renda` | mínimo 0.83 | maior | — | — | — | — | 1.663 | 1.663 |
-| `dificuldade_normal_poupador_menos_gastador_patrimonio_sobre_renda` | mínimo 0.9 | maior | — | — | — | — | 1.815 | 1.815 |
-| `dificuldade_normal_planejadores_meses_negativos` | máximo 0 | menor | — | — | — | — | 0 | 0 |
-| `dificuldade_normal_planejadores_meses_sem_guardar_10_por_cento_da_renda` | máximo 0 | menor | — | — | — | — | 0 | 0 |
-| `dificuldade_normal_casa_paciente_sem_cartao_fracao` | mínimo 1 | maior | — | — | — | — | 1 | 1 |
-| `dificuldade_normal_casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda` | mínimo 0.23 | maior | — | — | — | — | 0.466 | 0.466 |
-| `dificuldade_normal_casa_patrimonio_com_casa_mes24_com_imprevisto_paciente_menos_apressado_sobre_renda` | mínimo 0.12 | maior | — | — | — | — | 0.258 | 0.258 |
-| `dificuldade_normal_casa_apressado_juros_sobre_preco_minimo` | mínimo 0.36 | maior | — | — | — | — | 0.718 | 0.718 |
-| `dificuldade_normal_casa_paciente_bem_estar_mes24_acima_de_60` | 10 a 30 | maior | — | — | — | — | 20 | 20 |
-| `dificuldade_normal_casa_paciente_menos_apressado_bem_estar_mes12` | mínimo 4 | maior | — | — | — | — | 8 | 8 |
-| `dificuldade_normal_equilibrado_menos_poupador_bem_estar_mes6` | mínimo 1.86 | maior | — | — | — | — | 3.72 | 3.72 |
-| `dificuldade_normal_casa_paciente_menos_apressado_saude_mes12` | — | — | — | — | — | — | 26.86 | 26.86 |
-| `dificuldade_apertada_poupador_menos_gastador_patrimonio_sobre_renda` | mínimo 1.6 | maior | — | — | — | — | 3.218 | 3.218 |
-| `dificuldade_apertada_planejadores_meses_negativos` | máximo 0 | menor | — | — | — | — | 0 | 0 |
-| `dificuldade_apertada_planejadores_meses_sem_guardar_10_por_cento_da_renda` | máximo 0 | menor | — | — | — | — | 0 | 0 |
-| `dificuldade_apertada_casa_paciente_sem_cartao_fracao` | mínimo 1 | maior | — | — | — | — | 1 | 1 |
-| `dificuldade_apertada_casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda` | mínimo 0.74 | maior | — | — | — | — | 1.487 | 1.487 |
-| `dificuldade_apertada_casa_patrimonio_com_casa_mes24_com_imprevisto_paciente_menos_apressado_sobre_renda` | mínimo 0.62 | maior | — | — | — | — | 1.258 | 1.258 |
-| `dificuldade_apertada_casa_apressado_juros_sobre_preco_minimo` | mínimo 0.36 | maior | — | — | — | — | 0.718 | 0.718 |
-| `dificuldade_apertada_casa_paciente_bem_estar_mes24_acima_de_60` | 10 a 30 | maior | — | — | — | — | 20 | 20 |
-| `dificuldade_apertada_casa_paciente_menos_apressado_bem_estar_mes12` | — | — | — | — | — | — | -4 | -4 |
-| `dificuldade_apertada_casa_paciente_menos_apressado_saude_mes12` | — | — | — | — | — | — | -11.14 | -11.14 |
-| `dificuldade_apertada_gastador_negativo_fracao` | mínimo 1 | maior | — | — | — | — | 1 | 1 |
-| `dificuldade_apertada_casa_apressado_atras_do_paciente_mes24_fracao` | mínimo 1 | maior | — | — | — | — | 1 | 1 |
-| `dificuldade_apertada_casa_apressado_casa_toda_no_mes1_fracao` | máximo 0 | menor | — | — | — | — | 0 | 0 |
-| `dificuldade_apertada_casa_apressado_cesta_primeiro_ano` | máximo 70 | menor | — | — | — | — | 58.48 | 58.48 |
-| `dificuldade_apertada_equilibrado_cesta_media` | máximo 80 | menor | — | — | — | — | 78.82 | 78.82 |
-| `limite_dificuldades_com_parcelado_acima_do_limite` | máximo 0 | menor | — | — | — | — | 0 | 0 |
-| `limite_compras_recusadas_na_apertada` | mínimo 1 | maior | — | — | — | — | 2 | 2 |
-| `semanas_meses_sem_chegar_a_semana_4` | máximo 0 | menor | — | — | — | — | 0 | 0 |
-| `energia_meses_fora_da_conta` | máximo 0 | menor | — | — | — | — | 0 | 0 |
+| Métrica | Limite | Melhor | `97e2446` 2026-12-10 s1 | `d7c980b` 2026-12-10 s1 | `c44b553` 2026-12-10 s1 | `91127bf` 2026-12-10 s1 | `2fb8566` 2026-12-10 s1 | `3fdc9a7` 2026-12-11 s1 | `ebbb4f3` 2026-12-11 s1 |
+|---|---|---|---|---|---|---|---|---|---|
+| `gastador_negativo_fracao` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `equilibrado_nao_negativo_fracao` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `poupador_patrimonio_positivo_fracao` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `gastador_meses_sem_comprar_tudo` | máximo 0 | menor | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `equilibrado_meses_acima_da_sobra` | máximo 0 | menor | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `equilibrado_meses_sem_a_cesta_que_cabia` | máximo 0 | menor | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `poupador_meses_acima_do_que_sobra_da_reserva` | máximo 0 | menor | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `poupador_meses_sem_a_cesta_que_cabia` | máximo 0 | menor | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `poupador_reserva_final_media_sobre_renda` | mínimo 0.3 | maior | 0.611 | 0.611 | 0.611 | 0.611 | 0.611 | 0.611 | 0.611 |
+| `gastador_deficit_medio_sobre_renda` | mínimo 0.1 | maior | 0.14 | 0.14 | 0.14 | 0.14 | 0.14 | 0.14 | 0.14 |
+| `poupador_menos_equilibrado_patrimonio_medio_sobre_renda` | mínimo 0.3 | maior | 0.585 | 0.585 | 0.585 | 0.585 | 0.585 | 0.585 | 0.585 |
+| `equilibrado_menos_gastador_patrimonio_medio_sobre_renda` | mínimo 0.6 | maior | 1.23 | 1.23 | 1.23 | 1.23 | 1.23 | 1.23 | 1.23 |
+| `poupador_menos_gastador_saude_media` | mínimo 12 | maior | 50.22 | 50.22 | 50.22 | 50.22 | 23.66 (regressão) | 23.66 | 23.66 |
+| `equilibrado_menos_gastador_saude_media` | mínimo 15 | maior | 50.82 | 50.82 | 50.82 | 50.82 | 30 (regressão) | 30 | 30 |
+| `sementes_com_resultado_distinto_fracao` | mínimo 0.8 | maior | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `gastador_patrimonio_medio_centavos` | — | — | -361299 | -361299 | -361299 | -361299 | -361299 | -361299 | -361299 |
+| `equilibrado_patrimonio_medio_centavos` | — | — | 7570 | 7570 | 7570 | 7570 | 7570 | 7570 | 7570 |
+| `poupador_patrimonio_medio_centavos` | — | — | 183177 | 183177 | 183177 | 183177 | 183177 | 183177 | 183177 |
+| `gastador_saude_media` | — | — | 49.18 | 49.18 | 49.18 | 49.18 | 47.3 | 47.3 | 47.3 |
+| `equilibrado_saude_media` | — | — | 100 | 100 | 100 | 100 | 77.3 | 77.3 | 77.3 |
+| `poupador_saude_media` | — | — | 99.4 | 99.4 | 99.4 | 99.4 | 70.96 | 70.96 | 70.96 |
+| `casa_apressado_juros_sobre_preco_minimo` | mínimo 0.36 | maior | — | — | 0.718 | 0.718 | 0.718 | 0.718 | 0.718 |
+| `casa_paciente_sem_cartao_fracao` | mínimo 1 | maior | — | — | 1 | 1 | 1 | 1 | 1 |
+| `casa_reserva_do_paciente_cobre_imprevisto_fracao` | mínimo 1 | maior | — | — | 1 | 1 | 1 | 1 | 1 |
+| `casa_cesta_paciente_menos_apressado` | mínimo 12 | maior | — | — | 24.49 | 24.49 | 24.49 | 24.49 | 24.49 |
+| `casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda` | mínimo 0.23 | maior | — | — | 0.466 | 0.466 | 0.466 | 0.466 | 0.466 |
+| `casa_paciente_menos_apressado_saude_mes12` | mínimo 13 | maior | — | — | — | — | 26.86 | 26.86 | 26.86 |
+| `casa_paciente_bonus_de_saude_da_casa_24m` | mínimo 7 | maior | — | — | — | — | 14.48 | 14.48 | 14.48 |
+| `casa_apressado_saude_perdida_pela_cesta_24m` | mínimo 11 | maior | — | — | — | — | 23.48 | 23.48 | 23.48 |
+| `casa_apressado_saude_mes12` | — | — | — | — | 100 | 100 | 65.66 | 65.66 | 65.66 |
+| `casa_paciente_saude_mes12` | — | — | — | — | 100 | 100 | 92.52 | 92.52 | 92.52 |
+| `dificuldade_tranquila_poupador_menos_gastador_patrimonio_sobre_renda` | mínimo 0.35 | maior | — | — | — | — | 0.714 | 0.714 | 0.714 |
+| `dificuldade_tranquila_planejadores_meses_negativos` | máximo 0 | menor | — | — | — | — | 0 | 0 | 0 |
+| `dificuldade_tranquila_planejadores_meses_sem_guardar_10_por_cento_da_renda` | máximo 0 | menor | — | — | — | — | 0 | 0 | 0 |
+| `dificuldade_tranquila_casa_paciente_sem_cartao_fracao` | mínimo 1 | maior | — | — | — | — | 1 | 1 | 1 |
+| `dificuldade_tranquila_casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda` | mínimo 0.22 | maior | — | — | — | — | 0.451 | 0.451 | 0.451 |
+| `dificuldade_tranquila_casa_patrimonio_com_casa_mes24_com_imprevisto_paciente_menos_apressado_sobre_renda` | mínimo 0.22 | maior | — | — | — | — | 0.451 | 0.451 | 0.451 |
+| `dificuldade_tranquila_casa_apressado_juros_sobre_preco_minimo` | mínimo 0.36 | maior | — | — | — | — | 0.718 | 0.718 | 0.718 |
+| `dificuldade_tranquila_casa_paciente_bem_estar_mes24_acima_de_60` | 10 a 30 | maior | — | — | — | — | 20 | 20 | 20 |
+| `dificuldade_tranquila_casa_paciente_menos_apressado_bem_estar_mes12` | mínimo 2.5 | maior | — | — | — | — | 5 | 5 | 5 |
+| `dificuldade_tranquila_equilibrado_menos_poupador_bem_estar_mes6` | mínimo 5.5 | maior | — | — | — | — | 11 | 11 | 11 |
+| `dificuldade_tranquila_casa_paciente_menos_apressado_saude_mes12` | — | — | — | — | — | — | 0 | 0 | 0 |
+| `dificuldade_tranquila_gastador_meses_negativos` | máximo 0 | menor | — | — | — | — | 0 | 0 | 0 |
+| `dificuldade_tranquila_equilibrado_cesta_completa_fracao` | mínimo 1 | maior | — | — | — | — | 1 | 1 | 1 |
+| `dificuldade_tranquila_casa_paciente_primeira_compra_mes_maximo` | máximo 1 | menor | — | — | — | — | 1 | 1 | 1 |
+| `dificuldade_tranquila_casa_paciente_valor_da_casa_mes1_sobre_renda` | mínimo 0.47 | maior | — | — | — | — | 0.942 | 0.942 | 0.942 |
+| `dificuldade_tranquila_casa_apressado_limite_que_sobra_mes1_sobre_renda` | mínimo 0.83 | maior | — | — | — | — | 1.663 | 1.663 | 1.663 |
+| `dificuldade_normal_poupador_menos_gastador_patrimonio_sobre_renda` | mínimo 0.9 | maior | — | — | — | — | 1.815 | 1.815 | 1.815 |
+| `dificuldade_normal_planejadores_meses_negativos` | máximo 0 | menor | — | — | — | — | 0 | 0 | 0 |
+| `dificuldade_normal_planejadores_meses_sem_guardar_10_por_cento_da_renda` | máximo 0 | menor | — | — | — | — | 0 | 0 | 0 |
+| `dificuldade_normal_casa_paciente_sem_cartao_fracao` | mínimo 1 | maior | — | — | — | — | 1 | 1 | 1 |
+| `dificuldade_normal_casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda` | mínimo 0.23 | maior | — | — | — | — | 0.466 | 0.466 | 0.466 |
+| `dificuldade_normal_casa_patrimonio_com_casa_mes24_com_imprevisto_paciente_menos_apressado_sobre_renda` | mínimo 0.12 | maior | — | — | — | — | 0.258 | 0.258 | 0.258 |
+| `dificuldade_normal_casa_apressado_juros_sobre_preco_minimo` | mínimo 0.36 | maior | — | — | — | — | 0.718 | 0.718 | 0.718 |
+| `dificuldade_normal_casa_paciente_bem_estar_mes24_acima_de_60` | 10 a 30 | maior | — | — | — | — | 20 | 20 | 20 |
+| `dificuldade_normal_casa_paciente_menos_apressado_bem_estar_mes12` | mínimo 4 | maior | — | — | — | — | 8 | 8 | 8 |
+| `dificuldade_normal_equilibrado_menos_poupador_bem_estar_mes6` | mínimo 1.86 | maior | — | — | — | — | 3.72 | 3.72 | 3.72 |
+| `dificuldade_normal_casa_paciente_menos_apressado_saude_mes12` | — | — | — | — | — | — | 26.86 | 26.86 | 26.86 |
+| `dificuldade_apertada_poupador_menos_gastador_patrimonio_sobre_renda` | mínimo 1.6 | maior | — | — | — | — | 3.218 | 3.218 | 3.218 |
+| `dificuldade_apertada_planejadores_meses_negativos` | máximo 0 | menor | — | — | — | — | 0 | 0 | 0 |
+| `dificuldade_apertada_planejadores_meses_sem_guardar_10_por_cento_da_renda` | máximo 0 | menor | — | — | — | — | 0 | 0 | 0 |
+| `dificuldade_apertada_casa_paciente_sem_cartao_fracao` | mínimo 1 | maior | — | — | — | — | 1 | 1 | 1 |
+| `dificuldade_apertada_casa_patrimonio_com_casa_mes24_paciente_menos_apressado_sobre_renda` | mínimo 0.74 | maior | — | — | — | — | 1.487 | 1.487 | 1.487 |
+| `dificuldade_apertada_casa_patrimonio_com_casa_mes24_com_imprevisto_paciente_menos_apressado_sobre_renda` | mínimo 0.62 | maior | — | — | — | — | 1.258 | 1.258 | 1.258 |
+| `dificuldade_apertada_casa_apressado_juros_sobre_preco_minimo` | mínimo 0.36 | maior | — | — | — | — | 0.718 | 0.718 | 0.718 |
+| `dificuldade_apertada_casa_paciente_bem_estar_mes24_acima_de_60` | 10 a 30 | maior | — | — | — | — | 20 | 20 | 20 |
+| `dificuldade_apertada_casa_paciente_menos_apressado_bem_estar_mes12` | — | — | — | — | — | — | -4 | -4 | -4 |
+| `dificuldade_apertada_casa_paciente_menos_apressado_saude_mes12` | — | — | — | — | — | — | -11.14 | -11.14 | -11.14 |
+| `dificuldade_apertada_gastador_negativo_fracao` | mínimo 1 | maior | — | — | — | — | 1 | 1 | 1 |
+| `dificuldade_apertada_casa_apressado_atras_do_paciente_mes24_fracao` | mínimo 1 | maior | — | — | — | — | 1 | 1 | 1 |
+| `dificuldade_apertada_casa_apressado_casa_toda_no_mes1_fracao` | máximo 0 | menor | — | — | — | — | 0 | 0 | 0 |
+| `dificuldade_apertada_casa_apressado_cesta_primeiro_ano` | máximo 70 | menor | — | — | — | — | 58.48 | 58.48 | 58.48 |
+| `dificuldade_apertada_equilibrado_cesta_media` | máximo 80 | menor | — | — | — | — | 78.82 | 78.82 | 78.82 |
+| `limite_dificuldades_com_parcelado_acima_do_limite` | máximo 0 | menor | — | — | — | — | 0 | 0 | 0 |
+| `limite_compras_recusadas_na_apertada` | mínimo 1 | maior | — | — | — | — | 2 | 2 | 2 |
+| `semanas_meses_sem_chegar_a_semana_4` | máximo 0 | menor | — | — | — | — | 0 | 0 | 0 |
+| `energia_meses_fora_da_conta` | máximo 0 | menor | — | — | — | — | 0 | 0 | 0 |
 
 - `gastador_negativo_fracao`: Partidas (com e sem dívida) em que o gastador termina o sexto mês com saldo negativo.
 - `equilibrado_nao_negativo_fracao`: Partidas (com e sem dívida) em que o equilibrado termina o sexto mês sem saldo negativo.
