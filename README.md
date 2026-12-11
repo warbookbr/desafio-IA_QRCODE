@@ -27,6 +27,15 @@ npm run gates                           # roda todos os gates (lint, testes, bui
 
 Os demais comandos estão no [`AGENTS.md`](AGENTS.md#comandos).
 
+## Gates e CI
+
+- O pre-commit roda o gate rápido roteado: olha os arquivos em stage e roda só o que a mudança afeta (lint nos JS alterados, os testes ligados a eles e os verificadores das pastas tocadas). Arquivo de configuração ou sem rota faz rodar o lint e todos os testes de unidade.
+- O `npm run gates` roda tudo: os 13 passos, do lint à inspeção no navegador, e imprime no fim o tempo de cada passo.
+- O CI roda o `npm run gates` completo em todo PR para a `jogo` e de novo antes de publicar no Pages.
+- `node tools/gates.mjs rapido --explicar` mostra o que rodaria e por quê, sem rodar nada.
+
+Detalhes em [Gates roteados](docs/frentes/evals.md#gates-roteados).
+
 ## Privacidade
 
 O jogo não usa analytics, cookies nem qualquer rastreamento, e não guarda nada fora do próprio navegador.

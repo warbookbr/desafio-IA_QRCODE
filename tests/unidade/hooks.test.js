@@ -12,10 +12,11 @@ const HOOK_LINT = join(RAIZ_REPO, "tools", "hook_lint.mjs");
 const posix = process.platform !== "win32";
 
 describe("pre-commit (critério 9)", () => {
-  it("o script gates:rapido roda lint e testes de unidade", () => {
+  it("o script gates:rapido roda o gate roteado, e gates:rapido:tudo o lint e os testes de unidade", () => {
     const { scripts } = JSON.parse(readFileSync(join(RAIZ_REPO, "package.json"), "utf8"));
-    expect(scripts["gates:rapido"]).toMatch(/npm run lint/);
-    expect(scripts["gates:rapido"]).toMatch(/npm run teste\b/);
+    expect(scripts["gates:rapido"]).toBe("node tools/gates.mjs rapido");
+    expect(scripts["gates:rapido:tudo"]).toMatch(/npm run lint/);
+    expect(scripts["gates:rapido:tudo"]).toMatch(/npm run teste\b/);
   });
 
   it("sai do git sempre com LF, mesmo com core.autocrlf no Windows", () => {

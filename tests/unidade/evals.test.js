@@ -303,7 +303,9 @@ describe("métrica fora do limite reprova (critério 5)", () => {
 
   it("a conferência dos gates está em npm run gates", () => {
     const { scripts } = JSON.parse(readFileSync(join(RAIZ_REPO, "package.json"), "utf8"));
-    expect(scripts.gates).toMatch(/node tools\/evals\.mjs --conferir/);
+    // npm run gates chama o modo completo de tools/gates.mjs, que traz a conferência.
+    expect(scripts.gates).toBe("node tools/gates.mjs completo");
+    expect(readFileSync(join(RAIZ_REPO, "tools", "gates_rotas.mjs"), "utf8")).toMatch(/\["node", "tools\/evals\.mjs", "--conferir"\]/);
     expect(scripts.evals).toBe("node tools/evals.mjs");
     expect(scripts["evals:relatorio"]).toBe("node tools/evals.mjs --relatorio");
   });

@@ -126,7 +126,7 @@ describe("workflow de gates", () => {
 describe("scripts dos gates", () => {
   const { scripts } = JSON.parse(ler("package.json"));
 
-  it.each(["gates", "gates:rapido"])("%s não ignora falha", (nome) => {
+  it.each(["gates", "gates:rapido", "gates:rapido:tudo"])("%s não ignora falha", (nome) => {
     semIgnorarFalha(scripts[nome]);
     expect(scripts[nome]).not.toMatch(/(^|[^&])&([^&]|$)/);
   });
