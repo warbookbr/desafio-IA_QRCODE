@@ -87,9 +87,8 @@ describe("critério 5: decisão 004", () => {
   it("existe e registra as decisões finais do dono", () => {
     const texto = ler(caminho);
     for (const trecho of [
-      "Rancho no mercadão",
-      "Ir comprando no mercadinho",
-      "25%",
+      "Mercadão",
+      "Mercadinho da esquina",
       "Semana 1: o que a família vai comer?",
       "Prato simples",
       "Prato colorido",
@@ -102,20 +101,56 @@ describe("critério 5: decisão 004", () => {
       "rede social",
       "Melhorar este",
       "Melhorar o conjunto",
-      "5%",
       "pintura",
       "telhado",
-      "R$ 4.000",
-      "R$ 778",
-      "mês 15",
+      "R$ 4.500",
+      "R$ 750",
+      "R$ 18.000",
+      "mês 16",
+      "R$ 1.353,00 − R$ 1.045,00 = R$ 308,00",
       "arredonda para baixo",
       "24 parcelas",
-      "15%",
       "um adulto e uma criança",
       "frete",
-      "dez meses",
+      "Nenhum jogador fica mais de três meses sem uma melhoria visível",
+      "promocao_relampago",
+      "Só conjunto",
+      "Peça com conjunto",
+      "Só individual",
+      "até quatro linhas",
+      "teto de conforto (o bem-estar",
+      "custa energia",
     ]) {
       expect(texto, trecho).toContain(trecho);
+    }
+    // Porcentagens com fronteira de palavra: "15%" não conta dentro de "115%".
+    for (const padrao of [/\b25% mais caro/, /Desconto de 5% só em obra/, /\b3% ao mês/, /de \+15% na renda/]) expect(texto).toMatch(padrao);
+    expect(texto).not.toMatch(/R\$ 4\.000|R\$ 778|Rancho no mercadão|Ir comprando no mercadinho/);
+  });
+
+  it("o Marco 1 é só o rancho no Mercadão, e a escolha entra no Marco 2 com o núcleo 6", () => {
+    const texto = ler(caminho);
+    expect(texto).toMatch(/\*\*Marco 1\*\* \(confirmado pelo autor\): o rancho no Mercadão é a única forma de comprar, sem o cartão de escolha/);
+    const roadmap = ler("docs/ROADMAP.md").split("\n");
+    expect(roadmap.find((l) => l.startsWith("| 1. A casa jogável"))).toMatch(/sem o cartão de escolha/);
+    expect(roadmap.find((l) => l.startsWith("| 2. A vida acontece"))).toMatch(/Mercadão e Mercadinho da esquina/);
+    expect(ler("src/minijogos/compras-em-cartoes/ROADMAP.md")).toMatch(/\| 4 \| O cartão do começo do mês, "Mercadão" ou "Mercadinho da esquina"/);
+  });
+
+  it("os nomes de tela são Mercadão e Mercadinho da esquina em todo documento vivo", () => {
+    for (const doc of ["docs/JOGO.md", "docs/ROADMAP.md", "README.md", "INDEX.md", "src/minijogos/compras-em-cartoes/ROADMAP.md", "src/nucleo/ROADMAP.md", ".claude/skills/avaliar-nomes/SKILL.md"]) {
+      expect(ler(doc), doc).not.toMatch(/Rancho no mercadão|Ir comprando no mercadinho|rancho ou mercadinho/);
+    }
+    expect(ler("docs/JOGO.md")).toMatch(/"Mercadinho da esquina"/);
+  });
+
+  it("os anexos estão versionados e conferem com a decisão", () => {
+    const csv = ler("docs/decisoes/004_anexos/roteiro_ano1.csv").trim().split("\n").slice(1);
+    expect(csv).toHaveLength(48);
+    expect(csv.filter((l) => l.split(",")[2] === "(calma)")).toHaveLength(7);
+    expect(csv.filter((l) => /urgente/.test(l.split(",")[3]))).toHaveLength(8);
+    for (const anexo of ["roteiro_ano1.md", "balanco_ano1.md", "melhorias.md", "roteiro_ano1.csv"]) {
+      expect(ler(`docs/decisoes/004_anexos/${anexo}`), anexo).not.toMatch(/R\$ 4\.000|R\$ 778/);
     }
   });
 
@@ -141,7 +176,7 @@ describe("critério 6: referências visuais", () => {
   const pngs = existe(pasta) ? readdirSync(join(RAIZ_REPO, pasta)).filter((a) => a.endsWith(".png")) : [];
 
   it("há as pranchas aprovadas", () => {
-    for (const nome of ["compras-escolha", "compras-pergunta", "compras-oferta", "melhoria", "hortas-niveis", "sofas-niveis", "cena-terreno-n1", "cena-terreno-n2", "cena-terreno-n3"]) {
+    for (const nome of ["meta-regua", "compras-semana3", "compras-escolha", "compras-pergunta", "compras-oferta", "melhoria", "hortas-niveis", "sofas-niveis", "cena-terreno-n1", "cena-terreno-n2", "cena-terreno-n3"]) {
       expect(pngs.some((a) => a.startsWith(nome)), nome).toBe(true);
     }
   });
@@ -151,6 +186,22 @@ describe("critério 6: referências visuais", () => {
     expect(readFileSync(join(RAIZ_REPO, pasta, png)).subarray(1, 4).toString()).toBe("PNG");
     const linha = ler(`${pasta}/README.md`).split("\n").find((l) => l.includes(`\`${png}\``));
     expect(linha, png).toMatch(/2026-12-1\d/);
+  });
+});
+
+describe("critério 6: o build não leva as referências", () => {
+  it("o Vite publica só public/ e nenhum código importa docs/", async () => {
+    const { default: config } = await import("../../vite.config.js");
+    expect(config.publicDir ?? "public").toBe("public");
+    expect(config.root ?? ".").not.toMatch(/docs/);
+    const { execFileSync } = await import("node:child_process");
+    let usos = "";
+    try {
+      usos = execFileSync("git", ["grep", "-l", "-E", "(import|from|url\\()[^;]*docs/referencias", "--", "src/**/*.js", "index.html"], { cwd: RAIZ_REPO, encoding: "utf8" });
+    } catch (erro) {
+      if (erro.status !== 1) throw erro; // 1 = nenhum arquivo encontrado
+    }
+    expect(usos).toBe("");
   });
 });
 

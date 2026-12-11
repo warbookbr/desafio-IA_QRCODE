@@ -6,27 +6,27 @@ As compras do mês deixam de ser uma prova de cartões e passam a ser o plano da
 
 As regras do dinheiro (juros do cartão, teto de encargos, reserva e o rendimento dela), o contrato na versão 1 e os preços de `src/conteudo/dados/bens.json` continuam valendo, salvo o que está escrito aqui.
 
-## A. Compras do mês: rancho ou mercadinho
+## A. Compras do mês: Mercadão ou Mercadinho da esquina
 
 **Contexto.** A tela da etapa 2 das compras em cartões tinha 8 itens com 3 cartões cada e mais de 100 números por partida; o robô comparador fazia 3 estrelas em todas as sementes, e o efeito só aparecia num texto no fim. O autor achou a tela cansativa e perguntou qual o sentido de escolher as compras e como isso pesa no jogo.
 
 **Decisão.**
-- No começo do mês, um cartão com dois botões grandes. Na tela, eles se chamam **"Mercadão"** ("Mais longe e mais barato. Você faz uma lista e vai uma vez.", com as etiquetas "Mais barato", "Gasta energia" e "Feira toda semana"; o custo da ida já entra no "Mais barato") e **"Mercadinho da esquina"** ("Perto e sem planejar. Você compra quando faltar.", com "Mais caro", "Pouca verdura" e "Não gasta energia"). Os chips ficam um por linha nos dois cartões. Cada etiqueta fala de um indicador só e leva o ícone dele, verde quando é bom e vermelho quando é ruim. Dentro dos cartões, o texto fica alinhado à esquerda; só selos curtos, números de destaque e botões são centralizados. Nos documentos, as duas escolhas seguem chamadas assim:
-  - **"Rancho no mercadão":** mais longe e mais barato; abre as perguntas da seção B. A ida custa transporte e energia: com carro, uns 15 km de combustível (R$ 9,00) e 10 de energia; sem carro, a ida é de ônibus e a **volta é com o frete do mercado** (seção L).
-  - **"Ir comprando no mercadinho":** perto, sem tela e sem planejar. É automático: o núcleo compra semana a semana o que falta, **25% mais caro**, com pouca verdura e muito pronto.
-- Quem vai comprando no mercadinho vê um **aviso leve no resumo** da semana e no balanço ("Gasto a mais no mercadinho: R$ 308"), nunca uma bronca; quando é zero, o resumo diz isso também.
+- No começo do mês, um cartão com dois botões grandes. Na tela, eles se chamam **"Mercadão"** ("Mais longe e mais barato. Você faz uma lista e vai uma vez.", com as etiquetas "Mais barato", "Gasta energia" e "Feira toda semana"; o custo da ida já entra no "Mais barato") e **"Mercadinho da esquina"** ("Perto e sem planejar. Você compra quando faltar.", com "Mais caro", "Pouca verdura" e "Não gasta energia"). Os chips ficam um por linha nos dois cartões. Cada etiqueta fala de um indicador só e leva o ícone dele, verde quando é bom e vermelho quando é ruim. Dentro dos cartões, o texto fica alinhado à esquerda; só selos curtos, números de destaque e botões são centralizados. Os nomes de tela são esses dois em todo lugar (documentos, roadmaps e código); "rancho" fica só como o nome da compra grande feita no Mercadão:
+  - **"Mercadão":** mais longe e mais barato; abre as perguntas da seção B. A ida custa transporte e energia: com carro, uns 15 km de combustível (R$ 9,00) e 10 de energia; sem carro, a ida é de ônibus e a **volta é com o frete do mercado** (seção L).
+  - **"Mercadinho da esquina":** perto, sem tela e sem planejar. É automático: o núcleo compra semana a semana o que falta, **25% mais caro**, com pouca verdura e muito pronto.
+- Quem compra no Mercadinho da esquina vê um **aviso leve no resumo** da semana e no balanço ("Gasto a mais no mercadinho: R$ 308"), nunca uma bronca; quando é zero, o resumo diz isso também.
 - O mercadinho nunca é uma ação por item. Uma semana do rancho deixada sem comida também vai para o mercadinho, com o motivo no resumo.
 - Os preços saem do catálogo do conteúdo, iguais em todas as dificuldades.
 
-**Consequências.** As estrelas da compra em cartões saem. O preço por quilo fica só na oferta do mês. O acréscimo de 25%, o transporte da ida e o frete são números do conteúdo, com origem. A conta do rascunho (cinco planos, acréscimos de 20%, 25% e 30%) não achou plano dominante; com 25%, o mercadinho custa uns R$ 308 a mais que o rancho de prato simples e poupa uns 30 de energia no mês.
+**Consequências.** As estrelas da compra em cartões saem. O preço por quilo fica só na oferta do mês. O acréscimo de 25%, o transporte da ida e o frete são números do conteúdo, com origem. A conta do rascunho (cinco planos, acréscimos de 20%, 25% e 30%) não achou plano dominante. Com 25%, o mercadinho custa R$ 308 a mais no mês que o rancho de prato simples: a semana do mercadinho é metade prato simples e metade comida prática, (R$ 259,00 + R$ 282,20) ÷ 2 = R$ 270,60, que com 25% a mais vira R$ 338,25, e 4 × R$ 338,25 = R$ 1.353,00; o rancho é 4 × R$ 259,00 = R$ 1.036,00 mais R$ 9,00 de combustível = R$ 1.045,00; a diferença é R$ 1.353,00 − R$ 1.045,00 = R$ 308,00. Em troca, o mercadinho poupa uns 30 de energia no mês.
 
 ## B. O rancho: uma pergunta por semana
 
 **Decisão.**
 - Depois da oferta do mês (seção D), uma pergunta por vez: **"Semana 1: o que a família vai comer?"**, depois a semana 2, a 3 e a 4. Quatro perguntas e acabou; sem tela de fim, com uma linha de retorno por toque.
-- Cada pergunta tem três botões grandes, cada um com o nome, o preço da semana, os **corações de saúde** e os **raiozinhos do cansaço de cozinhar**:
+- Cada pergunta tem três botões grandes, cada um com o nome, o preço da semana, os **corações de saúde** e os **raiozinhos da energia para cozinhar**:
 
-| Botão | O que é | Preço da semana (rascunho) | Saúde | Cansaço de cozinhar |
+| Botão | O que é | Preço da semana (rascunho) | Saúde | Energia para cozinhar |
 |---|---|---|---|---|
 | **Prato simples** | Arroz, feijão e ovo (com um pouco de frango ou carne, leite, pão, batata e cebola) | R$ 259 | ♥♥ | ⚡⚡ |
 | **Prato colorido** | O prato simples com salada e fruta, da feira da semana | R$ 313 | ♥♥♥ | ⚡⚡⚡ |
@@ -58,9 +58,9 @@ As regras do dinheiro (juros do cartão, teto de encargos, reserva e o rendiment
 
 **Decisão.**
 - A comida custa **só dinheiro na hora**. A saúde, a energia e o bem-estar vêm do **consumo nas semanas**, no começo de cada uma.
-- Proposta de partida para o núcleo (os números finais saem dos robôs): energia de cozinhar por semana, prato simples 10, prato colorido 15, comida prática 0 e mercadinho 5; saúde por semana, colorido +2, simples +1, mercadinho 0 e prática −1; comida prática dá +1 de bem-estar na semana (a criança gosta), com retorno decrescente.
+- Proposta de partida para o núcleo, alinhada à prancha da semana 3 (os números finais saem dos robôs): saúde por semana, prato colorido +1 (fruta e verdura), prato simples 0, Mercadinho da esquina −1 e comida prática −2, aplicada na semana seguinte ("Comida prática na semana passada: Saúde −2"); energia para cozinhar por semana, prato simples 10, prato colorido 10 mais 5 da ida à feira ("Ida à feira: Energia −5"), comida prática 0 e mercadinho 5; comida prática dá +1 de bem-estar na semana (a criança gosta), com retorno decrescente.
 - **Saúde baixa dá menos energia no mês seguinte** (a regra da energia pela saúde, que já existe). É esse laço que segura a comida prática: um mês só não mostra a conta, por isso os robôs jogam pelo menos seis meses.
-- **O resumo da semana** se chama "O que mudou nesta semana": uma linha por efeito, com o ícone do indicador, a causa curta e a variação alinhada à direita, em verde ou vermelho. Só aparece o que teve efeito; o mercadinho entra só quando houve gasto nele. Na cena, os rótulos ficam embaixo de cada objeto, e a barra mostra a meta como "R$ X de R$ meta".
+- **O resumo da semana** se chama "O que mudou nesta semana": uma linha por efeito, com o ícone do indicador, a causa curta e a variação alinhada à direita, em verde ou vermelho. Só aparece o que teve efeito; o mercadinho entra só quando houve gasto nele ("Faltou café, comprado no mercadinho: −R$ 12"). Na cena, os rótulos ficam embaixo de cada objeto, e a barra mostra a meta como "R$ X de R$ meta".
 - Sem dinheiro para o mercadinho, o que faltou fica de fora e o bem-estar cai; nada de cartão escondido.
 
 **Consequências.** Com os campos novos do contrato (seção O), o núcleo aplica a saúde semana a semana e deixa de usar a `variacaoSaude` da partida e a regra da cesta abaixo de 70%, para a comida não pesar duas vezes.
@@ -69,7 +69,7 @@ As regras do dinheiro (juros do cartão, teto de encargos, reserva e o rendiment
 
 **Decisão.**
 - O painel fica com **Dinheiro, Saúde, Energia e Bem-estar**. A reserva entra no dinheiro como um **cofrinho** pequeno, com o valor guardado embaixo do saldo ("R$ 1.405" e, menor, "cofrinho R$ 300"). As regras da reserva não mudam. O leitor de tela lê "Dinheiro: R$ 1.405; no cofrinho, R$ 300".
-- A meta da vez fica na barra, com o progresso e a próxima melhoria: "Meta: guardar R$ 100 · R$ 0 de R$ 100" e, embaixo, "Depois: vasinhos de temperos na janela (R$ 180)".
+- **A meta como régua:** a meta da vez é o próprio item a comprar. Embaixo dos indicadores, um pouco afastada deles, fica uma barra fina (13 px), sem número dentro; embaixo dela, uma linha com "Meta ·", o ícone e o nome do item à esquerda e "R$ X de R$ preço" à direita. O valor guardado é o cofrinho. O chip do dinheiro tem largura fixa, para os indicadores não se mexerem quando o saldo muda. Os nomes de meta são curtos e cabem numa linha ("Vasinhos de temperos"). Esta régua substitui a barra das outras pranchas ("Meta: guardar R$ 100 · R$ 0 de R$ 100" e a linha "Depois:").
 - Por enquanto, **só a dificuldade normal** é jogável. Tranquila e apertada ficam no código e nos testes, marcadas como "em desenvolvimento", e aparecem assim na tela inicial, sem toque. Voltam quando tiverem roteiro e balanço próprios.
 
 ## G. Roteiro fixo do ano 1
@@ -79,9 +79,9 @@ As regras do dinheiro (juros do cartão, teto de encargos, reserva e o rendiment
 **Decisão.**
 - As **48 semanas** do ano 1 seguem um roteiro fixo e linear, sem sorteio por enquanto: eventos, tarefa da semana, meta da vez, melhoria sugerida e a oferta do mês.
 - Um evento pode ter condição, escrita no roteiro (a geladeira só quebra se o barulho foi ignorado; a renegociação só aparece para quem está há 2 meses no rotativo).
-- No máximo um urgente por semana e, em regra, um por mês: 8 no ano, nenhum nos meses 1, 2, 3, 5 e 11; 7 semanas totalmente calmas.
+- No máximo um urgente por semana: 8 no ano (conferido no roteiro anexo), nenhum nos meses 1, 2, 3, 5 e 11; 7 semanas totalmente calmas.
 - A semana 1 de todo mês é a das compras.
-- **Oferta relâmpago na rede social**, evento novo, com duas versões: a **ruim** (mês 3), uma fritadeira em doze vezes de R$ 39,90, "só hoje" (R$ 478,80, quando outra loja vende por R$ 299); e a **boa** (mês 8), o item da meta mais barato (o tanquinho por R$ 480, só para quem ainda não tem). A mesma mecânica aparece contra e a favor do jogador.
+- **Promoção relâmpago na rede social**, que reaproveita o evento `promocao_relampago` do catálogo, com duas versões novas: a **ruim** (mês 3), uma fritadeira em doze vezes de R$ 39,90, "só hoje" (R$ 478,80, quando outra loja vende por R$ 299); e a **boa** (mês 8), o item da meta mais barato (o tanquinho por R$ 480, só para quem ainda não tem). A mesma mecânica aparece contra e a favor do jogador.
 - Outros eventos novos do roteiro: conta de luz alta, elogio da vizinha (recompensa da cerca), terreno à venda, promoção no trabalho, 13º salário em duas parcelas, ceia de fim de ano, renegociação da dívida, passeio no parque e ajuda da família. Os do catálogo que o roteiro usa: xepa da feira, geladeira com barulho e geladeira que quebrou, aniversário da criança, curso técnico, hora extra, visita da tia, grama dos vizinhos, colchão em promoção, gripe forte, remédio da criança, pneu furado, reunião da escola, dor de dente, cano estourado, leve três pague dois, goteira e carro quebrado.
 - Do ano 2 em diante, volta o saco sorteado da decisão 003, com o catálogo inteiro.
 
@@ -90,12 +90,13 @@ As regras do dinheiro (juros do cartão, teto de encargos, reserva e o rendiment
 ## H. Melhorias por peça ou por conjunto
 
 **Decisão.**
-- Cada balão de melhoria tem **no máximo dois botões**: **"Melhorar este"** e **"Melhorar o conjunto"**. Nunca uma lista de peças.
+- Cada balão de melhoria tem **no máximo dois botões**: **"Melhorar este"** e **"Melhorar o conjunto"**. O que é proibido é um botão por peça no balão; a tela do conjunto pode listar as peças que ele melhora, até quatro linhas.
 - "Melhorar o conjunto" só aparece com **duas ou mais peças atrasadas**, leva todas ao mesmo nível seguinte e **cobra só o que falta**. Se não cabe no dinheiro mais o cofrinho, o botão fica desligado com o valor que falta.
 - **Desconto de 5% só em obra** feita por uma equipe numa visita: casa por fora, cerca toda, paredes e piso. Loja (cozinha, sala) não tem desconto; completar um **conjunto de loja** dá uma conquista visual ("Cozinha completa", "Sala completa") e **+2 de bem-estar uma vez**.
-- **Grupo fechado** (só "Melhorar o banheiro", "Melhorar as janelas"): banheiro (vaso, pia, suportes, lixeira e a porta do banheiro; n2 com box simples, n3 com box de vidro), as três janelas e o caminho.
-- **Só individual:** eletrodomésticos e móveis (geladeira, fogão, cama, mesa, sofá, TV, tanquinho, cortador), temperos na janela, porta da entrada e terreno.
-- **Os dois:** casa por fora (pintura da fachada e telhado), cerca (só a frente, 8 m, ou toda, 48 m), cozinha (armário e pia, fogão e geladeira), sala (sofá e TV) e paredes e piso (pintura de dentro e piso).
+- Três categorias, sem sobreposição:
+  - **Só conjunto** (o balão tem só "Melhorar o conjunto"): banheiro (vaso, pia, suportes, lixeira e a porta do banheiro; n2 com box simples, n3 com box de vidro), as três janelas e o caminho.
+  - **Peça com conjunto** (os dois botões): geladeira, fogão e armário e pia, na cozinha; sofá e TV, na sala; a cerca (só a frente, 8 m, ou toda, 48 m); paredes e piso (pintura de dentro e piso); pintura da fachada e telhado, na casa por fora.
+  - **Só individual** (só "Melhorar este"): o que não pertence a nenhum conjunto: cama, mesa, tanquinho, cortador, temperos na janela, porta da entrada e terreno.
 - Bens novos ou divididos em `bens.json`: `fachada`, `telhado`, `cerca_da_frente`, `porta_da_entrada`, `temperos_na_janela`, `paredes` e `piso`; `portas` sai (a da entrada vira bem próprio, a do banheiro vai para o conjunto dele); cada bem ganha `conjunto` e um `efeito` por nível, e o topo do arquivo ganha a lista `conjuntos` com o tipo e o desconto.
 
 ## I. Casa nível 2: pintura e telhado
@@ -104,7 +105,7 @@ As regras do dinheiro (juros do cartão, teto de encargos, reserva e o rendiment
 
 ## J. Terreno 2 por acordo com o vizinho
 
-**Decisão.** A plaquinha "À venda" do lote do lado aparece no mês 9, com uma barra do que falta. O terreno 2 é comprado por **acordo com o vizinho, sem juros e fora do cartão**: **entrada de R$ 4.000 e 18 parcelas de R$ 778**. No balanço do ano 1, o jogador cuidadoso compra o **terreno no mês 15**, dentro da janela de 12 a 18 meses da curva da decisão 003; à vista (R$ 18.000), ele não chegava até o mês 18.
+**Decisão.** A plaquinha "À venda" do lote do lado aparece no mês 9, com uma barra do que falta. O terreno 2 é comprado por **acordo com o vizinho, sem juros e fora do cartão**: **entrada de R$ 4.500 e 18 parcelas de R$ 750**, R$ 18.000 no total, o mesmo preço à vista. No [balanço do ano 1](004_anexos/balanco_ano1.md), o jogador cuidadoso compra o **terreno no mês 16**, dentro da janela de 12 a 18 meses da curva da decisão 003; à vista (R$ 18.000), ele não chegava até o mês 18.
 
 ## K. Cansaço, dívida e renda
 
@@ -114,7 +115,7 @@ As regras do dinheiro (juros do cartão, teto de encargos, reserva e o rendiment
 
 ## L. Rancho sem carro
 
-**Decisão.** Sem carro (o carro quebrado e deixado parado, ou a apertada quando voltar), a ida ao mercadão é de ônibus e a **volta do rancho é com o frete do mercado**, cobrado junto da compra. O valor do frete é do conteúdo, com origem. Ir comprando no mercadinho não tem ida nem frete.
+**Decisão.** Sem carro (o carro quebrado e deixado parado, ou a apertada quando voltar), a ida ao Mercadão é de ônibus e a **volta do rancho é com o frete do mercado**, cobrado junto da compra. O valor do frete é do conteúdo, com origem. O Mercadinho da esquina não tem ida nem frete.
 
 ## M. Família de referência
 
@@ -122,9 +123,9 @@ As regras do dinheiro (juros do cartão, teto de encargos, reserva e o rendiment
 
 ## N. Melhoria visível cedo
 
-**Contexto.** No balanço do ano 1, o jogador médio passou 9 meses (do mês 1 ao 10) sem nada visível na casa.
+**Contexto.** No balanço do ano 1, o robô médio passou nove meses (do mês 1 ao 10) sem nada visível na casa, e o cuidadoso passou quatro (do mês 12 ao 16, à espera do terreno).
 
-**Decisão.** O jogador médio **não pode passar dez meses sem melhoria visível**. O roteiro precisa de coisas pequenas e baratas no começo (temperos na janela, a frente da cerca, a pintura de dentro, o fogão), e a meta da vez aponta uma melhoria barata quando o jogador passa 3 meses sem nenhuma. O ajuste fica no conteúdo, e o robô médio confere.
+**Decisão.** **Nenhum jogador fica mais de três meses sem uma melhoria visível.** O roteiro precisa de coisas pequenas e baratas no começo (temperos na janela, a frente da cerca, a pintura de dentro, o fogão), e a meta da vez aponta uma melhoria barata quando o jogador passa 3 meses sem nenhuma. O ajuste fica no conteúdo, e o robô médio confere.
 
 ## O. Contrato
 
@@ -134,45 +135,46 @@ As regras do dinheiro (juros do cartão, teto de encargos, reserva e o rendiment
 
 | Na decisão 003 | Agora |
 |---|---|
-| A compra grande é uma por mês, custa só dinheiro, e um lembrete leve aparece na semana 3 se não foi feita (A) | No começo do mês, rancho ou mercadinho; a comida custa só dinheiro na hora, e os efeitos vêm do consumo nas semanas. O lembrete sai: sem rancho, a família já está no mercadinho, e o resumo diz quanto custou |
-| "Cozinhar em casa" é uma tarefa barata (A) | Cozinhar é automático nas semanas de prato simples ou colorido, com o cansaço de cozinhar; "cozinhar junto" fica como tarefa opcional, com bem-estar |
+| A compra grande é uma por mês, custa só dinheiro, sem energia, e um lembrete leve aparece na semana 3 se não foi feita (A) | No começo do mês, Mercadão ou Mercadinho da esquina; a ida ao Mercadão custa energia (e combustível ou passagem); a comida custa só dinheiro na hora, e os efeitos vêm do consumo nas semanas. O lembrete sai: sem rancho, a família já está no mercadinho, e o resumo diz quanto custou |
+| "Cozinhar em casa" é uma tarefa barata (A) | Cozinhar é automático nas semanas de prato simples ou colorido, com a energia para cozinhar; "cozinhar junto" fica como tarefa opcional, com bem-estar |
 | Barra com cinco medidores (dinheiro, saúde, energia, bem-estar e reserva) | Quatro, com o cofrinho dentro do dinheiro |
 | Eventos sorteados por saco desde a semana 1, com a agenda roteirizada só no mês 1 (D) | Ano 1 inteiro roteirizado e linear; o saco volta no ano 2 |
 | Três dificuldades jogáveis, com a casa inicial de cada uma (E) | Só a normal por enquanto; tranquila e apertada ficam no código como "em desenvolvimento" |
-| "Melhorar todos" num grupo (E) | "Melhorar este" e "Melhorar o conjunto", com grupos fechados, individuais e os dois, e desconto de 5% só em obra |
+| "Melhorar todos" num grupo (E) | "Melhorar este" e "Melhorar o conjunto", em três categorias (só conjunto, peça com conjunto e só individual), e desconto de 5% só em obra |
 | Casa nível 2 por R$ 20.000 (telhado, fachada, calhas e elétrica) | Casa nível 2 automática com a pintura da fachada e o telhado no nível 2; a elétrica vai para o nível 3 |
 | `portas` com duas portas; `paredes_e_piso` num bem só | Porta da entrada individual e a do banheiro no conjunto dele; pintura de dentro e piso separados |
-| Terreno 2 comprado pelo preço de `bens.json` | Acordo com o vizinho: entrada de R$ 4.000 e 18 parcelas de R$ 778, sem juros |
-| Cansaço de −1 de bem-estar a cada 10 de energia ou fração | Arredondado para baixo |
+| Terreno 2 comprado pelo preço de `bens.json` | Acordo com o vizinho: entrada de R$ 4.500 e 18 parcelas de R$ 750 (R$ 18.000), sem juros |
+| Cansaço de −1 de bem-estar a cada 10 de energia ou fração (regra do conteúdo 4, `energiaDaSemana`; a 003 não fixava o arredondamento) | Arredondado para baixo |
 | Válvulas da dívida sem números (C) | Renegociação em 24 parcelas a 3% e promoção de +15% no ano 1 |
-| Curva: primeira melhoria nos meses 1 ou 2, algo visível a cada 2 ou 3 meses, terreno 2 nos meses 12 a 18 (B) | Mantida; o balanço do ano 1 confirma para o cuidadoso (meses 1, 3, 6, 9, 10, 11 e 12, terreno no 15) e acrescenta que o médio não passa dez meses sem melhoria visível |
+| Curva: primeira melhoria nos meses 1 ou 2, algo visível a cada 2 ou 3 meses, terreno 2 nos meses 12 a 18 (B) | Mantida; o balanço do ano 1 confirma para o cuidadoso (meses 1, 3, 6, 9, 10, 11 e 12, terreno no 16) e acrescenta que nenhum jogador fica mais de três meses sem melhoria visível |
 
 ## Tarefas por frente
 
 **Conteúdo (etapa 5, nova):**
 1. O roteiro do ano 1 como dado (48 semanas, com as condições declarativas).
-2. Os eventos novos do roteiro em `eventos.json`, com a oferta relâmpago na rede social nas versões ruim e boa, todos com origem dos valores.
+2. Os eventos novos do roteiro em `eventos.json` e as duas versões novas de `promocao_relampago` (ruim, na rede social, e boa), todos com origem dos valores.
 3. `bens.json` com os bens novos e divididos, `conjunto`, `efeito` por nível, a lista `conjuntos` com o desconto e a casa automática.
 4. Os três pratos como listas de produtos, a cesta de referência para um adulto e uma criança, o acréscimo do mercadinho, o transporte da ida, o frete da volta e o catálogo de ofertas.
 5. O acordo do terreno, a renegociação e a promoção, com origem.
-6. Itens pequenos e baratos no começo do roteiro, para o médio não passar dez meses sem melhoria visível.
+6. Itens pequenos e baratos no roteiro, para nenhum jogador ficar mais de três meses sem melhoria visível.
 
 **Núcleo (etapas 6 e 7):**
 1. Leitor do roteiro: a semana pede os eventos ao roteiro no ano 1 e ao saco depois.
-2. A escolha do mês, a despensa semanal, o mercadinho automático, o desperdício só da oferta em excesso e a troca da regra da cesta pela saúde por semana.
+2. A escolha do mês (Mercadão ou Mercadinho da esquina), a despensa semanal, o mercadinho automático, o desperdício só da oferta em excesso e a troca da regra da cesta pela saúde por semana.
 3. A compra de conjunto (cobra o que falta, desconto em obra, conquista e bem-estar uma vez) e a casa que sobe sozinha.
 4. O plano sem juros fora do cartão (acordo do terreno), a renegociação e a promoção.
-5. O cansaço arredondado para baixo e o teto de conforto.
+5. O cansaço arredondado para baixo e o teto de conforto (o bem-estar que os bens de conforto dão no mês soma no máximo +4).
 6. Os robôs cuidadoso, médio e impulsivo, com os marcos do balanço do ano 1 como teste.
 
 **Mundo e interface (etapa 2a):**
-1. A barra com quatro indicadores e o cofrinho no dinheiro.
-2. O balão de melhoria com dois botões e a lista curta de peças.
+1. A barra com quatro indicadores, o cofrinho no dinheiro, o chip do dinheiro de largura fixa e a meta como régua (seção F).
+2. O balão de melhoria com no máximo dois botões e a tela do conjunto com até quatro linhas de peças.
 3. A tela inicial com tranquila e apertada "em desenvolvimento".
-4. A plaquinha "À venda" do lote do lado com a barra do que falta (com o núcleo 7).
+4. A plaquinha "À venda" do lote do lado com o que falta (com o núcleo 7).
+5. O resumo "O que mudou nesta semana", com a cena da geladeira e do armário e os rótulos embaixo de cada objeto (seção E; o conteúdo do resumo chega com o núcleo 6).
 
 **Compras em cartões (etapas 2 e 3):**
-1. O cartão do começo do mês (rancho ou mercadinho).
+1. O cartão do começo do mês (Mercadão ou Mercadinho da esquina), que entra no Marco 2, com o núcleo 6.
 2. O cartão da oferta, com "Levar" e "Deixar".
 3. As quatro perguntas, uma por vez.
 4. O resultado com os campos opcionais do contrato e a ligação ao núcleo.
@@ -181,15 +183,21 @@ As regras do dinheiro (juros do cartão, teto de encargos, reserva e o rendiment
 
 ## Ordem
 
-1. **Conteúdo 5 e mundo 2a, em paralelo:** os dados da decisão e a fatia mínima do Marco 1 (partida, barra de quatro, balão de dois botões, só a normal). O mundo 2a lê os dados de exemplo até o conteúdo 5 chegar.
-2. **Compras em cartões 2 e 3:** a tela mais usada do mês; fecha o Marco 1. No Marco 1, a compra pesa como hoje (gasto e cobertura); a despensa semanal entra no núcleo 6.
-3. **Núcleo 6:** bens em níveis com conjuntos e a casa automática, a despensa semanal com o mercadinho e o leitor do roteiro do ano 1.
+**Marco 1** (confirmado pelo autor): o rancho no Mercadão é a única forma de comprar, sem o cartão de escolha; o roteiro fixo dá a meta, a tarefa e a oferta de cada semana; a compra pesa como hoje (gasto e cobertura da cesta). Os eventos em balão e os efeitos da comida na saúde e na energia ficam para o Marco 2.
+
+1. **Conteúdo 5 e mundo 2a, em paralelo:** os dados da decisão e a fatia mínima do Marco 1 (partida, barra de quatro com a meta como régua, balão de dois botões, só a normal). O mundo 2a lê os dados de exemplo até o conteúdo 5 chegar.
+2. **Compras em cartões 2 e 3:** a oferta e as quatro perguntas do rancho no Mercadão; fecha o Marco 1.
+3. **Núcleo 6:** bens em níveis com conjuntos e a casa automática, e, juntos, a escolha entre Mercadão e Mercadinho da esquina, o mercadinho automático e a despensa semanal; o leitor do roteiro do ano 1. O cartão de escolha das compras entra junto.
 4. **Núcleo 7:** o acordo do terreno, a renegociação, a promoção, o cansaço e os robôs como testes do balanço, rodado de novo no fim.
 5. **Mundo 2b e 3:** os eventos do roteiro em balões, o menu, as metas e o tutorial.
 
+## Anexos
+
+Em [`004_anexos/`](004_anexos/): o [roteiro do ano 1](004_anexos/roteiro_ano1.md) com a [tabela das 48 semanas](004_anexos/roteiro_ano1.csv), o [balanço do ano 1](004_anexos/balanco_ano1.md) com os três robôs e a [proposta das melhorias](004_anexos/melhorias.md). Onde um anexo diverge desta página, vale a página.
+
 ## Referências visuais
 
-As pranchas aprovadas (a escolha do mês, a pergunta da semana, a oferta, o balão de melhoria e as pranchas dos modelos) ficam em [`docs/referencias/`](../referencias/README.md). Nelas, os pratos ainda aparecem com os nomes do rascunho; valem os nomes da seção B.
+As pranchas aprovadas (a escolha do mês, a pergunta da semana, a oferta, o resumo da semana 3, o balão de melhoria, a meta como régua e as pranchas dos modelos) ficam em [`docs/referencias/`](../referencias/README.md). Nelas, valem os nomes desta página: os pratos da seção B e os botões "Melhorar este" e "Melhorar o conjunto"; a barra de todas segue a meta como régua (seção F).
 
 ## O que continua valendo
 

@@ -1,0 +1,49 @@
+mes,semana,eventos,tipos,novo,condicao,tarefa,meta_da_vez,melhoria_sugerida,compras_do_mes
+1,1,(calma),,,,Compras do mês (rancho ou mercadinho),Fechar o mês no azul e guardar R$ 100,Temperos na janela,"Escolha do mês (tutorial); oferta boa: feijao_fardo"
+1,2,(calma),,,,Cortar a grama de casa,Fechar o mês no azul e guardar R$ 100,Temperos na janela,
+1,3,xepa_da_feira,oportunidade,catálogo,,Cozinhar junto,Fechar o mês no azul e guardar R$ 100,Temperos na janela,
+1,4,(calma),,,,Arrumar a casa,Fechar o mês no azul e guardar R$ 100,Temperos na janela,
+2,1,(calma),,,,Compras do mês (rancho ou mercadinho),Cortador de grama (abre a grama dos vizinhos),Cortador de grama,Oferta ruim: pizza_l3p2
+2,2,geladeira_barulho,leve,catálogo,,Cortar a grama de casa,Cortador de grama (abre a grama dos vizinhos),Cortador de grama,
+2,3,aniversario_crianca,leve,catálogo,,Cozinhar junto,Cortador de grama (abre a grama dos vizinhos),Cortador de grama,
+2,4,(calma),,,,Arrumar a casa,Cortador de grama (abre a grama dos vizinhos),Cortador de grama,
+3,1,curso_tecnico,oportunidade,catálogo,,Compras do mês (rancho ou mercadinho),Cerca da frente nova,Cerca da frente,Sem oferta
+3,2,hora_extra,oportunidade,catálogo,válvula: só no rotativo ou com a dívida renegociada,Cortar a grama de casa,Cerca da frente nova,Cerca da frente,
+3,3,promocao_relampago (ruim),oportunidade,catálogo (versão nova),,Cozinhar junto,Cerca da frente nova,Cerca da frente,
+3,4,passeio_no_parque + hora_extra,oportunidade + oportunidade,novo + catálogo,válvula: só no rotativo ou com a dívida renegociada,Arrumar a casa,Cerca da frente nova,Cerca da frente,
+4,1,elogio_da_vizinha,neutro,novo,só no mês seguinte à cerca da frente nova,Compras do mês (rancho ou mercadinho),Mesa com 4 cadeiras,Mesa com 4 cadeiras,Oferta boa: arroz_20
+4,2,geladeira_quebrou + hora_extra,urgente + oportunidade,catálogo + catálogo,só se o barulho da geladeira foi ignorado | válvula: só no rotativo ou com a dívida renegociada,Cortar a grama de casa,Mesa com 4 cadeiras,Mesa com 4 cadeiras,
+4,3,grama_dos_vizinhos,oportunidade,catálogo,só com cortador,Cozinhar junto,Mesa com 4 cadeiras,Mesa com 4 cadeiras,
+4,4,visita_da_tia + hora_extra,oportunidade + oportunidade,catálogo + catálogo,válvula: só no rotativo ou com a dívida renegociada,Arrumar a casa,Mesa com 4 cadeiras,Mesa com 4 cadeiras,
+5,1,elogio_da_vizinha,neutro,novo,só no mês seguinte à cerca da frente nova,Compras do mês (rancho ou mercadinho),Cofrinho de R$ 300,(guardar),Oferta ruim: tomate_3kg
+5,2,conta_de_luz_alta,leve,novo,,Cortar a grama de casa,Cofrinho de R$ 300,(guardar),
+5,3,grama_dos_vizinhos,oportunidade,catálogo,só com cortador,Cozinhar junto,Cofrinho de R$ 300,(guardar),
+5,4,hora_extra + passeio_no_parque,oportunidade + oportunidade,catálogo + novo,,Arrumar a casa,Cofrinho de R$ 300,(guardar),
+6,1,colchao_em_promocao,oportunidade,catálogo,só com a cama velha,Compras do mês (rancho ou mercadinho),Colchão novo,Colchão novo,Sem oferta
+6,2,gripe_forte + hora_extra,urgente + oportunidade,catálogo + catálogo,válvula: só no rotativo ou com a dívida renegociada,Cortar a grama de casa,Colchão novo,Colchão novo,
+6,3,grama_dos_vizinhos,oportunidade,catálogo,só com cortador,Cozinhar junto,Colchão novo,Colchão novo,
+6,4,remedio_crianca + hora_extra,urgente + oportunidade,catálogo + catálogo,válvula: só no rotativo ou com a dívida renegociada,Arrumar a casa,Colchão novo,Colchão novo,
+7,1,renegociar_divida,neutro,novo,válvula: 2 meses de rotativo e dívida acima de R$ 2.000,Compras do mês (rancho ou mercadinho),Caminho de cimento,Caminho de cimento,Oferta ruim: arroz_familia
+7,2,pneu_furado + hora_extra,urgente + oportunidade,catálogo + catálogo,válvula: só no rotativo ou com a dívida renegociada,Cortar a grama de casa,Caminho de cimento,Caminho de cimento,
+7,3,grama_dos_vizinhos,oportunidade,catálogo,só com cortador,Cozinhar junto,Caminho de cimento,Caminho de cimento,
+7,4,reuniao_escola + hora_extra,leve + oportunidade,catálogo + catálogo,válvula: só no rotativo ou com a dívida renegociada,Arrumar a casa,Caminho de cimento,Caminho de cimento,
+8,1,promocao_relampago (boa) + passeio_no_parque,oportunidade + oportunidade,catálogo (versão nova) + novo,só se o tanquinho (a meta) ainda falta,Compras do mês (rancho ou mercadinho),Tanquinho,Tanquinho,Sem oferta
+8,2,dor_de_dente + hora_extra,urgente + oportunidade,catálogo + catálogo,válvula: só no rotativo ou com a dívida renegociada,Cortar a grama de casa,Tanquinho,Tanquinho,
+8,3,grama_dos_vizinhos,oportunidade,catálogo,só com cortador,Lavar a roupa,Tanquinho,Tanquinho,
+8,4,ajuda_da_familia + hora_extra,neutro + oportunidade,novo + catálogo,válvula: só com 2 meses de rotativo | válvula: só no rotativo ou com a dívida renegociada,Arrumar a casa,Tanquinho,Tanquinho,
+9,1,terreno_a_venda,neutro,novo,,Compras do mês (rancho ou mercadinho),Entrada do terreno (R$ 4.500),Terreno 2 (expansão),Oferta ruim: cafe_de_por
+9,2,cano_estourou + hora_extra,urgente + oportunidade,catálogo + catálogo,válvula: só no rotativo ou com a dívida renegociada,Cortar a grama de casa,Entrada do terreno (R$ 4.500),Terreno 2 (expansão),
+9,3,grama_dos_vizinhos,oportunidade,catálogo,só com cortador,Cozinhar junto,Entrada do terreno (R$ 4.500),Terreno 2 (expansão),
+9,4,promocao_no_trabalho + hora_extra,neutro + oportunidade,novo + catálogo,só para quem fez o curso técnico | válvula: só no rotativo ou com a dívida renegociada,Arrumar a casa,Entrada do terreno (R$ 4.500),Terreno 2 (expansão),
+10,1,(calma),,,,Compras do mês (rancho ou mercadinho),Entrada do terreno (R$ 4.500),Terreno 2 (expansão),Oferta boa: feijao_fardo
+10,2,geladeira_quebrou + hora_extra,urgente + oportunidade,catálogo + catálogo,só se a geladeira velha ainda não quebrou | válvula: só no rotativo ou com a dívida renegociada,Cortar a grama de casa,Entrada do terreno (R$ 4.500),Terreno 2 (expansão),
+10,3,grama_dos_vizinhos,oportunidade,catálogo,só com cortador,Cozinhar junto,Entrada do terreno (R$ 4.500),Terreno 2 (expansão),
+10,4,passeio_no_parque + hora_extra,oportunidade + oportunidade,novo + catálogo,válvula: só no rotativo ou com a dívida renegociada,Arrumar a casa,Entrada do terreno (R$ 4.500),Terreno 2 (expansão),
+11,1,leve_tres_pague_dois,oportunidade,catálogo,,Compras do mês (rancho ou mercadinho),Entrada do terreno (R$ 4.500),Terreno 2 (expansão),Sem oferta
+11,2,goteira + hora_extra,leve + oportunidade,catálogo + catálogo,válvula: só no rotativo ou com a dívida renegociada,Cortar a grama de casa,Entrada do terreno (R$ 4.500),Terreno 2 (expansão),
+11,3,grama_dos_vizinhos,oportunidade,catálogo,só com cortador,Cozinhar junto,Entrada do terreno (R$ 4.500),Terreno 2 (expansão),
+11,4,decimo_terceiro + hora_extra,neutro + oportunidade,novo + catálogo,válvula: só no rotativo ou com a dívida renegociada,Arrumar a casa,Entrada do terreno (R$ 4.500),Terreno 2 (expansão),
+12,1,(calma),,,,Compras do mês (rancho ou mercadinho),Entrada do terreno ou pintura da fachada,Terreno 2 (expansão),Oferta ruim: pizza_l3p2
+12,2,carro_quebrou + hora_extra,urgente + oportunidade,catálogo + catálogo,válvula: só no rotativo ou com a dívida renegociada,Cortar a grama de casa,Entrada do terreno ou pintura da fachada,Terreno 2 (expansão),
+12,3,decimo_terceiro + grama_dos_vizinhos,neutro + oportunidade,novo + catálogo,só com cortador,Cozinhar junto,Entrada do terreno ou pintura da fachada,Terreno 2 (expansão),
+12,4,ceia_de_fim_de_ano + hora_extra,oportunidade + oportunidade,novo + catálogo,válvula: só no rotativo ou com a dívida renegociada,Arrumar a casa,Entrada do terreno ou pintura da fachada,Terreno 2 (expansão),
