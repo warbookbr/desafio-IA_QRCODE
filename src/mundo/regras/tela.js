@@ -167,3 +167,10 @@ export function escolherNoBalao(estado, objetoId, indice) {
 
 export const limparAviso = (estado) => (estado.aviso ? mudar(estado, { aviso: null }) : estado);
 export const recomecar = () => criarEstadoInicial();
+
+/** Nome do objeto para a lista acessível (3D e planta): com o nível, nos melhoráveis ("Cerca, nível 2 de 3"). */
+export function rotuloDoObjeto(estado, id) {
+  const objeto = objetoPorId(id);
+  const oferta = ofertaDeMelhoria(estado, id);
+  return oferta ? `${objeto.nome}, nível ${oferta.nivel} de 3` : objeto.nome;
+}

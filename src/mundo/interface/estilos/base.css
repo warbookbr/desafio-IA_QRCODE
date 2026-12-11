@@ -78,7 +78,7 @@ html.tela-mundo #jogo canvas { cursor: grab; touch-action: none; }
   transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
 }
 .botao:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
-.botao:disabled { cursor: not-allowed; opacity: 0.62; }
+.botao:disabled { cursor: not-allowed; }
 .botao-primario {
   background: var(--cor-primario);
   color: var(--cor-sobre-primario);
@@ -95,6 +95,15 @@ html.tela-mundo #jogo canvas { cursor: grab; touch-action: none; }
 .botao-pequeno { min-height: var(--alvo); padding: 6px 14px; }
 .botao-textos { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .botao-detalhe { font-size: var(--t-pequeno); font-weight: 700; opacity: 0.88; }
+/* Desligado ("Faltam R$ ..."): creme com texto carvão e borda tracejada, sem transparência (par texto/superficieSuave). */
+.botao.botao:disabled {
+  background: var(--cor-superficie-suave);
+  color: var(--cor-texto);
+  box-shadow: none;
+  outline: 2px dashed var(--cor-borda);
+  outline-offset: -2px;
+}
+.botao:disabled .botao-detalhe { opacity: 1; }
 
 .botao-icone {
   display: inline-grid;

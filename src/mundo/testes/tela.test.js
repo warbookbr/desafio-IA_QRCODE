@@ -134,3 +134,13 @@ describe("cartão do balanço", () => {
     expect(estado).toMatchObject({ cartao: false, mes: 2, semana: 1 });
   });
 });
+
+describe("rótulo dos objetos na lista acessível", () => {
+  it("diz o nível nos melhoráveis e só o nome nos outros", async () => {
+    const tela = await import("../regras/tela.js");
+    const estado = tela.criarEstadoInicial();
+    expect(tela.rotuloDoObjeto(estado, "geladeira")).toBe("Geladeira, nível 1 de 3");
+    expect(tela.rotuloDoObjeto(estado, "portao")).toBe("Portão");
+    expect(tela.rotuloDoObjeto(tela.melhorarEste(tela.abrirBalao(estado, "fogao"), "fogao", "fogao"), "fogao")).toBe("Fogão, nível 2 de 3");
+  });
+});

@@ -15,15 +15,27 @@ export function montarMenu(raiz, { motor, aoFechar, aoRecomecar }) {
   atualizarSom(Boolean(motor?.ligado));
   motor?.aoMudar(atualizarSom);
 
+  // Radiogroup no padrão: só a escolhida entra no Tab; as setas trocam a escolha e levam o foco.
   let escolhida = 1;
   const opcoes = DIFICULDADES.map((nome, i) =>
-    el("button", { type: "button", role: "radio", class: "segmento", "aria-checked": String(i === escolhida), texto: nome, onclick: () => escolher(i) }),
+    el("button", { type: "button", role: "radio", class: "segmento", "aria-checked": String(i === escolhida), tabindex: i === escolhida ? "0" : "-1", texto: nome, onclick: () => escolher(i) }),
   );
-  function escolher(i) {
+  function escolher(i, focar = false) {
     escolhida = i;
-    opcoes.forEach((o, j) => o.setAttribute("aria-checked", String(j === i)));
+    opcoes.forEach((o, j) => {
+      o.setAttribute("aria-checked", String(j === i));
+      o.tabIndex = j === i ? 0 : -1;
+    });
+    if (focar) opcoes[i].focus();
   }
+  const PASSOS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
   const grupoDificuldade = el("div", { class: "segmentos", role: "radiogroup", "aria-labelledby": "rotulo-dificuldade" }, opcoes);
+  grupoDificuldade.addEventListener("keydown", (evento) => {
+    const passo = PASSOS[evento.key];
+    if (!passo) return;
+    evento.preventDefault();
+    escolher((escolhida + passo + opcoes.length) % opcoes.length, true);
+  });
 
   const painel = el(
     "section",

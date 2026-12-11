@@ -6,6 +6,7 @@
 import { ENCAIXES, encaixePorId, nomeBase, daCasaParaMundo } from "../regras/encaixes.js";
 import { OBJETOS, objetoDoAlvo, objetoPorId } from "../regras/objetos.js";
 import { cor } from "../regras/paleta.js";
+import { ofertaDeMelhoria, rotuloDoObjeto } from "../regras/tela.js";
 import { el } from "./dom.js";
 
 // O lote do jogador e a calçada da frente, em metros.
@@ -67,7 +68,12 @@ export function montarPlanta(raiz, { aoAbrir }) {
     "ul",
     { class: "planta-lista" },
     OBJETOS.map((objeto) => {
-      const botao = el("button", { type: "button", class: "planta-botao", "data-objeto": objeto.id, "aria-haspopup": "dialog", onclick: () => aoAbrir(objeto.id, botao) }, el("span", { texto: objeto.nome }));
+      const botao = el(
+        "button",
+        { type: "button", class: "planta-botao", "data-objeto": objeto.id, "aria-haspopup": "dialog", onclick: () => aoAbrir(objeto.id, botao) },
+        el("span", { texto: objeto.nome }),
+        el("span", { class: "planta-nivel", "aria-hidden": "true" }),
+      );
       botoes.set(objeto.id, botao);
       return el("li", {}, botao);
     }),
@@ -122,6 +128,12 @@ export function montarPlanta(raiz, { aoAbrir }) {
     },
     atualizar(estado) {
       planta.inert = estado.urgente !== null || estado.cartao;
+      // O nível, como no 3D: no nome para o leitor de tela e escrito no botão.
+      for (const [id, botao] of botoes) {
+        botao.setAttribute("aria-label", rotuloDoObjeto(estado, id));
+        const oferta = ofertaDeMelhoria(estado, id);
+        botao.querySelector(".planta-nivel").textContent = oferta ? `nível ${oferta.nivel}` : "";
+      }
       for (const [id, botao] of botoes) botao.classList.toggle("em-foco", estado.foco === id);
       for (const [id, alvo] of areas) alvo.classList.toggle("em-foco", estado.foco === id || estado.balao?.objeto === id);
     },

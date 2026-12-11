@@ -75,7 +75,9 @@ export const semRolagem = (pagina) =>
 export const foraDaJanela = (pagina) =>
   pagina.evaluate(() => {
     const seletor = "button, a[href], [role='radio'], .medidor, .barra-tempo, .balao, [role='dialog'], [role='alertdialog']";
+    // O "!" do lembrete segue o objeto no mundo: sai da tela junto com ele.
     return [...document.querySelectorAll(seletor)]
+      .filter((e) => !e.classList.contains("marcador"))
       .filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden" && !e.closest("[hidden]"))
       .map((e) => ({ nome: e.getAttribute("aria-label") ?? e.className, r: e.getBoundingClientRect() }))
       .filter(({ r }) => r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5)
@@ -99,3 +101,17 @@ export const FALHA_NO_RENDERIZADOR = () => {
     return original.call(this, tipo, ...resto);
   };
 };
+
+/** Botões visíveis com menos de 44 x 44 px: "nome larguraxaltura". */
+export const alvosPequenos = (pagina) =>
+  pagina.evaluate(() =>
+    [...document.querySelectorAll("button, [role='radio']")]
+      .filter((b) => b.getClientRects().length > 0 && getComputedStyle(b).visibility !== "hidden" && !b.closest("[hidden]"))
+      .map((b) => ({ nome: b.getAttribute("aria-label") ?? b.textContent.trim(), r: b.getBoundingClientRect() }))
+      .filter(({ r }) => r.width < 43.5 || r.height < 43.5)
+      .map(({ nome, r }) => `${nome} ${Math.round(r.width)}x${Math.round(r.height)}`),
+  );
+
+/** Espera as animações de abrir (balão, diálogos) terminarem: medidas no meio da escala enganam. */
+export const semAnimacao = (pagina) =>
+  pagina.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.target?.classList?.contains("marcador")));

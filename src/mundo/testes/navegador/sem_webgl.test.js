@@ -1,7 +1,7 @@
 // Mundo 1, critério 9: sem WebGL, a tela vira a planta 2D com os mesmos
 // objetos tocáveis, o aviso fica visível, nada rola e nada quebra.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { abrir, foraDaJanela, SEM_WEBGL, semRolagem, subir } from "./servidor.js";
+import { abrir, alvosPequenos, foraDaJanela, SEM_WEBGL, semRolagem, subir } from "./servidor.js";
 
 let ambiente;
 
@@ -30,6 +30,7 @@ describe("mundo sem WebGL", { timeout: 90_000 }, () => {
     await expect(pagina.getByRole("button", { name: "Menu" }).isVisible()).resolves.toBe(true);
     expect(await semRolagem(pagina)).toBe(true);
     expect(await foraDaJanela(pagina)).toEqual([]);
+    expect(await alvosPequenos(pagina)).toEqual([]);
 
     // Pelo teclado: a geladeira da lista abre o balão; Esc fecha e devolve o foco.
     const geladeira = pagina.locator('.planta-botao[data-objeto="geladeira"]');
@@ -38,6 +39,7 @@ describe("mundo sem WebGL", { timeout: 90_000 }, () => {
     await expect(pagina.getByText("Geladeira velha. Gasta mais energia e estraga comida.").isVisible()).resolves.toBe(true);
     expect(await semRolagem(pagina)).toBe(true);
     expect(await foraDaJanela(pagina)).toEqual([]);
+    expect(await alvosPequenos(pagina)).toEqual([]);
     await pagina.keyboard.press("Escape");
     expect(await geladeira.evaluate((b) => b === document.activeElement)).toBe(true);
 
@@ -51,7 +53,21 @@ describe("mundo sem WebGL", { timeout: 90_000 }, () => {
     await expect(pagina.getByRole("alertdialog").isVisible()).resolves.toBe(true);
     expect(await semRolagem(pagina)).toBe(true);
     expect(await foraDaJanela(pagina)).toEqual([]);
+    expect(await alvosPequenos(pagina)).toEqual([]);
     expect(erros).toEqual([]);
+    await fechar();
+  });
+
+  it("a lista da planta diz o nível de cada objeto melhorável e muda ao melhorar", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    const cerca = pagina.locator('.planta-botao[data-objeto="cerca"]');
+    expect(await cerca.getAttribute("aria-label")).toBe("Cerca, nível 1 de 3");
+    expect(await cerca.textContent()).toContain("nível 1");
+    expect(await pagina.locator('.planta-botao[data-objeto="portao"]').getAttribute("aria-label")).toBe("Portão");
+    await cerca.click();
+    await pagina.getByRole("button", { name: /Melhorar todos/ }).click();
+    expect(await cerca.getAttribute("aria-label")).toBe("Cerca, nível 2 de 3");
+    expect(await cerca.textContent()).toContain("nível 2");
     await fechar();
   });
 });

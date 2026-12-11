@@ -5,7 +5,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { criarGlb } from "../../../compartilhado/visual/testes/glb_minimo.js";
 import { encaixePorId } from "../../regras/encaixes.js";
-import { abrir, FALHA_NO_RENDERIZADOR, foraDaJanela, semRolagem, SO_WEBGL1, subir } from "./servidor.js";
+import { contraste } from "../../regras/paleta.js";
+import { abrir, alvosPequenos, FALHA_NO_RENDERIZADOR, foraDaJanela, semAnimacao, semRolagem, SO_WEBGL1, subir } from "./servidor.js";
 
 let ambiente;
 
@@ -40,11 +41,13 @@ const tocarNoCanvas = (pagina, { x, y }) =>
 const abrirObjeto = (pagina, id) => pagina.locator(`.alvo-objeto[data-objeto="${id}"]`).evaluate((b) => b.click());
 
 describe("mundo na página", { timeout: 90_000 }, () => {
-  it.each(TAMANHOS)("em %ix%i nada rola e tudo o que se toca cabe na janela, com balão, menu, lembretes, urgente ou cartão", async (largura, altura) => {
+  it.each(TAMANHOS)("em %ix%i nada rola, tudo o que se toca cabe na janela e tem 44 px, com balão, menu, lembretes, urgente ou cartão", async (largura, altura) => {
     const { pagina, erros, fechar } = await abrir(ambiente, largura, altura);
     const conferir = async (estado) => {
+      await semAnimacao(pagina);
       expect(await semRolagem(pagina), estado).toBe(true);
       expect(await foraDaJanela(pagina), estado).toEqual([]);
+      expect(await alvosPequenos(pagina), estado).toEqual([]);
     };
     await conferir("início");
     await abrirObjeto(pagina, "geladeira");
@@ -189,6 +192,47 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await fechar();
   });
 
+  it("balão: melhorar desconta o dinheiro na barra, o nível 3 não tem botão e o desligado diz quanto falta, legível", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    const dinheiro = () => pagina.locator(".medidor-dinheiro .medidor-valor").textContent();
+    expect(await dinheiro()).toBe("R$ 3.240");
+    await abrirObjeto(pagina, "fogao");
+    await expect(pagina.getByText(/Nível 1 de 3/).isVisible()).resolves.toBe(true);
+    await pagina.getByRole("button", { name: /^Melhorar \(R\$ 899\)/ }).click();
+    expect(await dinheiro()).toBe("R$ 2.341");
+    await expect(pagina.getByText(/Nível 2 de 3/).isVisible()).resolves.toBe(true);
+    await pagina.getByRole("button", { name: /^Melhorar \(R\$ 1\.599\)/ }).click();
+    expect(await dinheiro()).toBe("R$ 742");
+    await expect(pagina.getByText(/Nível 3 de 3/).isVisible()).resolves.toBe(true);
+    await expect(pagina.locator(".balao").getByText("Nível máximo").isVisible()).resolves.toBe(true);
+    expect(await pagina.locator(".balao").getByRole("button", { name: /Melhorar/ }).count()).toBe(0);
+    await pagina.keyboard.press("Escape");
+    // A geladeira custa mais do que sobrou: o botão fica desligado e diz quanto falta.
+    await abrirObjeto(pagina, "geladeira");
+    const desligado = pagina.locator(".balao").getByRole("button", { name: /^Melhorar/ });
+    await expect(desligado.isDisabled()).resolves.toBe(true);
+    expect(await desligado.textContent()).toContain("Faltam R$ 1.757");
+    const cores = await desligado.evaluate((b) => {
+      const rgb = (texto) => "#" + texto.match(/\d+/g).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
+      const detalhe = b.querySelector(".botao-detalhe");
+      return { texto: rgb(getComputedStyle(b).color), fundo: rgb(getComputedStyle(b).backgroundColor), opacidade: getComputedStyle(b).opacity, detalhe: getComputedStyle(detalhe).opacity };
+    });
+    expect(cores.opacidade).toBe("1");
+    expect(cores.detalhe).toBe("1");
+    expect(contraste(cores.texto, cores.fundo)).toBeGreaterThanOrEqual(4.5);
+    await fechar();
+  });
+
+  it("cerca: \"Melhorar este\" melhora só o módulo tocado", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    await abrirObjeto(pagina, "cerca");
+    await pagina.getByRole("button", { name: /Melhorar este/ }).click();
+    const niveis = await pagina.evaluate(() => window.__mundo.estado().niveis);
+    expect(niveis["cerca-frente-09"]).toBe(2);
+    expect(niveis["cerca-frente-08"]).toBe(1);
+    await fechar();
+  });
+
   it("o urgente pausa: com o mesmo toque que abre a geladeira, nada abre; avançar não anda; Esc não fecha", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
     const p = await projetarCentro(pagina, "geladeira");
@@ -281,20 +325,8 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await fechar();
   });
 
-  it.each([
-    [390, 844],
-    [1280, 720],
-  ])("em %ix%i todo botão visível tem pelo menos 44 px e os números têm aria-live", async (largura, altura) => {
-    const { pagina, fechar } = await abrir(ambiente, largura, altura);
-    await abrirObjeto(pagina, "cerca");
-    const pequenos = await pagina.evaluate(() =>
-      [...document.querySelectorAll(".interface button")]
-        .filter((b) => b.getClientRects().length > 0 && !b.closest("[hidden]"))
-        .map((b) => ({ nome: b.getAttribute("aria-label") ?? b.textContent.trim(), r: b.getBoundingClientRect() }))
-        .filter(({ r }) => r.width < 44 || r.height < 44)
-        .map(({ nome, r }) => `${nome} ${Math.round(r.width)}x${Math.round(r.height)}`),
-    );
-    expect(pequenos).toEqual([]);
+  it("os números da barra têm aria-live", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 390, 844);
     expect(await pagina.locator(".barra-medidores").getAttribute("aria-live")).toBe("polite");
     expect(await pagina.locator(".barra-tempo").getAttribute("aria-live")).toBe("polite");
     await fechar();
@@ -391,6 +423,26 @@ describe("quando o 3D não dá", { timeout: 90_000 }, () => {
 });
 
 describe("teclado no mundo", { timeout: 90_000 }, () => {
+  it("dificuldade é um radiogroup: um só no Tab, setas trocam a escolha e o foco", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    await pagina.getByRole("button", { name: "Menu" }).click();
+    const radios = pagina.getByRole("radio");
+    expect(await radios.count()).toBe(3);
+    expect(await radios.evaluateAll((lista) => lista.map((r) => r.tabIndex))).toEqual([-1, 0, -1]);
+    const camera = await pagina.evaluate(() => window.__mundo.camera().alvo);
+    await pagina.getByRole("radio", { name: "Normal" }).focus();
+    await pagina.keyboard.press("ArrowRight");
+    const apertada = pagina.getByRole("radio", { name: "Apertada" });
+    expect(await apertada.getAttribute("aria-checked")).toBe("true");
+    expect(await apertada.evaluate((r) => r === document.activeElement && r.tabIndex === 0)).toBe(true);
+    await pagina.keyboard.press("ArrowRight");
+    expect(await pagina.getByRole("radio", { name: "Tranquila" }).getAttribute("aria-checked")).toBe("true");
+    await pagina.keyboard.press("ArrowLeft");
+    expect(await apertada.getAttribute("aria-checked")).toBe("true");
+    expect(await pagina.evaluate(() => window.__mundo.camera().alvo)).toEqual(camera);
+    await fechar();
+  });
+
   it("Tab num objeto fora da tela leva a câmera até ele, e o balão abre apontando para ele", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
     const carro = () => pagina.evaluate(() => window.__mundo.projetar(window.__mundo.pontoDoBalao("carro")));

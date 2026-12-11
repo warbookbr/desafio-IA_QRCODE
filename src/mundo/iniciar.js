@@ -226,11 +226,7 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
     balao.posicionar();
   }
 
-  const rotulo = (e, id) => {
-    const objeto = objetoPorId(id);
-    const oferta = tela.ofertaDeMelhoria(e, id);
-    return oferta ? `${objeto.nome}, nível ${oferta.nivel} de 3` : objeto.nome;
-  };
+  const rotulo = tela.rotuloDoObjeto;
 
   let temporizadorAviso = null;
   function atualizar(anterior) {

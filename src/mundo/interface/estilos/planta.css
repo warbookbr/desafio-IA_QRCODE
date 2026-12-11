@@ -44,3 +44,7 @@
 }
 .planta-nav.ao-lado .planta-botao { width: 100%; text-align: left; }
 .planta-botao:hover, .planta-botao.em-foco { background: var(--cor-destaque); }
+.planta-nivel { margin-left: 6px; color: var(--cor-texto-suave); font-size: var(--t-pequeno); }
+.planta-nivel:empty { display: none; }
+/* No celular a lista fica embaixo e precisa ser curta: o nível vai só no nome (aria-label). */
+.planta-nav:not(.ao-lado) .planta-nivel { display: none; }
