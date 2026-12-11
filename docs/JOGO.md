@@ -75,21 +75,24 @@ A dificuldade define a frequência e a intensidade. O catálogo de eventos, com 
 - **Três níveis em tudo que melhora:** cerca, portão, janelas, paredes e piso, móveis (sofá, mesa, cama) e eletrodomésticos têm nível 1 (simples e gasto, o começo), 2 (bom) e 3 (o melhor, sem chegar ao luxo das vizinhas chiques). Cada nível vale mais que o anterior e se vê no mundo.
 - **Melhorar um ou todos:** o jogador melhora um item por vez ou um grupo inteiro de uma vez (toda a cerca, todas as janelas), pagando a soma, à vista ou parcelado no cartão.
 - **Melhorias novas:** máquina de lavar, cortador de grama e outras, também em níveis.
-- **Expansão de cômodos:** quarto separado, cozinha maior, varanda. Obras caras, boas para ensinar a juntar dinheiro.
+- **Expansão da casa:** uma ala lateral de quarto e sala de estar, entre a casa e a garagem (para o lado, não para trás), liberada no terreno nível 2. Obra cara, boa para ensinar a juntar dinheiro.
+- **Cozinha e TV em 3 níveis:** a cozinha (pia e armário com gavetas) e a TV (já na casa nível 1) sobem de nível como os outros móveis.
+- **Banheiro como grupo:** vaso, pia, toalheiro, papel e lixeira sobem de nível juntos; o box entra no nível 2 (simples) e fica de vidro no nível 3.
+- **Horta em 3 níveis:** nível 1 com canteiros (4 × 3 m), nível 2 com sombrite (6 × 4 m) e nível 3 como estufa (8 × 5 m).
 - **Desgaste:** cada eletrodoméstico e o carro têm vida útil; perto do fim surgem eventos de aviso. Consertar custa menos que trocar, até certo ponto.
 - **Carro:** opcional; ajuda em algumas tarefas, tem custo fixo e quebra.
 - **Equipamentos abrem possibilidades:** com o cortador de grama, aparece o trabalho de cortar a grama dos vizinhos.
-- **Itens melhoráveis:** terreno, garagem, árvore, horta e cômodos sobem de nível, como as melhorias.
+- **Itens melhoráveis:** terreno, garagem, árvore, horta e a ala da casa sobem de nível, como as melhorias.
 
 ### O terreno em 3 níveis
 
-Aprovado pelo autor em 2026-12-10. As medidas e as coordenadas (x e z) são as do mundo do jogo.
+Aprovado pelo autor em 2026-12-10; a expansão da casa passou do nível 3 (para trás) para o nível 2 (para o lado) em 2026-12-11. As medidas e as coordenadas (x e z) são as do mundo do jogo.
 
 | Nível | Tamanho | O que muda |
 |---|---|---|
 | 1 | 12 × 14 (x de −10 a 2, z de −6 a 8) | Sem árvore, grama alta, portão de carro em x de −9 a −6 |
-| 2 | 20 × 14 (expansão lateral, x até 10) | Libera a garagem nível 1 (x de 5,5 a 9,5, z de −5 a 1) e um portão de carro novo (z 8, x de 6 a 9); o portão antigo vira cerca. A árvore entra no nível 1 |
-| 3 | 20 × 22 (expansão para trás, até z −14, alinhado ao fundo das casas chiques) | Libera a horta nível 1 (fundo à direita) e a expansão da casa para trás. A árvore sobe sozinha para o nível 2; o jogador pode comprar o nível 3 dela |
+| 2 | 20 × 14 (expansão lateral, x até 10) | Libera a garagem nível 1 (x de 5,5 a 9,5, z de −5 a 1) e um portão de carro novo (z 8, x de 6 a 9); o portão antigo vira cerca. A árvore entra no nível 1. Libera também a expansão da casa: a ala lateral de quarto e sala, entre a casa e a garagem |
+| 3 | 20 × 22 (expansão para trás, até z −14, alinhado ao fundo das casas chiques) | Libera só a horta nível 1 (fundo à direita); a árvore sobe sozinha para o nível 2, e o jogador pode comprar o nível 3 dela |
 
 ## Renda
 

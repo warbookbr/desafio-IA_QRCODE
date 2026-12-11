@@ -1,7 +1,7 @@
 # Plano: Mundo e interface, etapa 1: protótipo com formas simples
 
-**Status:** Em andamento
-**Frente:** Mundo e interface · **Etapa:** 1 · **Roadmap:** [`docs/frentes/mundo-e-interface.md`](../../../docs/frentes/mundo-e-interface.md)
+**Status:** Concluído (PR #21)
+**Frente:** Mundo e interface · **Etapa:** 1 · **Roadmap:** [`docs/frentes/mundo-e-interface.md`](../../../../docs/frentes/mundo-e-interface.md)
 
 ## Objetivo
 
