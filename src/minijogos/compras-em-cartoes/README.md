@@ -60,7 +60,7 @@ Regras puras em `regras/`, valores e motivos no [plano da etapa 1](planos/conclu
 | `testes/partida.test.js` | Resultado válido pelo contrato, saúde, estrelas, estouro do orçamento e regras puras |
 | `testes/explicacoes.test.js` | Explicação de cada escolha e formato em reais |
 | `testes/tela.test.js` | Estado da tela (foco, escolha, voltar, fim com tudo pulado, entrada repetida, saídas congeladas) e painel |
-| `testes/armadilha_e_cobertura.test.js` | Armadilha sempre possível de pagar e de detectar no cartão (1.500 sementes) e cobertura da cesta no resultado |
+| `testes/armadilha_e_cobertura.test.js` | Armadilha sempre possível de pagar e de detectar no cartão (1.500 sementes), cobertura da cesta no resultado e resultado só em dinheiro, sem energia (decisão 003) |
 | `testes/rotulos.test.js` | Medida da embalagem, textos dos cartões (armadilha sem preço impossível, valor igual ao do fim, por kg ou litro) e do fim com os números |
 | `testes/navegador/apoio_navegador.js` | Servidor do Vite, Chromium, página de demonstração e ajudantes dos testes de navegador |
 | `testes/navegador/robustez.test.js` | Clique duplo, toque duplo e tecla segurada, voltar, sem rolagem de página e item cabendo no cartão (360x640, 390x844, 1280x720, 1920x1080), foco à vista no celular deitado e com texto a 200%, erros de som e de callback, desmontar, som por evento, ids e nível do título, contraste do foco e de todo texto, Tab preso no diálogo e hover |

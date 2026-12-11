@@ -1,7 +1,8 @@
 // Etapa 2, critérios 18 e 20 (retomada da revisão do PR #15): o preço da
 // armadilha é sempre possível de pagar e de detectar no próprio cartão, e o
 // resultado já traz a cobertura da cesta (itens comprados / itens da lista),
-// pronta para a ligação ao núcleo na etapa 3.
+// pronta para a ligação ao núcleo na etapa 3; pela decisão 003, a compra grande
+// custa só dinheiro, sem energia.
 import { describe, expect, it } from "vitest";
 import { validarResultado } from "../../../nucleo/contrato/index.js";
 import { formatarReais } from "../regras/explicacoes.js";
@@ -73,6 +74,22 @@ describe("cobertura da cesta (critério 20)", () => {
       const escolhas = partida.lista.itens.map((_, i) => ((i + semente) % 4 === 0 ? null : (i + semente) % 3));
       const comprados = escolhas.filter((e) => e !== null).length;
       expect(resultadoDaPartida(jogar(partida, escolhas)).coberturaDaCesta).toBe(comprados / escolhas.length);
+    }
+  });
+});
+
+describe("a compra grande custa só dinheiro (decisão 003, critério 20)", () => {
+  it("o resultado não mexe em energia nem em bem-estar: só o dinheiro gasto, a saúde da comida e a cobertura", () => {
+    const CAMPOS = ["minijogo", "variacaoDinheiroCentavos", "variacaoSaude", "itens", "resumo", "coberturaDaCesta"];
+    for (const semente of SEMENTES.slice(0, 30)) {
+      const partida = partidaDe(semente);
+      for (const escolhas of [partida.lista.itens.map(() => null), partida.lista.itens.map((_, i) => i % 3)]) {
+        const final = jogar(partida, escolhas);
+        const resultado = resultadoDaPartida(final);
+        expect(Object.keys(resultado).sort()).toEqual([...CAMPOS].sort());
+        const gasto = resultado.itens.reduce((total, linha) => total + linha.quantidade * linha.precoUnitarioCentavos, 0);
+        expect(resultado.variacaoDinheiroCentavos).toBe(gasto === 0 ? 0 : -gasto);
+      }
     }
   });
 });
