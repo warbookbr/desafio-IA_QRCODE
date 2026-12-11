@@ -1,10 +1,13 @@
 # AGENTS.md: guia para agentes de IA
+
 Leia antes de alterar qualquer coisa. Este arquivo é a fonte de verdade para agentes de IA e pessoas que trabalham no repositório.
 ## O que é o projeto
+
 Aplicação web que lê o QR Code de uma NFC-e (SEFAZ), categoriza os itens com IA, acompanha os gastos e dá um feedback financeiro e nutricional (escala NOVA) em texto e gráficos.
 Stack: Python 3.11+, FastAPI, Pydantic, SQLite, scikit-learn (modelo próprio), OpenCV (QR Code), IA externa opcional compatível com a OpenAI (via `httpx`, como o Gemini), HTML/CSS/JS com Chart.js.
 
 ## Comandos
+
 Na raiz, no Windows. Em Linux/macOS, troque `.\.venv\Scripts\python.exe` por `.venv/bin/python`. Os demais comandos e a faixa das dependências estão em [`scripts/README.md`](scripts/README.md); os do agente de terminal, em [`docs/guias/agente_terminal.md`](docs/guias/agente_terminal.md).
 
 | Ação | Comando |
@@ -14,6 +17,7 @@ Na raiz, no Windows. Em Linux/macOS, troque `.\.venv\Scripts\python.exe` por `.v
 | Subir a aplicação | `.\.venv\Scripts\python.exe main.py` → `http://localhost:8000` |
 
 ## Módulos
+
 Cada módulo de `modules/` tem uma única responsabilidade. O que cada um faz está em [`modules/README.md`](modules/README.md); o mapa de arquivos, no [`INDEX.md`](INDEX.md). `main.py` só monta a aplicação, `scripts/` não roda com o app e as skills ficam em `.agents/skills/`.
 
 | Módulo | Não faz |
@@ -27,6 +31,7 @@ Cada módulo de `modules/` tem uma única responsabilidade. O que cada um faz es
 | `agente_cli/` | Não tem regra de negócio (reaproveita `servicos/`), não importa `api_ui`, não chama a IA externa; só `ler-nota` usa a internet. Saída sempre em JSON de schemas Pydantic |
 
 ## Regras de arquitetura
+
 1. Máximo de 800 linhas por arquivo Python e 300 por arquivo de `static/`. Se passar, divida.
 2. Tudo que entra ou sai de um módulo usa os modelos Pydantic de `schemas.py`.
 3. Funções, variáveis e textos em português, no padrão existente.
@@ -34,6 +39,7 @@ Cada módulo de `modules/` tem uma única responsabilidade. O que cada um faz es
 5. Estilo da interface só pelas variáveis de `modules/api_ui/static/tokens.css`: nenhuma cor em outro CSS, no HTML ou no JS (o gráfico usa `getComputedStyle`). Um tema só (papel e tinta), CSS por função e classes em português. `tests/test_interface_estilo.py` confere.
 
 ## Regras de IA
+
 1. Quem classifica: cache, depois o modelo próprio (`ai_categorizer/modelo_proprio.py`, sem chave e sem internet), depois as regras (só se o modelo não carregar). Abaixo do limite de certeza, o item vira "Não identificado"; não adivinhe.
 2. A IA externa (`IA_BASE_URL`, `IA_API_KEY`, `IA_MODELO`) não classifica itens, só redige o diagnóstico, com os prompts de `ai_categorizer/prompts.py` (nunca espalhados pelo código). Sem ela, ou se a chamada falhar, vale o texto do código e nenhuma tela quebra.
 3. Um agente de terminal pode revisar só os itens "Não identificado" e os abaixo de `LIMITE_CERTEZA_BAIXA` (`revisar` e `classificar`); a revisão grava origem `agente` no item e no cache. Skill: `.agents/skills/operar-app-terminal/SKILL.md`.
@@ -44,6 +50,7 @@ Cada módulo de `modules/` tem uma única responsabilidade. O que cada um faz es
 8. A IA explica, o código calcula: somas, percentuais e indicadores saem de `indicadores/`; o modelo só reescreve o texto com os números prontos. A renda nunca vai para a IA externa (há teste).
 
 ## Testes e gates
+
 1. Toda funcionalidade tem uma linha em `docs/projeto/contrato.md` ligada a um teste em `tests/`.
 2. Testes não usam internet (use `tests/fixtures/`, `httpx.MockTransport` e `monkeypatch` para tirar a chave) nem `data/app.db` (use `tmp_path` + `DATABASE_PATH`).
 3. Recurso aberto falha o teste: feche conexões e arquivos. Detalhes e checklist de código novo em [`tests/README.md`](tests/README.md).
@@ -51,9 +58,11 @@ Cada módulo de `modules/` tem uma única responsabilidade. O que cada um faz es
 5. Teste demorado ou com navegador leva `@pytest.mark.lento`. Arquivo de teste ou módulo novo entra no `MAPA_TESTES` de `scripts/gates.py`.
 
 ## Interface
+
 Use `scripts/dev/` (sem internet e sem tocar no `data/app.db`); passo a passo em `.agents/skills/ajustar-interface/SKILL.md`. Rode `auditar_interface.py` antes e depois do ajuste e compare. Rode `capturar_readme.py` quando o Resumo mudar de aparência.
 
 ## Nunca faça
+
 - Commitar `.env`, chaves, `data/`, `*.db`, `.venv/`, caches, `dist/`, `auditoria_interface/` ou `dados_treino/`.
 - Pular o pre-commit com `--no-verify` para esconder um gate falhando.
 - Colocar dados pessoais reais (CPF, nome) em fixtures. Anonimize antes.
@@ -61,10 +70,12 @@ Use `scripts/dev/` (sem internet e sem tocar no `data/app.db`); passo a passo em
 - Adicionar dependência sem necessidade real ou sem registrá-la em `requirements.txt` (execução) ou `requirements-dev.txt` (testes e ferramentas).
 
 ## Roadmap e planos
+
 - Leia `docs/projeto/roadmap.md` (fases, ordem, status e decisões) antes de começar. Nada fora dele sem registrar antes.
 - `docs/planos/` tem um plano por fase e no máximo dois ativos, cada um em worktree e branch próprias (regras em `docs/planos/README.md`). Trabalhe só no seu. Ao juntar dois, mantenha as mudanças de ambos em `roadmap.md` e `INDEX.md`. Ao concluir, mova o plano para `concluidos/` e atualize o roadmap.
 - Todo plano ativo tem `## Critérios de aceite` antes do código, no formato "dado ..., quando ..., então ...", cada um ligado a um teste.
 - Antes de pesquisar, veja `docs/pesquisa/`. Registre lá só o que foi verificado (regras em `docs/pesquisa/README.md`).
 
 ## Documentação
+
 Ao mudar o comportamento, atualize junto `README.md`, `INDEX.md`, `docs/projeto/arquitetura.md` e `docs/projeto/contrato.md`. Nunca documente como pronto algo que não existe no código.
