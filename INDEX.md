@@ -77,6 +77,8 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `tools/inspecionar.mjs` | Harness: abre o jogo sem tela, screenshots, erros |
 | `tools/foto.mjs` | Foto do jogo numa vista, tamanho e estado (`npm run foto`): sobe o Vite, salva o PNG em `fotos/`, lista erros e elementos cortados; guia na seção [Fotografar o jogo](docs/frentes/evals.md#fotografar-o-jogo) |
 | `tools/foto_regras.mjs` | Regras puras da foto: leitura dos argumentos e elementos cortados pela borda |
+| `tools/gates.mjs` | Gates roteados: `rapido` roda só o que os arquivos em stage afetam (pre-commit), `completo` roda os 13 passos com a tabela de tempos (`npm run gates`); guia em [Gates roteados](docs/frentes/evals.md#gates-roteados) |
+| `tools/gates_rotas.mjs` | Mapa de rotas puro dos gates: arquivo alterado → lint, `vitest related` e verificadores |
 | `tools/hook_lint.mjs` | Hook do Claude Code: lint do arquivo editado |
 | `tests/unidade/` | Testes das ferramentas, dos gates e da estrutura (os dos módulos ficam em `src/<módulo>/testes/`) |
 | `tests/navegador/` | Testes lentos, com Chromium (o harness de inspeção e a foto) |

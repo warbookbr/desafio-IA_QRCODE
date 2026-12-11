@@ -1,6 +1,6 @@
 # Plano: Evals, etapa 6: gates roteados
 
-**Status:** Em andamento
+**Status:** Concluído
 **Frente:** Evals · **Etapa:** 6
 
 ## Objetivo
@@ -34,5 +34,5 @@ O pre-commit roda hoje o lint e todos os testes de unidade, qualquer que seja o 
 
 ## Pronto quando
 
-- [ ] Cada critério de aceite tem teste.
-- [ ] Gates passando localmente e no CI.
+- [x] Cada critério de aceite tem teste.
+- [x] Gates passando localmente e no CI.
