@@ -304,11 +304,17 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await pagina.keyboard.press("Enter");
     const urgente = pagina.getByRole("alertdialog");
     await expect(urgente.isVisible()).resolves.toBe(true);
+    // Decisão 003 J: o foco vai para o título do alertdialog, não para o primeiro botão.
+    expect(await pagina.evaluate(() => document.activeElement.id)).toBe("urgente-titulo");
     await pagina.keyboard.press("Escape");
     await expect(urgente.isVisible()).resolves.toBe(true);
-    expect(await urgente.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+    expect(await pagina.evaluate(() => document.activeElement.id)).toBe("urgente-titulo");
+    // Shift+Tab a partir do título não sai do diálogo: vai para a última opção.
+    await pagina.keyboard.press("Shift+Tab");
+    expect(await pagina.evaluate(() => document.activeElement.textContent)).toMatch(/^Deixar parado e ir de ônibus/);
     await pagina.keyboard.press("Tab");
     expect(await urgente.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+    expect(await pagina.evaluate(() => document.activeElement.textContent)).toMatch(/^Levar ao mecânico/);
     await fechar();
   });
 
@@ -343,10 +349,14 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await fechar();
   });
 
-  it("os números da barra têm aria-live", async () => {
+  it("decisão 003 J: os números da barra não têm aria-live, e o mundo tem uma só região viva", async () => {
     const { pagina, fechar } = await abrir(ambiente, 390, 844);
-    expect(await pagina.locator(".barra-medidores").getAttribute("aria-live")).toBe("polite");
-    expect(await pagina.locator(".barra-tempo").getAttribute("aria-live")).toBe("polite");
+    expect(await pagina.locator(".barra-medidores").getAttribute("aria-live")).toBe(null);
+    expect(await pagina.locator(".barra-tempo").getAttribute("aria-live")).toBe(null);
+    const vivas = await pagina.evaluate(() =>
+      [...document.querySelector(".interface").querySelectorAll("[aria-live], [role='status'], [role='alert'], [role='log'], [role='timer'], [role='marquee']")].map((e) => e.className),
+    );
+    expect(vivas).toEqual(["aviso-rapido"]);
     await fechar();
   });
 

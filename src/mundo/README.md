@@ -54,10 +54,10 @@ O [guia de interface](../../docs/frentes/mundo-e-interface-guia.md) já descreve
 | `interface/icones.js` | Ícones SVG próprios (dinheiro, saúde, energia, bem-estar, reserva, menu, sino e outros) |
 | `interface/fontes.js` | Carrega a Nunito (OFL) da pasta `interface/fontes/nunito/` |
 | `interface/fontes/nunito/` | Nunito 700 e 800, com `LICENSE` (OFL 1.1) e `terceiros.json` |
-| `interface/barra.js` | Barra do topo: mês e semana, medidores com aria-live, menu, som e lembretes |
+| `interface/barra.js` | Barra do topo: mês e semana, medidores (sem aria-live: a única região viva do mundo é o aviso rápido), menu, som e lembretes |
 | `interface/menu.js` | Painel do menu (som, dificuldade de exemplo, recomeçar) e o de lembretes |
 | `interface/balao.js` | Balão ancorado ao objeto: nível, melhorar este ou todos, escolhas e fechar |
-| `interface/dialogos.js` | Evento urgente (pausa o jogo) e cartão do balanço do mês |
+| `interface/dialogos.js` | Evento urgente (pausa o jogo; `alertdialog` com o foco no título) e cartão do balanço do mês |
 | `interface/objetos.js` | Botões invisíveis sobre os objetos do mundo, para o Tab e o leitor de tela (o da placa À VENDA recebe também o toque, com 44 px no mínimo), e o marcador de lembrete |
 | `interface/planta.js` | Planta 2D sem WebGL: o lote visto de cima, as mesmas peças tocáveis e a lista de objetos |
 | `interface/estilos/` | CSS da interface: `base.css` (medidas, botões, foco), `barra.css`, `balao.css`, `dialogos.css` e `planta.css` |
