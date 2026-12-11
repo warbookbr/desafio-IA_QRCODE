@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { DIFICULDADES } from "../../nucleo/regras/valores_da_dificuldade.js";
 import { CATALOGO_DA_CASA } from "../../nucleo/regras/valores_da_casa.js";
-import { VALORES_DO_MES } from "../../nucleo/regras/valores_do_mes.js";
+import { COMPRAS_PLANEJADAS_CENTAVOS, VALORES_DO_MES } from "../../nucleo/regras/valores_do_mes.js";
 import { ALVOS_DE_MATERIAL } from "../../mundo/regras/objetos.js";
 import { ENCAIXES } from "../../mundo/regras/encaixes.js";
 import dadosDosBens from "../dados/bens.json";
@@ -15,6 +15,7 @@ import {
   GRUPOS_TROCADOS_INTEIROS,
   ENCAIXES_DOS_BENS,
   ENCAIXES_DO_MUNDO,
+  NATUREZAS_DO_CUSTO,
   PRECO_POR,
   SEM_MODELO,
   bemPeloId,
@@ -22,8 +23,10 @@ import {
   precoDoNivel,
   servicoDoBem,
   validarBens,
+  valoresDoMesDaFamilia,
 } from "../regras/bens.js";
 import { verificarBens } from "../regras/gate_conteudo.js";
+import { bensIniciais } from "../regras/eventos.js";
 
 const estimativa = (descricao = "Estimativa de dezembro de 2026: modelo de entrada.") => ({ tipo: "estimativa", descricao });
 
@@ -44,6 +47,8 @@ const bemValido = (extra = {}) => ({
   precoPor: "conjunto",
   niveis: [nivel(1), nivel(2), nivel(3)],
   servicos: [],
+  substitui: null,
+  parado: null,
   ...extra,
 });
 
@@ -114,11 +119,28 @@ describe("validarBens: formato (critério 1)", () => {
   });
 
   it("recusa serviço mal formado", () => {
-    const servico = { id: "conserto", nome: "Conserto", precoCentavos: 22000, por: "vez", origem: estimativa() };
+    const servico = { id: "conserto", nome: "Conserto", precoCentavos: 22000, por: "vez", escala: "imprevisto", natureza: "mao_de_obra_urgente", fixoDoMes: false, origem: estimativa() };
     expect(validarBens(arquivoCom(bemValido({ servicos: [servico] }))).ok).toBe(true);
     recusa(validarBens(arquivoCom(bemValido({ servicos: [{ ...servico, por: "ano" }] }))), ['("sofa").servicos[0].por: precisa ser um destes valores: vez, mes']);
     recusa(validarBens(arquivoCom(bemValido({ servicos: [servico, servico] }))), ['("sofa").servicos[1].id: repete o id de servicos[0]']);
     recusa(validarBens(arquivoCom(bemValido({ servicos: [{ ...servico, precoCentavos: 0 }] }))), ['("sofa").servicos[0].precoCentavos:']);
+    recusa(validarBens(arquivoCom(bemValido({ servicos: [{ ...servico, escala: "tabela" }] }))), ['("sofa").servicos[0].escala: a escala vem da natureza do custo, e "mao_de_obra_urgente" é "imprevisto"']);
+    recusa(validarBens(arquivoCom(bemValido({ servicos: [{ ...servico, natureza: "peca" }] }))), ['("sofa").servicos[0].escala: a escala vem da natureza do custo, e "peca" é "tabela"']);
+    const { escala: _escala, ...semEscala } = servico;
+    recusa(validarBens(arquivoCom(bemValido({ servicos: [semEscala] }))), ['("sofa").servicos[0].escala: campo obrigatório faltando']);
+    recusa(validarBens(arquivoCom(bemValido({ servicos: [{ ...servico, fixoDoMes: true }] }))), ['("sofa").servicos[0].fixoDoMes: só o custo por mês entra nas contas fixas']);
+  });
+
+  it("o bem que substitui uma conta do núcleo põe custos fixos do mês no lugar dela; o parado deixa de pagar alguns", () => {
+    const mensal = { id: "combustivel", nome: "Combustível", precoCentavos: 20000, por: "mes", escala: "tabela", natureza: "transporte", fixoDoMes: true, origem: estimativa() };
+    const veiculo = (extra) => bemValido({ id: "carro", nome: "Carro", grupo: "veiculo", servicos: [mensal], substitui: "Transporte", parado: { semServicos: ["combustivel"] }, ...extra });
+    expect(validarBens(arquivoCom(veiculo())).ok).toBe(true);
+    recusa(validarBens(arquivoCom(veiculo({ substitui: "Ônibus" }))), ['("carro").substitui: precisa ser null ou o nome de uma conta do núcleo (Aluguel, Energia elétrica, Água e esgoto, Gás de cozinha, Internet e celular, Transporte)']);
+    recusa(validarBens(arquivoCom(veiculo({ servicos: [{ ...mensal, fixoDoMes: false }], parado: null }))), ['("carro").substitui: o bem que substitui uma conta precisa de um custo fixo do mês no lugar dela']);
+    recusa(validarBens(arquivoCom(veiculo({ parado: { semServicos: ["seguro"] } }))), ['("carro").parado.semServicos[0]: "seguro" precisa ser um custo fixo do mês do próprio bem']);
+    recusa(validarBens(arquivoCom(veiculo({ parado: { semServicos: [] } }))), ['("carro").parado.semServicos:']);
+    const { substitui: _substitui, ...semSubstitui } = veiculo();
+    recusa(validarBens(arquivoCom(semSubstitui)), ['("carro").substitui: campo obrigatório faltando']);
   });
 });
 
@@ -157,9 +179,8 @@ describe("arquivo real: cobertura (critério 3)", () => {
 
   it("o carro tem os serviços dos eventos", () => {
     const carro = bemPeloId(BENS.valor, "carro");
-    expect(carro.servicos.map((s) => s.id)).toEqual(["revisao", "conserto", "conserto_barato", "pneu", "freio", "combustivel", "seguro_e_documentos"]);
-    expect(servicoDoBem(BENS.valor, "carro", "combustivel").por).toBe("mes");
-    expect(servicoDoBem(BENS.valor, "carro", "seguro_e_documentos").por).toBe("mes");
+    expect(carro.servicos.map((s) => s.id)).toEqual(["revisao", "conserto", "conserto_barato", "pneu", "freio", "combustivel", "documentos", "seguro"]);
+    expect(carro.servicos.filter((s) => s.por === "mes").map((s) => s.id)).toEqual(["combustivel", "documentos", "seguro"]);
     expect(servicoDoBem(BENS.valor, "carro", "conserto").precoCentavos).toBe(65000);
     expect(servicoDoBem(BENS.valor, "carro", "conserto_barato").precoCentavos).toBe(35000);
     expect(servicoDoBem(BENS.valor, "carro", "revisao").precoCentavos).toBe(32000);
@@ -200,11 +221,58 @@ describe("arquivo real: cobertura (critério 3)", () => {
     ]);
   });
 
-  it("o carro de quem tem carro: combustível no lugar da conta de transporte e o seguro, que continua com o carro parado", () => {
-    const combustivel = servicoDoBem(BENS.valor, "carro", "combustivel");
-    expect(combustivel.precoCentavos).toBe(24000);
+  it("o carro de quem tem carro: combustível e documentos no lugar da passagem, nos campos; o seguro é escolha, fora das contas", () => {
+    const carro = bemPeloId(BENS.valor, "carro");
+    expect({ substitui: carro.substitui, parado: carro.parado }).toEqual({ substitui: "Transporte", parado: { semServicos: ["combustivel"] } });
+    expect(carro.servicos.filter((s) => s.fixoDoMes).map((s) => [s.id, s.precoCentavos])).toEqual([
+      ["combustivel", 20000],
+      ["documentos", 5000],
+    ]);
+    expect(servicoDoBem(BENS.valor, "carro", "seguro")).toMatchObject({ precoCentavos: 15000, por: "mes", fixoDoMes: false });
     expect(VALORES_DO_MES.contas.find((c) => c.nome === "Transporte").valorCentavos).toBe(44 * 500);
-    expect(combustivel.origem.descricao).toContain("44 passagens de R$ 5,00");
+  });
+
+  it("valoresDoMesDaFamilia: com carro, a passagem sai e entram combustível e documentos (nunca os dois); parado, volta a passagem e sai o combustível", () => {
+    const nomes = (valores) => valores.contas.map((c) => [c.nome, c.valorCentavos]);
+    const semCarro = valoresDoMesDaFamilia(BENS.valor, { dificuldade: "apertada", bens: { geladeira: 1 } });
+    expect(nomes(semCarro)).toEqual(VALORES_DO_MES.contas.map((c) => [c.nome, c.valorCentavos]));
+    const comCarro = valoresDoMesDaFamilia(BENS.valor, { dificuldade: "normal", bens: { carro: 1 } });
+    expect(nomes(comCarro)).toEqual([
+      ["Aluguel", 90000],
+      ["Energia elétrica", 16000],
+      ["Água e esgoto", 9000],
+      ["Gás de cozinha", 11500],
+      ["Internet e celular", 11000],
+      ["Combustível do mês", 20000],
+      ["IPVA e licenciamento no mês", 5000],
+    ]);
+    expect(comCarro.renda).toEqual(valoresDoMesDaFamilia(BENS.valor, { dificuldade: "normal" }).renda);
+    const parado = valoresDoMesDaFamilia(BENS.valor, { dificuldade: "normal", bens: { carro: 1 }, parados: ["carro"] });
+    expect(nomes(parado)).toEqual([...nomes(semCarro), ["IPVA e licenciamento no mês", 5000]]);
+    // Quem não tem carro e põe o carro em `parados` segue sem carro.
+    expect(nomes(valoresDoMesDaFamilia(BENS.valor, { dificuldade: "apertada", parados: ["carro"] }))).toEqual(nomes(semCarro));
+    expect(() => valoresDoMesDaFamilia(BENS.valor, { dificuldade: "facil" })).toThrow(RangeError);
+  });
+
+  it("a sobra do mês com a casa inicial, as contas com a regra do carro e a cesta planejada: a da normal continua positiva", () => {
+    const sobra = (dificuldade, parados = []) => {
+      const { renda, contas } = valoresDoMesDaFamilia(BENS.valor, { dificuldade, bens: bensIniciais(dificuldade), parados });
+      return renda.valorCentavos - contas.reduce((soma, c) => soma + c.valorCentavos, 0) - COMPRAS_PLANEJADAS_CENTAVOS;
+    };
+    // Tranquila e normal com carro (R$ 250 de combustível e documentos no lugar de R$ 220 de passagem); a apertada vai de ônibus e corta a cesta.
+    expect(["tranquila", "normal", "apertada"].map((d) => sobra(d))).toEqual([90000, 10000, -27000]);
+    expect(sobra("normal")).toBeGreaterThan(0);
+    // Com o carro parado, a família paga a passagem e os documentos: R$ 20 a mais por mês, a semana de ônibus do carro quebrado.
+    expect(sobra("normal") - sobra("normal", ["carro"])).toBe(2000);
+  });
+
+  it("escala dos serviços pela regra única: peça, material e serviço agendado são tabela; só a mão de obra urgente é imprevisto", () => {
+    const escalas = BENS.valor.bens.flatMap((b) => b.servicos.map((s) => [`${b.id}.${s.id}`, s.natureza, s.escala]));
+    for (const [id, natureza, escala] of escalas) expect([id, escala]).toEqual([id, NATUREZAS_DO_CUSTO[natureza].escala]);
+    const imprevistos = escalas.filter(([, , escala]) => escala === "imprevisto").map(([id]) => id);
+    expect(imprevistos).toEqual(["carro.conserto", "carro.conserto_barato", "maquina_de_lavar.conserto", "geladeira.ajuste", "geladeira.conserto", "fogao.revisao"]);
+    expect(["pneu", "freio", "revisao"].map((id) => servicoDoBem(BENS.valor, "carro", id).escala)).toEqual(["tabela", "tabela", "tabela"]);
+    expect(servicoDoBem(BENS.valor, "fogao", "mangueira")).toMatchObject({ escala: "tabela", natureza: "material" });
   });
 
   it("janelas, portas e cerca têm preço por unidade ou por metro", () => {
@@ -244,8 +312,9 @@ describe("coerência com a renda (critério 3)", () => {
     }
   });
 
-  it("o custo do carro por mês (combustível, seguro e documentos) fica em até 20% da renda da apertada", () => {
-    const porMes = ["combustivel", "seguro_e_documentos"].reduce((soma, id) => soma + servicoDoBem(BENS.valor, "carro", id).precoCentavos, 0);
+  it("o custo fixo do carro por mês (combustível e documentos) fica em até 20% da renda da apertada", () => {
+    const porMes = bemPeloId(BENS.valor, "carro").servicos.filter((s) => s.fixoDoMes).reduce((soma, s) => soma + s.precoCentavos, 0);
+    expect(porMes).toBe(25000);
     expect(porMes).toBeLessThanOrEqual(RENDA.apertada / 5);
   });
 

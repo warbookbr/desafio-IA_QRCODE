@@ -12,9 +12,19 @@ import dadosDosBens from "../dados/bens.json";
 import dadosDosEventos from "../dados/eventos.json";
 import { precoDoNivel, servicoDoBem, validarBens } from "../regras/bens.js";
 import * as catalogo from "../regras/catalogo.js";
-import { NECESSIDADES, TEMAS_DOS_EVENTOS, URGENTES_NO_MAXIMO_PONTOS_BASE, bensIniciais, ehDeixarPassar, eventosPossiveis, sortearEvento, validarEventos } from "../regras/eventos.js";
-import { verificarEventos } from "../regras/gate_conteudo.js";
-import { EIXOS_DA_DOMINANCIA, custoCobrado, dominanciasDoEvento, dominanciasEntre, eixosDoEvento, opcoesDoEvento, resumoDaOpcao } from "../regras/resumo_dos_eventos.js";
+import {
+  NECESSIDADES,
+  TEMAS_DOS_EVENTOS,
+  URGENCIAS,
+  URGENTES_NO_MAXIMO_PONTOS_BASE,
+  bensIniciais,
+  ehDeixarPassar,
+  eventosPossiveis,
+  sortearEvento,
+  validarEventos,
+} from "../regras/eventos.js";
+import { licoesAplicadasNoResumo, verificarEventos } from "../regras/gate_conteudo.js";
+import { EIXOS_DA_DOMINANCIA, custoCobrado, dominanciasDoEvento, dominanciasEntre, opcoesDoEvento, resumoDaOpcao, separarLicoes } from "../regras/resumo_dos_eventos.js";
 import { eventoValido } from "./exemplos_de_eventos.js";
 
 const BENS = validarBens(dadosDosBens).valor;
@@ -42,12 +52,13 @@ describe("arquivo real: cobertura (critério 5)", () => {
     expect(new Set(EVENTOS.flatMap((e) => e.afeta))).toEqual(new Set(Object.keys(NECESSIDADES)));
   });
 
-  it("no máximo 40% dos eventos são urgentes, e urgente é só saúde, quebra grave e segurança", () => {
+  it("no máximo 40% dos eventos são urgentes, e todo urgente diz o motivo (saúde, quebra grave ou segurança) num tema em que ele vale", () => {
     const urgentes = EVENTOS.filter((e) => e.tipo === "urgente");
     expect(urgentes.length * 10000).toBeLessThanOrEqual(URGENTES_NO_MAXIMO_PONTOS_BASE * EVENTOS.length);
-    expect(urgentes.map((e) => e.id).sort()).toEqual(
-      ["carro_quebrou", "pneu_furado", "geladeira_quebrou", "cheiro_de_gas", "cano_estourou", "remedio_crianca", "dor_de_dente", "gripe_forte"].sort(),
-    );
+    // A regra mora na validação (por categoria), não numa lista de ids: aqui só se confere que o arquivo a segue.
+    for (const e of urgentes) expect([e.id, URGENCIAS[e.urgencia]?.temas.includes(e.tema)]).toEqual([e.id, true]);
+    for (const e of EVENTOS.filter((x) => x.tipo !== "urgente")) expect([e.id, e.urgencia]).toEqual([e.id, null]);
+    expect(new Set(urgentes.map((e) => e.urgencia))).toEqual(new Set(Object.keys(URGENCIAS)));
   });
 
   it("xepa, mudas, visita, bicicleta, promoção e curso viram oportunidade; greve e reunião, leve", () => {
@@ -62,11 +73,13 @@ describe("arquivo real: cobertura (critério 5)", () => {
     for (const e of EVENTOS.filter((x) => x.tipo === "leve")) expect([e.id, e.seIgnorado !== null]).toEqual([e.id, true]);
   });
 
-  it("tem eventos bons: uma opção que dá dinheiro ou bem-estar sem tirar nada além de energia", () => {
+  it("tem eventos bons: uma opção que dá dinheiro ou bem-estar sem tirar nada além de energia (e o cansaço dela)", () => {
+    const declarados = (o) => [o.agora.bemEstar, o.aoLongoDoTempo?.bemEstar ?? 0, ...Object.values(o.necessidades).map((n) => n.solucao.bemEstar)];
     const boa = (o) => {
       const r = resumoDaOpcao(o);
       const necessidades = Object.values(r.necessidades).every((n) => n >= 0);
-      return (r.totalCentavos < 0 || r.bemEstarCentesimos > 0) && r.totalCentavos <= 0 && r.saude >= 0 && r.bemEstarCentesimos >= 0 && necessidades;
+      const daBemEstar = declarados(o).some((b) => b > 0);
+      return (r.totalCentavos < 0 || daBemEstar) && r.totalCentavos <= 0 && r.saude >= 0 && declarados(o).every((b) => b >= 0) && o.risco === null && necessidades;
     };
     expect(EVENTOS.filter((e) => e.opcoes.some(boa)).length).toBeGreaterThanOrEqual(3);
   });
@@ -90,6 +103,18 @@ describe("casa inicial e gatilho (critério 5)", () => {
       expect([dificuldade, possiveis.filter((e) => e.tipo === "leve").length >= 6]).toEqual([dificuldade, true]);
       expect([dificuldade, possiveis.filter((e) => e.tipo === "urgente").length >= 4]).toEqual([dificuldade, true]);
     }
+  });
+
+  it("o carro parado (deixado sem conserto) não dispara os eventos do carro; a família dele anda de ônibus e pode pegar a greve", () => {
+    const doCarro = EVENTOS.filter((e) => e.gatilho.bens.some((g) => g.bem === "carro" && g.nivelMinimo >= 1)).map((e) => e.id);
+    expect(doCarro).toEqual(["carro_quebrou", "pneu_furado", "revisao_atrasada", "freio_chiando"]);
+    const pedido = { dificuldade: "normal", bens: bensIniciais("normal"), mes: 1 };
+    const andando = eventosPossiveis(EVENTOS, pedido).map((e) => e.id);
+    const parado = eventosPossiveis(EVENTOS, { ...pedido, parados: ["carro"] }).map((e) => e.id);
+    for (const id of doCarro) expect([id, andando.includes(id), parado.includes(id)]).toEqual([id, true, false]);
+    for (const id of ["greve_de_onibus", "bicicleta_usada"]) expect([id, andando.includes(id), parado.includes(id)]).toEqual([id, false, true]);
+    expect(sortearEvento(EVENTOS, { ...pedido, parados: ["carro"], semente: 3 })).not.toBeNull();
+    for (let semente = 0; semente < 200; semente += 1) expect(doCarro).not.toContain(sortearEvento(EVENTOS, { ...pedido, parados: ["carro"], semente }).id);
   });
 
   it("todo urgente tem uma opção que resolve e cabe no limite do cartão da apertada", () => {
@@ -145,45 +170,68 @@ describe("o carro quebrou do protótipo (critério 5)", () => {
 });
 
 describe("custos que repetem o catálogo dos bens (critério 5)", () => {
-  it("todos batem com o catálogo dos bens", () => {
-    const agora = (e, o) => daOpcao(e, o).agora.custoCentavos;
-    const risco = (e, o) => daOpcao(e, o).risco.custoCentavos;
-    const conferidos = [
-      [agora("carro_quebrou", "mecanico"), servico("carro", "conserto")],
-      [agora("carro_quebrou", "mecanico_barato"), servico("carro", "conserto_barato")],
-      [risco("carro_quebrou", "mecanico_barato"), servico("carro", "conserto") + 15000],
-      [agora("revisao_atrasada", "revisao_completa"), servico("carro", "revisao")],
-      [risco("revisao_atrasada", "so_o_oleo"), servico("carro", "conserto")],
-      [agora("pneu_furado", "pneu_novo"), servico("carro", "pneu")],
-      [risco("pneu_furado", "borracheiro"), servico("carro", "pneu")],
-      [risco("pneu_furado", "estepe"), servico("carro", "pneu")],
-      [agora("freio_chiando", "trocar_pastilhas"), servico("carro", "freio")],
-      [risco("freio_chiando", "pastilha_barata"), servico("carro", "freio") + 20000],
-      [agora("geladeira_barulho", "chamar_tecnico"), servico("geladeira", "ajuste")],
-      [risco("geladeira_barulho", "chamar_tecnico"), servico("geladeira", "conserto")],
-      [agora("geladeira_barulho", "geladeira_nova"), precoDoNivel(BENS, "geladeira", 2)],
-      [agora("geladeira_quebrou", "consertar"), servico("geladeira", "conserto")],
-      [risco("geladeira_quebrou", "consertar"), servico("geladeira", "conserto")],
-      [agora("geladeira_quebrou", "geladeira_nova"), precoDoNivel(BENS, "geladeira", 2)],
-      [agora("maquina_parou", "consertar"), servico("maquina_de_lavar", "conserto")],
-      [agora("cheiro_de_gas", "trocar_mangueira"), servico("fogao", "mangueira")],
-      [risco("cheiro_de_gas", "trocar_mangueira"), servico("fogao", "revisao")],
-      [agora("cheiro_de_gas", "revisar_fogao"), servico("fogao", "revisao")],
-      [agora("colchao_em_promocao", "comprar"), (precoDoNivel(BENS, "cama", 2) * 7) / 10],
-    ];
-    expect(conferidos.filter(([a, b]) => a !== b)).toEqual([]);
-    // Toda opção cuja origem cita o catálogo dos bens está na lista acima (ou repete a passagem).
-    const citam = EVENTOS.flatMap((e) => e.opcoes.filter((o) => o.origem?.descricao.includes("catálogo dos bens")).map((o) => `${e.id}.${o.id}`));
-    expect(citam.length).toBeLessThanOrEqual(conferidos.length);
+  // [evento, opção, onde (agora ou risco), bem, serviço ou nível, fração do preço em %]
+  const REPETIDOS = [
+    ["carro_quebrou", "mecanico", "agora", "carro", "conserto"],
+    ["carro_quebrou", "mecanico_barato", "agora", "carro", "conserto_barato"],
+    ["revisao_atrasada", "revisao_completa", "agora", "carro", "revisao"],
+    ["revisao_atrasada", "so_o_oleo", "risco", "carro", "conserto"],
+    ["pneu_furado", "pneu_novo", "agora", "carro", "pneu"],
+    ["pneu_furado", "borracheiro", "risco", "carro", "pneu"],
+    ["pneu_furado", "estepe", "risco", "carro", "pneu"],
+    ["freio_chiando", "trocar_pastilhas", "agora", "carro", "freio"],
+    ["geladeira_barulho", "chamar_tecnico", "agora", "geladeira", "ajuste"],
+    ["geladeira_barulho", "chamar_tecnico", "risco", "geladeira", "conserto"],
+    ["geladeira_barulho", "geladeira_nova", "agora", "geladeira", 2],
+    ["geladeira_quebrou", "consertar", "agora", "geladeira", "conserto"],
+    ["geladeira_quebrou", "consertar", "risco", "geladeira", "conserto"],
+    ["geladeira_quebrou", "geladeira_nova", "agora", "geladeira", 2],
+    ["maquina_parou", "consertar", "agora", "maquina_de_lavar", "conserto"],
+    ["cheiro_de_gas", "trocar_mangueira", "agora", "fogao", "mangueira"],
+    ["cheiro_de_gas", "trocar_mangueira", "risco", "fogao", "revisao"],
+    ["cheiro_de_gas", "revisar_fogao", "agora", "fogao", "revisao"],
+    ["colchao_em_promocao", "comprar", "agora", "cama", 2, 70],
+  ];
+  const doBem = (bem, qual, fracao = 100) =>
+    typeof qual === "number"
+      ? { custoCentavos: (precoDoNivel(BENS, bem, qual) * fracao) / 100, escala: "tabela" }
+      : { custoCentavos: servicoDoBem(BENS, bem, qual).precoCentavos, escala: servicoDoBem(BENS, bem, qual).escala };
+
+  it("repetem o preço e a escala do catálogo dos bens", () => {
+    for (const [e, o, onde, bem, qual, fracao] of REPETIDOS) {
+      const parcela = daOpcao(e, o)[onde];
+      expect([e, o, onde, { custoCentavos: parcela.custoCentavos, escala: parcela.escala }]).toEqual([e, o, onde, doBem(bem, qual, fracao)]);
+    }
   });
 
-  it("o preço de loja (tabela) é igual nas três dificuldades; o conserto (imprevisto) pesa", () => {
+  it("toda opção cuja origem cita o catálogo dos bens está na lista conferida, pelo id", () => {
+    const citam = EVENTOS.flatMap((e) => e.opcoes.filter((o) => o.origem?.descricao.includes("catálogo dos bens")).map((o) => `${e.id}.${o.id}`));
+    const conferidas = new Set(REPETIDOS.map(([e, o]) => `${e}.${o}`));
+    // O carro e o pneu com o risco somado ao guincho e ao serviço: conferidos à parte, abaixo.
+    const aParte = ["carro_quebrou.deixar_parado", "freio_chiando.pastilha_barata"];
+    expect(citam.filter((id) => !conferidas.has(id) && !aParte.includes(id))).toEqual([]);
+    expect(daOpcao("carro_quebrou", "mecanico_barato").risco.custoCentavos).toBe(servico("carro", "conserto") + 15000);
+    expect(daOpcao("freio_chiando", "pastilha_barata").risco.custoCentavos).toBe(servico("carro", "freio") + 20000);
+    expect(daOpcao("carro_quebrou", "deixar_parado").necessidades.trabalho.solucao.custoCentavos).toBe(11 * PASSAGEM - servico("carro", "combustivel") / 4);
+  });
+
+  it("o preço de loja (tabela) é igual nas três dificuldades e, na semana do evento, é o preço cheio; o conserto (imprevisto) pesa", () => {
     const nova = daOpcao("geladeira_quebrou", "geladeira_nova");
-    expect(DIFICULDADES_IDS.map((d) => resumoDaOpcao(nova, { dificuldade: d }).imediatoCentavos)).toEqual([246900, 246900, 246900]);
+    // A semana do evento mostra o preço de loja inteiro; a luz economizada vem à parte, a partir do mês seguinte.
+    expect(DIFICULDADES_IDS.map((d) => resumoDaOpcao(nova, { dificuldade: d }).imediatoCentavos)).toEqual([249900, 249900, 249900]);
+    expect(resumoDaOpcao(nova).repetidoCentavos).toBe(-3000 * 5);
     expect(DIFICULDADES_IDS.map((d) => custoCobrado(daOpcao("colchao_em_promocao", "comprar").agora, d))).toEqual([59500, 59500, 59500]);
-    expect(DIFICULDADES_IDS.map((d) => custoCobrado(daOpcao("geladeira_quebrou", "consertar").agora, d))).toEqual([33800, 45000, 56300]);
+    expect(DIFICULDADES_IDS.map((d) => custoCobrado(daOpcao("geladeira_quebrou", "consertar").agora, d))).toEqual([33750, 45000, 56250]);
+    expect(DIFICULDADES_IDS.map((d) => custoCobrado(daOpcao("pneu_furado", "pneu_novo").agora, d))).toEqual([38000, 38000, 38000]);
     const promocao = daOpcao("promocao_relampago", "seis_meses");
-    expect(DIFICULDADES_IDS.map((d) => resumoDaOpcao(promocao, { dificuldade: d }).totalCentavos)).toEqual([-12000, -12000, -12000]);
+    expect(DIFICULDADES_IDS.map((d) => resumoDaOpcao(promocao, { dificuldade: d }).imediatoCentavos)).toEqual([30000, 30000, 30000]);
+    expect(DIFICULDADES_IDS.map((d) => resumoDaOpcao(promocao, { dificuldade: d }).totalCentavos)).toEqual([-5000, -5000, -5000]);
+  });
+
+  it("a hora extra paga pela renda da dificuldade, não por um valor fixo", () => {
+    const sabado = daOpcao("hora_extra", "sabado_inteiro");
+    expect(sabado.agora).toMatchObject({ custoCentavos: 0, horasExtras: 8 });
+    expect(DIFICULDADES_IDS.map((d) => resumoDaOpcao(sabado, { dificuldade: d }).totalCentavos)).toEqual([-20727, -16364, -14182]);
   });
 
   it("uma passagem só no catálogo inteiro: R$ 5,00, 44 por mês, a conta de transporte do núcleo", () => {
@@ -211,7 +259,7 @@ describe("números e coerências da revisão (critério 5)", () => {
   it("o dia de falta vem da renda da dificuldade, não de um valor fixo", () => {
     expect(daOpcao("gripe_forte", "faltar").necessidades.trabalho.solucao).toMatchObject({ id: "falta_descontada", diasDeTrabalho: 1, custoCentavos: 0 });
     expect(daOpcao("reuniao_escola", "faltar_o_dia").necessidades.trabalho.solucao).toMatchObject({ diasDeTrabalho: 1, custoCentavos: 0 });
-    expect(DIFICULDADES_IDS.map((d) => resumoDaOpcao(daOpcao("gripe_forte", "faltar"), { dificuldade: d }).totalCentavos)).toEqual([25334, 20000, 17334]);
+    expect(DIFICULDADES_IDS.map((d) => resumoDaOpcao(daOpcao("gripe_forte", "faltar"), { dificuldade: d }).totalCentavos)).toEqual([25333, 20000, 17333]);
   });
 
   it("o estepe leva ao conserto do pneu depois; fechar o registro tem custo por semana e só a higiene", () => {
@@ -234,32 +282,65 @@ describe("números e coerências da revisão (critério 5)", () => {
 });
 
 describe("dominância no catálogo (critério 7)", () => {
-  it("nenhum par dominante em nenhuma dificuldade, fora as lições marcadas", () => {
+  const nome = (e, p) => `${e.id}: ${p.dominante} > ${p.dominada}`;
+
+  it("nenhum par dominante pelo resumo em nenhuma dificuldade, fora as lições marcadas para o resumo; o gate imprime as lições aplicadas", () => {
     for (const dificuldade of DIFICULDADES_IDS) {
-      const pares = EVENTOS.flatMap((e) => dominanciasDoEvento(e, EVENTOS, { dificuldade }).contam.map((p) => `${e.id}: ${p.dominante} > ${p.dominada}`));
+      const pares = EVENTOS.flatMap((e) => dominanciasDoEvento(e, EVENTOS, { dificuldade }).contam.map((p) => nome(e, p)));
       expect([dificuldade, pares]).toEqual([dificuldade, []]);
     }
+    const aplicadas = licoesAplicadasNoResumo(EVENTOS);
+    console.info(`Lições aplicadas pelo gate do resumo (${aplicadas.length}):\n${aplicadas.join("\n")}`);
+    expect(aplicadas).toEqual(DIFICULDADES_IDS.map((d) => `greve_de_onibus: aplicativo > ignorar (${d}, resumo)`));
   });
 
-  it("carro, pneu, freio e gás não têm conserto barato dominante nem lição marcada", () => {
-    for (const id of ["carro_quebrou", "pneu_furado", "freio_chiando", "cheiro_de_gas"]) expect([id, evento(id).licoes]).toEqual([id, []]);
+  it("só a greve tem lição no resumo; as outras valem só no robô, na dificuldade e na família que dizem", () => {
+    const noResumo = EVENTOS.flatMap((e) => e.licoes.filter((l) => l.licao.medidas.includes("resumo")).map((l) => nome(e, l)));
+    expect(noResumo).toEqual(["greve_de_onibus: aplicativo > ignorar"]);
+    const eventosComLicao = EVENTOS.filter((e) => e.licoes.length > 0).map((e) => e.id);
+    expect(eventosComLicao).toEqual([
+      "pneu_furado",
+      "geladeira_quebrou",
+      "cano_estourou",
+      "dor_de_dente",
+      "gripe_forte",
+      "geladeira_barulho",
+      "portao_emperrado",
+      "mofo_na_parede",
+      "aniversario_crianca",
+      "greve_de_onibus",
+      "reuniao_escola",
+      "visita_da_tia",
+      "promocao_relampago",
+      "colchao_em_promocao",
+      "leve_tres_pague_dois",
+    ]);
   });
 
-  it("as lições marcadas são a falta de reserva (aniversário, visita e promoção) e a greve sem combinar", () => {
-    const marcados = EVENTOS.filter((e) => e.licoes.length > 0).map((e) => e.id);
-    expect(marcados).toEqual(["aniversario_crianca", "greve_de_onibus", "visita_da_tia", "promocao_relampago"]);
+  it("carro, freio e gás não têm lição; a do pneu vale só na normal, com a família que compra a cesta inteira", () => {
+    for (const id of ["carro_quebrou", "freio_chiando", "cheiro_de_gas", "revisao_atrasada"]) expect([id, evento(id).licoes]).toEqual([id, []]);
+    expect(evento("pneu_furado").licoes.map((l) => [l.dominante, l.dominada, l.licao.dificuldades, l.licao.medidas])).toEqual([
+      ["estepe", "pneu_novo", ["normal"], ["robo_que_nao_corta"]],
+      ["estepe", "borracheiro", ["normal"], ["robo_que_reage", "robo_que_nao_corta"]],
+    ]);
   });
 
-  it("nos urgentes e leves, nenhum par depende só da energia", () => {
+  it("a lição de um par não cobre o resumo: a mutação do bolo com bem-estar 5 é barrada pelo gate", () => {
+    const mutado = JSON.parse(JSON.stringify(dadosDosEventos));
+    mutado.eventos.find((e) => e.id === "aniversario_crianca").opcoes.find((o) => o.id === "bolo_simples").agora.bemEstar = 5;
+    const erros = verificarEventos(mutado, BENS).join("\n");
+    for (const dificuldade of DIFICULDADES_IDS) expect(erros).toContain(`a opção "bolo_simples" domina "festa_em_casa" na dificuldade ${dificuldade}`);
+  });
+
+  it("nos urgentes e leves, nenhum par depende só da energia no resumo, nas três dificuldades", () => {
     const semEnergia = EIXOS_DA_DOMINANCIA.filter(([eixo]) => eixo !== "energia");
-    const soEnergia = EVENTOS.filter((e) => e.tipo !== "oportunidade").flatMap((e) => {
-      const resumos = Object.fromEntries(opcoesDoEvento(e, EVENTOS).map((o) => [o.id, resumoDaOpcao(o)]));
-      return dominanciasEntre(resumos, eixosDoEvento(e, semEnergia))
-        .filter((p) => !e.licoes.some((l) => l.dominante === p.dominante && l.dominada === p.dominada))
-        .filter((p) => resumos[p.dominada].energia - resumos[p.dominante].energia <= 10)
-        .map((p) => `${e.id}: ${p.dominante} > ${p.dominada}`);
-    });
-    expect(soEnergia).toEqual([]);
+    for (const dificuldade of DIFICULDADES_IDS) {
+      const soEnergia = EVENTOS.filter((e) => e.tipo !== "oportunidade").flatMap((e) => {
+        const resumos = Object.fromEntries(opcoesDoEvento(e, EVENTOS, { dificuldade }).map((o) => [o.id, resumoDaOpcao(o, { dificuldade })]));
+        return separarLicoes(e, dominanciasEntre(resumos, semEnergia), { dificuldade, medida: "resumo" }).contam.map((p) => nome(e, p));
+      });
+      expect([dificuldade, soEnergia]).toEqual([dificuldade, []]);
+    }
   });
 });
 
@@ -268,7 +349,7 @@ describe("leitura para o núcleo (critério 11)", () => {
     expect(catalogo.CATALOGO_DE_BENS).toEqual(BENS);
     expect(catalogo.CATALOGO_DE_EVENTOS).toEqual(VALIDACAO.valor);
     expect(Object.isFrozen(catalogo.CATALOGO_DE_EVENTOS.eventos[0].opcoes[0])).toBe(true);
-    const funcoes = ["eventosPossiveis", "sortearEvento", "bensIniciais", "resumoDaOpcao", "custoCobrado", "custoComIntensidade", "custoComPiora", "custoDaFalta", "dominanciasDoEvento", "opcaoDeIgnorar", "opcoesDoEvento", "precoDoNivel", "servicoDoBem", "encaixesDoBem"];
+    const funcoes = ["eventosPossiveis", "sortearEvento", "bensIniciais", "resumoDaOpcao", "custoCobrado", "custoComIntensidade", "custoComPiora", "custoDaFalta", "dominanciasDoEvento", "opcaoDeIgnorar", "opcoesDoEvento", "precoDoNivel", "servicoDoBem", "encaixesDoBem", "energiaDaSemana", "ganhoDaHoraExtra", "semanasDePiora", "valoresDoMesDaFamilia"];
     for (const nome of funcoes) expect([nome, typeof catalogo[nome]]).toEqual([nome, "function"]);
   });
 

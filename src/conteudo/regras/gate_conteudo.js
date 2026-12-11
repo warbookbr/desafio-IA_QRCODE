@@ -7,7 +7,7 @@
 import { procurarDadosPessoais } from "./dados_pessoais.js";
 import { procurarMarcas } from "./marcas_barradas.js";
 import { validarBens } from "./bens.js";
-import { validarEventos } from "./eventos.js";
+import { DIFICULDADES_IDS, validarEventos } from "./eventos.js";
 import { dominanciasDoEvento } from "./resumo_dos_eventos.js";
 import { validarPrecos } from "./precos.js";
 import { CAMPOS_DO_PRODUTO, caminhoDoProduto, validarProdutos } from "./produtos.js";
@@ -181,8 +181,9 @@ export function verificarBens(dados) {
 
 /**
  * Textos de um evento para o gate: [caminho, texto, éTextoDoJogador]. Os
- * textos que o jogador lê (título, texto, opção, necessidade e risco) também
- * passam pelo tom; a origem, só por marca e dado pessoal.
+ * textos que o jogador lê (título, texto, opção, necessidade, risco e o texto
+ * da opção de ignorar) também passam pelo tom; a origem e o motivo da lição,
+ * só por marca e dado pessoal.
  */
 function textosDoEvento(evento, onde) {
   const textos = [];
@@ -194,9 +195,10 @@ function textosDoEvento(evento, onde) {
     if (typeof opcao?.origem?.descricao === "string") textos.push([`${daOpcao}.origem.descricao`, opcao.origem.descricao, false]);
     textos.push(...textosDasNecessidades(opcao?.necessidades, `${daOpcao}.necessidades`));
   });
+  if (typeof evento?.seIgnorado?.texto === "string") textos.push([`${onde}.seIgnorado.texto`, evento.seIgnorado.texto, true]);
   textos.push(...textosDasNecessidades(evento?.seIgnorado?.necessidades, `${onde}.seIgnorado.necessidades`));
-  (Array.isArray(evento?.licoes) ? evento.licoes : []).forEach((licao, i) => {
-    if (typeof licao?.justificativa === "string") textos.push([`${onde}.licoes[${i}].justificativa`, licao.justificativa, false]);
+  (Array.isArray(evento?.licoes) ? evento.licoes : []).forEach((par, i) => {
+    if (typeof par?.licao?.motivo === "string") textos.push([`${onde}.licoes[${i}].licao.motivo`, par.licao.motivo, false]);
   });
   return textos;
 }
@@ -206,18 +208,46 @@ function textosDasNecessidades(necessidades, onde) {
   return Object.entries(lista).flatMap(([necessidade, como]) => (typeof como?.texto === "string" ? [[`${onde}.${necessidade}.texto`, como.texto, true]] : []));
 }
 
-/** Dificuldade em que o gate exige zero opções dominantes: a padrão, onde a maioria joga. */
-export const DIFICULDADE_DO_GATE = "normal";
+/** Os rótulos das soluções (`solucoes`, id → rótulo), que vão para a tela: textos do jogador. */
+function textosDasSolucoes(solucoes) {
+  if (solucoes === null || typeof solucoes !== "object") return [];
+  return Object.entries(solucoes).flatMap(([id, rotulo]) => (typeof rotulo === "string" ? [[`eventos.solucoes.${id}`, rotulo, true]] : []));
+}
+
+/** Dificuldades em que o gate exige zero opções dominantes pelo resumo: as três. */
+export const DIFICULDADES_DO_GATE = DIFICULDADES_IDS;
+
+const descreverLicao = (evento, { dominante, dominada }, dificuldade, medida) => `${evento}: ${dominante} > ${dominada} (${dificuldade}, ${medida})`;
+
+/**
+ * As lições aplicadas pelo resumo, para o gate imprimir: cada par dominante
+ * que saiu da contagem por ser a lição do evento, com a dificuldade e a medida
+ * (`"evento: dominante > dominada (dificuldade, resumo)"`). `eventos` é a lista
+ * validada.
+ */
+export function licoesAplicadasNoResumo(eventos) {
+  return DIFICULDADES_DO_GATE.flatMap((dificuldade) =>
+    eventos.flatMap((evento) => dominanciasDoEvento(evento, eventos, { dificuldade }).licoes.map((par) => descreverLicao(evento.id, par, dificuldade, "resumo"))),
+  );
+}
+
+/** Tom de sermão nos textos que o jogador lê. */
+function procurarSermaoNosTextos(textos) {
+  return textos.flatMap(([caminho, valor, doJogador]) =>
+    doJogador ? procurarSermao(valor).map((palavra) => `${caminho}: tom de sermão (${JSON.stringify(palavra)}); diga o mesmo com calma, sem ordem nem culpa.`) : [],
+  );
+}
 
 /**
  * Gate de conteúdo dos eventos: formato, opção que não diz como fica uma
  * necessidade afetada e custo sem origem (pela validação, contra o catálogo dos
  * bens validado), marca (lista geral) e dado pessoal em todo texto, tom de
- * sermão nos textos que o jogador lê e opção dominante na dificuldade normal
- * (melhor ou igual em todos os eixos do resumo de 6 meses, cada necessidade
- * uma por uma, e estritamente melhor em um; no leve, com a opção de ignorar;
- * os pares marcados como lição não contam). Devolve a lista de mensagens;
- * vazia quando está tudo certo.
+ * sermão nos textos que o jogador lê (com os rótulos das soluções e o texto
+ * da opção de ignorar) e opção dominante em cada dificuldade (melhor ou igual
+ * em todos os eixos do resumo de 6 meses e estritamente melhor em um; no leve,
+ * com a opção de ignorar; o par que é a lição do evento naquela dificuldade e
+ * no resumo não conta). Devolve a lista de mensagens; vazia quando está tudo
+ * certo.
  */
 export function verificarEventos(dados, bens) {
   const validacao = validarEventos(dados, bens);
@@ -227,19 +257,20 @@ export function verificarEventos(dados, bens) {
     const onde = caminhoDoProduto("eventos.eventos", indice, evento);
     const textos = textosDoEvento(evento, onde);
     problemas.push(...procurarNosTextos(textos.map(([caminho, valor]) => [caminho, valor, false])));
-    for (const [caminho, valor, doJogador] of textos) {
-      if (!doJogador) continue;
-      for (const palavra of procurarSermao(valor)) problemas.push(`${caminho}: tom de sermão (${JSON.stringify(palavra)}); diga o mesmo com calma, sem ordem nem culpa.`);
-    }
+    problemas.push(...procurarSermaoNosTextos(textos));
   });
+  const solucoes = textosDasSolucoes(dados?.solucoes);
+  problemas.push(...procurarNosTextos(solucoes.map(([caminho, valor]) => [caminho, valor, false])), ...procurarSermaoNosTextos(solucoes));
   if (validacao.ok) {
     const validados = validacao.valor.eventos;
     validados.forEach((evento, indice) => {
       const onde = caminhoDoProduto("eventos.eventos", indice, evento);
-      for (const { dominante, dominada, eixos } of dominanciasDoEvento(evento, validados, { dificuldade: DIFICULDADE_DO_GATE }).contam) {
-        problemas.push(
-          `${onde}.opcoes: a opção ${JSON.stringify(dominante)} domina ${JSON.stringify(dominada)} na dificuldade ${DIFICULDADE_DO_GATE} (melhor em ${eixos.join(", ")} e igual ou melhor no resto, em 6 meses); a que custa menos precisa cobrar em outra necessidade ou no tempo, ou o par é a lição do evento (licoes, com a justificativa).`,
-        );
+      for (const dificuldade of DIFICULDADES_DO_GATE) {
+        for (const { dominante, dominada, eixos } of dominanciasDoEvento(evento, validados, { dificuldade }).contam) {
+          problemas.push(
+            `${onde}.opcoes: a opção ${JSON.stringify(dominante)} domina ${JSON.stringify(dominada)} na dificuldade ${dificuldade} (melhor em ${eixos.join(", ")} e igual ou melhor no resto, em 6 meses); a que custa menos precisa cobrar em outra necessidade ou no tempo, ou o par é a lição do evento nesta dificuldade e no resumo (licoes, com o motivo).`,
+          );
+        }
       }
     });
   }

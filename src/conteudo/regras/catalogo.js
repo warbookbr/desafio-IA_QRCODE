@@ -9,7 +9,7 @@ import dadosDosEventos from "../dados/eventos.json" with { type: "json" };
 import { validarBens } from "./bens.js";
 import { validarEventos } from "./eventos.js";
 
-export { bemPeloId, encaixesDoBem, precoDoNivel, servicoDoBem } from "./bens.js";
+export { bemPeloId, encaixesDoBem, precoDoNivel, servicoDoBem, valoresDoMesDaFamilia } from "./bens.js";
 export { bensIniciais, eventosPossiveis, sortearEvento } from "./eventos.js";
 export {
   custoCobrado,
@@ -17,9 +17,12 @@ export {
   custoComPiora,
   custoDaFalta,
   dominanciasDoEvento,
+  energiaDaSemana,
+  ganhoDaHoraExtra,
   opcaoDeIgnorar,
   opcoesDoEvento,
   resumoDaOpcao,
+  semanasDePiora,
 } from "./resumo_dos_eventos.js";
 
 function exigir(validacao, nome) {

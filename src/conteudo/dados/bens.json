@@ -48,6 +48,9 @@
           "nome": "Revisão",
           "precoCentavos": 32000,
           "por": "vez",
+          "escala": "tabela",
+          "natureza": "servico_agendado",
+          "fixoDoMes": false,
           "origem": {
             "tipo": "estimativa",
             "descricao": "Estimativa de dezembro de 2026: troca de óleo e filtros, alinhamento e mão de obra numa oficina de bairro; o mesmo valor do balão do carro no protótipo do mundo."
@@ -58,6 +61,9 @@
           "nome": "Conserto no mecânico",
           "precoCentavos": 65000,
           "por": "vez",
+          "escala": "imprevisto",
+          "natureza": "mao_de_obra_urgente",
+          "fixoDoMes": false,
           "origem": {
             "tipo": "estimativa",
             "descricao": "Estimativa de dezembro de 2026: peça e mão de obra de um conserto comum de carro antigo (bateria, motor de arranque ou parte da embreagem) em oficina de bairro; o valor do evento do protótipo do mundo."
@@ -68,6 +74,9 @@
           "nome": "Conserto no mecânico mais barato",
           "precoCentavos": 35000,
           "por": "vez",
+          "escala": "imprevisto",
+          "natureza": "mao_de_obra_urgente",
+          "fixoDoMes": false,
           "origem": {
             "tipo": "estimativa",
             "descricao": "Estimativa de dezembro de 2026: o mesmo conserto com peça usada e sem garantia; o valor do evento do protótipo do mundo."
@@ -78,9 +87,12 @@
           "nome": "Pneu novo",
           "precoCentavos": 38000,
           "por": "vez",
+          "escala": "tabela",
+          "natureza": "peca",
+          "fixoDoMes": false,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: um pneu aro 14 de entrada, montado e balanceado."
+            "descricao": "Estimativa de dezembro de 2026: um pneu aro 14 de entrada, montado e balanceado na loja de pneus (peça com a montagem da loja, preço de tabela)."
           }
         },
         {
@@ -88,32 +100,60 @@
           "nome": "Pastilhas de freio",
           "precoCentavos": 25000,
           "por": "vez",
+          "escala": "tabela",
+          "natureza": "peca",
+          "fixoDoMes": false,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: jogo de pastilhas dianteiras com a mão de obra."
+            "descricao": "Estimativa de dezembro de 2026: jogo de pastilhas dianteiras, trocado na loja de autopeças com a montagem (peça, preço de tabela)."
           }
         },
         {
           "id": "combustivel",
           "nome": "Combustível do mês",
-          "precoCentavos": 24000,
+          "precoCentavos": 20000,
           "por": "mes",
+          "escala": "tabela",
+          "natureza": "transporte",
+          "fixoDoMes": true,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: uns 100 km por semana a 11 km por litro e R$ 6,30 o litro (R$ 240 por mês, R$ 60 por semana); quem tem carro vai de carro e não paga a conta de transporte do núcleo (44 passagens de R$ 5,00, R$ 220 por mês), e o carro parado não gasta combustível."
+            "descricao": "Estimativa de dezembro de 2026: uns 440 km por mês, a ida e a volta do trabalho em 22 dias, a 13 km por litro e R$ 6,00 o litro (34 litros, R$ 203): R$ 200 por mês, R$ 50 por semana. Quem tem carro paga o combustível no lugar da conta de transporte do núcleo (44 passagens de R$ 5,00, R$ 220), e os dois nunca somam; o carro parado não gasta combustível (campos substitui e parado)."
           }
         },
         {
-          "id": "seguro_e_documentos",
-          "nome": "Seguro e documentos no mês",
-          "precoCentavos": 22000,
+          "id": "documentos",
+          "nome": "IPVA e licenciamento no mês",
+          "precoCentavos": 5000,
           "por": "mes",
+          "escala": "tabela",
+          "natureza": "documentos",
+          "fixoDoMes": true,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: o seguro, o IPVA e o licenciamento de um carro antigo divididos por mês; continuam com o carro parado."
+            "descricao": "Estimativa de dezembro de 2026: IPVA de 3% sobre o carro popular antigo de R$ 16.000 (R$ 480 por ano) e o licenciamento (uns R$ 120 por ano): R$ 600 por ano, R$ 50 por mês; continuam com o carro parado."
+          }
+        },
+        {
+          "id": "seguro",
+          "nome": "Seguro do carro no mês",
+          "precoCentavos": 15000,
+          "por": "mes",
+          "escala": "tabela",
+          "natureza": "servico_agendado",
+          "fixoDoMes": false,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: seguro de um carro popular antigo, uns R$ 1.800 por ano (R$ 150 por mês); não é obrigatório: fica fora das contas fixas, para o núcleo 6 oferecer como escolha."
           }
         }
-      ]
+      ],
+      "substitui": "Transporte",
+      "parado": {
+        "semServicos": [
+          "combustivel"
+        ]
+      }
     },
     {
       "id": "cortador_de_grama",
@@ -161,12 +201,17 @@
           "nome": "Afiar a lâmina",
           "precoCentavos": 4000,
           "por": "vez",
+          "escala": "tabela",
+          "natureza": "servico_agendado",
+          "fixoDoMes": false,
           "origem": {
             "tipo": "estimativa",
             "descricao": "Estimativa de dezembro de 2026: afiação da lâmina numa serralheria de bairro."
           }
         }
-      ]
+      ],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "maquina_de_lavar",
@@ -214,12 +259,17 @@
           "nome": "Conserto da máquina",
           "precoCentavos": 22000,
           "por": "vez",
+          "escala": "imprevisto",
+          "natureza": "mao_de_obra_urgente",
+          "fixoDoMes": false,
           "origem": {
             "tipo": "estimativa",
             "descricao": "Estimativa de dezembro de 2026: visita do técnico e troca de uma peça comum (bomba de água ou atuador do freio)."
           }
         }
-      ]
+      ],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "terreno",
@@ -263,7 +313,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "garagem",
@@ -310,7 +362,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "arvore",
@@ -356,7 +410,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "horta",
@@ -403,7 +459,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "ala_quarto_e_sala",
@@ -450,7 +508,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "banheiro",
@@ -489,7 +549,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "cozinha",
@@ -528,7 +590,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "tv",
@@ -570,7 +634,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "sofa",
@@ -612,7 +678,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "geladeira",
@@ -660,6 +728,9 @@
           "nome": "Ajuste do técnico",
           "precoCentavos": 18000,
           "por": "vez",
+          "escala": "imprevisto",
+          "natureza": "mao_de_obra_urgente",
+          "fixoDoMes": false,
           "origem": {
             "tipo": "estimativa",
             "descricao": "Estimativa de dezembro de 2026: visita do técnico com um ajuste simples (ventilador, termostato ou borracha da porta)."
@@ -670,12 +741,17 @@
           "nome": "Conserto grande da geladeira",
           "precoCentavos": 45000,
           "por": "vez",
+          "escala": "imprevisto",
+          "natureza": "mao_de_obra_urgente",
+          "fixoDoMes": false,
           "origem": {
             "tipo": "estimativa",
             "descricao": "Estimativa de dezembro de 2026: troca do compressor ou recarga do gás de uma geladeira antiga, com a mão de obra."
           }
         }
-      ]
+      ],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "fogao",
@@ -723,22 +799,30 @@
           "nome": "Mangueira e registro do gás",
           "precoCentavos": 8000,
           "por": "vez",
+          "escala": "tabela",
+          "natureza": "material",
+          "fixoDoMes": false,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: mangueira e registro novos, com a validade marcada, trocados em casa."
+            "descricao": "Estimativa de dezembro de 2026: mangueira e registro novos, com a validade marcada, comprados na loja e trocados em casa (material)."
           }
         },
         {
           "id": "revisao",
-          "nome": "Revisão do fogão",
+          "nome": "Técnico do fogão",
           "precoCentavos": 20000,
           "por": "vez",
+          "escala": "imprevisto",
+          "natureza": "mao_de_obra_urgente",
+          "fixoDoMes": false,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: visita do técnico com limpeza dos queimadores, troca da mangueira e teste de vazamento."
+            "descricao": "Estimativa de dezembro de 2026: visita do técnico chamado por causa do cheiro de gás, com limpeza dos queimadores, troca da mangueira e teste de vazamento."
           }
         }
-      ]
+      ],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "cama",
@@ -780,7 +864,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "mesa",
@@ -822,7 +908,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "janelas",
@@ -861,7 +949,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "portas",
@@ -900,7 +990,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "cerca",
@@ -939,7 +1031,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "portao",
@@ -978,7 +1072,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "portao_do_carro",
@@ -1017,7 +1113,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "caminho",
@@ -1056,7 +1154,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "paredes_e_piso",
@@ -1095,7 +1195,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     },
     {
       "id": "casa",
@@ -1134,7 +1236,9 @@
           }
         }
       ],
-      "servicos": []
+      "servicos": [],
+      "substitui": null,
+      "parado": null
     }
   ]
 }

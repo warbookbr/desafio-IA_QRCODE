@@ -13,6 +13,37 @@
       }
     }
   },
+  "solucoes": {
+    "como_sempre": "Como sempre",
+    "onibus": "De ônibus",
+    "a_pe": "A pé ou de carona",
+    "aplicativo": "Carro por aplicativo",
+    "bicicleta": "De bicicleta",
+    "sai_mais_cedo": "Sai mais cedo de casa",
+    "compensar_horas": "Compensa as horas depois",
+    "falta_descontada": "Falta com o dia descontado",
+    "atestado": "Atestado médico",
+    "trabalha_doente": "Trabalha doente",
+    "geladeira": "Na geladeira",
+    "caixa_termica": "Caixa térmica e compras aos poucos",
+    "comida_mole": "Comida mole",
+    "despensa": "Despensa cheia",
+    "horta": "Da horta",
+    "feira": "Na feira",
+    "doce_a_mais": "Doce a mais na despensa",
+    "remedio": "Remédio em casa",
+    "pronto_atendimento": "Pronto atendimento",
+    "noite_mal_dormida": "Noite mal dormida",
+    "cama": "Na própria cama",
+    "colchao_novo": "Colchão novo",
+    "sofa": "Alguém no sofá",
+    "balde": "Balde embaixo da goteira",
+    "lavanderia": "Lavanderia",
+    "lavar_a_mao": "Lava à mão",
+    "banho_quente": "Banho quente",
+    "banho_frio": "Banho frio",
+    "agua_de_galao": "Água de galão e banho de balde"
+  },
   "eventos": [
     {
       "id": "carro_quebrou",
@@ -38,6 +69,7 @@
       "afeta": [
         "trabalho"
       ],
+      "urgencia": "quebra_grave",
       "expiraEm": null,
       "seIgnorado": null,
       "licoes": [],
@@ -48,7 +80,9 @@
           "agora": {
             "custoCentavos": 65000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -59,7 +93,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: o conserto do catálogo dos bens (R$ 650), o valor do evento do protótipo do mundo, e a semana de ônibus (11 passagens de R$ 5,00, R$ 55) no lugar do combustível do carro (R$ 60 por semana, catálogo dos bens): R$ 5 a menos por semana."
+            "descricao": "Estimativa de dezembro de 2026: o conserto do catálogo dos bens (R$ 650), o valor do evento do protótipo do mundo, e a semana de ônibus (11 passagens de R$ 5,00, R$ 55) no lugar do combustível do carro parado (R$ 50 por semana, catálogo dos bens): R$ 5 a mais por semana."
           },
           "necessidades": {
             "trabalho": {
@@ -67,10 +101,12 @@
               "texto": "Vai de ônibus esta semana e volta de carro na próxima.",
               "solucao": {
                 "id": "onibus",
-                "custoCentavos": -500,
+                "custoCentavos": 500,
                 "escala": "tabela",
+                "natureza": "transporte",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 1
               }
             }
@@ -82,7 +118,9 @@
           "agora": {
             "custoCentavos": 35000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -93,6 +131,7 @@
             "emAteSemanas": 12,
             "custoCentavos": 80000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 1,
             "bemEstar": -3,
             "texto": "Com peça usada, pode quebrar de novo na rua e precisar de guincho."
@@ -101,7 +140,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: o conserto barato do catálogo dos bens (R$ 350), com peça usada e sem garantia, a semana de ônibus (11 passagens de R$ 5,00, R$ 55) no lugar do combustível do carro (R$ 60 por semana, catálogo dos bens): R$ 5 a menos por semana; metade das vezes, o conserto completo de novo com o guincho (R$ 650 e R$ 150) e um dia de trabalho perdido."
+            "descricao": "Estimativa de dezembro de 2026: o conserto barato do catálogo dos bens (R$ 350), com peça usada e sem garantia, e a semana de ônibus (11 passagens de R$ 5,00, R$ 55) no lugar do combustível do carro parado (R$ 50 por semana, catálogo dos bens): R$ 5 a mais por semana; metade das vezes, o conserto completo de novo com o guincho (R$ 650 e R$ 150) e um dia de trabalho perdido."
           },
           "necessidades": {
             "trabalho": {
@@ -109,10 +148,12 @@
               "texto": "Vai de ônibus esta semana e volta de carro na próxima.",
               "solucao": {
                 "id": "onibus",
-                "custoCentavos": -500,
+                "custoCentavos": 500,
                 "escala": "tabela",
+                "natureza": "transporte",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 1
               }
             }
@@ -124,7 +165,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -135,7 +178,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: a semana de ônibus (11 passagens de R$ 5,00, R$ 55) no lugar do combustível do carro (R$ 60 por semana, catálogo dos bens): R$ 5 a menos por semana, até consertar; o seguro e os documentos continuam, e a viagem mais longa cansa."
+            "descricao": "Estimativa de dezembro de 2026: a semana de ônibus (11 passagens de R$ 5,00, R$ 55) no lugar do combustível do carro parado (R$ 50 por semana, catálogo dos bens): R$ 5 a mais por semana, até consertar; os documentos continuam, e a viagem mais longa cansa."
           },
           "necessidades": {
             "trabalho": {
@@ -143,10 +186,12 @@
               "texto": "Vai de ônibus todo dia até consertar o carro.",
               "solucao": {
                 "id": "onibus",
-                "custoCentavos": -500,
+                "custoCentavos": 500,
                 "escala": "tabela",
+                "natureza": "transporte",
                 "diasDeTrabalho": 0,
                 "energia": -3,
+                "bemEstar": 0,
                 "semanas": "ate_resolver"
               }
             }
@@ -159,7 +204,7 @@
       "tipo": "urgente",
       "tema": "carro",
       "titulo": "Pneu furado",
-      "texto": "O pneu amanheceu murcho, e o carro precisa sair cedo.",
+      "texto": "O pneu amanheceu murcho, e ele já está gasto. O carro precisa sair cedo.",
       "gatilho": {
         "bens": [
           {
@@ -178,17 +223,48 @@
       "afeta": [
         "trabalho"
       ],
+      "urgencia": "quebra_grave",
       "expiraEm": null,
       "seIgnorado": null,
-      "licoes": [],
+      "licoes": [
+        {
+          "dominante": "estepe",
+          "dominada": "pneu_novo",
+          "licao": {
+            "dificuldades": [
+              "normal"
+            ],
+            "medidas": [
+              "robo_que_nao_corta"
+            ],
+            "motivo": "Sem folga no mês, pôr o estepe adia a compra do pneu e tira o conserto do cartão. A lição é ter o estepe em ordem; com reserva, o pneu novo não perde."
+          }
+        },
+        {
+          "dominante": "estepe",
+          "dominada": "borracheiro",
+          "licao": {
+            "dificuldades": [
+              "normal"
+            ],
+            "medidas": [
+              "robo_que_reage",
+              "robo_que_nao_corta"
+            ],
+            "motivo": "Sem folga no mês, pôr o estepe adia a compra do pneu e tira o conserto do cartão. A lição é ter o estepe em ordem; com reserva, o pneu novo não perde."
+          }
+        }
+      ],
       "opcoes": [
         {
           "id": "pneu_novo",
           "texto": "Comprar um pneu novo",
           "agora": {
             "custoCentavos": 38000,
-            "escala": "imprevisto",
+            "escala": "tabela",
+            "natureza": "peca",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -199,7 +275,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: o pneu do catálogo dos bens (R$ 380)."
+            "descricao": "Estimativa de dezembro de 2026: o pneu do catálogo dos bens (R$ 380), montado na loja."
           },
           "necessidades": {
             "trabalho": {
@@ -209,8 +285,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -222,26 +300,29 @@
           "agora": {
             "custoCentavos": 12000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
           },
           "aoLongoDoTempo": null,
           "risco": {
-            "chancePontosBase": 4000,
-            "emAteSemanas": 8,
+            "chancePontosBase": 7000,
+            "emAteSemanas": 12,
             "custoCentavos": 38000,
-            "escala": "imprevisto",
+            "escala": "tabela",
+            "natureza": "peca",
             "diasDeTrabalho": 0,
             "bemEstar": -1,
-            "texto": "O remendo pode não segurar, e aí o pneu precisa ser trocado."
+            "texto": "O pneu gasto não segura o remendo por muito tempo e precisa ser trocado."
           },
           "deixaQuebrado": false,
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: remendo com a visita do borracheiro (R$ 120) e, quatro em cada dez vezes, o pneu novo do catálogo dos bens."
+            "descricao": "Estimativa de dezembro de 2026: remendo com a visita do borracheiro (R$ 120) e, sete em cada dez vezes, o pneu novo do catálogo dos bens, porque um pneu perto do limite de desgaste raramente aguenta o remendo por três meses."
           },
           "necessidades": {
             "trabalho": {
@@ -251,8 +332,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -263,27 +346,30 @@
           "texto": "Pôr o estepe e remendar depois",
           "agora": {
             "custoCentavos": 5000,
-            "escala": "imprevisto",
+            "escala": "tabela",
+            "natureza": "material",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
-            "energia": -10,
+            "energia": -15,
             "bemEstar": -1
           },
           "aoLongoDoTempo": null,
           "risco": {
-            "chancePontosBase": 4000,
-            "emAteSemanas": 8,
+            "chancePontosBase": 7000,
+            "emAteSemanas": 12,
             "custoCentavos": 38000,
-            "escala": "imprevisto",
+            "escala": "tabela",
+            "natureza": "peca",
             "diasDeTrabalho": 0,
             "bemEstar": -1,
-            "texto": "O remendo pode não segurar, e aí o pneu precisa ser trocado."
+            "texto": "O pneu gasto não segura o remendo por muito tempo e precisa ser trocado."
           },
           "deixaQuebrado": false,
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: o remendo do pneu furado na borracharia (R$ 50), para voltar a ter estepe, e, quatro em cada dez vezes, o pneu novo do catálogo dos bens."
+            "descricao": "Estimativa de dezembro de 2026: o remendo do pneu furado na borracharia (R$ 50), para voltar a ter estepe, e, sete em cada dez vezes, o pneu novo do catálogo dos bens, porque um pneu perto do limite de desgaste raramente aguenta o remendo por três meses."
           },
           "necessidades": {
             "trabalho": {
@@ -293,8 +379,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -326,9 +414,39 @@
       "afeta": [
         "comida"
       ],
+      "urgencia": "quebra_grave",
       "expiraEm": null,
       "seIgnorado": null,
-      "licoes": [],
+      "licoes": [
+        {
+          "dominante": "consertar",
+          "dominada": "geladeira_nova",
+          "licao": {
+            "dificuldades": [
+              "tranquila",
+              "normal"
+            ],
+            "medidas": [
+              "robo_que_reage",
+              "robo_que_nao_corta"
+            ],
+            "motivo": "A geladeira nova passa da reserva e da sobra do mês e vai para o cartão, e a dívida tira mais do que ela devolve em seis meses. A lição é consertar e juntar para a troca."
+          }
+        },
+        {
+          "dominante": "caixa_termica",
+          "dominada": "geladeira_nova",
+          "licao": {
+            "dificuldades": [
+              "normal"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "No fim do mês, sem sobra, a geladeira nova no cartão pesa mais que a caixa térmica até o salário: comprar grande sem reserva é a lição."
+          }
+        }
+      ],
       "opcoes": [
         {
           "id": "consertar",
@@ -336,7 +454,9 @@
           "agora": {
             "custoCentavos": 45000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -347,6 +467,7 @@
             "emAteSemanas": 24,
             "custoCentavos": 45000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
             "bemEstar": -1,
             "texto": "Geladeira velha consertada pode parar de novo."
@@ -365,8 +486,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -378,7 +501,9 @@
           "agora": {
             "custoCentavos": 249900,
             "escala": "tabela",
+            "natureza": "produto",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 2
@@ -386,6 +511,7 @@
           "aoLongoDoTempo": {
             "custoCentavos": -3000,
             "escala": "tabela",
+            "natureza": "produto",
             "saude": 0,
             "energia": 0,
             "bemEstar": 0,
@@ -397,7 +523,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: a geladeira frost-free do catálogo dos bens (R$ 2.499, preço de loja) e R$ 30 por mês a menos de luz e de comida estragada, como no catálogo da casa do núcleo."
+            "descricao": "Estimativa de dezembro de 2026: a geladeira frost-free do catálogo dos bens (R$ 2.499, preço de loja) e, a partir do mês seguinte, R$ 30 por mês a menos de luz e de comida estragada, como no catálogo da casa do núcleo."
           },
           "necessidades": {
             "comida": {
@@ -407,8 +533,10 @@
                 "id": "geladeira",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -420,7 +548,9 @@
           "agora": {
             "custoCentavos": 6000,
             "escala": "tabela",
+            "natureza": "produto",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -428,6 +558,7 @@
           "aoLongoDoTempo": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "saude": -1,
             "energia": 0,
             "bemEstar": 0,
@@ -449,8 +580,10 @@
                 "id": "caixa_termica",
                 "custoCentavos": 4000,
                 "escala": "tabela",
+                "natureza": "produto",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": "ate_resolver"
               }
             }
@@ -482,6 +615,7 @@
       "afeta": [
         "comida"
       ],
+      "urgencia": "seguranca",
       "expiraEm": null,
       "seIgnorado": null,
       "licoes": [],
@@ -491,38 +625,43 @@
           "texto": "Trocar mangueira e registro",
           "agora": {
             "custoCentavos": 8000,
-            "escala": "imprevisto",
+            "escala": "tabela",
+            "natureza": "material",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
-            "energia": 0,
-            "bemEstar": 0
+            "energia": -15,
+            "bemEstar": -1
           },
           "aoLongoDoTempo": null,
           "risco": {
-            "chancePontosBase": 2500,
-            "emAteSemanas": 24,
+            "chancePontosBase": 3500,
+            "emAteSemanas": 4,
             "custoCentavos": 20000,
             "escala": "imprevisto",
-            "diasDeTrabalho": 0,
-            "bemEstar": -3,
-            "texto": "Se o vazamento era no fogão, o cheiro volta e ele precisa de revisão."
+            "natureza": "mao_de_obra_urgente",
+            "diasDeTrabalho": 1,
+            "bemEstar": -5,
+            "texto": "Se o vazamento era no fogão, o cheiro volta, e alguém falta para esperar o técnico."
           },
           "deixaQuebrado": false,
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: a mangueira e o registro do catálogo dos bens (R$ 80) e, uma em cada quatro vezes, a revisão do fogão."
+            "descricao": "Estimativa de dezembro de 2026: a mangueira e o registro do catálogo dos bens (R$ 80), comprados na loja, trocados em casa e testados com espuma, com a casa arejada, e, uma em cada três vezes (o vazamento no próprio fogão), o técnico do fogão chamado às pressas, com um dia de falta para esperar por ele."
           },
           "necessidades": {
             "comida": {
               "fica": "igual",
-              "texto": "Volta a cozinhar no mesmo dia.",
+              "texto": "Volta a cozinhar no mesmo dia, sem saber se o vazamento era só ali.",
               "solucao": {
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -534,7 +673,9 @@
           "agora": {
             "custoCentavos": 20000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 1
@@ -545,7 +686,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: a revisão do fogão do catálogo dos bens (R$ 200), com a mangueira trocada junto."
+            "descricao": "Estimativa de dezembro de 2026: o técnico do fogão do catálogo dos bens (R$ 200), com a mangueira trocada junto."
           },
           "necessidades": {
             "comida": {
@@ -555,8 +696,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -582,9 +725,37 @@
       "afeta": [
         "higiene"
       ],
+      "urgencia": "quebra_grave",
       "expiraEm": null,
       "seIgnorado": null,
-      "licoes": [],
+      "licoes": [
+        {
+          "dominante": "conserto_proprio",
+          "dominada": "encanador",
+          "licao": {
+            "dificuldades": [
+              "normal"
+            ],
+            "medidas": [
+              "robo_que_nao_corta"
+            ],
+            "motivo": "Sem folga no mês, o encanador vai para o cartão; consertar com um vizinho, com o cansaço e o risco, é a saída de quem não tem reserva."
+          }
+        },
+        {
+          "dominante": "conserto_proprio",
+          "dominada": "encanador",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "Sem folga no mês, o encanador vai para o cartão; consertar com um vizinho, com o cansaço e o risco, é a saída de quem não tem reserva."
+          }
+        }
+      ],
       "opcoes": [
         {
           "id": "encanador",
@@ -592,7 +763,9 @@
           "agora": {
             "custoCentavos": 25000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -613,8 +786,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -625,10 +800,12 @@
           "texto": "Consertar com um vizinho",
           "agora": {
             "custoCentavos": 6000,
-            "escala": "imprevisto",
+            "escala": "tabela",
+            "natureza": "material",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
-            "energia": -10,
+            "energia": -15,
             "bemEstar": 0
           },
           "aoLongoDoTempo": null,
@@ -637,6 +814,7 @@
             "emAteSemanas": 8,
             "custoCentavos": 25000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
             "bemEstar": -2,
             "texto": "O conserto caseiro pode vazar de novo e molhar o armário."
@@ -645,7 +823,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: cano, conexões e cola (R$ 60) e, três em cada dez vezes, o encanador depois."
+            "descricao": "Estimativa de dezembro de 2026: cano, conexões e cola (R$ 60, preço de loja) e, três em cada dez vezes, o encanador depois."
           },
           "necessidades": {
             "higiene": {
@@ -655,8 +833,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -668,7 +848,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": -2
@@ -689,8 +871,10 @@
                 "id": "agua_de_galao",
                 "custoCentavos": 3000,
                 "escala": "tabela",
+                "natureza": "produto",
                 "diasDeTrabalho": 0,
                 "energia": -3,
+                "bemEstar": 0,
                 "semanas": "ate_resolver"
               }
             }
@@ -716,6 +900,7 @@
       "afeta": [
         "sono"
       ],
+      "urgencia": "saude",
       "expiraEm": null,
       "seIgnorado": null,
       "licoes": [],
@@ -726,7 +911,9 @@
           "agora": {
             "custoCentavos": 2000,
             "escala": "tabela",
+            "natureza": "produto",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -747,8 +934,10 @@
                 "id": "remedio",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -760,7 +949,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 1,
             "energia": 0,
             "bemEstar": 0
@@ -769,17 +960,22 @@
           "risco": null,
           "deixaQuebrado": false,
           "abreMeta": null,
-          "origem": null,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: o atendimento é gratuito; a ida e a volta de carro por aplicativo à noite, uns R$ 15 cada (R$ 30)."
+          },
           "necessidades": {
             "sono": {
               "fica": "pior",
               "texto": "A criança é examinada e medicada, mas a noite é curta.",
               "solucao": {
                 "id": "pronto_atendimento",
-                "custoCentavos": 0,
+                "custoCentavos": 3000,
                 "escala": "tabela",
+                "natureza": "transporte",
                 "diasDeTrabalho": 0,
                 "energia": -10,
+                "bemEstar": 0,
                 "semanas": 1
               }
             }
@@ -806,9 +1002,24 @@
         "comida",
         "sono"
       ],
+      "urgencia": "saude",
       "expiraEm": null,
       "seIgnorado": null,
-      "licoes": [],
+      "licoes": [
+        {
+          "dominante": "posto",
+          "dominada": "dentista",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "Na apertada, o dentista particular vai para o cartão; esperar a consulta do posto, com dor e comida mole, é a saída de quem não tem reserva."
+          }
+        }
+      ],
       "opcoes": [
         {
           "id": "dentista",
@@ -816,7 +1027,9 @@
           "agora": {
             "custoCentavos": 30000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -827,7 +1040,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: consulta e restauração simples num consultório do bairro (R$ 300)."
+            "descricao": "Estimativa de dezembro de 2026: consulta e restauração simples num consultório do bairro, no mesmo dia (R$ 300)."
           },
           "necessidades": {
             "comida": {
@@ -837,8 +1050,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             },
@@ -849,8 +1064,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -862,7 +1079,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -870,6 +1089,7 @@
           "aoLongoDoTempo": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "saude": -1,
             "energia": 0,
             "bemEstar": 0,
@@ -891,8 +1111,10 @@
                 "id": "comida_mole",
                 "custoCentavos": 1000,
                 "escala": "tabela",
+                "natureza": "produto",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 2
               }
             },
@@ -903,8 +1125,10 @@
                 "id": "noite_mal_dormida",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
-                "energia": -5,
+                "energia": -10,
+                "bemEstar": -1,
                 "semanas": 2
               }
             }
@@ -931,9 +1155,24 @@
         "trabalho",
         "sono"
       ],
+      "urgencia": "saude",
       "expiraEm": null,
       "seIgnorado": null,
-      "licoes": [],
+      "licoes": [
+        {
+          "dominante": "atestado",
+          "dominada": "faltar",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "Na apertada, o dia descontado vai para o cartão; esperar no posto pelo atestado, com febre, é a saída de quem não tem reserva."
+          }
+        }
+      ],
       "opcoes": [
         {
           "id": "atestado",
@@ -941,7 +1180,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 1,
             "energia": 0,
             "bemEstar": -1
@@ -951,7 +1192,8 @@
             "chancePontosBase": 3000,
             "emAteSemanas": 1,
             "custoCentavos": 0,
-            "escala": "imprevisto",
+            "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 1,
             "bemEstar": -1,
             "texto": "Com o posto lotado, pode voltar sem atestado e perder o dia."
@@ -965,13 +1207,15 @@
           "necessidades": {
             "trabalho": {
               "fica": "igual",
-              "texto": "Espera no posto e volta com atestado, sem perder o dia.",
+              "texto": "Espera horas no posto, com febre, e volta com atestado, sem perder o dia.",
               "solucao": {
                 "id": "atestado",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
-                "energia": -10,
+                "energia": -15,
+                "bemEstar": 0,
                 "semanas": 1
               }
             },
@@ -982,8 +1226,10 @@
                 "id": "cama",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -995,7 +1241,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": -3,
             "energia": 0,
             "bemEstar": -2
@@ -1013,8 +1261,10 @@
                 "id": "trabalha_doente",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": -10,
+                "bemEstar": 0,
                 "semanas": 1
               }
             },
@@ -1025,8 +1275,10 @@
                 "id": "noite_mal_dormida",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": -5,
+                "bemEstar": -2,
                 "semanas": 1
               }
             }
@@ -1038,7 +1290,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 2,
             "energia": 0,
             "bemEstar": 0
@@ -1059,8 +1313,10 @@
                 "id": "falta_descontada",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 1,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 1
               }
             },
@@ -1071,8 +1327,10 @@
                 "id": "cama",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -1104,8 +1362,10 @@
       "afeta": [
         "trabalho"
       ],
+      "urgencia": null,
       "expiraEm": null,
       "seIgnorado": {
+        "texto": "Deixar a revisão para depois",
         "por": "mes",
         "vezes": 2,
         "saude": 0,
@@ -1121,8 +1381,10 @@
               "id": "como_sempre",
               "custoCentavos": 0,
               "escala": "tabela",
+              "natureza": "nenhum",
               "diasDeTrabalho": 0,
               "energia": 0,
+              "bemEstar": 0,
               "semanas": 0
             }
           }
@@ -1136,7 +1398,9 @@
           "agora": {
             "custoCentavos": 32000,
             "escala": "tabela",
+            "natureza": "servico_agendado",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -1147,7 +1411,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: a revisão do catálogo dos bens (R$ 320), preço de tabela da oficina."
+            "descricao": "Estimativa de dezembro de 2026: a revisão do catálogo dos bens (R$ 320), preço de tabela da oficina, agendada."
           },
           "necessidades": {
             "trabalho": {
@@ -1157,8 +1421,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -1170,7 +1436,9 @@
           "agora": {
             "custoCentavos": 12000,
             "escala": "tabela",
+            "natureza": "servico_agendado",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -1181,6 +1449,7 @@
             "emAteSemanas": 12,
             "custoCentavos": 65000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
             "bemEstar": -2,
             "texto": "Sem a revisão, o carro pode quebrar antes da próxima."
@@ -1189,7 +1458,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: troca de óleo e filtro (R$ 120, preço de tabela) e, em uma de cada três vezes, o conserto do catálogo dos bens."
+            "descricao": "Estimativa de dezembro de 2026: troca de óleo e filtro agendada (R$ 120, preço de tabela) e, em uma de cada três vezes, o conserto do catálogo dos bens."
           },
           "necessidades": {
             "trabalho": {
@@ -1199,8 +1468,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -1232,8 +1503,10 @@
       "afeta": [
         "trabalho"
       ],
+      "urgencia": null,
       "expiraEm": null,
       "seIgnorado": {
+        "texto": "Seguir com o freio chiando",
         "por": "semana",
         "vezes": 4,
         "saude": 0,
@@ -1249,8 +1522,10 @@
               "id": "como_sempre",
               "custoCentavos": 0,
               "escala": "tabela",
+              "natureza": "nenhum",
               "diasDeTrabalho": 0,
               "energia": 0,
+              "bemEstar": 0,
               "semanas": 0
             }
           }
@@ -1263,8 +1538,10 @@
           "texto": "Trocar as pastilhas",
           "agora": {
             "custoCentavos": 25000,
-            "escala": "imprevisto",
+            "escala": "tabela",
+            "natureza": "peca",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -1275,7 +1552,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: as pastilhas do catálogo dos bens (R$ 250)."
+            "descricao": "Estimativa de dezembro de 2026: as pastilhas do catálogo dos bens (R$ 250), trocadas na loja de autopeças."
           },
           "necessidades": {
             "trabalho": {
@@ -1285,8 +1562,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -1297,8 +1576,10 @@
           "texto": "Pastilha mais barata",
           "agora": {
             "custoCentavos": 14000,
-            "escala": "imprevisto",
+            "escala": "tabela",
+            "natureza": "peca",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -1308,7 +1589,8 @@
             "chancePontosBase": 4000,
             "emAteSemanas": 12,
             "custoCentavos": 45000,
-            "escala": "imprevisto",
+            "escala": "tabela",
+            "natureza": "peca",
             "diasDeTrabalho": 0,
             "bemEstar": -2,
             "texto": "A pastilha barata gasta rápido e pode estragar o disco do freio."
@@ -1317,7 +1599,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: pastilhas de segunda linha com a mão de obra (R$ 140) e, quatro em cada dez vezes, as pastilhas do catálogo dos bens e o disco (R$ 250 e R$ 200)."
+            "descricao": "Estimativa de dezembro de 2026: pastilhas de segunda linha montadas na loja (R$ 140) e, quatro em cada dez vezes, as pastilhas do catálogo dos bens e o disco (R$ 250 e R$ 200)."
           },
           "necessidades": {
             "trabalho": {
@@ -1327,8 +1609,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -1360,8 +1644,10 @@
       "afeta": [
         "comida"
       ],
+      "urgencia": null,
       "expiraEm": null,
       "seIgnorado": {
+        "texto": "Deixar a geladeira como está",
         "por": "mes",
         "vezes": 2,
         "saude": 0,
@@ -1377,14 +1663,72 @@
               "id": "como_sempre",
               "custoCentavos": 0,
               "escala": "tabela",
+              "natureza": "nenhum",
               "diasDeTrabalho": 0,
               "energia": 0,
+              "bemEstar": 0,
               "semanas": 0
             }
           }
         }
       },
-      "licoes": [],
+      "licoes": [
+        {
+          "dominante": "chamar_tecnico",
+          "dominada": "geladeira_nova",
+          "licao": {
+            "dificuldades": [
+              "tranquila",
+              "normal"
+            ],
+            "medidas": [
+              "robo_que_reage",
+              "robo_que_nao_corta"
+            ],
+            "motivo": "A geladeira nova passa da reserva e da sobra do mês e vai para o cartão, e a dívida tira mais do que ela devolve em seis meses. A lição é consertar e juntar para a troca."
+          }
+        },
+        {
+          "dominante": "chamar_tecnico",
+          "dominada": "geladeira_nova",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "A geladeira nova passa da reserva e da sobra do mês e vai para o cartão, e a dívida tira mais do que ela devolve em seis meses. A lição é consertar e juntar para a troca."
+          }
+        },
+        {
+          "dominante": "ignorar",
+          "dominada": "geladeira_nova",
+          "licao": {
+            "dificuldades": [
+              "normal"
+            ],
+            "medidas": [
+              "robo_que_reage",
+              "robo_que_nao_corta"
+            ],
+            "motivo": "A geladeira nova passa da reserva e da sobra do mês e vai para o cartão, e a dívida tira mais do que ela devolve em seis meses. A lição é consertar e juntar para a troca."
+          }
+        },
+        {
+          "dominante": "ignorar",
+          "dominada": "geladeira_nova",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "A geladeira nova passa da reserva e da sobra do mês e vai para o cartão, e a dívida tira mais do que ela devolve em seis meses. A lição é consertar e juntar para a troca."
+          }
+        }
+      ],
       "opcoes": [
         {
           "id": "chamar_tecnico",
@@ -1392,7 +1736,9 @@
           "agora": {
             "custoCentavos": 18000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -1403,6 +1749,7 @@
             "emAteSemanas": 24,
             "custoCentavos": 45000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
             "bemEstar": 0,
             "texto": "A geladeira velha ainda pode parar de vez."
@@ -1421,8 +1768,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -1434,7 +1783,9 @@
           "agora": {
             "custoCentavos": 249900,
             "escala": "tabela",
+            "natureza": "produto",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 2
@@ -1442,6 +1793,7 @@
           "aoLongoDoTempo": {
             "custoCentavos": -3000,
             "escala": "tabela",
+            "natureza": "produto",
             "saude": 0,
             "energia": 0,
             "bemEstar": 0,
@@ -1453,7 +1805,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: a geladeira frost-free do catálogo dos bens (R$ 2.499, preço de loja) e R$ 30 por mês a menos de luz e de comida estragada, como no catálogo da casa do núcleo."
+            "descricao": "Estimativa de dezembro de 2026: a geladeira frost-free do catálogo dos bens (R$ 2.499, preço de loja) e, a partir do mês seguinte, R$ 30 por mês a menos de luz e de comida estragada, como no catálogo da casa do núcleo."
           },
           "necessidades": {
             "comida": {
@@ -1463,8 +1815,10 @@
                 "id": "geladeira",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -1496,8 +1850,10 @@
       "afeta": [
         "higiene"
       ],
+      "urgencia": null,
       "expiraEm": null,
       "seIgnorado": {
+        "texto": "Lavar a roupa à mão por enquanto",
         "por": "mes",
         "vezes": 6,
         "saude": 0,
@@ -1511,10 +1867,12 @@
             "texto": "A roupa é lavada à mão, demora a secar, e falta toalha limpa.",
             "solucao": {
               "id": "lavar_a_mao",
-              "custoCentavos": 0,
+              "custoCentavos": 500,
               "escala": "tabela",
+              "natureza": "produto",
               "diasDeTrabalho": 0,
               "energia": -5,
+              "bemEstar": 0,
               "semanas": "ate_resolver"
             }
           }
@@ -1528,7 +1886,9 @@
           "agora": {
             "custoCentavos": 22000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -1549,8 +1909,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -1562,7 +1924,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -1583,8 +1947,10 @@
                 "id": "lavanderia",
                 "custoCentavos": 7000,
                 "escala": "tabela",
+                "natureza": "servico_agendado",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": "ate_resolver"
               }
             }
@@ -1610,8 +1976,10 @@
       "afeta": [
         "higiene"
       ],
+      "urgencia": null,
       "expiraEm": null,
       "seIgnorado": {
+        "texto": "Tomar banho frio por enquanto",
         "por": "mes",
         "vezes": 6,
         "saude": 0,
@@ -1622,13 +1990,15 @@
         "necessidades": {
           "higiene": {
             "fica": "pior",
-            "texto": "Os banhos ficam curtos e frios até resolver.",
+            "texto": "Os banhos ficam curtos e frios; a água da criança é aquecida no fogão.",
             "solucao": {
               "id": "banho_frio",
-              "custoCentavos": 0,
+              "custoCentavos": 500,
               "escala": "tabela",
+              "natureza": "produto",
               "diasDeTrabalho": 0,
               "energia": -2,
+              "bemEstar": 0,
               "semanas": "ate_resolver"
             }
           }
@@ -1638,13 +2008,15 @@
       "opcoes": [
         {
           "id": "trocar_resistencia",
-          "texto": "Trocar a resistência",
+          "texto": "Trocar a resistência no fim de semana",
           "agora": {
             "custoCentavos": 4000,
-            "escala": "imprevisto",
+            "escala": "tabela",
+            "natureza": "material",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
-            "energia": -5,
+            "energia": -10,
             "bemEstar": 0
           },
           "aoLongoDoTempo": null,
@@ -1653,6 +2025,7 @@
             "emAteSemanas": 12,
             "custoCentavos": 15000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
             "bemEstar": -1,
             "texto": "Mal instalada, a resistência nova pode queimar de novo."
@@ -1661,19 +2034,21 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: uma resistência nova de chuveiro elétrico (R$ 40), trocada em casa com o disjuntor desligado, e, duas em cada dez vezes, o eletricista depois."
+            "descricao": "Estimativa de dezembro de 2026: uma resistência nova de chuveiro elétrico (R$ 40, preço de loja), trocada em casa com o disjuntor desligado, e, duas em cada dez vezes, o eletricista depois."
           },
           "necessidades": {
             "higiene": {
-              "fica": "igual",
-              "texto": "O banho quente volta na mesma noite.",
+              "fica": "pior",
+              "texto": "Banho frio até o fim de semana, quando dá para ir à loja e trocar com calma.",
               "solucao": {
-                "id": "banho_quente",
-                "custoCentavos": 0,
+                "id": "banho_frio",
+                "custoCentavos": 500,
                 "escala": "tabela",
+                "natureza": "produto",
                 "diasDeTrabalho": 0,
-                "energia": 0,
-                "semanas": 0
+                "energia": -2,
+                "bemEstar": -2,
+                "semanas": 1
               }
             }
           }
@@ -1684,7 +2059,9 @@
           "agora": {
             "custoCentavos": 15000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -1705,8 +2082,10 @@
                 "id": "banho_quente",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -1732,8 +2111,10 @@
       "afeta": [
         "sono"
       ],
+      "urgencia": null,
       "expiraEm": null,
       "seIgnorado": {
+        "texto": "Deixar a goteira para depois",
         "por": "mes",
         "vezes": 3,
         "saude": 0,
@@ -1749,8 +2130,10 @@
               "id": "balde",
               "custoCentavos": 0,
               "escala": "tabela",
+              "natureza": "nenhum",
               "diasDeTrabalho": 0,
               "energia": -3,
+              "bemEstar": -1,
               "semanas": "ate_resolver"
             }
           }
@@ -1764,7 +2147,9 @@
           "agora": {
             "custoCentavos": 30000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -1775,7 +2160,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: meio dia de pedreiro (R$ 150) e telhas, cumeeira e massa (R$ 150)."
+            "descricao": "Estimativa de dezembro de 2026: meio dia de pedreiro chamado por causa da goteira (R$ 150) e telhas, cumeeira e massa (R$ 150)."
           },
           "necessidades": {
             "sono": {
@@ -1785,8 +2170,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -1798,9 +2185,11 @@
           "agora": {
             "custoCentavos": 3000,
             "escala": "tabela",
+            "natureza": "material",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
-            "energia": 0,
+            "energia": -10,
             "bemEstar": 0
           },
           "aoLongoDoTempo": null,
@@ -1809,6 +2198,7 @@
             "emAteSemanas": 12,
             "custoCentavos": 45000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
             "bemEstar": -2,
             "texto": "Numa chuva forte, a lona pode soltar e molhar o forro."
@@ -1817,19 +2207,21 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: lona e balde (R$ 30, preço de loja) e, metade das vezes, telhas e o forro molhado para trocar (R$ 450)."
+            "descricao": "Estimativa de dezembro de 2026: lona e balde (R$ 30, preço de loja) e, metade das vezes, telhas e o forro molhado para trocar, com o pedreiro (R$ 450)."
           },
           "necessidades": {
             "sono": {
               "fica": "pior",
-              "texto": "Dorme com o barulho da goteira no balde.",
+              "texto": "Dorme com o barulho da goteira no balde nas noites de chuva.",
               "solucao": {
                 "id": "balde",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": -2,
-                "semanas": 12
+                "bemEstar": -1,
+                "semanas": 4
               }
             }
           }
@@ -1860,8 +2252,10 @@
       "afeta": [
         "trabalho"
       ],
+      "urgencia": null,
       "expiraEm": null,
       "seIgnorado": {
+        "texto": "Deixar o portão como está",
         "por": "mes",
         "vezes": 3,
         "saude": 0,
@@ -1877,14 +2271,31 @@
               "id": "sai_mais_cedo",
               "custoCentavos": 0,
               "escala": "tabela",
+              "natureza": "nenhum",
               "diasDeTrabalho": 0,
               "energia": -2,
+              "bemEstar": -1,
               "semanas": "ate_resolver"
             }
           }
         }
       },
-      "licoes": [],
+      "licoes": [
+        {
+          "dominante": "ajustar",
+          "dominada": "serralheiro",
+          "licao": {
+            "dificuldades": [
+              "normal"
+            ],
+            "medidas": [
+              "robo_que_reage",
+              "robo_que_nao_corta"
+            ],
+            "motivo": "Sem folga no mês, o serralheiro vai para o cartão; ajustar o portão numa tarde, com o risco de voltar a emperrar, é a saída de quem não tem reserva."
+          }
+        }
+      ],
       "opcoes": [
         {
           "id": "ajustar",
@@ -1892,9 +2303,11 @@
           "agora": {
             "custoCentavos": 2000,
             "escala": "tabela",
+            "natureza": "material",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
-            "energia": -5,
+            "energia": -15,
             "bemEstar": 0
           },
           "aoLongoDoTempo": null,
@@ -1903,6 +2316,7 @@
             "emAteSemanas": 12,
             "custoCentavos": 12000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
             "bemEstar": -1,
             "texto": "O portão pode voltar a emperrar e pedir o serralheiro."
@@ -1921,8 +2335,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -1934,7 +2350,9 @@
           "agora": {
             "custoCentavos": 12000,
             "escala": "imprevisto",
+            "natureza": "mao_de_obra_urgente",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -1955,8 +2373,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -1982,8 +2402,10 @@
       "afeta": [
         "sono"
       ],
+      "urgencia": null,
       "expiraEm": null,
       "seIgnorado": {
+        "texto": "Deixar o mofo para depois",
         "por": "mes",
         "vezes": 3,
         "saude": -1,
@@ -1999,14 +2421,43 @@
               "id": "noite_mal_dormida",
               "custoCentavos": 0,
               "escala": "tabela",
+              "natureza": "nenhum",
               "diasDeTrabalho": 0,
               "energia": -3,
+              "bemEstar": -1,
               "semanas": "ate_resolver"
             }
           }
         }
       },
-      "licoes": [],
+      "licoes": [
+        {
+          "dominante": "limpar_e_pintar",
+          "dominada": "impermeabilizar",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "Na apertada, a obra planejada vai para o cartão; limpar e pintar, ou arejar, é o que cabe até juntar para impermeabilizar."
+          }
+        },
+        {
+          "dominante": "janela_aberta",
+          "dominada": "impermeabilizar",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "Na apertada, a obra planejada vai para o cartão; limpar e pintar, ou arejar, é o que cabe até juntar para impermeabilizar."
+          }
+        }
+      ],
       "opcoes": [
         {
           "id": "limpar_e_pintar",
@@ -2014,9 +2465,11 @@
           "agora": {
             "custoCentavos": 15000,
             "escala": "tabela",
+            "natureza": "material",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
-            "energia": -10,
+            "energia": -20,
             "bemEstar": 0
           },
           "aoLongoDoTempo": null,
@@ -2035,8 +2488,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -2048,7 +2503,9 @@
           "agora": {
             "custoCentavos": 60000,
             "escala": "tabela",
+            "natureza": "servico_agendado",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 1,
             "energia": 0,
             "bemEstar": 2
@@ -2059,7 +2516,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: impermeabilização da parede por fora e pintura por dentro, com material e pedreiro por empreitada (R$ 600)."
+            "descricao": "Estimativa de dezembro de 2026: impermeabilização da parede por fora e pintura por dentro, planejada, com material e pedreiro por empreitada (R$ 600)."
           },
           "necessidades": {
             "sono": {
@@ -2069,8 +2526,10 @@
                 "id": "cama",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -2082,7 +2541,9 @@
           "agora": {
             "custoCentavos": 1000,
             "escala": "tabela",
+            "natureza": "material",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": -5,
             "bemEstar": 0
@@ -2090,6 +2551,7 @@
           "aoLongoDoTempo": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "saude": -1,
             "energia": 0,
             "bemEstar": 0,
@@ -2106,14 +2568,16 @@
           "necessidades": {
             "sono": {
               "fica": "pior",
-              "texto": "O cheiro de mofo continua por algumas semanas.",
+              "texto": "O cheiro de mofo continua nas primeiras semanas.",
               "solucao": {
                 "id": "noite_mal_dormida",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": -2,
-                "semanas": 12
+                "bemEstar": -1,
+                "semanas": 4
               }
             }
           }
@@ -2138,8 +2602,10 @@
       "afeta": [
         "comida"
       ],
+      "urgencia": null,
       "expiraEm": null,
       "seIgnorado": {
+        "texto": "Deixar a data passar",
         "por": "semana",
         "vezes": 2,
         "saude": 0,
@@ -2155,8 +2621,10 @@
               "id": "como_sempre",
               "custoCentavos": 0,
               "escala": "tabela",
+              "natureza": "nenhum",
               "diasDeTrabalho": 0,
               "energia": 0,
+              "bemEstar": 0,
               "semanas": 0
             }
           }
@@ -2166,20 +2634,109 @@
         {
           "dominante": "bolo_simples",
           "dominada": "festa_no_salao",
-          "licao": true,
-          "justificativa": "Sem reserva, a festa maior vai para o cartão, e os juros tiram mais bem-estar do que a festa dá: é a lição da reserva (normal e apertada)."
+          "licao": {
+            "dificuldades": [
+              "normal"
+            ],
+            "medidas": [
+              "robo_que_reage",
+              "robo_que_nao_corta"
+            ],
+            "motivo": "No aperto, a festa vai para o cartão, e a dívida tira mais bem-estar do que a festa dá. A lição é a festa caber na sobra do mês; na tranquila, ela cabe e não perde."
+          }
         },
         {
           "dominante": "bolo_simples",
-          "dominada": "festa_em_casa",
-          "licao": true,
-          "justificativa": "Sem reserva, a festa maior vai para o cartão, e os juros tiram mais bem-estar do que a festa dá: é a lição da reserva (apertada)."
+          "dominada": "festa_no_salao",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "No aperto, a festa vai para o cartão, e a dívida tira mais bem-estar do que a festa dá. A lição é a festa caber na sobra do mês; na tranquila, ela cabe e não perde."
+          }
         },
         {
           "dominante": "ignorar",
           "dominada": "festa_no_salao",
-          "licao": true,
-          "justificativa": "Na apertada, sem reserva, até deixar a data passar sai melhor que o salão no cartão: é a lição da reserva."
+          "licao": {
+            "dificuldades": [
+              "normal"
+            ],
+            "medidas": [
+              "robo_que_nao_corta"
+            ],
+            "motivo": "No aperto, a festa vai para o cartão, e a dívida tira mais bem-estar do que a festa dá. A lição é a festa caber na sobra do mês; na tranquila, ela cabe e não perde."
+          }
+        },
+        {
+          "dominante": "ignorar",
+          "dominada": "festa_no_salao",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "No aperto, a festa vai para o cartão, e a dívida tira mais bem-estar do que a festa dá. A lição é a festa caber na sobra do mês; na tranquila, ela cabe e não perde."
+          }
+        },
+        {
+          "dominante": "bolo_simples",
+          "dominada": "festa_em_casa",
+          "licao": {
+            "dificuldades": [
+              "normal"
+            ],
+            "medidas": [
+              "robo_que_reage",
+              "robo_que_nao_corta"
+            ],
+            "motivo": "No aperto, a festa vai para o cartão, e a dívida tira mais bem-estar do que a festa dá. A lição é a festa caber na sobra do mês; na tranquila, ela cabe e não perde."
+          }
+        },
+        {
+          "dominante": "bolo_simples",
+          "dominada": "festa_em_casa",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "No aperto, a festa vai para o cartão, e a dívida tira mais bem-estar do que a festa dá. A lição é a festa caber na sobra do mês; na tranquila, ela cabe e não perde."
+          }
+        },
+        {
+          "dominante": "festa_em_casa",
+          "dominada": "festa_no_salao",
+          "licao": {
+            "dificuldades": [
+              "normal"
+            ],
+            "medidas": [
+              "robo_que_reage",
+              "robo_que_nao_corta"
+            ],
+            "motivo": "No aperto, a festa vai para o cartão, e a dívida tira mais bem-estar do que a festa dá. A lição é a festa caber na sobra do mês; na tranquila, ela cabe e não perde."
+          }
+        },
+        {
+          "dominante": "festa_em_casa",
+          "dominada": "festa_no_salao",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "No aperto, a festa vai para o cartão, e a dívida tira mais bem-estar do que a festa dá. A lição é a festa caber na sobra do mês; na tranquila, ela cabe e não perde."
+          }
         }
       ],
       "opcoes": [
@@ -2189,7 +2746,9 @@
           "agora": {
             "custoCentavos": 15000,
             "escala": "tabela",
+            "natureza": "produto",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": -10,
             "bemEstar": 4
@@ -2210,8 +2769,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -2223,7 +2784,9 @@
           "agora": {
             "custoCentavos": 4000,
             "escala": "tabela",
+            "natureza": "produto",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 2
@@ -2244,8 +2807,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -2257,7 +2822,9 @@
           "agora": {
             "custoCentavos": 60000,
             "escala": "tabela",
+            "natureza": "servico_agendado",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 5
@@ -2278,8 +2845,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -2311,8 +2880,10 @@
       "afeta": [
         "trabalho"
       ],
+      "urgencia": null,
       "expiraEm": null,
       "seIgnorado": {
+        "texto": "Não combinar nada",
         "por": "semana",
         "vezes": 1,
         "saude": 0,
@@ -2328,8 +2899,10 @@
               "id": "falta_descontada",
               "custoCentavos": 0,
               "escala": "tabela",
+              "natureza": "nenhum",
               "diasDeTrabalho": 1,
               "energia": 0,
+              "bemEstar": 0,
               "semanas": 1
             }
           }
@@ -2339,8 +2912,46 @@
         {
           "dominante": "aplicativo",
           "dominada": "ignorar",
-          "licao": true,
-          "justificativa": "Combinar a ida antes da greve sai mais barato que faltar sem aviso: é a lição do evento, planejar a semana."
+          "licao": {
+            "dificuldades": [
+              "tranquila",
+              "normal",
+              "apertada"
+            ],
+            "medidas": [
+              "resumo",
+              "robo_que_reage",
+              "robo_que_nao_corta"
+            ],
+            "motivo": "Não combinar nada vira um dia de falta sem justificativa, que custa mais que a corrida: a lição é se planejar para a greve anunciada."
+          }
+        },
+        {
+          "dominante": "a_pe",
+          "dominada": "ignorar",
+          "licao": {
+            "dificuldades": [
+              "normal"
+            ],
+            "medidas": [
+              "robo_que_reage",
+              "robo_que_nao_corta"
+            ],
+            "motivo": "Não combinar nada vira um dia de falta sem justificativa, que custa mais que a corrida: a lição é se planejar para a greve anunciada."
+          }
+        },
+        {
+          "dominante": "a_pe",
+          "dominada": "ignorar",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "Não combinar nada vira um dia de falta sem justificativa, que custa mais que a corrida: a lição é se planejar para a greve anunciada."
+          }
         }
       ],
       "opcoes": [
@@ -2350,7 +2961,9 @@
           "agora": {
             "custoCentavos": 6000,
             "escala": "tabela",
+            "natureza": "transporte",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -2371,8 +2984,10 @@
                 "id": "aplicativo",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -2384,7 +2999,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": -1
@@ -2402,8 +3019,10 @@
                 "id": "a_pe",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": -20,
+                "bemEstar": -2,
                 "semanas": 1
               }
             }
@@ -2429,8 +3048,10 @@
       "afeta": [
         "trabalho"
       ],
+      "urgencia": null,
       "expiraEm": null,
       "seIgnorado": {
+        "texto": "Não ir à reunião",
         "por": "semana",
         "vezes": 1,
         "saude": 0,
@@ -2446,31 +3067,105 @@
               "id": "como_sempre",
               "custoCentavos": 0,
               "escala": "tabela",
+              "natureza": "nenhum",
               "diasDeTrabalho": 0,
               "energia": 0,
+              "bemEstar": 0,
               "semanas": 0
             }
           }
         }
       },
-      "licoes": [],
+      "licoes": [
+        {
+          "dominante": "ignorar",
+          "dominada": "faltar_o_dia",
+          "licao": {
+            "dificuldades": [
+              "normal"
+            ],
+            "medidas": [
+              "robo_que_nao_corta"
+            ],
+            "motivo": "Perder o dia de salário por uma reunião pesa mais que o sossego que ela traz: a lição é ir e compensar as horas."
+          }
+        },
+        {
+          "dominante": "ignorar",
+          "dominada": "faltar_o_dia",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "Perder o dia de salário por uma reunião pesa mais que o sossego que ela traz: a lição é ir e compensar as horas."
+          }
+        },
+        {
+          "dominante": "ir_e_compensar",
+          "dominada": "faltar_o_dia",
+          "licao": {
+            "dificuldades": [
+              "normal"
+            ],
+            "medidas": [
+              "robo_que_reage",
+              "robo_que_nao_corta"
+            ],
+            "motivo": "Perder o dia de salário por uma reunião pesa mais que o sossego que ela traz: a lição é ir e compensar as horas."
+          }
+        },
+        {
+          "dominante": "ir_e_compensar",
+          "dominada": "faltar_o_dia",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "Perder o dia de salário por uma reunião pesa mais que o sossego que ela traz: a lição é ir e compensar as horas."
+          }
+        },
+        {
+          "dominante": "ignorar",
+          "dominada": "ir_e_compensar",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "Na apertada, depois das compras do mês, até as duas passagens vão para o cartão: ler o recado da escola em casa é a saída de quem não tem sobra."
+          }
+        }
+      ],
       "opcoes": [
         {
           "id": "ir_e_compensar",
           "texto": "Ir e compensar as horas",
           "agora": {
-            "custoCentavos": 0,
+            "custoCentavos": 1000,
             "escala": "tabela",
+            "natureza": "transporte",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
-            "energia": 0,
-            "bemEstar": 1
+            "energia": -5,
+            "bemEstar": 3
           },
           "aoLongoDoTempo": null,
           "risco": null,
           "deixaQuebrado": false,
           "abreMeta": null,
-          "origem": null,
+          "origem": {
+            "tipo": "estimativa",
+            "descricao": "Estimativa de dezembro de 2026: duas passagens de R$ 5,00 (a passagem única do catálogo) para ir do trabalho à escola e voltar no meio do dia."
+          },
           "necessidades": {
             "trabalho": {
               "fica": "pior",
@@ -2479,8 +3174,10 @@
                 "id": "compensar_horas",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": -10,
+                "bemEstar": -2,
                 "semanas": 1
               }
             }
@@ -2492,7 +3189,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 2
@@ -2513,8 +3212,10 @@
                 "id": "falta_descontada",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 1,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 1
               }
             }
@@ -2540,6 +3241,7 @@
       "afeta": [
         "sono"
       ],
+      "urgencia": null,
       "expiraEm": 1,
       "seIgnorado": null,
       "licoes": [],
@@ -2548,9 +3250,11 @@
           "id": "sabado_inteiro",
           "texto": "Aceitar o sábado inteiro",
           "agora": {
-            "custoCentavos": -16400,
+            "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 8,
             "saude": 0,
             "energia": -20,
             "bemEstar": -3
@@ -2561,7 +3265,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: oito horas extras com 50% a mais sobre a hora de uma renda de R$ 3.000 por 220 horas (R$ 13,64 a hora, R$ 20,45 com o adicional): R$ 164."
+            "descricao": "Estimativa de dezembro de 2026: oito horas extras, cada uma pela renda da dificuldade dividida por 220 horas, com 50% a mais (R$ 163,64 na normal)."
           },
           "necessidades": {
             "sono": {
@@ -2571,8 +3275,10 @@
                 "id": "noite_mal_dormida",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": -5,
+                "bemEstar": -2,
                 "semanas": 1
               }
             }
@@ -2582,9 +3288,11 @@
           "id": "so_a_manha",
           "texto": "Aceitar só a manhã",
           "agora": {
-            "custoCentavos": -8200,
+            "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 4,
             "saude": 0,
             "energia": -10,
             "bemEstar": -1
@@ -2595,7 +3303,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: quatro horas extras, metade do sábado inteiro (R$ 82)."
+            "descricao": "Estimativa de dezembro de 2026: quatro horas extras pela renda da dificuldade, com 50% a mais (R$ 81,82 na normal)."
           },
           "necessidades": {
             "sono": {
@@ -2605,8 +3313,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -2618,7 +3328,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -2636,8 +3348,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -2663,6 +3377,7 @@
       "afeta": [
         "sono"
       ],
+      "urgencia": null,
       "expiraEm": 1,
       "seIgnorado": null,
       "licoes": [],
@@ -2673,7 +3388,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 3
@@ -2681,6 +3398,7 @@
           "aoLongoDoTempo": {
             "custoCentavos": 4000,
             "escala": "tabela",
+            "natureza": "transporte",
             "saude": 0,
             "energia": 0,
             "bemEstar": 0,
@@ -2692,18 +3410,20 @@
           "abreMeta": "melhora_de_emprego",
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: ônibus a mais para as aulas, oito passagens de R$ 5,00 por mês; o curso abre a meta de melhora de emprego (núcleo 7)."
+            "descricao": "Estimativa de dezembro de 2026: ônibus a mais para as aulas, oito passagens de R$ 5,00 por mês, e um lanche na saída das aulas (R$ 5 por semana); o curso abre a meta de melhora de emprego (núcleo 7)."
           },
           "necessidades": {
             "sono": {
               "fica": "pior",
-              "texto": "Chega tarde em casa nas noites de aula.",
+              "texto": "Chega tarde e janta um lanche nas noites de aula.",
               "solucao": {
                 "id": "noite_mal_dormida",
-                "custoCentavos": 0,
+                "custoCentavos": 500,
                 "escala": "tabela",
+                "natureza": "produto",
                 "diasDeTrabalho": 0,
                 "energia": -3,
+                "bemEstar": 0,
                 "semanas": 24
               }
             }
@@ -2715,7 +3435,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -2733,8 +3455,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -2766,6 +3490,7 @@
       "afeta": [
         "sono"
       ],
+      "urgencia": null,
       "expiraEm": 1,
       "seIgnorado": null,
       "licoes": [],
@@ -2776,7 +3501,9 @@
           "agora": {
             "custoCentavos": -12000,
             "escala": "tabela",
+            "natureza": "servico_prestado",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 1,
             "energia": -20,
             "bemEstar": 0
@@ -2797,8 +3524,10 @@
                 "id": "noite_mal_dormida",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": -5,
+                "bemEstar": -2,
                 "semanas": 1
               }
             }
@@ -2810,7 +3539,9 @@
           "agora": {
             "custoCentavos": -6000,
             "escala": "tabela",
+            "natureza": "servico_prestado",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": -10,
             "bemEstar": 0
@@ -2831,8 +3562,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -2844,7 +3577,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -2862,8 +3597,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -2890,14 +3627,35 @@
         "comida",
         "sono"
       ],
+      "urgencia": null,
       "expiraEm": 1,
       "seIgnorado": null,
       "licoes": [
         {
-          "dominante": "receber",
+          "dominante": "outra_data",
+          "dominada": "receber",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "Na apertada, depois das compras do mês, até a comida a mais da visita vai para o cartão: combinar outra data é a lição de quem não tem sobra."
+          }
+        },
+        {
+          "dominante": "outra_data",
           "dominada": "receber_e_passear",
-          "licao": true,
-          "justificativa": "Na apertada, sem reserva, o passeio vai para o cartão e tira mais do que dá: é a lição da reserva."
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "Na apertada, depois das compras do mês, até a comida a mais da visita vai para o cartão: combinar outra data é a lição de quem não tem sobra."
+          }
         }
       ],
       "opcoes": [
@@ -2907,10 +3665,12 @@
           "agora": {
             "custoCentavos": 6000,
             "escala": "tabela",
+            "natureza": "produto",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": -5,
-            "bemEstar": 3
+            "bemEstar": 4
           },
           "aoLongoDoTempo": null,
           "risco": null,
@@ -2928,8 +3688,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             },
@@ -2940,8 +3702,10 @@
                 "id": "sofa",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": -5,
+                "bemEstar": -2,
                 "semanas": 1
               }
             }
@@ -2949,14 +3713,16 @@
         },
         {
           "id": "receber_e_passear",
-          "texto": "Receber e passear juntos",
+          "texto": "Receber e passear no parque",
           "agora": {
-            "custoCentavos": 14000,
+            "custoCentavos": 7500,
             "escala": "tabela",
+            "natureza": "produto",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
-            "energia": -5,
-            "bemEstar": 4
+            "energia": -10,
+            "bemEstar": 6
           },
           "aoLongoDoTempo": null,
           "risco": null,
@@ -2964,18 +3730,20 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: a comida a mais (R$ 60), seis passagens de R$ 5,00 para as três pessoas irem e voltarem do parque (R$ 30) e um lanche (R$ 50)."
+            "descricao": "Estimativa de dezembro de 2026: a comida a mais (R$ 60) e um lanche feito em casa para o passeio a pé no parque do bairro (R$ 15)."
           },
           "necessidades": {
             "comida": {
               "fica": "igual",
-              "texto": "Cozinha um pouco mais e lancha fora.",
+              "texto": "Cozinha um pouco mais e leva lanche para o parque.",
               "solucao": {
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             },
@@ -2986,8 +3754,10 @@
                 "id": "sofa",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": -5,
+                "bemEstar": -2,
                 "semanas": 1
               }
             }
@@ -2999,7 +3769,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -3017,8 +3789,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             },
@@ -3029,8 +3803,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -3056,20 +3832,50 @@
       "afeta": [
         "comida"
       ],
+      "urgencia": null,
       "expiraEm": 1,
       "seIgnorado": null,
       "licoes": [
         {
           "dominante": "so_o_do_mes",
           "dominada": "seis_meses",
-          "licao": true,
-          "justificativa": "Na apertada, sem reserva, o estoque de seis meses corta a cesta do mês e vai para o cartão: desconto sem dinheiro guardado não compensa."
+          "licao": {
+            "dificuldades": [
+              "normal"
+            ],
+            "medidas": [
+              "robo_que_nao_corta"
+            ],
+            "motivo": "Estoque de seis meses no cartão: os juros do rotativo comem o desconto. A lição é a promoção caber no dinheiro do mês."
+          }
+        },
+        {
+          "dominante": "so_o_do_mes",
+          "dominada": "seis_meses",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage",
+              "robo_que_nao_corta"
+            ],
+            "motivo": "Estoque de seis meses no cartão: os juros do rotativo comem o desconto. A lição é a promoção caber no dinheiro do mês."
+          }
         },
         {
           "dominante": "passar",
           "dominada": "seis_meses",
-          "licao": true,
-          "justificativa": "Na apertada, sem reserva, o estoque de seis meses corta a cesta do mês e vai para o cartão: desconto sem dinheiro guardado não compensa."
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage",
+              "robo_que_nao_corta"
+            ],
+            "motivo": "Estoque de seis meses no cartão: os juros do rotativo comem o desconto. A lição é a promoção caber no dinheiro do mês."
+          }
         }
       ],
       "opcoes": [
@@ -3079,7 +3885,9 @@
           "agora": {
             "custoCentavos": 30000,
             "escala": "tabela",
+            "natureza": "produto",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": -5,
             "bemEstar": 0
@@ -3087,6 +3895,7 @@
           "aoLongoDoTempo": {
             "custoCentavos": -7000,
             "escala": "tabela",
+            "natureza": "produto",
             "saude": 0,
             "energia": 0,
             "bemEstar": 0,
@@ -3098,7 +3907,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: seis meses de arroz e feijão da família (uns R$ 70 por mês pelos preços do conteúdo) com uns 30% de desconto: R$ 300 agora e R$ 70 a menos nas compras de cada mês; preço de tabela, igual em toda dificuldade."
+            "descricao": "Estimativa de dezembro de 2026: seis meses de arroz e feijão da família (uns R$ 70 por mês pelos preços do conteúdo) com uns 30% de desconto: R$ 300 agora e, a partir do mês seguinte, R$ 70 a menos nas compras de cada mês; preço de tabela, igual em toda dificuldade."
           },
           "necessidades": {
             "comida": {
@@ -3108,8 +3917,10 @@
                 "id": "despensa",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -3121,7 +3932,9 @@
           "agora": {
             "custoCentavos": 5000,
             "escala": "tabela",
+            "natureza": "produto",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": -5,
             "bemEstar": 0
@@ -3129,6 +3942,7 @@
           "aoLongoDoTempo": {
             "custoCentavos": -7000,
             "escala": "tabela",
+            "natureza": "produto",
             "saude": 0,
             "energia": 0,
             "bemEstar": 0,
@@ -3140,7 +3954,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: um mês de arroz e feijão com o desconto (R$ 50) no lugar dos R$ 70 de sempre."
+            "descricao": "Estimativa de dezembro de 2026: um mês de arroz e feijão com o desconto (R$ 50), que tira R$ 70 das compras do mês seguinte."
           },
           "necessidades": {
             "comida": {
@@ -3150,8 +3964,10 @@
                 "id": "despensa",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -3163,7 +3979,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -3181,8 +3999,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -3214,9 +4034,24 @@
       "afeta": [
         "sono"
       ],
+      "urgencia": null,
       "expiraEm": 1,
       "seIgnorado": null,
-      "licoes": [],
+      "licoes": [
+        {
+          "dominante": "esperar",
+          "dominada": "comprar",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "Na apertada, o colchão vai para o cartão, e a dívida pesa mais que as noites mais bem dormidas: a lição é juntar antes de comprar."
+          }
+        }
+      ],
       "opcoes": [
         {
           "id": "comprar",
@@ -3224,12 +4059,23 @@
           "agora": {
             "custoCentavos": 59500,
             "escala": "tabela",
+            "natureza": "produto",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
-            "bemEstar": 2
+            "bemEstar": 1
           },
-          "aoLongoDoTempo": null,
+          "aoLongoDoTempo": {
+            "custoCentavos": 0,
+            "escala": "tabela",
+            "natureza": "nenhum",
+            "saude": 1,
+            "energia": 0,
+            "bemEstar": 1,
+            "por": "mes",
+            "vezes": 6
+          },
           "risco": null,
           "deixaQuebrado": false,
           "abreMeta": null,
@@ -3245,8 +4091,10 @@
                 "id": "colchao_novo",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -3258,7 +4106,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -3276,8 +4126,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -3303,9 +4155,24 @@
       "afeta": [
         "comida"
       ],
+      "urgencia": null,
       "expiraEm": 1,
       "seIgnorado": null,
-      "licoes": [],
+      "licoes": [
+        {
+          "dominante": "levar_um",
+          "dominada": "levar_tres",
+          "licao": {
+            "dificuldades": [
+              "apertada"
+            ],
+            "medidas": [
+              "robo_que_reage"
+            ],
+            "motivo": "Na apertada, até uns trocados a mais de biscoito pesam: promoção de supérfluo não é economia."
+          }
+        }
+      ],
       "opcoes": [
         {
           "id": "levar_tres",
@@ -3313,7 +4180,9 @@
           "agora": {
             "custoCentavos": 400,
             "escala": "tabela",
+            "natureza": "produto",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": -1,
             "energia": 0,
             "bemEstar": 1
@@ -3334,8 +4203,10 @@
                 "id": "doce_a_mais",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -3347,7 +4218,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -3365,8 +4238,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -3392,6 +4267,7 @@
       "afeta": [
         "comida"
       ],
+      "urgencia": null,
       "expiraEm": 1,
       "seIgnorado": null,
       "licoes": [],
@@ -3402,7 +4278,9 @@
           "agora": {
             "custoCentavos": -3000,
             "escala": "tabela",
+            "natureza": "produto",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 1,
             "energia": -5,
             "bemEstar": 0
@@ -3423,8 +4301,10 @@
                 "id": "feira",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -3436,7 +4316,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -3454,8 +4336,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -3487,6 +4371,7 @@
       "afeta": [
         "trabalho"
       ],
+      "urgencia": null,
       "expiraEm": 1,
       "seIgnorado": null,
       "licoes": [],
@@ -3497,7 +4382,9 @@
           "agora": {
             "custoCentavos": 25000,
             "escala": "tabela",
+            "natureza": "produto",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -3505,6 +4392,7 @@
           "aoLongoDoTempo": {
             "custoCentavos": -11000,
             "escala": "tabela",
+            "natureza": "transporte",
             "saude": 1,
             "energia": -5,
             "bemEstar": 0,
@@ -3516,7 +4404,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: bicicleta usada (R$ 250); indo de bicicleta metade dos dias, a família deixa de pagar 22 das 44 passagens de R$ 5,00 do mês (R$ 110)."
+            "descricao": "Estimativa de dezembro de 2026: bicicleta usada (R$ 250); indo de bicicleta metade dos dias, a partir do mês seguinte a família deixa de pagar 22 das 44 passagens de R$ 5,00 do mês (R$ 110)."
           },
           "necessidades": {
             "trabalho": {
@@ -3526,8 +4414,10 @@
                 "id": "bicicleta",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -3539,7 +4429,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -3557,8 +4449,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -3590,6 +4484,7 @@
       "afeta": [
         "comida"
       ],
+      "urgencia": null,
       "expiraEm": 1,
       "seIgnorado": null,
       "licoes": [],
@@ -3600,7 +4495,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": -10,
             "bemEstar": 0
@@ -3608,6 +4505,7 @@
           "aoLongoDoTempo": {
             "custoCentavos": -2000,
             "escala": "tabela",
+            "natureza": "produto",
             "saude": 0,
             "energia": 0,
             "bemEstar": 0,
@@ -3619,7 +4517,7 @@
           "abreMeta": null,
           "origem": {
             "tipo": "estimativa",
-            "descricao": "Estimativa de dezembro de 2026: uns dois maços de couve e cheiro-verde por mês que a família deixa de comprar (R$ 20)."
+            "descricao": "Estimativa de dezembro de 2026: uns dois maços de couve e cheiro-verde por mês que a família deixa de comprar (R$ 20), a partir do mês seguinte."
           },
           "necessidades": {
             "comida": {
@@ -3629,8 +4527,10 @@
                 "id": "horta",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }
@@ -3642,7 +4542,9 @@
           "agora": {
             "custoCentavos": 0,
             "escala": "tabela",
+            "natureza": "nenhum",
             "diasDeTrabalho": 0,
+            "horasExtras": 0,
             "saude": 0,
             "energia": 0,
             "bemEstar": 0
@@ -3660,8 +4562,10 @@
                 "id": "como_sempre",
                 "custoCentavos": 0,
                 "escala": "tabela",
+                "natureza": "nenhum",
                 "diasDeTrabalho": 0,
                 "energia": 0,
+                "bemEstar": 0,
                 "semanas": 0
               }
             }

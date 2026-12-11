@@ -9,6 +9,8 @@
 // gate_conteudo.js. Plano da etapa 4.
 // JavaScript puro: roda no navegador e nos testes, sem DOM.
 import { centavos, criarValidacao, igual, inteiro, objeto, texto } from "../../nucleo/contrato/validacao.js";
+import { valoresDoMesDaDificuldade } from "../../nucleo/regras/dificuldade.js";
+import { VALORES_DO_MES } from "../../nucleo/regras/valores_do_mes.js";
 import { caminhoDoProduto } from "./produtos.js";
 
 export const VERSAO_BENS = 1;
@@ -39,6 +41,42 @@ export const AQUISICOES = Object.freeze({ inicial: "Vem com a casa", compra: "Co
 
 /** Período de um serviço: cada vez ou por mês (o custo do carro). */
 export const PERIODOS_DO_SERVICO = Object.freeze({ vez: "Cada vez", mes: "Por mês" });
+
+/** Escala de um custo: o imprevisto a dificuldade pesa; o preço de tabela não muda. */
+export const ESCALAS = Object.freeze({ imprevisto: "Imprevisto (a dificuldade pesa)", tabela: "Preço de tabela (não muda)" });
+
+/**
+ * A natureza de cada custo, que decide a escala (regra única, revisão do PR
+ * #22): produto, peça e material comprados em loja, serviço agendado com preço
+ * de tabela, transporte, documentos e o serviço que a família presta são
+ * `tabela`; só a mão de obra chamada às pressas por causa do problema (com as
+ * peças do próprio conserto) é `imprevisto`. Custo zero tem natureza `nenhum`.
+ */
+export const NATUREZAS_DO_CUSTO = Object.freeze({
+  nenhum: Object.freeze({ nome: "Sem custo", escala: "tabela" }),
+  produto: Object.freeze({ nome: "Produto de loja (comida, remédio, móvel, eletrodoméstico)", escala: "tabela" }),
+  peca: Object.freeze({ nome: "Peça comprada (pneu, pastilha), com a montagem da loja", escala: "tabela" }),
+  material: Object.freeze({ nome: "Material de loja (resistência, cano, remendo, tinta, lona)", escala: "tabela" }),
+  servico_agendado: Object.freeze({ nome: "Serviço agendado com preço de tabela (revisão, lavanderia, empreitada planejada)", escala: "tabela" }),
+  transporte: Object.freeze({ nome: "Transporte (passagem, aplicativo, combustível)", escala: "tabela" }),
+  documentos: Object.freeze({ nome: "Impostos e documentos", escala: "tabela" }),
+  servico_prestado: Object.freeze({ nome: "Serviço que a família presta, pelo preço do bairro", escala: "tabela" }),
+  mao_de_obra_urgente: Object.freeze({ nome: "Mão de obra chamada às pressas por causa do problema", escala: "imprevisto" }),
+});
+
+/**
+ * Confere a natureza e a escala de um custo já validado no formato: a escala é
+ * a da natureza, e o custo zero (e só ele) tem natureza `nenhum`.
+ */
+export function errosDaEscala({ custoCentavos, escala, natureza }, caminho) {
+  const erros = [];
+  const daNatureza = NATUREZAS_DO_CUSTO[natureza].escala;
+  if (daNatureza !== escala) erros.push(`${caminho}.escala: a escala vem da natureza do custo, e ${JSON.stringify(natureza)} é ${JSON.stringify(daNatureza)}; recebi ${JSON.stringify(escala)}.`);
+  if ((custoCentavos === 0) !== (natureza === "nenhum")) {
+    erros.push(`${caminho}.natureza: ${custoCentavos === 0 ? 'sem custo, a natureza é "nenhum"' : '"nenhum" só vale para custo zero'}.`);
+  }
+  return erros;
+}
 
 /** Origem de um custo: uma fonte com o ano ou uma estimativa marcada. */
 export const ORIGENS_DO_CUSTO = Object.freeze({ fonte: "Fonte", estimativa: "Estimativa" });
@@ -132,11 +170,16 @@ function validarNivel(valor, caminho, numero) {
   return erros;
 }
 
+const booleano = (valor, caminho) => (typeof valor === "boolean" ? [] : [`${caminho}: precisa ser true ou false; recebi ${descrever(valor)}.`]);
+
 const camposDoServico = objeto({
   id: ID,
   nome: NOME,
   precoCentavos: reais({ minimo: 100 }),
   por: umDe(PERIODOS_DO_SERVICO),
+  escala: umDe(ESCALAS),
+  natureza: umDe(NATUREZAS_DO_CUSTO),
+  fixoDoMes: booleano,
   origem: () => [],
 });
 
@@ -150,6 +193,8 @@ function listaDeServicos(valor, caminho) {
     erros.push(...doServico);
     if (doServico.length > 0) return;
     erros.push(...validarOrigem(servico.origem, `${onde}.origem`, SEM_ORIGEM_DO_PRECO));
+    erros.push(...errosDaEscala({ custoCentavos: servico.precoCentavos, escala: servico.escala, natureza: servico.natureza }, onde));
+    if (servico.fixoDoMes && servico.por !== "mes") erros.push(`${onde}.fixoDoMes: só o custo por mês entra nas contas fixas.`);
     if (ids.has(servico.id)) erros.push(`${onde}.id: repete o id de servicos[${ids.get(servico.id)}].`);
     else ids.set(servico.id, indice);
   });
@@ -163,6 +208,15 @@ function listaDeNiveis(valor, caminho) {
   return valor.flatMap((nivel, indice) => validarNivel(nivel, `${caminho}[${indice}]`, NIVEIS[indice]));
 }
 
+/** Nomes das contas fixas do núcleo que um bem pode substituir (o carro, a de transporte). */
+export const CONTAS_DO_NUCLEO = Object.freeze(VALORES_DO_MES.contas.map((conta) => conta.nome));
+
+function conta(valor, caminho) {
+  if (valor === null || CONTAS_DO_NUCLEO.includes(valor)) return [];
+  return [`${caminho}: precisa ser null ou o nome de uma conta do núcleo (${CONTAS_DO_NUCLEO.join(", ")}); recebi ${descrever(valor)}.`];
+}
+const camposDoParado = objeto({ semServicos: listaDe(ID, { minimo: 1, maximo: 5, nomeDoItem: "serviços" }) });
+
 const camposDoBem = objeto({
   id: ID,
   nome: NOME,
@@ -170,7 +224,24 @@ const camposDoBem = objeto({
   precoPor: umDe(PRECO_POR),
   niveis: listaDeNiveis,
   servicos: listaDeServicos,
+  substitui: conta,
+  parado: (valor, caminho) => (valor === null ? [] : camposDoParado(valor, caminho)),
 });
+
+/**
+ * Quem tem o bem troca a conta que ele substitui pelos custos fixos do mês dele
+ * (o carro: a passagem pelo combustível e os documentos; os dois nunca somam);
+ * o bem parado não paga os serviços de `parado.semServicos` (o combustível).
+ */
+function errosDoUso(bem, onde) {
+  const erros = [];
+  const fixos = bem.servicos.filter((s) => s.fixoDoMes).map((s) => s.id);
+  if (bem.substitui !== null && fixos.length === 0) erros.push(`${onde}.substitui: o bem que substitui uma conta precisa de um custo fixo do mês no lugar dela.`);
+  (bem.parado?.semServicos ?? []).forEach((id, i) => {
+    if (!fixos.includes(id)) erros.push(`${onde}.parado.semServicos[${i}]: ${JSON.stringify(id)} precisa ser um custo fixo do mês do próprio bem.`);
+  });
+  return erros;
+}
 
 /** Lista de bens: formato de cada um, id sem repetição e requisitos que existem. */
 function listaDeBens(valor, caminho) {
@@ -184,7 +255,10 @@ function listaDeBens(valor, caminho) {
     erros.push(...doBem);
     if (ids.has(bem?.id)) erros.push(`${onde}.id: repete o id de bens[${ids.get(bem.id)}].`);
     else if (typeof bem?.id === "string") ids.set(bem.id, indice);
-    if (doBem.length === 0) validos.push([bem, onde]);
+    if (doBem.length === 0) {
+      validos.push([bem, onde]);
+      erros.push(...errosDoUso(bem, onde));
+    }
   });
   for (const [bem, onde] of validos) {
     bem.niveis.forEach((nivel, i) =>
@@ -223,6 +297,32 @@ export function servicoDoBem(bens, id, servicoId) {
   const servico = bemPeloId(bens, id).servicos.find((s) => s.id === servicoId);
   if (!servico) throw new RangeError(`O bem ${JSON.stringify(id)} não tem o serviço ${descrever(servicoId)}.`);
   return servico;
+}
+
+/**
+ * Renda e contas do mês de uma família da dificuldade com os bens da casa
+ * (`{ id: nível }`; o nível 0 é não ter), no formato de VALORES_DO_MES: o bem
+ * que a família tem e que substitui uma conta troca essa conta pelos custos
+ * fixos do mês dele (com o carro, o combustível e os documentos no lugar da
+ * passagem; os dois nunca somam). O bem em `parados` (quebrado sem conserto)
+ * deixa de pagar os serviços de `parado.semServicos` e volta a pagar a conta
+ * que substituía: o carro parado não gasta combustível, e a família paga a
+ * passagem (e ainda os documentos). `catalogo` é o valor de `validarBens`.
+ * Lança RangeError para a dificuldade que não existe.
+ */
+export function valoresDoMesDaFamilia(catalogo, { dificuldade, bens = {}, parados = [] }) {
+  const base = valoresDoMesDaDificuldade(dificuldade);
+  let contas = [...base.contas];
+  for (const bem of catalogo.bens) {
+    if (!(bens[bem.id] > 0) || bem.substitui === null) continue;
+    const parado = parados.includes(bem.id);
+    const semServicos = parado ? (bem.parado?.semServicos ?? []) : [];
+    if (!parado) contas = contas.filter((c) => c.nome !== bem.substitui);
+    for (const servico of bem.servicos.filter((s) => s.fixoDoMes && !semServicos.includes(s.id))) {
+      contas.push(Object.freeze({ nome: servico.nome, valorCentavos: servico.precoCentavos, origem: servico.origem.descricao }));
+    }
+  }
+  return Object.freeze({ renda: base.renda, contas: Object.freeze(contas) });
 }
 
 /**
