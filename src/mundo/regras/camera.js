@@ -204,3 +204,16 @@ export function reajustar(camera, tela) {
   if (!camera) return nova;
   return congelar({ ...camera, distanciaBase: nova.distanciaBase });
 }
+
+/**
+ * Um quadro da viagem até um ponto do chão: o alvo se aproxima do destino com
+ * a mesma suavização de `aproximar` (com movimento reduzido, chega na hora).
+ * Já no destino, devolve a mesma câmera.
+ */
+export function viajar(camera, destino, dtMs, { reduzido }) {
+  const [x, z] = camera.alvo;
+  if (x === destino[0] && z === destino[1]) return camera;
+  const perto = Math.hypot(destino[0] - x, destino[1] - z) < 0.01;
+  const alvo = reduzido || perto ? destino : [aproximar(x, destino[0], dtMs, { reduzido }), aproximar(z, destino[1], dtMs, { reduzido })];
+  return congelar({ ...camera, alvo, velocidade: [0, 0] });
+}

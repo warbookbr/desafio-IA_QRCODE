@@ -22,7 +22,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { CAMPO_VERTICAL, aproximar, criarCamera, interiorVisivel, passo, posicaoDaCamera, projetarNaTela, reajustar } from "../regras/camera.js";
+import { CAMPO_VERTICAL, aproximar, centralizar, criarCamera, interiorVisivel, passo, posicaoDaCamera, projetarNaTela, reajustar, viajar } from "../regras/camera.js";
 import { ENCAIXES, encaixePorId } from "../regras/encaixes.js";
 import { ALVOS_DE_MATERIAL, objetoDoAlvo, objetoPorId } from "../regras/objetos.js";
 import { cor } from "../regras/paleta.js";
@@ -124,6 +124,7 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   let foco = null;
   let focoAlvo = null;
   let destruido = false;
+  let viagem = null;
   let tempo = 0;
   let modelos = null;
   let niveisAtuais = {};
@@ -308,7 +309,12 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   function quadro(agora) {
     const dt = Math.min(64, agora - ultimo);
     ultimo = agora;
-    const movida = passo(camera, dt);
+    let movida = passo(camera, dt);
+    if (viagem) {
+      const viajada = viajar(movida, viagem, dt, { reduzido: reduzido() });
+      if (viajada === movida) viagem = null;
+      movida = viajada;
+    }
     let mudouVista = movida !== camera;
     camera = movida;
     const focoInterior = interiorPedido;
@@ -370,7 +376,12 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
     obterCamera: () => camera,
     definirCamera(nova) {
       camera = nova;
+      viagem = null;
       sujo = true;
+    },
+    /** Leva a câmera até um ponto do chão [x, z], aos poucos (na hora com movimento reduzido). */
+    irPara(ponto) {
+      viagem = centralizar(camera, ponto).alvo;
     },
     reenquadrar() {
       medir();

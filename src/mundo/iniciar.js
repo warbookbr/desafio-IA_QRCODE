@@ -7,7 +7,7 @@ import "./interface/estilos/barra.css";
 import "./interface/estilos/balao.css";
 import "./interface/estilos/dialogos.css";
 import "./interface/estilos/planta.css";
-import { arrastar, centralizar } from "./regras/camera.js";
+import { arrastar } from "./regras/camera.js";
 import { arquivosDoManifesto, encaixePorId } from "./regras/encaixes.js";
 import { objetoPorId, pontoDoBalao } from "./regras/objetos.js";
 import * as tela from "./regras/tela.js";
@@ -22,6 +22,8 @@ import { montarLembretes, montarMenu } from "./interface/menu.js";
 import { montarObjetos } from "./interface/objetos.js";
 import { montarPlanta } from "./interface/planta.js";
 
+// Distância mínima da borda (px) para um objeto focado pelo teclado contar como visível.
+const MARGEM_DO_FOCO = 24;
 const movimentoReduzido = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 const reduzido = () => Boolean(movimentoReduzido?.matches);
 
@@ -124,10 +126,12 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
       aoAbrir: abrirObjeto,
       aoFocar: (id, sim) => {
         if (sim) {
-          const caixa = objetos.botoes.get(id).getBoundingClientRect();
-          if (caixa.right < 0 || caixa.left > innerWidth || caixa.bottom < 0 || caixa.top > innerHeight) {
+          // Pelo teclado, objeto fora da área livre: a câmera vai até ele (o botão fica preso na borda, o objeto não).
+          const p = mundo.projetar(pontoDoBalao(id));
+          const { topo, base } = limites();
+          if (p.atras || p.x < MARGEM_DO_FOCO || p.x > innerWidth - MARGEM_DO_FOCO || p.y < topo || p.y > innerHeight - base) {
             const [x, , z] = pontoDoBalao(id);
-            mundo.definirCamera(centralizar(mundo.obterCamera(), [x, z]));
+            mundo.irPara([x, z]);
           }
           despachar(tela.focar, id);
         } else if (estado.foco === id && !estado.balao) despachar(tela.focar, null);

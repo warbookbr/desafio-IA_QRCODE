@@ -12,6 +12,7 @@ import {
   soltar,
   aproximar,
   reajustar,
+  viajar,
   zoom,
 } from "../regras/camera.js";
 import { ENCAIXE_DA_CASA } from "../regras/encaixes.js";
@@ -145,5 +146,26 @@ describe("redimensionar a janela", () => {
   it("sem câmera ainda, enquadra do zero", () => {
     const tela = { largura: 1280, altura: 720 };
     expect(reajustar(null, tela)).toEqual(criarCamera(tela));
+  });
+});
+
+describe("ir até um objeto", () => {
+  it("anda aos poucos até o destino e chega", () => {
+    let camera = criarCamera({ largura: 1280, altura: 720 });
+    const destino = [camera.alvo[0] + 10, camera.alvo[1] - 6];
+    const primeiro = viajar(camera, destino, 16, { reduzido: false });
+    const andou = Math.hypot(primeiro.alvo[0] - camera.alvo[0], primeiro.alvo[1] - camera.alvo[1]);
+    expect(andou).toBeGreaterThan(0);
+    expect(andou).toBeLessThan(Math.hypot(10, 6));
+    camera = primeiro;
+    for (let i = 0; i < 120; i++) camera = viajar(camera, destino, 16, { reduzido: false });
+    expect(camera.alvo).toEqual(destino);
+    expect(viajar(camera, destino, 16, { reduzido: false })).toBe(camera);
+  });
+
+  it("com movimento reduzido, chega na hora", () => {
+    const camera = criarCamera({ largura: 1280, altura: 720 });
+    const destino = [camera.alvo[0] - 4, camera.alvo[1] + 3];
+    expect(viajar(camera, destino, 16, { reduzido: true }).alvo).toEqual(destino);
   });
 });

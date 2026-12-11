@@ -362,6 +362,25 @@ describe("quando o 3D não dá", { timeout: 90_000 }, () => {
 });
 
 describe("teclado no mundo", { timeout: 90_000 }, () => {
+  it("Tab num objeto fora da tela leva a câmera até ele, e o balão abre apontando para ele", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    const carro = () => pagina.evaluate(() => window.__mundo.projetar(window.__mundo.pontoDoBalao("carro")));
+    for (let i = 0; i < 30 && (await carro()).x < 1340; i++) await pagina.keyboard.press("ArrowLeft");
+    expect((await carro()).x).toBeGreaterThan(1280);
+    await pagina.locator('.alvo-objeto[data-objeto="carro"]').focus();
+    await pagina.waitForFunction(() => {
+      const p = window.__mundo.projetar(window.__mundo.pontoDoBalao("carro"));
+      return p.x > 24 && p.x < innerWidth - 24 && p.y > 0 && p.y < innerHeight;
+    });
+    await pagina.keyboard.press("Enter");
+    await expect(pagina.locator(".balao").isVisible()).resolves.toBe(true);
+    await expect(pagina.locator(".balao-seta").isVisible()).resolves.toBe(true);
+    const seta = await caixa(pagina, ".balao-seta");
+    const p = await carro();
+    expect(Math.abs(seta.x + seta.width / 2 - p.x)).toBeLessThan(16);
+    await fechar();
+  });
+
   it("as setas só movem a câmera com o foco no mundo", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
     const alvo = () => pagina.evaluate(() => window.__mundo.camera().alvo);
