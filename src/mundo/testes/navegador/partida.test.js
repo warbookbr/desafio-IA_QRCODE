@@ -82,7 +82,11 @@ describe("a partida na página", { timeout: 120_000 }, () => {
         expect(await pagina.locator(".dialogo-rancho .rancho-retorno").count()).toBe(0);
         await expect(pagina.locator(".aviso-rapido").textContent()).resolves.toMatch(/Boa compra/);
         expect(await pagina.locator(".dialogo-rancho .prato-conteudo").allTextContents()).toEqual(["Arroz, feijão e ovo.", "Arroz, feijão, salada e fruta.", "Congelados e lanches."]);
-        expect(await pagina.locator(".dialogo-rancho .prato-motivo").count()).toBe(3);
+        expect(await pagina.locator(".dialogo-rancho .prato-motivo").allTextContents()).toEqual(["falta verdura", "cozinhar", "tem verdura e fruta", "cozinhar e ir à feira", "ultraprocessados", "já vem pronta"]);
+        // Nome à esquerda e preço à direita na mesma linha.
+        const topo = await pagina.locator(".dialogo-rancho .prato").first().evaluate((p) => [p.querySelector(".prato-nome").getBoundingClientRect(), p.querySelector(".prato-preco").getBoundingClientRect()].map((r) => ({ x: r.x, y: r.y, h: r.height })));
+        expect(topo[1].x).toBeGreaterThan(topo[0].x);
+        expect(Math.abs(topo[0].y + topo[0].h / 2 - (topo[1].y + topo[1].h / 2))).toBeLessThan(12);
         // Os três pratos mostram as 3 posições de raios, até a comida prática (0 cheios).
         const raios = await pagina.locator(".dialogo-rancho .prato").evaluateAll((ps) => ps.map((p) => [p.querySelectorAll(".raios > span").length, p.querySelectorAll(".raios > .cheia").length]));
         expect(raios).toEqual([[3, 2], [3, 3], [3, 0]]);

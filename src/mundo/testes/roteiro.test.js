@@ -75,11 +75,11 @@ describe("preços da casa", () => {
   });
 
   it("os pratos têm o que vem no prato e o motivo, e preço em reais inteiros", () => {
-    const textos = ROTEIRO_DO_ANO_1.pratos.map((p) => [p.nome, p.conteudo, p.motivo]);
+    const textos = ROTEIRO_DO_ANO_1.pratos.map((p) => [p.nome, p.conteudo, p.motivoSaude, p.motivoEnergia]);
     expect(textos).toEqual([
-      ["Prato simples", "Arroz, feijão e ovo.", "Saúde média: falta verdura. Gasta energia para cozinhar."],
-      ["Prato colorido", "Arroz, feijão, salada e fruta.", "Mais saúde: tem verdura e fruta. Gasta mais energia: cozinhar e ir à feira."],
-      ["Comida prática", "Congelados e lanches.", "Menos saúde: são ultraprocessados. Não gasta energia para cozinhar."],
+      ["Prato simples", "Arroz, feijão e ovo.", "falta verdura", "cozinhar"],
+      ["Prato colorido", "Arroz, feijão, salada e fruta.", "tem verdura e fruta", "cozinhar e ir à feira"],
+      ["Comida prática", "Congelados e lanches.", "ultraprocessados", "já vem pronta"],
     ]);
     for (const p of ROTEIRO_DO_ANO_1.pratos) expect(p.precoSemanaCentavos % 100).toBe(0);
   });

@@ -45,17 +45,13 @@ function cartaoDaPergunta(partida, semana, { aoEscolher, aoVoltar }) {
         const energia = p.energia > 0 ? `energia para cozinhar ${p.energia} de 3` : "sem energia para cozinhar";
         return el(
           "button",
-          { type: "button", class: `prato ${escolhido ? "escolhido" : ""}`, "data-prato": p.id, "aria-label": `${p.nome}, ${dinheiro(p.precoSemanaCentavos)} na semana. ${p.conteudo} ${p.motivo} Saúde ${p.saude} de 3, ${energia}.`, "aria-pressed": String(escolhido), onclick: () => aoEscolher(semana, p.id) },
-          el(
-            "span",
-            { class: "prato-textos" },
-            el("span", { class: "prato-nome", texto: p.nome }),
-            el("span", { class: "prato-conteudo", texto: p.conteudo }),
-            el("span", { class: "prato-motivo", texto: p.motivo }),
-            // As três posições de raios aparecem sempre, mesmo vazias.
-            el("span", { class: "prato-icones" }, marcas("saude", p.saude, "coracoes"), marcas("energia", p.energia, "raios")),
-          ),
-          el("span", { class: "prato-preco", texto: dinheiro(p.precoSemanaCentavos) }),
+          { type: "button", class: `prato ${escolhido ? "escolhido" : ""}`, "data-prato": p.id, "aria-label": `${p.nome}, ${dinheiro(p.precoSemanaCentavos)} na semana. ${p.conteudo} Saúde ${p.saude} de 3: ${p.motivoSaude}. ${energia}: ${p.motivoEnergia}.`, "aria-pressed": String(escolhido), onclick: () => aoEscolher(semana, p.id) },
+          // Linha 1: nome e preço; linha 2: ingredientes; depois uma fileira por indicador com o motivo.
+          el("span", { class: "prato-topo" }, el("span", { class: "prato-nome", texto: p.nome }), el("span", { class: "prato-preco", texto: dinheiro(p.precoSemanaCentavos) })),
+          el("span", { class: "prato-conteudo", texto: p.conteudo }),
+          el("span", { class: "prato-fileira prato-saude" }, marcas("saude", p.saude, "coracoes"), el("span", { class: "prato-motivo", texto: p.motivoSaude })),
+          // As três posições de raios aparecem sempre, mesmo vazias.
+          el("span", { class: "prato-fileira prato-energia" }, marcas("energia", p.energia, "raios"), el("span", { class: "prato-motivo", texto: p.motivoEnergia })),
         );
       }),
     ),
