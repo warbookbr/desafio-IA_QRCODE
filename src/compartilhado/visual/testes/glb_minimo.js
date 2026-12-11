@@ -1,6 +1,7 @@
 // Gera GLBs mínimos para os testes (sem peça real): uma malha só, com as cores,
 // o modo de desenho, as instâncias e o tamanho que o teste pedir.
 // Usado pelos testes deste módulo e pelo de tools/verificar_modelos.mjs.
+import { corDaPaleta } from "../regras/cores.js";
 
 const MAGICO = 0x46546c67; // "glTF"
 const BLOCO_JSON = 0x4e4f534a;
@@ -31,6 +32,9 @@ export const verticesPara = (triangulos, modo = 4) => (modo === 4 ? triangulos *
  * - tipoCorVertice: "float" (padrão, VEC3), "byte" ou "short" (VEC4 normalizado);
  * - passoCorVertice: byteStride do COLOR_0, maior que o elemento (intercalado com lixo);
  * - textura: embute uma imagem e liga o baseColorTexture;
+ * - nomeMaterial: nome do material (padrão: o nome da cor na paleta, ou "material");
+ * - pegada: [largura, fundo] em metros da malha no chão, centrada na origem
+ *   (com `centro: [x, z]` para deslocar); sem ela, a malha fica entre 0 e 0,2 m;
  * - ancoras: nomes de nós vazios;
  * - bytesExtras: bytes a mais no buffer, para chegar a um tamanho;
  * - ajustarJson: função que muda o JSON antes de gravar (para os casos raros).
@@ -47,6 +51,9 @@ export function criarGlb({
   tipoCorVertice = "float",
   passoCorVertice = null,
   textura = false,
+  nomeMaterial = undefined,
+  pegada = null,
+  centro = [0, 0],
   ancoras = [],
   bytesExtras = 0,
   ajustarJson = null,
@@ -115,9 +122,15 @@ export function criarGlb({
     primitiva.indices = acrescentar(new Uint8Array(indices.buffer), { componentType: UNSIGNED_SHORT, count: vertices, type: "SCALAR" });
   }
 
-  const material = { name: "material", pbrMetallicRoughness: {} };
+  const material = { name: nomeMaterial ?? (cor ? corDaPaleta(cor)?.nome : null) ?? "material", pbrMetallicRoughness: {} };
   if (cor) material.pbrMetallicRoughness.baseColorFactor = cor;
   const nosDaMalha = Array.from({ length: instancias }, (_, i) => ({ name: `corpo-${i + 1}`, mesh: 0, translation: [i, 0, 0] }));
+  if (pegada) {
+    // A malha vai de 0 a 0,2 m em x e de 0 a 0,1 m em z: a escala e o deslocamento a levam à pegada.
+    const [largura, fundo] = pegada;
+    nosDaMalha[0].scale = [largura / 0.2, 1, fundo / 0.1];
+    nosDaMalha[0].translation = [centro[0] - largura / 2, 0, centro[1] - fundo / 2];
+  }
   const nos = [...nosDaMalha, ...ancoras.map((name) => ({ name }))];
   const json = {
     asset: { version: "2.0", generator: "glb_minimo (teste)" },

@@ -3,12 +3,15 @@
 // fica dentro de um grupo do encaixe, posto em `pos` e girado em `rotY`.
 import { Group } from "three";
 import { nomeBase } from "../regras/encaixes.js";
-import { casa, fachada, janela, porta, rodape, tampa, telhado } from "./formas_casa.js";
+import { casa, fachada, janela, porta, tampa, telhado } from "./formas_casa.js";
 import { cama, fogao, geladeira, mesa, sofa } from "./formas_moveis.js";
 import { arbusto, arvore, calcada, canteiro, carro, cerca, cercaCanto, patio, portao, rua } from "./formas_patio.js";
 import { caminhoCurvo, gramaAlta, placaDeGrama, portaoCarro, terrenoBaldio } from "./formas_terreno.js";
 import { vizinhaChique1, vizinhaChique2, vizinhaSimples } from "./formas_vizinhos.js";
-import { ajustarAoTamanho, juntar } from "./pecas.js";
+import { ajustarAoTamanho, bloco, grupo, juntar } from "./pecas.js";
+
+/** Forma simples de uma cor só, para as peças que só o GLB detalha (TV, cozinha, banheiro, garagem, horta, ala). */
+const caixaDaCor = (cor, rente = false) => ([l, a, p]) => grupo([bloco(cor, [l, rente ? Math.max(a, 0.02) : a, p], [0, 0, 0], rente ? 0.01 : 0.04)]);
 
 const CONSTRUTORES = {
   "casa-jogador": casa,
@@ -48,11 +51,18 @@ const CONSTRUTORES = {
   porta,
   janela,
   "janela-pequena": janela,
-  rodape,
+  tv: caixaDaCor("carvao"),
+  cozinha: caixaDaCor("pedra-clara"),
+  banheiro: caixaDaCor("branco-quente"),
+  "patio-placa-lisa": placaDeGrama,
+  "entrada-carro": caixaDaCor("pedra", true),
+  garagem: caixaDaCor("pedra-clara"),
+  horta: caixaDaCor("terra", true),
+  ala: caixaDaCor("bege"),
 };
 
 // Só recebem sombra (o chão e o que é rente a ele).
-const SO_RECEBEM_SOMBRA = new Set(["patio", "patio-placa", "terreno-baldio-a", "terreno-baldio-b", "rua", "calcada", "caminho"]);
+const SO_RECEBEM_SOMBRA = new Set(["patio", "patio-placa", "patio-placa-lisa", "entrada-carro", "terreno-baldio-a", "terreno-baldio-b", "rua", "calcada", "caminho"]);
 
 /** Se existe forma simples para a peça. */
 export const temForma = (peca) => Object.hasOwn(CONSTRUTORES, nomeBase(peca));

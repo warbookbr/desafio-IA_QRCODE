@@ -1,38 +1,43 @@
-// Gate de recebimento dos modelos 3D (guia em docs/frentes/modelos-3d-estilo.md).
-// Confere cada GLB de public/modelos/ lendo o arquivo direto (cabeçalho, bloco
-// JSON e acessores), sem navegador:
+// Gate de recebimento dos modelos 3D no guia de estilo v2 (docs/frentes/modelos-3d-estilo.md).
+// Confere cada GLB de public/modelos/ lendo o arquivo direto (tools/glb.mjs), sem navegador:
 // 1. Manifesto: todo GLB está em manifesto.json, no formato de entrega do
 //    nos-modelar ({ versao, pecas: [{ peca, receita, commit, triangulos, kb,
 //    cores, ancoras, partes? }] }), e toda entrada tem o seu arquivo. O arquivo
 //    de uma peça é o último pedaço do nome sem o prefixo "jogo-"
 //    ("jogo-produtos/caixa" -> caixa.glb), ou o campo opcional "arquivo".
-// 2. Triângulos e tamanho (KB = bytes/1024) dentro do limite da categoria da
-//    peça, ou da exceção dela, e o conjunto dentro do total
+// 2. Triângulos e tamanho (KB = bytes/1024) dentro do teto do tipo da peça no
+//    guia, ou da exceção dela, e os grupos (a casa do jogador de cada nível:
+//    corpo, fachada e telhado juntos) dentro do teto do grupo
 //    (src/compartilhado/visual/orcamento.json).
-// 3. Cores: a cor de cada material (baseColorFactor, em linear) e, quando há
-//    COLOR_0, a cor final de cada vértice (fator vezes cor do vértice) estão na
-//    paleta (src/compartilhado/visual/paleta.json), com a tolerância de
-//    src/compartilhado/visual/regras/cores.js. Sem o atributo NORMAL: o jogo
-//    desenha com flatShading, que ignora as normais, e elas só pesariam.
-// 4. Sem extensão do glTF (EXTENSOES_PERMITIDAS, hoje vazia).
-// 5. Opaco: sem alfa menor que 1 nem alphaMode diferente de OPAQUE.
-// 6. Sem imagem nem textura, e sem buffer externo: a peça é um GLB só. Fora os
-//    GLB do manifesto, o manifesto.json e .gitkeep, nenhum arquivo, em nenhum
-//    nível da pasta.
-// 7. O manifesto bate com o arquivo: triângulos, KB (2 casas), o conjunto de
-//    cores usadas e o conjunto de nós "ancora-*".
+// 3. Paleta v2 (src/compartilhado/visual/paleta.json): cada material tem o nome
+//    de uma cor da paleta e a cor dessa entrada (tolerância de
+//    src/compartilhado/visual/regras/cores.js); "parede-interna" e "piso", que o
+//    jogo recolore, e os transparentes só precisam de uma cor da paleta. Com
+//    COLOR_0, vale a cor final de cada vértice. Sem o atributo NORMAL: o jogo
+//    calcula as normais na carga.
+// 4. Opaco, menos os materiais transparentes do orçamento (tela de sombrite e
+//    plástico de estufa), que só podem ser BLEND.
+// 5. Sem extensão do glTF, sem imagem nem textura e sem buffer externo; na
+//    pasta, só os GLB do manifesto, manifesto.json, terceiros.json, LICENSE e .gitkeep.
+// 6. O manifesto bate com o arquivo: triângulos, KB (2 casas), cores e âncoras.
+// 7. Níveis: <base>-n1 a -n3 com a origem no chão e a mesma pegada e o mesmo
+//    centro (a horta cresce por nível, com a origem na borda da frente).
+// 8. Peso: o pior caso de uma cena (cada peça dela no nível mais pesado que
+//    existe, cada arquivo uma vez) até cenaKb, e tudo o que fica guardado até
+//    totalKb. Informa também o que a cena n1 baixa de fato.
 // Uso: node tools/verificar_modelos.mjs [pasta]   (padrão: public/modelos)
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { corDaPaleta, linearParaHex } from "../src/compartilhado/visual/regras/cores.js";
+import { corDaPaleta, corPorNome, ehACorDoNome, ehNomeDaPaleta, linearParaHex } from "../src/compartilhado/visual/regras/cores.js";
 import orcamentoPadrao from "../src/compartilhado/visual/orcamento.json" with { type: "json" };
+import { caixaDoGlb, contarTriangulos, lerGlb } from "./glb.mjs";
+
+export { contarTriangulos, lerGlb };
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MANIFESTO = "manifesto.json";
-const MAGICO = 0x46546c67;
-const BLOCO_JSON = 0x4e4f534a;
-const BLOCO_BIN = 0x004e4942;
+const ARQUIVOS_DA_ORIGEM = new Set(["terceiros.json", "LICENSE"]);
 // Extensões do glTF aceitas. Hoje nenhuma: compressão (Draco, meshopt) pede
 // decodificador no jogo, e luzes ou variantes mudariam a cena. Acrescentar uma
 // exige motivo no plano da frente.
@@ -57,42 +62,6 @@ function listarArquivos(pasta, prefixo = "") {
 const emKb = (bytes) => bytes / 1024;
 const kbTexto = (kb) => `${kb.toFixed(2)} KB`;
 
-/** Lê o GLB: { json, bin } (bin é um DataView do bloco binário, ou null). */
-export function lerGlb(bytes) {
-  const vista = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (bytes.byteLength < 20 || vista.getUint32(0, true) !== MAGICO || vista.getUint32(4, true) !== 2) {
-    throw new Error("não é um GLB (glTF 2.0 binário)");
-  }
-  const tamanhoJson = vista.getUint32(12, true);
-  if (vista.getUint32(16, true) !== BLOCO_JSON || 20 + tamanhoJson > bytes.byteLength) {
-    throw new Error("GLB sem o bloco JSON");
-  }
-  const json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + tamanhoJson)));
-  let bin = null;
-  const inicio = 20 + tamanhoJson;
-  if (inicio + 8 <= bytes.byteLength && vista.getUint32(inicio + 4, true) === BLOCO_BIN) {
-    bin = new DataView(bytes.buffer, bytes.byteOffset + inicio + 8, vista.getUint32(inicio, true));
-  }
-  return { json, bin };
-}
-
-function triangulosDaPrimitiva(json, primitiva) {
-  const modo = primitiva.mode ?? 4;
-  const acessor = json.accessors?.[primitiva.indices ?? primitiva.attributes?.POSITION];
-  const n = acessor?.count ?? 0;
-  if (modo === 4) return Math.floor(n / 3);
-  if (modo === 5 || modo === 6) return Math.max(0, n - 2);
-  return 0; // pontos e linhas
-}
-
-/** Triângulos desenhados: soma das malhas de cada nó que usa uma (instâncias contam de novo). */
-export function contarTriangulos(json) {
-  const daMalha = (indice) => (json.meshes?.[indice]?.primitives ?? []).reduce((t, p) => t + triangulosDaPrimitiva(json, p), 0);
-  const nosComMalha = (json.nodes ?? []).filter((no) => no.mesh !== undefined);
-  if (nosComMalha.length === 0) return (json.meshes ?? []).reduce((t, _, i) => t + daMalha(i), 0);
-  return nosComMalha.reduce((t, no) => t + daMalha(no.mesh), 0);
-}
-
 /** Cores [r, g, b] lineares distintas de um acessor (COLOR_0). */
 function coresDoAcessor(json, bin, indice) {
   const acessor = json.accessors?.[indice];
@@ -115,8 +84,26 @@ function coresDoAcessor(json, bin, indice) {
 }
 
 /** Problemas de cor e textura do GLB lido, e as cores usadas ("#RRGGBB", as da paleta pelo código dela). */
-function problemasDoConteudo(json, bin) {
+/** Problemas de cor de um material sem COLOR_0: o nome é a cor da paleta (ou um material livre do orçamento). */
+function problemasDoNome(nome, linear, livres) {
+  const hex = linearParaHex(linear);
+  const daPaleta = corDaPaleta(linear);
+  const onde = `material "${nome}"`;
+  if (livres.has(nome)) return daPaleta ? [] : [`${onde} tem a cor ${hex}, fora da paleta v2 (src/compartilhado/visual/paleta.json)`];
+  if (!ehNomeDaPaleta(nome)) {
+    const cor = daPaleta ? `é "${daPaleta.nome}"` : "está fora da paleta";
+    return [`${onde}: o nome não é de uma cor da paleta v2 (o material leva o nome da cor); a cor ${hex} ${cor}`];
+  }
+  if (ehACorDoNome(linear, nome)) return [];
+  const qual = daPaleta ? `é a cor "${daPaleta.nome}"` : "fora da paleta";
+  return [`${onde} tem a cor ${hex} (${qual}); a cor "${nome}" da paleta é ${corPorNome(nome)}`];
+}
+
+function problemasDoConteudo(json, bin, orcamento) {
   const problemas = [];
+  const transparentes = new Set(orcamento.transparentes?.materiais ?? []);
+  const modoTransparente = orcamento.transparentes?.alphaMode ?? "BLEND";
+  const livres = new Set([...(orcamento.materiaisDeNivel ?? []), ...transparentes]);
   const cores = new Set();
   for (const extensao of new Set([...(json.extensionsUsed ?? []), ...(json.extensionsRequired ?? [])])) {
     if (!EXTENSOES_PERMITIDAS.has(extensao)) problemas.push(`usa a extensão ${extensao}, não permitida (o jogo carrega só glTF sem extensões)`);
@@ -128,11 +115,19 @@ function problemasDoConteudo(json, bin) {
   }
   for (const [indice, material] of (json.materials ?? []).entries()) {
     const nome = `material "${material.name ?? indice}"`;
+    const podeSerTransparente = transparentes.has(material.name);
+    const lista = [...transparentes].join(" e ");
     if (material.alphaMode !== undefined && material.alphaMode !== "OPAQUE") {
-      problemas.push(`${nome} tem alphaMode ${material.alphaMode}; o estilo é opaco (OPAQUE)`);
+      if (!podeSerTransparente) {
+        problemas.push(`${nome} tem alphaMode ${material.alphaMode}; o estilo é opaco (OPAQUE), e só ${lista} podem ser ${modoTransparente}`);
+      } else if (material.alphaMode !== modoTransparente) {
+        problemas.push(`${nome} tem alphaMode ${material.alphaMode}; a transparência de ${material.name} é ${modoTransparente}`);
+      }
     }
     const alfa = material.pbrMetallicRoughness?.baseColorFactor?.[3];
-    if (typeof alfa === "number" && alfa < 1) problemas.push(`${nome} tem alfa ${alfa}; o estilo é opaco (alfa 1)`);
+    if (typeof alfa === "number" && alfa < 1 && !podeSerTransparente) {
+      problemas.push(`${nome} tem alfa ${alfa}; o estilo é opaco (alfa 1), menos ${lista}`);
+    }
   }
   const temTextura =
     (json.images?.length ?? 0) > 0 ||
@@ -148,7 +143,7 @@ function problemasDoConteudo(json, bin) {
     vistas.add(`${onde}${hex}`);
     const daPaleta = corDaPaleta(linear);
     cores.add(daPaleta?.cor ?? hex);
-    if (!daPaleta) problemas.push(`${onde} tem a cor ${hex}, fora da paleta (src/compartilhado/visual/paleta.json)`);
+    if (!daPaleta) problemas.push(`${onde} tem a cor ${hex}, fora da paleta v2 (src/compartilhado/visual/paleta.json)`);
   };
   for (const malha of json.meshes ?? []) {
     for (const primitiva of malha.primitives ?? []) {
@@ -160,7 +155,14 @@ function problemasDoConteudo(json, bin) {
       }
       const corVertice = primitiva.attributes?.COLOR_0;
       if (corVertice === undefined) {
-        conferir(fator, nomeMaterial);
+        const hex = linearParaHex(fator);
+        cores.add(corDaPaleta(fator)?.cor ?? hex);
+        const chave = `${nomeMaterial}${hex}`;
+        if (!vistas.has(chave)) {
+          vistas.add(chave);
+          if (!material) problemas.push(`${nomeMaterial} tem a cor ${hex}, fora da paleta; cada malha usa um material com o nome da cor`);
+          else problemas.push(...problemasDoNome(material.name ?? String(primitiva.material), fator, livres));
+        }
         continue;
       }
       try {
@@ -174,7 +176,7 @@ function problemasDoConteudo(json, bin) {
   }
   if (normais.size > 0) {
     const nomes = [...normais].map((nome) => `"${nome}"`).join(", ");
-    problemas.push(`${normais.size} malha(s) com o atributo NORMAL (${nomes}); as peças saem sem normais (o jogo usa flatShading, que as ignora)`);
+    problemas.push(`${normais.size} malha(s) com o atributo NORMAL (${nomes}); as peças saem sem normais (o jogo as calcula na carga, com computeVertexNormals)`);
   }
   return { problemas, cores };
 }
@@ -211,7 +213,11 @@ export function arquivoDaPeca(entrada) {
 
 /** Limite { triangulos, kb, categoria } de uma peça, ou null se ela não tem categoria. */
 export function limiteDaPeca(peca, orcamento) {
-  const categoria = orcamento.pecas?.[peca] ?? Object.entries(orcamento.prefixos ?? {}).find(([prefixo]) => peca.startsWith(prefixo))?.[1];
+  // Vale o prefixo mais longo que casar ("jogo-portao-carro-" antes de "jogo-portao-").
+  const prefixo = Object.keys(orcamento.prefixos ?? {})
+    .filter((p) => peca.startsWith(p))
+    .sort((a, b) => b.length - a.length)[0];
+  const categoria = orcamento.pecas?.[peca] ?? orcamento.prefixos?.[prefixo];
   const limite = orcamento.excecoes?.[peca] ?? orcamento.categorias?.[categoria];
   return limite ? { triangulos: limite.triangulos, kb: limite.kb, categoria: orcamento.excecoes?.[peca] ? `exceção de ${peca}` : categoria } : null;
 }
@@ -230,18 +236,117 @@ function problemasDaEntrada(entrada) {
   return faltam.length ? [`campo(s) ausente(s) ou inválido(s): ${faltam.join(", ")}`] : [];
 }
 
+const NIVEL = /^(.+)-n([1-3])\.glb$/;
+const doisDigitos = (v) => v.toFixed(2);
+const medida = ([l, f]) => `${doisDigitos(l)} × ${doisDigitos(f)} m`;
+const ponto = ([x, z]) => `(${doisDigitos(x)}; ${doisDigitos(z)})`;
+
 /**
- * Confere a pasta de modelos. Devolve { ok, problemas: [texto], totalKb, modelos }.
- * `orcamento` (opcional) substitui src/compartilhado/visual/orcamento.json.
+ * Níveis de uma mesma peça (<base>-n1 a -n3): origem no chão, a mesma pegada
+ * (largura e fundo) e o mesmo centro, com a tolerância do orçamento; as bases
+ * das exceções guardam a origem na borda da frente ("frente") ou só no chão ("livre").
  */
-export function verificarModelos(pasta, { orcamento = orcamentoPadrao } = {}) {
+function problemasDosNiveis(caixas, orcamento) {
+  const problemas = [];
+  const { toleranciaM = 0.15, excecoes = {} } = orcamento.niveis ?? {};
+  const porBase = new Map();
+  for (const [arquivo, caixa] of caixas) {
+    const achado = arquivo.match(NIVEL);
+    if (!achado) continue;
+    if (!porBase.has(achado[1])) porBase.set(achado[1], []);
+    porBase.get(achado[1]).push({ arquivo, nivel: Number(achado[2]), caixa });
+  }
+  for (const [base, niveis] of porBase) {
+    niveis.sort((a, b) => a.nivel - b.nivel);
+    const excecao = excecoes[base];
+    for (const { arquivo, caixa } of niveis) {
+      if (Math.abs(caixa.min[1]) > 0.01) problemas.push(`${arquivo}: a base está em y = ${doisDigitos(caixa.min[1])} m; a origem fica no chão (y = 0).`);
+    }
+    if (excecao?.origem === "livre") continue;
+    const tolerancia = excecao?.toleranciaM ?? toleranciaM;
+    const pegadaDe = (c) => [c.max[0] - c.min[0], c.max[2] - c.min[2]];
+    const centroDe = (c) => [(c.max[0] + c.min[0]) / 2, (c.max[2] + c.min[2]) / 2];
+    if (excecao?.origem === "frente") {
+      for (const { arquivo, nivel, caixa } of niveis) {
+        const pegada = pegadaDe(caixa);
+        const esperada = excecao.pegadas?.[nivel];
+        if (Math.abs(caixa.max[2]) > toleranciaM) {
+          problemas.push(`${arquivo}: a frente da pegada está em z = ${doisDigitos(caixa.max[2])}; a origem fica no centro da borda da frente (z = 0).`);
+        }
+        if (Math.abs(centroDe(caixa)[0]) > toleranciaM) problemas.push(`${arquivo}: centro da pegada em x = ${doisDigitos(centroDe(caixa)[0])}; a origem fica no centro da borda da frente (x = 0).`);
+        if (esperada && pegada.some((v, i) => Math.abs(v - esperada[i]) > toleranciaM)) {
+          problemas.push(`${arquivo}: pegada ${medida(pegada)}; o nível ${nivel} da ${base} tem ${esperada[0]} × ${esperada[1]} m.`);
+        }
+      }
+      continue;
+    }
+    const [primeiro, ...outros] = niveis;
+    for (const { arquivo, caixa } of outros) {
+      const [pegada, referencia] = [pegadaDe(caixa), pegadaDe(primeiro.caixa)];
+      if (pegada.some((v, i) => Math.abs(v - referencia[i]) > tolerancia)) {
+        problemas.push(`${arquivo}: pegada ${medida(pegada)}; ${primeiro.arquivo} tem ${medida(referencia)} (mesma pegada nos três níveis, tolerância de ${tolerancia} m).`);
+      }
+      const [centro, centroReferencia] = [centroDe(caixa), centroDe(primeiro.caixa)];
+      if (centro.some((v, i) => Math.abs(v - centroReferencia[i]) > tolerancia)) {
+        problemas.push(`${arquivo}: centro da pegada em ${ponto(centro)}; ${primeiro.arquivo} tem ${ponto(centroReferencia)} (mesma origem nos três níveis).`);
+      }
+    }
+  }
+  return problemas;
+}
+
+/** Grupos do orçamento (a casa de cada nível): soma de triângulos e KB das peças presentes. */
+function problemasDosGrupos(medidas, orcamento) {
+  const problemas = [];
+  for (const [nome, grupo] of Object.entries(orcamento.grupos ?? {})) {
+    const presentes = grupo.pecas.map((peca) => medidas.get(peca)).filter(Boolean);
+    if (presentes.length === 0) continue;
+    const triangulos = presentes.reduce((t, m) => t + m.triangulos, 0);
+    const kb = presentes.reduce((t, m) => t + m.kb, 0);
+    if (triangulos > grupo.triangulos) problemas.push(`${nome}: ${triangulos} triângulos; limite ${grupo.triangulos}.`);
+    if (kb > grupo.kb) problemas.push(`${nome}: ${kbTexto(kb)}; limite ${grupo.kb} KB.`);
+  }
+  return problemas;
+}
+
+/** "sofa-n1.glb" -> "sofa"; "arbusto.glb" -> "arbusto". */
+const baseDoArquivo = (arquivo) => arquivo.replace(/\.glb$/i, "").replace(/-n\d+$/, "");
+
+/**
+ * Pior caso de uma cena: para cada peça da lista, o arquivo mais pesado entre
+ * <base>.glb e <base>-n1 a -n3 que está na pasta; cada arquivo conta uma vez.
+ */
+function medirPiorCaso(lista, tamanhos) {
+  const escolhidos = new Set();
+  for (const base of new Set(lista.map(baseDoArquivo))) {
+    const candidatos = [`${base}.glb`, ...[1, 2, 3].map((n) => `${base}-n${n}.glb`)].filter((arquivo) => tamanhos.has(arquivo));
+    if (candidatos.length === 0) continue;
+    escolhidos.add(candidatos.reduce((maior, arquivo) => (tamanhos.get(arquivo) > tamanhos.get(maior) ? arquivo : maior)));
+  }
+  const arquivos = [...escolhidos].sort();
+  return { arquivos, kb: emKb(arquivos.reduce((t, arquivo) => t + tamanhos.get(arquivo), 0)) };
+}
+
+/** O que uma cena baixa de fato: os arquivos dela que estão na pasta, cada um uma vez. */
+function medirCena(lista, tamanhos) {
+  const arquivos = [...new Set(lista)].filter((arquivo) => tamanhos.has(arquivo));
+  return { arquivos: arquivos.length, kb: emKb(arquivos.reduce((t, arquivo) => t + tamanhos.get(arquivo), 0)) };
+}
+
+/**
+ * Confere a pasta de modelos. Devolve { ok, problemas: [texto], totalKb, modelos, piorCaso, cenaN1 }.
+ * `orcamento` (opcional) substitui src/compartilhado/visual/orcamento.json;
+ * `piorCaso` é a lista dos arquivos que a maior cena usa (de qualquer nível),
+ * conferida contra cenaKb; `cenaN1`, os arquivos que a cena n1 baixa (só informa).
+ */
+export function verificarModelos(pasta, { orcamento = orcamentoPadrao, piorCaso = null, cenaN1 = null } = {}) {
   const problemas = [];
   const arquivos = existsSync(pasta) ? listarArquivos(pasta) : [];
   const glbs = arquivos.filter((nome) => !nome.includes("/") && nome.toLowerCase().endsWith(".glb"));
   for (const arquivo of arquivos) {
-    const permitido = glbs.includes(arquivo) || arquivo === MANIFESTO || arquivo.split("/").at(-1) === ".gitkeep";
+    const permitido = glbs.includes(arquivo) || arquivo === MANIFESTO || ARQUIVOS_DA_ORIGEM.has(arquivo) || arquivo.split("/").at(-1) === ".gitkeep";
     if (!permitido) {
-      problemas.push(`${arquivo}: arquivo não permitido; a pasta dos modelos só guarda, na raiz, os GLB do manifesto e o ${MANIFESTO} (e .gitkeep).`);
+      problemas.push(`${arquivo}: arquivo não permitido; a pasta dos modelos só guarda, na raiz, os GLB do manifesto, o ${MANIFESTO}, a origem (terceiros.json e LICENSE) e .gitkeep.`);
     }
   }
   const caminhoManifesto = join(pasta, MANIFESTO);
@@ -270,9 +375,13 @@ export function verificarModelos(pasta, { orcamento = orcamentoPadrao } = {}) {
   }
 
   let totalBytes = 0;
+  const tamanhos = new Map();
+  const caixas = new Map();
+  const medidas = new Map();
   for (const arquivo of glbs) {
     const bytes = readFileSync(join(pasta, arquivo));
     totalBytes += bytes.byteLength;
+    tamanhos.set(arquivo, bytes.byteLength);
     const entrada = doManifesto.get(arquivo);
     if (!entrada) {
       problemas.push(`${arquivo}: GLB fora do manifesto; acrescente a entrada da peça em ${MANIFESTO} ou apague o arquivo.`);
@@ -286,8 +395,9 @@ export function verificarModelos(pasta, { orcamento = orcamentoPadrao } = {}) {
     }
     let conteudo, triangulos, ancoras;
     try {
-      conteudo = problemasDoConteudo(glb.json, glb.bin);
+      conteudo = problemasDoConteudo(glb.json, glb.bin, orcamento);
       triangulos = contarTriangulos(glb.json);
+      caixas.set(arquivo, caixaDoGlb(glb.json));
       ancoras = (glb.json.nodes ?? []).map((no) => no.name).filter((nome) => typeof nome === "string" && nome.startsWith("ancora-"));
     } catch (erro) {
       problemas.push(`${arquivo}: JSON do GLB fora do formato do glTF (${erro.message}).`);
@@ -295,6 +405,7 @@ export function verificarModelos(pasta, { orcamento = orcamentoPadrao } = {}) {
     }
     for (const problema of conteudo.problemas) problemas.push(`${arquivo}: ${problema}.`);
     if (!entrada) continue;
+    medidas.set(entrada.peca, { triangulos, kb: emKb(bytes.byteLength) });
     for (const problema of problemasDoManifesto(entrada, { triangulos, bytes: bytes.byteLength, cores: conteudo.cores, ancoras })) {
       problemas.push(`${arquivo}: ${problema}.`);
     }
@@ -310,20 +421,34 @@ export function verificarModelos(pasta, { orcamento = orcamentoPadrao } = {}) {
     if (kb > limite.kb) problemas.push(`${arquivo}: ${kbTexto(kb)}; limite de ${limite.categoria}: ${limite.kb} KB.`);
   }
 
+  problemas.push(...problemasDosGrupos(medidas, orcamento), ...problemasDosNiveis(caixas, orcamento));
+
   const totalKb = emKb(totalBytes);
   if (totalKb > orcamento.totalKb) {
-    problemas.push(`conjunto dos modelos: ${kbTexto(totalKb)}; limite de ${orcamento.totalKb} KB para todos os GLB juntos.`);
+    problemas.push(`conjunto dos modelos: ${kbTexto(totalKb)}; limite de ${orcamento.totalKb} KB para todos os GLB guardados.`);
   }
-  return { ok: problemas.length === 0, problemas, totalKb, modelos: glbs.length };
+  const pior = piorCaso ? medirPiorCaso(piorCaso, tamanhos) : null;
+  if (pior && orcamento.cenaKb !== undefined && pior.kb > orcamento.cenaKb) {
+    problemas.push(`pior caso da cena: ${pior.arquivos.length} GLB, ${kbTexto(pior.kb)}; limite de ${orcamento.cenaKb} KB para o que uma cena baixa.`);
+  }
+  return { ok: problemas.length === 0, problemas, totalKb, modelos: glbs.length, piorCaso: pior, cenaN1: cenaN1 ? medirCena(cenaN1, tamanhos) : null };
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const pasta = resolve(process.argv[2] ?? join(RAIZ, "public", "modelos"));
-  const resultado = verificarModelos(pasta);
+  // As cenas vêm do mundo (src/mundo/regras/encaixes.js): o pior caso é o terreno n3 com a ala; a n1 é a do jogo hoje.
+  const { arquivosDaCena, pecasDoPiorCaso } = await import("../src/mundo/regras/encaixes.js");
+  const disponiveis = new Set(existsSync(pasta) ? listarArquivos(pasta) : []);
+  const resultado = verificarModelos(pasta, { piorCaso: pecasDoPiorCaso(), cenaN1: [...arquivosDaCena(1, disponiveis)] });
+  const resumo = [
+    `${resultado.modelos} GLB guardados, ${kbTexto(resultado.totalKb)} de ${orcamentoPadrao.totalKb} KB`,
+    `pior caso da cena (terreno n3, ala e cada peça no nível mais pesado): ${resultado.piorCaso.arquivos.length} GLB, ${kbTexto(resultado.piorCaso.kb)} de ${orcamentoPadrao.cenaKb} KB`,
+    `a cena n1 baixa ${resultado.cenaN1.arquivos} GLB, ${kbTexto(resultado.cenaN1.kb)}`,
+  ].join("; ");
   if (resultado.ok) {
-    console.log(`Modelos: ${resultado.modelos} GLB, ${kbTexto(resultado.totalKb)} de ${orcamentoPadrao.totalKb} KB; todos dentro do estilo e do orçamento.`);
+    console.log(`Modelos: ${resumo}; todos dentro do estilo e do orçamento.`);
   } else {
-    console.error(`Modelos: ${resultado.problemas.length} problema(s) em ${pasta}:\n${resultado.problemas.map((p) => `- ${p}`).join("\n")}`);
+    console.error(`Modelos (${resumo}): ${resultado.problemas.length} problema(s) em ${pasta}:\n${resultado.problemas.map((p) => `- ${p}`).join("\n")}`);
   }
   process.exit(resultado.ok ? 0 : 1);
 }

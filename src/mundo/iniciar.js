@@ -266,6 +266,8 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
   if (import.meta.env.MODE !== "production") window.__mundo = {
     estado: () => estado,
     camera: () => mundo?.obterCamera() ?? null,
+    // Põe a câmera num ponto dado (capturas lado a lado com as pranchas do Modelar).
+    definirCamera: (alvo, distancia) => mundo?.definirCamera({ ...mundo.obterCamera(), alvo, distancia, velocidade: [0, 0] }),
     projetar: (ponto) => mundo?.projetar(ponto) ?? null,
     pontoDoBalao,
     telhado: () => mundo?.opacidadeDoTelhado() ?? null,

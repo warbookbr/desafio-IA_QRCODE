@@ -68,10 +68,10 @@ describe("melhorar este e melhorar todos", () => {
 
   it("no nível 3 não há melhoria", () => {
     let estado = criarEstadoInicial();
-    estado = melhorarEste(estado, "rodape");
-    estado = melhorarEste(estado, "rodape");
-    expect(nivelDe(estado, "rodape")).toBe(3);
-    expect(ofertaDeMelhoria(estado, "rodape").este).toBeNull();
+    estado = melhorarEste(estado, "mesa");
+    estado = melhorarEste(estado, "mesa");
+    expect(nivelDe(estado, "mesa")).toBe(3);
+    expect(ofertaDeMelhoria(estado, "mesa").este).toBeNull();
   });
 
   it("sem dinheiro, a melhoria mostra quanto falta e não muda nada", () => {

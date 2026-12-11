@@ -62,11 +62,6 @@ export const MELHORIAS = Object.freeze({
     precos: { 2: 150000, 3: 250000 },
     textos: ["Cimento frio e rachado.", "Piso novo, fácil de limpar.", "Taco de madeira, quente e bonito."],
   },
-  rodape: {
-    niveis: ["Sem acabamento", "Pintado", "Madeira"],
-    precos: { 2: 20000, 3: 40000 },
-    textos: ["A parede encontra o chão sem acabamento.", "Rodapé pintado.", "Rodapé de madeira."],
-  },
   cerca: {
     niveis: ["Tábuas tortas", "Reta e pintada", "Acabamento fino"],
     precos: { 2: 1200, 3: 2500 },

@@ -1,14 +1,16 @@
-// Modelos 3D 1, critérios 3 a 7: o gate de recebimento dos modelos
-// (tools/verificar_modelos.mjs) confere manifesto, triângulos, tamanho, cores da
-// paleta e falta de textura de cada GLB de public/modelos/. Os GLB são mínimos,
-// gerados aqui (src/compartilhado/visual/testes/glb_minimo.js), sem peça real.
+// Modelos 3D 1, critérios 3 a 7, e Modelos 3D 2, critérios 1 a 5: o gate de
+// recebimento dos modelos (tools/verificar_modelos.mjs) confere manifesto,
+// triângulos, tamanho, cores da paleta v2 pelo nome do material, transparência,
+// níveis com a mesma pegada, o total e o que a cena n1 baixa. Os GLB são
+// mínimos, gerados aqui (src/compartilhado/visual/testes/glb_minimo.js); só o
+// último teste lê as peças reais de public/modelos/.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { arquivoDaPeca, contarTriangulos, lerGlb, verificarModelos } from "../../tools/verificar_modelos.mjs";
+import { arquivoDaPeca, contarTriangulos, lerGlb, limiteDaPeca, verificarModelos } from "../../tools/verificar_modelos.mjs";
 import { hexParaLinear, linearParaHex, PALETA } from "../../src/compartilhado/visual/regras/cores.js";
 import orcamentoDoRepositorio from "../../src/compartilhado/visual/orcamento.json" with { type: "json" };
 import { criarGlb } from "../../src/compartilhado/visual/testes/glb_minimo.js";
@@ -180,10 +182,10 @@ describe("verificar_modelos", () => {
     expect(texto).toMatch(/fruta\.glb.*151 triângulos.*limite.*150/);
   });
 
-  it("aceita no limite e usa a exceção de uma peça (carrinho até 2.500 triângulos)", () => {
-    gravarManifesto([gravarPeca("jogo-produtos/caixa", { triangulos: 200, cor: COR_A }), gravarPeca("jogo-carrinho", { triangulos: 2500, cor: COR_A })]);
+  it("aceita no limite e usa o teto da peça (carrinho até 2.500 triângulos)", () => {
+    gravarManifesto([gravarPeca("jogo-produtos/caixa", { triangulos: 200, cor: COR_A }), gravarPeca("jogo-carrinho", { modo: 5, triangulos: 2500, cor: COR_A })]);
     expect(mensagens(verificarModelos(pasta))).toBe("");
-    gravarManifesto([gravarPeca("jogo-carrinho", { triangulos: 2501, cor: COR_A })]);
+    gravarManifesto([gravarPeca("jogo-carrinho", { modo: 5, triangulos: 2501, cor: COR_A })]);
     expect(mensagens(verificarModelos(pasta))).toMatch(/carrinho\.glb.*2501 triângulos.*limite.*2500/);
   });
 
@@ -301,13 +303,13 @@ describe("verificar_modelos", () => {
     expect(mensagens(verificarModelos(pasta))).toMatch(/caixa\.glb.*NORMAL.*sem normais/);
   });
 
-  it("o orçamento do repositório: 300 KB no total e o carrinho até 2.500 triângulos e 100 KB", () => {
-    expect(orcamentoDoRepositorio.totalKb).toBe(300);
-    expect(orcamentoDoRepositorio.excecoes["jogo-carrinho"]).toMatchObject({ triangulos: 2500, kb: 100 });
-    const pecas = ["a", "b", "c"].map((nome) => gravarPeca(`jogo-carrinho-${nome}`, { cor: COR_A, bytesExtras: 101 * 1024 }));
+  it("o orçamento do repositório: 4 MB guardados e o carrinho até 2.500 triângulos e 70 KB (guia v2)", () => {
+    expect(orcamentoDoRepositorio.totalKb).toBe(4096);
+    expect(limiteDaPeca("jogo-carrinho", orcamentoDoRepositorio)).toMatchObject({ triangulos: 2500, kb: 70 });
+    const pecas = ["a", "b"].map((nome) => gravarPeca(`jogo-carrinho-${nome}`, { cor: COR_A, bytesExtras: 2100 * 1024 }));
     gravarManifesto(pecas);
-    const orcamento = { ...orcamentoDoRepositorio, prefixos: { "jogo-carrinho-": "cenario" } };
-    expect(mensagens(verificarModelos(pasta, { orcamento }))).toMatch(/conjunto.*30\d\.\d+ KB.*limite de 300 KB/);
+    const orcamento = { ...orcamentoDoRepositorio, prefixos: { "jogo-carrinho-": "casa" }, categorias: { casa: { triangulos: 10, kb: 2000 } } };
+    expect(mensagens(verificarModelos(pasta, { orcamento }))).toMatch(/conjunto.*42\d\d\.\d+ KB.*limite de 4096 KB/);
   });
 
   // Revisão, achado 7: JSON fora do esperado vira problema da peça, e as outras seguem conferidas.

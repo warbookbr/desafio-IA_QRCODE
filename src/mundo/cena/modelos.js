@@ -1,53 +1,19 @@
 // Troca da forma simples pelo GLB do Modelar. Para cada encaixe, procura
 // "<peça>-n<nível>.glb" e depois "<peça>.glb" entre os arquivos do manifesto;
 // se achar, o modelo entra no lugar da forma simples, no mesmo grupo (mesma
-// posição e giro). Os materiais seguem o guia v2: MeshStandardMaterial, metal
-// zero, aspereza da paleta pelo nome do material; normais calculadas na carga
-// quando o GLB não as traz (as que vêm do Modelar ficam). Pedidos seguidos no
-// mesmo encaixe: vale o último. GLB de tamanho diferente do encaixe gera aviso.
-import { Box3, MeshStandardMaterial, Vector3 } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+// posição e giro). Os materiais seguem o guia v2 (carregamento em
+// src/compartilhado/visual/cena/carregar_modelo.js). Só o arquivo do nível
+// pedido é baixado, e cada arquivo uma vez. Pedidos seguidos no mesmo encaixe:
+// vale o último. GLB de tamanho diferente do encaixe gera aviso.
+import { Box3, Vector3 } from "three";
+import { lerModelo } from "../../compartilhado/visual/cena/carregar_modelo.js";
 import { escolherGlb } from "../regras/encaixes.js";
-import { aspereza, ehDaPaleta } from "../regras/paleta.js";
 import { aplicarNiveisDeMaterial } from "./materiais.js";
 import { descartar } from "./descarte.js";
 import { criarForma } from "./formas.js";
 
 // Diferença de tamanho (fração e metros) a partir da qual o GLB não bate com o encaixe.
 const FOLGA_DE_TAMANHO = { fracao: 0.3, metros: 0.15 };
-
-/** Material no estilo v2. Se não for MeshStandardMaterial, vira um, com a cor, a textura e as cores por vértice. */
-export function paraEstiloV2(material) {
-  let padrao = material;
-  if (!(material instanceof MeshStandardMaterial)) {
-    padrao = new MeshStandardMaterial({
-      name: material.name,
-      color: material.color,
-      map: material.map ?? null,
-      vertexColors: material.vertexColors,
-      transparent: material.transparent,
-      opacity: material.opacity,
-      side: material.side,
-    });
-    material.dispose();
-  }
-  padrao.metalness = 0;
-  if (ehDaPaleta(padrao.name)) padrao.roughness = aspereza(padrao.name);
-  return padrao;
-}
-
-/** Lê um GLB (ArrayBuffer) e prepara a cena: normais calculadas, sombras e materiais do guia v2. */
-export async function lerModelo(arrayBuffer) {
-  const gltf = await new GLTFLoader().parseAsync(arrayBuffer, "");
-  gltf.scene.traverse((filho) => {
-    if (!filho.isMesh) return;
-    if (!filho.geometry.attributes.normal) filho.geometry.computeVertexNormals();
-    filho.material = Array.isArray(filho.material) ? filho.material.map(paraEstiloV2) : paraEstiloV2(filho.material);
-    filho.castShadow = true;
-    filho.receiveShadow = true;
-  });
-  return gltf.scene;
-}
 
 /**
  * Cria o carregador de modelos: `buscar(arquivo)` devolve o ArrayBuffer do GLB.

@@ -145,12 +145,4 @@ export function janela([l, a, p], nivel) {
   return grupo(partes);
 }
 
-const CORES_RODAPE = ["pedra", "branco-quente", "madeira"];
-
-export function rodape([l, a, p], nivel) {
-  const cor = CORES_RODAPE[nivel - 1];
-  const fundo = nivel === 3 ? 0.04 : 0.03;
-  return grupo([bloco(cor, [l, a, fundo], [0, 0, -p / 2 + fundo / 2], 0.01), bloco(cor, [fundo, a, p], [-l / 2 + fundo / 2, 0, 0], 0.01)]);
-}
-
 export { cilindro };

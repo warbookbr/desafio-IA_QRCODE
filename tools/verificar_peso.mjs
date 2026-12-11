@@ -1,5 +1,6 @@
-// Limite de peso: soma o tamanho de todos os arquivos de dist/ e falha se
-// passar do limite de peso.config.json.
+// Limite de peso do código: soma o tamanho dos arquivos de dist/, menos a pasta
+// modelos/ do topo (os GLB, que têm orçamento próprio em verificar:modelos e são
+// baixados aos poucos), e falha se passar do limite de peso.config.json.
 // Uso: node tools/verificar_peso.mjs [--pasta dist] [--limite bytes]
 import { readFileSync, readdirSync, statSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -16,6 +17,18 @@ export function medirPasta(pasta) {
   }, 0);
 }
 
+// Pasta do topo de dist/ que não conta: os modelos 3D (public/modelos/).
+const FORA_DO_CODIGO = "modelos";
+
+/** Total do código: a pasta sem a subpasta modelos/ do topo. */
+function medirCodigo(pasta) {
+  return readdirSync(pasta, { withFileTypes: true }).reduce((total, entrada) => {
+    if (entrada.isDirectory() && entrada.name === FORA_DO_CODIGO) return total;
+    const caminho = join(pasta, entrada.name);
+    return total + (entrada.isDirectory() ? medirPasta(caminho) : statSync(caminho).size);
+  }, 0);
+}
+
 const emKb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
 
 export function verificarPeso(pasta, limiteBytes) {
@@ -27,11 +40,11 @@ export function verificarPeso(pasta, limiteBytes) {
   }
   let total;
   try {
-    total = medirPasta(pasta);
+    total = medirCodigo(pasta);
   } catch {
     return { ok: false, mensagem: `Peso: a pasta ${pasta} não existe. Rode \`npm run build\` antes.` };
   }
-  const resumo = `${total} bytes (${emKb(total)}); limite ${limiteBytes} bytes (${emKb(limiteBytes)})`;
+  const resumo = `código (sem modelos/) ${total} bytes (${emKb(total)}); limite ${limiteBytes} bytes (${emKb(limiteBytes)})`;
   if (total > limiteBytes) {
     return { ok: false, total, mensagem: `Peso: o build passou do limite: ${resumo}. Veja peso.config.json.` };
   }

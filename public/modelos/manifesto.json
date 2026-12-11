@@ -1,4 +1,2533 @@
 {
   "versao": 1,
-  "pecas": []
+  "pecas": [
+    {
+      "peca": "jogo-ala-n1",
+      "receita": "procedural/pecas/jogo-ala-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 1116,
+      "kb": 40.23,
+      "cores": [
+        "#2C2B2D",
+        "#634632",
+        "#86453A",
+        "#966A4A",
+        "#9A948A",
+        "#B05E48",
+        "#C49A72",
+        "#D3C2A3",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "acabamento",
+        "aguas",
+        "base",
+        "batente",
+        "calha",
+        "cumeeira",
+        "divisoria",
+        "fiada",
+        "forro",
+        "junta",
+        "paredes",
+        "piso",
+        "telhaFaltando",
+        "telhaLevantada"
+      ],
+      "ancoras": [
+        "ancora-casa",
+        "ancora-janela-1",
+        "ancora-janela-2",
+        "ancora-janela-3",
+        "ancora-porta-ligacao"
+      ]
+    },
+    {
+      "peca": "jogo-ala-n2",
+      "receita": "procedural/pecas/jogo-ala-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 376,
+      "kb": 15.56,
+      "cores": [
+        "#86453A",
+        "#966A4A",
+        "#B05E48",
+        "#C49A72",
+        "#D3C2A3",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "acabamento",
+        "aguas",
+        "base",
+        "batente",
+        "cumeeira",
+        "divisoria",
+        "forro",
+        "paredes",
+        "piso"
+      ],
+      "ancoras": [
+        "ancora-casa",
+        "ancora-janela-1",
+        "ancora-janela-2",
+        "ancora-janela-3",
+        "ancora-porta-ligacao"
+      ]
+    },
+    {
+      "peca": "jogo-ala-n3",
+      "receita": "procedural/pecas/jogo-ala-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 628,
+      "kb": 25.46,
+      "cores": [
+        "#86453A",
+        "#966A4A",
+        "#B05E48",
+        "#C49A72",
+        "#D3C2A3",
+        "#E9E0CE",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "acabamento",
+        "aguas",
+        "base",
+        "batente",
+        "calha",
+        "cantoneira",
+        "capaCumeeira",
+        "cumeeira",
+        "divisoria",
+        "fiada",
+        "forro",
+        "friso",
+        "paredes",
+        "piso"
+      ],
+      "ancoras": [
+        "ancora-casa",
+        "ancora-janela-1",
+        "ancora-janela-2",
+        "ancora-janela-3",
+        "ancora-porta-ligacao"
+      ]
+    },
+    {
+      "peca": "jogo-arbusto",
+      "receita": "procedural/pecas/jogo-arbusto/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 128,
+      "kb": 3.14,
+      "cores": [
+        "#3A5A38",
+        "#4E7A47"
+      ],
+      "partes": [
+        "base",
+        "topo"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-arvore-n1",
+      "receita": "procedural/pecas/jogo-arvore-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 72,
+      "kb": 2.75,
+      "cores": [
+        "#4E7A47",
+        "#966A4A"
+      ],
+      "partes": [
+        "copa",
+        "tronco"
+      ],
+      "ancoras": [
+        "ancora-tronco"
+      ]
+    },
+    {
+      "peca": "jogo-arvore-n2",
+      "receita": "procedural/pecas/jogo-arvore-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 348,
+      "kb": 7.21,
+      "cores": [
+        "#3A5A38",
+        "#4E7A47",
+        "#966A4A"
+      ],
+      "partes": [
+        "copaAlta",
+        "copaBaixa",
+        "copaFrente",
+        "tronco"
+      ],
+      "ancoras": [
+        "ancora-tronco"
+      ]
+    },
+    {
+      "peca": "jogo-arvore-n3",
+      "receita": "procedural/pecas/jogo-arvore-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 628,
+      "kb": 15.45,
+      "cores": [
+        "#3A5A38",
+        "#4E7A47",
+        "#966A4A",
+        "#BE544F",
+        "#CF9CA6"
+      ],
+      "partes": [
+        "copaAlta",
+        "copaBaixa",
+        "copaFrente",
+        "copaLado",
+        "frutos",
+        "tronco"
+      ],
+      "ancoras": [
+        "ancora-tronco"
+      ]
+    },
+    {
+      "peca": "jogo-banheiro-n1",
+      "receita": "procedural/pecas/jogo-banheiro-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 232,
+      "kb": 14.49,
+      "cores": [
+        "#2E4C80",
+        "#9A948A",
+        "#AE9F80",
+        "#CFCAC1",
+        "#DDD2B4",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "assento",
+        "botao",
+        "caixa",
+        "coluna",
+        "cuba",
+        "lixeira",
+        "papel",
+        "pia",
+        "placa",
+        "toalha",
+        "toalheiro",
+        "torneira",
+        "vaso"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-banheiro-n2",
+      "receita": "procedural/pecas/jogo-banheiro-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 348,
+      "kb": 20.31,
+      "cores": [
+        "#3D6FC4",
+        "#9A948A",
+        "#A7CFD8",
+        "#AE9F80",
+        "#BEC7CF",
+        "#CFCAC1",
+        "#EEF1F3",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "assento",
+        "botao",
+        "box",
+        "caixa",
+        "chuveiro",
+        "coluna",
+        "cortina",
+        "cuba",
+        "lixeira",
+        "papel",
+        "pia",
+        "placa",
+        "toalha",
+        "toalheiro",
+        "torneira",
+        "varao",
+        "vaso"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-banheiro-n3",
+      "receita": "procedural/pecas/jogo-banheiro-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 384,
+      "kb": 21.68,
+      "cores": [
+        "#2C2B2D",
+        "#9A948A",
+        "#A7CFD8",
+        "#C49A72",
+        "#CFCAC1",
+        "#EEF1F3",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "assento",
+        "botao",
+        "box",
+        "caixa",
+        "chuveiro",
+        "cuba",
+        "ferragem",
+        "gabinete",
+        "lixeira",
+        "papel",
+        "placa",
+        "puxador",
+        "tampo",
+        "toalha",
+        "toalheiro",
+        "torneira",
+        "vaso",
+        "vidro"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-calcada",
+      "receita": "procedural/pecas/jogo-calcada/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 88,
+      "kb": 4.63,
+      "cores": [
+        "#9A948A",
+        "#CFCAC1"
+      ],
+      "partes": [
+        "base",
+        "meiofio",
+        "placas"
+      ],
+      "ancoras": [
+        "ancora-encaixe-a",
+        "ancora-encaixe-b"
+      ]
+    },
+    {
+      "peca": "jogo-cama-n1",
+      "receita": "procedural/pecas/jogo-cama-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 368,
+      "kb": 12.67,
+      "cores": [
+        "#634632",
+        "#966A4A",
+        "#D3C2A3",
+        "#E9E0CE",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "amassado",
+        "colchao",
+        "estrado",
+        "lencol",
+        "tabua",
+        "travesseiro"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-cama-n2",
+      "receita": "procedural/pecas/jogo-cama-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 632,
+      "kb": 18.07,
+      "cores": [
+        "#2E4C80",
+        "#3D6FC4",
+        "#966A4A",
+        "#C49A72",
+        "#E9E0CE",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "cabeceira",
+        "colchao",
+        "dobra",
+        "manta",
+        "pe",
+        "quadro",
+        "travesseiro"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-cama-n3",
+      "receita": "procedural/pecas/jogo-cama-n3/receita.js",
+      "commit": "4598573a53672ddbc36bcf482f2090cc8770627f",
+      "triangulos": 676,
+      "kb": 20.29,
+      "cores": [
+        "#2E4C80",
+        "#3D6FC4",
+        "#634632",
+        "#D3C2A3",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "almofada",
+        "base",
+        "cabeceira",
+        "caixa",
+        "colchao",
+        "dobra",
+        "manta",
+        "travesseiro"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-caminho-n1",
+      "receita": "procedural/pecas/jogo-caminho-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 444,
+      "kb": 13.04,
+      "cores": [
+        "#73985A",
+        "#9A948A",
+        "#9DBB78",
+        "#CFCAC1"
+      ],
+      "partes": [
+        "grama",
+        "pedras"
+      ],
+      "ancoras": [
+        "ancora-porta",
+        "ancora-portao"
+      ]
+    },
+    {
+      "peca": "jogo-caminho-n2",
+      "receita": "procedural/pecas/jogo-caminho-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 308,
+      "kb": 7.71,
+      "cores": [
+        "#9A948A",
+        "#CFCAC1"
+      ],
+      "partes": [
+        "lajotas"
+      ],
+      "ancoras": [
+        "ancora-porta",
+        "ancora-portao"
+      ]
+    },
+    {
+      "peca": "jogo-caminho-n3",
+      "receita": "procedural/pecas/jogo-caminho-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 628,
+      "kb": 17.78,
+      "cores": [
+        "#2C2B2D",
+        "#9A948A",
+        "#CFCAC1",
+        "#DDB04E"
+      ],
+      "partes": [
+        "lajotas",
+        "luzes",
+        "postes"
+      ],
+      "ancoras": [
+        "ancora-porta",
+        "ancora-portao"
+      ]
+    },
+    {
+      "peca": "jogo-carro-n1",
+      "receita": "procedural/pecas/jogo-carro-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 2616,
+      "kb": 109.03,
+      "cores": [
+        "#2C2B2D",
+        "#2E4C80",
+        "#B8BCC2",
+        "#BE544F",
+        "#CE8250",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "aroFrenteDir",
+        "aroFrenteEsq",
+        "aroTrasDir",
+        "aroTrasEsq",
+        "cabine",
+        "caixaRodaFrente",
+        "caixaRodaTras",
+        "carroceria",
+        "cuboFrenteDir",
+        "cuboFrenteEsq",
+        "cuboTrasDir",
+        "cuboTrasEsq",
+        "farolDir",
+        "farolEsq",
+        "lanternaDir",
+        "lanternaEsq",
+        "lenteDir",
+        "lenteEsq",
+        "paraChoqueFrente",
+        "paraChoqueTras",
+        "paraLamaFrenteDir",
+        "parabrisa",
+        "peBagageiroDir1",
+        "peBagageiroDir2",
+        "peBagageiroDir3",
+        "peBagageiroEsq1",
+        "peBagageiroEsq2",
+        "peBagageiroEsq3",
+        "piscaDir",
+        "piscaEsq",
+        "pneuFrenteDir",
+        "pneuFrenteEsq",
+        "pneuTrasDir",
+        "pneuTrasEsq",
+        "porca1FrenteDir",
+        "porca1FrenteEsq",
+        "porca1TrasDir",
+        "porca1TrasEsq",
+        "porca2FrenteDir",
+        "porca2FrenteEsq",
+        "porca2TrasDir",
+        "porca2TrasEsq",
+        "porca3FrenteDir",
+        "porca3FrenteEsq",
+        "porca3TrasDir",
+        "porca3TrasEsq",
+        "porca4FrenteDir",
+        "porca4FrenteEsq",
+        "porca4TrasDir",
+        "porca4TrasEsq",
+        "porca5FrenteDir",
+        "porca5FrenteEsq",
+        "porca5TrasDir",
+        "porca5TrasEsq",
+        "retrovisorDir",
+        "retrovisorEsq",
+        "travessa1",
+        "travessa2",
+        "travessa3",
+        "trilhoDir",
+        "trilhoEsq",
+        "vidroDaPorta",
+        "vidroLateralFrenteEsq",
+        "vidroLateralTrasEsq",
+        "vidroTraseiro",
+        "vidroTraseiroLateral"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-carro-n2",
+      "receita": "procedural/pecas/jogo-carro-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 2710,
+      "kb": 91.13,
+      "cores": [
+        "#2C2B2D",
+        "#2E4C80",
+        "#B8BCC2",
+        "#BE544F",
+        "#CE8250",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "aroFrenteDir",
+        "aroFrenteEsq",
+        "aroRaiosFrenteDir",
+        "aroRaiosFrenteEsq",
+        "aroRaiosTrasDir",
+        "aroRaiosTrasEsq",
+        "aroTrasDir",
+        "aroTrasEsq",
+        "cabine",
+        "caixaRodaFrente",
+        "caixaRodaTras",
+        "capoNervura1",
+        "capoNervura2",
+        "carroceria",
+        "cuboFrenteDir",
+        "cuboFrenteEsq",
+        "cuboTrasDir",
+        "cuboTrasEsq",
+        "farolDir",
+        "farolEsq",
+        "friso",
+        "grade",
+        "lanternaDir",
+        "lanternaEsq",
+        "lenteDir",
+        "lenteEsq",
+        "paraChoqueFrente",
+        "paraChoqueTras",
+        "parabrisa",
+        "piscaDir",
+        "piscaEsq",
+        "pneuFrenteDir",
+        "pneuFrenteEsq",
+        "pneuTrasDir",
+        "pneuTrasEsq",
+        "retrovisorDir",
+        "retrovisorEsq",
+        "vidroLateralFrenteDir",
+        "vidroLateralFrenteEsq",
+        "vidroLateralTrasDir",
+        "vidroLateralTrasEsq",
+        "vidroTraseiro"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-carro-n3",
+      "receita": "procedural/pecas/jogo-carro-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 3096,
+      "kb": 98.25,
+      "cores": [
+        "#2C2B2D",
+        "#2E4C80",
+        "#B8BCC2",
+        "#BE544F",
+        "#CE8250",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "aroFrenteDir",
+        "aroFrenteEsq",
+        "aroRaiosFrenteDir",
+        "aroRaiosFrenteEsq",
+        "aroRaiosTrasDir",
+        "aroRaiosTrasEsq",
+        "aroTrasDir",
+        "aroTrasEsq",
+        "cabine",
+        "caixaRodaFrente",
+        "caixaRodaTras",
+        "capoVinco",
+        "carroceria",
+        "cuboFrenteDir",
+        "cuboFrenteEsq",
+        "cuboTrasDir",
+        "cuboTrasEsq",
+        "farolDir",
+        "farolEsq",
+        "friso",
+        "grade",
+        "lanternaDir",
+        "lanternaEsq",
+        "lenteDir",
+        "lenteEsq",
+        "paraChoqueFrente",
+        "paraChoqueTras",
+        "parabrisa",
+        "piscaDir",
+        "piscaEsq",
+        "pneuFrenteDir",
+        "pneuFrenteEsq",
+        "pneuTrasDir",
+        "pneuTrasEsq",
+        "retrovisorDir",
+        "retrovisorEsq",
+        "vidroLateralFrenteDir",
+        "vidroLateralFrenteEsq",
+        "vidroLateralTrasDir",
+        "vidroLateralTrasEsq",
+        "vidroTraseiro"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-carro-vizinho-1",
+      "receita": "procedural/pecas/jogo-carro-vizinho-1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 3096,
+      "kb": 98.26,
+      "cores": [
+        "#2C2B2D",
+        "#2E4C80",
+        "#B8BCC2",
+        "#BE544F",
+        "#CE8250",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "aroFrenteDir",
+        "aroFrenteEsq",
+        "aroRaiosFrenteDir",
+        "aroRaiosFrenteEsq",
+        "aroRaiosTrasDir",
+        "aroRaiosTrasEsq",
+        "aroTrasDir",
+        "aroTrasEsq",
+        "cabine",
+        "caixaRodaFrente",
+        "caixaRodaTras",
+        "capoVinco",
+        "carroceria",
+        "cuboFrenteDir",
+        "cuboFrenteEsq",
+        "cuboTrasDir",
+        "cuboTrasEsq",
+        "farolDir",
+        "farolEsq",
+        "friso",
+        "grade",
+        "lanternaDir",
+        "lanternaEsq",
+        "lenteDir",
+        "lenteEsq",
+        "paraChoqueFrente",
+        "paraChoqueTras",
+        "parabrisa",
+        "piscaDir",
+        "piscaEsq",
+        "pneuFrenteDir",
+        "pneuFrenteEsq",
+        "pneuTrasDir",
+        "pneuTrasEsq",
+        "retrovisorDir",
+        "retrovisorEsq",
+        "vidroLateralFrenteDir",
+        "vidroLateralFrenteEsq",
+        "vidroLateralTrasDir",
+        "vidroLateralTrasEsq",
+        "vidroTraseiro"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-carro-vizinho-2",
+      "receita": "procedural/pecas/jogo-carro-vizinho-2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 2748,
+      "kb": 93.07,
+      "cores": [
+        "#1E1E22",
+        "#2C2B2D",
+        "#9387B5",
+        "#B8BCC2",
+        "#BE544F",
+        "#CE8250",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "aroFrenteDir",
+        "aroFrenteEsq",
+        "aroRaiosFrenteDir",
+        "aroRaiosFrenteEsq",
+        "aroRaiosTrasDir",
+        "aroRaiosTrasEsq",
+        "aroTrasDir",
+        "aroTrasEsq",
+        "cabine",
+        "caixaRodaFrente",
+        "caixaRodaTras",
+        "carroceria",
+        "cuboFrenteDir",
+        "cuboFrenteEsq",
+        "cuboTrasDir",
+        "cuboTrasEsq",
+        "farolDir",
+        "farolEsq",
+        "grade",
+        "lanternaDir",
+        "lanternaEsq",
+        "lenteDir",
+        "lenteEsq",
+        "paraChoqueFrente",
+        "paraChoqueTras",
+        "paraLamaFrenteDir",
+        "paraLamaFrenteEsq",
+        "paraLamaTrasDir",
+        "paraLamaTrasEsq",
+        "parabrisa",
+        "piscaDir",
+        "piscaEsq",
+        "pneuFrenteDir",
+        "pneuFrenteEsq",
+        "pneuTrasDir",
+        "pneuTrasEsq",
+        "retrovisorDir",
+        "retrovisorEsq",
+        "tomadaDeAr",
+        "vidroLateralFrenteDir",
+        "vidroLateralFrenteEsq",
+        "vidroLateralTrasDir",
+        "vidroLateralTrasEsq",
+        "vidroTraseiro"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-casa-jogador-fachada-n1",
+      "receita": "procedural/pecas/jogo-casa-jogador-fachada-n1/receita.js",
+      "commit": "4598573a53672ddbc36bcf482f2090cc8770627f",
+      "triangulos": 792,
+      "kb": 24.33,
+      "cores": [
+        "#634632",
+        "#86453A",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "calco",
+        "direita",
+        "frente",
+        "junta"
+      ],
+      "ancoras": [
+        "ancora-assento",
+        "ancora-janela-3"
+      ]
+    },
+    {
+      "peca": "jogo-casa-jogador-fachada-n2",
+      "receita": "procedural/pecas/jogo-casa-jogador-fachada-n2/receita.js",
+      "commit": "4598573a53672ddbc36bcf482f2090cc8770627f",
+      "triangulos": 288,
+      "kb": 8.91,
+      "cores": [
+        "#E9E0CE"
+      ],
+      "partes": [
+        "calco",
+        "direita",
+        "frente"
+      ],
+      "ancoras": [
+        "ancora-assento",
+        "ancora-janela-3"
+      ]
+    },
+    {
+      "peca": "jogo-casa-jogador-fachada-n3",
+      "receita": "procedural/pecas/jogo-casa-jogador-fachada-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 496,
+      "kb": 16.65,
+      "cores": [
+        "#D3C2A3",
+        "#E9E0CE",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "calco",
+        "cantoneira",
+        "direita",
+        "frente",
+        "friso",
+        "guarnicao"
+      ],
+      "ancoras": [
+        "ancora-assento",
+        "ancora-janela-3"
+      ]
+    },
+    {
+      "peca": "jogo-casa-jogador-n1",
+      "receita": "procedural/pecas/jogo-casa-jogador-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 948,
+      "kb": 39.18,
+      "cores": [
+        "#634632",
+        "#76583F",
+        "#86453A",
+        "#C49A72",
+        "#CFCAC1",
+        "#D3C2A3",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "baseDir",
+        "baseEsq",
+        "baseFrenteA",
+        "baseFrenteB",
+        "baseFundo",
+        "divisoriaLeste",
+        "divisoriaSulA",
+        "divisoriaSulB",
+        "esq",
+        "fundo",
+        "muretaDireitaA",
+        "muretaDireitaB",
+        "muretaFrenteA",
+        "muretaFrenteB",
+        "piso",
+        "pisoBanheiro",
+        "rachadura",
+        "rodapeEsq",
+        "rodapeFundoA",
+        "rodapeFundoB",
+        "umidade"
+      ],
+      "ancoras": [
+        "ancora-banheiro",
+        "ancora-cama",
+        "ancora-cozinha",
+        "ancora-expansao",
+        "ancora-fogao",
+        "ancora-geladeira",
+        "ancora-janela-1",
+        "ancora-janela-2",
+        "ancora-mesa",
+        "ancora-porta",
+        "ancora-porta-banheiro",
+        "ancora-porta-entrada",
+        "ancora-sofa",
+        "ancora-telhado",
+        "ancora-tv"
+      ]
+    },
+    {
+      "peca": "jogo-casa-jogador-n2",
+      "receita": "procedural/pecas/jogo-casa-jogador-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 636,
+      "kb": 28.77,
+      "cores": [
+        "#C49A72",
+        "#CFCAC1",
+        "#D3C2A3",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "baseDir",
+        "baseEsq",
+        "baseFrenteA",
+        "baseFrenteB",
+        "baseFundo",
+        "divisoriaLeste",
+        "divisoriaSulA",
+        "divisoriaSulB",
+        "esq",
+        "fundo",
+        "muretaDireitaA",
+        "muretaDireitaB",
+        "muretaFrenteA",
+        "muretaFrenteB",
+        "piso",
+        "pisoBanheiro",
+        "rodapeEsq",
+        "rodapeFundoA",
+        "rodapeFundoB"
+      ],
+      "ancoras": [
+        "ancora-banheiro",
+        "ancora-cama",
+        "ancora-cozinha",
+        "ancora-expansao",
+        "ancora-fogao",
+        "ancora-geladeira",
+        "ancora-janela-1",
+        "ancora-janela-2",
+        "ancora-mesa",
+        "ancora-porta",
+        "ancora-porta-banheiro",
+        "ancora-porta-entrada",
+        "ancora-sofa",
+        "ancora-telhado",
+        "ancora-tv"
+      ]
+    },
+    {
+      "peca": "jogo-casa-jogador-n3",
+      "receita": "procedural/pecas/jogo-casa-jogador-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 732,
+      "kb": 32.91,
+      "cores": [
+        "#C49A72",
+        "#CFCAC1",
+        "#D3C2A3",
+        "#E9E0CE",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "baseDir",
+        "baseEsq",
+        "baseFrenteA",
+        "baseFrenteB",
+        "baseFundo",
+        "divisoriaLeste",
+        "divisoriaSulA",
+        "divisoriaSulB",
+        "esq",
+        "friso",
+        "fundo",
+        "muretaDireitaA",
+        "muretaDireitaB",
+        "muretaFrenteA",
+        "muretaFrenteB",
+        "piso",
+        "pisoBanheiro",
+        "rodapeEsq",
+        "rodapeFundoA",
+        "rodapeFundoB",
+        "rodapeNovo"
+      ],
+      "ancoras": [
+        "ancora-banheiro",
+        "ancora-cama",
+        "ancora-cozinha",
+        "ancora-expansao",
+        "ancora-fogao",
+        "ancora-geladeira",
+        "ancora-janela-1",
+        "ancora-janela-2",
+        "ancora-mesa",
+        "ancora-porta",
+        "ancora-porta-banheiro",
+        "ancora-porta-entrada",
+        "ancora-sofa",
+        "ancora-telhado",
+        "ancora-tv"
+      ]
+    },
+    {
+      "peca": "jogo-casa-jogador-tampa-n1",
+      "receita": "procedural/pecas/jogo-casa-jogador-tampa-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 156,
+      "kb": 7.98,
+      "cores": [
+        "#634632",
+        "#76583F",
+        "#86453A",
+        "#D3C2A3",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "base",
+        "junta",
+        "tampa"
+      ],
+      "ancoras": [
+        "ancora-expansao"
+      ]
+    },
+    {
+      "peca": "jogo-casa-jogador-tampa-n2",
+      "receita": "procedural/pecas/jogo-casa-jogador-tampa-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 48,
+      "kb": 3.61,
+      "cores": [
+        "#D3C2A3",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "base",
+        "tampa"
+      ],
+      "ancoras": [
+        "ancora-expansao"
+      ]
+    },
+    {
+      "peca": "jogo-casa-jogador-tampa-n3",
+      "receita": "procedural/pecas/jogo-casa-jogador-tampa-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 48,
+      "kb": 3.61,
+      "cores": [
+        "#D3C2A3",
+        "#E9E0CE",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "base",
+        "tampa"
+      ],
+      "ancoras": [
+        "ancora-expansao"
+      ]
+    },
+    {
+      "peca": "jogo-casa-jogador-telhado-n1",
+      "receita": "procedural/pecas/jogo-casa-jogador-telhado-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 416,
+      "kb": 16.39,
+      "cores": [
+        "#2C2B2D",
+        "#86453A",
+        "#9A948A",
+        "#B05E48"
+      ],
+      "partes": [
+        "aguas",
+        "calha",
+        "cumeeira",
+        "fiada",
+        "forro",
+        "telhaDesalinhada",
+        "telhaFaltando",
+        "telhaLevantada"
+      ],
+      "ancoras": [
+        "ancora-assento"
+      ]
+    },
+    {
+      "peca": "jogo-casa-jogador-telhado-n2",
+      "receita": "procedural/pecas/jogo-casa-jogador-telhado-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 96,
+      "kb": 4.08,
+      "cores": [
+        "#86453A",
+        "#B05E48"
+      ],
+      "partes": [
+        "aguas",
+        "cumeeira",
+        "forro"
+      ],
+      "ancoras": [
+        "ancora-assento"
+      ]
+    },
+    {
+      "peca": "jogo-casa-jogador-telhado-n3",
+      "receita": "procedural/pecas/jogo-casa-jogador-telhado-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 336,
+      "kb": 12.75,
+      "cores": [
+        "#86453A",
+        "#B05E48",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "aguas",
+        "calha",
+        "capaCumeeira",
+        "cumeeira",
+        "fiada",
+        "forro"
+      ],
+      "ancoras": [
+        "ancora-assento"
+      ]
+    },
+    {
+      "peca": "jogo-cerca-canto-n1",
+      "receita": "procedural/pecas/jogo-cerca-canto-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 32,
+      "kb": 1.68,
+      "cores": [
+        "#634632"
+      ],
+      "partes": [
+        "mourao"
+      ],
+      "ancoras": [
+        "ancora-encaixe"
+      ]
+    },
+    {
+      "peca": "jogo-cerca-canto-n2",
+      "receita": "procedural/pecas/jogo-cerca-canto-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 32,
+      "kb": 1.93,
+      "cores": [
+        "#C49A72"
+      ],
+      "partes": [
+        "mourao"
+      ],
+      "ancoras": [
+        "ancora-encaixe"
+      ]
+    },
+    {
+      "peca": "jogo-cerca-canto-n3",
+      "receita": "procedural/pecas/jogo-cerca-canto-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 42,
+      "kb": 1.89,
+      "cores": [
+        "#F5F2EB"
+      ],
+      "partes": [
+        "mourao"
+      ],
+      "ancoras": [
+        "ancora-encaixe"
+      ]
+    },
+    {
+      "peca": "jogo-cerca-n1",
+      "receita": "procedural/pecas/jogo-cerca-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 152,
+      "kb": 7.68,
+      "cores": [
+        "#634632",
+        "#966A4A"
+      ],
+      "partes": [
+        "mourao",
+        "ripa1",
+        "ripa3",
+        "ripa4",
+        "travessa1",
+        "travessa2"
+      ],
+      "ancoras": [
+        "ancora-encaixe-a",
+        "ancora-encaixe-b"
+      ]
+    },
+    {
+      "peca": "jogo-cerca-n2",
+      "receita": "procedural/pecas/jogo-cerca-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 152,
+      "kb": 7.6,
+      "cores": [
+        "#C49A72"
+      ],
+      "partes": [
+        "mourao",
+        "ripa1",
+        "ripa2",
+        "ripa3",
+        "travessa1",
+        "travessa2"
+      ],
+      "ancoras": [
+        "ancora-encaixe-a",
+        "ancora-encaixe-b"
+      ]
+    },
+    {
+      "peca": "jogo-cerca-n3",
+      "receita": "procedural/pecas/jogo-cerca-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 146,
+      "kb": 7.45,
+      "cores": [
+        "#F5F2EB"
+      ],
+      "partes": [
+        "mourao",
+        "ripa1",
+        "ripa2",
+        "ripa3",
+        "ripa4",
+        "trilho1",
+        "trilho2"
+      ],
+      "ancoras": [
+        "ancora-encaixe-a",
+        "ancora-encaixe-b"
+      ]
+    },
+    {
+      "peca": "jogo-cozinha-n1",
+      "receita": "procedural/pecas/jogo-cozinha-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 164,
+      "kb": 9.44,
+      "cores": [
+        "#2C2B2D",
+        "#9A948A",
+        "#AE9F80",
+        "#CFCAC1"
+      ],
+      "partes": [
+        "armario",
+        "cuba",
+        "porta",
+        "puxador",
+        "respingo",
+        "rodape",
+        "tampo",
+        "torneira"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-cozinha-n2",
+      "receita": "procedural/pecas/jogo-cozinha-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 212,
+      "kb": 11.82,
+      "cores": [
+        "#2C2B2D",
+        "#634632",
+        "#966A4A",
+        "#9A948A",
+        "#BEC7CF",
+        "#C49A72",
+        "#CFCAC1"
+      ],
+      "partes": [
+        "armario",
+        "cuba",
+        "gaveta",
+        "porta",
+        "puxador",
+        "respingo",
+        "rodape",
+        "tampo",
+        "torneira"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-cozinha-n3",
+      "receita": "procedural/pecas/jogo-cozinha-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 224,
+      "kb": 12.53,
+      "cores": [
+        "#2C2B2D",
+        "#BEC7CF",
+        "#C49A72",
+        "#CFCAC1",
+        "#EEF1F3",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "armario",
+        "cuba",
+        "fresta",
+        "gaveta",
+        "porta",
+        "puxador",
+        "respingo",
+        "rodape",
+        "tampo",
+        "torneira"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-entrada-carro",
+      "receita": "procedural/pecas/jogo-entrada-carro/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 28,
+      "kb": 1.82,
+      "cores": [
+        "#9A948A"
+      ],
+      "partes": [
+        "entrada"
+      ],
+      "ancoras": [
+        "ancora-encaixe-a",
+        "ancora-encaixe-b"
+      ]
+    },
+    {
+      "peca": "jogo-fogao-n1",
+      "receita": "procedural/pecas/jogo-fogao-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 656,
+      "kb": 19.55,
+      "cores": [
+        "#2C2B2D",
+        "#AE9F80",
+        "#DDD2B4"
+      ],
+      "partes": [
+        "boca",
+        "botao",
+        "corpo",
+        "painel",
+        "pe",
+        "porta",
+        "puxador",
+        "resguardo",
+        "tampo"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-fogao-n2",
+      "receita": "procedural/pecas/jogo-fogao-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 572,
+      "kb": 16.07,
+      "cores": [
+        "#2C2B2D",
+        "#3D6FC4",
+        "#BEC7CF",
+        "#EEF1F3"
+      ],
+      "partes": [
+        "base",
+        "boca",
+        "botao",
+        "corpo",
+        "janela",
+        "puxador",
+        "visor"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-fogao-n3",
+      "receita": "procedural/pecas/jogo-fogao-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 624,
+      "kb": 17.44,
+      "cores": [
+        "#2C2B2D",
+        "#9A948A",
+        "#CFCAC1"
+      ],
+      "partes": [
+        "base",
+        "corpo",
+        "janela",
+        "ponto",
+        "puxador",
+        "toque",
+        "vidro",
+        "zona"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-garagem-n1",
+      "receita": "procedural/pecas/jogo-garagem-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 484,
+      "kb": 23.09,
+      "cores": [
+        "#2C2B2D",
+        "#4E7A47",
+        "#73985A",
+        "#86453A",
+        "#966A4A",
+        "#9A948A",
+        "#B05E48",
+        "#C49A72",
+        "#CFCAC1"
+      ],
+      "partes": [
+        "cinta",
+        "fiada",
+        "mato",
+        "matoFaixa",
+        "pilar",
+        "pilarTorto",
+        "piso",
+        "placaRemendo",
+        "remendo",
+        "telhaFaltando",
+        "telhaLevantada",
+        "telhado"
+      ],
+      "ancoras": [
+        "ancora-carro",
+        "ancora-entrada"
+      ]
+    },
+    {
+      "peca": "jogo-garagem-n2",
+      "receita": "procedural/pecas/jogo-garagem-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 100,
+      "kb": 5.42,
+      "cores": [
+        "#B05E48",
+        "#CFCAC1",
+        "#D3C2A3"
+      ],
+      "partes": [
+        "paredes",
+        "piso",
+        "telhado",
+        "verga"
+      ],
+      "ancoras": [
+        "ancora-carro",
+        "ancora-entrada"
+      ]
+    },
+    {
+      "peca": "jogo-garagem-n3",
+      "receita": "procedural/pecas/jogo-garagem-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 188,
+      "kb": 9.38,
+      "cores": [
+        "#2C2B2D",
+        "#86453A",
+        "#B8BCC2",
+        "#CFCAC1",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "nervuras",
+        "paredes",
+        "piso",
+        "portao",
+        "telhado",
+        "verga"
+      ],
+      "ancoras": [
+        "ancora-carro",
+        "ancora-entrada"
+      ]
+    },
+    {
+      "peca": "jogo-geladeira-n1",
+      "receita": "procedural/pecas/jogo-geladeira-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 580,
+      "kb": 14.47,
+      "cores": [
+        "#2C2B2D",
+        "#966A4A",
+        "#CFCAC1",
+        "#DDD2B4"
+      ],
+      "partes": [
+        "calco",
+        "corpo",
+        "peFrenteDireito",
+        "peFrenteEsquerdo",
+        "peTrasDireito",
+        "peTrasEsquerdo",
+        "puxador"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-geladeira-n2",
+      "receita": "procedural/pecas/jogo-geladeira-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 404,
+      "kb": 8.12,
+      "cores": [
+        "#BEC7CF",
+        "#EEF1F3"
+      ],
+      "partes": [
+        "base",
+        "corpo",
+        "puxador"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-geladeira-n3",
+      "receita": "procedural/pecas/jogo-geladeira-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 656,
+      "kb": 16.68,
+      "cores": [
+        "#2C2B2D",
+        "#BEC7CF",
+        "#CFCAC1"
+      ],
+      "partes": [
+        "corpo",
+        "painel",
+        "peFrenteDireito",
+        "peFrenteEsquerdo",
+        "peTrasDireito",
+        "peTrasEsquerdo",
+        "puxadorDireito",
+        "puxadorEsquerdo"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-grama-alta-a",
+      "receita": "procedural/pecas/jogo-grama-alta-a/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 144,
+      "kb": 6.12,
+      "cores": [
+        "#73985A",
+        "#9DBB78"
+      ],
+      "partes": [
+        "laminas",
+        "laminasclaras"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-grama-alta-b",
+      "receita": "procedural/pecas/jogo-grama-alta-b/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 126,
+      "kb": 5.57,
+      "cores": [
+        "#73985A",
+        "#9DBB78"
+      ],
+      "partes": [
+        "laminas",
+        "laminasclaras"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-grama-alta-c",
+      "receita": "procedural/pecas/jogo-grama-alta-c/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 138,
+      "kb": 5.93,
+      "cores": [
+        "#73985A",
+        "#9DBB78"
+      ],
+      "partes": [
+        "laminas",
+        "laminasclaras"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-horta-n1",
+      "receita": "procedural/pecas/jogo-horta-n1/receita.js",
+      "commit": "f3b4d4b3270a1de065a5ac8399d97bda73f17baa",
+      "triangulos": 174,
+      "kb": 9.21,
+      "cores": [
+        "#3A5A38",
+        "#4E7A47",
+        "#76583F",
+        "#86453A",
+        "#966A4A",
+        "#9DBB78",
+        "#C49A72"
+      ],
+      "partes": [
+        "canteiro",
+        "chao",
+        "mudas",
+        "terra"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-horta-n2",
+      "receita": "procedural/pecas/jogo-horta-n2/receita.js",
+      "commit": "f3b4d4b3270a1de065a5ac8399d97bda73f17baa",
+      "triangulos": 412,
+      "kb": 16.91,
+      "cores": [
+        "#2C2B2D",
+        "#3A5A38",
+        "#4E7A47",
+        "#634632",
+        "#76583F",
+        "#966A4A",
+        "#C49A72",
+        "#D3C2A3"
+      ],
+      "partes": [
+        "canteiro",
+        "chao",
+        "estrutura",
+        "mudas",
+        "sombrite",
+        "terra"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-janela-n1",
+      "receita": "procedural/pecas/jogo-janela-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 172,
+      "kb": 9.72,
+      "cores": [
+        "#634632",
+        "#76583F",
+        "#A7CFD8"
+      ],
+      "partes": [
+        "barraBaixo",
+        "barraCima",
+        "barraDir",
+        "barraEsq",
+        "montante1Alto",
+        "tabuaAlta",
+        "tabuaBaixa",
+        "travessa",
+        "vidro"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-janela-n2",
+      "receita": "procedural/pecas/jogo-janela-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 160,
+      "kb": 8.74,
+      "cores": [
+        "#A7CFD8",
+        "#C49A72"
+      ],
+      "partes": [
+        "barraBaixo",
+        "barraCima",
+        "barraDir",
+        "barraEsq",
+        "montante1Alto",
+        "montante1Baixo",
+        "travessa",
+        "vidro"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-janela-n3",
+      "receita": "procedural/pecas/jogo-janela-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 184,
+      "kb": 10.44,
+      "cores": [
+        "#A7CFD8",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "barraBaixo",
+        "barraCima",
+        "barraDir",
+        "barraEsq",
+        "montante1Alto",
+        "montante1Baixo",
+        "montante2Alto",
+        "montante2Baixo",
+        "travessa",
+        "vidro"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-janela-pequena-n1",
+      "receita": "procedural/pecas/jogo-janela-pequena-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 172,
+      "kb": 9.77,
+      "cores": [
+        "#634632",
+        "#76583F",
+        "#A7CFD8"
+      ],
+      "partes": [
+        "barraBaixo",
+        "barraCima",
+        "barraDir",
+        "barraEsq",
+        "montante1Alto",
+        "tabuaAlta",
+        "tabuaBaixa",
+        "travessa",
+        "vidro"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-janela-pequena-n2",
+      "receita": "procedural/pecas/jogo-janela-pequena-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 160,
+      "kb": 8.75,
+      "cores": [
+        "#A7CFD8",
+        "#C49A72"
+      ],
+      "partes": [
+        "barraBaixo",
+        "barraCima",
+        "barraDir",
+        "barraEsq",
+        "montante1Alto",
+        "montante1Baixo",
+        "travessa",
+        "vidro"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-janela-pequena-n3",
+      "receita": "procedural/pecas/jogo-janela-pequena-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 160,
+      "kb": 8.76,
+      "cores": [
+        "#A7CFD8",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "barraBaixo",
+        "barraCima",
+        "barraDir",
+        "barraEsq",
+        "montante1Alto",
+        "montante1Baixo",
+        "travessa",
+        "vidro"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-mesa-n1",
+      "receita": "procedural/pecas/jogo-mesa-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 460,
+      "kb": 13.46,
+      "cores": [
+        "#634632",
+        "#966A4A"
+      ],
+      "partes": [
+        "assento",
+        "perna",
+        "perna-banco",
+        "tabua"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-mesa-n2",
+      "receita": "procedural/pecas/jogo-mesa-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 636,
+      "kb": 17,
+      "cores": [
+        "#966A4A",
+        "#C49A72"
+      ],
+      "partes": [
+        "assento",
+        "encosto",
+        "perna",
+        "perna-cadeira",
+        "tampo"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-mesa-n3",
+      "receita": "procedural/pecas/jogo-mesa-n3/receita.js",
+      "commit": "4598573a53672ddbc36bcf482f2090cc8770627f",
+      "triangulos": 656,
+      "kb": 21.3,
+      "cores": [
+        "#3D6FC4",
+        "#966A4A",
+        "#C49A72",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "assento",
+        "cinta",
+        "encosto",
+        "perna",
+        "perna-cadeira",
+        "tampo"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-patio-placa",
+      "receita": "procedural/pecas/jogo-patio-placa/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 60,
+      "kb": 3.2,
+      "cores": [
+        "#4E7A47",
+        "#73985A",
+        "#9DBB78"
+      ],
+      "partes": [
+        "chao",
+        "mancha",
+        "tufo"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-patio-placa-lisa",
+      "receita": "procedural/pecas/jogo-patio-placa-lisa/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 40,
+      "kb": 2.24,
+      "cores": [
+        "#73985A",
+        "#9DBB78"
+      ],
+      "partes": [
+        "chao",
+        "mancha"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-porta-n1",
+      "receita": "procedural/pecas/jogo-porta-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 132,
+      "kb": 7.68,
+      "cores": [
+        "#2C2B2D",
+        "#634632",
+        "#76583F"
+      ],
+      "partes": [
+        "batenteDir",
+        "batenteEsq",
+        "folha",
+        "macaneta",
+        "travessaAlta",
+        "travessaBaixa",
+        "vergaPorta"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-porta-n2",
+      "receita": "procedural/pecas/jogo-porta-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 132,
+      "kb": 7.7,
+      "cores": [
+        "#634632",
+        "#966A4A",
+        "#C49A72"
+      ],
+      "partes": [
+        "batenteDir",
+        "batenteEsq",
+        "folha",
+        "macaneta",
+        "painelAlto",
+        "painelBaixo",
+        "vergaPorta"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-porta-n3",
+      "receita": "procedural/pecas/jogo-porta-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 132,
+      "kb": 7.68,
+      "cores": [
+        "#DDB04E",
+        "#E9E0CE",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "batenteDir",
+        "batenteEsq",
+        "folha",
+        "macaneta",
+        "painelAlto",
+        "painelBaixo",
+        "vergaPorta"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-portao-carro-n1",
+      "receita": "procedural/pecas/jogo-portao-carro-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 236,
+      "kb": 11.88,
+      "cores": [
+        "#2C2B2D",
+        "#634632",
+        "#966A4A"
+      ],
+      "partes": [
+        "arame",
+        "diagonal",
+        "montantedir",
+        "montanteesq",
+        "montantemeio1",
+        "montantemeio2",
+        "mouraodobradica",
+        "mouraofecho",
+        "travessa1",
+        "travessa2"
+      ],
+      "ancoras": [
+        "ancora-dobradica",
+        "ancora-encaixe-a",
+        "ancora-encaixe-b"
+      ]
+    },
+    {
+      "peca": "jogo-portao-carro-n2",
+      "receita": "procedural/pecas/jogo-portao-carro-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 240,
+      "kb": 11.84,
+      "cores": [
+        "#2C2B2D",
+        "#C49A72"
+      ],
+      "partes": [
+        "diagonal",
+        "montantedir",
+        "montanteesq",
+        "montantemeio1",
+        "montantemeio2",
+        "mouraodobradica",
+        "mouraofecho",
+        "travessa1",
+        "travessa2",
+        "trinco"
+      ],
+      "ancoras": [
+        "ancora-dobradica",
+        "ancora-encaixe-a",
+        "ancora-encaixe-b"
+      ]
+    },
+    {
+      "peca": "jogo-portao-carro-n3",
+      "receita": "procedural/pecas/jogo-portao-carro-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 396,
+      "kb": 20.29,
+      "cores": [
+        "#2C2B2D",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "capdir",
+        "capesq",
+        "mouraodobradica",
+        "mouraofecho",
+        "ripa1",
+        "ripa10",
+        "ripa11",
+        "ripa12",
+        "ripa13",
+        "ripa14",
+        "ripa2",
+        "ripa3",
+        "ripa4",
+        "ripa5",
+        "ripa6",
+        "ripa7",
+        "ripa8",
+        "ripa9",
+        "trilho1",
+        "trilho2",
+        "trinco"
+      ],
+      "ancoras": [
+        "ancora-dobradica",
+        "ancora-encaixe-a",
+        "ancora-encaixe-b"
+      ]
+    },
+    {
+      "peca": "jogo-portao-n1",
+      "receita": "procedural/pecas/jogo-portao-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 188,
+      "kb": 9.88,
+      "cores": [
+        "#2C2B2D",
+        "#634632",
+        "#966A4A"
+      ],
+      "partes": [
+        "arame",
+        "diagonal",
+        "montantedir",
+        "montanteesq",
+        "mouraodobradica",
+        "mouraofecho",
+        "travessa1",
+        "travessa2"
+      ],
+      "ancoras": [
+        "ancora-dobradica",
+        "ancora-encaixe-a",
+        "ancora-encaixe-b"
+      ]
+    },
+    {
+      "peca": "jogo-portao-n2",
+      "receita": "procedural/pecas/jogo-portao-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 192,
+      "kb": 9.76,
+      "cores": [
+        "#2C2B2D",
+        "#C49A72"
+      ],
+      "partes": [
+        "diagonal",
+        "montantedir",
+        "montanteesq",
+        "mouraodobradica",
+        "mouraofecho",
+        "travessa1",
+        "travessa2",
+        "trinco"
+      ],
+      "ancoras": [
+        "ancora-dobradica",
+        "ancora-encaixe-a",
+        "ancora-encaixe-b"
+      ]
+    },
+    {
+      "peca": "jogo-portao-n3",
+      "receita": "procedural/pecas/jogo-portao-n3/receita.js",
+      "commit": "4598573a53672ddbc36bcf482f2090cc8770627f",
+      "triangulos": 200,
+      "kb": 9.91,
+      "cores": [
+        "#2C2B2D",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "mouraodobradica",
+        "mouraofecho",
+        "ripa1",
+        "ripa2",
+        "ripa3",
+        "ripa4",
+        "trilho1",
+        "trilho2",
+        "trinco"
+      ],
+      "ancoras": [
+        "ancora-dobradica",
+        "ancora-encaixe-a",
+        "ancora-encaixe-b"
+      ]
+    },
+    {
+      "peca": "jogo-rua",
+      "receita": "procedural/pecas/jogo-rua/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 40,
+      "kb": 2.47,
+      "cores": [
+        "#4D5055",
+        "#DDB04E"
+      ],
+      "partes": [
+        "asfalto",
+        "faixa"
+      ],
+      "ancoras": [
+        "ancora-encaixe-a",
+        "ancora-encaixe-b"
+      ]
+    },
+    {
+      "peca": "jogo-sofa-n1",
+      "receita": "procedural/pecas/jogo-sofa-n1/receita.js",
+      "commit": "eae86c58537c8a26970fe34a7d62ac8a6470d7b2",
+      "triangulos": 268,
+      "kb": 12.18,
+      "cores": [
+        "#2E4C80",
+        "#3D6FC4",
+        "#634632",
+        "#76583F",
+        "#86453A",
+        "#966A4A"
+      ],
+      "partes": [
+        "almofada",
+        "assento",
+        "base",
+        "braço",
+        "encosto",
+        "manta",
+        "pé"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-sofa-n2",
+      "receita": "procedural/pecas/jogo-sofa-n2/receita.js",
+      "commit": "eae86c58537c8a26970fe34a7d62ac8a6470d7b2",
+      "triangulos": 260,
+      "kb": 11.09,
+      "cores": [
+        "#3D6FC4",
+        "#966A4A",
+        "#D3C2A3",
+        "#DDB04E",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "almofada",
+        "assento",
+        "base",
+        "braço",
+        "encosto",
+        "pé"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-sofa-n3",
+      "receita": "procedural/pecas/jogo-sofa-n3/receita.js",
+      "commit": "eae86c58537c8a26970fe34a7d62ac8a6470d7b2",
+      "triangulos": 292,
+      "kb": 12.06,
+      "cores": [
+        "#2E4C80",
+        "#3D6FC4",
+        "#634632",
+        "#DDB04E",
+        "#E9E0CE"
+      ],
+      "partes": [
+        "almofada",
+        "assento",
+        "base",
+        "braço",
+        "encosto",
+        "pé"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-terreno-baldio-a",
+      "receita": "procedural/pecas/jogo-terreno-baldio-a/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 72,
+      "kb": 4.02,
+      "cores": [
+        "#9A948A",
+        "#C49A72",
+        "#D3C2A3"
+      ],
+      "partes": [
+        "chao",
+        "pedras",
+        "tufo"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-terreno-baldio-b",
+      "receita": "procedural/pecas/jogo-terreno-baldio-b/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 72,
+      "kb": 4.02,
+      "cores": [
+        "#9A948A",
+        "#C49A72",
+        "#D3C2A3"
+      ],
+      "partes": [
+        "chao",
+        "pedras",
+        "tufo"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-tv-n1",
+      "receita": "procedural/pecas/jogo-tv-n1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 144,
+      "kb": 8.09,
+      "cores": [
+        "#2C2B2D",
+        "#634632",
+        "#AE9F80",
+        "#DDD2B4"
+      ],
+      "partes": [
+        "antena",
+        "aparelho",
+        "rack",
+        "tela",
+        "tv"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-tv-n2",
+      "receita": "procedural/pecas/jogo-tv-n2/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 96,
+      "kb": 6.55,
+      "cores": [
+        "#2C2B2D",
+        "#966A4A",
+        "#9A948A",
+        "#C49A72"
+      ],
+      "partes": [
+        "apoio",
+        "rack",
+        "tela",
+        "tv"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-tv-n3",
+      "receita": "procedural/pecas/jogo-tv-n3/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 96,
+      "kb": 7.21,
+      "cores": [
+        "#2C2B2D",
+        "#634632",
+        "#9A948A",
+        "#C49A72",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "barra",
+        "console",
+        "painel",
+        "tela",
+        "tv"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-vizinha-chique-1",
+      "receita": "procedural/pecas/jogo-vizinha-chique-1/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 864,
+      "kb": 53.83,
+      "cores": [
+        "#2C2B2D",
+        "#2E4C80",
+        "#3A5A38",
+        "#4D5055",
+        "#4E7A47",
+        "#5A9DB8",
+        "#634632",
+        "#73985A",
+        "#9A948A",
+        "#A7CFD8",
+        "#CFCAC1",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "agua",
+        "andar",
+        "arbusto1",
+        "arbusto2",
+        "arbusto3",
+        "arbusto4",
+        "arbusto5",
+        "arbusto6",
+        "arbusto7",
+        "capaTerreo",
+        "entrada",
+        "garagemChao",
+        "garagemEsq",
+        "garagemFundo",
+        "garagemPilar",
+        "garagemPilarFundo",
+        "garagemViga",
+        "guardaCorpo",
+        "janelaA1",
+        "janelaA2",
+        "janelaT1",
+        "janelaT2",
+        "laje1",
+        "laje2",
+        "laje3",
+        "laje4",
+        "laje5",
+        "laje6",
+        "laje7",
+        "laje8",
+        "laje9",
+        "lote",
+        "muroDir",
+        "muroEsq",
+        "muroFrenteA",
+        "muroFrenteB",
+        "muroFrenteC",
+        "muroFundo",
+        "pedraPiscina",
+        "pilarPedA",
+        "pilarPedB",
+        "pilarPortaoA",
+        "pilarPortaoB",
+        "platibandaDir",
+        "platibandaEsq",
+        "platibandaFrente",
+        "platibandaFundo",
+        "portaEntrada",
+        "portao",
+        "portaoPed",
+        "ripa1",
+        "ripa10",
+        "ripa2",
+        "ripa3",
+        "ripa4",
+        "ripa5",
+        "ripa6",
+        "ripa7",
+        "ripa8",
+        "ripa9",
+        "terreo"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-vizinha-chique-2",
+      "receita": "procedural/pecas/jogo-vizinha-chique-2/receita.js",
+      "commit": "4598573a53672ddbc36bcf482f2090cc8770627f",
+      "triangulos": 1076,
+      "kb": 59.53,
+      "cores": [
+        "#2C2B2D",
+        "#3A5A38",
+        "#4E7A47",
+        "#5A9DB8",
+        "#634632",
+        "#966A4A",
+        "#9A948A",
+        "#9DBB78",
+        "#A7CFD8",
+        "#B05E48",
+        "#C49A72",
+        "#CFCAC1",
+        "#D3C2A3",
+        "#DDB04E",
+        "#F5F2EB"
+      ],
+      "partes": [
+        "agua",
+        "andar",
+        "arbusto1",
+        "arbusto2",
+        "arbusto3",
+        "arbusto4",
+        "arbusto5",
+        "arbusto6",
+        "colunaBase",
+        "colunaCapitel",
+        "colunaFuste",
+        "deck",
+        "degrau",
+        "entrada",
+        "garagemChao",
+        "garagemEsq",
+        "garagemFundo",
+        "janelaA1",
+        "janelaA2",
+        "janelaA3",
+        "janelaT1",
+        "laje1",
+        "laje10",
+        "laje2",
+        "laje3",
+        "laje4",
+        "laje5",
+        "laje6",
+        "laje7",
+        "laje8",
+        "laje9",
+        "lajePortico",
+        "lote",
+        "luminariaVidro",
+        "muroDir",
+        "muroEsq",
+        "muroFrenteA",
+        "muroFrenteB",
+        "muroFrenteC",
+        "muroFundo",
+        "pedraPiscina",
+        "pilarPedA",
+        "pilarPedB",
+        "pilarPortaoA",
+        "pilarPortaoB",
+        "plantaVaso",
+        "portaEntrada",
+        "portao",
+        "portaoPed",
+        "ripa1",
+        "ripa10",
+        "ripa2",
+        "ripa3",
+        "ripa4",
+        "ripa5",
+        "ripa6",
+        "ripa7",
+        "ripa8",
+        "ripa9",
+        "telhado",
+        "terreo",
+        "vaso"
+      ],
+      "ancoras": []
+    },
+    {
+      "peca": "jogo-vizinha-simples",
+      "receita": "procedural/pecas/jogo-vizinha-simples/receita.js",
+      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
+      "triangulos": 256,
+      "kb": 14.92,
+      "cores": [
+        "#3A5A38",
+        "#4E7A47",
+        "#73985A",
+        "#76583F",
+        "#A7CFD8",
+        "#BE544F",
+        "#CFCAC1",
+        "#D3C2A3"
+      ],
+      "partes": [
+        "arbustoA",
+        "arbustoB",
+        "caminho",
+        "casa",
+        "chamine",
+        "janelaA",
+        "janelaB",
+        "lote",
+        "muroDir",
+        "muroEsq",
+        "muroFrenteA",
+        "muroFrenteB",
+        "muroFundo",
+        "porta",
+        "telhado"
+      ],
+      "ancoras": []
+    }
+  ]
 }

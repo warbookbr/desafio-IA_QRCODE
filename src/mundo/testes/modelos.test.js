@@ -1,13 +1,13 @@
 // Mundo 1, critério 2 (troca pelo GLB): com um GLB falso no manifesto, o
 // encaixe troca a forma simples pelo modelo no mesmo lugar e giro, com os
 // materiais do guia v2; sem arquivo, fica a forma simples.
-import { MeshBasicMaterial, MeshStandardMaterial, Texture } from "three";
+import { MeshStandardMaterial } from "three";
 import { describe, expect, it, vi } from "vitest";
 import { criarGlb } from "../../compartilhado/visual/testes/glb_minimo.js";
 import { criarEncaixe } from "../cena/formas.js";
-import { criarCarregador, montarConteudo, paraEstiloV2 } from "../cena/modelos.js";
+import { criarCarregador, montarConteudo } from "../cena/modelos.js";
 import { arquivosDoManifesto, encaixePorId } from "../regras/encaixes.js";
-import { aspereza } from "../regras/paleta.js";
+import { aspereza, cor } from "../regras/paleta.js";
 
 const glbFalso = (nomeDoMaterial) => {
   const bytes = criarGlb({ triangulos: 2, ajustarJson: (json) => (json.materials[0].name = nomeDoMaterial) });
@@ -51,7 +51,7 @@ describe("troca pelo GLB", () => {
 
   it("a cerca de nível 1 e as peças sem arquivo ficam com a forma simples", async () => {
     const { carregar, disponiveis, buscar } = preparar();
-    for (const [id, nivel] of [["cerca-direita-x2-m3p5", 1], ["geladeira", 2], ["portao", 1]]) {
+    for (const [id, nivel] of [["cerca-direita-x2-m3p5", 1], ["movel-geladeira", 2], ["portao", 1]]) {
       const encaixe = encaixePorId(id);
       const grupo = criarEncaixe(encaixe, nivel);
       expect(await montarConteudo(grupo, encaixe, nivel, { disponiveis, carregar })).toBe("forma-simples");
@@ -78,7 +78,7 @@ describe("troca pelo GLB", () => {
     const encaixe = encaixePorId("casa");
     const grupo = criarEncaixe(encaixe);
     await montarConteudo(grupo, encaixe, 1, { disponiveis, carregar, niveis: { "parede-interna": 2 } });
-    expect(`#${malhas(grupo)[0].material.color.getHexString().toUpperCase()}`).toBe("#F5F2EB");
+    expect(`#${malhas(grupo)[0].material.color.getHexString().toUpperCase()}`).toBe(cor("branco-quente"));
   });
 
   it("se o GLB falha, fica a forma simples", async () => {
@@ -98,7 +98,7 @@ describe("troca pelo GLB: pedidos, descarte e conferências", () => {
     const buscar = (arquivo) => (arquivo === "geladeira-n2.glb" ? new Promise((r) => (soltarN2 = () => r(glbFalso("branco")))) : Promise.resolve(glbFalso("branco")));
     const carregar = criarCarregador(buscar);
     const disponiveis = new Set(["geladeira-n2.glb", "geladeira-n3.glb"]);
-    const encaixe = encaixePorId("geladeira");
+    const encaixe = encaixePorId("movel-geladeira");
     const grupo = criarEncaixe(encaixe, 1);
     const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
     const primeiro = montarConteudo(grupo, encaixe, 2, { disponiveis, carregar });
@@ -138,20 +138,6 @@ describe("troca pelo GLB: pedidos, descarte e conferências", () => {
     expect(doTamanho).toHaveLength(1);
     expect(doTamanho[0][0]).toMatch(/cerca-n2\.glb/);
     aviso.mockRestore();
-  });
-
-  it("material que não é MeshStandardMaterial vira um, com a textura e as cores por vértice", () => {
-    const mapa = new Texture();
-    const antigo = new MeshBasicMaterial({ name: "madeira", map: mapa, vertexColors: true });
-    const descartado = vi.fn();
-    antigo.addEventListener("dispose", descartado);
-    const novo = paraEstiloV2(antigo);
-    expect(novo).toBeInstanceOf(MeshStandardMaterial);
-    expect(novo.map).toBe(mapa);
-    expect(novo.vertexColors).toBe(true);
-    expect(novo.metalness).toBe(0);
-    expect(novo.roughness).toBe(aspereza("madeira"));
-    expect(descartado).toHaveBeenCalled();
   });
 
   it("se a busca falha, o arquivo pode ser pedido de novo", async () => {

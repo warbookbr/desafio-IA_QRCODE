@@ -1,6 +1,7 @@
-// Paleta v2 do Modelar (dados/paleta-v2.json): cor e aspereza por nome, e o
+// Paleta v2 do Modelar (src/compartilhado/visual/paleta.json, a mesma do gate
+// dos modelos): cor e aspereza por nome, e o
 // contraste entre duas cores (WCAG 2.1), usado no guia de interface. Puro.
-import paleta from "../dados/paleta-v2.json" with { type: "json" };
+import paleta from "../../compartilhado/visual/paleta.json" with { type: "json" };
 
 export const PALETA_V2 = Object.freeze(paleta.map((entrada) => Object.freeze({ ...entrada, cor: entrada.cor.toUpperCase() })));
 const POR_NOME = new Map(PALETA_V2.map((entrada) => [entrada.nome, entrada]));

@@ -27,9 +27,11 @@ const TAMANHOS = [
 
 const caixa = (pagina, seletor) => pagina.locator(seletor).first().boundingBox();
 /** Centro de um encaixe projetado na tela. */
+// A geladeira fica no canto, colada na parede da direita, que esconde o meio dela: toca-se perto do topo.
+const ALTURA_DO_TOQUE = { "movel-geladeira": 0.9 };
 const projetarCentro = (pagina, id) => {
   const { pos, tamanho } = encaixePorId(id);
-  return pagina.evaluate((ponto) => window.__mundo.projetar(ponto), [pos[0], pos[1] + tamanho[1] / 2, pos[2]]);
+  return pagina.evaluate((ponto) => window.__mundo.projetar(ponto), [pos[0], pos[1] + tamanho[1] * (ALTURA_DO_TOQUE[id] ?? 0.5), pos[2]]);
 };
 /** Toque curto direto no canvas, mesmo com algo por cima. */
 const tocarNoCanvas = (pagina, { x, y }) =>
@@ -75,9 +77,11 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await fechar();
   });
 
-  it("as peças sem GLB usam a forma simples e a casa fica entre a barra e o botão", async () => {
+  it("as peças trocam a forma simples pelo GLB do nível 1 e a casa fica entre a barra e o botão", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
-    expect(await pagina.evaluate(() => ["casa", "geladeira", "cerca-frente-m1p5", "vizinha-chique-1"].map((id) => window.__mundo.fonte(id)))).toEqual(Array(4).fill("forma-simples"));
+    const ids = ["casa", "movel-geladeira", "cerca-frente-m1p5", "vizinha-chique-1"];
+    await pagina.waitForFunction((lista) => lista.every((id) => window.__mundo.fonte(id) !== "forma-simples"), ids, { timeout: 30_000 });
+    expect(await pagina.evaluate((lista) => lista.map((id) => window.__mundo.fonte(id)), ids)).toEqual(["casa-jogador-n1.glb", "geladeira-n1.glb", "cerca-n1.glb", "vizinha-chique-1.glb"]);
     const barra = await caixa(pagina, ".barra");
     const botao = await caixa(pagina, ".botao-avancar");
     const centro = await pagina.evaluate(() => window.__mundo.projetar([-4.5, 1.3, -4.25]));
@@ -175,14 +179,15 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await pagina.mouse.click(telhado.x, telhado.y);
     expect(await pagina.evaluate(() => window.__mundo.estado().balao)).toBe(null);
     await pagina.waitForFunction(() => window.__mundo.telhado() < 0.05);
+    await pagina.waitForFunction(() => ["movel-geladeira", "movel-fogao", "porta-entrada"].every((id) => window.__mundo.fonte(id) !== "forma-simples"));
     // A cerca vem primeiro: os balões de dentro descem o mundo para caber e a frente sai da tela.
     for (const [alvo, objeto] of [
       ["cerca-frente-m5p5", "cerca"],
       ["janela-1", "janelas"],
       ["janela-2", "janelas"],
-      ["porta", "porta"],
-      ["geladeira", "geladeira"],
-      ["fogao", "fogao"],
+      ["porta-entrada", "porta"],
+      ["movel-geladeira", "geladeira"],
+      ["movel-fogao", "fogao"],
     ]) {
       const p = await projetarCentro(pagina, alvo);
       await pagina.mouse.click(p.x, p.y);
@@ -233,12 +238,13 @@ describe("mundo na página", { timeout: 90_000 }, () => {
     await fechar();
   });
 
-  it("o urgente pausa: com o mesmo toque que abre a geladeira, nada abre; avançar não anda; Esc não fecha", async () => {
+  it("o urgente pausa: com o mesmo toque que abre o fogão, nada abre; avançar não anda; Esc não fecha", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720);
-    const p = await projetarCentro(pagina, "geladeira");
-    // Controle positivo: sem pausa, o toque no canvas abre a geladeira.
+    await pagina.waitForFunction(() => window.__mundo.fonte("movel-fogao") !== "forma-simples");
+    const p = await projetarCentro(pagina, "movel-fogao");
+    // Controle positivo: sem pausa, o toque no canvas abre o fogão.
     await tocarNoCanvas(pagina, p);
-    expect(await pagina.evaluate(() => window.__mundo.estado().balao?.objeto)).toBe("geladeira");
+    expect(await pagina.evaluate(() => window.__mundo.estado().balao?.objeto)).toBe("fogao");
     await pagina.keyboard.press("Escape");
     await pagina.getByRole("button", { name: /Avançar semana/ }).click();
     const urgente = pagina.getByRole("alertdialog");
@@ -512,17 +518,17 @@ describe("GLB do Modelar no mundo", { timeout: 90_000 }, () => {
     p.on("console", (m) => m.type() === "error" && errosDaPagina.push(m.text()));
     await p.goto(ambiente.url);
     await p.waitForSelector('html[data-estado="pronta"]');
-    await p.waitForFunction(() => window.__mundo.fonte("fogao") === "fogao-n1.glb");
+    await p.waitForFunction(() => window.__mundo.fonte("movel-fogao") === "fogao-n1.glb");
     // Sem o arquivo (404 em HTML), a cerca fica com a forma simples, sem erro.
     expect(await p.evaluate(() => window.__mundo.fonte("cerca-frente-m5p5"))).toBe("forma-simples");
     await abrirObjeto(p, "fogao");
     await p.getByRole("button", { name: /^Melhorar \(/ }).click();
     await p.getByRole("button", { name: /^Melhorar \(/ }).click();
-    expect(await p.evaluate(() => window.__mundo.estado().niveis.fogao)).toBe(3);
-    await p.waitForFunction(() => window.__mundo.fonte("fogao") === "fogao-n3.glb");
+    expect(await p.evaluate(() => window.__mundo.estado().niveis["movel-fogao"])).toBe(3);
+    await p.waitForFunction(() => window.__mundo.fonte("movel-fogao") === "fogao-n3.glb");
     // O nível 2 chega depois e não passa por cima do 3.
     await p.waitForTimeout(1800);
-    expect(await p.evaluate(() => window.__mundo.fonte("fogao"))).toBe("fogao-n3.glb");
+    expect(await p.evaluate(() => window.__mundo.fonte("movel-fogao"))).toBe("fogao-n3.glb");
     expect(errosDaPagina.filter((e) => !e.startsWith("Failed to load resource"))).toEqual([]);
     await contexto.close();
   });

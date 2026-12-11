@@ -1,62 +1,108 @@
-# Modelos 3D: guia de estilo
+# Modelos 3D: guia de estilo (v2)
 
-Para quem vai pedir uma peça ao [nos-modelar](https://github.com/warbookbr/nos-modelar) ou recebê-la no jogo. O jogo diz **o que** precisa (estilo, paleta, orçamento) e confere o que recebe com o gate `npm run verificar:modelos` (`tools/verificar_modelos.mjs`). **Como** gerar a peça é com o nos-modelar. Plano de origem: [etapa 1](planos/concluidos/2026-12-10_etapa-1_estilo-e-gate-dos-modelos.md).
+Para quem vai pedir uma peça ao [nos-modelar](https://github.com/warbookbr/nos-modelar) ou recebê-la no jogo. O jogo diz **o que** precisa (estilo, paleta, orçamento) e confere o que recebe com o gate `npm run verificar:modelos` (`tools/verificar_modelos.mjs`). **Como** gerar a peça é com o nos-modelar, que mantém o guia completo (`rascunho-jogo/GUIA-DE-ESTILO-V2.md` do ramo `rascunho/jogo`). Planos: [etapa 1](planos/concluidos/2026-12-10_etapa-1_estilo-e-gate-dos-modelos.md) (estilo e gate) e [etapa 2](planos/2026-12-11_etapa-2_casa-e-vizinhanca.md) (guia v2, casa e vizinhança).
 
 ## Estilo
 
-- **Cartoon low poly:** formas simples e arredondadas, cantos chanfrados, proporções levemente exageradas, clima calmo de fazendinha.
-- **Cor só por material, sem textura, opaca e sem extensões do glTF** (nada de compressão Draco ou meshopt, luzes ou variantes), sempre da paleta abaixo. Ultraprocessados usam as cores mais saturadas da paleta, para serem reconhecidos pelo visual.
-- **Sombreamento cartoon no jogo:** ao carregar (`src/compartilhado/visual/cena/carregar_modelo.js`), cada material vira `MeshToonMaterial` com a mesma cor, `flatShading` e um degradê de 3 faixas compartilhado. O `flatShading` ignora as normais, por isso as peças saem **sem o atributo `NORMAL`** (o gate reprova quem o tiver; na entrega de 2026-12-10 as normais eram 98 KB dos 311 KB). O contorno fica para depois, se o peso permitir.
-- **Escala em metros**, origem no chão, frente da peça no eixo +Z (o padrão do glTF e do `lookAt` do Three.js), medida real de mercado (alça do carrinho a 1,0 m), com o exagero cartoon na espessura e nos arredondamentos.
-- **Âncoras:** nós vazios `ancora-<uso>` ou `ancora-<uso>-<n>`, com dois dígitos onde houver série (gôndola: `ancora-prateleira-1-01` a `ancora-prateleira-3-06`; carrinho: `ancora-cesto` e `ancora-alca`; casa: `ancora-geladeira`, `ancora-fogao`, `ancora-horta`, `ancora-porta`...). O jogo posiciona produtos e melhorias por elas, sem medir.
+- **Ícone 3D adulto:** objeto sólido e limpo, formas simples legíveis de longe pela câmera alta (45° de elevação e 45° de azimute), sem rostos nem cores de brinquedo, nenhuma quina viva à vista. O topo da peça é a face que mais aparece.
+- **Cor só por material, sem textura e sem extensões do glTF**, sempre da paleta abaixo. **O nome do material é o nome da cor** (`azul`, `madeira-clara`), exceto `parede-interna` e `piso`, que o jogo recolore por nível.
+- **Opaco**, menos dois materiais transparentes (mudança do guia em 2026-12-11): `tela-sombrite` (opacidade perto de 0,55) e `plastico-estufa` (perto de 0,6), com `alphaMode` `BLEND` e dos dois lados, para as hortas. O jogo os desenha depois dos opacos, sem escrever profundidade e sem projetar sombra.
+- **Sombreamento suave no jogo:** ao carregar (`src/compartilhado/visual/cena/carregar_modelo.js`), cada material vira `MeshStandardMaterial` com a cor do GLB, metal zero e a aspereza da paleta pelo nome, sem `flatShading`. As peças saem **sem o atributo `NORMAL`** (`--sem-normais=quebras`: as faces lisas compartilham vértices, as quebras têm vértices próprios) e o jogo calcula as normais na carga com `computeVertexNormals`.
+- **Luz e cor iguais às pranchas do Modelar** (`src/mundo/regras/luz.js`): saída sRGB, tom ACES Filmic com exposição 1,0, ambiente `RoomEnvironment` (PMREM, 0,04) com intensidade 0,6, hemisfério `#ffffff`/`#cfc6b4` a 0,5 e sol `#fff6ea` a 2,2, de cima e da esquerda, com sombra macia.
+- **Escala em metros**, y para cima, origem no chão, frente da peça em +Z. Pé-direito de 2,6 m, porta de 1,0 por 2,1 m.
+- **Níveis:** o que o jogador melhora sai em `<peça>-n1`, `-n2` e `-n3`, com a mesma pegada, a mesma origem e a mesma frente; a diferença lê pela silhueta, não só pela cor. A horta cresce por nível de propósito (n1 4 por 3 m, n2 6 por 4, n3 8 por 5), com a origem no centro da borda da frente.
+- **Âncoras:** nós vazios `ancora-<uso>` ou `ancora-<uso>-<n>` (casa: `ancora-geladeira`, `ancora-sofa`, `ancora-porta-entrada`, `ancora-janela-1`, `ancora-telhado`...; fachada: `ancora-janela-3`). O jogo põe móveis, portas e janelas por elas, com o giro delas.
 - **Sem marcas, logotipos ou textos legíveis.**
 
-## Paleta
+## Paleta v2
 
-Fonte única: `src/compartilhado/visual/paleta.json` (o mesmo conteúdo de `tools/fixtures/jogo/paleta.json` do nos-modelar). Cores em sRGB; no GLB elas vão em linear (`baseColorFactor`), e o gate aceita uma diferença de até 2 em 255 por canal, da conversão.
+Fonte única: `src/compartilhado/visual/paleta.json` (o mesmo conteúdo de `tools/fixtures/jogo/paleta-v2.json` do nos-modelar), lida pelo jogo (`src/mundo/regras/paleta.js`, `src/compartilhado/visual/regras/cores.js`) e pelo gate. Cores em sRGB; no GLB elas vão em linear (`baseColorFactor`), e o gate aceita uma diferença de até 2 em 255 por canal, da conversão.
 
-| Nome | Cor |
-|---|---|
-| creme | `#F4E9D8` |
-| areia | `#E8C9A0` |
-| madeira clara | `#C99A6B` |
-| madeira escura | `#8A5A3B` |
-| verde folha | `#7FB77E` |
-| verde escuro | `#4E8B5A` |
-| azul céu | `#8EC5E8` |
-| azul | `#4F7CAC` |
-| amarelo | `#F2D06B` |
-| laranja | `#F2A65A` |
-| vermelho tomate | `#E06C5A` |
-| rosa | `#F2A7B5` |
-| cinza claro | `#D9D9D9` |
-| grafite | `#4A4A4A` |
-| branco quente | `#FBF7F0` |
-| preto suave | `#2E2E2E` |
+| Nome | Cor | Aspereza |
+|---|---|---|
+| branco-quente | `#F5F2EB` | 0,55 |
+| creme | `#E9E0CE` | 0,6 |
+| bege | `#D3C2A3` | 0,65 |
+| madeira-clara | `#C49A72` | 0,7 |
+| madeira | `#966A4A` | 0,7 |
+| madeira-escura | `#634632` | 0,7 |
+| terra | `#76583F` | 0,9 |
+| telha | `#B05E48` | 0,75 |
+| telha-escura | `#86453A` | 0,75 |
+| grama-clara | `#9DBB78` | 0,85 |
+| grama | `#73985A` | 0,85 |
+| folha | `#4E7A47` | 0,8 |
+| folha-escura | `#3A5A38` | 0,8 |
+| agua-clara | `#A7CFD8` | 0,15 |
+| agua | `#5A9DB8` | 0,15 |
+| azul | `#3D6FC4` | 0,5 |
+| azul-escuro | `#2E4C80` | 0,5 |
+| amarelo | `#DDB04E` | 0,5 |
+| laranja | `#CE8250` | 0,5 |
+| vermelho | `#BE544F` | 0,5 |
+| rosa | `#CF9CA6` | 0,55 |
+| lilas | `#9387B5` | 0,55 |
+| eletro-novo | `#EEF1F3` | 0,4 |
+| eletro-novo-sombra | `#BEC7CF` | 0,4 |
+| eletro-velho | `#DDD2B4` | 0,55 |
+| eletro-velho-sombra | `#AE9F80` | 0,55 |
+| pedra-clara | `#CFCAC1` | 0,85 |
+| pedra | `#9A948A` | 0,85 |
+| asfalto | `#4D5055` | 0,95 |
+| carvao | `#2C2B2D` | 0,8 |
+| azul-vivo | `#2F6BEA` | 0,35 |
+| branco-vivo | `#FAFAFA` | 0,35 |
+| cinza-cubo | `#B8BCC2` | 0,35 |
+| preto-vivo | `#1E1E22` | 0,45 |
 
 ## Orçamento
 
-Fonte única: `src/compartilhado/visual/orcamento.json` (categoria de cada peça, limites e exceções). KB = bytes/1024, como no nos-modelar.
+Fonte única: `src/compartilhado/visual/orcamento.json` (tipo de cada peça, limites, exceções, grupos e níveis), tirada da tabela do guia v2. KB = bytes/1024, como no nos-modelar. Os números são tetos.
 
-| Categoria | Triângulos | Tamanho do GLB |
+| Tipo | Triângulos | KB |
 |---|---|---|
-| Produto (embalagem) | até 200 | até 20 KB |
-| Produto (fruta) | até 150 | até 20 KB |
-| Objeto (carrinho, prateleira, caixa, móvel) | até 2.000 | até 80 KB |
-| Cenário (casa, barraca) | até 5.000 | até 200 KB |
+| Casa do jogador, por nível (corpo, fachada e telhado juntos) | 4.000 | 110 |
+| Tampa do vão da ala | 300 | 12 |
+| Ala de expansão n1 (n2: 500 e 18; n3: 800 e 28) | 1.500 | 55 |
+| Vizinha simples | 1.000 | 35 |
+| Vizinha chique | 2.000 | 60 |
+| Móvel ou eletrodoméstico (geladeira, fogão, cama, mesa, sofá) | 700 | 25 |
+| Porta e janela (sem linha própria no guia; vale a do móvel) | 700 | 25 |
+| TV com rack | 300 | 12 |
+| Cozinha | 400 | 15 |
+| Banheiro em grupo | 600 | 22 |
+| Carrinho de mercado | 2.500 | 70 |
+| Carro | 4.500 | 110 |
+| Árvore | 400 | 15 |
+| Árvore em níveis | 700 | 25 |
+| Arbusto | 150 | 7 |
+| Módulo de cerca ou portão | 200 | 10 |
+| Módulo de rua ou calçada | 100 | 6 |
+| Canteiro | 400 | 15 |
+| Caminho de pedra | 650 | 18 |
+| Portão de carro de 3 m | 400 | 21 |
+| Placa de chão (grama, lisa, terreno baldio) e entrada de carro | 100 | 6 |
+| Tufo de grama alta | 150 | 7 |
+| Garagem | 900 | 35 |
+| Horta | 700 | 22 |
+| Produto (embalagem), do guia v1, até a etapa do mercado | 200 | 20 |
+| Produto (fruta), do guia v1, até a etapa do mercado | 150 | 20 |
 
-Exceção por peça: o carrinho (`jogo-carrinho`) vai até 2.500 triângulos e 100 KB. Todos os modelos juntos: até 300 KB. A conta: a página com o carregador (`GLTFLoader`, cerca de 84 KB) fica perto de 630 KB, e com 300 KB de modelos perto de 930 KB do limite de 1 MB (`peso.config.json`), com folga para o resto do jogo e os sons. Produtos repetidos são desenhados com instâncias (uma malha, várias cópias). Os triângulos contam cada nó que usa uma malha.
+A casa do jogador vale pelo total de cada nível: o guia reparte em corpo 1.500/900/1.000, fachada 800/300/500 e telhado 600/150/400 triângulos, mas o gate soma as três peças contra 4.000 triângulos e 110 KB.
+
+**Peso por cena, não pelo total guardado** (decisão do orquestrador em 2026-12-11): os modelos ficam fora do limite de 1 MB do código (`verificar:peso` não conta `modelos/`) e são baixados aos poucos, só o nível em uso, a casa primeiro. O que vale é o que uma cena baixa: o gate calcula o **pior caso** (a casa e a vizinhança com o terreno n3, a ala e cada peça no nível mais pesado que existe, incluindo um carro, o mais pesado) e exige no máximo **1.536 KB** (1,5 MB). Tudo o que fica guardado em `public/modelos/` tem limite próprio de **4.096 KB** (4 MB), só para pegar exageros. O gate também informa quanto a cena n1 baixa de fato.
 
 ## Exportação no nos-modelar
 
-Uma peça por vez, com o orçamento da categoria dela, gravando na entrega do jogo. A exportação sem normais é um pedido feito ao nos-modelar; até ela existir, as peças reprovam no gate só por causa do `NORMAL`.
+Uma peça por vez, com o teto do tipo dela, gravando na entrega do jogo:
 
 ```sh
-npm run exportar:gltf -- procedural/pecas/jogo-produtos/fruta/receita.js --saida entregas/jogo/fruta.glb --paleta=tools/fixtures/jogo/paleta.json --orcamento=150,20 --frente=+z --origem=chao --manifesto=entregas/jogo/manifesto.json
+npm run exportar:gltf -- procedural/pecas/jogo-sofa-n1/receita.js --saida entregas/jogo/sofa-n1.glb --sem-normais=quebras --paleta=tools/fixtures/jogo/paleta-v2.json --orcamento=700,25 --frente=+z --origem=chao --manifesto=entregas/jogo/manifesto.json
 ```
 
 ## Recebimento no jogo
 
-1. Copiar os GLB e o `manifesto.json` de `entregas/jogo/` do nos-modelar para `public/modelos/`, sem mudar o manifesto. O arquivo de cada peça é o último pedaço do nome sem o prefixo `jogo-` (`jogo-produtos/caixa` é `caixa.glb`, `jogo-carrinho` é `carrinho.glb`); se não for, a entrada leva o campo `arquivo`.
-2. Peça nova sem categoria: acrescentar em `pecas` ou `prefixos` de `src/compartilhado/visual/orcamento.json`.
-3. Rodar `npm run verificar:modelos`. Ele reprova, dizendo o modelo: arquivo que não seja GLB do manifesto, `manifesto.json` ou `.gitkeep` (em qualquer nível da pasta), GLB fora do manifesto, entrada sem arquivo ou sem os campos da entrega (peça, receita, commit, triângulos, KB, cores, âncoras), manifesto que não bate com o arquivo (triângulos, KB com 2 casas, conjunto de cores e de nós `ancora-*`), triângulos ou tamanho acima do limite, o conjunto acima de 300 KB, cor de material ou de vértice (`COLOR_0`) fora da paleta, alfa menor que 1 ou `alphaMode` diferente de `OPAQUE`, atributo `NORMAL`, extensão do glTF, buffer externo, imagem ou textura embutida, e JSON do GLB fora do formato. Para conferir a entrega antes de copiar: `node tools/verificar_modelos.mjs <pasta da entrega>`.
+1. Copiar de `entregas/jogo/` do nos-modelar para `public/modelos/` os GLB, o `LICENSE` e o `manifesto.json` só com as entradas das peças copiadas (cada entrada sem mudança). O arquivo de cada peça é o último pedaço do nome sem o prefixo `jogo-` (`jogo-sofa-n1` é `sofa-n1.glb`); se não for, a entrada leva o campo `arquivo`.
+2. Atualizar o `public/modelos/terceiros.json` (origem, commit do nos-modelar, licença MIT e o sha256 de cada arquivo) e rodar `npm run licencas:gerar`. O `verificar:licencas` reprova arquivo trocado sem atualizar o sha256 e arquivo fora da lista.
+3. Peça nova sem tipo: acrescentar em `pecas` ou `prefixos` de `src/compartilhado/visual/orcamento.json`.
+4. Rodar `npm run verificar:modelos`. Ele reprova, dizendo o modelo: arquivo que não seja GLB do manifesto, `manifesto.json`, `terceiros.json`, `LICENSE` ou `.gitkeep`; GLB fora do manifesto ou entrada sem arquivo; manifesto que não bate com o arquivo (triângulos, KB com 2 casas, cores e âncoras); triângulos ou tamanho acima do teto, ou a casa de um nível acima de 4.000 triângulos e 110 KB; nome de material que não é cor da paleta, ou com a cor de outra entrada; transparência fora da tela de sombrite e do plástico de estufa; atributo `NORMAL`; extensão do glTF, buffer externo, imagem ou textura; níveis com pegada ou centro diferentes, ou com a base fora do chão; o pior caso da cena acima de 1.536 KB e o total guardado acima de 4.096 KB. Para conferir a entrega antes de copiar: `node tools/verificar_modelos.mjs <pasta da entrega>`.

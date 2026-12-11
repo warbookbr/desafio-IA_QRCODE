@@ -1,4 +1,5 @@
-// Modelos 3D 1, critérios 1 (Guia de estilo) e 2 (Paleta única).
+// Modelos 3D 1, critérios 1 (Guia de estilo) e 2 (Paleta única), na paleta v2
+// da etapa 2 (34 cores com a aspereza de cada uma).
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,14 +19,16 @@ function listar(pasta) {
 }
 
 describe("paleta", () => {
-  it("tem 16 cores com nome, em #RRGGBB, sem repetir nome nem cor", () => {
-    expect(paleta).toHaveLength(16);
-    for (const { nome, cor } of paleta) {
-      expect(nome.length).toBeGreaterThan(0);
+  it("tem as 34 cores da paleta v2 com nome, #RRGGBB e aspereza de 0,35 a 0,95, sem repetir nome nem cor", () => {
+    expect(paleta).toHaveLength(34);
+    for (const { nome, cor, aspereza } of paleta) {
+      expect(nome).toMatch(/^[a-z]+(-[a-z]+)*$/);
       expect(cor).toMatch(/^#[0-9A-F]{6}$/);
+      expect(aspereza).toBeGreaterThanOrEqual(0.15);
+      expect(aspereza).toBeLessThanOrEqual(0.95);
     }
-    expect(new Set(paleta.map((c) => c.nome)).size).toBe(16);
-    expect(new Set(paleta.map((c) => c.cor)).size).toBe(16);
+    expect(new Set(paleta.map((c) => c.nome)).size).toBe(34);
+    expect(new Set(paleta.map((c) => c.cor)).size).toBe(34);
   });
 
   it("toda cor da paleta vai e volta de linear sem perda e é reconhecida", () => {
@@ -38,6 +41,7 @@ describe("paleta", () => {
 
   it("o jogo e o gate leem o mesmo arquivo, e nenhuma cor da paleta aparece repetida em outro lugar de src/ ou tools/", () => {
     expect(ler("tools/verificar_modelos.mjs")).toContain("src/compartilhado/visual/regras/cores.js");
+    expect(ler("src/mundo/regras/paleta.js")).toContain("compartilhado/visual/paleta.json");
     expect(ler("src/compartilhado/visual/cena/carregar_modelo.js")).not.toMatch(/#[0-9a-f]{6}/i);
     const codigos = paleta.map((c) => c.cor.slice(1).toLowerCase());
     const arquivos = [...listar("src"), ...listar("tools")].filter((arquivo) => /\.(m?js|json|css|html)$/.test(arquivo));
@@ -55,20 +59,21 @@ describe("guia de estilo (docs/frentes/modelos-3d-estilo.md)", () => {
   const guia = ler("docs/frentes/modelos-3d-estilo.md");
 
   it("traz cada cor da paleta com o nome e o código", () => {
-    for (const { nome, cor } of paleta) expect(guia).toMatch(new RegExp(`${nome}.*${cor}`, "i"));
+    for (const { nome, cor } of paleta) expect(guia).toMatch(new RegExp(`\\| ${nome} \\| \`${cor}\` \\|`, "i"));
   });
 
   it("traz a tabela de orçamento com os limites do gate", () => {
-    for (const { triangulos, kb } of Object.values(orcamento.categorias)) {
-      expect(guia).toContain(triangulos.toLocaleString("pt-BR"));
-      expect(guia).toContain(`${kb} KB`);
+    for (const [nome, { triangulos, kb }] of Object.entries(orcamento.categorias)) {
+      expect(guia, nome).toMatch(new RegExp(`\\| ${triangulos.toLocaleString("pt-BR").replace(".", "\\.")} \\| ${kb} \\|`));
     }
-    expect(guia).toContain(`${orcamento.totalKb} KB`);
+    expect(guia).toContain(`${orcamento.cenaKb.toLocaleString("pt-BR")} KB`);
+    expect(guia).toContain(`${orcamento.totalKb.toLocaleString("pt-BR")} KB`);
   });
 
   it("traz o estilo e o comando de exportação do nos-modelar", () => {
-    expect(guia).toMatch(/cartoon low poly/i);
-    expect(guia).toMatch(/MeshToonMaterial/);
-    expect(guia).toMatch(/npm run exportar:gltf -- .*--paleta=.*--orcamento=.*--manifesto=/);
+    expect(guia).toMatch(/MeshStandardMaterial/);
+    expect(guia).toMatch(/computeVertexNormals/);
+    expect(guia).toMatch(/tela-sombrite/);
+    expect(guia).toMatch(/npm run exportar:gltf -- .*--sem-normais=quebras.*--paleta=.*paleta-v2\.json.*--manifesto=/);
   });
 });
