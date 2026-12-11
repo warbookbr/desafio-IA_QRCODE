@@ -23,10 +23,10 @@ npm run foto -- <vista> <tamanho> [estado] [--terreno n1] [--saida pasta]
 
 | Argumento | Valores |
 |---|---|
-| vista | `rua` (enquadramento inicial), `casa` (câmera perto, sem telhado) ou `movel:<id>` (balão do móvel aberto: `geladeira`, `fogao`, `mesa`, `sofa`, `cama`) |
-| tamanho | `celular` (390x844) ou `computador` (1280x800) |
+| vista | `rua` (enquadramento inicial), `casa` (a casa inteira, de perto e sem telhado) ou `movel:<id>` (balão do móvel aberto: `geladeira`, `fogao`, `mesa`, `sofa`, `cama`) |
+| tamanho | `celular` (390x844, perfil de celular do `inspecionar`: densidade 3 e toque, PNG de 1170x2532) ou `computador` (1280x800) |
 | estado | `abertura` (padrão: como o jogo abre, semana 2 do mês 1), `inicio-do-mes` (semana 1 do mês 2, depois do balanço) ou `semana-3`; `rancho` ainda não existe e falha dizendo isso |
 | `--terreno` | `n1`; `n2` e `n3` ainda não existem no jogo e falham dizendo isso |
 | `--saida` | Pasta do PNG; padrão `fotos/`, fora do git |
 
-O comando sobe o Vite em modo de desenvolvimento, joga pela interface até o estado (avança a semana, escolhe a primeira saída do urgente, fecha o balanço), salva o PNG (`<vista>_<tamanho>_<estado>_n<terreno>.png`), imprime o caminho, os erros de console e de página e os elementos da interface cortados pela borda da tela, e encerra o servidor. Código de saída: 0 sem erro de página; 1 com erro de página ou se o jogo não abrir em 3D; 2 para argumento inválido ou o que o jogo ainda não tem. Precisa do Chromium (`/opt/pw-browsers/chromium`, `CHROMIUM_CAMINHO` ou o do Playwright).
+O comando sobe o Vite em modo de desenvolvimento, joga pela interface até o estado (avança a semana, escolhe a primeira saída do urgente, fecha o balanço), espera as animações, a câmera e o aviso temporário sumirem, salva o PNG (`<vista>_<tamanho>_<estado>_n<terreno>.png`), imprime o caminho, os erros de console e de página e os elementos da interface cortados ou fora da tela (`nome x,y larguraxaltura`, o mesmo critério do `foraDaJanela`), e encerra o servidor. Se uma etapa falha ou passa do limite total (150 s; cada espera tem 60 s), diz qual, lista os erros já coletados e salva `<nome>_falha.png` do estado em que parou. Código de saída: 0 sem erro de página; 1 com erro de página, falha ou limite estourado; 2 para argumento inválido ou o que o jogo ainda não tem. Precisa do Chromium (`/opt/pw-browsers/chromium`, `CHROMIUM_CAMINHO` ou o do Playwright).

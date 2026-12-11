@@ -1,7 +1,7 @@
 // Ferramenta de foto (docs/frentes/planos/..._ferramenta-de-foto.md): leitura dos
 // argumentos e detecção dos elementos cortados pela borda, sem navegador.
 import { describe, expect, it } from "vitest";
-import { elementosCortados, lerArgumentos, MOVEIS, nomeDoArquivo } from "../../tools/foto_regras.mjs";
+import { elementosCortados, lerArgumentos, MOVEIS, nomeDoArquivo, nomeDoElemento } from "../../tools/foto_regras.mjs";
 
 describe("lerArgumentos", () => {
   it("lê vista e tamanho, com o jogo como abre (abertura) e o terreno 1 por padrão", () => {
@@ -24,6 +24,7 @@ describe("lerArgumentos", () => {
     const lido = lerArgumentos(["rua", "computador", "semana-3", "--terreno", "n1", "--saida", "/tmp/x"]);
     expect(lido).toMatchObject({ estado: "semana-3", terreno: 1, saida: "/tmp/x" });
     expect(lerArgumentos(["rua", "computador", "--terreno=n1"]).terreno).toBe(1);
+    expect(lerArgumentos(["rua", "computador", "--saida=/tmp/a=b/c"]).saida).toBe("/tmp/a=b/c");
   });
 
   it.each([
@@ -36,6 +37,9 @@ describe("lerArgumentos", () => {
     [["casa", "celular", "--terreno", "n4"], /terreno "n4"/],
     [["casa", "celular", "--cor", "azul"], /--cor/],
     [["casa", "celular", "rancho", "semana-3"], /sobrando/],
+    [["casa", "celular", "--saida"], /Falta o valor de --saida/],
+    [["casa", "celular", "--saida="], /Falta o valor de --saida/],
+    [["casa", "celular", "--saida", "--terreno", "n1"], /Falta o valor de --saida/],
   ])("recusa %j com mensagem clara", (argv, mensagem) => {
     expect(() => lerArgumentos(argv)).toThrow(mensagem);
   });
@@ -57,7 +61,7 @@ describe("elementosCortados", () => {
   const janela = { largura: 390, altura: 844 };
   const r = (nome, x, y, largura, altura) => ({ nome, x, y, largura, altura });
 
-  it("acha os que passam de qualquer borda e diz quais bordas", () => {
+  it("acha os que passam de qualquer borda, no formato do foraDaJanela", () => {
     const lista = [
       r("dentro", 10, 10, 100, 40),
       r("esquerda", -20, 100, 60, 40),
@@ -66,20 +70,22 @@ describe("elementosCortados", () => {
       r("base", 10, 820, 60, 40),
       r("canto", 370, 830, 60, 40),
     ];
-    expect(elementosCortados(lista, janela)).toEqual([
-      "esquerda (-20,100 60x40; passa da borda esquerda)",
-      "direita (350,100 60x40; passa da borda direita)",
-      "topo (10,-5 60x40; passa da borda de cima)",
-      "base (10,820 60x40; passa da borda de baixo)",
-      "canto (370,830 60x40; passa da borda direita e de baixo)",
-    ]);
+    expect(elementosCortados(lista, janela)).toEqual(["esquerda -20,100 60x40", "direita 350,100 60x40", "topo 10,-5 60x40", "base 10,820 60x40", "canto 370,830 60x40"]);
   });
 
-  it("tolera meio pixel de arredondamento e ignora o que não tem tamanho", () => {
-    expect(elementosCortados([r("encostado", 0, 0, 390.4, 844.3), r("vazio", -50, -50, 0, 0)], janela)).toEqual([]);
+  it("conta também o que saiu inteiro da tela", () => {
+    expect(elementosCortados([r("longe", 500, 100, 40, 40), r("acima", 10, -90, 40, 40)], janela)).toEqual(["longe 500,100 40x40", "acima 10,-90 40x40"]);
   });
 
-  it("ignora o que está todo fora da tela (não é cortado, é escondido)", () => {
-    expect(elementosCortados([r("longe", 500, 100, 40, 40)], janela)).toEqual([]);
+  it("tolera meio pixel de arredondamento", () => {
+    expect(elementosCortados([r("encostado", -0.4, -0.4, 390.4, 844.3)], janela)).toEqual([]);
+  });
+});
+
+describe("nomeDoElemento", () => {
+  it("usa o aria-label ou o primeiro texto, com os espaços juntados", () => {
+    expect(nomeDoElemento("Menu", ["x"])).toBe("Menu");
+    expect(nomeDoElemento(null, ["  ", " Avançar\n  semana ", "Para a semana 3"])).toBe("Avançar semana");
+    expect(nomeDoElemento(null, [])).toBe("(sem nome)");
   });
 });

@@ -53,10 +53,13 @@ export function lerArgumentos(argv) {
       posicionais.push(arg);
       continue;
     }
-    const [nome, valorJunto] = arg.slice(2).split("=", 2);
+    // Só o primeiro "=" separa: o caminho de --saida pode ter "=".
+    const igual = arg.indexOf("=");
+    const nome = igual === -1 ? arg.slice(2) : arg.slice(2, igual);
+    const valorJunto = igual === -1 ? undefined : arg.slice(igual + 1);
     if (nome !== "terreno" && nome !== "saida") throw erro(`A opção --${nome} não existe.`);
     const valor = valorJunto ?? argv[++i];
-    if (valor === undefined) throw erro(`Falta o valor de --${nome}.`);
+    if (valor === undefined || valor === "" || (valorJunto === undefined && valor.startsWith("--"))) throw erro(`Falta o valor de --${nome}.`);
     opcoes[nome] = valor;
   }
   const [textoVista, textoTamanho, textoEstado = "abertura", ...sobra] = posicionais;
@@ -83,25 +86,21 @@ export function nomeDoArquivo({ vista, tamanho, estado, terreno }) {
 const FOLGA = 0.5;
 
 /**
- * Elementos cortados pela borda: parte dentro e parte fora da janela. Recebe
- * [{ nome, x, y, largura, altura }] e { largura, altura }; devolve uma linha
- * por elemento, com as bordas que ele passa. Sem tamanho ou todo fora não conta.
+ * Elementos fora da janela, cortados ou inteiros, com o mesmo critério do
+ * foraDaJanela dos testes do mundo: passa meio pixel de qualquer borda.
+ * Recebe [{ nome, x, y, largura, altura }] e { largura, altura }; devolve
+ * "nome x,y larguraxaltura" por elemento.
  */
 export function elementosCortados(retangulos, janela) {
-  const linhas = [];
-  for (const { nome, x, y, largura, altura } of retangulos) {
-    if (largura <= 0 || altura <= 0) continue;
-    const direita = x + largura;
-    const baixo = y + altura;
-    if (direita <= 0 || baixo <= 0 || x >= janela.largura || y >= janela.altura) continue;
-    const bordas = [];
-    if (x < -FOLGA) bordas.push("esquerda");
-    if (direita > janela.largura + FOLGA) bordas.push("direita");
-    if (y < -FOLGA) bordas.push("de cima");
-    if (baixo > janela.altura + FOLGA) bordas.push("de baixo");
-    if (bordas.length === 0) continue;
-    const r = Math.round;
-    linhas.push(`${nome} (${r(x)},${r(y)} ${r(largura)}x${r(altura)}; passa da borda ${bordas.join(" e ")})`);
-  }
-  return linhas;
+  const r = Math.round;
+  return retangulos
+    .filter(({ x, y, largura, altura }) => x < -FOLGA || y < -FOLGA || x + largura > janela.largura + FOLGA || y + altura > janela.altura + FOLGA)
+    .map(({ nome, x, y, largura, altura }) => `${nome} ${r(x)},${r(y)} ${r(largura)}x${r(altura)}`);
+}
+
+/** Nome de um elemento: o aria-label ou o primeiro texto, com os espaços juntados. */
+export function nomeDoElemento(ariaLabel, textos) {
+  if (ariaLabel) return ariaLabel;
+  const primeiro = textos.map((t) => t.replace(/\s+/g, " ").trim()).find((t) => t !== "");
+  return primeiro ?? "(sem nome)";
 }

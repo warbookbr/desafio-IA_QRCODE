@@ -49,6 +49,7 @@ Node 22.12 ou mais novo. Execute na raiz do repositório.
 | Todos os gates: lint, testes, arquitetura, índice, planos, licenças, build, peso, teste do harness e inspeção | `npm run gates` |
 | Gerar o build em `dist/` | `npm run build` |
 | Inspecionar o build no Chromium sem tela (screenshots em `inspecao/`) | `npm run inspecionar` |
+| Fotografar o jogo numa vista, tamanho e estado (PNG em `fotos/`; guia em `docs/frentes/evals.md`) | `npm run foto -- casa celular` |
 | Regenerar `THIRD-PARTY-NOTICES.md` depois de mudar dependências | `npm run licencas:gerar` |
 | Gravar uma rodada dos evals (só o orquestrador, na branch `jogo`, depois de cada merge) | `npm run evals` |
 | Regenerar `evals/RELATORIO.md` a partir do histórico | `npm run evals:relatorio` |
