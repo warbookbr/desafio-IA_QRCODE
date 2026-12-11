@@ -3,8 +3,10 @@
 // imprevisto nos meses 2, 6 e 10), com o apressado, o paciente e quatro robôs
 // de controle, todos com a mesma regra de comida: quem parcela paga juros, a
 // parcela come a cesta, o paciente nunca usa o cartão e, no mês 24, tem mais
-// patrimônio somado ao valor da casa. A saúde não é critério: com as partidas
-// de recuperação ela satura em 100 (decisão para a etapa 5, no plano).
+// patrimônio somado ao valor da casa. Núcleo 5, critérios 7 e 8 (equilíbrio
+// da saúde): com o equilíbrio da saúde da etapa 5, a recuperação só devolve o que
+// o mês tirou e a cesta abaixo de 70% tira saúde; o paciente fica à frente na
+// saúde do mês 12 e o bônus de saúde da casa deixa de ser anulado.
 import { describe, expect, it } from "vitest";
 import { CATALOGO_DA_CASA } from "../regras/valores_da_casa.js";
 import { LISTA_DE_DESEJOS, RESERVA_MINIMA_CENTAVOS, ROBOS_DA_CASA, ROBOS_DE_CONTROLE_DA_CASA } from "../robos/robos_da_casa.js";
@@ -138,10 +140,10 @@ describe("robôs da casa", () => {
     const estado = { saldoCentavos: 140500 };
     const sorteio = { precoCestaCentavos: 127500 };
     const guardar = 30000;
-    const exata = { reservaCentavos: RESERVA_MINIMA_CENTAVOS + 18000 - guardar, melhorias: [] };
+    const exata = { reservaCentavos: RESERVA_MINIMA_CENTAVOS + 18000 - guardar, melhorias: [], rendaCentavos: 300000 };
     expect(ROBOS_DA_CASA.paciente(estado, sorteio, exata).acoesDaCasa).toEqual([{ retirarCentavos: 18000 }, { comprar: { id: "ancora-horta", forma: "a_vista" } }]);
     expect(ROBOS_DA_CASA.paciente(estado, sorteio, { ...exata, reservaCentavos: exata.reservaCentavos - 1 }).acoesDaCasa).toEqual([]);
-    const rica = { reservaCentavos: 10_000_000, melhorias: [] };
+    const rica = { reservaCentavos: 10_000_000, melhorias: [], rendaCentavos: 300000 };
     expect(ROBOS_DA_CASA.paciente(estado, sorteio, rica).acoesDaCasa.filter((a) => a.comprar)).toHaveLength(1);
     for (const balancos of normal.paciente) expect(balancos.every((b) => b.melhoriasCompradas.length <= 1)).toBe(true);
     for (const nome of ["apressado", ...Object.keys(ROBOS_DE_CONTROLE_DA_CASA)]) {
@@ -178,5 +180,35 @@ describe("imprevisto da geladeira com geladeira nova", () => {
     const escolhas = SEMENTES.map(escolha);
     expect(escolhas).toEqual(SEMENTES.map(escolha));
     expect(new Set(escolhas).size).toBe(IMPREVISTOS_NO_LUGAR_DA_GELADEIRA.length);
+  });
+});
+
+describe("saúde que não satura (núcleo 5, critérios 7 e 8)", () => {
+  const bonusDaCasa = (balancos) => balancos.reduce((soma, b) => soma + b.vantagensDaCasa.saude, 0);
+  const perdidaPelaCesta = (balancos) => -balancos.reduce((soma, b) => soma + b.cestaDoMes.saude, 0);
+
+  it("no mês 12, a saúde do paciente fica à frente da do apressado em todas as sementes de todos os cenários", () => {
+    for (const [cenario, robos] of Object.entries(grade)) {
+      const atras = contar((i) => robos.paciente[i][11].saudeFinal <= robos.apressado[i][11].saudeFinal);
+      expect(atras, cenario).toBe(0);
+    }
+    // Margem: hoje perto de 27 pontos na média, sem imprevisto.
+    const diferenca = media(normal.paciente.map((bs) => bs[11].saudeFinal)) - media(normal.apressado.map((bs) => bs[11].saudeFinal));
+    expect(diferenca).toBeGreaterThan(13);
+  });
+
+  it("ninguém satura no primeiro ano: a saúde do paciente fica abaixo de 100 no mês 6 em todas as sementes", () => {
+    expect(contar((i) => normal.paciente[i][5].saudeFinal === 100)).toBe(0);
+  });
+
+  it("o bônus de saúde da casa deixa de ser anulado: o paciente recebe mais de 10 pontos em 24 meses, na média", () => {
+    for (const robos of Object.values(grade)) expect(media(robos.paciente.map(bonusDaCasa))).toBeGreaterThan(10);
+  });
+
+  it("a parcela que come a comida tira saúde: o apressado perde pela cesta e o paciente nunca", () => {
+    for (const robos of Object.values(grade)) {
+      expect(media(robos.apressado.map(perdidaPelaCesta))).toBeGreaterThan(11);
+      expect(robos.paciente.every((bs) => perdidaPelaCesta(bs) === 0)).toBe(true);
+    }
   });
 });

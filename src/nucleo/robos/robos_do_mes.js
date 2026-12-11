@@ -21,6 +21,7 @@ import { criarAleatorio } from "../../compartilhado/regras/aleatorio.js";
 import {
   aplicarImprevisto,
   aplicarResultado,
+  avancarSemana,
   comprarMelhoria,
   estadoParaMinijogo,
   fecharMes,
@@ -32,6 +33,8 @@ import {
   sementeDoMes,
 } from "../regras/mes.js";
 import { partidasQueCabem } from "../regras/consequencias.js";
+import { limiteDisponivelCentavos } from "../regras/dificuldade.js";
+import { SEMANAS_DO_MES } from "../regras/semanas.js";
 import { VALORES_DAS_CONSEQUENCIAS } from "../regras/valores_das_consequencias.js";
 import { COMPRAS_PLANEJADAS_CENTAVOS, VALORES_DO_MES } from "../regras/valores_do_mes.js";
 
@@ -39,8 +42,11 @@ import { COMPRAS_PLANEJADAS_CENTAVOS, VALORES_DO_MES } from "../regras/valores_d
 // a reexportação continua aqui porque o conteúdo importa daqui.
 export { COMPRAS_PLANEJADAS_CENTAVOS };
 
-/** Reserva que o poupador guarda antes de comprar: 10% da renda ("pague-se primeiro"). */
-export const RESERVA_DO_POUPADOR_CENTAVOS = Math.round(VALORES_DO_MES.renda.valorCentavos / 10);
+/** Reserva que o poupador guarda antes de comprar: 10% da renda ("pague-se primeiro"), em cada dificuldade. */
+export const reservaDoPoupador = (rendaCentavos) => Math.round(rendaCentavos / 10);
+
+/** A reserva do poupador na dificuldade normal (renda de R$ 3.000,00): R$ 300,00. */
+export const RESERVA_DO_POUPADOR_CENTAVOS = reservaDoPoupador(VALORES_DO_MES.renda.valorCentavos);
 
 const ID = "compras-do-robo";
 
@@ -58,11 +64,12 @@ export function sortearMes(sementeDoMes) {
   return { precoCestaCentavos, tentacoesCentavos, passeioCentavos };
 }
 
-function resultado(produto, valorCentavos, variacaoSaude, resumo) {
+function resultado(produto, valorCentavos, variacaoSaude, resumo, variacaoBemEstar = 0) {
   return {
     minijogo: ID,
     variacaoDinheiroCentavos: valorCentavos === 0 ? 0 : -valorCentavos,
     variacaoSaude,
+    ...(variacaoBemEstar === 0 ? {} : { variacaoBemEstar }),
     itens: valorCentavos === 0 ? [] : [{ produto, quantidade: 1, precoUnitarioCentavos: valorCentavos }],
     resumo,
   };
@@ -76,7 +83,9 @@ export function cesta(pagoCentavos, precoCestaCentavos) {
 }
 
 const lanche = (valor) => resultado("Lanche por impulso", valor, -2, "Pediu um lanche por impulso.");
-const passeio = (valor) => resultado("Passeio da família", valor, 0, "Passeou com a família.");
+/** Lazer: o passeio dá bem-estar (núcleo 5). */
+export const BEM_ESTAR_DO_PASSEIO = 2;
+const passeio = (valor) => resultado("Passeio da família", valor, 0, "Passeou com a família.", BEM_ESTAR_DO_PASSEIO);
 
 /**
  * Partida de recuperação (como o corredor da feira): não mexe no dinheiro, dá
@@ -128,7 +137,8 @@ export function imprevistoDoMes(imprevisto, { semente, mes, compradasNoMes }) {
 // { guardarCentavos, resultados, acoesDaCasa? }: quanto guarda na reserva antes
 // de comprar, os resultados das compras, na ordem, e as ações da casa
 // ({ retirarCentavos } ou { comprar: { id, forma } }). A casa é
-// { reservaCentavos, melhorias }, no começo do mês.
+// { reservaCentavos, melhorias, rendaCentavos, limiteDisponivelCentavos }, no
+// começo do mês (a renda e o limite são os da dificuldade, núcleo 5).
 
 /** Compra a cesta inteira, todos os lanches e o passeio, sem olhar o saldo. */
 function gastador(_estado, sorteio) {
@@ -152,8 +162,8 @@ function equilibrado(estado, sorteio) {
 }
 
 /** Guarda a reserva antes (até onde o saldo deixa) e compra a cesta até onde o resto cobre. Sem lanches nem passeio. */
-function poupador(estado, sorteio) {
-  const guardarCentavos = Math.min(RESERVA_DO_POUPADOR_CENTAVOS, Math.max(0, estado.saldoCentavos));
+function poupador(estado, sorteio, casa) {
+  const guardarCentavos = Math.min(reservaDoPoupador(casa.rendaCentavos), Math.max(0, estado.saldoCentavos));
   const disponivel = Math.max(0, estado.saldoCentavos - guardarCentavos);
   return { guardarCentavos, resultados: [cesta(Math.min(sorteio.precoCestaCentavos, disponivel), sorteio.precoCestaCentavos)] };
 }
@@ -167,34 +177,46 @@ function exigir(aplicado) {
 
 /**
  * Joga `meses` meses seguidos com o robô e devolve a lista de balanços.
- * `saldoInicialCentavos` muda o saldo antes da primeira renda,
- * `dividaInicialCentavos` começa a partida com dívida no cartão, `valores` troca a renda e as contas e `imprevistos` traz um
+ * `dificuldade` (padrão a normal) dá o saldo, a reserva e a casa iniciais, a
+ * renda e o limite do cartão (núcleo 5); `saldoInicialCentavos` muda o saldo antes da primeira renda,
+ * `dividaInicialCentavos` começa a partida com dívida no cartão, `valores` troca a renda e as contas da dificuldade e `imprevistos` traz um
  * imprevisto por número do mês (`{ 4: IMPREVISTO_DOS_ROBOS }`), que chega depois
- * das compras (a geladeira na garantia não quebra: imprevistoDoMes). Depois das compras, o robô joga as partidas de recuperação que a
- * energia do mês permite, pagando o custo de energia; com `comRecuperacao: false`,
+ * das compras, na semana 4 (a geladeira na garantia não quebra: imprevistoDoMes). As compras e as ações da casa são na semana 1;
+ * depois, em cada semana, o robô joga as partidas de recuperação que a energia acumulada permite, pagando o custo de energia; com `comRecuperacao: false`,
  * não joga (o eval da casa usa para medir a saúde que vem só do dinheiro). Lança erro se alguma ação do robô for recusada.
  */
 export function jogarMeses(
   robo,
-  { semente, meses, saldoInicialCentavos = 0, dividaInicialCentavos = 0, valores = VALORES_DO_MES, imprevistos = {}, comRecuperacao = true },
+  { semente, meses, dificuldade, saldoInicialCentavos, dividaInicialCentavos = 0, valores, imprevistos = {}, comRecuperacao = true },
 ) {
   const balancos = [];
   const compradasNoMes = {};
-  let inicio = { ...iniciarPartida({ semente }), saldoCentavos: saldoInicialCentavos };
+  let inicio = iniciarPartida({ semente, dificuldade });
+  if (saldoInicialCentavos !== undefined) inicio = { ...inicio, saldoCentavos: saldoInicialCentavos };
   if (dividaInicialCentavos > 0) inicio = { ...inicio, dividaCartaoCentavos: dividaInicialCentavos, dividaOriginalCentavos: dividaInicialCentavos };
   for (let i = 0; i < meses; i += 1) {
     let mes = iniciarMes(inicio, valores);
     const estado = estadoParaMinijogo(mes);
-    const casa = { reservaCentavos: mes.reservaCentavos, melhorias: mes.melhorias };
+    const casa = {
+      reservaCentavos: mes.reservaCentavos,
+      melhorias: mes.melhorias,
+      rendaCentavos: mes.renda.valorCentavos,
+      limiteDisponivelCentavos: limiteDisponivelCentavos(mes),
+    };
     const { guardarCentavos, resultados, acoesDaCasa = [] } = robo(estado, sortearMes(estado.semente), casa);
     if (guardarCentavos > 0) mes = exigir(guardarNaReserva(mes, guardarCentavos));
     for (const acao of acoesDaCasa) {
       mes = exigir(acao.comprar ? comprarMelhoria(mes, { ...acao.comprar }) : retirarDaReserva(mes, acao.retirarCentavos));
     }
     for (const resultado of resultados) mes = exigir(aplicarResultado(mes, resultado));
+    // As semanas: em cada uma, as partidas que a energia acumulada permite.
     const { custoEnergia } = PARTIDA_DE_RECUPERACAO;
-    for (let partida = comRecuperacao ? partidasQueCabem(mes.energia, custoEnergia) : 0; partida > 0; partida -= 1) {
-      mes = exigir(aplicarResultado(mes, recuperacao(), { custoEnergia }));
+    for (;;) {
+      for (let partida = comRecuperacao ? partidasQueCabem(mes.energia, custoEnergia) : 0; partida > 0; partida -= 1) {
+        mes = exigir(aplicarResultado(mes, recuperacao(), { custoEnergia, tipo: "recuperacao" }));
+      }
+      if (mes.semana === SEMANAS_DO_MES) break;
+      mes = exigir(avancarSemana(mes));
     }
     for (const compra of mes.melhoriasCompradas) compradasNoMes[compra.id] = mes.mes;
     if (Object.hasOwn(imprevistos, mes.mes)) {

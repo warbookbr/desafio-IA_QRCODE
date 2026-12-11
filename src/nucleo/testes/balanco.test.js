@@ -1,19 +1,22 @@
 // Núcleo 2, critério 7 (Balanço): o fim do mês traz o que entrou, o que saiu,
 // a saúde e o que mais pesou, e a conta fecha.
 import { describe, expect, it } from "vitest";
+import { CESTA_DE_REFERENCIA_CENTAVOS } from "../regras/equilibrio_da_saude.js";
 import { aplicarResultado, fecharMes, iniciarMes } from "../regras/mes.js";
 import { VALORES_DO_MES, totalContasCentavos } from "../regras/valores_do_mes.js";
 
 const RENDA = VALORES_DO_MES.renda.valorCentavos;
 const CONTAS = totalContasCentavos(VALORES_DO_MES);
 
+// O que se gasta vira um item do mesmo valor: a comida comprada do mês (núcleo 5).
 const resultado = (minijogo, variacaoDinheiroCentavos, variacaoSaude, resumo) => ({
   minijogo,
   variacaoDinheiroCentavos,
   variacaoSaude,
-  itens: [],
+  itens: variacaoDinheiroCentavos < 0 ? [{ produto: "Compras", quantidade: 1, precoUnitarioCentavos: -variacaoDinheiroCentavos }] : [],
   resumo,
 });
+const cesta = () => resultado("compras-em-cartoes", -CESTA_DE_REFERENCIA_CENTAVOS, 0, "Cesta do mês.");
 
 function mesCom(inicio, resultados) {
   const base = { mes: 2, semente: 11, saldoCentavos: 0, saude: 50, energia: 80, reservaCentavos: 0, dividaCartaoCentavos: 0, ...inicio };
@@ -66,8 +69,10 @@ describe("balanço do mês", () => {
     expect(balanco).toMatchObject({ variacaoSaudeDoMes: 8, saudeCortadaPeloTeto: 0 });
     const mais = () => resultado("corredor-da-feira", 0, 10, "Correu pela feira.");
     const menos = () => resultado("corrida-do-carrinho", 0, -10, "Levou promoções.");
-    expect(fecharMes(mesCom({}, [mais(), mais(), mais()]))).toMatchObject({ variacaoSaudeDoMes: 20, saudeCortadaPeloTeto: 10 });
-    expect(fecharMes(mesCom({}, [menos(), menos(), menos(), menos()]))).toMatchObject({ variacaoSaudeDoMes: -20, saudeCortadaPeloTeto: -20 });
+    expect(fecharMes(mesCom({}, [cesta(), mais(), mais(), mais()]))).toMatchObject({ variacaoSaudeDoMes: 20, saudeCortadaPeloTeto: 10 });
+    expect(fecharMes(mesCom({}, [cesta(), menos(), menos(), menos(), menos()]))).toMatchObject({ variacaoSaudeDoMes: -20, saudeCortadaPeloTeto: -20 });
+    // Sem a cesta, a saúde pela cesta (-10) também entra no teto: o corte cresce.
+    expect(fecharMes(mesCom({}, [menos(), menos()]))).toMatchObject({ variacaoSaudeDoMes: -20, saudeCortadaPeloTeto: -10 });
   });
 
   it("o que mais pesou: até três resultados por efeito absoluto, no dinheiro e na saúde", () => {
@@ -85,7 +90,7 @@ describe("balanço do mês", () => {
 
   it("o que não mexeu em nada não pesa", () => {
     const b = fecharMes(mesCom({}, [resultado("corredor-da-feira", 0, 0, "Só passeou.")]));
-    expect(b.oQuePesou).toEqual({ dinheiro: [], saude: [] });
+    expect(b.oQuePesou).toEqual({ dinheiro: [], saude: [], bemEstar: [] });
   });
 
   it("guarda o resumo de cada minijogo na ordem em que foram jogados", () => {
@@ -101,9 +106,10 @@ describe("balanço do mês", () => {
     expect(fecharMes(mesCom({}, [gasto])).situacao).toBe(situacao);
   });
 
-  it("mês sem minijogos: sem gastos nem ganhos e saúde igual", () => {
+  it("mês sem minijogos: sem gastos nem ganhos, e a cesta que faltou tira 10 de saúde (núcleo 5)", () => {
     const b = fecharMes(mesCom({ saude: 20 }, []));
-    expect([b.gastosCentavos, b.ganhosCentavos, b.saudeFinal, b.faixaSaude]).toEqual([0, 0, 20, "ruim"]);
+    expect([b.gastosCentavos, b.ganhosCentavos, b.saudeFinal, b.faixaSaude]).toEqual([0, 0, 10, "ruim"]);
+    expect(b.cestaDoMes).toMatchObject({ compradaCentavos: 0, saude: -10 });
     expect(b.resumos).toEqual([]);
   });
 });

@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { LIMITE_VARIACAO_SAUDE, LIMITE_VARIACAO_SAUDE_MES } from "../contrato/index.js";
 import { custoDoParcelamento, novoPlano, vantagensDaCasa, valorDasMelhorias } from "../regras/casa.js";
+import { CESTA_DE_REFERENCIA_CENTAVOS } from "../regras/equilibrio_da_saude.js";
 import { jurosDoParcelado, parcelaDoParcelamento } from "../regras/consequencias.js";
 import {
   aplicarImprevisto,
@@ -40,13 +41,24 @@ function inicio(mudanca = {}) {
   return { dividaOriginalCentavos: base.dividaCartaoCentavos + base.parceladoCentavos, ...base };
 }
 
+// O que se gasta vira um item do mesmo valor: a comida comprada do mês (núcleo 5).
 const resultado = (variacaoDinheiroCentavos, variacaoSaude = 0) => ({
   minijogo: "compras-em-cartoes",
   variacaoDinheiroCentavos,
   variacaoSaude,
-  itens: [],
+  itens: variacaoDinheiroCentavos < 0 ? [{ produto: "Compras", quantidade: 1, precoUnitarioCentavos: -variacaoDinheiroCentavos }] : [],
   resumo: "Compras do mês.",
 });
+
+/**
+ * Fecha o mês com a cesta de referência comprada e o mesmo valor devolvido
+ * (o saldo final não muda), para medir outra coisa sem a saúde pela cesta do
+ * núcleo 5. Item sem pagamento não conta como comida.
+ */
+function fecharComCesta(mes) {
+  const devolvido = { ...resultado(CESTA_DE_REFERENCIA_CENTAVOS), resumo: "Devolução." };
+  return fecharMes(ok(aplicarResultado(ok(aplicarResultado(mes, resultado(-CESTA_DE_REFERENCIA_CENTAVOS))), devolvido)));
+}
 
 function ok(aplicado) {
   expect(aplicado.erros).toBeUndefined();
@@ -140,7 +152,7 @@ describe("vantagens da casa", () => {
     expect(casa[0].descricao).toMatch(/horta/i);
     expect(mes.saldoCentavos).toBe(SOBRA + 5000);
     expect(mes.saude).toBe(62);
-    expect(mes.energia).toBe(100);
+    expect(mes.energiaDoMes).toBe(100); // a energia do mês; chega por semana (núcleo 5)
     expect(mes.variacaoSaudeDoMes).toBe(2);
     expect(mes.vantagensDaCasa).toEqual({ economiaCentavos: 5000, saude: 2, energia: 20 });
     expect(mes.saudeInicial).toBe(60); // o começo do mês é antes do bônus
@@ -148,7 +160,7 @@ describe("vantagens da casa", () => {
     let m = ok(aplicarResultado(mes, resultado(0, 10)));
     m = ok(aplicarResultado(m, resultado(0, 10)));
     expect(m.saude).toBe(60 + LIMITE_VARIACAO_SAUDE_MES);
-    const b = fecharMes(m);
+    const b = fecharComCesta(m);
     expect(b.variacaoSaudeDoMes).toBe(LIMITE_VARIACAO_SAUDE_MES);
     expect(b.saudeCortadaPeloTeto).toBe(2);
   });
@@ -163,10 +175,10 @@ describe("vantagens da casa", () => {
   it("saúde e energia não passam de 100, e só o bônus aplicado de fato aparece", () => {
     const mes = iniciarMes(inicio({ saude: 100, energia: 100, melhorias: ANCORAS }));
     expect(mes.saude).toBe(100);
-    expect(mes.energia).toBe(100);
+    expect(mes.energiaDoMes).toBe(100);
     expect(mes.vantagensDaCasa).toEqual({ economiaCentavos: 5000, saude: 0, energia: 0 });
     const quase = iniciarMes(inicio({ saude: 99, energia: 90, melhorias: ANCORAS }));
-    expect(quase.energia).toBe(100);
+    expect(quase.energiaDoMes).toBe(100);
     expect(quase.vantagensDaCasa).toEqual({ economiaCentavos: 5000, saude: 1, energia: 10 });
     expect(quase.variacaoSaudeDoMes).toBe(1);
   });
@@ -178,7 +190,7 @@ describe("vantagens da casa", () => {
     ]) {
       let mes = iniciarMes(inicio({ saude, melhorias: ANCORAS }));
       for (let i = 0; i < 3; i += 1) mes = ok(aplicarResultado(mes, resultado(0, -10)));
-      const b = fecharMes(mes);
+      const b = fecharComCesta(mes);
       expect(b.saudeFinal).toBe(final);
       expect(b.variacaoSaudeDoMes).toBe(-20);
       expect(b.vantagensDaCasa.saude).toBe(bonus);
@@ -186,12 +198,12 @@ describe("vantagens da casa", () => {
       // Sem a casa, o mesmo fim: a casa nunca deixa a família pior.
       let sem = iniciarMes(inicio({ saude }));
       for (let i = 0; i < 3; i += 1) sem = ok(aplicarResultado(sem, resultado(0, -10)));
-      expect(fecharMes(sem).saudeFinal).toBe(final);
+      expect(fecharComCesta(sem).saudeFinal).toBe(final);
     }
   });
 
   it("o colchão dá uma partida a mais quando a saúde não está boa", () => {
-    expect(iniciarMes(inicio({ energia: 60, melhorias: ["ancora-cama"] })).energia).toBe(80);
+    expect(iniciarMes(inicio({ energia: 60, melhorias: ["ancora-cama"] })).energiaDoMes).toBe(80);
   });
 
   it.each([
@@ -201,8 +213,8 @@ describe("vantagens da casa", () => {
     ["colchão parcelado", "ancora-cama", "parcelado"],
   ])("%s: nem saúde nem energia no mês da compra", (_nome, id, forma) => {
     const mes = ok(comprarMelhoria(iniciarMes(inicio({ energia: 60 })), { id, forma }));
-    expect([mes.saude, mes.energia]).toEqual([60, 60]);
-    const b = fecharMes(mes);
+    expect([mes.saude, mes.energiaDoMes]).toEqual([60, 60]);
+    const b = fecharComCesta(mes);
     expect([b.saudeFinal, b.energia]).toEqual([60, 60]);
     expect(b.vantagensDaCasa).toEqual({ economiaCentavos: 0, saude: 0, energia: 0 });
   });
@@ -210,7 +222,7 @@ describe("vantagens da casa", () => {
   it("a melhoria comprada no mês só dá vantagem do mês seguinte em diante", () => {
     const mes = ok(comprarMelhoria(iniciarMes(inicio()), { id: "ancora-fogao", forma: "a_vista" }));
     expect(mes.saude).toBe(60);
-    const b = fecharMes(mes);
+    const b = fecharComCesta(mes);
     expect(b.vantagensDaCasa).toEqual({ economiaCentavos: 0, saude: 0, energia: 0 });
     expect(b.saudeFinal).toBe(60);
     expect(iniciarMes(inicioDoProximoMes(b)).saude).toBe(61);
