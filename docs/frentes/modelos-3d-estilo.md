@@ -1,6 +1,6 @@
 # Modelos 3D: guia de estilo (v2)
 
-Para quem vai pedir uma peça ao [nos-modelar](https://github.com/warbookbr/nos-modelar) ou recebê-la no jogo. O jogo diz **o que** precisa (estilo, paleta, orçamento) e confere o que recebe com o gate `npm run verificar:modelos` (`tools/verificar_modelos.mjs`). **Como** gerar a peça é com o nos-modelar, que mantém o guia completo (`rascunho-jogo/GUIA-DE-ESTILO-V2.md` do ramo `rascunho/jogo`). Planos: [etapa 1](planos/concluidos/2026-12-10_etapa-1_estilo-e-gate-dos-modelos.md) (estilo e gate) e [etapa 2](planos/2026-12-11_etapa-2_casa-e-vizinhanca.md) (guia v2, casa e vizinhança).
+Para quem vai pedir uma peça ao [nos-modelar](https://github.com/warbookbr/nos-modelar) ou recebê-la no jogo. O jogo diz **o que** precisa (estilo, paleta, orçamento) e confere o que recebe com o gate `npm run verificar:modelos` (`tools/verificar_modelos.mjs`). **Como** gerar a peça é com o nos-modelar, que mantém o guia completo (`rascunho-jogo/GUIA-DE-ESTILO-V2.md` do ramo `rascunho/jogo`). Planos: [etapa 1](planos/concluidos/2026-12-10_etapa-1_estilo-e-gate-dos-modelos.md) (estilo e gate) e [etapa 2](planos/concluidos/2026-12-11_etapa-2_casa-e-vizinhanca.md) (guia v2, casa e vizinhança).
 
 ## Estilo
 
