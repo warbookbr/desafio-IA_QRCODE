@@ -29,8 +29,10 @@ export function ordemDeCarga(encaixes) {
  * Roda `tarefa(item)` para cada item, na ordem, com no máximo `limite` ao
  * mesmo tempo. Devolve os resultados na ordem dos itens (null para a que
  * falhou ou não começou). Com `parar()` verdadeiro, nenhuma tarefa nova começa.
+ * `ceder()`, quando dado, é esperado antes de cada tarefa: devolve a vez à
+ * página (toques e quadros) entre um modelo e outro (mundo 2a.3, lentidão depois de "pronta").
  */
-export async function montarAosPoucos(itens, tarefa, { limite = LIMITE_DE_PEDIDOS, parar = () => false } = {}) {
+export async function montarAosPoucos(itens, tarefa, { limite = LIMITE_DE_PEDIDOS, parar = () => false, ceder = null } = {}) {
   const resultados = new Array(itens.length).fill(null);
   let proximo = 0;
   const trabalhador = async () => {
@@ -38,6 +40,7 @@ export async function montarAosPoucos(itens, tarefa, { limite = LIMITE_DE_PEDIDO
       const indice = proximo;
       proximo += 1;
       try {
+        if (ceder) await ceder();
         resultados[indice] = await tarefa(itens[indice]);
       } catch {
         resultados[indice] = null;

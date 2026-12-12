@@ -166,5 +166,19 @@
    "Massa corrida e porcelanato",
    1500000
   ]
+ ],
+ "micro_ondas": [
+  [
+   "Micro-ondas",
+   30000
+  ],
+  [
+   "Micro-ondas",
+   30000
+  ],
+  [
+   "Micro-ondas",
+   30000
+  ]
  ]
 }

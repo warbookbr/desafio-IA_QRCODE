@@ -258,6 +258,8 @@ export function iniciarMundo({ container, criarMundo, ligarControles, motor, mon
       descerMundo: (px) => mundo?.definirCamera(arrastar(mundo.obterCamera(), 0, px, mundo.tela())),
       melhorarEste: (id, alvo) => despachar(tela.melhorarEste, id, alvo),
       melhorarConjunto: (id) => despachar(tela.melhorarConjunto, id),
+      melhorarTrecho: (id) => despachar(tela.melhorarTrecho, id),
+      comprarMicroOndas: () => despachar(tela.comprarMicroOndas),
       escolher: (id, i) => fecharComFoco(tela.escolherNoBalao, id, i),
     },
   });

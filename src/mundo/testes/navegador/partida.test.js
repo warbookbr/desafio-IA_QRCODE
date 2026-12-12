@@ -239,15 +239,56 @@ describe("a partida na página", { timeout: 120_000 }, () => {
     await pagina.getByRole("button", { name: "Guardar R$ 50" }).click();
     await expect(pagina.locator(".cofrinho-resumo").textContent()).resolves.toMatch(/No cofrinho\s*R\$ 50/);
     await pagina.keyboard.press("Escape");
-    const antes = (await estado(pagina)).medidores.dinheiro;
+    // A cerca: "a frente" e "a cerca toda", sem "Melhorar este" (mundo 2a.3, critério 2).
     await pagina.locator('.alvo-objeto[data-objeto="cerca"]').focus();
     await pagina.keyboard.press("Enter");
-    await pagina.getByRole("button", { name: /Melhorar este/ }).click();
+    await expect(pagina.getByRole("button", { name: /Melhorar a frente \(R\$ 480\)/ }).count()).resolves.toBe(1);
+    await expect(pagina.getByRole("button", { name: /Melhorar a cerca toda/ }).count()).resolves.toBe(1);
+    await expect(pagina.getByRole("button", { name: /Melhorar este/ }).count()).resolves.toBe(0);
+    await pagina.keyboard.press("Escape");
+    // O micro-ondas pelo balão do fogão (mundo 2a.3, critério 1): aparece na bancada.
+    const antes = (await estado(pagina)).medidores.dinheiro;
+    expect(await pagina.evaluate(() => window.__mundo.estado().niveis["movel-micro-ondas"])).toBe(0);
+    await pagina.locator('.alvo-objeto[data-objeto="fogao"]').focus();
+    await pagina.keyboard.press("Enter");
+    await pagina.getByRole("button", { name: /Comprar micro-ondas \(R\$ 300\)/ }).click();
     const depois = await estado(pagina);
-    expect(depois.medidores.dinheiro).toBeLessThan(antes);
+    expect(depois.medidores.dinheiro).toBe(antes - 30000);
+    expect(depois.niveis["movel-micro-ondas"]).toBe(1);
+    await expect(pagina.locator(".balao").isHidden()).resolves.toBe(true);
+    await pagina.waitForFunction(() => window.__mundo.fonte("movel-micro-ondas") === "micro-ondas.glb", null, { timeout: 20_000 });
     await expect(pagina.locator(".medidor-dinheiro .medidor-valor").textContent()).resolves.toBe(dinheiro(depois.medidores.dinheiro));
     expect(erros).toEqual([]);
     await fechar();
+  });
+
+  it("lentidão depois de \"pronta\" (mundo 2a.3, critério 4): com os GLB ainda entrando, o toque em Normal responde em menos de 500 ms e a carga desenha no máximo um quadro a cada 500 ms", async () => {
+    const contexto = await ambiente.navegador.newContext({ viewport: { width: 390, height: 844 } });
+    const pagina = await contexto.newPage();
+    // CPU 6 vezes mais lenta, como na revisão do PR #33.
+    await (await contexto.newCDPSession(pagina)).send("Emulation.setCPUThrottlingRate", { rate: 6 });
+    await pagina.goto(ambiente.url);
+    await pagina.waitForSelector('html[data-estado="pronta"]', { timeout: 60_000 });
+    const quadrosAntes = await pagina.evaluate(() => window.__mundo.quadros().desenhados);
+    // O tempo é o do Event Timing do navegador (o mesmo do INP): da entrada do toque até o quadro seguinte, com a espera na fila.
+    await pagina.evaluate(() => {
+      window.__respostas = [];
+      new PerformanceObserver((lista) => lista.getEntries().forEach((e) => window.__respostas.push(e.duration))).observe({ type: "event", durationThreshold: 16 });
+    });
+    const botao = await pagina.locator('[data-dificuldade="normal"]').boundingBox();
+    await pagina.mouse.click(botao.x + botao.width / 2, botao.y + botao.height / 2);
+    await pagina.waitForFunction(() => window.__mundo.estado().partida !== null, null, { polling: "raf" });
+    await pagina.waitForTimeout(300);
+    const resposta = Math.max(0, ...(await pagina.evaluate(() => window.__respostas)));
+    // Bom no INP é até 200 ms; "precisa melhorar" vai até 500 ms. Antes da 2a.3, de 240 a 360 ms com esta CPU; agora, cerca de 250 ms.
+    expect(resposta).toBeLessThan(500);
+    const comeco = Date.now();
+    await pagina.waitForFunction(() => window.__mundo.modelosProntos(), null, { timeout: 60_000 });
+    const duracao = Date.now() - comeco;
+    // Quadros da carga: um a cada 500 ms, mais os do toque e do enquadramento (folga de 10).
+    const quadros = (await pagina.evaluate(() => window.__mundo.quadros().desenhados)) - quadrosAntes;
+    expect(quadros).toBeLessThanOrEqual(Math.ceil(duracao / 500) + 10);
+    await contexto.close();
   });
 
   it("Recomeçar pede confirmação; \"Continuar jogando\" mantém o save e \"Recomeçar\" apaga", async () => {

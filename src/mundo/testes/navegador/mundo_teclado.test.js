@@ -51,8 +51,8 @@ describe("quando o 3D não dá", { timeout: 90_000 }, () => {
 
   it("se o contexto do WebGL se perde no meio do jogo, cai na planta com o mesmo estado", async () => {
     const { pagina, erros, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
-    await abrirObjeto(pagina, "cerca");
-    await pagina.getByRole("button", { name: /Melhorar este/ }).click();
+    await abrirObjeto(pagina, "fogao");
+    await pagina.getByRole("button", { name: /Comprar micro-ondas/ }).click();
     const dinheiro = await pagina.evaluate(() => window.__mundo.estado().medidores.dinheiro);
     expect(dinheiro).toBeLessThan(140500);
     await pagina.keyboard.press("Escape");

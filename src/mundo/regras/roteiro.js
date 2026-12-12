@@ -107,6 +107,20 @@ const MELHORIAS_DA_CASA = Object.fromEntries(
   ]),
 );
 
+/**
+ * O micro-ondas (mundo 2a.3): a casa começa sem ele (nível 0) e a compra o põe
+ * na bancada da cozinha (nível 1). O mesmo aparelho vale nos três níveis da
+ * cozinha, por isso só há o nível 1. Preço de bens.json.
+ */
+export const MICRO_ONDAS = Object.freeze({ objeto: "micro-ondas", alvo: "movel-micro-ondas" });
+MELHORIAS_DA_CASA[MICRO_ONDAS.objeto] = {
+  novo: "Micro-ondas",
+  alvos: [MICRO_ONDAS.alvo],
+  nivelInicial: 0,
+  nivelMaximo: 1,
+  precos: { 1: doCatalogo("micro_ondas", 1) },
+};
+
 export const ROTEIRO_DO_ANO_1 = congelar({
   versao: VERSAO_DO_ROTEIRO,
   melhorias: MELHORIAS_DA_CASA,

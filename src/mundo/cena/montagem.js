@@ -10,6 +10,17 @@
 import { montarAosPoucos, ordemDeCarga } from "../regras/carga.js";
 import { estaPresente } from "../regras/encaixes.js";
 import { descartar } from "./descarte.js";
+
+/**
+ * Devolve a vez à página antes de cada modelo: o toque e o quadro passam na
+ * frente da carga (mundo 2a.3). Usa o `scheduler.yield` quando há; senão, um
+ * quadro e um setTimeout. Fora do navegador (testes), um setTimeout só.
+ */
+function cederAPagina() {
+  if (globalThis.scheduler?.yield) return globalThis.scheduler.yield();
+  if (typeof requestAnimationFrame !== "function") return new Promise((pronto) => setTimeout(pronto, 0));
+  return new Promise((pronto) => requestAnimationFrame(() => setTimeout(pronto, 0)));
+}
 import { criarForma } from "./formas.js";
 
 /**
@@ -85,6 +96,7 @@ export function criarMontagem({ encaixes, grupos, aoRemontar = () => {} }) {
     modelos = montador;
     await montarAosPoucos(ordemDeCarga(encaixes), (encaixe) => (emVoo.has(encaixe.id) ? null : remontar(encaixe.id, nivelDe(encaixe))), {
       parar: () => destruida,
+      ceder: cederAPagina,
     });
   }
 

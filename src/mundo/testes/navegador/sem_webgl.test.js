@@ -58,16 +58,16 @@ describe("mundo sem WebGL", { timeout: 90_000 }, () => {
     await fechar();
   });
 
-  it("a lista da planta diz o nível de cada objeto melhorável e muda ao melhorar", async () => {
+  it("a lista da planta diz o nível de cada objeto melhorável e abre o balão da cerca", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
     const cerca = pagina.locator('.planta-botao[data-objeto="cerca"]');
     expect(await cerca.getAttribute("aria-label")).toBe("Cerca, nível 1 de 3");
     expect(await cerca.textContent()).toContain("nível 1");
     expect(await pagina.locator('.planta-botao[data-objeto="portao"]').getAttribute("aria-label")).toBe("Portão");
     await cerca.click();
-    await pagina.getByRole("button", { name: /Melhorar este/ }).click();
-    expect(await cerca.getAttribute("aria-label")).toBe("Cerca, nível 2 de 3");
-    expect(await cerca.textContent()).toContain("nível 2");
+    // No mês 1 o dinheiro não cobre a frente (R$ 480, mundo 2a.3): a troca do rótulo ao melhorar
+    // fica conferida em tela.test.js (rotuloDoObjeto), sem o gancho de testes neste build.
+    await expect(pagina.getByRole("button", { name: /Melhorar a frente/ }).isDisabled()).resolves.toBe(true);
     await fechar();
   });
 });
