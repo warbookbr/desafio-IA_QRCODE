@@ -81,11 +81,13 @@ export function montarBarra(raiz, { aoMenu, aoLembretes, aoCofrinho }) {
     }
     meta.hidden = !estado.meta;
     if (estado.meta) {
-      const parte = Math.max(0, Math.min(1, m.reserva / estado.meta.precoCentavos));
+      // Meta cumprida por compra (a cerca da frente): a régua cheia e "Cumprida".
+      const parte = estado.metaCumprida ? 1 : Math.max(0, Math.min(1, m.reserva / estado.meta.precoCentavos));
       preenchimento.style.width = `${Math.round(parte * 1000) / 10}%`;
       nomeDaMeta.textContent = estado.meta.nome;
       iconeDaMeta.replaceChildren(icone(estado.meta.icone));
-      valorDaMeta.textContent = `${dinheiro(Math.min(m.reserva, estado.meta.precoCentavos))} de ${dinheiro(estado.meta.precoCentavos)}`;
+      valorDaMeta.textContent = estado.metaCumprida ? "Cumprida" : `${dinheiro(Math.min(m.reserva, estado.meta.precoCentavos))} de ${dinheiro(estado.meta.precoCentavos)}`;
+      meta.classList.toggle("meta-cumprida", Boolean(estado.metaCumprida));
     }
     textoTempo.textContent = `Mês ${estado.mes} · Semana ${estado.semana}`;
     [...pontos.children].forEach((p, i) => p.classList.toggle("feita", i < estado.semana));

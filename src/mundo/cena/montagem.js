@@ -10,10 +10,48 @@
 import { montarAosPoucos, ordemDeCarga } from "../regras/carga.js";
 import { estaPresente } from "../regras/encaixes.js";
 import { descartar } from "./descarte.js";
+
 import { criarForma } from "./formas.js";
 
+/** Trabalho seguido da fila antes de ceder a vez à página, em ms. */
+const TRABALHO_ANTES_DE_CEDER = 8;
+
+/** Canal de mensagem do navegador: cede a vez sem esperar um quadro e segue com a aba escondida. */
+function canalDeMensagem() {
+  if (typeof MessageChannel !== "function") return null;
+  const canal = new MessageChannel();
+  const fila = [];
+  canal.port1.onmessage = () => fila.shift()?.();
+  return { enviar: (pronto) => (fila.push(pronto), canal.port2.postMessage(null)) };
+}
+
 /**
- * `grupos` é o Map id -> Group de cada encaixe; `aoRemontar(id)` é chamado
+ * Função que devolve a vez à página entre os modelos (mundo 2a.3, revisão do
+ * PR #45): só depois de 8 ms de trabalho seguido (antes disso devolve
+ * undefined e a fila segue); com o `scheduler.yield` quando há, senão por um
+ * canal de mensagem (Safari), sem esperar quadro e sem parar com a aba
+ * escondida; fora do navegador, setTimeout 0.
+ */
+export function criarCedente({
+  agora = () => performance.now(),
+  yieldNativo = globalThis.scheduler?.yield ? () => globalThis.scheduler.yield() : null,
+  canal = canalDeMensagem,
+} = {}) {
+  let desde = agora();
+  let via = null;
+  return function ceder() {
+    if (agora() - desde < TRABALHO_ANTES_DE_CEDER) return undefined;
+    const depois = () => {
+      desde = agora();
+    };
+    if (yieldNativo) return yieldNativo().then(depois);
+    via ??= canal?.() ?? { enviar: (pronto) => setTimeout(pronto, 0) };
+    return new Promise((pronto) => via.enviar(pronto)).then(depois);
+  };
+}
+
+/**
+ * `grupos` é o Map id -> Group de cada encaixe; `aoRemontar(id, { daFila })` é chamado
  * depois de cada remontagem que valeu (a cena refaz materiais, destaque e telhado).
  */
 export function criarMontagem({ encaixes, grupos, aoRemontar = () => {} }) {
@@ -31,7 +69,7 @@ export function criarMontagem({ encaixes, grupos, aoRemontar = () => {} }) {
     else emVoo.delete(id);
   };
 
-  async function remontar(id, nivel) {
+  async function remontar(id, nivel, daFila = false) {
     if (destruida) return;
     const encaixe = porId.get(id);
     const grupo = grupos.get(id);
@@ -55,7 +93,7 @@ export function criarMontagem({ encaixes, grupos, aoRemontar = () => {} }) {
       grupo.add(criarForma(encaixe, nivel, niveis));
       grupo.userData.nivel = nivel;
     }
-    aoRemontar(id);
+    aoRemontar(id, { daFila });
   }
 
   /** Aplica os níveis ({ alvo: nível }): remonta os encaixes que mudaram. Devolve a promessa das remontagens. */
@@ -83,8 +121,9 @@ export function criarMontagem({ encaixes, grupos, aoRemontar = () => {} }) {
   async function usarModelos(montador) {
     if (destruida) return;
     modelos = montador;
-    await montarAosPoucos(ordemDeCarga(encaixes), (encaixe) => (emVoo.has(encaixe.id) ? null : remontar(encaixe.id, nivelDe(encaixe))), {
+    await montarAosPoucos(ordemDeCarga(encaixes), (encaixe) => (emVoo.has(encaixe.id) ? null : remontar(encaixe.id, nivelDe(encaixe), true)), {
       parar: () => destruida,
+      ceder: criarCedente(),
     });
   }
 

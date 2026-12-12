@@ -98,3 +98,19 @@ describe("montar aos poucos", () => {
     aviso.mockRestore();
   }, 30_000);
 });
+
+describe("ceder a vez à página entre os modelos (mundo 2a.3, critério 4)", () => {
+  it("espera ceder() antes de cada tarefa, na ordem, e para quando parar() fica verdadeiro", async () => {
+    const passos = [];
+    let cedidas = 0;
+    const ceder = async () => {
+      cedidas += 1;
+      passos.push(`ceder${cedidas}`);
+    };
+    await montarAosPoucos([1, 2, 3], async (n) => passos.push(`tarefa${n}`), { limite: 1, ceder });
+    expect(passos).toEqual(["ceder1", "tarefa1", "ceder2", "tarefa2", "ceder3", "tarefa3"]);
+    let feitas = 0;
+    await montarAosPoucos([1, 2, 3], async () => (feitas += 1), { limite: 1, ceder, parar: () => feitas >= 2 });
+    expect(feitas).toBe(2);
+  });
+});

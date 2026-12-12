@@ -4,14 +4,14 @@ A tela do jogo: o mundo em 2.5D (casa, pátio, rua e vizinhança), a câmera, o 
 
 ## Pendente da etapa 2a
 
-A 2a foi dividida ([plano da 2a.1](../../docs/frentes/planos/concluidos/2026-12-11_etapa-2a1_partida-e-rancho.md)). A 2a.1 entregou a partida do núcleo por trás da tela, a tela inicial, o rancho, a barra com quatro indicadores e a meta como régua, o cofrinho, "Melhorar este" e "Melhorar o conjunto" com os preços de `bens.json`, o resumo da semana, o balanço com "Começar o mês N", o save v2 e o "!" fora da barra. A 2a.2 ([plano](../../docs/frentes/planos/concluidos/2026-12-11_etapa-2a2_camera-grama-e-pacote.md)) trouxe o botão "Ver a rua" e "Ver a casa" com o atalho V e o corte com movimento reduzido, a tarefa provisória "Cortar a grama" no balão da grama e o pacote sem a cena inteira. Fica para a 2a.3 o que o [guia de interface](../../docs/frentes/mundo-e-interface-guia.md) descreve e o código ainda não faz:
+A 2a foi dividida ([plano da 2a.1](../../docs/frentes/planos/concluidos/2026-12-11_etapa-2a1_partida-e-rancho.md)). A 2a.1 entregou a partida do núcleo por trás da tela, a tela inicial, o rancho, a barra com quatro indicadores e a meta como régua, o cofrinho, "Melhorar este" e "Melhorar o conjunto" com os preços de `bens.json`, o resumo da semana, o balanço com "Começar o mês N", o save v2 e o "!" fora da barra. A 2a.2 ([plano](../../docs/frentes/planos/concluidos/2026-12-11_etapa-2a2_camera-grama-e-pacote.md)) trouxe o botão "Ver a rua" e "Ver a casa" com o atalho V e o corte com movimento reduzido, a tarefa provisória "Cortar a grama" no balão da grama e o pacote sem a cena inteira. A 2a.3 ([plano](../../docs/frentes/planos/2026-12-12_etapa-2a3_micro-ondas-cerca-e-placa.md)) trouxe a compra do micro-ondas no balão do fogão, a cerca vendida só a frente ou toda, o texto da placa À venda com a entrada e o que falta, e a carga dos modelos que não trava a página. Fica para a 2a.4 o que o [guia de interface](../../docs/frentes/mundo-e-interface-guia.md) descreve e o código ainda não faz:
 
 - **Câmera:** o botão de zoom (hoje o zoom é só pinça, roda e `+`/`-`), o toque duplo no chão vazio que aproxima e o marcador da plaquinha "À venda" quando a câmera está longe.
 - **Resumo da semana:** a cena da geladeira e do armário e os rótulos embaixo de cada objeto (decisão 004, seção E).
-- **Plaquinha "À venda":** abre a compra com o que falta (com o núcleo 7).
+- **Plaquinha "À venda":** o balão já diz a entrada e o que falta; a compra vem com o núcleo 7.
 - **Tela do conjunto:** até quatro linhas de peças (decisão 004).
 - **Reserva num objeto da casa.**
-- **Interior n1 aprovado e o micro-ondas**, que esperam a decisão sobre a parede translúcida ([Modelos 3D](../../docs/frentes/modelos-3d.md)).
+- **Micro-ondas, TV, cozinha e banheiro tocáveis** (o micro-ondas já se compra pelo balão do fogão).
 - **Etapa 2b:** os eventos em balões (o urgente de exemplo não aparece mais ao avançar; o diálogo continua no código), o balão de oportunidade que expira no fim da semana, o botão de opção de evento em duas linhas com os ícones de necessidade e o "Ver detalhes", e o marcador sobre o telhado para objeto de dentro.
 
 ## Arquivos

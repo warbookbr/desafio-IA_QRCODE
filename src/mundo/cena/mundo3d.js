@@ -26,6 +26,12 @@ const ALCANCE_ATRAS_DA_CASCA = 0.6;
 
 // A luz vem de cima e da esquerda de quem olha a tela (-x, +z), como nas pranchas.
 const DIRECAO_DO_SOL = direcaoDoSol(22);
+/**
+ * Enquanto os GLB entram, as peças novas aparecem juntas num quadro a cada
+ * INTERVALO_DA_CARGA ms, e não um quadro por peça: numa máquina lenta, cada
+ * quadro custa caro, e o toque do jogador passa na frente (mundo 2a.3).
+ */
+const INTERVALO_DA_CARGA = 500;
 
 function emTodasAsMalhas(objeto, fazer) {
   objeto.traverse((filho) => {
@@ -90,6 +96,9 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   let tela = { largura: 1, altura: 1 };
   let camera = null;
   let sujo = true;
+  // Peças novas da carga esperando um quadro, e quando foi o último quadro desenhado.
+  let sujoDaCarga = false;
+  let ultimoDesenho = 0;
   let opacidadeTelhado = 1;
   let interiorPedido = false;
   let destacados = [];
@@ -244,12 +253,15 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   const montagem = criarMontagem({
     encaixes: ENCAIXES,
     grupos,
-    aoRemontar(id) {
+    aoRemontar(id, { daFila } = {}) {
       if (destruido) return;
       if (SOMEM_COM_O_TELHADO.has(id)) materiaisProprios(id);
       if (foco) destacar(foco, focoAlvo);
       aplicarTelhado();
-      sujo = true;
+      // A fila de carga não pede quadro na hora: junta as peças num quadro a cada INTERVALO_DA_CARGA
+      // (mundo 2a.3); a troca de nível (uma compra) aparece no quadro seguinte.
+      if (daFila) sujoDaCarga = true;
+      else sujo = true;
     },
   });
 
@@ -297,11 +309,14 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
     }
     if (pulsar(agora)) sujo = true;
     if (opacidadeTelhado > 0 && opacidadeTelhado < 1) quadrosDeTransicao += 1;
+    if (sujoDaCarga && agora - ultimoDesenho >= INTERVALO_DA_CARGA) sujo = true;
     if (sujo || mudouVista) {
       aplicarCamera();
       renderizador.render(cena, camera3d);
       quadrosDesenhados += 1;
+      ultimoDesenho = agora;
       sujo = false;
+      sujoDaCarga = false;
       mudouVista = true;
     }
     if (mudouVista) aoMudarVista();

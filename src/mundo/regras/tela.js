@@ -9,12 +9,13 @@ import { NIVEIS } from "./encaixes.js";
 import { BALOES, LEMBRETES, MELHORIAS, URGENTE } from "./exemplos.js";
 import { ALVOS_COM_NIVEL, objetoPorId } from "./objetos.js";
 import { nomeDoNivel } from "./precos.js";
-import { ROTEIRO_DO_ANO_1 } from "./roteiro.js";
+import { ENTRADA_DO_TERRENO_CENTAVOS, MICRO_ONDAS, ROTEIRO_DO_ANO_1 } from "./roteiro.js";
 
 export const ROTEIRO = ROTEIRO_DO_ANO_1;
 const NIVEL_MAXIMO = NIVEIS.at(-1);
 export const SEMANAS_POR_MES = 4;
-const NIVEIS_INICIAIS = Object.freeze(Object.fromEntries(ALVOS_COM_NIVEL.map((alvo) => [alvo, 1])));
+// O micro-ondas começa fora da casa (nível 0): só aparece depois de comprado.
+const NIVEIS_INICIAIS = Object.freeze({ ...Object.fromEntries(ALVOS_COM_NIVEL.map((alvo) => [alvo, 1])), [MICRO_ONDAS.alvo]: 0 });
 
 function congelar(estado) {
   return Object.freeze({
@@ -31,18 +32,33 @@ const mudar = (estado, mudancas) => {
   return congelar({ ...novo, cartao: Boolean(novo.balanco && !novo.resumo) });
 };
 
+/**
+ * Meta cumprida por compra (revisão do PR #45, achado 2): a meta com
+ * `cumpridaCom: { prefixo, nivel }` (a cerca da frente) fica cumprida quando
+ * todas as peças com o prefixo chegam ao nível. As metas de juntar dinheiro, não.
+ */
+function metaCumprida(meta, niveis) {
+  if (!meta?.cumpridaCom) return false;
+  const { prefixo, nivel } = meta.cumpridaCom;
+  const pecas = Object.keys(niveis).filter((a) => a.startsWith(prefixo));
+  return pecas.length > 0 && pecas.every((a) => niveis[a] >= nivel);
+}
+
 /** O que a tela mostra da partida: medidores, mês, semana, níveis, meta e etapa. */
 function daPartida(partida) {
   if (!partida) {
-    return { mes: 1, semana: 1, medidores: { dinheiro: 0, reserva: 0, saude: 0, energia: 0, bemEstar: 0 }, niveis: NIVEIS_INICIAIS, meta: null, etapa: null, balanco: false };
+    return { mes: 1, semana: 1, medidores: { dinheiro: 0, reserva: 0, saude: 0, energia: 0, bemEstar: 0 }, niveis: NIVEIS_INICIAIS, meta: null, metaCumprida: false, etapa: null, balanco: false };
   }
   const { mes } = partida;
+  const niveis = { ...NIVEIS_INICIAIS, ...partida.casa };
+  const meta = partida.roteiroDoMes.meta;
   return {
     mes: mes.mes,
     semana: mes.semana,
     medidores: { dinheiro: mes.saldoCentavos, reserva: mes.reservaCentavos, saude: mes.saude, energia: mes.energia, bemEstar: mes.bemEstar },
-    niveis: { ...NIVEIS_INICIAIS, ...partida.casa },
-    meta: partida.roteiroDoMes.meta,
+    niveis,
+    meta,
+    metaCumprida: metaCumprida(meta, niveis),
     etapa: partida.etapa,
     balanco: partida.etapa === "balanco",
   };
@@ -219,21 +235,32 @@ export function ofertaDeMelhoria(estado, objetoId, alvo = null) {
   const nivel = estado.niveis[alvoEste];
   const preco = (n) => tabela.precos[n];
   // Num objeto "só conjunto" (as janelas), não há "Melhorar este".
-  const este = nivel < NIVEL_MAXIMO && !tabela.soConjunto ? { alvos: [alvoEste], nivel: nivel + 1, preco: preco(nivel + 1) } : null;
+  let este = nivel < NIVEL_MAXIMO && !tabela.soConjunto ? { alvos: [alvoEste], nivel: nivel + 1, preco: preco(nivel + 1) } : null;
   let conjunto = null;
   if (objeto.grupo) {
     const menor = Math.min(...objeto.alvos.map((a) => estado.niveis[a]));
     const alvos = objeto.alvos.filter((a) => estado.niveis[a] === menor);
     if (menor < NIVEL_MAXIMO && (alvos.length >= 2 || tabela.soConjunto)) conjunto = { alvos, nivel: menor + 1, preco: alvos.length * preco(menor + 1) };
   }
+  // Num objeto com trecho (a frente da cerca), o trecho entra no lugar de "Melhorar este" (decisão 004, seção H).
+  let trecho = null;
+  if (objeto.trecho) {
+    este = null;
+    const doTrecho = objeto.alvos.filter((a) => a.startsWith(objeto.trecho.prefixo));
+    const menor = Math.min(...doTrecho.map((a) => estado.niveis[a]));
+    if (menor < NIVEL_MAXIMO) trecho = { nome: objeto.trecho.nome, alvos: doTrecho.filter((a) => estado.niveis[a] === menor), nivel: menor + 1 };
+    if (trecho) trecho.preco = trecho.alvos.length * preco(trecho.nivel);
+  }
   const comFalta = (opcao) => opcao && Object.freeze({ ...opcao, alvos: Object.freeze(opcao.alvos), falta: Math.max(0, opcao.preco - disponivel(estado)) });
   const nomes = [1, 2, 3].map((n) => nomeDoNivel(objetoId, n));
+  const primeira = este ?? trecho ?? conjunto;
   return Object.freeze({
     nivel,
     nomeNivel: nomes[nivel - 1],
     texto: melhoria.textos[nivel - 1],
-    proximoNome: este ? nomes[nivel] : conjunto ? nomes[conjunto.nivel - 1] : null,
+    proximoNome: primeira ? nomes[primeira.nivel - 1] : null,
     este: comFalta(este),
+    trecho: comFalta(trecho),
     conjunto: comFalta(conjunto),
     nomes: Object.freeze(nomes),
   });
@@ -242,7 +269,39 @@ export function ofertaDeMelhoria(estado, objetoId, alvo = null) {
 function aplicarMelhoria(estado, objetoId, opcao) {
   if (!opcao || opcao.falta > 0 || pausado(estado)) return estado;
   const depois = jogarAcao(estado, { tipo: "melhorar", objeto: objetoId, alvos: [...opcao.alvos], nivel: opcao.nivel });
-  return depois.erro ? depois : mudar(depois, { aviso: `${objetoPorId(objetoId).nome}: nível ${opcao.nivel}.` });
+  const parte = opcao.nome ? ` ${opcao.nome} no` : "";
+  return depois.erro ? depois : mudar(depois, { aviso: `${objetoPorId(objetoId).nome}:${parte} nível ${opcao.nivel}.` });
+}
+
+/** Melhora o trecho do objeto (a frente da cerca): os módulos dele no menor nível vão ao seguinte. */
+export function melhorarTrecho(estado, objetoId) {
+  return aplicarMelhoria(estado, objetoId, ofertaDeMelhoria(estado, objetoId)?.trecho);
+}
+
+/** A compra do micro-ondas no balão do fogão (mundo 2a.3): `{ preco, falta }`, ou null se a casa já tem. */
+export function ofertaDoMicroOndas(estado) {
+  const tabela = ROTEIRO.melhorias[MICRO_ONDAS.objeto];
+  if ((estado.niveis[MICRO_ONDAS.alvo] ?? 0) >= tabela.nivelMaximo) return null;
+  const preco = tabela.precos[1];
+  return Object.freeze({ preco, falta: Math.max(0, preco - disponivel(estado)) });
+}
+
+/** Compra o micro-ondas (nível 0 para 1) pela partida. */
+export function comprarMicroOndas(estado) {
+  if (!ofertaDoMicroOndas(estado) || pausado(estado)) return estado;
+  const depois = jogarAcao(estado, { tipo: "melhorar", objeto: MICRO_ONDAS.objeto, alvos: [MICRO_ONDAS.alvo], nivel: 1 });
+  // O balão fecha para o micro-ondas novo aparecer na bancada.
+  return depois.erro ? depois : mudar(depois, { balao: null, aviso: "Micro-ondas comprado: já está na bancada da cozinha." });
+}
+
+
+/** Texto da placa À venda (mundo 2a.3): a entrada do terreno e o que falta, com o dinheiro e o cofrinho. */
+export function textoDaPlaca(estado, terreno = 1) {
+  const onde = terreno === 2 ? "nos fundos" : "ao lado";
+  const falta = ENTRADA_DO_TERRENO_CENTAVOS - disponivel(estado);
+  const conta = falta > 0 ? `Faltam ${dinheiro(falta)}, contando o dinheiro e o cofrinho.` : "O dinheiro e o cofrinho já cobrem a entrada.";
+  // A compra do terreno ainda não existe: a placa diz isso nos dois casos (revisão do PR #45, achado 10).
+  return `O terreno ${onde} está à venda. A entrada é de ${dinheiro(ENTRADA_DO_TERRENO_CENTAVOS)}. ${conta} A compra do terreno chega numa próxima versão do jogo.`;
 }
 
 export function melhorarEste(estado, objetoId, alvo = null) {

@@ -244,6 +244,26 @@ describe("cofrinho e melhoria (critério 5)", () => {
     expect(recusada(depoisDoRancho(), acao)).toMatch(motivo);
   });
 
+  it("compra do nível 0 para o 1 (o micro-ondas): o objeto começa fora da casa e só tem o nível 1 (mundo 2a.3)", () => {
+    const micro = (nivel) => ({ tipo: "melhorar", objeto: "micro-ondas", alvos: ["movel-micro-ondas"], nivel });
+    const p = jogarTudo(depoisDoRancho(), [micro(1), { tipo: "avancar" }]);
+    expect(p.casa).toEqual({ "movel-micro-ondas": 1 });
+    expect(p.mes.saldoCentavos).toBe(saldo - 30000);
+    expect(p.resumo.linhas.filter((l) => l.causa === "Micro-ondas")).toEqual([{ indicador: "dinheiro", causa: "Micro-ondas", variacao: -30000 }]);
+    expect(recusada(p, micro(2))).toMatch(/de 1 a 1/);
+    expect(recusada(p, micro(1))).toMatch(/nível 0/);
+    expect(recusada(depoisDoRancho(), micro(2))).toMatch(/de 1 a 1/);
+    // Nos objetos que começam no nível 1, o nível 1 continua recusado.
+    expect(recusada(depoisDoRancho(), sofa(1))).toMatch(/de 2 a 3/);
+  });
+
+  it("recusa um roteiro com o preço de um nível que falta, também no nível 1 de quem começa no 0", () => {
+    const semPreco = { ...ROTEIRO_DE_TESTE, melhorias: { ...ROTEIRO_DE_TESTE.melhorias, "micro-ondas": { novo: "Micro-ondas", alvos: ["movel-micro-ondas"], nivelInicial: 0, nivelMaximo: 1, precos: {} } } };
+    const r = criarPartida({ semente: 7 }, semPreco);
+    expect(r.ok).toBe(false);
+    expect(r.erros.join(" ")).toMatch(/micro-ondas\.precos\[1\]/);
+  });
+
   it("recusa preço maior que o dinheiro mais o cofrinho e nível que não sobe", () => {
     const p = depoisDoRancho();
     const caro = jogarTudo(p, [sofa(2)]);
