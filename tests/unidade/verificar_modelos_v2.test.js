@@ -1,6 +1,6 @@
 // Modelos 3D 2, critérios 2 a 5: o gate de recebimento no guia v2. Paleta v2
-// pelo nome do material, transparência só na tela de sombreamento e no plástico de
-// estufa, orçamento por tipo de peça e a casa somada por nível, níveis com a
+// pelo nome do material, transparência só na tela de sombreamento, no plástico de
+// estufa e na parede translúcida das divisórias do banheiro, orçamento por tipo de peça e a casa somada por nível, níveis com a
 // mesma pegada e origem (a horta cresce de propósito), o total de 1,5 MB e o
 // que a cena n1 baixa. GLB mínimos, gerados aqui.
 import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -80,6 +80,53 @@ describe("transparência só na tela de sombreamento da horta n2 e no plástico 
   ])("aceita na horta n%i o material %s em BLEND, dos dois lados, com o alfa da paleta (%s) e a cor da entrada dele", (nivel, nome, alfa) => {
     manifesto([horta(nivel, nome, alfa)]);
     expect(conferir()).toBe("");
+  });
+
+  // Decisão da usuária em 2026-12-12: a parede translúcida do banheiro, só nas três casas do jogador.
+  // As divisórias do banheiro: a malha leva o nome de uma das permitidas no orçamento.
+  const divisoria = (ajustar = blend) => (json) => {
+    ajustar(json);
+    json.meshes[0].name = "divisoriaLeste";
+  };
+  const casa = (nivel, alfa, ajustarJson = blend, material = "parede-translucida") =>
+    peca(`jogo-casa-jogador-n${nivel}`, { nomeMaterial: material, cor: linear(material === "parede-interna" ? "creme" : material, alfa), ajustarJson: divisoria(ajustarJson) });
+
+  it.each([1, 2, 3])("aceita a parede translúcida na casa do jogador n%i em BLEND, dos dois lados e com alfa 0,3", (nivel) => {
+    manifesto([casa(nivel, 0.3)]);
+    expect(conferir()).toBe("");
+  });
+
+  it("reprova a parede translúcida fora das casas do jogador, opaca ou com outro alfa", () => {
+    manifesto([peca("jogo-janela-n1", { nomeMaterial: "parede-translucida", cor: linear("parede-translucida", 0.3), ajustarJson: blend })]);
+    expect(conferir()).toMatch(/janela-n1\.glb: material "parede-translucida" é translúcido e só entra em jogo-casa-jogador-n1, jogo-casa-jogador-n2 e jogo-casa-jogador-n3/);
+    manifesto([peca("jogo-vizinha-simples", { nomeMaterial: "parede-translucida", cor: linear("parede-translucida", 0.3), ajustarJson: blend })]);
+    expect(conferir()).toMatch(/vizinha-simples\.glb: material "parede-translucida" é translúcido e só entra em/);
+    manifesto([casa(1, 1, (json) => (json.materials[0].doubleSided = true))]);
+    expect(conferir()).toMatch(/casa-jogador-n1\.glb: material "parede-translucida" é opaco; ele é sempre BLEND/);
+    manifesto([casa(2, 0.6)]);
+    expect(conferir()).toMatch(/casa-jogador-n2\.glb: material "parede-translucida" tem alfa 0\.6; a paleta pede 0\.3/);
+  });
+
+  it.each(["jogo-casa-jogador-fachada-n1", "jogo-casa-jogador-telhado-n1"])("reprova a parede translúcida em %s, que não é o corpo da casa", (nome) => {
+    manifesto([peca(nome, { nomeMaterial: "parede-translucida", cor: linear("parede-translucida", 0.3), ajustarJson: divisoria() })]);
+    expect(conferir()).toMatch(/material "parede-translucida" é translúcido e só entra em jogo-casa-jogador-n1, jogo-casa-jogador-n2 e jogo-casa-jogador-n3/);
+  });
+
+  it("reprova a parede translúcida numa malha da casa que não é divisória do banheiro", () => {
+    manifesto([peca("jogo-casa-jogador-n1", { nomeMaterial: "parede-translucida", cor: linear("parede-translucida", 0.3), ajustarJson: blend })]);
+    expect(conferir()).toMatch(/casa-jogador-n1\.glb: material "parede-translucida" está na malha "corpo"; ele só entra nas malhas divisoriaLeste, divisoriaSulA e divisoriaSulB/);
+  });
+
+  it.each(["creme", "parede-interna", "plastico-estufa"])("reprova %s translúcido na casa do jogador (a exceção é só a parede translúcida)", (material) => {
+    manifesto([casa(1, 0.3, blend, material)]);
+    expect(conferir()).toMatch(new RegExp(`casa-jogador-n1\\.glb: material "${material}" (tem alphaMode BLEND|é translúcido e só entra em jogo-horta-n3)`));
+  });
+
+  it("reprova a parede translúcida de um lado só e em MASK", () => {
+    manifesto([casa(1, 0.3, (json) => (json.materials[0].alphaMode = "BLEND"))]);
+    expect(conferir()).toMatch(/casa-jogador-n1\.glb: material "parede-translucida" não é dos dois lados \(doubleSided\)/);
+    manifesto([casa(1, 0.3, (json) => Object.assign(json.materials[0], { alphaMode: "MASK", doubleSided: true }))]);
+    expect(conferir()).toMatch(/casa-jogador-n1\.glb: material "parede-translucida" tem alphaMode MASK/);
   });
 
   // Revisão do PR #24, achado 4: a exceção vale só nas duas peças, com o alfa da paleta e dos dois lados.

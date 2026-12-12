@@ -4,8 +4,11 @@
 // tem um pedido em voo (uma troca de nível durante a carga vale, e o arquivo
 // do nível antigo nem é pedido). A troca de nível esquece as falhas de carga
 // (o arquivo é tentado de novo); `destruir` cancela a fila e descarta o cache.
+// O encaixe que só aparece comprado (o micro-ondas) fica escondido e só é
+// montado, e o GLB dele baixado, quando o nível dele chega a 1.
 // Sem renderizador: os testes rodam no Node com os grupos de verdade.
 import { montarAosPoucos, ordemDeCarga } from "../regras/carga.js";
+import { estaPresente } from "../regras/encaixes.js";
 import { descartar } from "./descarte.js";
 import { criarForma } from "./formas.js";
 
@@ -32,6 +35,8 @@ export function criarMontagem({ encaixes, grupos, aoRemontar = () => {} }) {
     if (destruida) return;
     const encaixe = porId.get(id);
     const grupo = grupos.get(id);
+    // O que só aparece depois de comprado (o micro-ondas) não é montado nem baixado antes disso.
+    if (!estaPresente(encaixe, niveis)) return;
     if (modelos) {
       abrir(id);
       let fonte;
@@ -57,6 +62,8 @@ export function criarMontagem({ encaixes, grupos, aoRemontar = () => {} }) {
   function definirNiveis(novos) {
     const antes = niveis;
     niveis = { ...novos };
+    // O que só aparece depois de comprado (o micro-ondas) mostra ou esconde pelo nível.
+    for (const encaixe of encaixes) if (encaixe.soComprado) grupos.get(encaixe.id).visible = estaPresente(encaixe, niveis);
     const mudaram = Object.entries(novos).filter(
       ([alvo, nivel]) => antes[alvo] !== nivel && grupos.has(alvo) && (grupos.get(alvo).userData.nivel !== nivel || modelos),
     );

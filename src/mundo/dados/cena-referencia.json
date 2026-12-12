@@ -4803,7 +4803,7 @@
       "peca": "janela-n2.glb",
       "pos": [
        -3.8,
-       1,
+       1.33,
        -5.025
       ],
       "tamanho": [
@@ -4861,14 +4861,14 @@
       ]
      },
      {
-      "rotY": 0,
+      "rotY": 90,
       "grupo": "casa",
       "id": "movel-mesa-n3",
       "peca": "mesa-n2.glb",
       "pos": [
-       -4.48,
+       -4.7,
        0.1,
-       -0.526
+       -3
       ],
       "tamanho": [
        1.44,
@@ -4882,9 +4882,9 @@
       "id": "movel-fogao-n3",
       "peca": "fogao-n2.glb",
       "pos": [
-       -1.66,
+       -2.7,
        0.1,
-       -4.52
+       -4.505
       ],
       "tamanho": [
        0.72,
@@ -4898,9 +4898,9 @@
       "id": "movel-geladeira-n3",
       "peca": "geladeira-n2.glb",
       "pos": [
-       -2.51,
+       -4.99,
        0.1,
-       -4.46
+       -4.44
       ],
       "tamanho": [
        0.9,
@@ -4914,9 +4914,9 @@
       "id": "movel-tv-n3",
       "peca": "tv-n2.glb",
       "pos": [
-       -5.283,
+       -3.4,
        0.1,
-       -2.7
+       -1.9
       ],
       "tamanho": [
        1.44,
@@ -4925,14 +4925,14 @@
       ]
      },
      {
-      "rotY": 270,
+      "rotY": 0,
       "grupo": "casa",
       "id": "movel-cozinha-n3",
       "peca": "cozinha-n2.glb",
       "pos": [
-       -1.64,
+       -3.8,
        0.1,
-       -2.3
+       -4.49
       ],
       "tamanho": [
        1.44,
@@ -4962,14 +4962,30 @@
       "id": "movel-sofa-n3",
       "peca": "sofa-n2.glb",
       "pos": [
-       -3.56,
+       -1.79,
        0.1,
-       -2.7
+       -1.9
       ],
       "tamanho": [
        2.4,
        0.984,
        1.08
+      ]
+     },
+     {
+      "rotY": 0,
+      "grupo": "casa",
+      "id": "movel-micro-ondas",
+      "peca": "micro-ondas.glb",
+      "pos": [
+       -3.4,
+       1.12,
+       -4.61
+      ],
+      "tamanho": [
+       0.504,
+       0.3,
+       0.366
       ]
      },
      {
@@ -5012,7 +5028,7 @@
       "id": "caminho",
       "peca": "caminho-n1.glb",
       "pos": [
-       -1.62,
+       -1.618,
        0,
        4.191
       ],
@@ -8912,7 +8928,7 @@
       "peca": "janela-n2.glb",
       "pos": [
        -3.8,
-       1,
+       1.33,
        -5.025
       ],
       "tamanho": [
@@ -8970,14 +8986,14 @@
       ]
      },
      {
-      "rotY": 0,
+      "rotY": 90,
       "grupo": "casa",
       "id": "movel-mesa-n3",
       "peca": "mesa-n2.glb",
       "pos": [
-       -4.48,
+       -4.7,
        0.1,
-       -0.526
+       -3
       ],
       "tamanho": [
        1.44,
@@ -8991,9 +9007,9 @@
       "id": "movel-fogao-n3",
       "peca": "fogao-n2.glb",
       "pos": [
-       -1.66,
+       -2.7,
        0.1,
-       -4.52
+       -4.505
       ],
       "tamanho": [
        0.72,
@@ -9007,9 +9023,9 @@
       "id": "movel-geladeira-n3",
       "peca": "geladeira-n2.glb",
       "pos": [
-       -2.51,
+       -4.99,
        0.1,
-       -4.46
+       -4.44
       ],
       "tamanho": [
        0.9,
@@ -9023,9 +9039,9 @@
       "id": "movel-tv-n3",
       "peca": "tv-n2.glb",
       "pos": [
-       -5.283,
+       -3.4,
        0.1,
-       -2.7
+       -1.9
       ],
       "tamanho": [
        1.44,
@@ -9034,14 +9050,14 @@
       ]
      },
      {
-      "rotY": 270,
+      "rotY": 0,
       "grupo": "casa",
       "id": "movel-cozinha-n3",
       "peca": "cozinha-n2.glb",
       "pos": [
-       -1.64,
+       -3.8,
        0.1,
-       -2.3
+       -4.49
       ],
       "tamanho": [
        1.44,
@@ -9071,9 +9087,9 @@
       "id": "movel-sofa-n3",
       "peca": "sofa-n2.glb",
       "pos": [
-       -3.56,
+       -1.79,
        0.1,
-       -2.7
+       -1.9
       ],
       "tamanho": [
        2.4,
@@ -11754,7 +11770,7 @@
    "peca": "janela-n1.glb",
    "pos": [
     -3.8,
-    1,
+    1.33,
     -5.025
    ],
    "tamanho": [
@@ -11812,14 +11828,14 @@
    ]
   },
   {
-   "rotY": 0,
+   "rotY": 90,
    "grupo": "casa",
    "id": "movel-mesa",
    "peca": "mesa-n1.glb",
    "pos": [
-    -4.48,
+    -4.7,
     0.1,
-    -0.526
+    -3
    ],
    "tamanho": [
     1.31,
@@ -11833,9 +11849,9 @@
    "id": "movel-fogao",
    "peca": "fogao-n1.glb",
    "pos": [
-    -1.66,
+    -2.7,
     0.1,
-    -4.52
+    -4.505
    ],
    "tamanho": [
     0.72,
@@ -11849,9 +11865,9 @@
    "id": "movel-geladeira",
    "peca": "geladeira-n1.glb",
    "pos": [
-    -2.51,
+    -4.99,
     0.1,
-    -4.46
+    -4.44
    ],
    "tamanho": [
     0.9,
@@ -11865,9 +11881,9 @@
    "id": "movel-tv",
    "peca": "tv-n1.glb",
    "pos": [
-    -5.283,
+    -3.4,
     0.1,
-    -2.7
+    -1.9
    ],
    "tamanho": [
     1.44,
@@ -11876,14 +11892,14 @@
    ]
   },
   {
-   "rotY": 270,
+   "rotY": 0,
    "grupo": "casa",
    "id": "movel-cozinha",
    "peca": "cozinha-n1.glb",
    "pos": [
-    -1.64,
+    -3.8,
     0.1,
-    -2.3
+    -4.49
    ],
    "tamanho": [
     1.44,
@@ -11913,14 +11929,30 @@
    "id": "movel-sofa",
    "peca": "sofa-n1.glb",
    "pos": [
-    -3.56,
+    -1.79,
     0.1,
-    -2.7
+    -1.9
    ],
    "tamanho": [
     1.928,
     0.96,
     1.02
+   ]
+  },
+  {
+   "rotY": 0,
+   "grupo": "casa",
+   "id": "movel-micro-ondas",
+   "peca": "micro-ondas.glb",
+   "pos": [
+    -3.4,
+    1.12,
+    -4.61
+   ],
+   "tamanho": [
+    0.504,
+    0.3,
+    0.366
    ]
   },
   {
@@ -11963,7 +11995,7 @@
    "id": "caminho",
    "peca": "caminho-n1.glb",
    "pos": [
-    -1.62,
+    -1.618,
     0,
     4.191
    ],

@@ -148,3 +148,34 @@ describe("cache solto quando ninguém usa (achado 7)", () => {
     aviso.mockRestore();
   }, 30_000);
 });
+
+describe("micro-ondas só depois de comprado", () => {
+  it("começa escondido e aparece quando o movel-micro-ondas ganha o nível 1 (o bem comprado)", async () => {
+    const rede = redeSegurada();
+    const { grupos, montagem } = montar(rede);
+    const micro = grupos.get("movel-micro-ondas");
+    expect(micro.visible).toBe(false);
+    expect(grupos.get("movel-geladeira").visible).toBe(true);
+    await montagem.definirNiveis({ ...NIVEIS_INICIAIS, "movel-micro-ondas": 1 });
+    expect(micro.visible).toBe(true);
+    await montagem.definirNiveis({ ...NIVEIS_INICIAIS });
+    expect(micro.visible).toBe(false);
+  });
+});
+
+describe("micro-ondas baixado só depois de comprado", () => {
+  it("a carga inicial não pede micro-ondas.glb; o nível 1 pede e monta", async () => {
+    const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const rede = redeSegurada();
+    const { grupos, montagem, montador } = montar(rede);
+    rede.liberar();
+    await montagem.usarModelos(montador);
+    expect(rede.pedidos).not.toContain("micro-ondas.glb");
+    await montagem.definirNiveis({ ...NIVEIS_INICIAIS, "movel-micro-ondas": 0 });
+    expect(rede.pedidos).not.toContain("micro-ondas.glb");
+    await montagem.definirNiveis({ ...NIVEIS_INICIAIS, "movel-micro-ondas": 1 });
+    expect(rede.pedidos).toContain("micro-ondas.glb");
+    expect(grupos.get("movel-micro-ondas").userData).toMatchObject({ nivel: 1, fonte: "micro-ondas.glb" });
+    aviso.mockRestore();
+  }, 30_000);
+});

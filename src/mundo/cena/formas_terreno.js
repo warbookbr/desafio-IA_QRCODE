@@ -11,7 +11,7 @@ function sementeDe(texto) {
 }
 
 export function placaDeGrama([l, a, p]) {
-  return grupo([bloco("grama", [l - 0.02, a, p - 0.02], [0, 0, 0], 0.02), bloco("grama-clara", [l * 0.3, 0.01, p * 0.22], [l * 0.18, a, -p * 0.2], 0.01)]);
+  return grupo([bloco("grama", [l - 0.02, a, p - 0.02], [0, 0, 0], 0.02)]);
 }
 
 /** Tufo de grama alta: três a cinco folhas pontudas (cones achatados). */

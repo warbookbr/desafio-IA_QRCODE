@@ -16,8 +16,10 @@
 //    COLOR_0, vale a cor final de cada vértice. Sem o atributo NORMAL: o jogo
 //    calcula as normais na carga.
 // 4. Opaco e sem emissivo, menos os materiais transparentes do orçamento, cada
-//    um só na peça dele (a tela de sombreamento na horta n2, o plástico de
-//    estufa na n3): BLEND, dos dois lados e com o alfa da paleta.
+//    um só nas peças dele (a tela de sombreamento na horta n2, o plástico de
+//    estufa na n3 e a parede translúcida nas casas do jogador n1 a n3): BLEND,
+//    dos dois lados e com o alfa da paleta. A parede translúcida, além disso,
+//    só nas malhas de transparentes.malhas (as divisórias do banheiro).
 // 5. Sem extensão do glTF (nem dentro de um material, nó ou malha), sem imagem
 //    nem textura, sem buffer externo e sem marca nos nomes de nó, malha,
 //    material e cena (lista de src/conteudo/regras/marcas_barradas.js); na
@@ -109,17 +111,23 @@ function problemasDoNome(nome, linear, livres) {
   return [`${onde} tem a cor ${hex} (${qual}); a cor "${nome}" da paleta é ${corPorNome(nome)}`];
 }
 
-/** A peça de cada material transparente do orçamento ({ "tela-sombreamento": "jogo-horta-n2" }). */
-function pecaDosTransparentes(orcamento) {
-  const pecas = orcamento.transparentes?.pecas ?? {};
-  return new Map(Object.entries(pecas).flatMap(([peca, materiais]) => materiais.map((material) => [material, peca])));
+/** As peças de cada material transparente do orçamento ({ "tela-sombreamento": ["jogo-horta-n2"] }). */
+function pecasDosTransparentes(orcamento) {
+  const porMaterial = new Map();
+  for (const [peca, materiais] of Object.entries(orcamento.transparentes?.pecas ?? {})) {
+    for (const material of materiais) porMaterial.set(material, [...(porMaterial.get(material) ?? []), peca]);
+  }
+  return porMaterial;
 }
+
+/** "a", "a e b", "a, b e c". */
+const listaEmTexto = (itens) => (itens.length < 2 ? itens.join("") : `${itens.slice(0, -1).join(", ")} e ${itens.at(-1)}`);
 
 /** Problemas de transparência e emissivo de um material: só os transparentes do orçamento, na peça deles. */
 function problemasDoMaterial(material, indice, peca, orcamento) {
   const problemas = [];
   const nome = `material "${material.name ?? indice}"`;
-  const pecaDele = pecaDosTransparentes(orcamento).get(material.name);
+  const pecasDele = pecasDosTransparentes(orcamento).get(material.name);
   const modoTransparente = orcamento.transparentes?.alphaMode ?? "BLEND";
   const alfa = material.pbrMetallicRoughness?.baseColorFactor?.[3];
   const emissivo = material.emissiveFactor;
@@ -130,19 +138,19 @@ function problemasDoMaterial(material, indice, peca, orcamento) {
     if (!EXTENSOES_PERMITIDAS.has(extensao)) problemas.push(`${nome} usa a extensão ${extensao}, não permitida (o jogo carrega só glTF sem extensões)`);
   }
   const transparente = (material.alphaMode ?? "OPAQUE") !== "OPAQUE" || (typeof alfa === "number" && alfa < 1);
-  if (pecaDele && pecaDele !== peca) {
-    problemas.push(`${nome} é translúcido e só entra em ${pecaDele} (decisão 003 F)`);
+  if (pecasDele && !pecasDele.includes(peca)) {
+    problemas.push(`${nome} é translúcido e só entra em ${listaEmTexto(pecasDele)} (decisão 003 F e decisão da usuária em 2026-12-12)`);
     return problemas;
   }
-  if (!pecaDele) {
-    const lista = [...pecaDosTransparentes(orcamento)].map(([m, p]) => `${m} (${p})`).join(" e ");
+  if (!pecasDele) {
+    const lista = listaEmTexto([...pecasDosTransparentes(orcamento)].map(([m, p]) => `${m} (${listaEmTexto(p)})`));
     if (material.alphaMode !== undefined && material.alphaMode !== "OPAQUE") {
       problemas.push(`${nome} tem alphaMode ${material.alphaMode}; o estilo é opaco (OPAQUE), e só ${lista} são ${modoTransparente}`);
     }
     if (typeof alfa === "number" && alfa < 1) problemas.push(`${nome} tem alfa ${alfa}; o estilo é opaco (alfa 1), menos ${lista}`);
     return problemas;
   }
-  // A tela e o plástico são translúcidos sempre: BLEND, dos dois lados e com o alfa da paleta.
+  // A tela, o plástico e a parede do banheiro são translúcidos sempre: BLEND, dos dois lados e com o alfa da paleta.
   if (!transparente || (material.alphaMode ?? "OPAQUE") === "OPAQUE") {
     problemas.push(`${nome} é opaco; ele é sempre ${modoTransparente}, com o alfa da paleta`);
   } else if (material.alphaMode !== modoTransparente) {
@@ -151,7 +159,23 @@ function problemasDoMaterial(material, indice, peca, orcamento) {
   const esperado = opacidadePorNome(material.name);
   const lido = typeof alfa === "number" ? alfa : 1;
   if (esperado !== null && Math.abs(lido - esperado) > 0.01) problemas.push(`${nome} tem alfa ${lido}; a paleta pede ${esperado}`);
-  if (material.doubleSided !== true) problemas.push(`${nome} não é dos dois lados (doubleSided); a tela e o plástico se veem de dentro e de fora`);
+  if (material.doubleSided !== true) problemas.push(`${nome} não é dos dois lados (doubleSided); a tela, o plástico e a parede do banheiro se veem dos dois lados`);
+  return problemas;
+}
+
+/** Materiais transparentes presos a certas malhas (a parede translúcida só nas divisórias do banheiro). */
+function problemasDasMalhas(json, orcamento) {
+  const problemas = [];
+  const permitidas = orcamento.transparentes?.malhas ?? {};
+  for (const malha of json.meshes ?? []) {
+    for (const primitiva of malha.primitives ?? []) {
+      const nome = json.materials?.[primitiva.material]?.name;
+      const lista = permitidas[nome];
+      if (lista && !lista.includes(malha.name)) {
+        problemas.push(`material "${nome}" está na malha "${malha.name ?? "sem nome"}"; ele só entra nas malhas ${listaEmTexto(lista)}`);
+      }
+    }
+  }
   return problemas;
 }
 
@@ -193,6 +217,7 @@ function problemasDoConteudo(json, bin, orcamento, peca) {
     }
   }
   for (const [indice, material] of (json.materials ?? []).entries()) problemas.push(...problemasDoMaterial(material, indice, peca, orcamento));
+  problemas.push(...problemasDasMalhas(json, orcamento));
   const temTextura =
     (json.images?.length ?? 0) > 0 ||
     (json.textures?.length ?? 0) > 0 ||

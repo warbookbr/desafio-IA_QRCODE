@@ -18,6 +18,7 @@ export const NIVEIS = Object.freeze([1, 2, 3]);
 export const CAMERA_REFERENCIA = Object.freeze({ ...cena.camera });
 export const MATERIAIS_POR_NIVEL = Object.freeze({ ...interior.materiais_por_nivel });
 const SOMEM_COM_A_FACHADA = new Set(interior.somem_com_a_fachada ?? []);
+const SO_QUANDO_COMPRADO = new Set(interior.so_quando_comprado ?? []);
 
 const congelar = (lista) => Object.freeze([...lista]);
 
@@ -40,12 +41,19 @@ export function idEstavel(id) {
   return id.replace(/-n\d+$/, "");
 }
 
+// Peças da cena trocadas no jogo: a placa de grama com a mancha clara vira
+// estampa repetida a cada 2 m, então o gramado todo usa a placa lisa
+// (pedido da pessoa usuária em 2026-12-12). A placa lisa do Modelar também tem
+// a mancha, então nenhuma das duas está em public/modelos/: o gramado fica na
+// forma simples, de uma cor só.
+const PECAS_TROCADAS = Object.freeze({ "patio-placa.glb": "patio-placa-lisa.glb" });
+
 export function doArquivo(item) {
   const id = idEstavel(item.id);
   return Object.freeze({
     id,
     idDaCena: item.id,
-    peca: item.peca,
+    peca: PECAS_TROCADAS[item.peca] ?? item.peca,
     nivel: nivelDaPeca(item.peca),
     pos: congelar(item.pos),
     rotY: item.rotY ?? 0,
@@ -53,8 +61,15 @@ export function doArquivo(item) {
     grupo: item.grupo,
     origem: "referencia",
     someCom: SOMEM_COM_A_FACHADA.has(id) ? "fachada" : null,
+    soComprado: SO_QUANDO_COMPRADO.has(id),
   });
 }
+
+/**
+ * Se o encaixe aparece com estes níveis ({ alvo: nível }): o que só aparece
+ * depois de comprado (o micro-ondas) precisa de nível 1 ou mais; o resto, sempre.
+ */
+export const estaPresente = (encaixe, niveis = {}) => !encaixe.soComprado || (niveis[encaixe.id] ?? 0) >= 1;
 
 /** Placas de grama e tufos de grama alta. */
 export const ehGrama = (encaixe) => /^(grama-alta|patio-placa)/.test(encaixe.peca);

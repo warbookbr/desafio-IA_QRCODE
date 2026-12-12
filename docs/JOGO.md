@@ -98,7 +98,7 @@ A dificuldade define a frequência e a intensidade. O catálogo de eventos, com 
 - **Expansão da casa:** uma ala lateral de quarto e sala de estar, entre a casa e a garagem (para o lado, não para trás), liberada no terreno nível 2. Obra cara, boa para ensinar a juntar dinheiro.
 - **Cozinha, TV e sofá em 3 níveis:** a cozinha (pia e armário com gavetas), a TV e o sofá sobem de nível como os outros móveis.
 - **Banheiro como grupo:** vaso, pia, toalheiro, papel e lixeira sobem de nível juntos; o box entra no nível 2 (simples) e fica de vidro no nível 3.
-- **Horta do quintal em 3 níveis**, no terreno 3: nível 1 com canteiros (4 × 3 m), nível 2 com tela de sombreamento (5 × 3,5 m) e nível 3 em estufa (8 × 5 m). A tela de sombreamento e o plástico da estufa são as únicas peças transparentes do mundo.
+- **Horta do quintal em 3 níveis**, no terreno 3: nível 1 com canteiros (4 × 3 m), nível 2 com tela de sombreamento (5 × 3,5 m) e nível 3 em estufa (8 × 5 m). A tela de sombreamento, o plástico da estufa e as divisórias do banheiro da casa ([decisão 005](decisoes/005_2026-12-12_parede_translucida_do_banheiro.md)) são as únicas peças transparentes do mundo.
 - **Temperos na janela:** a horta em vasos do núcleo 4 vira o bem `temperos_na_janela`, que não depende do terreno.
 - **Desgaste:** cada eletrodoméstico e o carro têm vida útil; perto do fim surgem eventos de aviso. Consertar custa menos que trocar, até certo ponto.
 - **Carro:** ajuda em algumas tarefas, tem custo fixo e quebra. A família começa com ele na tranquila e na normal; na apertada, vai de ônibus.

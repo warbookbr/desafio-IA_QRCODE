@@ -61,7 +61,7 @@ describe("encaixes da cena de referência", () => {
       expect(encaixe.pos).toEqual(item.pos);
       expect(encaixe.rotY).toBe(item.rotY);
       expect(encaixe.tamanho).toEqual(item.tamanho);
-      expect(encaixe.peca).toBe(item.peca);
+      expect(encaixe.peca).toBe(item.peca === "patio-placa.glb" ? "patio-placa-lisa.glb" : item.peca);
       expect(encaixe.nivel).toBe(nivelDaPeca(item.peca));
     }
     expect(ENCAIXES).toHaveLength(referencia.itens.length - filtrados.size);
@@ -82,7 +82,7 @@ describe("encaixes da cena de referência", () => {
   });
 });
 
-describe("cena n1 do Modelar (rascunho/jogo 18aa62c)", () => {
+describe("cena n1 do Modelar (rascunho/jogo 63bcb6e)", () => {
   it("usa o terreno n1 de lotes.jogador (12 por 14 m) e a casa n1, com tudo do lote dentro dele", () => {
     expect(LOTES.jogador.n1.x).toEqual([-10, 2]);
     expect(LOTES.jogador.n1.z).toEqual([-6, 8]);
@@ -116,6 +116,16 @@ describe("cena n1 do Modelar (rascunho/jogo 18aa62c)", () => {
     expect(encaixePorId("janela-3").someCom).toBe("fachada");
   });
 
+  it("o interior aprovado no Modelar: a mesa girada 90 graus no piso livre e o micro-ondas sobre a bancada da cozinha", () => {
+    const casa = encaixePorId("casa");
+    const mesa = encaixePorId("movel-mesa");
+    expect(mesa.rotY).toBe(90);
+    expect(mesa.pos.map((v, i) => Number((v - casa.pos[i]).toFixed(2)))).toEqual([-0.2, 0.1, -0.6]);
+    const micro = encaixePorId("movel-micro-ondas");
+    expect(micro).toMatchObject({ peca: "micro-ondas.glb", rotY: 0, tamanho: [0.504, 0.3, 0.366] });
+    expect(micro.pos.map((v, i) => Number((v - casa.pos[i]).toFixed(2)))).toEqual([1.1, 1.12, -2.21]);
+  });
+
   it("o sofá é o de verdade (sofa-n1.glb, dois lugares, 1,93 por 1,02 m) e há TV, cozinha e banheiro, sem porta no banheiro", () => {
     expect(encaixePorId("movel-sofa")).toMatchObject({ peca: "sofa-n1.glb", rotY: 270, tamanho: [1.928, 0.96, 1.02] });
     expect(encaixePorId("porta-banheiro")).toBeUndefined();
@@ -135,6 +145,7 @@ describe("cena n1 do Modelar (rascunho/jogo 18aa62c)", () => {
     ["movel-sofa", "casa", "ancora-sofa"],
     ["movel-tv", "casa", "ancora-tv"],
     ["movel-banheiro", "casa", "ancora-banheiro"],
+    ["movel-micro-ondas", "casa", "ancora-micro-ondas"],
   ])("%s fica na âncora da %s (%s), na posição (2 cm) e no giro", (id, dono, ancora) => {
     const base = encaixePorId(dono);
     const achada = ancoras(base.peca).get(ancora);
@@ -312,5 +323,39 @@ describe("terrenos n2 e n3 e a ala de expansão (dados prontos, sem botão no jo
     const pecas = pecasDoPiorCaso();
     expect(new Set(pecas).size).toBe(pecas.length);
     expect(pecas).toEqual(expect.arrayContaining(["ala-n3.glb", "horta-n2.glb", "carro-n1.glb", "vizinha-chique-2.glb"]));
+  });
+});
+
+describe("gramado sem manchas claras (pedido da pessoa usuária)", () => {
+  it("todo o gramado usa a placa lisa, nos três terrenos, só na forma simples de uma cor, sem GLB", async () => {
+    const { encaixesDoTerreno } = await import("../regras/terrenos.js");
+    const { criarForma } = await import("../cena/formas.js");
+    for (const nivel of [1, 2, 3]) expect(encaixesDoTerreno(nivel).filter((e) => e.peca === "patio-placa.glb")).toEqual([]);
+    const placas = ENCAIXES.filter((e) => e.peca === "patio-placa-lisa.glb");
+    expect(placas.length).toBeGreaterThan(20);
+    const cores = new Set();
+    criarForma(placas[0]).traverse((o) => o.isMesh && [o.material].flat().forEach((m) => cores.add(m.name)));
+    expect([...cores]).toEqual(["grama"]);
+    // Rente (2 cm), para as pedras e os tufos do caminho ficarem à vista.
+    const { Box3 } = await import("three");
+    expect(new Box3().setFromObject(criarForma(placas[0])).max.y).toBeLessThanOrEqual(0.0201);
+    // As duas placas do Modelar têm a mancha clara (a parte "mancha"): o gramado fica na forma simples, sem GLB.
+    expect([...MODELOS_DO_JOGO].filter((a) => a.startsWith("patio-placa"))).toEqual([]);
+  });
+});
+
+describe("caminhos novos do Modelar (commit 94930b61)", () => {
+  it("o n3 é piso com borda, sem as balizas de LED e com 0,15 m de altura; o n1 e o n2, rentes (tufos até 0,17 m)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const manifesto = JSON.parse(readFileSync(new URL("../../../public/modelos/manifesto.json", import.meta.url)));
+    const caminhos = Object.fromEntries(manifesto.pecas.filter((p) => /^jogo-caminho-n\d$/.test(p.peca)).map((p) => [p.peca, p]));
+    expect(caminhos["jogo-caminho-n3"].partes).toEqual(["bordas", "friso", "juntas", "piso"]);
+    for (const p of Object.values(caminhos)) expect(p.partes.some((parte) => /luz|poste|baliza/.test(parte)), p.peca).toBe(false);
+    const { lerGlb } = await import("../../../tools/glb.mjs");
+    for (const nivel of [1, 2, 3]) {
+      const { json } = lerGlb(readFileSync(new URL(`../../../public/modelos/caminho-n${nivel}.glb`, import.meta.url)));
+      const topo = Math.max(...json.meshes.flatMap((m) => m.primitives.map((p) => json.accessors[p.attributes.POSITION].max[1])));
+      expect(topo, `caminho-n${nivel}`).toBeLessThanOrEqual(nivel === 3 ? 0.151 : 0.17);
+    }
   });
 });

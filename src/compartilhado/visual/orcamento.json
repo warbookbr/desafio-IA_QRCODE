@@ -52,6 +52,7 @@
     "jogo-vizinha-chique-": "vizinha-chique",
     "jogo-geladeira-": "movel",
     "jogo-fogao-": "movel",
+    "jogo-micro-ondas": "movel",
     "jogo-cama-": "movel",
     "jogo-mesa-": "movel",
     "jogo-sofa-": "movel",
@@ -91,14 +92,21 @@
       "arvore": { "origem": "livre", "motivo": "Guia v2: n1 é uma muda, n2 a árvore do jogo e n3 uma árvore grande; a copa cresce, o tronco fica na origem." },
       "sofa": { "niveisLivres": [1], "motivo": "Guia v2: o sofá n1 é exceção, de dois lugares (1,92 por 1,02 m); o n2 e o n3 têm 2,40 por 1,08 m e a mesma pegada." },
       "carro": { "origem": "livre", "motivo": "Cada nível é outro carro; a vaga cabe o maior. O guia não pede a mesma pegada para o carro." },
-      "caminho": { "origem": "livre", "motivo": "O guia pede o mesmo traçado do caminho (da porta ao portão), não a mesma largura das pedras: n1 3,11 × 7,26 m, n2 3,18 × 6,78, n3 3,62 × 6,78. A confirmar com o Modelar." }
+      "caminho": { "origem": "livre", "motivo": "O guia pede o mesmo traçado do caminho (da porta ao portão), não a mesma largura das pedras: n1 3,10 × 7,26 m, n2 3,20 × 6,78, n3 3,46 × 6,78 (caminhos refeitos no commit 94930b61 do Modelar, aprovados pela pessoa usuária)." }
     }
   },
   "transparentes": {
-    "materiais": ["tela-sombreamento", "plastico-estufa"],
-    "pecas": { "jogo-horta-n2": ["tela-sombreamento"], "jogo-horta-n3": ["plastico-estufa"] },
+    "materiais": ["tela-sombreamento", "plastico-estufa", "parede-translucida"],
+    "pecas": {
+      "jogo-horta-n2": ["tela-sombreamento"],
+      "jogo-horta-n3": ["plastico-estufa"],
+      "jogo-casa-jogador-n1": ["parede-translucida"],
+      "jogo-casa-jogador-n2": ["parede-translucida"],
+      "jogo-casa-jogador-n3": ["parede-translucida"]
+    },
+    "malhas": { "parede-translucida": ["divisoriaLeste", "divisoriaSulA", "divisoriaSulB"] },
     "alphaMode": "BLEND",
-    "motivo": "Mudança do guia em 2026-12-11 (decisão 003 F): só a tela de sombreamento da horta n2 e o plástico de estufa da horta n3, em BLEND, dos dois lados (doubleSided) e com o alfa da paleta (0,55 e 0,6)."
+    "motivo": "Mudança do guia em 2026-12-11 (decisão 003 F): a tela de sombreamento só na horta n2 e o plástico de estufa só na horta n3. Decisão da usuária em 2026-12-12: a parede translúcida só nas divisórias do banheiro das três casas do jogador. A parede translúcida só nas malhas das divisórias (malhas). Todos em BLEND, dos dois lados (doubleSided) e com o alfa da paleta (0,55, 0,6 e 0,3)."
   },
   "materiaisDeNivel": ["parede-interna", "piso"]
 }

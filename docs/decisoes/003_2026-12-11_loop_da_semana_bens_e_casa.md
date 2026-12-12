@@ -97,7 +97,7 @@ Casa, terreno, cerca, portão, caminho, janelas, portas, banheiro, cozinha e par
 - O banheiro é um grupo que sobe junto.
 - A horta do quintal tem 3 níveis: nível 1 de 4 × 3 m com canteiros, nível 2 de 5 × 3,5 m com tela de sombreamento e nível 3 de 8 × 5 m em estufa. A tela é descrita pelo tipo, sem nome de marca.
 - Uma plaquinha "À venda" marca cada área de expansão e abre a compra.
-- A transparência é permitida só na tela de sombreamento e no plástico da estufa.
+- A transparência é permitida só na tela de sombreamento e no plástico da estufa. (Em 2026-12-12 entrou a parede translúcida do banheiro: [decisão 005](005_2026-12-12_parede_translucida_do_banheiro.md).)
 
 **Consequências.** O nível 2 da horta muda de 6 × 4 m para 5 × 3,5 m, e o texto deixa de usar o nome de marca da tela. Hoje o gate dos modelos reprova qualquer alfa menor que 1 e o guia de estilo pede peças opacas; a exceção para esses dois materiais entra com as peças da horta, na frente de Modelos 3D, junto com a mudança no gate. A cena de referência do Modelar (`src/mundo/dados/cena-referencia.json`) ainda traz a horta de 6 × 4 m e a expansão atrás da casa; ela é atualizada quando chegar a casa nova do Modelar.
 
