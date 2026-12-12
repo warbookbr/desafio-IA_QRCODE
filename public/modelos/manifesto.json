@@ -397,9 +397,9 @@
     {
       "peca": "jogo-caminho-n1",
       "receita": "procedural/pecas/jogo-caminho-n1/receita.js",
-      "commit": "ce35f571fa7d919412d4b1dda3b9f72ad72cfc7a",
-      "triangulos": 444,
-      "kb": 13.11,
+      "commit": "94930b61a17dd3e05365d9b30cfc14e47c719973",
+      "triangulos": 600,
+      "kb": 16.46,
       "cores": [
         "#73985A",
         "#9A948A",
@@ -408,6 +408,7 @@
       ],
       "partes": [
         "grama",
+        "leito",
         "pedras"
       ],
       "ancoras": [
@@ -418,15 +419,17 @@
     {
       "peca": "jogo-caminho-n2",
       "receita": "procedural/pecas/jogo-caminho-n2/receita.js",
-      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
-      "triangulos": 308,
-      "kb": 7.71,
+      "commit": "94930b61a17dd3e05365d9b30cfc14e47c719973",
+      "triangulos": 524,
+      "kb": 12.52,
       "cores": [
+        "#73985A",
         "#9A948A",
         "#CFCAC1"
       ],
       "partes": [
-        "lajotas"
+        "lajotas",
+        "leito"
       ],
       "ancoras": [
         "ancora-porta",
@@ -436,19 +439,18 @@
     {
       "peca": "jogo-caminho-n3",
       "receita": "procedural/pecas/jogo-caminho-n3/receita.js",
-      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
-      "triangulos": 628,
-      "kb": 17.78,
+      "commit": "94930b61a17dd3e05365d9b30cfc14e47c719973",
+      "triangulos": 612,
+      "kb": 16.23,
       "cores": [
-        "#2C2B2D",
         "#9A948A",
-        "#CFCAC1",
-        "#DDB04E"
+        "#CFCAC1"
       ],
       "partes": [
-        "lajotas",
-        "luzes",
-        "postes"
+        "bordas",
+        "friso",
+        "juntas",
+        "piso"
       ],
       "ancoras": [
         "ancora-porta",

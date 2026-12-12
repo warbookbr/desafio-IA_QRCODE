@@ -343,3 +343,19 @@ describe("gramado sem manchas claras (pedido da pessoa usuária)", () => {
     expect([...MODELOS_DO_JOGO].filter((a) => a.startsWith("patio-placa"))).toEqual([]);
   });
 });
+
+describe("caminhos novos do Modelar (commit 94930b61)", () => {
+  it("o n3 é piso com borda, sem as balizas de LED e com 0,15 m de altura; o n1 e o n2, rentes (tufos até 0,17 m)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const manifesto = JSON.parse(readFileSync(new URL("../../../public/modelos/manifesto.json", import.meta.url)));
+    const caminhos = Object.fromEntries(manifesto.pecas.filter((p) => /^jogo-caminho-n\d$/.test(p.peca)).map((p) => [p.peca, p]));
+    expect(caminhos["jogo-caminho-n3"].partes).toEqual(["bordas", "friso", "juntas", "piso"]);
+    for (const p of Object.values(caminhos)) expect(p.partes.some((parte) => /luz|poste|baliza/.test(parte)), p.peca).toBe(false);
+    const { lerGlb } = await import("../../../tools/glb.mjs");
+    for (const nivel of [1, 2, 3]) {
+      const { json } = lerGlb(readFileSync(new URL(`../../../public/modelos/caminho-n${nivel}.glb`, import.meta.url)));
+      const topo = Math.max(...json.meshes.flatMap((m) => m.primitives.map((p) => json.accessors[p.attributes.POSITION].max[1])));
+      expect(topo, `caminho-n${nivel}`).toBeLessThanOrEqual(nivel === 3 ? 0.151 : 0.17);
+    }
+  });
+});

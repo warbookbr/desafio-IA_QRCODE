@@ -2,7 +2,7 @@
 
 Gerado por `npm run licencas:gerar` a partir dos pacotes e do código copiado que entram no bundle. Não edite à mão.
 
-## nos-modelar 63bcb6e4e0dadacae1b7eb20928e83093d2d0286
+## nos-modelar 94930b61a17dd3e05365d9b30cfc14e47c719973
 
 Licença: MIT
 
