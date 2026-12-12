@@ -138,6 +138,14 @@ html.tela-mundo #jogo canvas { cursor: grab; touch-action: none; }
 .botao-avancar .icone { width: 28px; height: 28px; }
 .botao-avancar:focus-visible { box-shadow: inset 0 -4px 0 var(--cor-primario-escuro), var(--anel-foco); }
 
+/* "Ver a rua" e "Ver a casa": no canto de baixo à esquerda, longe do botão de avançar. */
+.botao-vista {
+  position: absolute;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  border-radius: 20px;
+}
+
 /* Lista acessível dos objetos: botões invisíveis sobre os objetos. */
 .objetos-lista { margin: 0; padding: 0; list-style: none; }
 /* O lugar do mundo (botões dos objetos ou planta) não cria caixa: só guarda a ordem do Tab. */

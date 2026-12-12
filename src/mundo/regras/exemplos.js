@@ -50,7 +50,8 @@ export const BALOES = Object.freeze({
     textoPorTerreno: { 2: "O terreno nos fundos está à venda. A compra chega numa próxima versão do jogo." },
     escolhas: ["Fechar"],
   },
-  grama: { titulo: "Grama alta", texto: "O quintal está cheio de tufos de grama alta.", escolhas: ["Cortar a grama no sábado", "Fechar"] },
+  // O custo e o ganho são os de ROTEIRO_DO_ANO_1.cortarGrama (conferido em tela.test.js).
+  grama: { titulo: "Grama alta", texto: "O quintal está cheio de grama alta. Cortar gasta 8 de energia e dá até 3 de bem-estar, uma vez por semana.", escolhas: ["Cortar a grama", "Fechar"] },
 });
 
 /** Texto do balão de um objeto sem nível no terreno dado (padrão: o n1). */

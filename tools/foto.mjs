@@ -83,7 +83,26 @@ function cantosDaCasa() {
 }
 
 async function levarAVista(pagina, vista) {
-  if (vista.tipo === "casa") {
+  if (vista.tipo === "rua") {
+    // O botão "Ver a rua" (mundo 2a.2) afasta a câmera até o telhado voltar; sem o botão (planta, ou um estado pausado), fica como está.
+    const botao = pagina.locator(".botao-vista");
+    if ((await botao.count()) > 0 && (await botao.isEnabled()) && (await botao.textContent()) === "Ver a rua") {
+      // Clique pelo DOM: outro elemento por cima (como no teste que tira o botão de avançar do lugar) não trava a foto.
+      await botao.evaluate((b) => b.click());
+      await pagina.waitForFunction(() => window.__mundo.vista() === "rua" && window.__mundo.telhado() > 0.95, null, { timeout: ESPERA_MS });
+      // Espera a câmera parar (a distância não muda entre duas leituras).
+      await pagina.waitForFunction(
+        () => {
+          const d = window.__mundo.camera().distancia;
+          const parada = window.__fotoDistancia === d;
+          window.__fotoDistancia = d;
+          return parada;
+        },
+        null,
+        { timeout: ESPERA_MS, polling: 100 },
+      );
+    }
+  } else if (vista.tipo === "casa") {
     // Centra na casa e procura a menor distância em que ela cabe inteira entre a
     // barra e o botão de avançar, sem passar do ponto em que o telhado some.
     await pagina.evaluate(({ centro, pontos }) => {

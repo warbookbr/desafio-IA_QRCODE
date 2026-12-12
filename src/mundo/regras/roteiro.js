@@ -117,6 +117,8 @@ export const ROTEIRO_DO_ANO_1 = congelar({
   ],
   // Com carro: uns 15 km de combustível e 10 de energia (decisão 004, seção A).
   idaAoMercadao: { nome: "Ida ao Mercadão", custoCentavos: 900, energia: 10 },
+  // Tarefa provisória (mundo 2a.2): um botão no balão da grama, até o minijogo de cortar a grama.
+  cortarGrama: { nome: "Cortar a grama", energia: 8, bemEstar: 3 },
   meses: MESES.map(([meta, oferta], i) => ({
     mes: i + 1,
     meta: { ...METAS[meta] },

@@ -299,6 +299,8 @@ export function iniciarMes(inicio, valoresDoMes = undefined) {
     contas: valores.contas.map(({ nome, valorCentavos }) => ({ nome, valorCentavos })),
     lancamentos,
     resultados: [],
+    // Tarefas da casa (mundo 2a.2: cortar a grama): gastam energia e dão bem-estar, sem dinheiro e sem contar como minijogo.
+    tarefas: [],
     // Só o bônus aplicado de fato conta no teto do mês (com saúde 100, nada).
     variacaoSaudeDoMes: saudeComCasa - saude,
     // A recuperação não passa da saúde do começo do mês com o bônus da casa.
@@ -439,6 +441,36 @@ export function aplicarResultado(mes, resultado, opcoes = {}) {
       { minijogo, tipo, semana: mes.semana, variacaoDinheiroCentavos, variacaoSaude, variacaoSaudeAplicada, variacaoBemEstar, variacaoBemEstarAplicada, recuperacao, resumo },
     ],
   });
+}
+
+/**
+ * Uma tarefa da casa (mundo 2a.2: cortar a grama): gasta `energia` e pede
+ * `bemEstar`, que passa pelo teto do mês como o dos minijogos. Não mexe no
+ * dinheiro nem entra em `lancamentos` ou `resultados`: fica em `tarefas`, com
+ * o ganho aplicado de fato. Devolve `{ ok: true, mes }` ou `{ ok: false, erros }`.
+ */
+export function aplicarTarefa(mes, { nome, energia, bemEstar }) {
+  const { controle, erros } = conferirAcao(mes, null);
+  if (!controle) return { ok: false, erros };
+  if (typeof nome !== "string" || !Number.isInteger(energia) || energia < 0 || !Number.isInteger(bemEstar) || bemEstar < 0) {
+    return { ok: false, erros: ["tarefa: precisa ter o nome e a energia e o bem-estar inteiros a partir de 0."] };
+  }
+  if (energia > mes.energia) {
+    return { ok: false, erros: [`Sem energia para esta tarefa: ela custa ${energia} e restam ${mes.energia} na semana ${mes.semana} do mês ${mes.mes}.`] };
+  }
+  const ganho = aplicarNoTeto(mes.bemEstar, mes.variacaoBemEstarDoMes, bemEstar, noTetoDoBemEstar, somarBemEstar);
+  return avancar(mes, controle, null, {
+    energia: mes.energia - energia,
+    energiaGasta: mes.energiaGasta + energia,
+    bemEstar: ganho.valor,
+    variacaoBemEstarDoMes: ganho.doMes,
+    tarefas: [...mes.tarefas, { nome, semana: mes.semana, energia, bemEstarPedido: bemEstar, bemEstarAplicado: ganho.aplicada }],
+  });
+}
+
+/** O bem-estar que uma tarefa daria agora, depois do teto do mês (0 quando o mês já chegou ao máximo). */
+export function bemEstarDaTarefa(mes, bemEstar) {
+  return aplicarNoTeto(mes.bemEstar, mes.variacaoBemEstarDoMes, bemEstar, noTetoDoBemEstar, somarBemEstar).aplicada;
 }
 
 /**

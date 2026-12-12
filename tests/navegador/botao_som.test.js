@@ -84,7 +84,7 @@ describe("botão de som na página", () => {
   describe("depois de começar a partida", () => {
     // A tela inicial é modal: começa a partida e espera ela sair e a câmera parar de
     // reenquadrar. A ordem do Tab a partir do botão de som é coberta em
-    // src/mundo/testes/navegador/mundo.test.js; aqui vale o teclado no botão.
+    // src/mundo/testes/navegador/mundo_teclado.test.js; aqui vale o teclado no botão.
     beforeAll(async () => {
       const normal = pagina.getByRole("button", { name: /Normal/ });
       await normal.click();

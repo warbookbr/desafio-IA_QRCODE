@@ -91,7 +91,12 @@ export function arrastar(camera, dx, dy, tela, de = { x: tela.largura / 2, y: te
 }
 
 /** Multiplica a distância (menor que 1 aproxima), dentro dos limites. */
-export const zoom = (camera, fator) => congelar({ ...camera, distancia: camera.distancia * fator });
+export const zoom = (camera, fator) => {
+  const distancia = limitar(camera.distancia * fator, LIMITES.distancia);
+  // A pinça e a roda também trocam a vista guardada: passou da folga, é a rua; voltou para perto, é a casa.
+  const vista = camera.distanciaBase === undefined ? camera.vista : distancia <= camera.distanciaBase * FOLGA_DO_INTERIOR ? "casa" : "rua";
+  return congelar({ ...camera, distancia, vista });
+};
 
 /** Move o alvo para um ponto do chão. */
 export const centralizar = (camera, [x, z]) => congelar({ ...camera, alvo: [x, z], velocidade: [0, 0] });
@@ -122,7 +127,9 @@ export function aproximar(atual, alvo, dtMs, { reduzido }) {
 
 /** O interior aparece (telhado e fachada somem) de perto ou com um objeto de dentro em foco. */
 export function interiorVisivel(camera, { focoInterior }) {
-  return focoInterior || camera.distancia <= camera.distanciaBase * FOLGA_DO_INTERIOR;
+  if (focoInterior) return true;
+  if (camera.vista === "rua") return false;
+  return camera.distancia <= camera.distanciaBase * FOLGA_DO_INTERIOR;
 }
 
 // Peças que o enquadramento do computador mostra inteiras; no celular, só a casa.
@@ -231,14 +238,14 @@ export function criarCamera(tela) {
     if (enquadra({ ...camera, distancia: meio })) longe = meio;
     else perto = meio;
   }
-  return congelar({ ...camera, distancia: longe * 1.02, distanciaBase: longe * 1.02 });
+  return congelar({ ...camera, distancia: longe * 1.02, distanciaBase: longe * 1.02, alvoBase: Object.freeze([...camera.alvo]), vista: "casa" });
 }
 
 /** Depois de mudar o tamanho da tela: mantém o alvo e a distância e só troca a distância de referência. */
 export function reajustar(camera, tela) {
   const nova = criarCamera(tela);
   if (!camera) return nova;
-  return congelar({ ...camera, distanciaBase: nova.distanciaBase });
+  return congelar({ ...camera, distanciaBase: nova.distanciaBase, alvoBase: nova.alvoBase });
 }
 
 /**
@@ -252,4 +259,44 @@ export function viajar(camera, destino, dtMs, { reduzido }) {
   const perto = Math.hypot(destino[0] - x, destino[1] - z) < 0.01;
   const alvo = reduzido || perto ? destino : [aproximar(x, destino[0], dtMs, { reduzido }), aproximar(z, destino[1], dtMs, { reduzido })];
   return congelar({ ...camera, alvo, velocidade: [0, 0] });
+}
+
+// Vista da rua: a câmera se afasta do enquadramento da casa por este fator,
+// passando da folga em que o interior aparece (o telhado e a fachada voltam).
+const AFASTAMENTO_DA_RUA = 1.7;
+
+/**
+ * "casa" (de perto, o interior à mostra) ou "rua" (de longe, com o telhado, a
+ * rua e os vizinhos). A vista fica guardada na câmera (revisão do PR #43,
+ * achado 1): em tela deitada a rua bate no limite de distância antes da folga
+ * do interior, e deduzir pela distância prendia o botão em "Ver a rua".
+ */
+export function vistaDaCamera(camera) {
+  return camera.vista ?? (camera.distancia <= camera.distanciaBase * FOLGA_DO_INTERIOR ? "casa" : "rua");
+}
+
+/** O destino de uma vista: o alvo do enquadramento da casa e a distância dela, ou a da rua. */
+export function destinoDaVista(camera, vista) {
+  const alvo = camera.alvoBase ?? camera.alvo;
+  const distancia = limitar(vista === "rua" ? camera.distanciaBase * AFASTAMENTO_DA_RUA : camera.distanciaBase, LIMITES.distancia);
+  return Object.freeze({ vista, alvo: Object.freeze([...alvo]), distancia });
+}
+
+/** O destino da outra vista (o botão "Ver a rua" ou "Ver a casa" e o atalho V). */
+export function alternarVista(camera) {
+  return destinoDaVista(camera, vistaDaCamera(camera) === "casa" ? "rua" : "casa");
+}
+
+/**
+ * Um quadro da troca de vista: o alvo e a distância se aproximam do destino
+ * com a mesma suavização de `aproximar`; com movimento reduzido, é um corte.
+ * Já no destino, devolve a mesma câmera.
+ */
+export function irParaVista(camera, destino, dtMs, { reduzido }) {
+  const [x, z] = camera.alvo;
+  if (x === destino.alvo[0] && z === destino.alvo[1] && camera.distancia === destino.distancia && camera.vista === destino.vista) return camera;
+  const passo = (atual, alvo) => aproximar(atual, alvo, dtMs, { reduzido });
+  const perto = Math.abs(camera.distancia - destino.distancia) < 0.01 && Math.hypot(destino.alvo[0] - x, destino.alvo[1] - z) < 0.01;
+  if (reduzido || perto) return congelar({ ...camera, alvo: [...destino.alvo], distancia: destino.distancia, velocidade: [0, 0], vista: destino.vista });
+  return congelar({ ...camera, vista: destino.vista, alvo: [passo(x, destino.alvo[0]), passo(z, destino.alvo[1])], distancia: passo(camera.distancia, destino.distancia), velocidade: [0, 0] });
 }

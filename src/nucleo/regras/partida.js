@@ -5,13 +5,17 @@
 //
 // Etapas: "rancho" (semana 1, antes das compras: a oferta do mês, uma
 // pergunta por semana e "pagar"), "semana" (avançar, cofrinho e melhorias) e
-// "balanco" (o mês fechou; "comecarMes" abre o seguinte). O roteiro (versão,
+// "balanco" (o mês fechou; "comecarMes" abre o seguinte). Na semana, a tarefa
+// provisória "cortarGrama" (mundo 2a.2) gasta energia e dá bem-estar, uma vez
+// por semana, até o minijogo de cortar a grama chegar. O roteiro (versão,
 // pratos, ida ao Mercadão, metas, tarefas, ofertas e a tabela de melhorias,
 // com o preço de cada nível por peça) entra por parâmetro: o núcleo não guarda
 // preço. Dinheiro em centavos inteiros. Puro.
 import {
   aplicarImprevisto,
   aplicarResultado,
+  aplicarTarefa,
+  bemEstarDaTarefa,
   avancarSemana,
   fecharMes,
   guardarNaReserva,
@@ -40,6 +44,7 @@ const CAMPOS = Object.freeze({
   guardar: ["valorCentavos"],
   tirar: ["valorCentavos"],
   melhorar: ["objeto", "alvos", "nivel"],
+  cortarGrama: [],
   comecarMes: [],
 });
 
@@ -83,6 +88,10 @@ function errosDoRoteiro(roteiro) {
     if (!centavos(m?.meta?.precoCentavos) || m.meta.precoCentavos < 1) erros.push(`roteiro.meses[${i}].meta.precoCentavos: precisa ser inteiro de centavos a partir de 1.`);
     if (m?.oferta && !centavos(m.oferta.efeitoCentavos)) erros.push(`roteiro.meses[${i}].oferta.efeitoCentavos: precisa ser inteiro de centavos.`);
   });
+  const grama = roteiro.cortarGrama;
+  if (grama !== undefined && (typeof grama?.nome !== "string" || !Number.isInteger(grama.energia) || grama.energia < 1 || !Number.isInteger(grama.bemEstar) || grama.bemEstar < 1)) {
+    erros.push("roteiro.cortarGrama: precisa ter o nome e a energia e o bem-estar inteiros a partir de 1.");
+  }
   return erros;
 }
 
@@ -94,6 +103,7 @@ function novoMes(estado, mes) {
     balanco: null,
     resumo: null,
     rancho: { oferta: null, pratos: [] },
+    gramaCortadaNaSemana: null,
     roteiroDoMes: mesDoRoteiro(estado.roteiro, mes.mes),
     daSemana: [],
   };
@@ -217,7 +227,7 @@ function avancar(estado) {
   if (r.erros) return { erros: r.erros };
   const entrou = { indicador: "energia", causa: "Descanso do fim de semana", variacao: r.mes.energia - mes.energia };
   const resumo = { semana: mes.semana, linhas: linhasDoResumo([...estado.daSemana, entrou]) };
-  return { estado: { ...estado, mes: r.mes, resumo, daSemana: [] } };
+  return { estado: { ...estado, mes: r.mes, resumo, daSemana: [], gramaCortadaNaSemana: null } };
 }
 
 /** Cofrinho e melhoria só valem na etapa da semana: depois do rancho e antes do balanço. */
@@ -285,6 +295,33 @@ function melhorar(estado, { objeto, alvos, nivel }) {
   return { estado: { ...estado, mes: pago.mes, casa, daSemana: [...estado.daSemana, ...linhas] } };
 }
 
+/** Recusa da grama quando o bem-estar do mês já chegou ao teto (revisão do PR #43, achado 5). */
+export const GRAMA_EM_DIA = "A grama já está em dia: o bem-estar deste mês chegou ao máximo.";
+
+/**
+ * Tarefa provisória "Cortar a grama" (mundo 2a.2): gasta a energia do roteiro
+ * e dá o bem-estar dele, até o teto do mês, uma vez por semana. Entra no mês
+ * como tarefa da casa (`aplicarTarefa`), não como partida de minijogo: sem
+ * lançamento de dinheiro. Com o bem-estar do mês no teto, é recusada sem
+ * gastar energia. O minijogo de verdade fica para a frente dele.
+ */
+function cortarGrama(estado) {
+  const erros = naSemana(estado);
+  if (erros.length > 0) return { erros };
+  const tarefa = estado.roteiro.cortarGrama;
+  if (!tarefa) return recusar("Este roteiro não tem a tarefa de cortar a grama.");
+  if (estado.gramaCortadaNaSemana === estado.mes.semana) return recusar("A grama já foi cortada nesta semana.");
+  const { mes } = estado;
+  if (bemEstarDaTarefa(mes, tarefa.bemEstar) <= 0) return recusar(GRAMA_EM_DIA);
+  const r = doNucleo(aplicarTarefa(mes, tarefa));
+  if (r.erros) return r;
+  const linhas = [
+    { indicador: "energia", causa: tarefa.nome, variacao: r.mes.energia - mes.energia },
+    { indicador: "bemEstar", causa: tarefa.nome, variacao: r.mes.bemEstar - mes.bemEstar },
+  ];
+  return { estado: { ...estado, mes: r.mes, gramaCortadaNaSemana: mes.semana, daSemana: [...estado.daSemana, ...linhas] } };
+}
+
 function comecarMes(estado) {
   if (estado.etapa !== "balanco") return recusar("O mês ainda não fechou.");
   return { estado: novoMes(estado, iniciarMes(inicioDoProximoMes(estado.balanco))) };
@@ -298,6 +335,7 @@ const ACOES = {
   guardar: (e, a) => cofrinho(e, a, true),
   tirar: (e, a) => cofrinho(e, a, false),
   melhorar,
+  cortarGrama,
   comecarMes,
 };
 

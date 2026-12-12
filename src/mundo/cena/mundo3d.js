@@ -4,7 +4,7 @@
 // Desenha só quando algo muda.
 import { Color, Fog, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, RingGeometry, Scene, Vector2, WebGLRenderer } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { CAMPO_VERTICAL, aproximar, centralizar, criarCamera, interiorVisivel, passo, posicaoDaCamera, projetarNaTela, reajustar, viajar } from "../regras/camera.js";
+import { CAMPO_VERTICAL, alternarVista, aproximar, centralizar, criarCamera, interiorVisivel, irParaVista, passo, posicaoDaCamera, projetarNaTela, reajustar, viajar, vistaDaCamera } from "../regras/camera.js";
 import { pulso } from "../regras/destaque.js";
 import { ENCAIXES, encaixePorId } from "../regras/encaixes.js";
 import { LUZ, direcaoDoSol } from "../regras/luz.js";
@@ -267,6 +267,8 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   /** Liga os GLB: `montador` vem de criarMontador (cena/modelos.js). */
   const usarModelos = (montador) => montagem.usarModelos(montador);
 
+  // Destino da troca entre a vista da rua e a da casa, enquanto ela anda.
+  let trocaDeVista = null;
   let ultimo = performance.now();
   let primeiroQuadro = null;
 
@@ -278,6 +280,11 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
       const viajada = viajar(movida, viagem, dt, { reduzido: reduzido() });
       if (viajada === movida) viagem = null;
       movida = viajada;
+    }
+    if (trocaDeVista) {
+      const trocada = irParaVista(movida, trocaDeVista, dt, { reduzido: reduzido() });
+      if (trocada === movida) trocaDeVista = null;
+      movida = trocada;
     }
     let mudouVista = movida !== camera;
     camera = movida;
@@ -345,15 +352,26 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
     definirCamera(nova) {
       camera = nova;
       viagem = null;
+      trocaDeVista = null;
       sujo = true;
     },
     /** Leva a câmera até um ponto do chão [x, z], aos poucos (na hora com movimento reduzido). */
     irPara(ponto) {
+      trocaDeVista = null;
       viagem = centralizar(camera, ponto).alvo;
+    },
+    /** "casa" ou "rua": a vista de destino durante a troca, ou a da câmera parada. */
+    vista: () => trocaDeVista?.vista ?? vistaDaCamera(camera),
+    /** Troca entre a vista da rua e a da casa (um corte, com movimento reduzido); devolve a vista nova. */
+    alternarVista() {
+      viagem = null;
+      trocaDeVista = alternarVista(trocaDeVista ? { ...camera, vista: trocaDeVista.vista } : camera);
+      return trocaDeVista.vista;
     },
     reenquadrar() {
       medir();
       camera = criarCamera(tela);
+      trocaDeVista = null;
       sujo = true;
     },
     projetar: (ponto) => projetarNaTela(camera, ponto, tela),

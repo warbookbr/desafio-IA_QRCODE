@@ -1,9 +1,9 @@
 // Objetos tocáveis do mundo: cada um junta um ou mais alvos (encaixes, ou os
 // materiais "parede-interna" e "piso" da casa), diz onde o balão se ancora e
 // se é melhorável por nível. Os alvos e o foco vêm dos encaixes do terreno
-// (objetosDoTerreno); o jogo usa o terreno atual (TERRENO_ATUAL, só o n1 hoje).
+// (objetosDoTerreno, que recebe os encaixes); o jogo usa os do terreno atual (ENCAIXES, só o n1 hoje).
 // Os textos, os níveis e os preços de exemplo ficam em exemplos.js. JavaScript puro.
-import { daCasaParaMundo, encaixesDoTerreno, MATERIAIS_POR_NIVEL, TERRENO_ATUAL, topoDoEncaixe } from "./encaixes.js";
+import { daCasaParaMundo, ENCAIXES, MATERIAIS_POR_NIVEL, topoDoEncaixe } from "./encaixes.js";
 
 // Alvos que não são encaixes: materiais da casa trocados por nível.
 export const ALVOS_DE_MATERIAL = Object.freeze(Object.keys(MATERIAIS_POR_NIVEL));
@@ -37,12 +37,11 @@ const DEFINICOES = [
 const INTERIOR = new Set(["porta", "geladeira", "fogao", "mesa", "sofa", "cama"]);
 
 /**
- * Os objetos de um terreno, com os alvos que existem nele: { OBJETOS,
+ * Os objetos de um terreno (a lista de encaixes dele), com os alvos que existem nele: { OBJETOS,
  * objetoPorId, objetoDoAlvo, ALVOS_COM_NIVEL, pontoDoBalao }. Um objeto sem
  * nenhum alvo no terreno (a placa no n3) fica de fora.
  */
-export function objetosDoTerreno(terreno) {
-  const encaixes = encaixesDoTerreno(terreno);
+export function objetosDoTerreno(encaixes) {
   const porId = new Map(encaixes.map((e) => [e.id, e]));
   const existe = (alvo) => porId.has(alvo) || ALVOS_DE_MATERIAL.includes(alvo);
   const alvosDe = (alvos) => (Array.isArray(alvos) ? alvos.filter(existe) : encaixes.filter((e) => e.id.startsWith(alvos.prefixo)).map((e) => e.id));
@@ -82,5 +81,5 @@ export function objetosDoTerreno(terreno) {
 }
 
 // O jogo, no terreno atual.
-const DO_TERRENO_ATUAL = objetosDoTerreno(TERRENO_ATUAL);
+const DO_TERRENO_ATUAL = objetosDoTerreno(ENCAIXES);
 export const { OBJETOS, objetoPorId, objetoDoAlvo, ALVOS_COM_NIVEL, pontoDoBalao } = DO_TERRENO_ATUAL;

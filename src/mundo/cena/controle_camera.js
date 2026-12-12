@@ -11,7 +11,7 @@ const PASSO_TECLADO_PX = 80;
  * veio do mundo (as setas só agem aí). Devolve `desligar()`, que tira todos os
  * ouvintes.
  */
-export function ligarControles(elemento, mundo, { reduzido, aoTocar, pausado, focoNoMundo = () => true }) {
+export function ligarControles(elemento, mundo, { reduzido, aoTocar, pausado, focoNoMundo = () => true, aoAlternarVista = () => mundo.alternarVista() }) {
   const ouvintes = [];
   const ouvir = (alvo, tipo, fazer, opcoes) => {
     alvo.addEventListener(tipo, fazer, opcoes);
@@ -116,7 +116,7 @@ export function ligarControles(elemento, mundo, { reduzido, aoTocar, pausado, fo
     });
   });
 
-  // Teclado: setas movem e +/- aproximam, só com o foco no mundo.
+  // Teclado: setas movem, +/- aproximam e V troca entre a rua e a casa, só com o foco no mundo.
   ouvir(window, "keydown", (evento) => {
     if (pausado() || evento.altKey || evento.ctrlKey || evento.metaKey) return;
     if (!focoNoMundo(evento.target)) return;
@@ -129,6 +129,9 @@ export function ligarControles(elemento, mundo, { reduzido, aoTocar, pausado, fo
       mundo.definirCamera(zoom(mundo.obterCamera(), 0.85));
     } else if (evento.key === "-") {
       mundo.definirCamera(zoom(mundo.obterCamera(), 1.18));
+    } else if (evento.key === "v" || evento.key === "V") {
+      // Tecla segurada não fica trocando de vista (revisão do PR #43, achado 10).
+      if (!evento.repeat) aoAlternarVista();
     }
   });
 

@@ -51,6 +51,28 @@ export function verificarPeso(pasta, limiteBytes) {
   return { ok: true, total, mensagem: `Peso: ${resumo}.` };
 }
 
+/**
+ * O arquivo principal do pacote (assets/index-*.js, o que abre antes do 3D)
+ * contra o limite próprio dele (limitePrincipalBytes em peso.config.json).
+ */
+export function verificarPrincipal(pasta, limiteBytes) {
+  let arquivos;
+  try {
+    arquivos = readdirSync(join(pasta, "assets")).filter((nome) => /^index-.*\.js$/.test(nome));
+  } catch {
+    arquivos = [];
+  }
+  if (arquivos.length === 0) return { ok: false, mensagem: `Peso: não achei o arquivo principal (assets/index-*.js) em ${pasta}. Rode \`npm run build\` antes.` };
+  const total = arquivos.reduce((soma, nome) => soma + statSync(join(pasta, "assets", nome)).size, 0);
+  const resumo = `pacote principal sem 3D (${arquivos.join(", ")}) ${total} bytes (${emKb(total)}); limite ${limiteBytes} bytes (${emKb(limiteBytes)})`;
+  if (total > limiteBytes) return { ok: false, total, mensagem: `Peso: ${resumo}. Veja limitePrincipalBytes em peso.config.json.` };
+  return { ok: true, total, mensagem: `Peso: ${resumo}.` };
+}
+
+export function lerLimiteDoPrincipal() {
+  return JSON.parse(readFileSync(join(RAIZ, "peso.config.json"), "utf8")).limitePrincipalBytes;
+}
+
 export function lerLimite() {
   return JSON.parse(readFileSync(join(RAIZ, "peso.config.json"), "utf8")).limiteBytes;
 }
@@ -59,7 +81,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
   const { values } = parseArgs({ options: { pasta: { type: "string" }, limite: { type: "string" } } });
   const pasta = resolve(values.pasta ?? join(RAIZ, "dist"));
   const limite = values.limite ? Number(values.limite) : lerLimite();
-  const resultado = verificarPeso(pasta, limite);
-  (resultado.ok ? console.log : console.error)(resultado.mensagem);
-  process.exit(resultado.ok ? 0 : 1);
+  const resultados = [verificarPeso(pasta, limite), verificarPrincipal(pasta, lerLimiteDoPrincipal())];
+  for (const r of resultados) (r.ok ? console.log : console.error)(r.mensagem);
+  process.exit(resultados.every((r) => r.ok) ? 0 : 1);
 }
