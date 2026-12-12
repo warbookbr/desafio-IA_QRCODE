@@ -253,13 +253,15 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
   const montagem = criarMontagem({
     encaixes: ENCAIXES,
     grupos,
-    aoRemontar(id) {
+    aoRemontar(id, { daFila } = {}) {
       if (destruido) return;
       if (SOMEM_COM_O_TELHADO.has(id)) materiaisProprios(id);
       if (foco) destacar(foco, focoAlvo);
       aplicarTelhado();
-      // A carga não pede quadro na hora: junta as peças num quadro a cada INTERVALO_DA_CARGA (mundo 2a.3).
-      sujoDaCarga = true;
+      // A fila de carga não pede quadro na hora: junta as peças num quadro a cada INTERVALO_DA_CARGA
+      // (mundo 2a.3); a troca de nível (uma compra) aparece no quadro seguinte.
+      if (daFila) sujoDaCarga = true;
+      else sujo = true;
     },
   });
 

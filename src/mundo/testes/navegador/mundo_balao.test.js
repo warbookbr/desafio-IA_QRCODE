@@ -6,7 +6,7 @@
 // teclado e leitor de tela, alvos de 44 px, movimento reduzido e enquadramento.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { contraste } from "../../regras/paleta.js";
-import { abrir, subir } from "./servidor.js";
+import { abrir, fazerRancho, subir } from "./servidor.js";
 import { abrirObjeto, caixa, tocarNoCanvas, tocarNoEncaixe } from "./ajuda_mundo.js";
 
 let ambiente;
@@ -112,6 +112,27 @@ describe("mundo na página: balão e toque", { timeout: 90_000 }, () => {
     expect(cores.opacidade).toBe("1");
     expect(cores.detalhe).toBe("1");
     expect(contraste(cores.texto, cores.fundo)).toBeGreaterThanOrEqual(4.5);
+    await fechar();
+  });
+
+  it("fogão e placa (revisão do PR #45, achado 8): o micro-ondas espera o rancho, some depois da compra, e a placa diz a entrada e o que falta", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    await abrirObjeto(pagina, "fogao");
+    const micro = pagina.locator(".balao").getByRole("button", { name: /^Comprar micro-ondas \(R\$ 300\)/ });
+    await expect(micro.isDisabled()).resolves.toBe(true);
+    await expect(micro.textContent()).resolves.toContain("Antes, as compras do mês");
+    await pagina.keyboard.press("Escape");
+    await fazerRancho(pagina);
+    await abrirObjeto(pagina, "placa-a-venda");
+    await expect(pagina.locator(".balao .balao-texto").textContent()).resolves.toBe(
+      "O terreno ao lado está à venda. A entrada é de R$ 4.500. Faltam R$ 4.140, contando o dinheiro e o cofrinho. A compra do terreno chega numa próxima versão do jogo.",
+    );
+    await pagina.keyboard.press("Escape");
+    await abrirObjeto(pagina, "fogao");
+    await expect(micro.textContent()).resolves.toContain("Fica na bancada da cozinha");
+    await micro.click();
+    await abrirObjeto(pagina, "fogao");
+    await expect(pagina.locator(".balao").getByRole("button", { name: /Comprar micro-ondas/ }).count()).resolves.toBe(0);
     await fechar();
   });
 

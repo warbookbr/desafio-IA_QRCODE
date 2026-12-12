@@ -30,7 +30,8 @@ const METAS = {
   temperos: { nome: "Vasinhos de temperos", icone: "folha", precoCentavos: doCatalogo("temperos_na_janela", 1, 18000) },
   cortador: { nome: "Cortador de grama", icone: "folha", precoCentavos: doCatalogo("cortador_de_grama", 1) },
   // A cerca da frente: 8 m de cerca reta e pintada (preço por metro).
-  cerca: { nome: "Cerca da frente", icone: "casa", precoCentavos: 8 * doCatalogo("cerca", 2) },
+  // Cumprida quando os módulos da frente chegam ao nível 2 (revisão do PR #45, achado 2).
+  cerca: { nome: "Cerca da frente", icone: "casa", precoCentavos: 8 * doCatalogo("cerca", 2), cumpridaCom: { prefixo: "cerca-frente-", nivel: 2 } },
   mesa: { nome: "Mesa com 4 cadeiras", icone: "casa", precoCentavos: doCatalogo("mesa", 2) },
   cofrinho: { nome: "Cofrinho de R$ 300", icone: "reserva", precoCentavos: 30000 },
   colchao: { nome: "Colchão novo", icone: "casa", precoCentavos: doCatalogo("cama", 2) },
@@ -39,6 +40,9 @@ const METAS = {
   // Entrada do acordo do terreno com o vizinho (decisão 004, seção J).
   terreno: { nome: "Entrada do terreno", icone: "casa", precoCentavos: 450000 },
 };
+
+/** Entrada do terreno ao lado (a meta "terreno"), para a placa À venda. */
+export const ENTRADA_DO_TERRENO_CENTAVOS = METAS.terreno.precoCentavos;
 
 /**
  * Ofertas do mês (no máximo uma, só no rancho). `efeitoCentavos` é o que a

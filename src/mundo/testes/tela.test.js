@@ -6,6 +6,7 @@ import { URGENTE } from "../regras/exemplos.js";
 import { objetoPorId } from "../regras/objetos.js";
 import { precoDoNivel } from "../regras/precos.js";
 import { dinheiro as dinheiroDaTela } from "../regras/formato.js";
+import { ENTRADA_DO_TERRENO_CENTAVOS } from "../regras/roteiro.js";
 import {
   abrirBalao,
   alternarCofrinho,
@@ -226,9 +227,26 @@ describe("melhorar este e melhorar o conjunto (critério 8)", () => {
     expect(depois.medidores.dinheiro).toBe(e.medidores.dinheiro - precoDoNivel("mesa", 2));
   });
 
-  it("melhorar o conjunto da cerca sobe os módulos no menor nível; sem dinheiro, não faz nada", () => {
+  it("sem dinheiro para a cerca toda, \"Melhorar a cerca toda\" não faz nada", () => {
     const e = emJogo();
     expect(melhorarConjunto(e, "cerca")).toBe(e);
+  });
+
+  it("\"Melhorar a cerca toda\" sobe todos os módulos ao nível 2 e cobra os 52 (revisão do PR #45, achado 1)", () => {
+    const e = noMes(10);
+    const preco = cerca.alvos.length * precoDoNivel("cerca", 2);
+    expect(cerca.alvos).toHaveLength(52);
+    expect(ofertaDeMelhoria(e, "cerca").conjunto).toMatchObject({ nivel: 2, preco, falta: 0 });
+    const depois = melhorarConjunto(e, "cerca");
+    expect(cerca.alvos.every((a) => depois.niveis[a] === 2)).toBe(true);
+    expect(depois.medidores.dinheiro + depois.medidores.reserva).toBe(e.medidores.dinheiro + e.medidores.reserva - preco);
+  });
+
+  it("com a frente feita, a cerca toda cobra só os 44 módulos que faltam", () => {
+    const e = melhorarTrecho(noMes(10), "cerca");
+    const depois = melhorarConjunto(e, "cerca");
+    expect(e.medidores.dinheiro - depois.medidores.dinheiro).toBe(44 * precoDoNivel("cerca", 2));
+    expect(cerca.alvos.every((a) => depois.niveis[a] === 2)).toBe(true);
   });
 
   it("o que falta no dinheiro sai do cofrinho", () => {
@@ -273,6 +291,17 @@ describe("cerca vendida só a frente ou toda (mundo 2a.3, critério 2)", () => {
     expect(depois.aviso).toBe("Cerca: a frente no nível 2.");
   });
 
+  it("meta cumprida (revisão do PR #45, achado 2): com a frente no nível 2 ou mais, a meta \"Cerca da frente\" fica cumprida", () => {
+    const e = noMes(3);
+    expect(e.metaCumprida).toBe(false);
+    const depois = melhorarTrecho(e, "cerca");
+    expect(depois.metaCumprida).toBe(true);
+    // Guardar no cofrinho depois não desfaz a meta.
+    expect(jogarAcao(depois, { tipo: "guardar", valorCentavos: 100 }).metaCumprida).toBe(true);
+    // As metas de juntar dinheiro não ficam cumpridas por compra.
+    expect(emJogo().metaCumprida).toBe(false);
+  });
+
   it("com a frente feita, o conjunto leva o resto ao nível 2; a frente oferece o nível 3", () => {
     const e = melhorarTrecho(noMes(3), "cerca");
     const oferta = ofertaDeMelhoria(e, "cerca");
@@ -313,9 +342,14 @@ describe("placa À venda com o preço e o que falta (mundo 2a.3, critério 3)", 
   it("diz a entrada do terreno e quanto falta, contando o dinheiro e o cofrinho", () => {
     const e = emJogo();
     const entrada = ROTEIRO.meses.find((m) => m.meta.nome === "Entrada do terreno").meta.precoCentavos;
-    expect(textoDaPlaca(e)).toBe(`O terreno ao lado está à venda. A entrada é de R$ 4.500. Faltam ${dinheiroDaTela(entrada - SALDO_DEPOIS_DO_RANCHO)} contando o dinheiro e o cofrinho.`);
+    expect(entrada).toBe(ENTRADA_DO_TERRENO_CENTAVOS);
+    expect(textoDaPlaca(e)).toBe(`O terreno ao lado está à venda. A entrada é de R$ 4.500. Faltam ${dinheiroDaTela(entrada - SALDO_DEPOIS_DO_RANCHO)}, contando o dinheiro e o cofrinho. A compra do terreno chega numa próxima versão do jogo.`);
     const rico = { ...e, medidores: { ...e.medidores, dinheiro: 400000, reserva: 60000 } };
-    expect(textoDaPlaca(rico)).toBe("O terreno ao lado está à venda. A entrada é de R$ 4.500. O dinheiro e o cofrinho já cobrem a entrada; a compra chega numa próxima versão do jogo.");
+    expect(textoDaPlaca(rico)).toBe("O terreno ao lado está à venda. A entrada é de R$ 4.500. O dinheiro e o cofrinho já cobrem a entrada. A compra do terreno chega numa próxima versão do jogo.");
+  });
+
+  it("no terreno 2, a placa fala do terreno nos fundos", () => {
+    expect(textoDaPlaca(emJogo(), 2)).toMatch(/^O terreno nos fundos está à venda\. A entrada é de R\$ 4\.500\. Faltam .* A compra do terreno chega numa próxima versão do jogo\.$/);
   });
 });
 

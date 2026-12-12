@@ -9,7 +9,7 @@ import { NIVEIS } from "./encaixes.js";
 import { BALOES, LEMBRETES, MELHORIAS, URGENTE } from "./exemplos.js";
 import { ALVOS_COM_NIVEL, objetoPorId } from "./objetos.js";
 import { nomeDoNivel } from "./precos.js";
-import { MICRO_ONDAS, ROTEIRO_DO_ANO_1 } from "./roteiro.js";
+import { ENTRADA_DO_TERRENO_CENTAVOS, MICRO_ONDAS, ROTEIRO_DO_ANO_1 } from "./roteiro.js";
 
 export const ROTEIRO = ROTEIRO_DO_ANO_1;
 const NIVEL_MAXIMO = NIVEIS.at(-1);
@@ -32,18 +32,33 @@ const mudar = (estado, mudancas) => {
   return congelar({ ...novo, cartao: Boolean(novo.balanco && !novo.resumo) });
 };
 
+/**
+ * Meta cumprida por compra (revisão do PR #45, achado 2): a meta com
+ * `cumpridaCom: { prefixo, nivel }` (a cerca da frente) fica cumprida quando
+ * todas as peças com o prefixo chegam ao nível. As metas de juntar dinheiro, não.
+ */
+function metaCumprida(meta, niveis) {
+  if (!meta?.cumpridaCom) return false;
+  const { prefixo, nivel } = meta.cumpridaCom;
+  const pecas = Object.keys(niveis).filter((a) => a.startsWith(prefixo));
+  return pecas.length > 0 && pecas.every((a) => niveis[a] >= nivel);
+}
+
 /** O que a tela mostra da partida: medidores, mês, semana, níveis, meta e etapa. */
 function daPartida(partida) {
   if (!partida) {
-    return { mes: 1, semana: 1, medidores: { dinheiro: 0, reserva: 0, saude: 0, energia: 0, bemEstar: 0 }, niveis: NIVEIS_INICIAIS, meta: null, etapa: null, balanco: false };
+    return { mes: 1, semana: 1, medidores: { dinheiro: 0, reserva: 0, saude: 0, energia: 0, bemEstar: 0 }, niveis: NIVEIS_INICIAIS, meta: null, metaCumprida: false, etapa: null, balanco: false };
   }
   const { mes } = partida;
+  const niveis = { ...NIVEIS_INICIAIS, ...partida.casa };
+  const meta = partida.roteiroDoMes.meta;
   return {
     mes: mes.mes,
     semana: mes.semana,
     medidores: { dinheiro: mes.saldoCentavos, reserva: mes.reservaCentavos, saude: mes.saude, energia: mes.energia, bemEstar: mes.bemEstar },
-    niveis: { ...NIVEIS_INICIAIS, ...partida.casa },
-    meta: partida.roteiroDoMes.meta,
+    niveis,
+    meta,
+    metaCumprida: metaCumprida(meta, niveis),
     etapa: partida.etapa,
     balanco: partida.etapa === "balanco",
   };
@@ -279,15 +294,14 @@ export function comprarMicroOndas(estado) {
   return depois.erro ? depois : mudar(depois, { balao: null, aviso: "Micro-ondas comprado: já está na bancada da cozinha." });
 }
 
-/** Entrada do terreno ao lado: a meta "Entrada do terreno" do roteiro. */
-const ENTRADA_DO_TERRENO = ROTEIRO.meses.find((m) => m.meta.nome === "Entrada do terreno").meta.precoCentavos;
 
 /** Texto da placa À venda (mundo 2a.3): a entrada do terreno e o que falta, com o dinheiro e o cofrinho. */
 export function textoDaPlaca(estado, terreno = 1) {
   const onde = terreno === 2 ? "nos fundos" : "ao lado";
-  const falta = ENTRADA_DO_TERRENO - disponivel(estado);
-  const fim = falta > 0 ? `Faltam ${dinheiro(falta)} contando o dinheiro e o cofrinho.` : "O dinheiro e o cofrinho já cobrem a entrada; a compra chega numa próxima versão do jogo.";
-  return `O terreno ${onde} está à venda. A entrada é de ${dinheiro(ENTRADA_DO_TERRENO)}. ${fim}`;
+  const falta = ENTRADA_DO_TERRENO_CENTAVOS - disponivel(estado);
+  const conta = falta > 0 ? `Faltam ${dinheiro(falta)}, contando o dinheiro e o cofrinho.` : "O dinheiro e o cofrinho já cobrem a entrada.";
+  // A compra do terreno ainda não existe: a placa diz isso nos dois casos (revisão do PR #45, achado 10).
+  return `O terreno ${onde} está à venda. A entrada é de ${dinheiro(ENTRADA_DO_TERRENO_CENTAVOS)}. ${conta} A compra do terreno chega numa próxima versão do jogo.`;
 }
 
 export function melhorarEste(estado, objetoId, alvo = null) {

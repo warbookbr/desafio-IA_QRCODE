@@ -262,6 +262,36 @@ describe("a partida na página", { timeout: 120_000 }, () => {
     await fechar();
   });
 
+  it("mês 3: \"Melhorar a frente (R$ 480)\" pelo balão sobe os 8 módulos da frente, cobra R$ 480 e a meta fica \"Cumprida\" (revisão do PR #45, achados 1 e 2)", async () => {
+    const { pagina, erros, fechar } = await abrir(ambiente, 390, 844);
+    for (let mes = 1; mes <= 2; mes++) {
+      // Os meses 1 e 2 têm oferta; o 3, não.
+      for (const acao of RANCHO) await jogar(pagina, acao);
+      for (let s = 0; s < 4; s++) await jogar(pagina, { tipo: "avancar" });
+      await jogar(pagina, { tipo: "comecarMes" });
+    }
+    for (const acao of RANCHO) if (acao.tipo !== "oferta") await jogar(pagina, acao);
+    // Fecha o resumo e o cartão que a API deixou abertos.
+    await pagina.keyboard.press("Escape");
+    await pagina.keyboard.press("Escape");
+    const antes = await estado(pagina);
+    expect(antes.mes).toBe(3);
+    expect(antes.meta.nome).toBe("Cerca da frente");
+    await expect(pagina.locator(".meta-valor").textContent()).resolves.toMatch(/de R\$ 480$/);
+    await pagina.locator('.alvo-objeto[data-objeto="cerca"]').focus();
+    await pagina.keyboard.press("Enter");
+    await pagina.getByRole("button", { name: /Melhorar a frente \(R\$ 480\)/ }).click();
+    const depois = await estado(pagina);
+    const frente = Object.keys(depois.niveis).filter((a) => a.startsWith("cerca-frente-"));
+    expect(frente).toHaveLength(8);
+    expect(frente.every((a) => depois.niveis[a] === 2)).toBe(true);
+    expect(Object.keys(depois.niveis).filter((a) => a.startsWith("cerca-") && !a.startsWith("cerca-frente-")).every((a) => depois.niveis[a] === 1)).toBe(true);
+    expect(depois.medidores.dinheiro).toBe(antes.medidores.dinheiro - 48000);
+    await expect(pagina.locator(".meta-valor").textContent()).resolves.toBe("Cumprida");
+    expect(erros).toEqual([]);
+    await fechar();
+  });
+
   it("lentidão depois de \"pronta\" (mundo 2a.3, critério 4): com os GLB ainda entrando, o toque em Normal responde em menos de 500 ms e a carga desenha no máximo um quadro a cada 500 ms", async () => {
     const contexto = await ambiente.navegador.newContext({ viewport: { width: 390, height: 844 } });
     const pagina = await contexto.newPage();
@@ -279,7 +309,10 @@ describe("a partida na página", { timeout: 120_000 }, () => {
     await pagina.mouse.click(botao.x + botao.width / 2, botao.y + botao.height / 2);
     await pagina.waitForFunction(() => window.__mundo.estado().partida !== null, null, { polling: "raf" });
     await pagina.waitForTimeout(300);
-    const resposta = Math.max(0, ...(await pagina.evaluate(() => window.__respostas)));
+    const respostas = await pagina.evaluate(() => window.__respostas);
+    // Sem nenhuma entrada do Event Timing, o teste não mediu nada (revisão do PR #45, achado 4).
+    expect(respostas.length).toBeGreaterThan(0);
+    const resposta = Math.max(...respostas);
     // Bom no INP é até 200 ms; "precisa melhorar" vai até 500 ms. Antes da 2a.3, de 240 a 360 ms com esta CPU; agora, cerca de 250 ms.
     expect(resposta).toBeLessThan(500);
     const comeco = Date.now();
