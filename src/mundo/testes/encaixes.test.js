@@ -82,7 +82,7 @@ describe("encaixes da cena de referência", () => {
   });
 });
 
-describe("cena n1 do Modelar (rascunho/jogo 18aa62c)", () => {
+describe("cena n1 do Modelar (rascunho/jogo 63bcb6e)", () => {
   it("usa o terreno n1 de lotes.jogador (12 por 14 m) e a casa n1, com tudo do lote dentro dele", () => {
     expect(LOTES.jogador.n1.x).toEqual([-10, 2]);
     expect(LOTES.jogador.n1.z).toEqual([-6, 8]);
@@ -116,6 +116,16 @@ describe("cena n1 do Modelar (rascunho/jogo 18aa62c)", () => {
     expect(encaixePorId("janela-3").someCom).toBe("fachada");
   });
 
+  it("o interior aprovado no Modelar: a mesa girada 90 graus no piso livre e o micro-ondas sobre a bancada da cozinha", () => {
+    const casa = encaixePorId("casa");
+    const mesa = encaixePorId("movel-mesa");
+    expect(mesa.rotY).toBe(90);
+    expect(mesa.pos.map((v, i) => Number((v - casa.pos[i]).toFixed(2)))).toEqual([-0.2, 0.1, -0.6]);
+    const micro = encaixePorId("movel-micro-ondas");
+    expect(micro).toMatchObject({ peca: "micro-ondas.glb", rotY: 0, tamanho: [0.504, 0.3, 0.366] });
+    expect(micro.pos.map((v, i) => Number((v - casa.pos[i]).toFixed(2)))).toEqual([1.1, 1.12, -2.21]);
+  });
+
   it("o sofá é o de verdade (sofa-n1.glb, dois lugares, 1,93 por 1,02 m) e há TV, cozinha e banheiro, sem porta no banheiro", () => {
     expect(encaixePorId("movel-sofa")).toMatchObject({ peca: "sofa-n1.glb", rotY: 270, tamanho: [1.928, 0.96, 1.02] });
     expect(encaixePorId("porta-banheiro")).toBeUndefined();
@@ -135,6 +145,7 @@ describe("cena n1 do Modelar (rascunho/jogo 18aa62c)", () => {
     ["movel-sofa", "casa", "ancora-sofa"],
     ["movel-tv", "casa", "ancora-tv"],
     ["movel-banheiro", "casa", "ancora-banheiro"],
+    ["movel-micro-ondas", "casa", "ancora-micro-ondas"],
   ])("%s fica na âncora da %s (%s), na posição (2 cm) e no giro", (id, dono, ancora) => {
     const base = encaixePorId(dono);
     const achada = ancoras(base.peca).get(ancora);

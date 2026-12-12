@@ -335,7 +335,8 @@ describe("encaixes do mundo (critério 12)", () => {
       const ok = encaixes === SEM_MODELO || (encaixes.length > 0 && encaixes.every((e) => ENCAIXES_DO_MUNDO.includes(e)));
       expect([id, ok]).toEqual([id, true]);
     }
-    expect(Object.entries(ENCAIXES_DOS_BENS).filter(([, e]) => e === SEM_MODELO).map(([id]) => id)).toEqual(["cortador_de_grama", "maquina_de_lavar", "terreno", "micro_ondas"]);
+    expect(Object.entries(ENCAIXES_DOS_BENS).filter(([, e]) => e === SEM_MODELO).map(([id]) => id)).toEqual(["cortador_de_grama", "maquina_de_lavar", "terreno"]);
+    expect(encaixesDoBem("micro_ondas")).toEqual(["micro-ondas"]);
   });
 
   it("cada encaixe do mundo é de um bem só e o rodapé faz parte das paredes e piso", () => {

@@ -2,7 +2,7 @@
 // junta as partes por material e ajusta ao tamanho exato do encaixe. A forma
 // fica dentro de um grupo do encaixe, posto em `pos` e girado em `rotY`.
 import { Group } from "three";
-import { nomeBase } from "../regras/encaixes.js";
+import { estaPresente, nomeBase } from "../regras/encaixes.js";
 import { casa, fachada, janela, porta, tampa, telhado } from "./formas_casa.js";
 import { cama, fogao, geladeira, mesa, sofa } from "./formas_moveis.js";
 import { arbusto, arvore, calcada, canteiro, carro, cerca, cercaCanto, patio, portao, rua } from "./formas_patio.js";
@@ -54,6 +54,7 @@ const CONSTRUTORES = {
   "janela-pequena": janela,
   tv: caixaDaCor("carvao"),
   cozinha: caixaDaCor("pedra-clara"),
+  "micro-ondas": caixaDaCor("eletro-novo"),
   banheiro: caixaDaCor("branco-quente"),
   "patio-placa-lisa": placaDeGrama,
   "entrada-carro": caixaDaCor("pedra", true),
@@ -95,5 +96,6 @@ export function criarEncaixe(encaixe, nivel = 1, niveis = {}) {
   grupo.position.set(...encaixe.pos);
   grupo.rotation.y = (encaixe.rotY * Math.PI) / 180;
   grupo.add(criarForma(encaixe, nivel, niveis));
+  grupo.visible = estaPresente(encaixe, niveis);
   return grupo;
 }

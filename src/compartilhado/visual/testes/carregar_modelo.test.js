@@ -45,6 +45,7 @@ describe("carregamento no guia v2", () => {
   it.each([
     ["tela-sombreamento", 0.55],
     ["plastico-estufa", 0.6],
+    ["parede-translucida", 0.3],
   ])("%s em BLEND: transparente, dos dois lados, sem escrever profundidade, depois dos opacos e sem projetar sombra", async (nome, alfa) => {
     const glb = criarGlb({
       cor: linear("branco-quente", alfa),

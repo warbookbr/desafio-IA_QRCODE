@@ -52,6 +52,7 @@
     "jogo-vizinha-chique-": "vizinha-chique",
     "jogo-geladeira-": "movel",
     "jogo-fogao-": "movel",
+    "jogo-micro-ondas": "movel",
     "jogo-cama-": "movel",
     "jogo-mesa-": "movel",
     "jogo-sofa-": "movel",
@@ -95,10 +96,16 @@
     }
   },
   "transparentes": {
-    "materiais": ["tela-sombreamento", "plastico-estufa"],
-    "pecas": { "jogo-horta-n2": ["tela-sombreamento"], "jogo-horta-n3": ["plastico-estufa"] },
+    "materiais": ["tela-sombreamento", "plastico-estufa", "parede-translucida"],
+    "pecas": {
+      "jogo-horta-n2": ["tela-sombreamento"],
+      "jogo-horta-n3": ["plastico-estufa"],
+      "jogo-casa-jogador-n1": ["parede-translucida"],
+      "jogo-casa-jogador-n2": ["parede-translucida"],
+      "jogo-casa-jogador-n3": ["parede-translucida"]
+    },
     "alphaMode": "BLEND",
-    "motivo": "Mudança do guia em 2026-12-11 (decisão 003 F): só a tela de sombreamento da horta n2 e o plástico de estufa da horta n3, em BLEND, dos dois lados (doubleSided) e com o alfa da paleta (0,55 e 0,6)."
+    "motivo": "Mudança do guia em 2026-12-11 (decisão 003 F): a tela de sombreamento só na horta n2 e o plástico de estufa só na horta n3. Decisão da usuária em 2026-12-12: a parede translúcida só nas divisórias do banheiro das três casas do jogador. Todos em BLEND, dos dois lados (doubleSided) e com o alfa da paleta (0,55, 0,6 e 0,3)."
   },
   "materiaisDeNivel": ["parede-interna", "piso"]
 }

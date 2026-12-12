@@ -6,6 +6,7 @@
 // (o arquivo é tentado de novo); `destruir` cancela a fila e descarta o cache.
 // Sem renderizador: os testes rodam no Node com os grupos de verdade.
 import { montarAosPoucos, ordemDeCarga } from "../regras/carga.js";
+import { estaPresente } from "../regras/encaixes.js";
 import { descartar } from "./descarte.js";
 import { criarForma } from "./formas.js";
 
@@ -57,6 +58,8 @@ export function criarMontagem({ encaixes, grupos, aoRemontar = () => {} }) {
   function definirNiveis(novos) {
     const antes = niveis;
     niveis = { ...novos };
+    // O que só aparece depois de comprado (o micro-ondas) mostra ou esconde pelo nível.
+    for (const encaixe of encaixes) if (encaixe.soComprado) grupos.get(encaixe.id).visible = estaPresente(encaixe, niveis);
     const mudaram = Object.entries(novos).filter(
       ([alvo, nivel]) => antes[alvo] !== nivel && grupos.has(alvo) && (grupos.get(alvo).userData.nivel !== nivel || modelos),
     );
