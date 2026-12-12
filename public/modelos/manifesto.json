@@ -848,7 +848,7 @@
     {
       "peca": "jogo-casa-jogador-n1",
       "receita": "procedural/pecas/jogo-casa-jogador-n1/receita.js",
-      "commit": "dff48fe5c844584ed7cc304da25c1cb5f646a1c8",
+      "commit": "09ee2f969e79023880194584b7ca817c6b01533e",
       "triangulos": 948,
       "kb": 39.59,
       "cores": [
@@ -905,7 +905,7 @@
     {
       "peca": "jogo-casa-jogador-n2",
       "receita": "procedural/pecas/jogo-casa-jogador-n2/receita.js",
-      "commit": "dff48fe5c844584ed7cc304da25c1cb5f646a1c8",
+      "commit": "09ee2f969e79023880194584b7ca817c6b01533e",
       "triangulos": 636,
       "kb": 29.18,
       "cores": [
@@ -957,7 +957,7 @@
     {
       "peca": "jogo-casa-jogador-n3",
       "receita": "procedural/pecas/jogo-casa-jogador-n3/receita.js",
-      "commit": "dff48fe5c844584ed7cc304da25c1cb5f646a1c8",
+      "commit": "09ee2f969e79023880194584b7ca817c6b01533e",
       "triangulos": 732,
       "kb": 33.31,
       "cores": [
@@ -1558,7 +1558,7 @@
     {
       "peca": "jogo-geladeira-n1",
       "receita": "procedural/pecas/jogo-geladeira-n1/receita.js",
-      "commit": "18aa62cb59d19174cfb40d8e248d5824851a11a4",
+      "commit": "03c08aa79f83ac29c6c0b8e1f0559e1ac89c9257",
       "triangulos": 580,
       "kb": 14.53,
       "cores": [
@@ -1961,40 +1961,6 @@
         "perna",
         "perna-cadeira",
         "tampo"
-      ],
-      "ancoras": []
-    },
-    {
-      "peca": "jogo-patio-placa",
-      "receita": "procedural/pecas/jogo-patio-placa/receita.js",
-      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
-      "triangulos": 60,
-      "kb": 3.2,
-      "cores": [
-        "#4E7A47",
-        "#73985A",
-        "#9DBB78"
-      ],
-      "partes": [
-        "chao",
-        "mancha",
-        "tufo"
-      ],
-      "ancoras": []
-    },
-    {
-      "peca": "jogo-patio-placa-lisa",
-      "receita": "procedural/pecas/jogo-patio-placa-lisa/receita.js",
-      "commit": "36e5dfe7975ccfe026d3a9357e101b721aef76da",
-      "triangulos": 40,
-      "kb": 2.24,
-      "cores": [
-        "#73985A",
-        "#9DBB78"
-      ],
-      "partes": [
-        "chao",
-        "mancha"
       ],
       "ancoras": []
     },

@@ -13,7 +13,7 @@ import { el } from "./dom.js";
 const REGIAO = { x: [-10.6, 2.6], z: [-6.6, 9.9] };
 const CORES = {
   patio: "grama", "casa-jogador": "branco-quente", "casa-jogador-tampa-baixa": "creme", "casa-jogador-tampa-alta": "creme", cerca: "madeira", "cerca-canto": "madeira", portao: "azul",
-  caminho: "pedra-clara", "patio-placa": "grama", "portao-carro": "azul", "grama-alta-a": "grama-clara", "grama-alta-b": "grama-clara", "grama-alta-c": "grama-clara", calcada: "pedra-clara", "canteiro-vazio": "terra", "canteiro-horta": "folha",
+  caminho: "pedra-clara", "patio-placa": "grama", "patio-placa-lisa": "grama", "portao-carro": "azul", "grama-alta-a": "grama-clara", "grama-alta-b": "grama-clara", "grama-alta-c": "grama-clara", calcada: "pedra-clara", "canteiro-vazio": "terra", "canteiro-horta": "folha",
   carro: "amarelo", "carro-velho": "amarelo", arvore: "folha-escura", arbusto: "folha-escura", geladeira: "eletro-velho", fogao: "eletro-velho-sombra",
   mesa: "madeira-clara", cama: "lilas", sofa: "bege", porta: "madeira", janela: "agua", "janela-pequena": "agua",
 };

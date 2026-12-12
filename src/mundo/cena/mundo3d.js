@@ -9,7 +9,7 @@ import { pulso } from "../regras/destaque.js";
 import { ENCAIXES, encaixePorId } from "../regras/encaixes.js";
 import { LUZ, direcaoDoSol } from "../regras/luz.js";
 import { configurarRenderizador, montarLuz } from "./iluminacao.js";
-import { ALVOS_DE_MATERIAL, objetoDoAlvo, objetoPorId } from "../regras/objetos.js";
+import { ALVOS_DE_MATERIAL, alvoDoMaterial, objetoDoAlvo, objetoPorId } from "../regras/objetos.js";
 import { cor } from "../regras/paleta.js";
 import { criarEncaixe } from "./formas.js";
 import { criarMontagem } from "./montagem.js";
@@ -177,7 +177,7 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
     const achado = objetoColado ?? primeiro;
     const encaixe = encaixeDe(achado.object);
     if (encaixe === "telhado" || encaixe === "fachada") return { casa: true };
-    const alvo = encaixe === "casa" && ALVOS_DE_MATERIAL.includes(achado.object.material.name) ? achado.object.material.name : encaixe;
+    const alvo = (encaixe === "casa" && alvoDoMaterial(achado.object.material.name)) || encaixe;
     const objeto = objetoDoAlvo(alvo);
     return objeto ? { objeto, alvo } : null;
   }
@@ -210,7 +210,7 @@ export function criarMundo3d(container, { reduzido = () => false, aoMudarVista =
       const ehMaterial = ALVOS_DE_MATERIAL.includes(a);
       const grupo = grupos.get(ehMaterial ? "casa" : a);
       emTodasAsMalhas(grupo, (malha) => {
-        if (ehMaterial && malha.material.name !== a) return;
+        if (ehMaterial && alvoDoMaterial(malha.material.name) !== a) return;
         const original = malha.material;
         const brilho = original.clone();
         brilho.emissive = new Color(cor("amarelo"));

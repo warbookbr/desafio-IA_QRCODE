@@ -85,8 +85,12 @@ export function criarForma(encaixe, nivel = 1, niveis = {}) {
     filho.castShadow = sombra;
     filho.receiveShadow = true;
   });
-  return ajustarAoTamanho(forma, encaixe.tamanho);
+  return ajustarAoTamanho(forma, alturaDaForma(encaixe));
 }
+
+// O gramado na forma simples fica rente (2 cm), abaixo das pedras do caminho.
+const ALTURA_DO_GRAMADO = 0.02;
+const alturaDaForma = ({ peca, tamanho: [l, a, p] }) => (nomeBase(peca) === "patio-placa-lisa" ? [l, Math.min(a, ALTURA_DO_GRAMADO), p] : [l, a, p]);
 
 /** Grupo do encaixe (posição e giro do arquivo) com a forma simples dentro. */
 export function criarEncaixe(encaixe, nivel = 1, niveis = {}) {

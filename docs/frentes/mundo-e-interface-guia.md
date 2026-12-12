@@ -34,7 +34,7 @@ Todas da paleta v2, menos o branco puro (`#FFFFFF`) do texto sobre azul e do ane
 | Ganho / perda | `--cor-positivo` / `--cor-negativo` | folha-escura / vermelho | `#3A5A38` / `#BE544F` |
 | Indicadores: dinheiro (com o cofrinho), saúde, energia, bem-estar | `--cor-dinheiro` ... | folha, vermelho, amarelo, lilas, azul | |
 
-Nunca use cor fora da paleta. Para um tom mais claro, use a cor clara vizinha da paleta (creme, agua-clara, grama-clara), não uma transparência inventada; na interface, a única transparência é o vidro da barra (`--vidro`, branco-quente a 92%). No mundo, só a tela de sombreamento e o plástico da estufa da horta ([decisão 003](../decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md)) e as divisórias do banheiro da casa (`parede-translucida`, decisão da usuária em 2026-12-12) são transparentes.
+Nunca use cor fora da paleta. Para um tom mais claro, use a cor clara vizinha da paleta (creme, agua-clara, grama-clara), não uma transparência inventada; na interface, a única transparência é o vidro da barra (`--vidro`, branco-quente a 92%). No mundo, só a tela de sombreamento e o plástico da estufa da horta ([decisão 003](../decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md)) e as divisórias do banheiro da casa (`parede-translucida`, [decisão 005](../decisoes/005_2026-12-12_parede_translucida_do_banheiro.md)) são transparentes.
 
 ## Cantos, sombras e espaços
 

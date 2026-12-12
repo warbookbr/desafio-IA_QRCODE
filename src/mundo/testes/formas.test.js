@@ -36,7 +36,9 @@ describe("formas simples nas medidas do arquivo", () => {
     // Giro fora de múltiplo de 90 graus (os tufos de grama): a caixa vale antes do giro.
     const reto = Math.abs(encaixe.rotY % 90) < 1e-9;
     const caixa = reto ? caixaNoMundo(grupo) : caixaNoMundo(grupo.children[0]);
-    const esperada = reto ? caixaEsperada(encaixe) : caixaEsperada({ ...encaixe, pos: [0, 0, 0], rotY: 0 });
+    // O gramado na forma simples fica rente, com 2 cm (as pedras do caminho à vista).
+    const medida = encaixe.peca === "patio-placa-lisa.glb" ? { ...encaixe, tamanho: [encaixe.tamanho[0], 0.02, encaixe.tamanho[2]] } : encaixe;
+    const esperada = reto ? caixaEsperada(medida) : caixaEsperada({ ...medida, pos: [0, 0, 0], rotY: 0 });
     for (let i = 0; i < 3; i++) {
       const eixo = ["x", "y", "z"][i];
       expect(caixa.min[eixo], `${encaixe.id} min ${eixo}`).toBeCloseTo(esperada.min[i], 2);

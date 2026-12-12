@@ -104,8 +104,9 @@
       "jogo-casa-jogador-n2": ["parede-translucida"],
       "jogo-casa-jogador-n3": ["parede-translucida"]
     },
+    "malhas": { "parede-translucida": ["divisoriaLeste", "divisoriaSulA", "divisoriaSulB"] },
     "alphaMode": "BLEND",
-    "motivo": "Mudança do guia em 2026-12-11 (decisão 003 F): a tela de sombreamento só na horta n2 e o plástico de estufa só na horta n3. Decisão da usuária em 2026-12-12: a parede translúcida só nas divisórias do banheiro das três casas do jogador. Todos em BLEND, dos dois lados (doubleSided) e com o alfa da paleta (0,55, 0,6 e 0,3)."
+    "motivo": "Mudança do guia em 2026-12-11 (decisão 003 F): a tela de sombreamento só na horta n2 e o plástico de estufa só na horta n3. Decisão da usuária em 2026-12-12: a parede translúcida só nas divisórias do banheiro das três casas do jogador. A parede translúcida só nas malhas das divisórias (malhas). Todos em BLEND, dos dois lados (doubleSided) e com o alfa da paleta (0,55, 0,6 e 0,3)."
   },
   "materiaisDeNivel": ["parede-interna", "piso"]
 }

@@ -8,6 +8,16 @@ import { daCasaParaMundo, ENCAIXES, MATERIAIS_POR_NIVEL, topoDoEncaixe } from ".
 // Alvos que não são encaixes: materiais da casa trocados por nível.
 export const ALVOS_DE_MATERIAL = Object.freeze(Object.keys(MATERIAIS_POR_NIVEL));
 
+// Materiais da casa que contam como um alvo de material: as divisórias
+// translúcidas do banheiro fazem parte das paredes de dentro (decisão 005).
+const MATERIAL_COMO_ALVO = Object.freeze({ "parede-translucida": "parede-interna" });
+
+/** O alvo de material tocado pelo nome do material da casa ("parede-translucida" -> "parede-interna"), ou null. */
+export function alvoDoMaterial(nome) {
+  if (ALVOS_DE_MATERIAL.includes(nome)) return nome;
+  return MATERIAL_COMO_ALVO[nome] ?? null;
+}
+
 /**
  * Ordem da lista acessível (Tab). `alvos` é o id de um encaixe, a lista de
  * materiais da casa ou { prefixo } (todos os encaixes do terreno com esse

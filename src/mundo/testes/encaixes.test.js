@@ -61,7 +61,7 @@ describe("encaixes da cena de referência", () => {
       expect(encaixe.pos).toEqual(item.pos);
       expect(encaixe.rotY).toBe(item.rotY);
       expect(encaixe.tamanho).toEqual(item.tamanho);
-      expect(encaixe.peca).toBe(item.peca);
+      expect(encaixe.peca).toBe(item.peca === "patio-placa.glb" ? "patio-placa-lisa.glb" : item.peca);
       expect(encaixe.nivel).toBe(nivelDaPeca(item.peca));
     }
     expect(ENCAIXES).toHaveLength(referencia.itens.length - filtrados.size);
@@ -323,5 +323,23 @@ describe("terrenos n2 e n3 e a ala de expansão (dados prontos, sem botão no jo
     const pecas = pecasDoPiorCaso();
     expect(new Set(pecas).size).toBe(pecas.length);
     expect(pecas).toEqual(expect.arrayContaining(["ala-n3.glb", "horta-n2.glb", "carro-n1.glb", "vizinha-chique-2.glb"]));
+  });
+});
+
+describe("gramado sem manchas claras (pedido da pessoa usuária)", () => {
+  it("todo o gramado usa a placa lisa, nos três terrenos, só na forma simples de uma cor, sem GLB", async () => {
+    const { encaixesDoTerreno } = await import("../regras/terrenos.js");
+    const { criarForma } = await import("../cena/formas.js");
+    for (const nivel of [1, 2, 3]) expect(encaixesDoTerreno(nivel).filter((e) => e.peca === "patio-placa.glb")).toEqual([]);
+    const placas = ENCAIXES.filter((e) => e.peca === "patio-placa-lisa.glb");
+    expect(placas.length).toBeGreaterThan(20);
+    const cores = new Set();
+    criarForma(placas[0]).traverse((o) => o.isMesh && [o.material].flat().forEach((m) => cores.add(m.name)));
+    expect([...cores]).toEqual(["grama"]);
+    // Rente (2 cm), para as pedras e os tufos do caminho ficarem à vista.
+    const { Box3 } = await import("three");
+    expect(new Box3().setFromObject(criarForma(placas[0])).max.y).toBeLessThanOrEqual(0.0201);
+    // As duas placas do Modelar têm a mancha clara (a parte "mancha"): o gramado fica na forma simples, sem GLB.
+    expect([...MODELOS_DO_JOGO].filter((a) => a.startsWith("patio-placa"))).toEqual([]);
   });
 });

@@ -18,7 +18,8 @@
 // 4. Opaco e sem emissivo, menos os materiais transparentes do orçamento, cada
 //    um só nas peças dele (a tela de sombreamento na horta n2, o plástico de
 //    estufa na n3 e a parede translúcida nas casas do jogador n1 a n3): BLEND,
-//    dos dois lados e com o alfa da paleta.
+//    dos dois lados e com o alfa da paleta. A parede translúcida, além disso,
+//    só nas malhas de transparentes.malhas (as divisórias do banheiro).
 // 5. Sem extensão do glTF (nem dentro de um material, nó ou malha), sem imagem
 //    nem textura, sem buffer externo e sem marca nos nomes de nó, malha,
 //    material e cena (lista de src/conteudo/regras/marcas_barradas.js); na
@@ -162,6 +163,22 @@ function problemasDoMaterial(material, indice, peca, orcamento) {
   return problemas;
 }
 
+/** Materiais transparentes presos a certas malhas (a parede translúcida só nas divisórias do banheiro). */
+function problemasDasMalhas(json, orcamento) {
+  const problemas = [];
+  const permitidas = orcamento.transparentes?.malhas ?? {};
+  for (const malha of json.meshes ?? []) {
+    for (const primitiva of malha.primitives ?? []) {
+      const nome = json.materials?.[primitiva.material]?.name;
+      const lista = permitidas[nome];
+      if (lista && !lista.includes(malha.name)) {
+        problemas.push(`material "${nome}" está na malha "${malha.name ?? "sem nome"}"; ele só entra nas malhas ${listaEmTexto(lista)}`);
+      }
+    }
+  }
+  return problemas;
+}
+
 /** Marcas nos nomes de nó, malha, material e cena. */
 function problemasDosNomes(json) {
   const problemas = [];
@@ -200,6 +217,7 @@ function problemasDoConteudo(json, bin, orcamento, peca) {
     }
   }
   for (const [indice, material] of (json.materials ?? []).entries()) problemas.push(...problemasDoMaterial(material, indice, peca, orcamento));
+  problemas.push(...problemasDasMalhas(json, orcamento));
   const temTextura =
     (json.images?.length ?? 0) > 0 ||
     (json.textures?.length ?? 0) > 0 ||
