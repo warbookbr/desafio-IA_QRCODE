@@ -9,12 +9,15 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "teste": "vitest run --project unidade",
     "teste:navegador": "vitest run --project navegador",
+    "teste:mutacao": "stryker run",
+    "verificar:tipos": "tsc -p jsconfig.json",
     "verificar:arquitetura": "node tools/verificar_arquitetura.mjs",
     "verificar:indice": "node tools/verificar_indice.mjs",
     "verificar:planos": "node tools/verificar_planos.mjs",
@@ -25,6 +28,7 @@
     "verificar:licencas": "node tools/licencas.mjs --conferir",
     "inspecionar": "node tools/inspecionar.mjs",
     "foto": "node tools/foto.mjs",
+    "nova:etapa": "node tools/nova_etapa.mjs",
     "evals": "node tools/evals.mjs",
     "evals:relatorio": "node tools/evals.mjs --relatorio",
     "gates:rapido": "node tools/gates.mjs rapido",
@@ -36,10 +40,13 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "eslint": "^10.16.0",
     "espree": "^11.2.0",
     "globals": "^17.15.0",
     "playwright": "^1.65.2",
+    "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }

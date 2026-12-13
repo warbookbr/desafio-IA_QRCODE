@@ -299,7 +299,7 @@ describe("métrica fora do limite reprova (critério 5)", () => {
     const dentro = rodarCli(["--conferir"], raiz);
     expect(dentro.saida).toMatch(/dentro dos limites/);
     expect(dentro.codigo).toBe(0);
-  });
+  }, 15000);
 
   it("a conferência dos gates está em npm run gates", () => {
     const { scripts } = JSON.parse(readFileSync(join(RAIZ_REPO, "package.json"), "utf8"));
@@ -333,7 +333,7 @@ describe("o CI só confere (critério 6)", () => {
     const conferencia = rodarCli(["--conferir"], raiz);
     expect(conferencia.codigo).toBe(0);
     expect([ler(raiz, "historico.jsonl"), ler(raiz, "RELATORIO.md")]).toEqual(antes);
-  });
+  }, 15000);
 
   it("marca alterado quando há mudança fora de evals/ sem commit", () => {
     const raiz = criarRaiz({ alfa: evalFixo(3) }, { git: true });

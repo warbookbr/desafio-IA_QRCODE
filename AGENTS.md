@@ -65,4 +65,6 @@ Verificações avulsas: `npm run verificar:arquitetura`, `npm run verificar:indi
 
 Hook do Claude Code: `.claude/settings.json` roda o ESLint no arquivo `.js`/`.mjs` editado depois de cada Edit/Write (`tools/hook_lint.mjs`).
 
-Skill do Claude Code: `.claude/skills/avaliar-nomes/` avalia nomes de itens, opções, botões e eventos (checklist e leitor sem contexto) antes de fixá-los numa tela ou numa decisão.
+Skills do projeto em `.claude/skills/` (úteis para qualquer agente, mesmo fora do Claude Code):
+- `.claude/skills/avaliar-nomes/SKILL.md`: avalia nomes de itens, opções, botões e eventos (checklist e leitor sem contexto) antes de fixá-los numa tela ou numa decisão.
+- `.claude/skills/fotografar-jogo/SKILL.md`: quando e como usar `npm run foto` para inspecionar vistas, tamanhos de tela e estados do jogo.

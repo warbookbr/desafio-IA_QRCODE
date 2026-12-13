@@ -18,6 +18,11 @@ function erro(caminho, texto, valor) {
   return `${caminho}: ${texto}; recebi ${descrever(valor)}.`;
 }
 
+/**
+ * @param {string} caminho
+ * @param {number} valor
+ * @param {{ minimo?: number, maximo?: number }} opcoes
+ */
 function limites(caminho, valor, { minimo, maximo }) {
   if (minimo !== undefined && maximo !== undefined && (valor < minimo || valor > maximo)) {
     return [erro(caminho, `precisa estar entre ${minimo} e ${maximo}`, valor)];
@@ -27,7 +32,10 @@ function limites(caminho, valor, { minimo, maximo }) {
   return [];
 }
 
-/** Número finito, com fração, e limites opcionais (núcleo 5: a cobertura da cesta, de 0 a 1). */
+/**
+ * Número finito, com fração, e limites opcionais (núcleo 5: a cobertura da cesta, de 0 a 1).
+ * @param {{ minimo?: number, maximo?: number }} [opcoes]
+ */
 export function numero(opcoes = {}) {
   return (valor, caminho) => {
     if (typeof valor !== "number" || !Number.isFinite(valor)) return [erro(caminho, "precisa ser um número", valor)];
@@ -35,7 +43,10 @@ export function numero(opcoes = {}) {
   };
 }
 
-/** Número inteiro exato (Number.isSafeInteger), com limites opcionais. */
+/**
+ * Número inteiro exato (Number.isSafeInteger), com limites opcionais.
+ * @param {{ minimo?: number, maximo?: number }} [opcoes]
+ */
 export function inteiro(opcoes = {}) {
   return (valor, caminho) => {
     if (!Number.isSafeInteger(valor)) return [erro(caminho, "precisa ser um número inteiro", valor)];
@@ -43,7 +54,10 @@ export function inteiro(opcoes = {}) {
   };
 }
 
-/** Dinheiro: sempre inteiro em centavos, nunca fração. */
+/**
+ * Dinheiro: sempre inteiro em centavos, nunca fração.
+ * @param {{ minimo?: number, maximo?: number }} [opcoes]
+ */
 export function centavos(opcoes = {}) {
   return (valor, caminho) => {
     if (!Number.isSafeInteger(valor)) {
@@ -58,7 +72,10 @@ export function igual(esperado) {
   return (valor, caminho) => (valor === esperado ? [] : [erro(caminho, `precisa ser ${esperado}`, valor)]);
 }
 
-/** Texto não vazio, com tamanho máximo e formato opcionais. */
+/**
+ * Texto não vazio, com tamanho máximo e formato opcionais.
+ * @param {{ maximo?: number, formato?: RegExp, explicacaoDoFormato?: string }} [opcoes]
+ */
 export function texto({ maximo, formato, explicacaoDoFormato } = {}) {
   return (valor, caminho) => {
     if (typeof valor !== "string") return [erro(caminho, "precisa ser um texto", valor)];
@@ -71,7 +88,11 @@ export function texto({ maximo, formato, explicacaoDoFormato } = {}) {
   };
 }
 
-/** Lista em que cada item segue `validarItem`. */
+/**
+ * Lista em que cada item segue `validarItem`.
+ * @param {(valor: unknown, caminho: string) => string[]} validarItem
+ * @param {{ maximo?: number }} [opcoes]
+ */
 export function lista(validarItem, { maximo } = {}) {
   return (valor, caminho) => {
     if (!Array.isArray(valor)) return [erro(caminho, "precisa ser uma lista", valor)];

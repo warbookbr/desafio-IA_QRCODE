@@ -6,10 +6,10 @@ Visão geral do jogo inteiro, dividida em **frentes**. Cada frente tem o seu pr�
 
 | Frente | O que entrega | Depende de | Progresso | Roadmap micro |
 |---|---|---|---|---|
-| Base técnica | Vite, Three.js, gates, CI, harness e publicação no Pages | — | 1 de 1 etapas | [plano 001](plans/done/001_2026-12-10_base_e_gates.md) |
+| Base técnica | Vite, Three.js, gates, CI, harness e publicação no Pages | — | 1 de 1 etapas | [plano 001](planos/concluidos/001_2026-12-10_base_e_gates.md) |
 | Núcleo: o mês e a casa | Rodada mensal em semanas, renda, contas, balanço, consequências, bens em níveis, eventos, desgaste, dificuldade, bem-estar, metas, progressão e o contrato dos minijogos | Base técnica | 5 de 8 etapas | [`src/nucleo/ROADMAP.md`](../src/nucleo/ROADMAP.md) |
 | Conteúdo | Produtos genéricos com categoria e NOVA, preços de referência, textos educativos com fonte, catálogo de eventos e preços dos bens, e os dados da decisão 004 (roteiro do ano 1, pratos, ofertas, conjuntos) | Base técnica | 4 de 5 etapas | [`src/conteudo/ROADMAP.md`](../src/conteudo/ROADMAP.md) |
-| Mundo e interface | A tela do jogo em 2.5D: mundo, câmera de rua e casa, toque nos objetos, barra do topo, balões, o loop da semana, menu, dificuldade e tutorial | Núcleo (etapa 4) | 1 de 5 etapas | [`docs/frentes/mundo-e-interface.md`](frentes/mundo-e-interface.md) |
+| Mundo e interface | A tela do jogo em 2.5D: mundo, câmera de rua e casa, toque nos objetos, barra do topo, balões, o loop da semana, menu, dificuldade e tutorial | Núcleo (etapa 4) | 1 de 5 etapas | [`src/mundo/ROADMAP.md`](../src/mundo/ROADMAP.md) |
 | Minijogo: Compras em cartões | Compras do mês em 2D, simples, para fechar o primeiro ciclo jogável: o rancho no Mercadão (a oferta do mês e uma pergunta por semana) e, no Marco 2, a escolha entre Mercadão e Mercadinho da esquina | Núcleo (etapa 1; etapa 6 para a escolha), Conteúdo (etapas 1, 2 e 5), Mundo e interface (etapa 2a) | 1 de 4 etapas | [`ROADMAP.md`](../src/minijogos/compras-em-cartoes/ROADMAP.md) |
 | Minijogo: Corrida do carrinho | Compras do mês em 3D, pilotando o carrinho, com os vilões das promoções | Núcleo (etapa 1), Conteúdo (etapas 1 e 2) | 0 de 6 etapas | [`ROADMAP.md`](../src/minijogos/corrida-do-carrinho/ROADMAP.md) |
 | Minijogo: Corredor da feira | Corrida sem fim pela feira, pegando in natura e desviando de ultraprocessados; recupera saúde | Núcleo (etapa 1), Conteúdo (etapa 1) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/corredor-da-feira/ROADMAP.md) |

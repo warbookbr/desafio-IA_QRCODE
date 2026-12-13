@@ -26,7 +26,7 @@ describe("critério 1: documentos em dia", () => {
   });
 
   it("a etapa 4 do mundo é só de animações e efeitos, e o Marco 3 acompanha", () => {
-    const etapa4 = ler("docs/frentes/mundo-e-interface.md").split("\n").find((l) => l.startsWith("| 4 |"));
+    const etapa4 = ler("src/mundo/ROADMAP.md").split("\n").find((l) => l.startsWith("| 4 |"));
     expect(etapa4).toMatch(/animações e efeitos/i);
     expect(etapa4).not.toMatch(/Peças finais/);
     const marco3 = ler("docs/ROADMAP.md").split("\n").find((l) => l.startsWith("| 3. O visual final"));
@@ -233,7 +233,7 @@ describe("critério 6: o build não leva as referências", () => {
 
 describe("critério 7: pendências nos roadmaps das frentes", () => {
   const nucleo = ler("src/nucleo/ROADMAP.md");
-  const mundo = ler("docs/frentes/mundo-e-interface.md");
+  const mundo = ler("src/mundo/ROADMAP.md");
   const conteudo = ler("src/conteudo/ROADMAP.md");
   const modelos = ler("docs/frentes/modelos-3d.md");
   const evals = ler("docs/frentes/evals.md");
