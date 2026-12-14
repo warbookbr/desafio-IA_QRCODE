@@ -6,20 +6,20 @@ Marcas: "(regressão)" piorou em relação à rodada anterior da mesma semente, 
 
 ## Última rodada
 
-`e517165` 2026-12-12 s1, semente 1: todas as métricas dentro dos limites.
+`690da22` 2026-12-14 s1, semente 1: todas as métricas dentro dos limites.
 
 - Nada piorou em relação à rodada anterior da mesma semente.
 
 ## conteudo
 
-| Métrica | Limite | Melhor | `ebbb4f3` 2026-12-11 s1 | `4b5b769` 2026-12-11 s1 | `16b2b3e` 2026-12-11 s1 | `6ed3283` 2026-12-11 s1 | `e73c585` 2026-12-11 s1 | `abab8b0` 2026-12-11 s1 | `152cb82` 2026-12-11 s1 | `3a54a01` 2026-12-12 s1 | `e517165` 2026-12-12 s1 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| `eventos_opcoes_dominantes_tranquila` | máximo 0 | menor | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `eventos_opcoes_dominantes_normal` | máximo 0 | menor | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `eventos_opcoes_dominantes_apertada` | máximo 0 | menor | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `eventos_pares_da_licao` | — | — | 39 | 39 | 39 | 39 | 39 | 39 | 39 | 39 | 39 |
-| `eventos_jogados` | mínimo 24 | maior | 29 | 29 | 29 | 29 | 29 | 29 | 29 | 29 | 29 |
-| `eventos_opcoes_jogadas` | — | — | 80 | 80 | 80 | 80 | 80 | 80 | 80 | 80 | 80 |
+| Métrica | Limite | Melhor | `ebbb4f3` 2026-12-11 s1 | `4b5b769` 2026-12-11 s1 | `16b2b3e` 2026-12-11 s1 | `6ed3283` 2026-12-11 s1 | `e73c585` 2026-12-11 s1 | `abab8b0` 2026-12-11 s1 | `152cb82` 2026-12-11 s1 | `3a54a01` 2026-12-12 s1 | `e517165` 2026-12-12 s1 | `690da22` 2026-12-14 s1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `eventos_opcoes_dominantes_tranquila` | máximo 0 | menor | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `eventos_opcoes_dominantes_normal` | máximo 0 | menor | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `eventos_opcoes_dominantes_apertada` | máximo 0 | menor | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `eventos_pares_da_licao` | — | — | 39 | 39 | 39 | 39 | 39 | 39 | 39 | 39 | 39 | 39 |
+| `eventos_jogados` | mínimo 24 | maior | 29 | 29 | 29 | 29 | 29 | 29 | 29 | 29 | 29 | 29 |
+| `eventos_opcoes_jogadas` | — | — | 80 | 80 | 80 | 80 | 80 | 80 | 80 | 80 | 80 | 80 |
 
 - `eventos_opcoes_dominantes_tranquila`: Pares de opções do mesmo evento (com a de ignorar nos leves) em que uma vence a outra em tudo (dinheiro na semana, patrimônio no fim com e sem o piso da cesta, saúde, energia, bem-estar e meta aberta), jogando 6 meses com as regras do núcleo na dificuldade tranquila, com a intensidade dela; o maior número entre os 16 contextos (semanas 1 a 4 dos meses 1 e 3, as duas famílias); os pares que são a lição do evento ali não contam.
 - `eventos_opcoes_dominantes_normal`: Pares de opções do mesmo evento (com a de ignorar nos leves) em que uma vence a outra em tudo (dinheiro na semana, patrimônio no fim com e sem o piso da cesta, saúde, energia, bem-estar e meta aberta), jogando 6 meses com as regras do núcleo na dificuldade normal, com a intensidade dela; o maior número entre os 16 contextos (semanas 1 a 4 dos meses 1 e 3, as duas famílias); os pares que são a lição do evento ali não contam.
@@ -30,7 +30,7 @@ Marcas: "(regressão)" piorou em relação à rodada anterior da mesma semente, 
 
 ## minijogos/compras-em-cartoes
 
-| Métrica | Limite | Melhor | `3fdc9a7` 2026-12-11 s1 | `ebbb4f3` 2026-12-11 s1 | `4b5b769` 2026-12-11 s1 | `16b2b3e` 2026-12-11 s1 | `6ed3283` 2026-12-11 s1 | `e73c585` 2026-12-11 s1 | `abab8b0` 2026-12-11 s1 | `152cb82` 2026-12-11 s1 | `3a54a01` 2026-12-12 s1 | `e517165` 2026-12-12 s1 |
+| Métrica | Limite | Melhor | `ebbb4f3` 2026-12-11 s1 | `4b5b769` 2026-12-11 s1 | `16b2b3e` 2026-12-11 s1 | `6ed3283` 2026-12-11 s1 | `e73c585` 2026-12-11 s1 | `abab8b0` 2026-12-11 s1 | `152cb82` 2026-12-11 s1 | `3a54a01` 2026-12-12 s1 | `e517165` 2026-12-12 s1 | `690da22` 2026-12-14 s1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `promocao_ate_1_estrela_fracao` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | `comparador_3_estrelas_fracao` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
@@ -64,7 +64,7 @@ Marcas: "(regressão)" piorou em relação à rodada anterior da mesma semente, 
 
 ## nucleo
 
-| Métrica | Limite | Melhor | `3fdc9a7` 2026-12-11 s1 | `ebbb4f3` 2026-12-11 s1 | `4b5b769` 2026-12-11 s1 | `16b2b3e` 2026-12-11 s1 | `6ed3283` 2026-12-11 s1 | `e73c585` 2026-12-11 s1 | `abab8b0` 2026-12-11 s1 | `152cb82` 2026-12-11 s1 | `3a54a01` 2026-12-12 s1 | `e517165` 2026-12-12 s1 |
+| Métrica | Limite | Melhor | `ebbb4f3` 2026-12-11 s1 | `4b5b769` 2026-12-11 s1 | `16b2b3e` 2026-12-11 s1 | `6ed3283` 2026-12-11 s1 | `e73c585` 2026-12-11 s1 | `abab8b0` 2026-12-11 s1 | `152cb82` 2026-12-11 s1 | `3a54a01` 2026-12-12 s1 | `e517165` 2026-12-12 s1 | `690da22` 2026-12-14 s1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `gastador_negativo_fracao` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | `equilibrado_nao_negativo_fracao` | mínimo 1 | maior | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
