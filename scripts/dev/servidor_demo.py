@@ -122,7 +122,8 @@ def carregar_exemplos(app, pasta_fixtures: Path) -> int:
     from fastapi.testclient import TestClient
 
     carregadas = 0
-    with TestClient(app) as cliente:
+    # Host 127.0.0.1: o app só aceita os hosts de APP_HOSTS_PERMITIDOS (não o `testserver`).
+    with TestClient(app, base_url="http://127.0.0.1") as cliente:
         for nome in NOTAS_EXEMPLO:
             caminho = pasta_fixtures / nome
             if not caminho.is_file():

@@ -466,6 +466,21 @@ def test_ajuda_aberta_cabe_na_janela():
     assert "80vw" not in css
 
 
+def test_ajuda_aberta_nao_cobre_o_botao_do_cartao_vizinho():
+    """O "?" fica acima do texto aberto; a auditoria (lento) confere na tela que nenhum "?"
+    visível fica coberto por uma ajuda aberta."""
+    css = (PASTA_STATIC / "componentes.css").read_text(encoding="utf-8")
+    botao = re.search(r"\.ajuda-botao \{([^}]*)\}", css).group(1)
+    texto = re.search(r"\.ajuda-texto \{([^}]*)\}", css).group(1)
+    camada = lambda bloco: int(re.search(r"z-index: (\d+);", bloco).group(1))  # noqa: E731
+    assert "position: relative;" in botao
+    assert camada(botao) > camada(texto)
+    auditoria = (Path(__file__).parents[1] / "scripts" / "dev" / "auditar_interface.py").read_text(
+        encoding="utf-8"
+    )
+    assert "_CODIGO_COBERTOS" in auditoria
+
+
 def test_servidor_escuta_so_no_proprio_computador_por_padrao(monkeypatch: pytest.MonkeyPatch):
     from main import endereco_servidor
 
