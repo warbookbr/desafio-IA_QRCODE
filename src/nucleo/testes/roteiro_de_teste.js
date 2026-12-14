@@ -1,7 +1,8 @@
 // Roteiro pequeno para os testes da partida: os pratos e a ida do rascunho da
 // decisão 004, três meses (o 1 com uma oferta boa, o 2 com uma ruim e o 3 sem
 // oferta) e uma tabela de melhorias pequena (um sofá, uma cerca de duas peças
-// e janelas que só melhoram em conjunto).
+// e janelas que só melhoram em conjunto) e um micro-ondas que começa sem
+// estar na casa (nível 0) e só tem o nível 1 (mundo 2a.3).
 const tarefas = ["Compras do mês", "Cortar a grama", "Cozinhar junto", "Arrumar a casa"];
 
 export const ROTEIRO_DE_TESTE = Object.freeze({
@@ -10,6 +11,7 @@ export const ROTEIRO_DE_TESTE = Object.freeze({
     sofa: { novo: "Sofá novo", alvos: ["movel-sofa"], precos: { 2: 21000, 3: 90000 } },
     cerca: { novo: "Cerca nova", alvos: ["cerca-1", "cerca-2"], precos: { 2: 6000, 3: 12000 } },
     janelas: { novo: "Janelas novas", alvos: ["janela-1", "janela-2"], soConjunto: true, precos: { 2: 70000, 3: 120000 } },
+    "micro-ondas": { novo: "Micro-ondas", alvos: ["movel-micro-ondas"], nivelInicial: 0, nivelMaximo: 1, precos: { 1: 30000 } },
   },
   pratos: [
     { id: "simples", nome: "Prato simples", precoSemanaCentavos: 25900, saude: 2, energia: 2 },

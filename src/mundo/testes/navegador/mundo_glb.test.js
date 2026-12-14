@@ -44,10 +44,11 @@ describe("GLB do Modelar no mundo", { timeout: 90_000 }, () => {
     await p.waitForFunction((id) => window.__mundo.fonte(id) === "cerca-n1.glb", modulo);
     // Sem o arquivo (404 em HTML), a geladeira fica com a forma simples, sem erro.
     expect(await p.evaluate(() => window.__mundo.fonte("movel-geladeira"))).toBe("forma-simples");
-    // O módulo da cerca é barato (preço por metro): dá para subir dois níveis no mês 1.
+    // O módulo da cerca é barato (preço por metro): dá para subir dois níveis no mês 1. O balão vende só
+    // a frente ou a cerca toda (mundo 2a.3); um módulo só vai pela API da partida, que o núcleo aceita.
     await abrirObjeto(p, "cerca");
-    await p.getByRole("button", { name: /^Melhorar este \(/ }).click();
-    await p.getByRole("button", { name: /^Melhorar este \(/ }).click();
+    await p.evaluate((id) => window.__mundo.jogar({ tipo: "melhorar", objeto: "cerca", alvos: [id], nivel: 2 }), modulo);
+    await p.evaluate((id) => window.__mundo.jogar({ tipo: "melhorar", objeto: "cerca", alvos: [id], nivel: 3 }), modulo);
     expect(await p.evaluate((id) => window.__mundo.estado().niveis[id], modulo)).toBe(3);
     await p.waitForFunction((id) => window.__mundo.fonte(id) === "cerca-n3.glb", modulo);
     // O nível 2 chega depois e não passa por cima do 3.
@@ -64,7 +65,8 @@ describe("GLB do Modelar no mundo", { timeout: 90_000 }, () => {
     const { pos } = encaixePorId("cerca-direita-x2-m3p5");
     const perto = (anel) => Math.hypot(anel.x - pos[0], anel.z - pos[2]) < 0.01;
     expect(perto(await pagina.evaluate(() => window.__mundo.anel()))).toBe(true);
-    await pagina.getByRole("button", { name: /Melhorar este/ }).click();
+    // Um módulo só, pela API da partida (o balão da cerca vende a frente ou a cerca toda, mundo 2a.3).
+    await pagina.evaluate((id) => window.__mundo.jogar({ tipo: "melhorar", objeto: "cerca", alvos: [id], nivel: 2 }), "cerca-direita-x2-m3p5");
     expect(await pagina.evaluate(() => window.__mundo.estado().niveis["cerca-direita-x2-m3p5"])).toBe(2);
     await pagina.waitForTimeout(100);
     expect(perto(await pagina.evaluate(() => window.__mundo.anel()))).toBe(true);

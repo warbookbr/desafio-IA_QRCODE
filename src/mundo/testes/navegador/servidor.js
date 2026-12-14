@@ -145,3 +145,16 @@ export const alvosPequenos = (pagina) =>
 /** Espera as animações de abrir (balão, diálogos) terminarem: medidas no meio da escala enganam. */
 export const semAnimacao = (pagina) =>
   pagina.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.target?.classList?.contains("marcador")));
+
+/** Passa as semanas que faltam pela tela (avançar e fechar o resumo com Esc) e começa o mês seguinte pelo cartão do balanço. */
+export async function passarMesPelaTela(pagina) {
+  const cartao = pagina.locator(".dialogo-balanco");
+  const resumo = pagina.locator(".dialogo-resumo");
+  for (let vez = 0; vez < 12 && !(await cartao.isVisible()); vez++) {
+    if (await resumo.isVisible()) await pagina.keyboard.press("Escape");
+    else await pagina.locator("button.botao-avancar").click();
+    await pagina.waitForTimeout(50);
+  }
+  await pagina.locator(".dialogo-balanco .rotulo-proximo-mes").click();
+  await cartao.waitFor({ state: "hidden" });
+}

@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import { URGENTE } from "../regras/exemplos.js";
 import { objetoPorId } from "../regras/objetos.js";
 import { precoDoNivel } from "../regras/precos.js";
+import { dinheiro as dinheiroDaTela } from "../regras/formato.js";
+import { ENTRADA_DO_TERRENO_CENTAVOS } from "../regras/roteiro.js";
 import {
   abrirBalao,
   alternarCofrinho,
@@ -14,6 +16,7 @@ import {
   criarEstadoInicial,
   escolherNoBalao,
   fecharCartao,
+  fecharResumo,
   fecharTudo,
   fraseDoBalanco,
   jogarAcao,
@@ -28,7 +31,12 @@ import {
   pausado,
   pedirRecomeco,
   recomecar,
+  comprarMicroOndas,
+  melhorarTrecho,
+  ofertaDoMicroOndas,
+  textoDaPlaca,
   cancelarRecomeco,
+  ROTEIRO,
 } from "../regras/tela.js";
 
 const cerca = objetoPorId("cerca");
@@ -39,6 +47,16 @@ function emJogo() {
   return RANCHO.reduce((e, acao) => jogarAcao(e, acao), comecarPartida(criarEstadoInicial(), { semente: 5 }));
 }
 const SALDO_DEPOIS_DO_RANCHO = 140500 - 4 * 25900 - 900;
+
+/** A partida no mês dado, com o rancho feito em todos (o dinheiro que sobra passa de um mês para o outro). */
+function noMes(numero) {
+  let e = emJogo();
+  while (e.mes < numero) {
+    for (let s = 0; s < 4; s++) e = fecharResumo(avancarSemana(e));
+    e = RANCHO.reduce((x, acao) => jogarAcao(x, acao), fecharCartao(e));
+  }
+  return e;
+}
 
 describe("tela inicial e partida", () => {
   it("a resposta à oferta vira aviso e diz se era boa compra, levando ou deixando", () => {
@@ -190,7 +208,7 @@ describe("melhorar este e melhorar o conjunto (critério 8)", () => {
   });
 
   it("o resumo diz o nome da melhoria com o gênero da peça", () => {
-    const e = fecharTudo(avancarSemana(melhorarEste(jogarAcao(emJogo(), { tipo: "guardar", valorCentavos: 1 }), "cerca")));
+    const e = fecharTudo(avancarSemana(melhorarTrecho(jogarAcao(noMes(3), { tipo: "guardar", valorCentavos: 1 }), "cerca")));
     expect(e.partida.resumo.linhas.map((l) => l.causa)).toContain("Cerca nova");
   });
 
@@ -202,36 +220,40 @@ describe("melhorar este e melhorar o conjunto (critério 8)", () => {
     expect(oferta.conjunto).toBeNull();
   });
 
-  it("melhorar este sobe só aquele módulo da cerca e cobra pela partida", () => {
-    const depois = melhorarEste(emJogo(), "cerca", "cerca-fundo-m7p5-zm6");
-    expect(depois.niveis["cerca-fundo-m7p5-zm6"]).toBe(2);
-    expect(depois.niveis["cerca-fundo-m6p5-zm6"]).toBe(1);
-    expect(depois.medidores.dinheiro).toBe(SALDO_DEPOIS_DO_RANCHO - precoDoNivel("cerca", 2));
-    expect(depois.partida.casa).toEqual({ "cerca-fundo-m7p5-zm6": 2 });
+  it("melhorar este sobe só a peça tocada e cobra pela partida (a mesa)", () => {
+    const e = noMes(3);
+    const depois = melhorarEste(e, "mesa");
+    expect(depois.niveis["movel-mesa"]).toBe(2);
+    expect(depois.medidores.dinheiro).toBe(e.medidores.dinheiro - precoDoNivel("mesa", 2));
   });
 
-  it("o conjunto só aparece com duas ou mais peças atrasadas e cobra só o que falta", () => {
-    let e = emJogo();
-    expect(ofertaDeMelhoria(e, "janelas").conjunto.alvos).toHaveLength(3);
-    e = melhorarEste(e, "cerca", cerca.alvos[0]);
-    const oferta = ofertaDeMelhoria(e, "cerca");
-    expect(oferta.conjunto.alvos).toEqual(cerca.alvos.slice(1));
-    expect(oferta.conjunto.preco).toBe((cerca.alvos.length - 1) * precoDoNivel("cerca", 2));
-    expect(oferta.conjunto.falta).toBe(oferta.conjunto.preco - e.medidores.dinheiro);
+  it("sem dinheiro para a cerca toda, \"Melhorar a cerca toda\" não faz nada", () => {
+    const e = emJogo();
     expect(melhorarConjunto(e, "cerca")).toBe(e);
   });
 
-  it("o que falta no dinheiro sai do cofrinho", () => {
-    const e = melhorarEste(jogarAcao(emJogo(), { tipo: "guardar", valorCentavos: SALDO_DEPOIS_DO_RANCHO }), "cerca");
-    expect(e.medidores).toMatchObject({ dinheiro: 0, reserva: SALDO_DEPOIS_DO_RANCHO - precoDoNivel("cerca", 2) });
+  it("\"Melhorar a cerca toda\" sobe todos os módulos ao nível 2 e cobra os 52 (revisão do PR #45, achado 1)", () => {
+    const e = noMes(10);
+    const preco = cerca.alvos.length * precoDoNivel("cerca", 2);
+    expect(cerca.alvos).toHaveLength(52);
+    expect(ofertaDeMelhoria(e, "cerca").conjunto).toMatchObject({ nivel: 2, preco, falta: 0 });
+    const depois = melhorarConjunto(e, "cerca");
+    expect(cerca.alvos.every((a) => depois.niveis[a] === 2)).toBe(true);
+    expect(depois.medidores.dinheiro + depois.medidores.reserva).toBe(e.medidores.dinheiro + e.medidores.reserva - preco);
   });
 
-  it("com o conjunto todo no mesmo nível menos uma peça, só sobra \"Melhorar este\"", () => {
-    const cercaToda = { ...criarEstadoInicial().niveis };
-    for (const a of cerca.alvos.slice(1)) cercaToda[a] = 2;
-    const oferta = ofertaDeMelhoria({ ...emJogo(), niveis: cercaToda }, "cerca", cerca.alvos[0]);
-    expect(oferta.conjunto).toBeNull();
-    expect(oferta.este.nivel).toBe(2);
+  it("com a frente feita, a cerca toda cobra só os 44 módulos que faltam", () => {
+    const e = melhorarTrecho(noMes(10), "cerca");
+    const depois = melhorarConjunto(e, "cerca");
+    expect(e.medidores.dinheiro - depois.medidores.dinheiro).toBe(44 * precoDoNivel("cerca", 2));
+    expect(cerca.alvos.every((a) => depois.niveis[a] === 2)).toBe(true);
+  });
+
+  it("o que falta no dinheiro sai do cofrinho", () => {
+    const e0 = noMes(3);
+    const saldo = e0.medidores.dinheiro;
+    const e = melhorarTrecho(jogarAcao(e0, { tipo: "guardar", valorCentavos: saldo }), "cerca");
+    expect(e.medidores).toMatchObject({ dinheiro: 0, reserva: saldo - 8 * precoDoNivel("cerca", 2) });
   });
 
   it("no nível 3 não há melhoria; objeto sem nível não oferece", () => {
@@ -239,6 +261,95 @@ describe("melhorar este e melhorar o conjunto (critério 8)", () => {
     expect(nivelDe({ ...emJogo(), niveis }, "mesa")).toBe(3);
     expect(ofertaDeMelhoria({ ...emJogo(), niveis }, "mesa").este).toBeNull();
     expect(ofertaDeMelhoria(emJogo(), "portao")).toBeNull();
+  });
+});
+
+describe("cerca vendida só a frente ou toda (mundo 2a.3, critério 2)", () => {
+  const frente = cerca.alvos.filter((a) => a.startsWith("cerca-frente-"));
+
+  it("o balão da cerca oferece \"a frente\" (8 módulos) e \"a cerca toda\", sem \"Melhorar este\"", () => {
+    const oferta = ofertaDeMelhoria(emJogo(), "cerca", cerca.alvos.at(-1));
+    expect(oferta.este).toBeNull();
+    expect(frente).toHaveLength(8);
+    expect(oferta.trecho).toMatchObject({ nome: "a frente", nivel: 2, preco: 8 * precoDoNivel("cerca", 2) });
+    expect([...oferta.trecho.alvos].sort()).toEqual([...frente].sort());
+    expect(oferta.conjunto.alvos).toHaveLength(cerca.alvos.length);
+  });
+
+  it("a frente custa o mesmo que a meta \"Cerca da frente\" do mês 3, e comprar cumpre o que a meta pede", () => {
+    const meta = ROTEIRO.meses[2].meta;
+    expect(meta.nome).toBe("Cerca da frente");
+    const e = noMes(3);
+    expect(e.meta).toEqual(meta);
+    expect(ofertaDeMelhoria(e, "cerca").trecho.preco).toBe(meta.precoCentavos);
+    // No mês 1, o dinheiro não cobre: o botão diz quanto falta.
+    expect(ofertaDeMelhoria(emJogo(), "cerca").trecho.falta).toBe(meta.precoCentavos - SALDO_DEPOIS_DO_RANCHO);
+    const depois = melhorarTrecho(e, "cerca");
+    for (const a of frente) expect(depois.niveis[a]).toBe(2);
+    expect(cerca.alvos.filter((a) => !frente.includes(a)).every((a) => depois.niveis[a] === 1)).toBe(true);
+    expect(depois.medidores.dinheiro).toBe(e.medidores.dinheiro - meta.precoCentavos);
+    expect(depois.aviso).toBe("Cerca: a frente no nível 2.");
+  });
+
+  it("meta cumprida (revisão do PR #45, achado 2): com a frente no nível 2 ou mais, a meta \"Cerca da frente\" fica cumprida", () => {
+    const e = noMes(3);
+    expect(e.metaCumprida).toBe(false);
+    const depois = melhorarTrecho(e, "cerca");
+    expect(depois.metaCumprida).toBe(true);
+    // Guardar no cofrinho depois não desfaz a meta.
+    expect(jogarAcao(depois, { tipo: "guardar", valorCentavos: 100 }).metaCumprida).toBe(true);
+    // As metas de juntar dinheiro não ficam cumpridas por compra.
+    expect(emJogo().metaCumprida).toBe(false);
+  });
+
+  it("com a frente feita, o conjunto leva o resto ao nível 2; a frente oferece o nível 3", () => {
+    const e = melhorarTrecho(noMes(3), "cerca");
+    const oferta = ofertaDeMelhoria(e, "cerca");
+    expect(oferta.conjunto.alvos).toHaveLength(cerca.alvos.length - 8);
+    expect(oferta.conjunto.nivel).toBe(2);
+    expect(oferta.trecho.nivel).toBe(3);
+  });
+});
+
+describe("compra do micro-ondas (mundo 2a.3, critério 1)", () => {
+  it("começa sem micro-ondas (nível 0) e o balão do fogão oferece a compra por R$ 300, de bens.json", () => {
+    const e = emJogo();
+    expect(e.niveis["movel-micro-ondas"]).toBe(0);
+    expect(ofertaDoMicroOndas(e)).toMatchObject({ preco: 30000, falta: 0 });
+    expect(ROTEIRO.melhorias["micro-ondas"]).toMatchObject({ alvos: ["movel-micro-ondas"], nivelInicial: 0, nivelMaximo: 1, precos: { 1: 30000 } });
+  });
+
+  it("comprar põe o micro-ondas na casa (nível 1), cobra pela partida e não oferece de novo", () => {
+    const depois = comprarMicroOndas(emJogo());
+    expect(depois.niveis["movel-micro-ondas"]).toBe(1);
+    expect(depois.partida.casa).toEqual({ "movel-micro-ondas": 1 });
+    expect(depois.medidores.dinheiro).toBe(SALDO_DEPOIS_DO_RANCHO - 30000);
+    expect(depois.aviso).toBe("Micro-ondas comprado: já está na bancada da cozinha.");
+    expect(depois.balao).toBeNull();
+    expect(ofertaDoMicroOndas(depois)).toBeNull();
+    expect(comprarMicroOndas(depois)).toBe(depois);
+  });
+
+  it("no rancho, a compra espera as compras do mês; sem dinheiro, diz quanto falta", () => {
+    const noRancho = comecarPartida(criarEstadoInicial(), { semente: 5 });
+    expect(comprarMicroOndas(noRancho).erro.texto).toBe("Antes, as compras do mês.");
+    const sem = { ...emJogo(), medidores: { ...emJogo().medidores, dinheiro: 10000, reserva: 5000 } };
+    expect(ofertaDoMicroOndas(sem).falta).toBe(15000);
+  });
+});
+
+describe("placa À venda com o preço e o que falta (mundo 2a.3, critério 3)", () => {
+  it("diz a entrada do terreno e quanto falta, contando o dinheiro e o cofrinho", () => {
+    const e = emJogo();
+    const entrada = ROTEIRO.meses.find((m) => m.meta.nome === "Entrada do terreno").meta.precoCentavos;
+    expect(entrada).toBe(ENTRADA_DO_TERRENO_CENTAVOS);
+    expect(textoDaPlaca(e)).toBe(`O terreno ao lado está à venda. A entrada é de R$ 4.500. Faltam ${dinheiroDaTela(entrada - SALDO_DEPOIS_DO_RANCHO)}, contando o dinheiro e o cofrinho. A compra do terreno chega numa próxima versão do jogo.`);
+    const rico = { ...e, medidores: { ...e.medidores, dinheiro: 400000, reserva: 60000 } };
+    expect(textoDaPlaca(rico)).toBe("O terreno ao lado está à venda. A entrada é de R$ 4.500. O dinheiro e o cofrinho já cobrem a entrada. A compra do terreno chega numa próxima versão do jogo.");
+  });
+
+  it("no terreno 2, a placa fala do terreno nos fundos", () => {
+    expect(textoDaPlaca(emJogo(), 2)).toMatch(/^O terreno nos fundos está à venda\. A entrada é de R\$ 4\.500\. Faltam .* A compra do terreno chega numa próxima versão do jogo\.$/);
   });
 });
 
@@ -264,7 +375,7 @@ describe("rótulo dos objetos na lista acessível", () => {
     const estado = emJogo();
     expect(tela.rotuloDoObjeto(estado, "geladeira")).toBe("Geladeira, nível 1 de 3");
     expect(tela.rotuloDoObjeto(estado, "portao")).toBe("Portão");
-    expect(tela.rotuloDoObjeto(tela.melhorarEste(estado, "cerca"), "cerca")).toBe("Cerca, nível 2 de 3");
+    expect(tela.rotuloDoObjeto(tela.melhorarTrecho(noMes(3), "cerca"), "cerca")).toBe("Cerca, nível 2 de 3");
   });
 });
 

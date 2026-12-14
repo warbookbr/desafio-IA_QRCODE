@@ -67,6 +67,15 @@ export function mesDoRoteiro(roteiro, numero) {
   return roteiro.meses[(numero - 1) % roteiro.meses.length];
 }
 
+/**
+ * Faixa de níveis de um objeto da tabela de melhorias: começa em
+ * `nivelInicial` (padrão 1; 0 é o que a casa ainda não tem, como o
+ * micro-ondas, mundo 2a.3) e vai até `nivelMaximo` (padrão 3).
+ */
+export function faixaDeNiveis(tabela) {
+  return { inicial: tabela.nivelInicial ?? 1, maximo: tabela.nivelMaximo ?? NIVEL_MAXIMO };
+}
+
 function errosDoRoteiro(roteiro) {
   if (!ehObjeto(roteiro) || !Array.isArray(roteiro.meses) || roteiro.meses.length === 0) return ["roteiro: precisa ter a lista de meses."];
   if (!Array.isArray(roteiro.pratos) || roteiro.pratos.length === 0) return ["roteiro: precisa ter a lista de pratos."];
@@ -75,7 +84,12 @@ function errosDoRoteiro(roteiro) {
   if (!ehObjeto(roteiro.melhorias)) erros.push("roteiro.melhorias: precisa ser a tabela de melhorias por objeto.");
   for (const [id, m] of Object.entries(ehObjeto(roteiro.melhorias) ? roteiro.melhorias : {})) {
     if (typeof m?.novo !== "string" || !Array.isArray(m.alvos) || m.alvos.length === 0) erros.push(`roteiro.melhorias.${id}: precisa ter o texto "novo" e a lista de alvos.`);
-    for (let n = 2; n <= NIVEL_MAXIMO; n++) {
+    const { inicial, maximo } = faixaDeNiveis(m ?? {});
+    if (![0, 1].includes(inicial) || !Number.isInteger(maximo) || maximo <= inicial || maximo > NIVEL_MAXIMO) {
+      erros.push(`roteiro.melhorias.${id}: nivelInicial precisa ser 0 ou 1 e nivelMaximo, de nivelInicial + 1 a ${NIVEL_MAXIMO}.`);
+      continue;
+    }
+    for (let n = inicial + 1; n <= maximo; n++) {
       if (!centavos(m?.precos?.[n]) || m.precos[n] < 1) erros.push(`roteiro.melhorias.${id}.precos[${n}]: precisa ser inteiro de centavos a partir de 1.`);
     }
   }
@@ -253,7 +267,8 @@ function cofrinho(estado, { valorCentavos }, guardar) {
 /**
  * Melhoria da casa: `{ objeto, alvos, nivel }`. O objeto e os alvos vêm da
  * tabela de melhorias do roteiro; cada alvo sobe um nível só (do atual para o
- * seguinte), e num objeto "só conjunto" vão todas as peças no menor nível. O
+ * seguinte), e num objeto "só conjunto" vão todas as peças no menor nível.
+ * A faixa de níveis vem da tabela (faixaDeNiveis: o micro-ondas vai do 0 ao 1). O
  * preço é o da tabela, por peça. Paga com o dinheiro e, se faltar, com o cofrinho.
  */
 function melhorar(estado, { objeto, alvos, nivel }) {
@@ -264,8 +279,9 @@ function melhorar(estado, { objeto, alvos, nivel }) {
   if (!Array.isArray(alvos) || alvos.length === 0 || new Set(alvos).size !== alvos.length) return recusar("acao.alvos: precisa ser uma lista de alvos sem repetição.");
   const estranhos = alvos.filter((a) => !tabela.alvos.includes(a));
   if (estranhos.length > 0) return recusar(`acao.alvos: ${estranhos.join(", ")} não é peça de ${objeto}.`);
-  if (!Number.isInteger(nivel) || nivel < 2 || nivel > NIVEL_MAXIMO) return recusar(`acao.nivel: precisa ser de 2 a ${NIVEL_MAXIMO}.`);
-  const nivelDe = (a) => estado.casa[a] ?? 1;
+  const { inicial, maximo } = faixaDeNiveis(tabela);
+  if (!Number.isInteger(nivel) || nivel < inicial + 1 || nivel > maximo) return recusar(`acao.nivel: precisa ser de ${inicial + 1} a ${maximo}.`);
+  const nivelDe = (a) => estado.casa[a] ?? inicial;
   const fora = alvos.filter((a) => nivelDe(a) !== nivel - 1);
   if (fora.length > 0) return recusar(`${tabela.novo}: ${fora.join(", ")} não está no nível ${nivel - 1}; cada peça sobe um nível por vez.`);
   if (tabela.soConjunto) {

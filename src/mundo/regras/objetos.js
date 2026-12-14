@@ -37,7 +37,8 @@ const DEFINICOES = [
   { id: "piso", nome: "Piso", alvos: ["piso"], ponto: [1.6, 0.1, 1.2], interior: true },
   { id: "grama", nome: "Grama alta", alvos: { prefixo: "grama-alta-" }, grupo: true, foco: "grama-alta-045", melhoravel: false },
   { id: "carro", nome: "Carro", alvos: ["carro"], melhoravel: false },
-  { id: "cerca", nome: "Cerca", alvos: { prefixo: "cerca-" }, grupo: true, foco: "cerca-frente-m1p5" },
+  // A cerca é vendida só a frente ou toda (decisão 004, seção H): o trecho da frente são os módulos "cerca-frente-".
+  { id: "cerca", nome: "Cerca", alvos: { prefixo: "cerca-" }, grupo: true, foco: "cerca-frente-m1p5", trecho: { nome: "a frente", prefixo: "cerca-frente-" } },
   { id: "portao", nome: "Portão", alvos: ["portao", "portao-carro"], foco: "portao", melhoravel: false },
   // A placa À VENDA do terreno da expansão (ao lado no n1, nos fundos no n2; o n3 não tem): ponto de toque; a compra vem depois.
   // O toque vale no botão acessível (alvo de 44 px em volta da placa), não só na malha fina dela.
@@ -64,6 +65,7 @@ export function objetosDoTerreno(encaixes) {
           melhoravel: true,
           ponto: null,
           toqueNoBotao: false,
+          trecho: null,
           ...definicao,
           foco: definicao.alvos.includes(definicao.foco) ? definicao.foco : definicao.alvos[0],
           interior: definicao.interior ?? INTERIOR.has(definicao.id),

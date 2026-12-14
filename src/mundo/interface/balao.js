@@ -6,7 +6,7 @@ import { TERRENO_ATUAL } from "../regras/encaixes.js";
 import { BALOES, textoDoBalao } from "../regras/exemplos.js";
 import { dinheiro } from "../regras/formato.js";
 import { objetoPorId } from "../regras/objetos.js";
-import { ofertaDeMelhoria } from "../regras/tela.js";
+import { ofertaDeMelhoria, ofertaDoMicroOndas, textoDaPlaca } from "../regras/tela.js";
 import { el } from "./dom.js";
 import { icone } from "./icones.js";
 
@@ -38,16 +38,27 @@ function conteudoMelhoria(estado, objeto, alvo, acoes) {
   const opcao = (o, rotulo, iconeNome, primario, aoClicar) => botao(`${rotulo} (${dinheiro(o.preco)})`, { primario, iconeNome, desligado: noRancho || o.falta > 0, detalhe: detalhe(o), aoClicar });
   // No máximo dois botões de compra (decisão 004, seção H).
   if (oferta.este) botoes.push(opcao(oferta.este, "Melhorar este", "melhorar", true, () => acoes.melhorarEste(objeto.id, alvo)));
-  if (oferta.conjunto) botoes.push(opcao(oferta.conjunto, "Melhorar o conjunto", "todos", !oferta.este, () => acoes.melhorarConjunto(objeto.id)));
-  if (!oferta.este && !oferta.conjunto) partes.push(el("p", { class: "balao-maximo" }, icone("estrela"), el("span", { texto: "Nível máximo" })));
+  // A cerca: "a frente" no lugar de "este", e o conjunto é a cerca toda (decisão 004, seção H).
+  if (oferta.trecho) botoes.push(opcao(oferta.trecho, `Melhorar ${oferta.trecho.nome}`, "melhorar", true, () => acoes.melhorarTrecho(objeto.id)));
+  const rotuloConjunto = objeto.trecho ? `Melhorar a ${objeto.nome.toLowerCase()} toda` : "Melhorar o conjunto";
+  if (oferta.conjunto) botoes.push(opcao(oferta.conjunto, rotuloConjunto, "todos", !oferta.este && !oferta.trecho, () => acoes.melhorarConjunto(objeto.id)));
+  // No fogão, a compra do micro-ondas, enquanto a casa não tem (mundo 2a.3).
+  const micro = objeto.id === "fogao" ? ofertaDoMicroOndas(estado) : null;
+  if (micro) {
+    const detalheMicro = noRancho ? "Antes, as compras do mês" : micro.falta > 0 ? `Faltam ${dinheiro(micro.falta)}` : "Fica na bancada da cozinha";
+    botoes.push(botao(`Comprar micro-ondas (${dinheiro(micro.preco)})`, { iconeNome: "melhorar", desligado: noRancho || micro.falta > 0, detalhe: detalheMicro, aoClicar: acoes.comprarMicroOndas }));
+  }
+  if (!oferta.este && !oferta.trecho && !oferta.conjunto) partes.push(el("p", { class: "balao-maximo" }, icone("estrela"), el("span", { texto: "Nível máximo" })));
   botoes.push(botao("Fechar", { aoClicar: acoes.fechar }));
   return { titulo: objeto.nome, partes, botoes };
 }
 
-function conteudoSimples(objeto, acoes) {
+function conteudoSimples(estado, objeto, acoes) {
   const balao = BALOES[objeto.id];
   const botoes = balao.escolhas.map((escolha, i) => botao(escolha, { primario: i === 0 && escolha !== "Fechar", aoClicar: () => (escolha === "Fechar" ? acoes.fechar() : acoes.escolher(objeto.id, i)) }));
-  return { titulo: balao.titulo, partes: [el("p", { class: "balao-texto", texto: textoDoBalao(objeto.id, TERRENO_ATUAL) })], botoes };
+  // A placa À venda diz a entrada do terreno e o que falta (mundo 2a.3); sem partida, o texto fixo.
+  const texto = objeto.id === "placa-a-venda" && estado.partida ? textoDaPlaca(estado, TERRENO_ATUAL) : textoDoBalao(objeto.id, TERRENO_ATUAL);
+  return { titulo: balao.titulo, partes: [el("p", { class: "balao-texto", texto })], botoes };
 }
 
 /**
@@ -103,7 +114,7 @@ export function montarBalao(raiz, { ancora, limites, acoes }) {
     if (!balao) return;
     const tinhaFoco = caixa.contains(document.activeElement);
     const objeto = objetoPorId(balao.objeto);
-    const conteudo = objeto.melhoravel ? conteudoMelhoria(estado, objeto, balao.alvo, acoes) : conteudoSimples(objeto, acoes);
+    const conteudo = objeto.melhoravel ? conteudoMelhoria(estado, objeto, balao.alvo, acoes) : conteudoSimples(estado, objeto, acoes);
     titulo.textContent = conteudo.titulo;
     caixa.dataset.objeto = objeto.id;
     corpo.replaceChildren(...conteudo.partes);

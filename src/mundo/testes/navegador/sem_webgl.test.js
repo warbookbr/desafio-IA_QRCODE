@@ -1,7 +1,7 @@
 // Mundo 1, critério 9: sem WebGL, a tela vira a planta 2D com os mesmos
 // objetos tocáveis, o aviso fica visível, nada rola e nada quebra.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { abrir, alvosPequenos, foraDaJanela, SEM_WEBGL, semRolagem, subir } from "./servidor.js";
+import { abrir, alvosPequenos, fazerRancho, foraDaJanela, passarMesPelaTela, SEM_WEBGL, semRolagem, subir } from "./servidor.js";
 
 let ambiente;
 
@@ -58,14 +58,22 @@ describe("mundo sem WebGL", { timeout: 90_000 }, () => {
     await fechar();
   });
 
-  it("a lista da planta diz o nível de cada objeto melhorável e muda ao melhorar", async () => {
+  it("a lista da planta diz o nível de cada objeto melhorável e muda ao melhorar (a frente da cerca no mês 3)", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
     const cerca = pagina.locator('.planta-botao[data-objeto="cerca"]');
     expect(await cerca.getAttribute("aria-label")).toBe("Cerca, nível 1 de 3");
     expect(await cerca.textContent()).toContain("nível 1");
     expect(await pagina.locator('.planta-botao[data-objeto="portao"]').getAttribute("aria-label")).toBe("Portão");
+    // No mês 1 o dinheiro não cobre a frente (R$ 480); no mês 3, cobre.
     await cerca.click();
-    await pagina.getByRole("button", { name: /Melhorar este/ }).click();
+    await expect(pagina.getByRole("button", { name: /Melhorar a frente/ }).isDisabled()).resolves.toBe(true);
+    await pagina.keyboard.press("Escape");
+    await passarMesPelaTela(pagina);
+    await fazerRancho(pagina);
+    await passarMesPelaTela(pagina);
+    await fazerRancho(pagina);
+    await cerca.click();
+    await pagina.getByRole("button", { name: /Melhorar a frente \(R\$ 480\)/ }).click();
     expect(await cerca.getAttribute("aria-label")).toBe("Cerca, nível 2 de 3");
     expect(await cerca.textContent()).toContain("nível 2");
     await fechar();

@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { criarGlb } from "../../compartilhado/visual/testes/glb_minimo.js";
 import { criarEncaixe } from "../cena/formas.js";
 import { criarMontador } from "../cena/modelos.js";
-import { criarMontagem } from "../cena/montagem.js";
+import { criarCedente, criarMontagem } from "../cena/montagem.js";
 import { ENCAIXES, MODELOS_DO_JOGO } from "../regras/encaixes.js";
 import { ALVOS_COM_NIVEL } from "../regras/objetos.js";
 
@@ -178,4 +178,53 @@ describe("micro-ondas baixado só depois de comprado", () => {
     expect(grupos.get("movel-micro-ondas").userData).toMatchObject({ nivel: 1, fonte: "micro-ondas.glb" });
     aviso.mockRestore();
   }, 30_000);
+});
+
+describe("ceder a vez à página (revisão do PR #45, achado 3)", () => {
+  it("sem scheduler.yield, cede por um canal de mensagem (sem esperar quadro), só depois de 8 ms de trabalho", async () => {
+    let agora = 0;
+    const enviados = [];
+    const canal = () => ({ enviar: (pronto) => enviados.push(pronto) });
+    const ceder = criarCedente({ agora: () => agora, yieldNativo: null, canal });
+    // Antes de 8 ms de trabalho, não cede.
+    agora = 5;
+    expect(ceder()).toBeUndefined();
+    agora = 9;
+    const espera = ceder();
+    expect(enviados).toHaveLength(1);
+    enviados[0]();
+    await espera;
+    // Logo depois de ceder, conta de novo do zero.
+    agora = 12;
+    expect(ceder()).toBeUndefined();
+  });
+
+  it("com scheduler.yield, usa ele depois dos 8 ms", async () => {
+    let agora = 0;
+    const yieldNativo = vi.fn(() => Promise.resolve());
+    const ceder = criarCedente({ agora: () => agora, yieldNativo, canal: null });
+    agora = 10;
+    await ceder();
+    expect(yieldNativo).toHaveBeenCalledTimes(1);
+  });
+
+  it("sem canal nem scheduler.yield (Node), cede com setTimeout 0", async () => {
+    let agora = 0;
+    const ceder = criarCedente({ agora: () => agora, yieldNativo: null, canal: null });
+    agora = 100;
+    await expect(ceder()).resolves.toBeUndefined();
+  });
+});
+
+describe("troca de nível pede o quadro na hora (revisão do PR #45, achado 5)", () => {
+  it("aoRemontar diz se a remontagem veio da fila de carga ou de uma troca de nível", async () => {
+    const rede = redeSegurada();
+    const grupos = new Map(ENCAIXES.map((e) => [e.id, criarEncaixe(e, e.nivel)]));
+    const chamadas = [];
+    const montagem = criarMontagem({ encaixes: ENCAIXES, grupos, aoRemontar: (id, { daFila }) => chamadas.push([id, daFila]) });
+    montagem.definirNiveis(NIVEIS_INICIAIS);
+    await montagem.definirNiveis({ ...NIVEIS_INICIAIS, "movel-mesa": 2 });
+    expect(chamadas).toContainEqual(["movel-mesa", false]);
+    void rede;
+  });
 });

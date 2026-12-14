@@ -6,7 +6,7 @@
 // teclado e leitor de tela, alvos de 44 px, movimento reduzido e enquadramento.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { contraste } from "../../regras/paleta.js";
-import { abrir, subir } from "./servidor.js";
+import { abrir, fazerRancho, subir } from "./servidor.js";
 import { abrirObjeto, caixa, tocarNoCanvas, tocarNoEncaixe } from "./ajuda_mundo.js";
 
 let ambiente;
@@ -47,14 +47,16 @@ describe("mundo na página: balão e toque", { timeout: 90_000 }, () => {
     await fechar();
   });
 
-  it("cerca: o balão mostra o nível, \"Melhorar este\" e \"Melhorar o conjunto\", que diz quanto falta", async () => {
+  it("cerca: o balão mostra o nível, \"Melhorar a frente\" e \"Melhorar a cerca toda\", que dizem quanto falta (mundo 2a.3)", async () => {
     const { pagina, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
     await abrirObjeto(pagina, "cerca");
     await expect(pagina.getByText(/Nível 1 de 3/).isVisible()).resolves.toBe(true);
     const compras = pagina.locator(".balao").getByRole("button", { name: /^Melhorar/ });
     expect(await compras.count()).toBe(2);
-    await expect(pagina.getByRole("button", { name: /Melhorar este/ }).isEnabled()).resolves.toBe(true);
-    const conjunto = pagina.getByRole("button", { name: /Melhorar o conjunto/ });
+    const frente = pagina.getByRole("button", { name: /Melhorar a frente/ });
+    await expect(frente.isDisabled()).resolves.toBe(true);
+    await expect(frente.textContent()).resolves.toMatch(/Faltam R\$ 120/);
+    const conjunto = pagina.getByRole("button", { name: /Melhorar a cerca toda/ });
     // O conjunto da cerca (todos os módulos) custa mais que o dinheiro mais o cofrinho do mês 1.
     await expect(conjunto.isDisabled()).resolves.toBe(true);
     await expect(conjunto.textContent()).resolves.toMatch(/Faltam R\$/);
@@ -93,16 +95,15 @@ describe("mundo na página: balão e toque", { timeout: 90_000 }, () => {
     const dinheiro = () => pagina.locator(".medidor-dinheiro .medidor-valor").textContent();
     // Mês 1 da normal: R$ 3.000 de salário menos R$ 1.595 de contas e R$ 1.045 do rancho; preços de bens.json.
     expect(await dinheiro()).toBe("R$ 360");
-    await abrirObjeto(pagina, "cerca");
-    await expect(pagina.getByText(/Nível 1 de 3/).isVisible()).resolves.toBe(true);
-    await pagina.getByRole("button", { name: /^Melhorar este \(R\$ 60\)/ }).click();
-    expect(await dinheiro()).toBe("R$ 300");
-    await pagina.keyboard.press("Escape");
+    // O micro-ondas (R$ 300, mundo 2a.3) sai do dinheiro e o balão fecha.
+    await abrirObjeto(pagina, "fogao");
+    await pagina.getByRole("button", { name: /^Comprar micro-ondas \(R\$ 300\)/ }).click();
+    expect(await dinheiro()).toBe("R$ 60");
     // O fogão novo custa mais do que sobrou: o botão fica desligado e diz quanto falta.
     await abrirObjeto(pagina, "fogao");
     const desligado = pagina.locator(".balao").getByRole("button", { name: /^Melhorar este/ });
     await expect(desligado.isDisabled()).resolves.toBe(true);
-    expect(await desligado.textContent()).toContain("Faltam R$ 599");
+    expect(await desligado.textContent()).toContain("Faltam R$ 839");
     const cores = await desligado.evaluate((b) => {
       const rgb = (texto) => "#" + texto.match(/\d+/g).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
       const detalhe = b.querySelector(".botao-detalhe");
@@ -114,13 +115,24 @@ describe("mundo na página: balão e toque", { timeout: 90_000 }, () => {
     await fechar();
   });
 
-  it("cerca: \"Melhorar este\" melhora só o módulo tocado", async () => {
-    const { pagina, fechar } = await abrir(ambiente, 1280, 720, { rancho: true });
-    await abrirObjeto(pagina, "cerca");
-    await pagina.getByRole("button", { name: /Melhorar este/ }).click();
-    const niveis = await pagina.evaluate(() => window.__mundo.estado().niveis);
-    expect(niveis["cerca-frente-m1p5"]).toBe(2);
-    expect(niveis["cerca-frente-m2p5"]).toBe(1);
+  it("fogão e placa (revisão do PR #45, achado 8): o micro-ondas espera o rancho, some depois da compra, e a placa diz a entrada e o que falta", async () => {
+    const { pagina, fechar } = await abrir(ambiente, 1280, 720);
+    await abrirObjeto(pagina, "fogao");
+    const micro = pagina.locator(".balao").getByRole("button", { name: /^Comprar micro-ondas \(R\$ 300\)/ });
+    await expect(micro.isDisabled()).resolves.toBe(true);
+    await expect(micro.textContent()).resolves.toContain("Antes, as compras do mês");
+    await pagina.keyboard.press("Escape");
+    await fazerRancho(pagina);
+    await abrirObjeto(pagina, "placa-a-venda");
+    await expect(pagina.locator(".balao .balao-texto").textContent()).resolves.toBe(
+      "O terreno ao lado está à venda. A entrada é de R$ 4.500. Faltam R$ 4.140, contando o dinheiro e o cofrinho. A compra do terreno chega numa próxima versão do jogo.",
+    );
+    await pagina.keyboard.press("Escape");
+    await abrirObjeto(pagina, "fogao");
+    await expect(micro.textContent()).resolves.toContain("Fica na bancada da cozinha");
+    await micro.click();
+    await abrirObjeto(pagina, "fogao");
+    await expect(pagina.locator(".balao").getByRole("button", { name: /Comprar micro-ondas/ }).count()).resolves.toBe(0);
     await fechar();
   });
 
