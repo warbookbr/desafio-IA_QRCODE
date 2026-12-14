@@ -37,7 +37,7 @@ A partir da raiz. No Windows, troque `.venv/bin/python` por `.\.venv\Scripts\pyt
 
 ## O que os gates conferem
 
-- **Gate 1** (`rapido`, o mesmo do pre-commit): roda os testes ligados aos arquivos alterados. Só avisa, sem bloquear, sobre links quebrados e mapa nos arquivos alterados, e lembra de rodar `scripts/dev/capturar_readme.py` quando `static/` muda e a captura do README não.
+- **Gate 1** (`rapido`, o mesmo do pre-commit): roda os testes ligados aos arquivos alterados. Só avisa, sem bloquear, sobre links quebrados e mapa nos arquivos alterados, e lembra de rodar `scripts/dev/capturar_readme.py` quando `static/` muda e a captura do README não. Sem repositório git (zip descompactado), não dá para saber o que mudou: ele avisa e roda o Gate 2, que então lista os arquivos percorrendo a pasta e pulando o que o `.gitignore` exclui.
 - **Gate 2** (`completo`): todos os testes rápidos, ruff e mypy. Na documentação, bloqueia se:
   - algum arquivo versionado não aparece no `INDEX.md`;
   - algum link relativo dos `.md` aponta para algo que não existe;

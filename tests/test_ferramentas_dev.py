@@ -10,10 +10,16 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from scripts import empacotar
+from scripts import empacotar, gates
 from scripts.dev import servidor_demo
 
 RAIZ = Path(__file__).resolve().parent.parent
+
+# O pacote sai do `git archive`: num zip descompactado (sem .git) estes testes não se aplicam.
+precisa_de_git = pytest.mark.skipif(
+    not gates.tem_repositorio_git(RAIZ),
+    reason="sem repositório git (zip descompactado): o pacote é gerado pelo git archive",
+)
 
 
 @pytest.fixture
@@ -200,6 +206,7 @@ def test_conferencia_do_pacote_recusa_arquivo_grande_e_falta_de_essencial():
     assert empacotar.conferir_conteudo(sem_readme, "projeto") == ["README.md: falta no pacote."]
 
 
+@precisa_de_git
 def test_pacote_real_tem_so_os_arquivos_versionados(tmp_path):
     """O git archive do HEAD sai limpo, dentro da pasta com o nome do projeto."""
     caminho = empacotar.gerar_pacote(tmp_path, "projeto")
@@ -238,6 +245,7 @@ def test_instalacao_limpa_acha_o_python_do_venv_e_isola_o_servidor(tmp_path, mon
 
 
 @pytest.mark.lento
+@precisa_de_git
 def test_instalacao_limpa_instala_o_pacote_e_o_app_responde():
     """Roda o script de verdade: zip, venv novo só com o requirements.txt, app e HTTP.
 

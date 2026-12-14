@@ -187,9 +187,8 @@ def test_cpf_em_fixture_e_bloqueado(tmp_path):
     assert len(problemas) == 1 and "suja.html" in problemas[0]
 
 
-@pytest.mark.skipif(not (gates.RAIZ / ".git").exists(), reason="fora de um repositório git")
 def test_repositorio_atual_passa_nas_verificacoes():
-    arquivos = gates._git("ls-files")
+    arquivos = gates.arquivos_do_projeto()
     assert gates.verificar_arquivos(arquivos) == []
 
 
@@ -459,9 +458,8 @@ def test_gate_completo_aponta_plano_sem_criterios(tmp_path):
     assert any("002_atual.md: falta a seção" in p for p in problemas), problemas
 
 
-@pytest.mark.skipif(not (gates.RAIZ / ".git").exists(), reason="fora de um repositório git")
 def test_documentacao_do_repositorio_atual_passa():
-    assert gates.problemas_da_documentacao(gates._git("ls-files")) == []
+    assert gates.problemas_da_documentacao(gates.arquivos_do_projeto()) == []
 
 
 # --- Hook de pre-commit em um repositório temporário ------------------------
@@ -544,7 +542,7 @@ def test_hook_bloqueia_teste_falhando(repo_com_hook):
 def test_gate_completo_roda_o_pytest_com_relatorio_de_cobertura(monkeypatch):
     """O Gate 2 passa a cobertura de modules/ e scripts/ ao pytest, só informativa."""
     chamadas = []
-    monkeypatch.setattr(gates, "_git", lambda *argumentos: [])
+    monkeypatch.setattr(gates, "arquivos_do_projeto", lambda raiz=gates.RAIZ: [])
     monkeypatch.setattr(gates, "verificar_arquivos", lambda arquivos: [])
     monkeypatch.setattr(gates, "problemas_da_documentacao", lambda arquivos: [])
     monkeypatch.setattr(gates, "rodar_ruff", lambda arquivos: 0)
@@ -564,7 +562,7 @@ def test_gate_completo_roda_o_pytest_com_relatorio_de_cobertura(monkeypatch):
 
 def test_gate_completo_para_quando_o_mypy_falha(monkeypatch):
     chamadas = []
-    monkeypatch.setattr(gates, "_git", lambda *argumentos: [])
+    monkeypatch.setattr(gates, "arquivos_do_projeto", lambda raiz=gates.RAIZ: [])
     monkeypatch.setattr(gates, "verificar_arquivos", lambda arquivos: [])
     monkeypatch.setattr(gates, "problemas_da_documentacao", lambda arquivos: [])
     monkeypatch.setattr(gates, "rodar_ruff", lambda arquivos: 0)
@@ -596,6 +594,7 @@ def test_gate_rapido_e_gate_lento_nao_medem_cobertura(monkeypatch):
     chamadas = []
     monkeypatch.setattr(gates, "rodar_pytest", lambda argumentos: chamadas.append(argumentos) or 0)
     monkeypatch.setattr(gates, "arquivos_alterados", lambda: ["tests/test_gates.py"])
+    monkeypatch.setattr(gates, "tem_repositorio_git", lambda raiz=gates.RAIZ: True)
     monkeypatch.setattr(gates, "verificar_arquivos", lambda arquivos: [])
     monkeypatch.setattr(gates, "rodar_ruff", lambda arquivos: 0)
 
@@ -677,3 +676,51 @@ def test_arquivo_aberto_em_teste_falha_o_pytest(tmp_path):
 def test_arquivo_fechado_em_teste_passa(tmp_path):
     resultado = _rodar_teste_isolado(tmp_path, "    arquivo.close()", TESTE_ARQUIVO)
     assert resultado.returncode == 0, resultado.stdout + resultado.stderr
+
+
+# --- Sem repositório git (zip de entrega descompactado) ----------------------------------
+
+
+def _copia_sem_git(tmp_path):
+    destino = tmp_path / "projeto"
+    for relativo in gates.arquivos_do_projeto():
+        alvo = destino / relativo
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(gates.RAIZ / relativo, alvo)
+    # Lixo local que o .gitignore exclui e não pode entrar na conferência.
+    for lixo in (
+        ".venv/bin/python",
+        "data/app.db",
+        "dist/x.zip",
+        "dados_treino/off.csv",
+        "auditoria_interface/tela.png",
+        "modules/__pycache__/a.pyc",
+        "solto.db",
+        ".pytest_cache/v",
+        ".env",
+    ):
+        (destino / lixo).parent.mkdir(parents=True, exist_ok=True)
+        (destino / lixo).write_text("x", encoding="utf-8")
+    return destino
+
+
+def test_sem_git_lista_os_arquivos_da_pasta_fora_o_gitignore(tmp_path):
+    destino = _copia_sem_git(tmp_path)
+    assert not gates.tem_repositorio_git(destino)
+    assert gates.arquivos_do_projeto(destino) == sorted(gates.arquivos_do_projeto())
+    assert gates.problemas_da_documentacao(gates.arquivos_do_projeto(destino), destino) == []
+
+
+def test_sem_git_o_gate_rapido_avisa_e_roda_o_completo(monkeypatch, capsys):
+    monkeypatch.setattr(gates, "tem_repositorio_git", lambda raiz=gates.RAIZ: False)
+    monkeypatch.setattr(gates, "arquivos_sem_git", lambda raiz=gates.RAIZ: ["README.md"])
+    monkeypatch.setattr(gates, "verificar_arquivos", lambda arquivos: [])
+    monkeypatch.setattr(gates, "problemas_da_documentacao", lambda arquivos: [])
+    monkeypatch.setattr(gates, "rodar_ruff", lambda arquivos: 0)
+    monkeypatch.setattr(gates, "rodar_mypy", lambda arquivos=None: 0)
+    chamadas = []
+    monkeypatch.setattr(gates, "rodar_pytest", lambda argumentos: chamadas.append(argumentos) or 0)
+
+    assert gates.gate_rapido() == 0
+    assert "Sem repositório git" in capsys.readouterr().out
+    assert chamadas == [gates.ARGUMENTOS_COBERTURA]

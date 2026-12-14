@@ -581,6 +581,80 @@ def _git(*argumentos: str) -> list[str]:
     return [linha for linha in resultado.stdout.splitlines() if linha.strip()]
 
 
+def tem_repositorio_git(raiz: Path = RAIZ) -> bool:
+    """True se `raiz` é a pasta principal de um repositório git (num zip descompactado, não é)."""
+    try:
+        resultado = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],
+            cwd=raiz,
+            # No pre-commit, o git exporta GIT_DIR e afins, que apontariam para outro repositório.
+            env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+    except OSError:
+        return False
+    if resultado.returncode != 0:
+        return False
+    return Path(resultado.stdout.strip()).resolve() == Path(raiz).resolve()
+
+
+def _padroes_do_gitignore(raiz: Path) -> list[str]:
+    caminho = raiz / ".gitignore"
+    if not caminho.is_file():
+        return []
+    linhas = caminho.read_text(encoding="utf-8").splitlines()
+    return [linha.strip() for linha in linhas if linha.strip() and not linha.startswith("#")]
+
+
+def _ignorado(partes: tuple[str, ...], e_pasta: bool, padroes: list[str]) -> bool:
+    nome = partes[-1]
+    if nome == ".git":
+        return True
+    for padrao in padroes:
+        so_pasta = padrao.endswith("/")
+        padrao = padrao.rstrip("/")
+        if so_pasta and not e_pasta:
+            continue
+        if "/" in padrao.lstrip("/"):
+            if fnmatch.fnmatch("/".join(partes), padrao.lstrip("/")):
+                return True
+        elif fnmatch.fnmatch(nome, padrao):
+            return True
+    return False
+
+
+def arquivos_sem_git(raiz: Path = RAIZ) -> list[str]:
+    """Lista os arquivos percorrendo a pasta, pulando o que o .gitignore exclui."""
+    padroes = _padroes_do_gitignore(raiz)
+    encontrados: list[str] = []
+    for pasta, subpastas, arquivos in os.walk(raiz):
+        relativa = Path(pasta).relative_to(raiz).parts
+        subpastas[:] = sorted(s for s in subpastas if not _ignorado((*relativa, s), True, padroes))
+        encontrados.extend(
+            "/".join((*relativa, a))
+            for a in arquivos
+            if not _ignorado((*relativa, a), False, padroes)
+        )
+    return sorted(encontrados)
+
+
+def arquivos_do_projeto(raiz: Path = RAIZ) -> list[str]:
+    """Arquivos versionados (`git ls-files`) ou, sem repositório git, os da pasta."""
+    if tem_repositorio_git(raiz):
+        resultado = subprocess.run(
+            ["git", "ls-files"],
+            cwd=raiz,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+        )
+        return [linha for linha in resultado.stdout.splitlines() if linha.strip()]
+    return arquivos_sem_git(raiz)
+
+
 def arquivos_alterados() -> list[str]:
     """Arquivos preparados para commit; sem nada preparado, os alterados em relação ao HEAD."""
     preparados = _git("diff", "--cached", "--name-only", "--diff-filter=ACMR")
@@ -644,6 +718,9 @@ def _mostrar_problemas(problemas: list[str]) -> int:
 
 
 def gate_rapido() -> int:
+    if not tem_repositorio_git():
+        print("Sem repositório git: não dá para saber o que mudou. Rodando o Gate 2.", flush=True)
+        return gate_completo()
     arquivos = arquivos_alterados()
     if not arquivos:
         print("Nenhum arquivo alterado.")
@@ -682,7 +759,9 @@ ARGUMENTOS_COBERTURA = [
 
 
 def gate_completo() -> int:
-    versionados = _git("ls-files")
+    if not tem_repositorio_git():
+        print("Sem repositório git: conferindo os arquivos da pasta (fora o .gitignore).")
+    versionados = arquivos_do_projeto()
     if _mostrar_problemas(verificar_arquivos(versionados) + problemas_da_documentacao(versionados)):
         return 1
     if rodar_ruff(None):

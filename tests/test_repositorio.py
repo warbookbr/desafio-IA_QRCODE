@@ -1,7 +1,8 @@
 """Arquivos do repositório: licença, Dependabot e .editorconfig."""
 
-import subprocess
 from pathlib import Path
+
+from scripts import gates
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -64,9 +65,8 @@ def test_editorconfig_combina_com_gitattributes():
         "indent_size": "2",
     }
     # Só há regra de CRLF se existir arquivo .ps1 ou .bat no repositório.
-    versionados = subprocess.run(
-        ["git", "ls-files"], cwd=RAIZ, capture_output=True, text=True, check=True
-    ).stdout.splitlines()
+    # Sem .git (zip de entrega), a lista vem da pasta, fora o que o .gitignore exclui.
+    versionados = gates.arquivos_do_projeto(RAIZ)
     tem_windows = any(nome.endswith((".ps1", ".bat")) for nome in versionados)
     assert ("*.{ps1,bat}" in secoes) == tem_windows
     # O .gitattributes nunca pede CRLF para o que o .editorconfig grava em LF.

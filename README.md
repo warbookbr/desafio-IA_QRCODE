@@ -90,7 +90,7 @@ git config core.hooksPath .githooks
 .venv/bin/python scripts/gates.py lento
 ```
 
-O Gate 1 (`rapido`) roda só os testes do que mudou e é o mesmo do pre-commit. O Gate 2 (`completo`) roda todos os testes rápidos e as verificações. O Gate 3 (`lento`) roda os testes com navegador.
+O Gate 1 (`rapido`) roda só os testes do que mudou e é o mesmo do pre-commit. O Gate 2 (`completo`) roda todos os testes rápidos e as verificações. O Gate 3 (`lento`) roda os testes com navegador. Num zip descompactado, sem a pasta `.git`, o Gate 1 avisa e roda o Gate 2, e o Gate 2 confere os arquivos da pasta (fora o que o `.gitignore` exclui); os testes que dependem do git são pulados com o motivo.
 
 Comandos, regras e testes estão no [`AGENTS.md`](AGENTS.md).
 
