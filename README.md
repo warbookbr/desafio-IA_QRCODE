@@ -80,3 +80,9 @@ Comandos, regras e testes estão no [`AGENTS.md`](AGENTS.md).
 O código do projeto está sob a licença MIT (veja o [`LICENSE`](LICENSE)).
 Os dados de produtos usados no treino vêm do [Open Food Facts](https://world.openfoodfacts.org), sob a [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/); o modelo gerado a partir deles segue a mesma licença.
 O painel inclui o Chart.js (MIT), o html5-qrcode (Apache 2.0) e as fontes Source Serif 4 e Source Sans 3 (SIL OFL 1.1), com as licenças em `modules/api_ui/static/vendor/`.
+
+## Projeto complementar: Casa em Dia
+
+Um jogo educativo, ainda em desenvolvimento, que transforma as mesmas ideias deste projeto (gastos do mês, compras por impulso e alimentação pela escala NOVA) em decisões de uma família ao longo do ano. Foi feito com o mesmo fluxo de trabalho com IA descrito em [`docs/projeto/uso_da_ia.md`](docs/projeto/uso_da_ia.md): planos com critérios de aceite, testes primeiro e revisão independente.
+
+[▶ Jogar no navegador](https://warbookbr.github.io/desafio-IA_QRCODE/) · [Código do jogo (branch `jogo`)](https://github.com/warbookbr/desafio-IA_QRCODE/tree/jogo)
