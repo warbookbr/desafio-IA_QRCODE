@@ -1,8 +1,9 @@
 """Esquemas Pydantic para classificação financeira e nutricional (escala NOVA)."""
 
 from enum import Enum
+from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class CategoriaFinanceira(str, Enum):
@@ -110,6 +111,28 @@ class TextoReescritoIA(BaseModel):
     """Saída estruturada da IA externa ao reescrever o feedback."""
 
     texto: str = Field(..., min_length=1, max_length=2000)
+
+
+class ContextoReescritaIA(BaseModel):
+    """O que vai para a IA externa junto com o texto do código, e nada mais.
+
+    Só o que o texto usa: o mês, se ele está em andamento, se há comparação, a direção das
+    mudanças, percentuais de ultraprocessados e se o perfil informa meta e renda. Nunca vão
+    nomes de itens, valores em reais, a meta, as pessoas da casa nem o percentual da renda
+    (com ele e o gasto, daria para estimar a renda).
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    mes: str = Field(..., pattern=r"^\d{4}-\d{2}$")
+    mes_em_andamento: bool
+    tem_comparacao: bool
+    meses_comparados: int = Field(..., ge=0, le=12)
+    direcao_gasto: Literal["subiu", "caiu", "estavel"] | None
+    percentual_ultraprocessados: float | None = Field(..., ge=0, le=100)
+    direcao_ultraprocessados: Literal["subiu", "caiu", "estavel"] | None
+    perfil_tem_meta: bool
+    perfil_tem_renda: bool
 
 
 class MensagemChatIA(BaseModel):

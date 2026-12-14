@@ -31,6 +31,11 @@ from tests.test_indicadores import (
 
 RENDA = 7654.32
 
+REESCRITO = (
+    "Até o dia 10, o gasto foi 135% maior que nos meses anteriores, puxado por Bebidas "
+    "(R$ 60,00). Os ultraprocessados foram de 30% para 40% dos alimentos."
+)
+
 
 @pytest.fixture(autouse=True)
 def sem_chave(monkeypatch: pytest.MonkeyPatch, tmp_path):
@@ -280,16 +285,63 @@ def test_renda_em_reais_nunca_vai_no_prompt(monkeypatch):
 
     assert len(ia.prompts) == 1
     prompt = ia.prompts[0]
-    # O percentual da renda vai; o valor em reais, em nenhum formato, não.
-    assert "parte_renda" in prompt
+    # Nem o valor da renda, em nenhum formato, nem o nome do campo.
     for formato in ("7654", "7.654", "7,654", "7 654"):
         assert formato not in prompt
     assert "renda_mensal" not in prompt
 
 
-REESCRITO = (
-    "Até o dia 10, o gasto foi 135% maior que nos meses anteriores, puxado por Bebidas (R$ 60,00)."
+def test_prompt_nao_tem_itens_nem_valores_que_permitam_estimar_a_renda(monkeypatch):
+    """O prompt leva só o texto do código e o contexto enxuto: nada de nomes de itens, da
+    meta, das pessoas, do percentual da renda nem do gasto total do mês."""
+    ia = IAExternaFalsa(monkeypatch, erro=RuntimeError("sem rede"))
+    perfil = PerfilCasa(renda_mensal=RENDA, pessoas=3, meta_mensal=900)
+    ind = _indicadores(perfil)
+
+    feedback_periodo(ind, usar_ia=True)
+
+    prompt = ia.prompts[0]
+    for nome in ("Picanha", "Biscoito", "Banana", "Detergente", "Refrigerante", "Panela"):
+        assert nome not in prompt
+    renda = ind.financeiro.parte_renda
+    assert renda is not None and ind.financeiro.uso_meta is not None
+    proibidos = {
+        formatar_pct(renda.percentual),  # com o gasto, daria a renda
+        f"{renda.percentual}",
+        "900",  # meta
+        f"{ind.financeiro.total_itens:.1f}",  # gasto do mês: com o percentual, a renda
+        formatar_reais(ind.financeiro.total_itens),
+    }
+    for texto in proibidos:
+        assert texto not in prompt, texto
+    for campo in ("parte_renda", "uso_meta", "gasto_por_pessoa", "pessoas", "maiores_itens"):
+        assert campo not in prompt, campo
+    assert "Contexto:" in prompt and "perfil_tem_renda" in prompt
+
+
+@pytest.mark.parametrize(
+    "resposta, motivo",
+    [
+        (
+            "Até o dia 10, você gastou cem por cento a mais e passou muito da meta.",
+            "texto da IA com número por extenso e veredito novo",
+        ),
+        (
+            "Até o dia 10, você gastou 135% a mais, principalmente em Bebidas (R$ 60,00).",
+            "faltam números do original (30% e 40%)",
+        ),
+        (REESCRITO + " " + REESCRITO + " Vale lembrar que o mês ainda não acabou." * 3, "longo"),
+        (
+            REESCRITO.replace("maior", "muito acima"),
+            "termo de veredito que o original não tem",
+        ),
+    ],
 )
+def test_conferencia_recusa_reescrita_que_muda_o_sentido(monkeypatch, resposta, motivo):
+    IAExternaFalsa(monkeypatch, resposta=json.dumps({"texto": resposta}))
+    resultado = feedback_periodo(_indicadores(), usar_ia=True)
+    assert resultado.origem.value == "codigo", motivo
+    assert resultado.texto == texto_periodo_pelo_codigo(_indicadores())
 
 
 def test_com_ia_configurada_o_texto_e_reescrito(monkeypatch):

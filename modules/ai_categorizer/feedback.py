@@ -7,8 +7,9 @@ o texto do período montado pelo código, a partir dos
 mesmos indicadores (prompt em `prompts.py`); a saída é validada por schema e recusada se
 trouxer algum número que não está no texto do código. Sem configuração ou com falha, fica o
 texto do código. No período, só o texto do período salvo usa a IA externa (nunca a simulação
-nem os dados de exemplo), e o texto reescrito fica no cache do SQLite. A renda em reais
-nunca vai para o prompt: os indicadores só guardam percentuais.
+nem os dados de exemplo), e o texto reescrito fica no cache do SQLite. Privacidade: o prompt
+leva só o texto do código e um contexto enxuto (`ContextoReescritaIA`), sem nomes de itens,
+sem a meta, sem as pessoas da casa e sem nada que permita estimar a renda.
 """
 
 import hashlib
@@ -22,6 +23,7 @@ import httpx
 
 from modules.ai_categorizer.prompts import VERSAO_PROMPT_REESCRITA, montar_prompt_reescrita
 from modules.ai_categorizer.schemas import (
+    ContextoReescritaIA,
     FeedbackTexto,
     OrigemTexto,
     RespostaChatIA,
@@ -76,6 +78,27 @@ LIMITE_ESTAVEL_PONTOS = 2.0
 MINIMO_VARIACAO_CATEGORIA = 10.0
 
 _NUMERO = re.compile(r"\d+(?:[.,]\d+)*")
+
+# Conferência do texto da IA (depois do schema). O texto reescrito pode ter no máximo esta
+# folga de tamanho sobre o original: reescrever não é acrescentar.
+FOLGA_TAMANHO_RELATIVA = 1.5
+FOLGA_TAMANHO_FIXA = 40
+# Números por extenso: a IA tem de escrever os números do mesmo jeito que o código ("100%",
+# nunca "cem por cento"). "um" e "uma" ficam de fora porque também são artigos.
+_NUMERO_POR_EXTENSO = re.compile(
+    r"\b(?:dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|"
+    r"quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta|quarenta|"
+    r"cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|duzentos|trezentos|mil|milh[aã]o|"
+    r"milh[oõ]es|metade|dobro|triplo|por\s+cento)\b",
+    re.IGNORECASE,
+)
+# Termos de veredito ou intensidade: só podem aparecer se o texto do código já os tem.
+TERMOS_VEREDITO = (
+    "acima", "abaixo", "passou", "passaria", "dentro", "muito", "pouco", "demais",
+    "excesso", "excessivo", "alarmante", "preocupante", "grave", "perigo", "risco",
+    "ótimo", "bom", "boa", "ruim", "péssimo", "saudável", "alto", "alta", "baixo",
+    "baixa", "estourou", "controle", "economizou", "exagerou",
+)  # fmt: skip
 
 
 # --- Formatação --------------------------------------------------------------------
@@ -420,8 +443,69 @@ def numeros_do_texto(texto: str) -> set[str]:
     return set(_NUMERO.findall(texto))
 
 
+def _palavras(texto: str) -> set[str]:
+    return set(re.findall(r"\w+", texto.lower()))
+
+
+def motivo_recusa_texto_ia(texto_ia: str, texto_codigo: str) -> str | None:
+    """Por que o texto da IA não serve; None se serve.
+
+    A IA só reescreve: o texto não pode crescer além da folga, tem de citar todos os números
+    do original e só eles (escritos do mesmo jeito), não pode trazer números por extenso nem
+    termos de veredito ou intensidade que o original não tem.
+    """
+    limite = len(texto_codigo) * FOLGA_TAMANHO_RELATIVA + FOLGA_TAMANHO_FIXA
+    if len(texto_ia) > limite:
+        return "texto longo demais para uma reescrita"
+    numeros_ia, numeros_codigo = numeros_do_texto(texto_ia), numeros_do_texto(texto_codigo)
+    if not numeros_ia <= numeros_codigo:
+        return "número que não veio do código"
+    if not numeros_codigo <= numeros_ia:
+        return "faltou número do texto do código"
+    if _NUMERO_POR_EXTENSO.search(texto_ia) and not _NUMERO_POR_EXTENSO.search(texto_codigo):
+        return "número por extenso"
+    novos = (_palavras(texto_ia) - _palavras(texto_codigo)) & set(TERMOS_VEREDITO)
+    if novos:
+        return "termo de veredito que o texto do código não tem"
+    return None
+
+
+def _direcao(variacao: float, limite: float) -> str:
+    if abs(variacao) < limite:
+        return "estavel"
+    return "subiu" if variacao > 0 else "caiu"
+
+
+def contexto_para_ia(ind: IndicadoresPeriodo) -> ContextoReescritaIA:
+    """O contexto enxuto que vai no prompt: só o que o texto do código usa, sem dados
+    pessoais nem valores que permitam estimar a renda."""
+    tend = ind.financeiro.tendencia
+    com_comparacao = tend is not None and tend.media_anterior > 0
+    direcao_gasto = None
+    if tend is not None and com_comparacao:
+        direcao_gasto = _direcao(
+            _diferenca_pct(tend.atual, tend.media_anterior), LIMITE_ESTAVEL_PCT
+        )
+    nut = ind.nutricional
+    return ContextoReescritaIA(
+        mes=ind.mes,
+        mes_em_andamento=ind.mes_em_andamento,
+        tem_comparacao=com_comparacao,
+        meses_comparados=len(tend.meses_anteriores) if tend and com_comparacao else 0,
+        direcao_gasto=direcao_gasto,
+        percentual_ultraprocessados=nut.percentual_ultraprocessados,
+        direcao_ultraprocessados=(
+            _direcao(nut.tendencia.variacao_pontos, LIMITE_ESTAVEL_PONTOS)
+            if nut.tendencia
+            else None
+        ),
+        perfil_tem_meta=ind.financeiro.uso_meta is not None,
+        perfil_tem_renda=ind.financeiro.parte_renda is not None,
+    )
+
+
 def reescrever_com_ia(
-    texto_codigo: str, indicadores: dict[str, Any], assunto: str, maximo_frases: int
+    texto_codigo: str, contexto: dict[str, Any], assunto: str, maximo_frases: int
 ) -> str | None:
     """Pede à IA externa para reescrever o texto.
 
@@ -433,7 +517,7 @@ def reescrever_com_ia(
     inicio = time.perf_counter()
     estado: dict[str, int] = {}
     try:
-        prompt = montar_prompt_reescrita(texto_codigo, indicadores, assunto, maximo_frases)
+        prompt = montar_prompt_reescrita(texto_codigo, contexto, assunto, maximo_frases)
         saida = _chamar_ia(config, prompt, estado)
     except Exception as erro:
         # Só o tipo do erro e o status: a mensagem pode trazer o endereço ou a resposta.
@@ -454,17 +538,16 @@ def reescrever_com_ia(
     if not texto:
         logger.warning("IA externa: texto vazio descartado; fica o texto do código.")
         return None
-    # A IA só reescreve: um número que não está no texto do código foi inventado.
-    if not numeros_do_texto(texto) <= numeros_do_texto(texto_codigo):
-        logger.warning(
-            "IA externa: texto descartado por citar número que não veio do código; "
-            "fica o texto do código."
-        )
+    # A IA só reescreve: número inventado, número faltando, texto bem maior ou veredito novo
+    # descartam o texto.
+    motivo = motivo_recusa_texto_ia(texto, texto_codigo)
+    if motivo:
+        logger.warning("IA externa: texto descartado (%s); fica o texto do código.", motivo)
         return None
     return texto
 
 
-def chave_reescrita(texto_codigo: str, indicadores: dict[str, Any], assunto: str) -> str:
+def chave_reescrita(texto_codigo: str, contexto: dict[str, Any], assunto: str) -> str:
     """Hash estável do que vai no prompt, da versão do prompt e do serviço configurado
     (URL base e modelo): trocar de serviço gera um texto novo."""
     config = config_ia()
@@ -475,7 +558,7 @@ def chave_reescrita(texto_codigo: str, indicadores: dict[str, Any], assunto: str
             "modelo": config.modelo if config else "",
             "assunto": assunto,
             "texto_codigo": texto_codigo,
-            "indicadores": indicadores,
+            "contexto": contexto,
         },
         ensure_ascii=False,
         sort_keys=True,
@@ -500,7 +583,7 @@ def feedback_periodo(indicadores: IndicadoresPeriodo, usar_ia: bool = False) -> 
     texto = texto_periodo_pelo_codigo(indicadores)
     if not usar_ia or indicadores.financeiro.total_itens <= 0 or not config_ia():
         return _do_codigo(texto)
-    dados = indicadores.model_dump(mode="json")
+    dados = contexto_para_ia(indicadores).model_dump(mode="json")
     assunto = "um mês"
     chave = chave_reescrita(texto, dados, assunto)
     guardado = buscar_texto_reescrito(chave)

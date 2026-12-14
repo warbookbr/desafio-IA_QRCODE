@@ -195,7 +195,7 @@ def test_texto_da_ia_com_numero_inventado_e_descartado_no_log(tmp_path, monkeypa
         resultado = feedback_periodo(_indicadores(), usar_ia=True)
     assert resultado.origem.value == "codigo"
     texto = _mensagens(caplog)
-    assert "descartado por citar número que não veio do código" in texto
+    assert "descartado (número que não veio do código)" in texto
     assert "98.765" not in texto
 
 
