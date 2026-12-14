@@ -220,9 +220,12 @@ def test_pacote_real_tem_so_os_arquivos_versionados(tmp_path):
         encoding="utf-8",
         check=True,
     ).stdout.splitlines()
-    assert arquivos == len(versionados)
+    # O pacote leva também a lista dos versionados, que os gates usam sem git.
+    assert arquivos == len(versionados) + 1
     with zipfile.ZipFile(caminho) as pacote:
         assert "projeto/README.md" in pacote.namelist()
+        lista = pacote.read(f"projeto/{gates.ARQUIVO_LISTA}").decode("utf-8").splitlines()
+    assert lista == sorted([*versionados, gates.ARQUIVO_LISTA])
 
 
 # --- Instalação limpa (scripts/dev/instalacao_limpa.py) ---

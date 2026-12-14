@@ -468,7 +468,14 @@ def test_documentacao_do_repositorio_atual_passa():
 @pytest.fixture
 def repo_com_hook(tmp_path):
     """Repositório git temporário com o hook e o gates.py do projeto."""
-    for relativo in ("scripts/gates.py", ".githooks/pre-commit", "pyproject.toml"):
+    if shutil.which("git") is None:
+        pytest.skip("o programa git não está instalado: os testes do hook precisam dele")
+    for relativo in (
+        "scripts/gates.py",
+        "scripts/listagem.py",
+        ".githooks/pre-commit",
+        "pyproject.toml",
+    ):
         destino = tmp_path / relativo
         destino.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(gates.RAIZ / relativo, destino)
@@ -698,10 +705,49 @@ def _copia_sem_git(tmp_path):
         "solto.db",
         ".pytest_cache/v",
         ".env",
+        "data/notas.json",
+        "modules/__pycache__/x.txt",
+        "venv/pyvenv.cfg",
+        "venv/x",
+        "x.log",
+        ".coverage",
+        "htmlcov/i.html",
     ):
         (destino / lixo).parent.mkdir(parents=True, exist_ok=True)
         (destino / lixo).write_text("x", encoding="utf-8")
     return destino
+
+
+def test_sem_git_a_varredura_pula_pastas_de_venv_com_qualquer_nome(tmp_path):
+    destino = _copia_sem_git(tmp_path)
+    for venv in ("env", "meu_venv"):
+        (destino / venv).mkdir()
+        (destino / venv / "pyvenv.cfg").write_text("x", encoding="utf-8")
+        (destino / venv / "lib.py").write_text("x = 1\n", encoding="utf-8")
+    listados = gates.arquivos_sem_git(destino)
+    assert not any(a.startswith(("env/", "meu_venv/")) for a in listados)
+
+
+def test_sem_git_a_varredura_trata_negacao_e_barra_inicial(tmp_path):
+    (tmp_path / ".gitignore").write_text("*.log\n!manter.log\n/raiz.txt\n", encoding="utf-8")
+    for nome in ("a.log", "manter.log", "raiz.txt", "sub/raiz.txt", "sub/b.log"):
+        (tmp_path / nome).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / nome).write_text("x", encoding="utf-8")
+    assert gates.arquivos_sem_git(tmp_path) == [".gitignore", "manter.log", "sub/raiz.txt"]
+
+
+def test_sem_git_usa_a_lista_gravada_no_pacote(tmp_path):
+    destino = _copia_sem_git(tmp_path)
+    esperados = sorted([*gates.arquivos_do_projeto(), gates.ARQUIVO_LISTA])
+    (destino / gates.ARQUIVO_LISTA).write_text(
+        "\n".join([*esperados, "apagado_depois.txt"]) + "\n", encoding="utf-8"
+    )
+    # Coisas soltas que o .gitignore não prevê não entram quando há lista.
+    (destino / "minha_nota.png").write_bytes(b"x")
+    (destino / ".claude").mkdir()
+    (destino / ".claude" / "x.json").write_text("{}", encoding="utf-8")
+    assert gates.arquivos_do_projeto(destino) == esperados
+    assert gates.problemas_da_documentacao(esperados, destino) == []
 
 
 def test_sem_git_lista_os_arquivos_da_pasta_fora_o_gitignore(tmp_path):
@@ -713,7 +759,7 @@ def test_sem_git_lista_os_arquivos_da_pasta_fora_o_gitignore(tmp_path):
 
 def test_sem_git_o_gate_rapido_avisa_e_roda_o_completo(monkeypatch, capsys):
     monkeypatch.setattr(gates, "tem_repositorio_git", lambda raiz=gates.RAIZ: False)
-    monkeypatch.setattr(gates, "arquivos_sem_git", lambda raiz=gates.RAIZ: ["README.md"])
+    monkeypatch.setattr(gates, "arquivos_do_projeto", lambda raiz=gates.RAIZ: ["README.md"])
     monkeypatch.setattr(gates, "verificar_arquivos", lambda arquivos: [])
     monkeypatch.setattr(gates, "problemas_da_documentacao", lambda arquivos: [])
     monkeypatch.setattr(gates, "rodar_ruff", lambda arquivos: 0)
