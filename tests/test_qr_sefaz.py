@@ -227,6 +227,35 @@ def test_nota_sem_data_de_emissao_nao_inventa_data():
         parse_nfce_html(html, url_origem=URL_RS)
 
 
+def test_item_de_valor_zero_brinde_e_aceito():
+    html = re.sub(
+        r'(<span class="valor">)[^<]*', r"\g<1>0,00", ler_fixture("nfce_rs_6_itens.html"), count=1
+    )
+    nota = parse_nfce_html(html, url_origem=URL_RS)
+    assert nota.itens[0].valor_total == 0.0
+    assert len(nota.itens) == 6
+
+
+@pytest.mark.parametrize(
+    "trocar, falta",
+    [
+        (lambda h: re.sub(r'(<span class="valor">)[^<]*', r"\1", h, count=1), "valor"),
+        (
+            lambda h: re.sub(
+                r'(<span class="Rqtd">)(<strong>[^<]*</strong>)?[^<]*', r"\1\2 0", h, count=1
+            ),
+            "quantidade",
+        ),
+    ],
+    ids=["sem-valor", "quantidade-zero"],
+)
+def test_item_sem_valor_ou_quantidade_nao_e_inventado(trocar, falta):
+    html = trocar(ler_fixture("nfce_rs_6_itens.html"))
+    with pytest.raises(NotaNaoEncontrada, match=f"sem {falta} válido") as erro:
+        parse_nfce_html(html, url_origem=URL_RS)
+    assert "não foi salva" in erro.value.mensagem
+
+
 # --- Nota cancelada ou denegada (marcadores do manual da ENCAT; pesquisa 003) ---
 
 

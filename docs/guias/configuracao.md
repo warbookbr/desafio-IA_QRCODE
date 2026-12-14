@@ -20,6 +20,7 @@ Copie `.env.example` para `.env` se quiser mudar algo.
 | `DATABASE_PATH` | Onde fica o banco |
 | `APP_PORT` | Porta do app |
 | `APP_HOST` | Endereço em que o app escuta. Padrão `127.0.0.1`: só o seu computador abre o painel. O app não tem login; com `0.0.0.0`, quem estiver na mesma rede vê suas notas e sua renda |
+| `APP_HOSTS_PERMITIDOS` | Nomes aceitos no endereço do navegador, separados por vírgula. Padrão `localhost,127.0.0.1`. Outro nome é recusado, e POST e PUT vindos de outro site também. Se abrir na rede com `APP_HOST`, acrescente o IP ou o nome do computador |
 | `LOG_NIVEL` | Quanto o app registra no terminal: `DEBUG`, `INFO` (padrão), `WARNING`, `ERROR` ou `CRITICAL`, sem diferença entre maiúsculas e minúsculas. Os logs nunca trazem CPF, chave de acesso, link do QR Code, renda nem chave de API |
 
 A IA externa só é usada com as três `IA_*` preenchidas; se a chamada falhar, o resumo usa o texto do próprio app. Deixe as três vazias para não usar a IA externa: com só uma ou duas preenchidas, o app não sobe e diz qual falta. Variável vazia vale o padrão. Desde a M5, a partida confere os valores e, se algum estiver errado, o app não sobe e diz qual variável corrigir:

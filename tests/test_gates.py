@@ -17,7 +17,7 @@ from scripts import gates
     [
         (
             ["modules/qr_sefaz/decoder.py"],
-            ["tests/test_qr_robustez.py", "tests/test_qr_sefaz.py"],
+            ["tests/test_api_robustez.py", "tests/test_qr_robustez.py", "tests/test_qr_sefaz.py"],
         ),
         (
             ["modules/storage/repository.py"],
@@ -44,6 +44,7 @@ from scripts import gates
             ["modules/api_ui/static/app.js"],
             [
                 "tests/test_api_dashboard.py",
+                "tests/test_api_robustez.py",
                 "tests/test_dados_exemplo.py",
                 "tests/test_ferramentas_dev.py",
                 "tests/test_interface_estilo.py",
@@ -51,12 +52,18 @@ from scripts import gates
         ),
         (
             ["main.py"],
-            ["tests/test_api_dashboard.py", "tests/test_configuracao.py", "tests/test_logs.py"],
+            [
+                "tests/test_api_dashboard.py",
+                "tests/test_api_robustez.py",
+                "tests/test_configuracao.py",
+                "tests/test_logs.py",
+            ],
         ),
         (["tests/test_storage.py"], ["tests/test_storage.py"]),
         (
             ["modules/storage/database.py", "modules/qr_sefaz/scraper.py"],
             [
+                "tests/test_api_robustez.py",
                 "tests/test_dados_exemplo.py",
                 "tests/test_migracoes.py",
                 "tests/test_qr_robustez.py",

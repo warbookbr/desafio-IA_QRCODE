@@ -2,15 +2,24 @@
 
 import re
 import sqlite3
+import unicodedata
 from typing import Any
 
 from modules.storage.database import get_connection
 
 
 def normalizar_descricao(descricao: str) -> str:
-    """Normaliza a descrição do cupom para chave de cache consistente."""
-    texto = " ".join(descricao.upper().split())
-    return re.sub(r"[^A-Z0-9 ]", "", texto).strip()
+    """Normaliza a descrição do cupom para chave de cache consistente.
+
+    Tira os acentos (AÇÚCAR vira ACUCAR, em vez de perder as letras) e mantém o separador
+    decimal entre dígitos como vírgula (1,5L e 1.5L viram 1,5L; antes viravam 15L, igual a
+    15L). Bancos antigos são migrados pela migração 3 (`storage/migracoes.py`).
+    """
+    sem_acento = unicodedata.normalize("NFKD", descricao)
+    texto = "".join(c for c in sem_acento if not unicodedata.combining(c)).upper()
+    texto = re.sub(r"(?<=\d)[.,](?=\d)", "\x00", texto)
+    texto = re.sub(r"[^A-Z0-9 \x00]", "", texto).replace("\x00", ",")
+    return " ".join(texto.split())
 
 
 def nota_existe(chave_acesso: str, db_path: str | None = None) -> bool:

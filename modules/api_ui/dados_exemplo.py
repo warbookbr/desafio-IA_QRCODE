@@ -14,6 +14,7 @@ código (sem IA externa) e quem grava é o `storage`.
 
 import calendar
 import json
+import threading
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -24,7 +25,7 @@ from pydantic import BaseModel, Field
 from modules.ai_categorizer import categorizar_itens
 from modules.ai_categorizer.feedback import gerar_diagnostico_nota
 from modules.qr_sefaz import ErroLeituraNota
-from modules.servicos import ler_nota_de_exemplo
+from modules.servicos import RespostaLeitura, ler_nota_de_exemplo
 from modules.storage import (
     BancoExemploInvalido,
     banco_exemplo_ativo,
@@ -38,6 +39,9 @@ ARQUIVO_NOTAS = Path(__file__).resolve().parent / "exemplos" / "notas_exemplo.js
 URL_ORIGEM_EXEMPLO = "https://exemplo.invalid/nfce"
 
 router_exemplos = APIRouter(prefix="/api", tags=["Dados de exemplo"])
+
+# Trava do processo: preparar os exemplos apaga e recria o banco de exemplo.
+_trava_exemplos = threading.Lock()
 
 
 class NotaExemplo(BaseModel):
@@ -86,7 +90,16 @@ def _itens_da_nota(nota: NotaExemplo) -> list[dict[str, Any]]:
 
 
 def preparar_dados_exemplo(hoje: date, notas: list[NotaExemplo] | None = None) -> RespostaExemplos:
-    """Recria o banco de exemplo e grava as notas. Tudo dentro do banco de exemplo."""
+    """Recria o banco de exemplo e grava as notas. Tudo dentro do banco de exemplo.
+
+    Dois pedidos ao mesmo tempo (dois cliques, duas abas) esperam um pelo outro: sem a trava,
+    um apagaria o banco enquanto o outro grava.
+    """
+    with _trava_exemplos:
+        return _preparar_dados_exemplo(hoje, notas)
+
+
+def _preparar_dados_exemplo(hoje: date, notas: list[NotaExemplo] | None) -> RespostaExemplos:
     notas = ler_notas_exemplo() if notas is None else notas
     meses: set[str] = set()
     with usar_banco_exemplo():
@@ -123,14 +136,15 @@ def criar_dados_exemplo() -> RespostaExemplos:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
-@router_exemplos.post("/exemplos/ler-nota")
+@router_exemplos.post("/exemplos/ler-nota", response_model=RespostaLeitura)
 def rota_ler_nota_de_exemplo() -> dict[str, Any]:
     """Lê a nota de exemplo. Só existe no modo de exemplo (cabeçalho `X-Dados-Exemplo: 1`):
     sem ele, responde 404 e nada é gravado no banco real."""
     if not banco_exemplo_ativo():
         raise HTTPException(status_code=404, detail="Not Found")
     try:
-        return ler_nota_de_exemplo(_hoje())
+        with _trava_exemplos:
+            return ler_nota_de_exemplo(_hoje())
     except ErroLeituraNota as exc:
         raise HTTPException(status_code=exc.status_http, detail=exc.mensagem) from exc
     except BancoExemploInvalido as exc:

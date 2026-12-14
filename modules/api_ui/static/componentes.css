@@ -174,7 +174,11 @@ fieldset:disabled { opacity: 0.55; }
    aberto à esquerda ou à direita do "?" e o desloca para caber na janela. */
 .ajuda { position: relative; display: inline-flex; vertical-align: middle; }
 
+/* O "?" fica acima do texto aberto (z-index maior): o texto de um cartão nunca cobre o "?"
+   do cartão vizinho, e clicar nele abre a outra ajuda e fecha esta. */
 .ajuda-botao {
+  position: relative;
+  z-index: 6;
   width: var(--tamanho-botao-ajuda);
   height: var(--tamanho-botao-ajuda);
   padding: 0;

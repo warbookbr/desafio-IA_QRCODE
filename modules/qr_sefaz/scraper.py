@@ -8,7 +8,12 @@ from urllib.parse import urljoin, urlparse
 import httpx
 from bs4 import BeautifulSoup
 
-from modules.qr_sefaz.decoder import DOMINIO_OFICIAL, extrair_chave_acesso, validar_url_sefaz
+from modules.qr_sefaz.decoder import (
+    DOMINIO_OFICIAL,
+    MENSAGEM_LINK_MALFORMADO,
+    extrair_chave_acesso,
+    validar_url_sefaz,
+)
 from modules.qr_sefaz.erros import (
     LinkInvalido,
     NotaNaoEncontrada,
@@ -202,9 +207,15 @@ def _extrair_itens_tabela(soup: BeautifulSoup) -> list[ItemNota]:
         vunit_el = row.select_one("span.RvlUnit")
         vtot_el = row.select_one("span.valor")
 
-        quantidade = _parse_br_float(qtd_el.get_text() if qtd_el else "", default=1.0)
-        if quantidade <= 0:
-            quantidade = 1.0
+        # Não inventar dados: sem quantidade positiva ou sem valor, a nota é recusada.
+        quantidade = _parse_br_float(qtd_el.get_text() if qtd_el else "", default=-1.0)
+        valor_total = _parse_br_float(vtot_el.get_text() if vtot_el else "", default=-1.0)
+        if quantidade <= 0 or valor_total < 0:
+            falta = "quantidade" if quantidade <= 0 else "valor"
+            raise NotaNaoEncontrada(
+                f"A página da SEFAZ traz o item '{descricao}' sem {falta} válido. "
+                "A nota não foi salva para não inventar dados; tente ler de novo mais tarde."
+            )
 
         unidade = "UN"
         if un_el:
@@ -212,10 +223,10 @@ def _extrair_itens_tabela(soup: BeautifulSoup) -> list[ItemNota]:
             if un_txt:
                 unidade = un_txt[:10]
 
-        valor_total = _parse_br_float(vtot_el.get_text() if vtot_el else "", default=0.0)
+        # Sem o valor unitário, ele é calculado (total / quantidade), não inventado.
         valor_unitario = _parse_br_float(
             vunit_el.get_text() if vunit_el else "",
-            default=round(valor_total / quantidade, 2) if quantidade else 0.0,
+            default=round(valor_total / quantidade, 2),
         )
 
         itens.append(
@@ -341,6 +352,28 @@ def html_da_resposta_go(conteudo: str) -> str:
     )
 
 
+# Teto da resposta da SEFAZ: uma página de NFC-e tem dezenas de kB; passou disso, não é nota.
+LIMITE_BYTES_RESPOSTA_SEFAZ = 5 * 1024 * 1024
+
+
+async def _baixar_pagina(client: httpx.AsyncClient, url: str) -> tuple[str, str]:
+    """GET com teto de bytes. Devolve o texto e o endereço final (depois dos redirecionamentos)."""
+    async with client.stream("GET", url) as response:
+        _conferir_status(response)
+        partes: list[bytes] = []
+        total = 0
+        async for parte in response.aiter_bytes():
+            total += len(parte)
+            if total > LIMITE_BYTES_RESPOSTA_SEFAZ:
+                raise SefazIndisponivel(
+                    "A resposta da SEFAZ veio grande demais para ser uma nota fiscal. "
+                    "Confira o link do QR Code e tente de novo."
+                )
+            partes.append(parte)
+        texto = b"".join(partes).decode(response.encoding or "utf-8", errors="replace")
+        return texto, str(response.url)
+
+
 def _host_de_sp(url: str) -> bool:
     host = (urlparse(url).hostname or "").lower()
     return host == "fazenda.sp.gov.br" or host.endswith(".fazenda.sp.gov.br")
@@ -363,15 +396,14 @@ async def buscar_e_extrair_nfce(url: str, timeout: float = 15.0) -> NotaFiscalEx
             timeout=timeout,
             event_hooks={"request": [_validar_salto]},
         ) as client:
-            response = await client.get(url_requisicao)
-            _conferir_status(response)
-            html = response.text
-            rota_nota = _rota_da_nota_na_casca(html, str(response.url))
+            html, url_final = await _baixar_pagina(client, url_requisicao)
+            rota_nota = _rota_da_nota_na_casca(html, url_final)
             if rota_nota:
                 # Mesmo cliente: a SEFAZ-GO exige o cookie de sessão da primeira página.
-                response = await client.get(rota_nota)
-                _conferir_status(response)
-                html = html_da_resposta_go(response.text)
+                conteudo, _ = await _baixar_pagina(client, rota_nota)
+                html = html_da_resposta_go(conteudo)
+    except httpx.InvalidURL as exc:
+        raise LinkInvalido(MENSAGEM_LINK_MALFORMADO) from exc
     except httpx.TimeoutException as exc:
         raise SefazIndisponivel(
             "A SEFAZ demorou demais para responder. Tente de novo em alguns minutos."

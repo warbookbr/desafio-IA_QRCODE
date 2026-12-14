@@ -323,8 +323,24 @@ def _conferir_ajuda(pagina, relatorio: Relatorio, prefixo: str) -> None:
         relatorio.problemas_de_layout.append(f"{prefixo} ajuda não fechou ao clicar fora")
 
 
+# Com uma ajuda aberta, cada outro "?" visível na tela continua por cima (dá para clicar).
+_CODIGO_COBERTOS = """(aberto) => {
+  const janela = [document.documentElement.clientWidth, document.documentElement.clientHeight];
+  return [...document.querySelectorAll(".ajuda-botao")]
+    .filter((b) => b !== aberto && b.offsetParent !== null)
+    .filter((b) => {
+      const r = b.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (x < 0 || y < 0 || x > janela[0] || y > janela[1]) return false;
+      return document.elementFromPoint(x, y)?.closest(".ajuda-botao") !== b;
+    })
+    .map((b) => b.getAttribute("aria-label"));
+}"""
+
+
 def _conferir_ajudas_na_janela(pagina, relatorio: Relatorio, prefixo: str) -> None:
-    """Cada "?" visível, aberto, mostra o texto inteiro dentro da janela."""
+    """Cada "?" visível, aberto, mostra o texto inteiro dentro da janela e não cobre o "?"
+    de outro cartão."""
     botoes = pagina.locator(".ajuda-botao:visible")
     for i in range(botoes.count()):
         botao = botoes.nth(i)
@@ -342,6 +358,13 @@ def _conferir_ajudas_na_janela(pagina, relatorio: Relatorio, prefixo: str) -> No
         if fora:
             relatorio.problemas_de_layout.append(
                 f"{prefixo} ajuda {botao.get_attribute('aria-label')!r} fora da janela: {fora}"
+            )
+        cobertos = pagina.evaluate(
+            _CODIGO_COBERTOS, pagina.query_selector(".ajuda-botao[aria-expanded='true']")
+        )
+        if cobertos:
+            relatorio.problemas_de_layout.append(
+                f"{prefixo} ajuda {botao.get_attribute('aria-label')!r} aberta cobre: {cobertos}"
             )
         pagina.keyboard.press("Escape")
 

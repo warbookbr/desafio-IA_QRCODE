@@ -45,7 +45,8 @@ Para testar sem ler uma nota sua, clique em **Ver com dados de exemplo** no pain
 
 - As notas e o perfil ficam só no seu computador, no arquivo `data/app.db` (dá para mudar com `DATABASE_PATH`).
 - O app guarda os itens e os valores da nota, não o seu CPF.
-- A IA externa é opcional. Ela recebe só o texto do resumo e os percentuais, nunca a sua renda nem os itens das notas.
+- O painel só abre por `localhost` ou `127.0.0.1` (dá para mudar com `APP_HOSTS_PERMITIDOS`), e pedidos de gravação vindos de outro site são recusados.
+- A IA externa é opcional. Ela recebe só o texto do resumo e um contexto enxuto (o mês, se há comparação, a direção das mudanças e o percentual de ultraprocessados). Nunca recebe os itens das notas, a renda, a meta, quantas pessoas moram na casa nem o percentual da renda, que permitiria calcular a renda.
 
 ## Como a IA funciona
 
@@ -67,9 +68,29 @@ Detalhes do treino e da medição: [`docs/guias/modelo_ia.md`](docs/guias/modelo
 
 ## Para quem desenvolve
 
-- Gate 1, só o que mudou: `scripts/gates.py rapido` (roda no pre-commit).
-- Gate 2, todos os testes rápidos e as verificações: `scripts/gates.py completo`.
-- Gate 3, testes lentos com navegador: `scripts/gates.py lento`.
+Instale também as dependências de desenvolvimento e o navegador usado pelo Gate 3 (uma vez). No Windows (PowerShell):
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m playwright install chromium
+git config core.hooksPath .githooks
+.\.venv\Scripts\python.exe scripts/gates.py rapido
+.\.venv\Scripts\python.exe scripts/gates.py completo
+.\.venv\Scripts\python.exe scripts/gates.py lento
+```
+
+No Linux ou no macOS:
+
+```bash
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m playwright install chromium
+git config core.hooksPath .githooks
+.venv/bin/python scripts/gates.py rapido
+.venv/bin/python scripts/gates.py completo
+.venv/bin/python scripts/gates.py lento
+```
+
+O Gate 1 (`rapido`) roda só os testes do que mudou e é o mesmo do pre-commit. O Gate 2 (`completo`) roda todos os testes rápidos e as verificações. O Gate 3 (`lento`) roda os testes com navegador.
 
 Comandos, regras e testes estão no [`AGENTS.md`](AGENTS.md).
 

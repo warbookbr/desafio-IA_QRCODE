@@ -12,6 +12,8 @@ __pycache__/
 .env
 data/
 *.db
+*.db-wal
+*.db-shm
 *.sqlite3
 
 # Arquivos temporários de sistema e IDE

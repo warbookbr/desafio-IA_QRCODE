@@ -6,6 +6,7 @@ Erros de leitura saem como `ErroLeituraNota`, com mensagem clara; cada interface
 
 import asyncio
 import logging
+import sqlite3
 import time
 from typing import Any
 
@@ -43,19 +44,31 @@ def processar_nota_extraida(nota: NotaFiscalExtraida) -> dict[str, Any]:
         "data_emissao": nota.data_emissao.isoformat(),
         "valor_total": nota.valor_total,
     }
-    salvar_nota_completa(nota_payload, itens_categorizados, diagnostico)
+    try:
+        salvar_nota_completa(nota_payload, itens_categorizados, diagnostico)
+    except sqlite3.IntegrityError:
+        # Duas leituras simultâneas da mesma nota: a outra gravou primeiro (chave única).
+        # Devolve a nota já gravada, como numa leitura repetida.
+        ja_gravada = buscar_nota_por_chave(nota.chave_acesso)
+        if ja_gravada is None:
+            raise
+        logger.info("Nota gravada por outra leitura ao mesmo tempo; devolvida a já gravada.")
+        return resposta_de_leitura(True, ja_gravada)
     salva = buscar_nota_por_chave(nota.chave_acesso)
     if salva is None:
         raise RuntimeError("A nota não foi encontrada no banco logo depois de gravada.")
     return resposta_de_leitura(False, salva)
 
 
-async def ler_nota_pelo_link(link: str) -> dict[str, Any]:
-    """Lê a nota do link do QR Code: devolve a já gravada ou busca na SEFAZ e grava."""
+async def ler_nota_pelo_link(link: str, colado: bool = False) -> dict[str, Any]:
+    """Lê a nota do link do QR Code: devolve a já gravada ou busca na SEFAZ e grava.
+
+    `colado`: o link veio digitado ou colado (não de uma foto), para a mensagem de erro.
+    """
     logger.info("Leitura de nota iniciada.")
     uf: str | None = None
     try:
-        url_valida = validar_url_sefaz(link)
+        url_valida = validar_url_sefaz(link, colado=colado)
         chave = extrair_chave_acesso(url_valida)
         uf = uf_da_chave(chave)
         existente = buscar_nota_por_chave(chave)

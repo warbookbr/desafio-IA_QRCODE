@@ -39,6 +39,7 @@ VARIAVEIS: dict[str, str] = {
     "DATABASE_EXEMPLO_PATH": "database_exemplo_path",
     "APP_PORT": "app_port",
     "APP_HOST": "app_host",
+    "APP_HOSTS_PERMITIDOS": "app_hosts_permitidos",
     "MODO_DEMONSTRACAO": "modo_demonstracao",
     "MODELO_PROPRIO_PASTA": "modelo_proprio_pasta",
     "PASTA_DADOS_TREINO": "pasta_dados_treino",
@@ -93,6 +94,8 @@ class Configuracao(BaseModel):
     database_exemplo_path: Path | None = None
     app_port: int = 8000
     app_host: str = "127.0.0.1"
+    # Nomes aceitos no cabeçalho Host (e na origem dos POST e PUT). Barra o DNS rebinding.
+    app_hosts_permitidos: tuple[str, ...] = ("localhost", "127.0.0.1")
     modo_demonstracao: bool = False
     modelo_proprio_pasta: Path | None = None
     pasta_dados_treino: Path = Path("dados_treino")
@@ -113,6 +116,15 @@ class Configuracao(BaseModel):
     @classmethod
     def _texto(cls, valor: Any) -> str:
         return str(valor).strip()
+
+    @field_validator("app_hosts_permitidos", mode="before")
+    @classmethod
+    def _lista_de_hosts(cls, valor: Any) -> tuple[str, ...]:
+        nomes = valor.split(",") if isinstance(valor, str) else list(valor)
+        hosts = tuple(dict.fromkeys(n.strip().lower() for n in nomes if n.strip()))
+        if not hosts:
+            raise ValueError("informe ao menos um nome, separado por vírgula")
+        return hosts
 
     @field_validator("database_path", "pasta_dados_treino", mode="before")
     @classmethod
@@ -201,6 +213,7 @@ def _ler_ambiente() -> dict[str, str]:
         "DATABASE_EXEMPLO_PATH": os.environ.get("DATABASE_EXEMPLO_PATH"),
         "APP_PORT": os.environ.get("APP_PORT"),
         "APP_HOST": os.environ.get("APP_HOST"),
+        "APP_HOSTS_PERMITIDOS": os.environ.get("APP_HOSTS_PERMITIDOS"),
         "MODO_DEMONSTRACAO": os.environ.get("MODO_DEMONSTRACAO"),
         "MODELO_PROPRIO_PASTA": os.environ.get("MODELO_PROPRIO_PASTA"),
         "PASTA_DADOS_TREINO": os.environ.get("PASTA_DADOS_TREINO"),

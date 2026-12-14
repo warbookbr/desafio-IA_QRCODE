@@ -10,7 +10,12 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from modules.api_ui import MiddlewareDadosExemplo, router_exemplos, router_indicadores
+from modules.api_ui import (
+    MiddlewareDadosExemplo,
+    MiddlewareHostEOrigem,
+    router_exemplos,
+    router_indicadores,
+)
 from modules.api_ui import router as api_router
 from modules.configuracao import (
     ErroConfiguracao,
@@ -81,6 +86,9 @@ app.include_router(router_indicadores)
 app.include_router(router_exemplos)
 # Requisições com `X-Dados-Exemplo: 1` usam o banco de exemplo, nunca o real.
 app.add_middleware(MiddlewareDadosExemplo)
+# Por último: é o primeiro a rodar. Só aceita os hosts de APP_HOSTS_PERMITIDOS e recusa
+# POST e PUT vindos de outro site.
+app.add_middleware(MiddlewareHostEOrigem)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 instalar_log_de_erros(app)
 

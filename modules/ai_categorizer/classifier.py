@@ -133,8 +133,14 @@ def categorizar_itens(
         if modelo is not None:
             try:
                 mapa_modelo = _classificar_com_modelo(modelo, descricoes_unicas)
-            except Exception:
-                # Modelo com defeito não derruba a nota: segue pelo plano B.
+            except Exception as erro:
+                # Modelo com defeito não derruba a nota: segue pelo plano B, com aviso no log
+                # (só o tipo do erro: a mensagem pode trazer a descrição dos itens).
+                logger.warning(
+                    "Modelo próprio falhou (%s); %d itens seguem pelo plano B por regras.",
+                    type(erro).__name__,
+                    len(descricoes_unicas),
+                )
                 mapa_modelo = {}
 
         for idx, desc in pendentes:
