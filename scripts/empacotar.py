@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -28,6 +29,7 @@ if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
 from scripts.gates import (  # noqa: E402
+    ARQUIVO_LISTA,
     EXTENSOES_BLOQUEADAS,
     LIMITE_BYTES,
     PASTAS_BLOQUEADAS,
@@ -117,7 +119,21 @@ def gerar_pacote(pasta_saida: Path = PASTA_SAIDA_PADRAO, nome: str = RAIZ.name) 
     pasta_saida.mkdir(parents=True, exist_ok=True)
     destino = pasta_saida / f"{nome}.zip"
     destino.unlink(missing_ok=True)
-    _git("archive", "--format=zip", f"--prefix={nome}/", "-o", str(destino), "HEAD")
+    # Sem .git no zip, os gates usam esta lista para saber o que é do projeto.
+    versionados = [n for n in _git("ls-tree", "-r", "-z", "--name-only", "HEAD").split("\0") if n]
+    with tempfile.TemporaryDirectory() as temporaria:
+        lista = Path(temporaria) / ARQUIVO_LISTA
+        nomes = sorted([*versionados, ARQUIVO_LISTA])
+        lista.write_text("\n".join(nomes) + "\n", encoding="utf-8", newline="\n")
+        _git(
+            "archive",
+            "--format=zip",
+            f"--prefix={nome}/",
+            f"--add-file={lista}",
+            "-o",
+            str(destino),
+            "HEAD",
+        )
     return destino
 
 

@@ -5,7 +5,8 @@ Ferramentas para quem mantém o projeto. Nada daqui roda junto com o app.
 | Caminho | O que é |
 |---|---|
 | `gates.py` | Gates de qualidade: `rapido` (Gate 1, o mesmo do pre-commit), `completo` (Gate 2) e `lento` (Gate 3). Também guarda o mapa de módulo para testes |
-| `empacotar.py` | Gera o `.zip` de entrega a partir do último commit |
+| `listagem.py` | Lista os arquivos do projeto para os gates, com ou sem repositório git |
+| `empacotar.py` | Gera o `.zip` de entrega a partir do último commit, com a lista `.arquivos_do_projeto` dos arquivos versionados |
 | `dev/` | Servidor de demonstração, auditoria da interface, captura do README, instalação limpa e QR Codes sintéticos. Não precisam de internet nem tocam no `data/app.db` |
 | `treino/` | Baixa o recorte do Open Food Facts, treina e mede o modelo próprio e inclui notas reais no conjunto de avaliação |
 
@@ -37,7 +38,7 @@ A partir da raiz. No Windows, troque `.venv/bin/python` por `.\.venv\Scripts\pyt
 
 ## O que os gates conferem
 
-- **Gate 1** (`rapido`, o mesmo do pre-commit): roda os testes ligados aos arquivos alterados. Só avisa, sem bloquear, sobre links quebrados e mapa nos arquivos alterados, e lembra de rodar `scripts/dev/capturar_readme.py` quando `static/` muda e a captura do README não.
+- **Gate 1** (`rapido`, o mesmo do pre-commit): roda os testes ligados aos arquivos alterados. Só avisa, sem bloquear, sobre links quebrados e mapa nos arquivos alterados, e lembra de rodar `scripts/dev/capturar_readme.py` quando `static/` muda e a captura do README não. Sem repositório git (zip descompactado), não dá para saber o que mudou: ele avisa e roda o Gate 2. Sem git, o Gate 2 usa a lista `.arquivos_do_projeto` que o `empacotar.py` grava no zip (só os que existem no disco), e assim arquivos soltos, um `venv` com outro nome ou uma pasta `.claude/` não atrapalham. Sem essa lista, percorre a pasta pulando o que o `.gitignore` exclui (um subconjunto: `*`, `?`, `/` no fim, `/` no começo ou no meio e `!`; sem `**`) e qualquer pasta com `pyvenv.cfg`.
 - **Gate 2** (`completo`): todos os testes rápidos, ruff e mypy. Na documentação, bloqueia se:
   - algum arquivo versionado não aparece no `INDEX.md`;
   - algum link relativo dos `.md` aponta para algo que não existe;
@@ -47,6 +48,9 @@ A partir da raiz. No Windows, troque `.venv/bin/python` por `.\.venv\Scripts\pyt
   - há mais de dois planos ativos em `docs/planos/`, algum sem a seção "Critérios de aceite" no formato "dado, quando, então", ou o status do roadmap não combina com a pasta do plano.
 
   Termina com o relatório de cobertura de `modules/` e `scripts/` (os arquivos menos cobertos primeiro). É só informativo, sem meta mínima.
+- **Limitações conhecidas da detecção do git** (revisão do PR #49, ainda não tratadas):
+  - `tem_repositorio_git` ignora as variáveis `GIT_*`, mas o `git ls-files` de `arquivos_do_projeto` não. Com `GIT_DIR` apontando para outro repositório e a pasta sendo um repositório de verdade, a detecção olharia para um e a listagem para o outro. Nos cenários testados (pre-commit, worktree) não acontece.
+  - No Windows, com unidade criada por `subst` ou junção, o caminho do `git rev-parse --show-toplevel` pode diferir do da pasta, e um repositório de verdade cairia no modo sem git (o pre-commit rodaria o Gate 2 inteiro). Não foi verificado; vale um teste manual no Windows.
 - **Gate 3** (`lento`): testes marcados com `@pytest.mark.lento` (navegador e ferramentas de `scripts/dev/`).
 - **No CI:** o Gate 2 roda a cada push. O Gate 3 roda em PR para a `main`, a cada push para a `main` e quando disparado à mão. A instalação limpa (`scripts/dev/instalacao_limpa.py`, Windows e Linux) roda a cada push para a `main` e quando disparada à mão.
 

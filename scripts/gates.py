@@ -28,6 +28,17 @@ import urllib.parse
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
+
+from scripts.listagem import (  # noqa: E402
+    ARQUIVO_LISTA,
+    arquivos_do_projeto,
+    arquivos_sem_git,
+    tem_repositorio_git,
+)
+
+__all__ = ["ARQUIVO_LISTA", "arquivos_do_projeto", "arquivos_sem_git", "tem_repositorio_git"]
 
 TODOS = "__todos__"
 
@@ -100,6 +111,7 @@ MAPA_TESTES: dict[str, list[str]] = {
     ".gitattributes": ["tests/test_repositorio.py"],
     ".github/dependabot.yml": ["tests/test_repositorio.py"],
     "scripts/gates.py": ["tests/test_gates.py"],
+    "scripts/listagem.py": ["tests/test_gates.py", "tests/test_repositorio.py"],
     ".githooks/": ["tests/test_gates.py"],
     "scripts/dev/qr_sintetico.py": ["tests/test_qr_robustez.py"],
     "scripts/dev/servidor_demo.py": ["tests/test_ferramentas_dev.py"],
@@ -136,6 +148,7 @@ IMAGEM_README = "docs/imagens/painel_resumo.png"
 ARQUIVO_INDEX = "INDEX.md"
 EXCECOES_INDEX = {
     ".gitkeep",  # marcador de pasta vazia, sem conteúdo
+    ".arquivos_do_projeto",  # lista gerada pelo scripts/empacotar.py, só existe no zip
 }
 PADRAO_CRASES = re.compile(r"`([^`\s]+)`")
 
@@ -644,6 +657,9 @@ def _mostrar_problemas(problemas: list[str]) -> int:
 
 
 def gate_rapido() -> int:
+    if not tem_repositorio_git():
+        print("Sem repositório git: não dá para saber o que mudou. Rodando o Gate 2.", flush=True)
+        return gate_completo()
     arquivos = arquivos_alterados()
     if not arquivos:
         print("Nenhum arquivo alterado.")
@@ -681,8 +697,16 @@ ARGUMENTOS_COBERTURA = [
 ]
 
 
+def mensagem_sem_git(raiz: Path = RAIZ) -> str:
+    if (raiz / ARQUIVO_LISTA).is_file():
+        return f"Sem repositório git: conferindo os arquivos da lista do pacote ({ARQUIVO_LISTA})."
+    return "Sem repositório git: conferindo os arquivos da pasta (fora o .gitignore)."
+
+
 def gate_completo() -> int:
-    versionados = _git("ls-files")
+    if not tem_repositorio_git():
+        print(mensagem_sem_git())
+    versionados = arquivos_do_projeto()
     if _mostrar_problemas(verificar_arquivos(versionados) + problemas_da_documentacao(versionados)):
         return 1
     if rodar_ruff(None):
