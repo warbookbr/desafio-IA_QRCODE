@@ -316,6 +316,22 @@ def test_classificar_recusa_item_repetido(nota_lida: dict, monkeypatch, capsys):
     assert buscar_cache_item(descricao) is None
 
 
+def test_classificar_recusa_item_que_nao_precisa_de_revisao(nota_lida: dict, monkeypatch, capsys):
+    """O agente só revisa "Não identificado" e certeza baixa; os demais são recusados."""
+    certos = [i["descricao_original"] for i in nota_lida["itens"] if not i["motivo_revisao"]]
+    assert certos, "a nota precisa de ao menos um item classificado com certeza"
+    item = {
+        "descricao_original": certos[0],
+        "categoria_financeira": "Bebidas",
+        "classificacao_nutricional": "Alimento processado",
+    }
+    antes = buscar_cache_item(certos[0])
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps([item])))
+    codigo, saida = rodar(capsys, "classificar")
+    assert codigo != 0 and "não precisa de revisão" in saida["erro"]
+    assert buscar_cache_item(certos[0]) == antes
+
+
 # --- resumo e uso -------------------------------------------------------------------
 
 

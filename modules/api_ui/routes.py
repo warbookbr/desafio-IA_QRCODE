@@ -7,10 +7,36 @@ from starlette.concurrency import run_in_threadpool
 
 from modules.configuracao import carregar_configuracao
 from modules.qr_sefaz import ErroLeituraNota, decodificar_qr_bytes, parse_nfce_html
-from modules.servicos import detalhar_nota, ler_nota_pelo_link, processar_nota_extraida
+from modules.servicos import (
+    NotaDetalhe,
+    RespostaAnalytics,
+    RespostaLeitura,
+    detalhar_nota,
+    ler_nota_pelo_link,
+    processar_nota_extraida,
+)
 from modules.storage import buscar_nota_por_chave, obter_analytics
 
 router = APIRouter(prefix="/api", tags=["NFC-e"])
+
+# Teto da foto do QR Code. Uma foto de celular tem poucos MB; a leitura para ao passar disto.
+LIMITE_BYTES_IMAGEM = 10 * 1024 * 1024
+TAMANHO_BLOCO_LEITURA = 256 * 1024
+MENSAGEM_IMAGEM_GRANDE = (
+    "A imagem passa de 10 MB. Envie uma foto menor do QR Code (ou recorte só o QR Code)."
+)
+
+
+async def ler_imagem_com_limite(arquivo: UploadFile, limite: int = LIMITE_BYTES_IMAGEM) -> bytes:
+    """Lê o arquivo em blocos e para ao passar do limite (413), sem guardar o excesso."""
+    partes: list[bytes] = []
+    total = 0
+    while bloco := await arquivo.read(TAMANHO_BLOCO_LEITURA):
+        total += len(bloco)
+        if total > limite:
+            raise HTTPException(status_code=413, detail=MENSAGEM_IMAGEM_GRANDE)
+        partes.append(bloco)
+    return b"".join(partes)
 
 
 def modo_demonstracao_ligado() -> bool:
@@ -24,7 +50,7 @@ def health_check() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@router.post("/scan")
+@router.post("/scan", response_model=RespostaLeitura)
 async def escanear_nfce(
     url: str | None = Form(default=None),
     file: UploadFile | None = File(default=None),
@@ -38,15 +64,16 @@ async def escanear_nfce(
 
     try:
         if file is not None:
-            target_url = decodificar_qr_bytes(await file.read())
-        else:
-            target_url = (url or "").strip()
-        return await ler_nota_pelo_link(target_url)
+            dados = await ler_imagem_com_limite(file)
+            # Decodificar a imagem usa a CPU: roda fora do laço de eventos.
+            target_url = await run_in_threadpool(decodificar_qr_bytes, dados)
+            return await ler_nota_pelo_link(target_url)
+        return await ler_nota_pelo_link((url or "").strip(), colado=True)
     except ErroLeituraNota as exc:
         raise HTTPException(status_code=exc.status_http, detail=exc.mensagem) from exc
 
 
-@router.post("/scan-html")
+@router.post("/scan-html", response_model=RespostaLeitura)
 async def escanear_html_local(
     html: str = Form(...),
     url_origem: str = Form(default="https://nfce.sefaz.rs.gov.br/"),
@@ -65,13 +92,13 @@ async def escanear_html_local(
     return await run_in_threadpool(processar_nota_extraida, nota)
 
 
-@router.get("/analytics")
+@router.get("/analytics", response_model=RespostaAnalytics)
 def consultar_analytics() -> dict[str, Any]:
     """Retorna os agregados financeiros, série temporal e perfil nutricional NOVA."""
     return obter_analytics()
 
 
-@router.get("/receipts/{chave_acesso}")
+@router.get("/receipts/{chave_acesso}", response_model=NotaDetalhe)
 def consultar_nota(chave_acesso: str) -> dict[str, Any]:
     """Retorna os detalhes e itens de uma nota específica pela chave de 44 dígitos."""
     nota = buscar_nota_por_chave(chave_acesso)

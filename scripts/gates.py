@@ -33,18 +33,24 @@ TODOS = "__todos__"
 
 # Mapa módulo -> testes. Prefixos usam "/" (formato do git) em qualquer sistema.
 MAPA_TESTES: dict[str, list[str]] = {
-    "modules/qr_sefaz/": ["tests/test_qr_sefaz.py", "tests/test_qr_robustez.py"],
+    "modules/qr_sefaz/": [
+        "tests/test_qr_sefaz.py",
+        "tests/test_qr_robustez.py",
+        "tests/test_api_robustez.py",
+    ],
     "modules/storage/": ["tests/test_storage.py", "tests/test_dados_exemplo.py"],
     "modules/ai_categorizer/": ["tests/test_ai_categorizer.py", "tests/test_modelo_proprio.py"],
     "modules/api_ui/": [
         "tests/test_api_dashboard.py",
         "tests/test_ferramentas_dev.py",
         "tests/test_dados_exemplo.py",
+        "tests/test_api_robustez.py",
     ],
     # Base visual: cores e tamanhos só pelas variáveis de static/tokens.css.
     "modules/api_ui/static/": ["tests/test_interface_estilo.py"],
     "main.py": [
         "tests/test_api_dashboard.py",
+        "tests/test_api_robustez.py",
         "tests/test_logs.py",
         "tests/test_configuracao.py",
     ],
@@ -80,6 +86,7 @@ MAPA_TESTES: dict[str, list[str]] = {
         "tests/test_api_dashboard.py",
         "tests/test_api_indicadores.py",
         "tests/test_dados_exemplo.py",
+        "tests/test_api_robustez.py",
     ],
     # M5: configuração, logs, versão do banco e arquivos do repositório.
     "modules/configuracao.py": ["tests/test_configuracao.py", "tests/test_logs.py"],

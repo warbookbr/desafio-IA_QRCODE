@@ -95,7 +95,7 @@ def _ler_nota(args: argparse.Namespace) -> RespostaLerNota:
         if args.exemplo:
             resposta = ler_nota_de_exemplo(date.today())
         else:
-            resposta = asyncio.run(ler_nota_pelo_link(args.link.strip()))
+            resposta = asyncio.run(ler_nota_pelo_link(args.link.strip(), colado=True))
     except ErroLeituraNota as exc:
         raise ErroComando(Erro(erro=exc.mensagem, tipo="leitura_nota")) from exc
     nota = resposta["nota"]

@@ -77,15 +77,16 @@ def gravar_classificacoes_do_agente(
 ) -> dict[str, int]:
     """Grava as classificações do agente nos itens e no cache, com origem `agente`.
 
-    Recusa tudo (nada é gravado) se a lista vier vazia, repetir um item ou trouxer um
-    item que não está em nenhuma nota gravada. Devolve quantos itens cada descrição
+    Recusa tudo (nada é gravado) se a lista vier vazia, repetir um item, trouxer um item
+    que não está em nenhuma nota gravada ou um item que não precisa de revisão (nem "Não
+    identificado" nem de certeza baixa). Devolve quantos itens cada descrição
     atualizou (pela descrição normalizada).
     """
     if not classificacoes:
         raise ErroRevisao("Nenhum item para gravar: envie ao menos uma classificação.")
-    gravados = {
-        normalizar_descricao(i["descricao_original"]) for i in listar_itens_gravados(db_path)
-    }
+    itens = listar_itens_gravados(db_path)
+    gravados = {normalizar_descricao(i["descricao_original"]) for i in itens}
+    revisaveis = {normalizar_descricao(i["descricao_original"]) for i in itens if motivo_revisao(i)}
     vistos: set[str] = set()
     for classificacao in classificacoes:
         chave = normalizar_descricao(classificacao.descricao_original)
@@ -97,6 +98,12 @@ def gravar_classificacoes_do_agente(
             raise ErroRevisao(
                 f"O item '{classificacao.descricao_original}' não está em nenhuma nota lida. "
                 "Use a descrição exatamente como o comando revisar mostra."
+            )
+        if chave not in revisaveis:
+            raise ErroRevisao(
+                f"O item '{classificacao.descricao_original}' não precisa de revisão: o "
+                "modelo o classificou com certeza. O agente só revisa os itens que o comando "
+                "revisar lista."
             )
         vistos.add(chave)
 
