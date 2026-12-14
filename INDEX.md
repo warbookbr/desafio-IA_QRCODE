@@ -56,7 +56,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `docs/decisoes/005_2026-12-12_parede_translucida_do_banheiro.md` | Decisão 005: a parede translúcida das divisórias do banheiro da casa, a terceira exceção de transparência |
 | `docs/referencias/` | Referências visuais aprovadas pelo autor (PNG reduzido), com o README de o que foi aprovado e quando; fora do build |
 | `docs/frentes/` | Roadmaps micro das frentes que não são módulo de código: mundo e interface, modelos 3D, sons, evals e vitrine |
-| `docs/plans/` | Modelo de plano e o plano concluído da base técnica |
+| `docs/planos/` | Modelo de plano e o plano concluído da base técnica |
 
 ## Gates, testes e ferramentas
 
@@ -65,6 +65,8 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `package.json`, `package-lock.json` | Dependências e comandos (`npm run gates`) |
 | `vite.config.js` | Build e os dois projetos de teste do Vitest (`unidade` e `navegador`) |
 | `eslint.config.js` | Lint; regras e contrato sem globais de navegador |
+| `jsconfig.json` | Checagem estática de tipos via JSDoc (`npm run verificar:tipos`) |
+| `stryker.config.json` | Teste de mutação nas pastas `regras/` e `contrato/` (`npm run teste:mutacao`) |
 | `peso.config.json` | Limite de peso do build, com o motivo |
 | `THIRD-PARTY-NOTICES.md` | Licenças das dependências que vão no build (gerado) |
 | `tools/verificar_arquitetura.mjs` | Todo `regras/`, todo `robos/` e o contrato puros (JSON com `with { type: "json" }`); minijogo não importa outro minijogo nem o núcleo fora do contrato; o gate de conteúdo só nos testes |
@@ -81,6 +83,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `tools/gates.mjs` | Gates roteados: `rapido` roda só o que os arquivos em stage afetam (pre-commit), `completo` roda os 13 passos com a tabela de tempos (`npm run gates`; no CI, `--sem-navegador` e `--so-navegador --parte i/3` em jobs paralelos); guia em [Gates roteados](docs/frentes/evals.md#gates-roteados) |
 | `tools/gates_rotas.mjs` | Mapa de rotas puro dos gates: arquivo alterado → lint, `vitest related` e verificadores |
 | `tools/hook_lint.mjs` | Hook do Claude Code: lint do arquivo editado |
+| `tools/nova_etapa.mjs` | Gerador de plano de nova etapa no formato exigido pelo `verificar:planos` (`npm run nova:etapa`) |
 | `tests/unidade/` | Testes das ferramentas, dos gates e da estrutura (os dos módulos ficam em `src/<módulo>/testes/`) |
 | `tests/navegador/` | Testes lentos, com Chromium (o harness de inspeção e a foto) |
 | `tools/evals.mjs` | Executor dos evals: roda todo `src/**/robos/eval.js`, grava a rodada no histórico, gera o relatório e confere os limites (`npm run evals`, `npm run evals:relatorio`; `--conferir` nos gates) |
@@ -90,5 +93,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `.claude/skills/fotografar-jogo/SKILL.md` | Skill de projeto: `fotografar-jogo` (quando e como usar `npm run foto`) |
 | `.claude/skills/avaliar-nomes/SKILL.md` | Skill de projeto: avalia nomes de itens, opções, botões e eventos com um checklist e um leitor sem contexto; devolve a tabela "nome, o que um leigo entende, problema, sugestão" |
 | `.github/workflows/gates.yml`, `.github/workflows/pages.yml` | CI: gates em PR (jobs paralelos, navegador em 3 partes) e publicação no Pages com os gates inteiros |
-| `.gitattributes`, `.gitignore` | Fim de linha e arquivos fora do git (inclusive `fotos/`) |
+| `.github/PULL_REQUEST_TEMPLATE.md` | Modelo de PR com checklist de critérios, gates e pontos quentes |
+| `.github/dependabot.yml` | Atualização controlada de dependências npm e GitHub Actions na branch `jogo` |
+| `.gitattributes`, `.gitignore`, `.editorconfig` | Fim de linha (LF), arquivos fora do git (inclusive `fotos/`) e formatação padrão |
 | `LICENSE` | Licença MIT |

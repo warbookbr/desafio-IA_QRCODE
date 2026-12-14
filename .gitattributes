@@ -1,5 +1,6 @@
-# Texto com quebra de linha normalizada no repositório.
-* text=auto
+# Texto com quebra de linha normalizada em LF em qualquer sistema operacional
+# (evita quebra de sha256 em terceiros.json e leitura de CSV no Windows).
+* text=auto eol=lf
 
 # Scripts de shell e hooks do git precisam de LF até no Windows
 # (com CRLF o sh falha mesmo com o gate passando).

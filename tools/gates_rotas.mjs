@@ -88,6 +88,7 @@ export const VARREDURAS = {
   "tests/unidade/estrutura.test.js": (a, e) => a.startsWith("src/") && (mudouALista(e) || md(a)),
   "tests/unidade/evals.test.js": (a) => a.startsWith("evals/") || a === "tools/evals.mjs" || (a.startsWith("src/") && /\/(regras|robos)\//.test(a)),
   "tests/unidade/gates_rotas.test.js": (a, e) => mudouALista(e) || a.startsWith("tests/unidade/") || /\/testes\/[^/]*\.test\.js$/.test(a),
+  "tests/unidade/nova_etapa.test.js": (a) => a === "tools/nova_etapa.mjs" || a === "tools/verificar_planos.mjs",
   "tests/unidade/hooks.test.js": (a) => a === "tools/hook_lint.mjs" || a === ".claude/settings.json",
   "tests/unidade/licencas.test.js": (a) => ehCopiado(a) || a === "THIRD-PARTY-NOTICES.md" || a === "LICENSE" || a === "tools/licencas.mjs",
   "tests/unidade/testes_por_modulo.test.js": () => false,
@@ -129,7 +130,8 @@ const CONFIGURACAO = [
  */
 const PADRAO_TUDO = [
   ["página de entrada", (a) => a === "index.html"],
-  ["atributos e ignorados do git", (a) => a === ".gitattributes" || a === ".gitignore"],
+  ["atributos, ignorados e formatação", (a) => a === ".gitattributes" || a === ".gitignore" || a === ".editorconfig"],
+  ["configuração de tipos e mutação", (a) => a === "jsconfig.json" || a === "stryker.config.json"],
   ["configuração do Claude Code", (a) => a === ".claude/settings.json"],
   ["ativos de src/ sem teste de unidade", (a) => a.startsWith("src/") && !ehCodigo(a) && !a.endsWith(".md")],
 ];

@@ -21,3 +21,6 @@ Thumbs.db
 
 # Fotos da ferramenta de foto (tools/foto.mjs)
 fotos/
+
+# Relatórios do teste de mutação (Stryker)
+reports/
