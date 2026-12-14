@@ -92,13 +92,22 @@ _NUMERO_POR_EXTENSO = re.compile(
     r"milh[oõ]es|metade|dobro|triplo|por\s+cento)\b",
     re.IGNORECASE,
 )
-# Termos de veredito ou intensidade: só podem aparecer se o texto do código já os tem.
-TERMOS_VEREDITO = (
-    "acima", "abaixo", "passou", "passaria", "dentro", "muito", "pouco", "demais",
-    "excesso", "excessivo", "alarmante", "preocupante", "grave", "perigo", "risco",
-    "ótimo", "bom", "boa", "ruim", "péssimo", "saudável", "alto", "alta", "baixo",
-    "baixa", "estourou", "controle", "economizou", "exagerou",
-)  # fmt: skip
+# Marca guardada no cache quando a reescrita é recusada: a mesma chave não chama a IA de novo.
+RECUSADO = ""
+
+# Termos de julgamento: só podem aparecer se o texto do código já os tem. Palavras neutras
+# de comparação (acima, abaixo, alta, baixo, dentro, próximo, muito) ficam de fora: são
+# reescritas legítimas. Cada termo casa com as flexões (ótimo, ótima, ótimos, ótimas...).
+_TERMOS_VEREDITO = re.compile(
+    r"^(?:"
+    r"[oó]tim[oa]s?|excelentes?|exceler|bo[ma]s?|bons|melhor(?:es)?|pior(?:es)?|ruins?|"
+    r"p[eé]ssim[oa]s?|saud[aá]ve(?:l|is)|insalubres?|alarm\w*|preocup\w*|graves?|"
+    r"grav[ií]ssim[oa]s?|perig\w*|arrisc\w*|riscos?|excess\w*|exager\w*|estour\w*|"
+    r"economiz\w*|desperdi\w*|car[oa]s?|barat[oa]s?|alt[ií]ssim[oa]s?|"
+    r"baix[ií]ssim[oa]s?|absurd[oa]s?|exorbitantes?|abusiv[oa]s?|descontrol\w*|"
+    r"irrespons\w*|cuidado|aten[cç][aã]o|passou|passaria|ultrapass\w*|demais"
+    r")$"
+)
 
 
 # --- Formatação --------------------------------------------------------------------
@@ -464,7 +473,7 @@ def motivo_recusa_texto_ia(texto_ia: str, texto_codigo: str) -> str | None:
         return "faltou número do texto do código"
     if _NUMERO_POR_EXTENSO.search(texto_ia) and not _NUMERO_POR_EXTENSO.search(texto_codigo):
         return "número por extenso"
-    novos = (_palavras(texto_ia) - _palavras(texto_codigo)) & set(TERMOS_VEREDITO)
+    novos = {p for p in _palavras(texto_ia) - _palavras(texto_codigo) if _TERMOS_VEREDITO.match(p)}
     if novos:
         return "termo de veredito que o texto do código não tem"
     return None
@@ -512,7 +521,8 @@ def reescrever_com_ia(
 ) -> str | None:
     """Pede à IA externa para reescrever o texto.
 
-    None sem configuração, com falha (rede, status, JSON fora do schema) ou com número novo.
+    None sem configuração ou com falha (rede, status, JSON fora do schema): não vai para o
+    cache. `RECUSADO` ("") quando a resposta veio mas foi recusada na conferência.
     """
     config = config_ia()
     if not config:
@@ -546,7 +556,7 @@ def reescrever_com_ia(
     motivo = motivo_recusa_texto_ia(texto, texto_codigo)
     if motivo:
         logger.warning("IA externa: texto descartado (%s); fica o texto do código.", motivo)
-        return None
+        return RECUSADO
     return texto
 
 
@@ -581,7 +591,8 @@ def feedback_periodo(indicadores: IndicadoresPeriodo, usar_ia: bool = False) -> 
     """Texto do período. Do código, a não ser que `usar_ia` e a IA externa esteja configurada.
 
     Com IA, o texto reescrito fica no cache (`cache_texto_ia`): os mesmos números não
-    chamam a IA externa de novo. Falha da IA não é guardada.
+    chamam a IA externa de novo. Reescrita recusada na conferência também fica guardada
+    (como `RECUSADO`), para não chamar a IA a cada abertura do Resumo; falha de rede não.
     """
     texto = texto_periodo_pelo_codigo(indicadores)
     if not usar_ia or indicadores.financeiro.total_itens <= 0 or not config_ia():
@@ -590,13 +601,13 @@ def feedback_periodo(indicadores: IndicadoresPeriodo, usar_ia: bool = False) -> 
     assunto = "um mês"
     chave = chave_reescrita(texto, dados, assunto)
     guardado = buscar_texto_reescrito(chave)
-    if guardado:
-        return _da_ia(guardado)
+    if guardado is not None:
+        return _da_ia(guardado) if guardado != RECUSADO else _do_codigo(texto)
     texto_ia = reescrever_com_ia(texto, dados, assunto, MAXIMO_FRASES_PERIODO)
-    if not texto_ia:
+    if texto_ia is None:
         return _do_codigo(texto)
     salvar_texto_reescrito(chave, texto_ia)
-    return _da_ia(texto_ia)
+    return _da_ia(texto_ia) if texto_ia != RECUSADO else _do_codigo(texto)
 
 
 def feedback_nota(itens_categorizados: list[dict[str, Any]]) -> FeedbackTexto:

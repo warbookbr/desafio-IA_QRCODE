@@ -39,11 +39,62 @@ def _png(largura: int = 40, altura: int = 30) -> bytes:
 # --- Foto do QR Code ----------------------------------------------------------------
 
 
-def test_scan_recusa_imagem_acima_de_10_mb_com_413(client: TestClient):
-    grande = _png() + b"\0" * (10 * 1024 * 1024)
+def test_scan_recusa_imagem_acima_de_20_mb_com_413(client: TestClient):
+    grande = _png() + b"\0" * (20 * 1024 * 1024)
     resp = client.post("/api/scan", files={"file": ("nota.png", grande, "image/png")})
     assert resp.status_code == 413
-    assert "10 MB" in resp.json()["detail"]
+    assert "20 MB" in resp.json()["detail"]
+
+
+def test_imagem_de_15_mb_nao_e_recusada_pelo_tamanho(client: TestClient):
+    media = _png() + b"\0" * (15 * 1024 * 1024)
+    resp = client.post("/api/scan", files={"file": ("nota.png", media, "image/png")})
+    assert resp.status_code == 422  # passa do limite de bytes; é recusada por não ter QR Code
+    assert "QR Code" in resp.json()["detail"]
+
+
+def test_content_length_grande_responde_413_sem_ler_o_corpo():
+    import asyncio
+
+    enviados: list[dict] = []
+
+    async def receber():
+        raise AssertionError("o corpo não devia ser lido")
+
+    async def enviar(mensagem):
+        enviados.append(mensagem)
+
+    escopo = {
+        "type": "http",
+        "method": "POST",
+        "path": "/api/scan",
+        "headers": [(b"host", b"testserver"), (b"content-length", b"999999999")],
+    }
+    asyncio.run(app.build_middleware_stack()(escopo, receber, enviar))
+    assert enviados[0]["status"] == 413
+    assert b"20 MB" in enviados[1]["body"]
+
+
+def test_leitura_em_blocos_para_ao_passar_do_limite():
+    import asyncio
+
+    from fastapi import HTTPException
+
+    from modules.api_ui.routes import ler_imagem_com_limite
+
+    class ArquivoFalso:
+        def __init__(self, total: int) -> None:
+            self.restante = total
+
+        async def read(self, n: int) -> bytes:
+            bloco = min(n, self.restante)
+            self.restante -= bloco
+            return b"x" * bloco
+
+    assert len(asyncio.run(ler_imagem_com_limite(ArquivoFalso(100), limite=100))) == 100
+    with pytest.raises(HTTPException) as erro:
+        asyncio.run(ler_imagem_com_limite(ArquivoFalso(101), limite=100))
+    assert erro.value.status_code == 413
 
 
 def test_scan_recusa_imagem_de_dimensoes_absurdas_antes_de_decodificar(
@@ -60,6 +111,16 @@ def test_scan_recusa_imagem_de_dimensoes_absurdas_antes_de_decodificar(
     resp = client.post("/api/scan", files={"file": ("nota.png", bytes(png), "image/png")})
     assert resp.status_code == 422
     assert "grande demais" in resp.json()["detail"]
+    assert "lado maior passa do máximo de 12000 pixels" in resp.json()["detail"]
+
+
+def test_mensagem_cita_o_total_de_pixels_quando_e_ele_que_estoura():
+    from modules.qr_sefaz.imagem import ImagemGrandeDemais, conferir_dimensoes
+
+    png = bytearray(_png())
+    png[16:24] = struct.pack(">II", 10_000, 10_000)  # lado dentro do limite, 100 megapixels
+    with pytest.raises(ImagemGrandeDemais, match="total passa do máximo de 60 megapixels"):
+        conferir_dimensoes(bytes(png))
 
 
 def test_scan_decodifica_a_foto_fora_do_laco_de_eventos(
@@ -263,3 +324,31 @@ def test_resposta_grande_demais_da_sefaz_vira_erro_claro(client: TestClient, sef
     resp = client.post("/api/scan", data={"url": URL_NOTA_6_ITENS})
     assert resp.status_code == 502
     assert "grande demais" in resp.json()["detail"]
+
+
+def test_origem_e_host_com_porta(client: TestClient):
+    cabecalhos = {"Host": "127.0.0.1:8000", "Origin": "http://127.0.0.1:8000"}
+    assert client.post("/api/scan", data={"url": "x"}, headers=cabecalhos).status_code == 422
+    outra_porta = {"Host": "127.0.0.1:8000", "Origin": "http://127.0.0.1:9999"}
+    assert client.post("/api/scan", data={"url": "x"}, headers=outra_porta).status_code == 403
+
+
+def test_hosts_permitidos_padrao(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("APP_HOSTS_PERMITIDOS", raising=False)
+    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "padrao.db"))
+    assert TestClient(app, base_url="http://127.0.0.1:8000").get("/api/health").status_code == 200
+    assert TestClient(app, base_url="http://localhost").get("/api/health").status_code == 200
+    assert TestClient(app).get("/api/health").status_code == 400  # host "testserver"
+
+
+def test_recriar_banco_exemplo_apaga_wal_e_shm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    from modules.storage.database import recriar_banco_exemplo
+
+    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "real.db"))
+    monkeypatch.setenv("DATABASE_EXEMPLO_PATH", str(tmp_path / "exemplo.db"))
+    for sufixo in ("-wal", "-shm"):
+        (tmp_path / f"exemplo.db{sufixo}").write_bytes(b"restos de outra sessao")
+    recriar_banco_exemplo()
+    for sufixo in ("-wal", "-shm"):
+        arquivo = tmp_path / f"exemplo.db{sufixo}"
+        assert not arquivo.exists() or arquivo.read_bytes() != b"restos de outra sessao"

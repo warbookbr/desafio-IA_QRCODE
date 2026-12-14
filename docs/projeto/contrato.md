@@ -37,7 +37,10 @@ Nenhum teste usa internet: a SEFAZ é simulada (`sefaz_simulada` em `tests/conft
 | O servidor de demonstração liga o modo de demonstração | `test_servidor_demo_usa_banco_temporario_e_carrega_exemplos` |
 | Total pago = categorias + descontos e acréscimos | `test_analytics_total_pago_fecha_com_categorias_e_descontos`, `test_analytics_sem_notas_tem_totais_zerados` |
 | O painel não depende de CDN | `test_painel_usa_bibliotecas_locais_sem_cdn` |
-| Foto acima de 10 MB: 413 com mensagem clara | `test_scan_recusa_imagem_acima_de_10_mb_com_413` |
+| Foto acima de 20 MB: 413 com mensagem clara, cedo pelo `Content-Length` | `test_scan_recusa_imagem_acima_de_20_mb_com_413`, `test_imagem_de_15_mb_nao_e_recusada_pelo_tamanho`, `test_content_length_grande_responde_413_sem_ler_o_corpo`, `test_leitura_em_blocos_para_ao_passar_do_limite` |
+| A mensagem da imagem grande diz qual limite estourou (lado ou total de pixels) | `test_scan_recusa_imagem_de_dimensoes_absurdas_antes_de_decodificar`, `test_mensagem_cita_o_total_de_pixels_quando_e_ele_que_estoura` |
+| Item de valor R$ 0,00 (brinde) é aceito | `test_item_de_valor_zero_brinde_e_aceito` |
+| Host e origem com porta; lista padrão de hosts; WAL e SHM apagados ao recriar o banco de exemplo | `test_origem_e_host_com_porta`, `test_hosts_permitidos_padrao`, `test_recriar_banco_exemplo_apaga_wal_e_shm` |
 | Imagem de dimensões absurdas recusada antes de decodificar; decodificação fora do laço de eventos | `test_scan_recusa_imagem_de_dimensoes_absurdas_antes_de_decodificar`, `test_dimensoes_lidas_do_cabecalho`, `test_dimensoes_de_gif_e_formato_desconhecido`, `test_scan_decodifica_a_foto_fora_do_laco_de_eventos` |
 | Link malformado (urlparse, `\x00`, URL que o `httpx` não aceita) e texto colado que não é link: erro claro | `test_link_malformado_vira_erro_claro`, `test_texto_colado_que_nao_e_link` |
 | Resposta da SEFAZ acima de 5 MB: erro claro | `test_resposta_grande_demais_da_sefaz_vira_erro_claro` |
@@ -122,7 +125,8 @@ Regras em [`arquitetura.md`](arquitetura.md#indicadores-e-feedback).
 | Pedido no padrão compatível com a OpenAI | `test_pedido_segue_o_padrao_compativel_com_a_openai` |
 | A renda em reais nunca vai para a IA externa | `test_renda_em_reais_nunca_vai_no_prompt`, `test_get_usa_a_ia_externa_uma_vez_por_conjunto_de_numeros` |
 | O prompt leva só o contexto enxuto: sem nomes de itens, meta, pessoas, percentual da renda nem gasto total | `test_prompt_nao_tem_itens_nem_valores_que_permitam_estimar_a_renda` |
-| Reescrita longa demais, sem os números do original, com número por extenso ou veredito novo: fica o texto do código | `test_conferencia_recusa_reescrita_que_muda_o_sentido` |
+| Reescrita longa demais, sem os números do original, com número por extenso ou veredito novo: fica o texto do código | `test_conferencia_recusa_reescrita_que_muda_o_sentido`, `test_conferencia_aceita_comparacoes_neutras`, `test_conferencia_recusa_flexoes_de_julgamento`, `test_conferencia_recusa_numero_por_extenso_a_mais_com_todos_os_numeros` |
+| Reescrita recusada fica no cache e não chama a IA de novo | `test_reescrita_recusada_fica_no_cache_e_nao_chama_a_ia_de_novo` |
 | Cache do texto reescrito | `test_texto_reescrito_fica_no_cache`, `test_falha_da_ia_nao_fica_no_cache`, `test_chave_do_cache_e_estavel`, `test_get_usa_a_ia_externa_uma_vez_por_conjunto_de_numeros`, `test_cache_de_texto_reescrito` |
 | Simulação e dados de exemplo nunca chamam a IA externa | `test_sem_usar_ia_a_ia_externa_nunca_e_chamada`, `test_simulacao_nunca_chama_a_ia_externa`, `test_dados_de_exemplo_nunca_chamam_a_ia_externa` |
 | Série mensal do gráfico de tendência | `test_serie_mensal_para_o_grafico_de_tendencia` |

@@ -319,6 +319,43 @@ def test_prompt_nao_tem_itens_nem_valores_que_permitam_estimar_a_renda(monkeypat
     assert "Contexto:" in prompt and "perfil_tem_renda" in prompt
 
 
+ORIGINAL_CONFERENCIA = (
+    "Dezembro de 2026 fechou 209% acima da média dos meses anteriores, principalmente em "
+    "Carnes (R$ 100,00, contra R$ 20,00 em média). Os ultraprocessados ficaram estáveis."
+)
+
+
+@pytest.mark.parametrize(
+    "reescrita",
+    [
+        "Dezembro de 2026 ficou 209% acima do registrado nos meses anteriores, com alta em "
+        "Carnes (R$ 100,00 contra R$ 20,00). Os ultraprocessados seguiram estáveis.",
+        "O gasto de dezembro de 2026 subiu 209%, com alta em Carnes (R$ 100,00, antes R$ 20,00 "
+        "em média). A parte de ultraprocessados ficou muito próxima da média, dentro do usual.",
+    ],
+)
+def test_conferencia_aceita_comparacoes_neutras(reescrita):
+    assert feedback.motivo_recusa_texto_ia(reescrita, ORIGINAL_CONFERENCIA) is None
+
+
+@pytest.mark.parametrize(
+    "termo",
+    ["ótima", "excelente", "altíssimo", "preocupantes", "exagerou", "péssimas", "saudáveis"],
+)
+def test_conferencia_recusa_flexoes_de_julgamento(termo):
+    reescrita = ORIGINAL_CONFERENCIA.replace("Os ultraprocessados", f"Uma marca {termo}: os ultra")
+    assert feedback.motivo_recusa_texto_ia(reescrita, ORIGINAL_CONFERENCIA) == (
+        "termo de veredito que o texto do código não tem"
+    )
+
+
+def test_conferencia_recusa_numero_por_extenso_a_mais_com_todos_os_numeros():
+    reescrita = ORIGINAL_CONFERENCIA.replace("Os ultraprocessados", "Foram duas compras; os")
+    assert feedback.motivo_recusa_texto_ia(reescrita, ORIGINAL_CONFERENCIA) == (
+        "número por extenso"
+    )
+
+
 @pytest.mark.parametrize(
     "resposta, motivo",
     [
@@ -332,7 +369,7 @@ def test_prompt_nao_tem_itens_nem_valores_que_permitam_estimar_a_renda(monkeypat
         ),
         (REESCRITO + " " + REESCRITO + " Vale lembrar que o mês ainda não acabou." * 3, "longo"),
         (
-            REESCRITO.replace("maior", "muito acima"),
+            REESCRITO.replace("maior", "excessivamente maior"),
             "termo de veredito que o original não tem",
         ),
     ],
@@ -389,11 +426,18 @@ def test_falha_da_ia_nao_fica_no_cache(monkeypatch):
     ia = IAExternaFalsa(monkeypatch, erro=httpx.ConnectTimeout("tempo esgotado"))
     assert feedback_periodo(_indicadores(), usar_ia=True).origem.value == "codigo"
     ia.erro = None
-    ia.resposta = json.dumps({"texto": "Você gastou R$ 999,00."})  # número inventado
-    assert feedback_periodo(_indicadores(), usar_ia=True).origem.value == "codigo"
     ia.resposta = json.dumps({"texto": REESCRITO})
     assert feedback_periodo(_indicadores(), usar_ia=True).texto == REESCRITO
-    assert len(ia.prompts) == 3
+    assert len(ia.prompts) == 2
+
+
+def test_reescrita_recusada_fica_no_cache_e_nao_chama_a_ia_de_novo(monkeypatch):
+    ia = IAExternaFalsa(monkeypatch, resposta=json.dumps({"texto": "Você gastou R$ 999,00."}))
+    for _ in range(3):  # cada abertura do Resumo
+        resultado = feedback_periodo(_indicadores(), usar_ia=True)
+        assert resultado.origem.value == "codigo"
+        assert resultado.texto == texto_periodo_pelo_codigo(_indicadores())
+    assert len(ia.prompts) == 1
 
 
 def test_chave_do_cache_e_estavel():

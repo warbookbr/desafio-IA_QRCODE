@@ -13,6 +13,11 @@ from urllib.parse import urlsplit
 
 from modules.configuracao import carregar_configuracao
 
+# Envio da foto: com `Content-Length` acima do limite da imagem (mais a folga do multipart),
+# a resposta 413 sai antes de o corpo ser lido.
+ROTA_ENVIO_FOTO = "/api/scan"
+FOLGA_MULTIPART = 64 * 1024
+
 METODOS_QUE_GRAVAM = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
 
@@ -67,6 +72,11 @@ class MiddlewareHostEOrigem:
                 "http://localhost, ou inclua o nome em APP_HOSTS_PERMITIDOS.",
             )
             return
+        if scope.get("path") == ROTA_ENVIO_FOTO and _corpo_grande_demais(scope):
+            from modules.api_ui.routes import MENSAGEM_IMAGEM_GRANDE
+
+            await _recusar(send, 413, MENSAGEM_IMAGEM_GRANDE)
+            return
         origem = _cabecalho(scope, b"origin")
         if (
             scope.get("method") in METODOS_QUE_GRAVAM
@@ -76,6 +86,15 @@ class MiddlewareHostEOrigem:
             await _recusar(send, 403, "Pedido vindo de outro site recusado.")
             return
         await self.app(scope, receive, send)
+
+
+def _corpo_grande_demais(scope) -> bool:
+    from modules.api_ui.routes import LIMITE_BYTES_IMAGEM
+
+    tamanho = _cabecalho(scope, b"content-length")
+    return bool(
+        tamanho and tamanho.isdigit() and int(tamanho) > LIMITE_BYTES_IMAGEM + FOLGA_MULTIPART
+    )
 
 
 async def _recusar(send, status: int, mensagem: str) -> None:

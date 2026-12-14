@@ -85,9 +85,13 @@ def conferir_dimensoes(dados: bytes) -> tuple[int, int]:
     if dimensoes is None or 0 in dimensoes:
         raise QrCodeIlegivel(MENSAGEM_FORMATO)
     largura, altura = dimensoes
-    if max(largura, altura) > MAXIMO_LADO_PX or largura * altura > MAXIMO_PIXELS:
-        raise ImagemGrandeDemais(
-            f"A imagem tem {largura} x {altura} pixels, grande demais para uma foto de QR Code "
-            f"(máximo de {MAXIMO_LADO_PX} pixels de lado). Envie uma foto menor ou recortada."
-        )
-    return dimensoes
+    if max(largura, altura) > MAXIMO_LADO_PX:
+        limite = f"o lado maior passa do máximo de {MAXIMO_LADO_PX} pixels"
+    elif largura * altura > MAXIMO_PIXELS:
+        limite = f"o total passa do máximo de {MAXIMO_PIXELS // 1_000_000} megapixels"
+    else:
+        return dimensoes
+    raise ImagemGrandeDemais(
+        f"A imagem tem {largura} x {altura} pixels, grande demais para uma foto de QR Code: "
+        f"{limite}. Envie uma foto menor ou recortada."
+    )

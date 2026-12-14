@@ -20,10 +20,10 @@ from modules.storage import buscar_nota_por_chave, obter_analytics
 router = APIRouter(prefix="/api", tags=["NFC-e"])
 
 # Teto da foto do QR Code. Uma foto de celular tem poucos MB; a leitura para ao passar disto.
-LIMITE_BYTES_IMAGEM = 10 * 1024 * 1024
+LIMITE_BYTES_IMAGEM = 20 * 1024 * 1024
 TAMANHO_BLOCO_LEITURA = 256 * 1024
 MENSAGEM_IMAGEM_GRANDE = (
-    "A imagem passa de 10 MB. Envie uma foto menor do QR Code (ou recorte só o QR Code)."
+    "A imagem passa de 20 MB. Envie uma foto menor do QR Code (ou recorte só o QR Code)."
 )
 
 

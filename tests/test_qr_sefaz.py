@@ -227,6 +227,15 @@ def test_nota_sem_data_de_emissao_nao_inventa_data():
         parse_nfce_html(html, url_origem=URL_RS)
 
 
+def test_item_de_valor_zero_brinde_e_aceito():
+    html = re.sub(
+        r'(<span class="valor">)[^<]*', r"\g<1>0,00", ler_fixture("nfce_rs_6_itens.html"), count=1
+    )
+    nota = parse_nfce_html(html, url_origem=URL_RS)
+    assert nota.itens[0].valor_total == 0.0
+    assert len(nota.itens) == 6
+
+
 @pytest.mark.parametrize(
     "trocar, falta",
     [
