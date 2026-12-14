@@ -1,6 +1,6 @@
 # Plano: Mundo e interface, etapa 2a.3: o micro-ondas, a cerca da frente, a placa e a carga mais leve
 
-**Status:** Em andamento
+**Status:** Concluído (PR #45)
 **Frente:** Mundo e interface · **Etapa:** 2a.3 (terceira parte da 2a)
 
 ## Objetivo
@@ -27,6 +27,7 @@ O pedido para a 2a.3 tinha também a tela do conjunto, a cena da geladeira no re
 - **A versão do roteiro não muda.** A tabela ganhou o micro-ondas, mas nenhuma ação antiga muda de resultado; trocar a versão apagaria os saves sem motivo. **Risco aceito:** um save com a compra do micro-ondas aberto por um pacote antigo (aba velha em cache, ou volta de versão) cai em "progresso danificado" e some quando a pessoa começa outra partida. O caminho de ida (save antigo no código novo) está certo.
 - **Meta cumprida por compra:** a meta pode ter `cumpridaCom: { prefixo, nivel }` (só a "Cerca da frente" tem). As metas de juntar dinheiro continuam medidas pelo cofrinho.
 - **A compra do micro-ondas fica no balão do fogão**, porque o micro-ondas só aparece depois de comprado e não há o que tocar antes. Tocar o micro-ondas e a cozinha fica para a 2a.4.
+- **A cerca fica só com "Melhorar a frente" e "Melhorar a cerca toda"** (decisão da usuária depois da revisão do PR #45): não há melhoria módulo a módulo no balão. Saves antigos com módulos soltos continuam valendo, e os testes que precisam de um módulo só usam a API da partida.
 - **O desconto de 5% da cerca toda (decisão 004, seção H) fica para depois:** a cerca toda cobra o preço cheio por módulo até a tela do conjunto (2a.4) mostrar o desconto.
 - **Limite de dois botões de compra (decisão 004, seção H):** hoje o fogão tem "Melhorar este" e o micro-ondas. Se o fogão entrar num conjunto, o balão passaria a três; quando isso acontecer, o micro-ondas sai do balão do fogão para o balão do próprio micro-ondas (2a.4).
 - **A cerca toda tem 52 módulos (R$ 3.120)**, não os 48 m da decisão 004: é o que a cena do Modelar tem. A frente tem 8 módulos, os 8 m da decisão. Os saves antigos com módulos soltos continuam valendo (o núcleo aceita qualquer lista de peças no mesmo nível).
@@ -59,7 +60,7 @@ Depois de os modelos entrarem, o mesmo clique leva cerca de 390 ms com a CPU 6x:
 ## Pronto quando
 
 - [x] Cada critério de aceite tem teste.
-- [x] Gates passando localmente (o CI confere no PR).
+- [x] Gates passando localmente e no CI.
 
 ## Como cada critério é verificado
 
