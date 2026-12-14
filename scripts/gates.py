@@ -697,9 +697,15 @@ ARGUMENTOS_COBERTURA = [
 ]
 
 
+def mensagem_sem_git(raiz: Path = RAIZ) -> str:
+    if (raiz / ARQUIVO_LISTA).is_file():
+        return f"Sem repositório git: conferindo os arquivos da lista do pacote ({ARQUIVO_LISTA})."
+    return "Sem repositório git: conferindo os arquivos da pasta (fora o .gitignore)."
+
+
 def gate_completo() -> int:
     if not tem_repositorio_git():
-        print("Sem repositório git: conferindo os arquivos da pasta (fora o .gitignore).")
+        print(mensagem_sem_git())
     versionados = arquivos_do_projeto()
     if _mostrar_problemas(verificar_arquivos(versionados) + problemas_da_documentacao(versionados)):
         return 1

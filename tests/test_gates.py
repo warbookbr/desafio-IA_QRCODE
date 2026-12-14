@@ -770,3 +770,9 @@ def test_sem_git_o_gate_rapido_avisa_e_roda_o_completo(monkeypatch, capsys):
     assert gates.gate_rapido() == 0
     assert "Sem repositório git" in capsys.readouterr().out
     assert chamadas == [gates.ARGUMENTOS_COBERTURA]
+
+
+def test_sem_git_a_mensagem_diz_de_onde_vem_a_lista(tmp_path):
+    assert "da pasta (fora o .gitignore)" in gates.mensagem_sem_git(tmp_path)
+    (tmp_path / gates.ARQUIVO_LISTA).write_text("README.md\n", encoding="utf-8")
+    assert "da lista do pacote (.arquivos_do_projeto)" in gates.mensagem_sem_git(tmp_path)
