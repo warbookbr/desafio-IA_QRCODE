@@ -230,3 +230,36 @@ def test_rotas_principais_tem_response_model():
     ):
         resposta = caminhos[caminho][metodo]["responses"]["200"]["content"]["application/json"]
         assert "$ref" in resposta["schema"], caminho
+
+
+# --- Host e origem --------------------------------------------------------------------
+
+
+def test_host_fora_da_lista_e_recusado(client: TestClient, monkeypatch: pytest.MonkeyPatch):
+    assert client.get("/api/health", headers={"Host": "127.0.0.1:8000"}).status_code == 200
+    assert client.get("/api/health", headers={"Host": "localhost"}).status_code == 200
+    resp = client.get("/api/health", headers={"Host": "site-malicioso.example"})
+    assert resp.status_code == 400
+    assert "APP_HOSTS_PERMITIDOS" in resp.json()["detail"]
+    monkeypatch.setenv("APP_HOSTS_PERMITIDOS", "localhost,127.0.0.1,testserver,meupc.lan")
+    assert client.get("/api/health", headers={"Host": "meupc.lan:8000"}).status_code == 200
+
+
+def test_post_e_put_de_outro_site_sao_recusados(client: TestClient):
+    de_fora = {"Origin": "https://site-malicioso.example"}
+    assert client.post("/api/scan", data={"url": "x"}, headers=de_fora).status_code == 403
+    assert client.put("/api/perfil", json={}, headers=de_fora).status_code == 403
+    assert client.post("/api/exemplos", headers={"Origin": "null"}).status_code == 403
+    # Do próprio app (mesmo host e porta) e sem Origin (agente, curl): passam.
+    proprio = {"Origin": "http://testserver"}
+    assert client.post("/api/scan", data={"url": "x"}, headers=proprio).status_code == 422
+    assert client.post("/api/scan", data={"url": "x"}).status_code == 422
+    # GET não grava: a origem não é conferida.
+    assert client.get("/api/analytics", headers=de_fora).status_code == 200
+
+
+def test_resposta_grande_demais_da_sefaz_vira_erro_claro(client: TestClient, sefaz_simulada):
+    sefaz_simulada(lambda req: httpx.Response(200, content=b"a" * (5 * 1024 * 1024 + 1)))
+    resp = client.post("/api/scan", data={"url": URL_NOTA_6_ITENS})
+    assert resp.status_code == 502
+    assert "grande demais" in resp.json()["detail"]

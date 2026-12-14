@@ -17,7 +17,7 @@ import json
 import logging
 import re
 import time
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 
@@ -470,7 +470,10 @@ def motivo_recusa_texto_ia(texto_ia: str, texto_codigo: str) -> str | None:
     return None
 
 
-def _direcao(variacao: float, limite: float) -> str:
+Direcao = Literal["subiu", "caiu", "estavel"]
+
+
+def _direcao(variacao: float, limite: float) -> Direcao:
     if abs(variacao) < limite:
         return "estavel"
     return "subiu" if variacao > 0 else "caiu"
@@ -481,7 +484,7 @@ def contexto_para_ia(ind: IndicadoresPeriodo) -> ContextoReescritaIA:
     pessoais nem valores que permitam estimar a renda."""
     tend = ind.financeiro.tendencia
     com_comparacao = tend is not None and tend.media_anterior > 0
-    direcao_gasto = None
+    direcao_gasto: Direcao | None = None
     if tend is not None and com_comparacao:
         direcao_gasto = _direcao(
             _diferenca_pct(tend.atual, tend.media_anterior), LIMITE_ESTAVEL_PCT

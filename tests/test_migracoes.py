@@ -165,3 +165,67 @@ def test_banco_de_versao_maior_da_erro_sem_apagar(tmp_path: Path):
     assert _versao(caminho) == VERSAO_ATUAL + 1
     with closing(sqlite3.connect(caminho)) as conn:
         assert conn.execute("SELECT COUNT(*) FROM notas_fiscais").fetchone()[0] == 1
+
+
+def test_chave_do_cache_translitera_acentos_e_mantem_o_separador_decimal():
+    from modules.storage.repository import normalizar_descricao
+
+    assert normalizar_descricao("Açúcar  Refinado") == normalizar_descricao("ACUCAR REFINADO")
+    assert normalizar_descricao("Açúcar Refinado") == "ACUCAR REFINADO"
+    assert normalizar_descricao("Leite 1,5L") == normalizar_descricao("LEITE 1.5L") == "LEITE 1,5L"
+    assert normalizar_descricao("Leite 1,5L") != normalizar_descricao("Leite 15L")
+    assert normalizar_descricao("Pão de Mel.") == "PAO DE MEL"
+
+
+def test_banco_da_versao_2_tem_o_cache_rechaveado_sem_perder_a_classificacao(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """A classificação do agente gravada na chave antiga continua valendo na chave nova."""
+    from modules.storage.repository import buscar_cache_item
+
+    caminho = tmp_path / "v2.db"
+    init_db(str(caminho))
+    with closing(sqlite3.connect(caminho)) as conn:
+        conn.execute(
+            "INSERT INTO notas_fiscais (chave_acesso, url_origem, estabelecimento, "
+            "data_emissao, valor_total) VALUES ('1', 'https://x.gov.br', 'Mercado', "
+            "'2026-12-01T10:00:00', 9.9)"
+        )
+        conn.execute(
+            "INSERT INTO itens_nota (nota_id, descricao_original, nome_padronizado, quantidade,"
+            " unidade, valor_unitario, valor_total, eh_alimento, categoria_financeira,"
+            " classificacao_nutricional) VALUES (1, 'AÇÚCAR CRISTAL 1,5KG', 'Açúcar', 1, 'UN',"
+            " 9.9, 9.9, 1, 'Mercearia', 'Ingrediente culinário processado')"
+        )
+        # Chave antiga: sem as letras acentuadas e sem a vírgula.
+        conn.execute(
+            "INSERT INTO cache_classificacao (descricao_normalizada, nome_padronizado, "
+            "eh_alimento, categoria_financeira, classificacao_nutricional, origem, versao) "
+            "VALUES ('ACAR CRISTAL 15KG', 'Açúcar', 1, 'Mercearia', "
+            "'Ingrediente culinário processado', 'agente', 'agente-1')"
+        )
+        conn.execute("PRAGMA user_version = 2")
+        conn.commit()
+
+    init_db(str(caminho))
+
+    assert _versao(caminho) == VERSAO_ATUAL
+    entrada = buscar_cache_item("AÇÚCAR CRISTAL 1,5KG", db_path=str(caminho))
+    assert entrada is not None and entrada["origem"] == "agente"
+    with closing(sqlite3.connect(caminho)) as conn:
+        chaves = {
+            linha[0]
+            for linha in conn.execute("SELECT descricao_normalizada FROM cache_classificacao")
+        }
+    assert chaves == {"ACUCAR CRISTAL 1,5KG"}
+
+
+def test_banco_usa_wal_e_espera_a_trava(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    from modules.storage.database import TEMPO_ESPERA_TRAVA, get_connection
+
+    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "wal.db"))
+    with get_connection() as conn:
+        modo = conn.execute("PRAGMA journal_mode").fetchone()[0]
+        espera_ms = conn.execute("PRAGMA busy_timeout").fetchone()[0]
+    assert modo == "wal"
+    assert espera_ms == TEMPO_ESPERA_TRAVA * 1000

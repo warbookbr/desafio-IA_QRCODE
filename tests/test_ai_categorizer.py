@@ -267,9 +267,12 @@ def test_baixa_certeza_vira_nao_identificado_sem_usar_as_regras(
 
 
 def test_modelo_com_defeito_cai_no_plano_b(
-    temp_db: Path, pasta_modelo_pequeno: Path, tmp_path: Path, monkeypatch
+    temp_db: Path, pasta_modelo_pequeno: Path, tmp_path: Path, monkeypatch, caplog
 ):
+    import logging
+
     from modules.ai_categorizer.modelo_proprio import ModeloItens
+    from modules.logs import LOGGER_APP
 
     _usar_modelo(monkeypatch, pasta_modelo_pequeno, tmp_path / "modelo")
 
@@ -277,9 +280,13 @@ def test_modelo_com_defeito_cai_no_plano_b(
         raise ValueError("pesos corrompidos")
 
     monkeypatch.setattr(ModeloItens, "prever", quebrar)
-    resultado = categorizar_itens([_item("BANANA PRATA KG")])
+    with caplog.at_level(logging.WARNING, logger=LOGGER_APP):
+        resultado = categorizar_itens([_item("BANANA PRATA KG")])
 
     assert resultado[0]["categoria_financeira"] == "Hortifruti"
+    avisos = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
+    assert any("Modelo próprio falhou (ValueError)" in aviso for aviso in avisos)
+    assert not any("pesos corrompidos" in aviso or "BANANA" in aviso for aviso in avisos)
     assert buscar_cache_item("BANANA PRATA KG")["origem"] == "regras"
 
 

@@ -71,7 +71,9 @@ def get_db_path(db_path: str | None = None) -> Path:
 def recriar_banco_exemplo() -> Path:
     """Apaga e recria o banco de exemplo, vazio. Nunca toca no banco real."""
     caminho = caminho_banco_exemplo()
-    caminho.unlink(missing_ok=True)
+    # Com WAL, o banco tem também os arquivos -wal e -shm: saem junto.
+    for sufixo in ("", "-wal", "-shm"):
+        caminho.with_name(caminho.name + sufixo).unlink(missing_ok=True)
     return init_db(str(caminho))
 
 
@@ -87,6 +89,8 @@ def init_db(db_path: str | None = None) -> Path:
     # Transação manual (as migrações abrem `BEGIN IMMEDIATE`) e espera longa pela trava,
     # para dois processos abrindo o mesmo banco antigo não falharem.
     with closing(sqlite3.connect(path, timeout=TEMPO_ESPERA_TRAVA, isolation_level=None)) as conn:
+        # WAL: leituras não esperam a gravação de outra requisição (o modo fica no arquivo).
+        conn.execute("PRAGMA journal_mode = WAL")
         aplicar_migracoes(conn)
     with _trava:
         _inicializados.add(path.resolve())
@@ -108,7 +112,8 @@ def _garantir_schema(db_path: str | None) -> Path:
 def get_connection(db_path: str | None = None) -> Iterator[sqlite3.Connection]:
     """Abre uma conexão SQLite com Row factory e garante o schema criado."""
     path = _garantir_schema(db_path)
-    conn = sqlite3.connect(path)
+    # `timeout` é o busy_timeout: espera a trava de escrita de outra conexão em vez de falhar.
+    conn = sqlite3.connect(path, timeout=TEMPO_ESPERA_TRAVA)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     try:

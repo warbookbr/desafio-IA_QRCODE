@@ -27,6 +27,12 @@ def configuracao_sem_cache():
 
 
 @pytest.fixture(autouse=True)
+def host_do_testclient(monkeypatch: pytest.MonkeyPatch):
+    """O `TestClient` usa o host `testserver`: os testes o aceitam junto com os padrões."""
+    monkeypatch.setenv("APP_HOSTS_PERMITIDOS", "localhost,127.0.0.1,testserver")
+
+
+@pytest.fixture(autouse=True)
 def sem_modelo_real(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch):
     """Os testes rápidos não dependem do modelo versionado: por padrão não há modelo.
 

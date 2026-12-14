@@ -15,7 +15,9 @@ Regras para quem acrescenta uma migração:
   `ALTER TABLE`): bancos sem versão chegam aqui em estados intermediários diferentes.
 """
 
+import re
 import sqlite3
+import unicodedata
 from collections.abc import Callable
 from typing import NamedTuple
 
@@ -148,6 +150,47 @@ def _procedencia_perfil_e_textos(conn: sqlite3.Connection) -> None:
                 conn.execute(f"ALTER TABLE {tabela} ADD COLUMN {coluna} {tipo}")
 
 
+def _chave_cache_v2(descricao: str) -> str:
+    """Chave do cache até a versão 2 (congelada): perdia acentos e o separador decimal."""
+    texto = " ".join(descricao.upper().split())
+    return re.sub(r"[^A-Z0-9 ]", "", texto).strip()
+
+
+def _chave_cache_v3(descricao: str) -> str:
+    """Chave do cache da versão 3 (congelada; igual a `repository.normalizar_descricao`)."""
+    sem_acento = unicodedata.normalize("NFKD", descricao)
+    texto = "".join(c for c in sem_acento if not unicodedata.combining(c)).upper()
+    texto = re.sub(r"(?<=\d)[.,](?=\d)", "\x00", texto)
+    texto = re.sub(r"[^A-Z0-9 \x00]", "", texto).replace("\x00", ",")
+    return " ".join(texto.split())
+
+
+def _rechavear_cache(conn: sqlite3.Connection) -> None:
+    """Versão 3: o cache passa a usar a chave com acentos transliterados e o separador decimal.
+
+    Para cada descrição já lida, a entrada da chave antiga é copiada para a chave nova (sem
+    sobrescrever) e a chave antiga, que nenhuma descrição gera mais, é apagada. Assim nenhuma
+    classificação, inclusive as do agente, se perde. Idempotente.
+    """
+    colunas = [c for c in _colunas(conn, "cache_classificacao") if c != "descricao_normalizada"]
+    lista = ", ".join(colunas)
+    pares = {
+        (_chave_cache_v2(desc), _chave_cache_v3(desc))
+        for (desc,) in conn.execute("SELECT DISTINCT descricao_original FROM itens_nota")
+    }
+    novas = {nova for _, nova in pares}
+    for antiga, nova in pares:
+        if antiga == nova or not nova:
+            continue
+        conn.execute(
+            f"INSERT OR IGNORE INTO cache_classificacao (descricao_normalizada, {lista}) "
+            f"SELECT ?, {lista} FROM cache_classificacao WHERE descricao_normalizada = ?",
+            (nova, antiga),
+        )
+    for antiga in {antiga for antiga, nova in pares if antiga != nova} - novas:
+        conn.execute("DELETE FROM cache_classificacao WHERE descricao_normalizada = ?", (antiga,))
+
+
 class Migracao(NamedTuple):
     numero: int
     descricao: str
@@ -158,6 +201,7 @@ class Migracao(NamedTuple):
 MIGRACOES: tuple[Migracao, ...] = (
     Migracao(1, "Schema inicial (notas, itens e cache)", _criar_schema_v1),
     Migracao(2, "Procedência, perfil da casa e textos da IA", _procedencia_perfil_e_textos),
+    Migracao(3, "Chave do cache com acentos transliterados e separador decimal", _rechavear_cache),
 )
 VERSAO_ATUAL = MIGRACOES[-1].numero
 

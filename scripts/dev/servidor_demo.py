@@ -169,7 +169,8 @@ def main() -> int:
     pasta_dados = Path(os.getenv("DEMO_PASTA_DADOS", str(PASTA_DADOS_PADRAO)))
 
     # Cada subida começa do zero: só os exemplos, nada das sessões anteriores.
-    (pasta_dados / NOME_BANCO).unlink(missing_ok=True)
+    for sufixo in ("", "-wal", "-shm"):  # com WAL, o banco tem também -wal e -shm
+        (pasta_dados / f"{NOME_BANCO}{sufixo}").unlink(missing_ok=True)
     com_notas = os.getenv("DEMO_SEM_NOTAS", "").strip() != "1"
     app = criar_app_demo(pasta_dados, pasta_fixtures, com_notas=com_notas)
     print(f"Servidor de demonstração em http://127.0.0.1:{porta}")

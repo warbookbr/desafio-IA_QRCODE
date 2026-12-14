@@ -207,9 +207,15 @@ def _extrair_itens_tabela(soup: BeautifulSoup) -> list[ItemNota]:
         vunit_el = row.select_one("span.RvlUnit")
         vtot_el = row.select_one("span.valor")
 
-        quantidade = _parse_br_float(qtd_el.get_text() if qtd_el else "", default=1.0)
-        if quantidade <= 0:
-            quantidade = 1.0
+        # Não inventar dados: sem quantidade positiva ou sem valor, a nota é recusada.
+        quantidade = _parse_br_float(qtd_el.get_text() if qtd_el else "", default=-1.0)
+        valor_total = _parse_br_float(vtot_el.get_text() if vtot_el else "", default=-1.0)
+        if quantidade <= 0 or valor_total < 0:
+            falta = "quantidade" if quantidade <= 0 else "valor"
+            raise NotaNaoEncontrada(
+                f"A página da SEFAZ traz o item '{descricao}' sem {falta} válido. "
+                "A nota não foi salva para não inventar dados; tente ler de novo mais tarde."
+            )
 
         unidade = "UN"
         if un_el:
@@ -217,10 +223,10 @@ def _extrair_itens_tabela(soup: BeautifulSoup) -> list[ItemNota]:
             if un_txt:
                 unidade = un_txt[:10]
 
-        valor_total = _parse_br_float(vtot_el.get_text() if vtot_el else "", default=0.0)
+        # Sem o valor unitário, ele é calculado (total / quantidade), não inventado.
         valor_unitario = _parse_br_float(
             vunit_el.get_text() if vunit_el else "",
-            default=round(valor_total / quantidade, 2) if quantidade else 0.0,
+            default=round(valor_total / quantidade, 2),
         )
 
         itens.append(
