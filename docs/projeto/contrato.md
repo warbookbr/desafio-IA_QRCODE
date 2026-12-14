@@ -37,6 +37,14 @@ Nenhum teste usa internet: a SEFAZ é simulada (`sefaz_simulada` em `tests/conft
 | O servidor de demonstração liga o modo de demonstração | `test_servidor_demo_usa_banco_temporario_e_carrega_exemplos` |
 | Total pago = categorias + descontos e acréscimos | `test_analytics_total_pago_fecha_com_categorias_e_descontos`, `test_analytics_sem_notas_tem_totais_zerados` |
 | O painel não depende de CDN | `test_painel_usa_bibliotecas_locais_sem_cdn` |
+| Foto acima de 10 MB: 413 com mensagem clara | `test_scan_recusa_imagem_acima_de_10_mb_com_413` |
+| Imagem de dimensões absurdas recusada antes de decodificar; decodificação fora do laço de eventos | `test_scan_recusa_imagem_de_dimensoes_absurdas_antes_de_decodificar`, `test_dimensoes_lidas_do_cabecalho`, `test_dimensoes_de_gif_e_formato_desconhecido`, `test_scan_decodifica_a_foto_fora_do_laco_de_eventos` |
+| Link malformado (urlparse, `\x00`, URL que o `httpx` não aceita) e texto colado que não é link: erro claro | `test_link_malformado_vira_erro_claro`, `test_texto_colado_que_nao_e_link` |
+| Resposta da SEFAZ acima de 5 MB: erro claro | `test_resposta_grande_demais_da_sefaz_vira_erro_claro` |
+| Item sem valor ou com quantidade zero: a nota é recusada, sem inventar | `test_item_sem_valor_ou_quantidade_nao_e_inventado` |
+| Duas leituras simultâneas da mesma nota gravam uma só | `test_duas_leituras_simultaneas_da_mesma_nota_gravam_uma_so` |
+| Respostas com `response_model`, sem id, `criado_em` nem `url_origem` | `test_respostas_nao_expoem_id_data_de_gravacao_nem_o_link_do_qr`, `test_rotas_principais_tem_response_model` |
+| Só os hosts de `APP_HOSTS_PERMITIDOS`; POST e PUT de outro site recusados | `test_host_fora_da_lista_e_recusado`, `test_post_e_put_de_outro_site_sao_recusados` |
 
 **Limites conhecidos:** a SEFAZ não aceita consulta só pela chave (exige o código do link do QR Code). Só RS e GO foram verificados com notas reais; os outros estados estão na [pesquisa 003](../pesquisa/003_2026-12-09_leiautes_nfce_estados.md) e, se o formato não for lido, a leitura falha com mensagem clara.
 
@@ -75,6 +83,7 @@ Sem internet e com banco temporário (`tests/test_agente_cli.py`).
 | `classificar` grava com origem `agente` e o painel mostra | `test_classificar_grava_origem_agente_no_item_e_no_cache_e_o_painel_mostra` |
 | A classificação do agente vale nas próximas leituras | `test_nova_leitura_reaproveita_a_classificacao_do_agente_mesmo_com_modelo` |
 | Entrada inválida é recusada e nada é gravado | `test_classificar_recusa_categoria_invalida_e_nao_grava_nada`, `test_classificar_recusa_entrada_invalida_ou_item_que_nao_foi_lido`, `test_classificar_recusa_item_repetido` |
+| Item classificado com certeza (nem "Não identificado" nem certeza baixa) é recusado | `test_classificar_recusa_item_que_nao_precisa_de_revisao` |
 | `resumo` traz os indicadores do painel sem IA externa | `test_resumo_traz_os_mesmos_indicadores_do_painel_sem_ia_externa` |
 | Roda com `python -m` e respeita `DATABASE_PATH` | `test_uso_invalido_sai_com_erro_em_json`, `test_executa_com_python_m_e_respeita_database_path` |
 | Painel e agente não importam um ao outro; o comum fica em `modules/servicos/` | `test_interfaces_nao_importam_uma_a_outra` |
@@ -106,14 +115,18 @@ Regras em [`arquitetura.md`](arquitetura.md#indicadores-e-feedback).
 | Faixa dos quatro números com o mesmo desenho e alinhada | `test_faixa_de_numeros_com_o_mesmo_desenho_em_todos_os_cartoes`, `test_auditoria_sem_internet_passa_sem_erros_e_gera_screenshots` |
 | Faixa do perfil usa o mesmo componente | `test_faixa_do_perfil_no_resumo_usa_o_componente_da_faixa_de_numeros`, `test_auditoria_sem_internet_passa_sem_erros_e_gera_screenshots` |
 | Ajuda "?" aberta cabe na janela | `test_ajuda_aberta_cabe_na_janela`, `test_auditoria_sem_internet_passa_sem_erros_e_gera_screenshots` |
+| Ajuda "?" aberta não cobre o "?" do cartão vizinho; abrir um fecha o outro | `test_ajuda_aberta_nao_cobre_o_botao_do_cartao_vizinho`, `test_auditoria_sem_internet_passa_sem_erros_e_gera_screenshots` |
 | Detalhe da nota: itens ordenados, destaques, frase, procedência e certeza, também para notas antigas | `test_detalhe_da_nota_recalcula_destaques_e_frase_tambem_para_nota_antiga`, `test_leitura_devolve_o_detalhe_com_procedencia`, `test_detalhe_da_nota_tem_destaques_procedencia_e_certeza`, `test_auditoria_sem_internet_passa_sem_erros_e_gera_screenshots` |
 | Texto do período montado pelo código, curto, sem repetir os cartões | `test_texto_do_periodo_pelo_codigo`, `test_texto_sem_comparacao_nao_repete_a_categoria`, `test_texto_de_mes_fechado_compara_o_gasto_real`, `test_texto_do_mes_em_andamento_so_descreve`, `test_texto_do_mes_em_andamento_com_um_mes_anterior`, `test_texto_com_variacao_pequena_nao_cita_categoria`, `test_texto_com_ultraprocessados_estaveis`, `test_texto_sem_alimentos_identificados_nao_fala_de_ultraprocessados`, `test_texto_so_com_a_renda_cita_a_referencia_do_ibge`, `test_texto_sem_perfil_e_sem_meses_anteriores`, `test_texto_com_banco_vazio_e_so_nao_identificado`, `test_mes_em_andamento_com_rancho_no_comeco_compara_o_mesmo_periodo`, `test_prompt_pede_o_mesmo_tamanho_do_texto` |
 | IA externa só reescreve; sem configuração ou com falha fica o texto do código | `test_com_ia_configurada_o_texto_e_reescrito`, `test_sem_chave_o_texto_e_do_codigo`, `test_configuracao_incompleta_nao_chama_a_ia_externa`, `test_resposta_invalida_da_ia_volta_para_o_texto_do_codigo`, `test_status_de_erro_da_ia_volta_para_o_texto_do_codigo`, `test_falha_da_ia_volta_para_o_texto_do_codigo` |
 | Pedido no padrão compatível com a OpenAI | `test_pedido_segue_o_padrao_compativel_com_a_openai` |
 | A renda em reais nunca vai para a IA externa | `test_renda_em_reais_nunca_vai_no_prompt`, `test_get_usa_a_ia_externa_uma_vez_por_conjunto_de_numeros` |
+| O prompt leva só o contexto enxuto: sem nomes de itens, meta, pessoas, percentual da renda nem gasto total | `test_prompt_nao_tem_itens_nem_valores_que_permitam_estimar_a_renda` |
+| Reescrita longa demais, sem os números do original, com número por extenso ou veredito novo: fica o texto do código | `test_conferencia_recusa_reescrita_que_muda_o_sentido` |
 | Cache do texto reescrito | `test_texto_reescrito_fica_no_cache`, `test_falha_da_ia_nao_fica_no_cache`, `test_chave_do_cache_e_estavel`, `test_get_usa_a_ia_externa_uma_vez_por_conjunto_de_numeros`, `test_cache_de_texto_reescrito` |
 | Simulação e dados de exemplo nunca chamam a IA externa | `test_sem_usar_ia_a_ia_externa_nunca_e_chamada`, `test_simulacao_nunca_chama_a_ia_externa`, `test_dados_de_exemplo_nunca_chamam_a_ia_externa` |
 | Série mensal do gráfico de tendência | `test_serie_mensal_para_o_grafico_de_tendencia` |
+| Dados de exemplo pedidos duas vezes ao mesmo tempo não se atropelam | `test_dados_de_exemplo_pedidos_ao_mesmo_tempo_nao_se_atropelam` |
 | Dados de exemplo em banco separado, 4 meses até hoje | `test_exemplos_cobrem_tres_meses_e_nao_gravam_no_banco_real`, `test_caminho_do_banco_de_exemplo`, `test_cabecalho_diferente_de_1_usa_o_banco_real`, `test_exemplos_recriados_do_zero_e_datas_relativas_a_hoje`, `test_data_da_nota_nao_passa_de_hoje_nem_do_fim_do_mes` |
 | Exemplos sem IA externa e sem dados pessoais | `test_exemplos_nao_usam_ia_externa`, `test_arquivo_de_exemplos_nao_tem_dados_pessoais` |
 | A leitura de nota real sempre tem caminho visível: "Ler nota" no cabeçalho em todas as áreas e, no modo de exemplo, botão para sair direto para a leitura | `test_leitura_real_sempre_tem_caminho_visivel` |
@@ -181,4 +194,7 @@ Não são requisitos do desafio, mas protegem os requisitos acima.
 | Banco sem versão conta como versão 1, é migrado sem perder dados e fica igual a um banco novo | `test_banco_sem_versao_e_migrado_sem_perder_dados`, `test_banco_migrado_tem_o_mesmo_schema_de_um_banco_novo` |
 | Várias threads abrindo o mesmo banco antigo migram uma vez só, sem erro | `test_migracao_de_banco_antigo_com_varias_threads` |
 | Banco de versão maior que a do código dá erro claro sem apagar nada | `test_banco_de_versao_maior_da_erro_sem_apagar` |
+| Chave do cache translitera acentos e mantém o separador decimal; a migração 3 não perde classificações | `test_chave_do_cache_translitera_acentos_e_mantem_o_separador_decimal`, `test_banco_da_versao_2_tem_o_cache_rechaveado_sem_perder_a_classificacao` |
+| SQLite em WAL e com espera pela trava | `test_banco_usa_wal_e_espera_a_trava` |
+| Modelo próprio com defeito: aviso no log, sem a mensagem nem os itens | `test_modelo_com_defeito_cai_no_plano_b` |
 | Licença MIT, Dependabot semanal e `.editorconfig` coerente com o `.gitattributes` | `test_licenca_mit_e_readme`, `test_dependabot_pip_e_actions_semanal`, `test_editorconfig_combina_com_gitattributes` |

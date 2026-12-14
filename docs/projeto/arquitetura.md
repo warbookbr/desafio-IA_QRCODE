@@ -20,9 +20,9 @@ Monólito modular em Python 3.11+ com FastAPI, Pydantic e SQLite. A API e o pain
 
 ## Fluxo de uma nota
 
-1. **QR Code.** Pela câmera, o navegador lê o código (`html5-qrcode`) e manda o link. Pela foto, o servidor tenta primeiro o `WeChatQRCode` do OpenCV, com dois modelos pequenos de rede neural (cerca de 1 MB), e depois o `QRCodeDetector`. Sempre dá para colar o link.
-2. **SEFAZ.** O link é validado e a página é buscada no próprio servidor. O leitor entende o leiaute nacional do DANFE em HTML, verificado no RS e em GO. Em GO a página do QR Code é uma casca, e a nota vem de uma segunda rota na mesma sessão. Leiaute desconhecido, nota cancelada ou denegada e SEFAZ fora do ar viram erro claro, sem inventar dados ([pesquisa 003](../pesquisa/003_2026-12-09_leiautes_nfce_estados.md)).
-3. **Repetida.** Se a chave de 44 dígitos já está no banco, a SEFAZ não é consultada de novo.
+1. **QR Code.** Pela câmera, o navegador lê o código (`html5-qrcode`) e manda o link. Pela foto, o servidor lê no máximo 10 MB (acima disso responde 413), confere a largura e a altura no cabeçalho antes de abrir a imagem (recusa acima de 12000 px de lado ou 60 megapixels) e decodifica fora do laço de eventos. Ele tenta primeiro o `WeChatQRCode` do OpenCV, com dois modelos pequenos de rede neural (cerca de 1 MB), e depois o `QRCodeDetector`. Sempre dá para colar o link. Texto colado que não é link e link malformado (caractere de controle, endereço que não se lê) viram erro claro.
+2. **SEFAZ.** O link é validado e a página é buscada no próprio servidor, com teto de 5 MB na resposta. Item sem valor ou com quantidade zero recusa a nota, em vez de inventar o número. O leitor entende o leiaute nacional do DANFE em HTML, verificado no RS e em GO. Em GO a página do QR Code é uma casca, e a nota vem de uma segunda rota na mesma sessão. Leiaute desconhecido, nota cancelada ou denegada e SEFAZ fora do ar viram erro claro, sem inventar dados ([pesquisa 003](../pesquisa/003_2026-12-09_leiautes_nfce_estados.md)).
+3. **Repetida.** Se a chave de 44 dígitos já está no banco, a SEFAZ não é consultada de novo. Duas leituras simultâneas da mesma nota gravam uma só: a segunda recebe a já gravada, como repetida.
 4. **Classificação.** Cada item passa pelo cache; só os novos vão para o modelo próprio. Abaixo do limite de certeza, o item vira "Não identificado" e não vai para o cache.
 5. **Indicadores e texto.** O `indicadores` calcula somas e percentuais; o texto só descreve esses números.
 6. **Gravação.** Nota, itens e classificações vão para o SQLite.
@@ -64,11 +64,11 @@ A base dos valores é a soma dos itens, não o valor pago: descontos e acréscim
 
 **Texto.** O código monta o texto só com os números, e curto, porque os cartões já mostram os valores. O do período tem até duas frases: o que mudou e o que puxou a diferença, e depois a meta e a renda (com perfil) ou os ultraprocessados (sem perfil). A frase da nota interpreta a compra sem repetir os destaques e é sempre do código.
 
-**IA externa.** Opcional, por qualquer serviço compatível com a OpenAI (`IA_BASE_URL`, `IA_API_KEY`, `IA_MODELO`), chamado com `httpx`, sem biblioteca do fornecedor. Ela só reescreve o texto do período salvo. A resposta é validada por Pydantic e descartada se trouxer um número que não está no texto do código. Sem configuração ou com qualquer falha, fica o texto do código.
+**IA externa.** Opcional, por qualquer serviço compatível com a OpenAI (`IA_BASE_URL`, `IA_API_KEY`, `IA_MODELO`), chamado com `httpx`, sem biblioteca do fornecedor. Ela só reescreve o texto do período salvo. A resposta é validada por Pydantic e descartada se trouxer um número que não está no texto do código, deixar de fora um número dele, passar de 1,5 vez o tamanho dele (mais 40 caracteres), escrever número por extenso ou usar termo de veredito ou intensidade ("acima", "passou", "muito"...) que ele não usa. Sem configuração ou com qualquer falha, fica o texto do código.
 
-**Cache da reescrita.** A chave é o hash do texto, dos indicadores, da versão do prompt, da URL e do modelo. Os mesmos números não chamam a IA de novo; falha não é guardada. Simulação e dados de exemplo nunca chamam a IA.
+**Cache da reescrita.** A chave é o hash do texto, do contexto enviado, da versão do prompt, da URL e do modelo. Os mesmos números não chamam a IA de novo; falha não é guardada. Simulação e dados de exemplo nunca chamam a IA.
 
-**Privacidade.** Os indicadores guardam a renda só em percentual, então a renda em reais nunca chega ao prompt. Os itens das notas também não vão.
+**Privacidade.** O prompt leva só o texto do código e o `ContextoReescritaIA` (`ai_categorizer/schemas.py`): o mês, se está em andamento, se há comparação e com quantos meses, a direção do gasto e dos ultraprocessados, o percentual de ultraprocessados e se o perfil tem meta e renda (só sim ou não). Não vão os nomes dos itens, o gasto total, a meta, as pessoas da casa nem o percentual da renda, que junto com o gasto daria a renda. Há teste que procura esses dados no prompt.
 
 **Detalhe da nota.** Destaques, frase e procedência são recalculados dos itens guardados a cada leitura. Assim as notas antigas mostram o texto atual sem migração.
 
@@ -110,6 +110,10 @@ As notas sintéticas usam itens de notas reais, com mercados fictícios e datas 
 | `WeChatQRCode` com modelos primeiro, `QRCodeDetector` depois | Lê 23 de 25 imagens sintéticas degradadas, contra 15 (medição abaixo). |
 | `opencv-contrib-python-headless` 4.x | O `WeChatQRCode` só existe no pacote contrib; no 4.x usa os modelos Caffe oficiais, e o 5.x deu o mesmo resultado com modelos de fora da organização do OpenCV. |
 | Servidor em `127.0.0.1` por padrão; `APP_HOST` abre na rede | Não há login: em `0.0.0.0`, quem estivesse na rede veria as notas e a renda. |
+| Host conferido (`APP_HOSTS_PERMITIDOS`, padrão `localhost,127.0.0.1`) e origem conferida nos POST, PUT, PATCH e DELETE | Sem login, um site aberto no mesmo navegador poderia gravar notas ou o perfil, ou ler o app por DNS rebinding. Pedido sem `Origin` (agente de terminal, `curl`) passa. Com `APP_HOST=0.0.0.0`, inclua o IP ou o nome do computador. |
+| Respostas de `/api/scan`, `/api/analytics` e `/api/receipts/{chave}` por `response_model` | Só sai o que o schema tem: o id interno, a data de gravação e o link completo do QR Code (`url_origem`) ficam no banco. |
+| SQLite em WAL, com espera pela trava (`busy_timeout`) em toda conexão | Leituras não esperam a gravação de outra requisição, e duas gravações esperam uma pela outra em vez de falhar. |
+| Chave do cache com acentos transliterados e separador decimal (migração 3) | Antes, `AÇÚCAR` perdia as letras acentuadas e `1,5L` virava `15L`, igual a `15L`. A migração copia as entradas para a chave nova, sem perder as classificações do agente. |
 | `/api/scan-html` só com `MODO_DEMONSTRACAO=1` | A rota grava qualquer HTML; fica restrita à demonstração e aos testes. |
 | Total pago = soma das categorias + descontos e acréscimos | Os números do `/api/analytics` fecham com o valor da nota. |
 | Bibliotecas e fontes dentro do projeto (`static/vendor/`) | O painel funciona sem internet; as licenças vão junto. |

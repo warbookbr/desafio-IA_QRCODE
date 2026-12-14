@@ -13,7 +13,10 @@ Na raiz, no Windows. Em Linux/macOS, troque `.\.venv\Scripts\python.exe` por `.v
 | Ação | Comando |
 |---|---|
 | Preparar (uma vez por clone) | `python -m venv .venv`, `.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt` e `git config core.hooksPath .githooks` |
-| Gates 1, 2 e 3 | `.\.venv\Scripts\python.exe scripts/gates.py rapido`, `completo` ou `lento` |
+| Navegador do Gate 3 (uma vez) | `.\.venv\Scripts\python.exe -m playwright install chromium` |
+| Gate 1 | `.\.venv\Scripts\python.exe scripts/gates.py rapido` |
+| Gate 2 | `.\.venv\Scripts\python.exe scripts/gates.py completo` |
+| Gate 3 | `.\.venv\Scripts\python.exe scripts/gates.py lento` |
 | Subir a aplicação | `.\.venv\Scripts\python.exe main.py` → `http://localhost:8000` |
 
 ## Módulos
@@ -42,12 +45,12 @@ Cada módulo de `modules/` tem uma única responsabilidade. O que cada um faz es
 
 1. Quem classifica: cache, depois o modelo próprio (`ai_categorizer/modelo_proprio.py`, sem chave e sem internet), depois as regras (só se o modelo não carregar). Abaixo do limite de certeza, o item vira "Não identificado"; não adivinhe.
 2. A IA externa (`IA_BASE_URL`, `IA_API_KEY`, `IA_MODELO`) não classifica itens, só redige o diagnóstico, com os prompts de `ai_categorizer/prompts.py` (nunca espalhados pelo código). Sem ela, ou se a chamada falhar, vale o texto do código e nenhuma tela quebra.
-3. Um agente de terminal pode revisar só os itens "Não identificado" e os abaixo de `LIMITE_CERTEZA_BAIXA` (`revisar` e `classificar`); a revisão grava origem `agente` no item e no cache. Skill: `.agents/skills/operar-app-terminal/SKILL.md`.
-4. Toda saída de classificador ou modelo é validada por schema Pydantic. Nunca extraia dados de texto livre com `split` ou regex. Única exceção: depois do schema, conferir se o texto da IA só cita números calculados pelo código; se citar outro, o texto é descartado.
+3. Um agente de terminal pode revisar só os itens "Não identificado" e os abaixo de `LIMITE_CERTEZA_BAIXA` (`revisar` e `classificar`; o `classificar` recusa os demais); a revisão grava origem `agente` no item e no cache. Skill: `.agents/skills/operar-app-terminal/SKILL.md`.
+4. Toda saída de classificador ou modelo é validada por schema Pydantic. Nunca extraia dados de texto livre com `split` ou regex. Única exceção: depois do schema, conferir o texto da IA contra o do código (mesmos números, tamanho parecido, sem número por extenso nem veredito novo); se falhar, o texto é descartado.
 5. Consulte `cache_classificacao` antes de classificar. Só reaproveite entrada de origem de prioridade maior (`regras` < `modelo_proprio` < `ia_externa` < `agente`) ou da mesma origem e versão. Ao mudar as regras, troque `VERSAO_REGRAS`; cada treino gera versão nova do modelo.
 6. O app nunca baixa nada. O treino roda por `scripts/treino/` (Open Food Facts, licença ODbL), grava em `ai_categorizer/modelo/` e deixa o recorte bruto em `dados_treino/`, fora do git.
 7. Itens de `tests/fixtures/avaliacao_itens_reais.csv` nunca entram no treino. O limite de certeza é o de maior saldo (acertos menos erros) com piso de 80% de acerto; não afrouxe o piso. Guia: [`docs/guias/modelo_ia.md`](docs/guias/modelo_ia.md).
-8. A IA explica, o código calcula: somas, percentuais e indicadores saem de `indicadores/`; o modelo só reescreve o texto com os números prontos. A renda nunca vai para a IA externa (há teste).
+8. A IA explica, o código calcula: somas, percentuais e indicadores saem de `indicadores/`; o modelo só reescreve o texto com os números prontos. O prompt leva só o texto do código e o `ContextoReescritaIA` (sem itens, renda, meta, pessoas nem percentual da renda; há teste).
 
 ## Testes e gates
 

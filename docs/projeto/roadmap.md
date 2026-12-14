@@ -35,6 +35,7 @@ O detalhe de cada fase fica em um plano próprio em [`docs/planos/`](../planos/R
 | M3 | Manutenção: `docs/` dividida em guias, projeto, pesquisa e planos; READMEs em `scripts/` e `tests/` | Concluída | — |
 | M4 | Manutenção: `AGENTS.md` enxuto, com comandos e detalhes movidos para os READMEs de `scripts/` e `tests/` | Concluída | — |
 | M5 | Manutenção: logs sem dados pessoais, licença MIT, configuração validada na partida, versão do banco, Dependabot e `.editorconfig` | Concluída | [018](../planos/concluidos/018_2026-12-11_manutencao_m5.md) |
+| M6 | Manutenção: correções de duas revisões independentes (privacidade da IA externa, limites da foto, concorrência, schemas das respostas, Host e origem) | Concluída | [019](../planos/concluidos/019_2026-12-14_manutencao_m6.md) |
 
 ---
 
@@ -153,6 +154,14 @@ O `AGENTS.md` cai de 119 para 70 linhas sem perder nenhuma regra. Na raiz ficam 
 O app passa a registrar logs com o `logging` da biblioteca padrão, configurado uma vez no `main.py`, com o nível em `LOG_NIVEL`: a leitura da nota (início, UF, quantidade de itens, tempo da SEFAZ e falha com o motivo), a classificação (itens por origem), a chamada à IA externa (resultado e tempo) e os erros não tratados da API. Os logs nunca trazem CPF, chave de acesso, link do QR Code, renda nem chave de API. O código ganha a licença MIT e o modelo continua sob a ODbL. As variáveis do `.env.example` viram um objeto de configuração com Pydantic, validado na partida. O banco ganha versão no `PRAGMA user_version`, com migrações numeradas. O repositório ganha o Dependabot e o `.editorconfig`. Plano próprio, com critérios de aceite.
 **Pronta quando:** cada critério de aceite do plano tem teste e os gates 2 e 3 passam. ✔
 
+### Manutenção M6: correções das revisões independentes
+Duas revisões independentes e um avaliador simulado apontaram problemas. A IA externa passa a receber só um contexto enxuto (`ContextoReescritaIA`), sem itens nem nada que permita estimar a renda, e a conferência do texto reescrito fica mais rígida. A foto do QR Code ganha teto de 10 MB e conferência das dimensões antes de abrir; link malformado e texto que não é link viram erro claro; leituras simultâneas da mesma nota e pedidos simultâneos dos dados de exemplo não se atropelam; as rotas principais respondem por `response_model`, sem id, data de gravação nem o link do QR Code. Também: Host e origem conferidos, chave do cache com acentos transliterados (migração 3), SQLite em WAL, aviso no log quando o modelo falha, item sem valor recusa a nota, ajuda "?" que não cobre o vizinho e instruções completas para quem desenvolve. Plano próprio, com critérios de aceite.
+**Pronta quando:** cada critério de aceite do plano tem teste e os gates 2 e 3 passam. ✔
+
+**Pendências registradas na M6 (não implementadas):**
+- Paginação do histórico: o painel mostra só as 20 notas mais recentes (`notas_recentes` em `/api/analytics`); as mais antigas continuam nos indicadores, mas não aparecem na lista.
+- Restringir o link da SEFAZ a `https` ou a uma lista de UFs: os portais de outros estados não foram conferidos com notas reais (só RS e GO), e a pesquisa 003 não confirma que todos usam `https`. Restringir sem conferir poderia recusar notas válidas; hoje vale a regra `.gov.br` em cada salto.
+
 ---
 
 ## Onde a IA aparece
@@ -192,7 +201,7 @@ Decisões de escopo e de ordem (o que fazer e quando). As decisões técnicas (c
 - Revisar à mão uma amostra do conjunto de avaliação (cerca de 50 itens), que foi rotulado e revisado por agentes.
 - Verificação automática de acessibilidade (contraste, teclado, leitor de tela) na auditoria da interface.
 - Exportar as notas e apagar todos os dados pela interface.
-- Limite de tamanho no envio da foto do QR Code e CI também no Python 3.13.
+- CI também no Python 3.13.
 - Verificar a leitura de SP, PR e MG com notas reais (depende de notas do autor; o código já trata o link de SP).
 - Jogo educativo 3D sobre saúde financeira e alimentar, na branch `jogo`, publicado no GitHub Pages e fora do pacote de entrega; planejamento e fases no `docs/projeto/roadmap.md` daquela branch. Ao final, um botão no fim deste README.
 
