@@ -92,6 +92,8 @@ git config core.hooksPath .githooks
 
 O Gate 1 (`rapido`) roda só os testes do que mudou e é o mesmo do pre-commit. O Gate 2 (`completo`) roda todos os testes rápidos e as verificações. O Gate 3 (`lento`) roda os testes com navegador. Num zip descompactado, sem a pasta `.git`, o Gate 1 avisa e roda o Gate 2, e o Gate 2 confere os arquivos da pasta (fora o que o `.gitignore` exclui); os testes que dependem do git são pulados com o motivo.
 
+Rodar os gates não é preciso para usar o app. Medido no zip descompactado, o Gate 2 leva menos de 1 minuto e o Gate 3 cerca de 1 minuto, mais o download do Chromium na primeira vez; sem git, o Gate 1 vira o Gate 2 e leva o mesmo tempo.
+
 Comandos, regras e testes estão no [`AGENTS.md`](AGENTS.md).
 
 **Para quem avalia:** os gates, os planos (`docs/planos/`) e o `INDEX.md` servem para manter o projeto e não precisam ser lidos na avaliação.
