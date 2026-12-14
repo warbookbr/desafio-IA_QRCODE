@@ -12,6 +12,7 @@ Visão geral do jogo inteiro, dividida em **frentes**. Cada frente tem o seu pr�
 | Mundo e interface | A tela do jogo em 2.5D: mundo, câmera de rua e casa, toque nos objetos, barra do topo, balões, o loop da semana, menu, dificuldade e tutorial | Núcleo (etapa 4) | 1 de 5 etapas | [`docs/frentes/mundo-e-interface.md`](frentes/mundo-e-interface.md) |
 | Minijogo: Compras em cartões | Compras do mês em 2D, simples, para fechar o primeiro ciclo jogável: o rancho no Mercadão (a oferta do mês e uma pergunta por semana) e, no Marco 2, a escolha entre Mercadão e Mercadinho da esquina | Núcleo (etapa 1; etapa 6 para a escolha), Conteúdo (etapas 1, 2 e 5), Mundo e interface (etapa 2a) | 1 de 4 etapas | [`ROADMAP.md`](../src/minijogos/compras-em-cartoes/ROADMAP.md) |
 | Minijogo: Corrida do carrinho | Compras do mês em 3D, pilotando o carrinho, com os vilões das promoções | Núcleo (etapa 1), Conteúdo (etapas 1 e 2) | 0 de 6 etapas | [`ROADMAP.md`](../src/minijogos/corrida-do-carrinho/ROADMAP.md) |
+| Minijogo: Cesta do mercado | Compras no Mercadão arrastando a cesta para pegar a lista e desviar das tentações; começa depois da Mundo 2a.4 ([decisão 006](decisoes/006_2026-12-14_minijogo_cesta_do_mercado.md)) | Núcleo (etapa 1), Conteúdo (etapas 1 e 5), Compras em cartões | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/cesta-do-mercado/ROADMAP.md) |
 | Minijogo: Corredor da feira | Corrida sem fim pela feira, pegando in natura e desviando de ultraprocessados; recupera saúde | Núcleo (etapa 1), Conteúdo (etapa 1) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/corredor-da-feira/ROADMAP.md) |
 | Minijogo: Jogo da memória | Pares de produto e grupo NOVA ou preço por quilo; recupera saúde ou dá desconto | Núcleo (etapa 1), Conteúdo (etapas 1 e 2) | 0 de 3 etapas | [`ROADMAP.md`](../src/minijogos/jogo-da-memoria/ROADMAP.md) |
 | Minijogo: Cortar a grama | Grama de casa (bem-estar) e dos vizinhos com cortador (renda extra) | Núcleo (etapa 5; etapa 7 para os vizinhos) | 0 de 4 etapas | [`ROADMAP.md`](../src/minijogos/cortar-grama/ROADMAP.md) |
@@ -36,7 +37,7 @@ Cada marco é um ponto em que o jogo pode ser mostrado.
 | 5. Lazer e recuperação | Férias, corredor da feira e jogo da memória | Férias, Corredor da feira, Jogo da memória, Modelos 3D (5) |
 | 6. Finanças e acabamento | Tabuleiro de finanças, sons, evals de manutenção e vitrine | Tabuleiro de finanças, Sons, Evals, Vitrine |
 
-Mudança de visão em 2026-12-10: [decisão 002](decisoes/002_2026-12-10_fazendinha_2_5d.md). Loop da semana, bens em níveis, casa inicial e nova ordem das etapas em 2026-12-11: [decisão 003](decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md). Compras do mês, só a dificuldade normal, roteiro fixo do ano 1 e melhorias em conjunto, no mesmo dia: [decisão 004](decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md).
+Mudança de visão em 2026-12-10: [decisão 002](decisoes/002_2026-12-10_fazendinha_2_5d.md). Loop da semana, bens em níveis, casa inicial e nova ordem das etapas em 2026-12-11: [decisão 003](decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md). Compras do mês, só a dificuldade normal, roteiro fixo do ano 1 e melhorias em conjunto, no mesmo dia: [decisão 004](decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md). Minijogo da cesta do mercado em 2026-12-14: [decisão 006](decisoes/006_2026-12-14_minijogo_cesta_do_mercado.md).
 
 ## Regras
 

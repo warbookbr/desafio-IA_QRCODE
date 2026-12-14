@@ -24,6 +24,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `src/conteudo/` | Produtos, preços, textos educativos e imprevistos | [`README.md`](src/conteudo/README.md) |
 | `src/minijogos/compras-em-cartoes/` | Compras do mês em cartões, 2D | [`README.md`](src/minijogos/compras-em-cartoes/README.md) |
 | `src/minijogos/corrida-do-carrinho/` | Compras do mês pilotando o carrinho, 3D | [`README.md`](src/minijogos/corrida-do-carrinho/README.md) |
+| `src/minijogos/cesta-do-mercado/` | Cesta do mercado: pegar a lista e desviar das tentações | [`README.md`](src/minijogos/cesta-do-mercado/README.md) |
 | `src/minijogos/corredor-da-feira/` | Corrida sem fim pela feira | [`README.md`](src/minijogos/corredor-da-feira/README.md) |
 | `src/minijogos/jogo-da-memoria/` | Pares de produto e grupo NOVA ou preço | [`README.md`](src/minijogos/jogo-da-memoria/README.md) |
 | `src/minijogos/tabuleiro-de-financas/` | Tabuleiro com contas, imprevistos e investimentos | [`README.md`](src/minijogos/tabuleiro-de-financas/README.md) |
@@ -53,6 +54,7 @@ O gate `npm run verificar:indice` (`tools/verificar_indice.mjs`) confere que nen
 | `docs/decisoes/` | Mudanças de escopo com motivo |
 | `docs/decisoes/003_2026-12-11_loop_da_semana_bens_e_casa.md` | Decisão 003: o loop da semana, os bens em níveis, a casa inicial por dificuldade e a nova ordem das etapas (nome provisório Casa em Dia) |
 | `docs/decisoes/004_2026-12-11_compras_roteiro_e_melhorias.md` | Decisão 004: compras do mês (Mercadão ou Mercadinho da esquina), roteiro fixo do ano 1 na dificuldade normal, melhorias por peça ou conjunto, casa nível 2, terreno 2 por acordo e saídas da dívida |
+| `docs/decisoes/006_2026-12-14_minijogo_cesta_do_mercado.md` | Decisão 006: minijogo da cesta do mercado (ideia da pessoa usuária), com regras para ensinar compra por impulso e não cansar |
 | `docs/decisoes/005_2026-12-12_parede_translucida_do_banheiro.md` | Decisão 005: a parede translúcida das divisórias do banheiro da casa, a terceira exceção de transparência |
 | `docs/referencias/` | Referências visuais aprovadas pelo autor (PNG reduzido), com o README de o que foi aprovado e quando; fora do build |
 | `docs/frentes/` | Roadmaps micro das frentes que não são módulo de código: mundo e interface, modelos 3D, sons, evals e vitrine |
