@@ -199,6 +199,6 @@ Não são requisitos do desafio, mas protegem os requisitos acima.
 | Várias threads abrindo o mesmo banco antigo migram uma vez só, sem erro | `test_migracao_de_banco_antigo_com_varias_threads` |
 | Banco de versão maior que a do código dá erro claro sem apagar nada | `test_banco_de_versao_maior_da_erro_sem_apagar` |
 | Chave do cache translitera acentos e mantém o separador decimal; a migração 3 não perde classificações | `test_chave_do_cache_translitera_acentos_e_mantem_o_separador_decimal`, `test_banco_da_versao_2_tem_o_cache_rechaveado_sem_perder_a_classificacao` |
-| SQLite em WAL e com espera pela trava | `test_banco_usa_wal_e_espera_a_trava` |
+| SQLite em WAL e com espera pela trava, mesmo com outra conexão numa transação | `test_banco_usa_wal_e_espera_a_trava`, `test_wal_e_ligado_mesmo_com_outra_conexao_na_transacao`, `test_migracao_de_banco_antigo_com_varias_threads` |
 | Modelo próprio com defeito: aviso no log, sem a mensagem nem os itens | `test_modelo_com_defeito_cai_no_plano_b` |
 | Licença MIT, Dependabot semanal e `.editorconfig` coerente com o `.gitattributes` | `test_licenca_mit_e_readme`, `test_dependabot_pip_e_actions_semanal`, `test_editorconfig_combina_com_gitattributes` |

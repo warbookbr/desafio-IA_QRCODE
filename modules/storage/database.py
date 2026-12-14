@@ -2,6 +2,7 @@
 
 import sqlite3
 import threading
+import time
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from contextvars import ContextVar
@@ -16,6 +17,7 @@ NOME_BANCO_EXEMPLO = "exemplo.db"
 
 # Segundos que uma conexão espera pela trava de escrita de outra antes de desistir.
 TEMPO_ESPERA_TRAVA = 30.0
+INTERVALO_TENTATIVA_WAL = 0.02
 
 # Ligado só durante uma requisição (ou bloco) que pediu os dados de exemplo.
 _usando_exemplo: ContextVar[bool] = ContextVar("usando_banco_exemplo", default=False)
@@ -89,12 +91,33 @@ def init_db(db_path: str | None = None) -> Path:
     # Transação manual (as migrações abrem `BEGIN IMMEDIATE`) e espera longa pela trava,
     # para dois processos abrindo o mesmo banco antigo não falharem.
     with closing(sqlite3.connect(path, timeout=TEMPO_ESPERA_TRAVA, isolation_level=None)) as conn:
-        # WAL: leituras não esperam a gravação de outra requisição (o modo fica no arquivo).
-        conn.execute("PRAGMA journal_mode = WAL")
+        conn.execute(f"PRAGMA busy_timeout = {int(TEMPO_ESPERA_TRAVA * 1000)}")
         aplicar_migracoes(conn)
+        _ligar_wal(conn)
     with _trava:
         _inicializados.add(path.resolve())
     return path
+
+
+def _ligar_wal(conn: sqlite3.Connection) -> None:
+    """Liga o WAL (o modo fica gravado no arquivo): leituras não esperam a gravação de outra
+    requisição.
+
+    Trocar o modo do diário exige o banco só para esta conexão, e o SQLite devolve "database
+    is locked" na hora, sem respeitar o busy_timeout, se outra conexão está numa transação
+    (por exemplo, a migração de outra thread). Por isso tenta de novo até o tempo de espera.
+    """
+    limite = time.monotonic() + TEMPO_ESPERA_TRAVA
+    while True:
+        if conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal":
+            return
+        try:
+            conn.execute("PRAGMA journal_mode = WAL")
+            return
+        except sqlite3.OperationalError as erro:
+            if "locked" not in str(erro) or time.monotonic() >= limite:
+                raise
+            time.sleep(INTERVALO_TENTATIVA_WAL)
 
 
 def _garantir_schema(db_path: str | None) -> Path:

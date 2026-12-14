@@ -229,3 +229,22 @@ def test_banco_usa_wal_e_espera_a_trava(tmp_path: Path, monkeypatch: pytest.Monk
         espera_ms = conn.execute("PRAGMA busy_timeout").fetchone()[0]
     assert modo == "wal"
     assert espera_ms == TEMPO_ESPERA_TRAVA * 1000
+
+
+def test_wal_e_ligado_mesmo_com_outra_conexao_na_transacao(tmp_path: Path):
+    """Trocar para WAL com outra conexão em BEGIN IMMEDIATE dá "database is locked" na hora
+    (o SQLite não usa o busy_timeout aí). O `init_db` espera e tenta de novo."""
+    caminho = tmp_path / "antigo.db"
+    _criar_banco_antigo(caminho)
+    dono = sqlite3.connect(caminho, isolation_level=None, check_same_thread=False)
+    try:
+        dono.execute("BEGIN IMMEDIATE")
+        liberar = threading.Timer(0.3, lambda: dono.execute("COMMIT"))
+        liberar.start()
+        init_db(str(caminho))
+        liberar.join()
+    finally:
+        dono.close()
+    with closing(sqlite3.connect(caminho)) as conn:
+        assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+    assert _versao(caminho) == VERSAO_ATUAL
